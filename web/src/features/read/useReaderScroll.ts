@@ -118,6 +118,7 @@ export function useVerseFocus(
   const [flashing, setFlashing] = useState<ReadonlySet<string>>(new Set())
   const onShownRef = useRef(onShown)
   const focusRef = useRef(focus)
+  const scrollCount = useRef(0)
   useEffect(() => {
     onShownRef.current = onShown
     focusRef.current = focus
@@ -128,10 +129,31 @@ export function useVerseFocus(
     const current = focusRef.current
     if (focusKey === null || !current || !hasChapters || !isTopScreen) return
     const firstVerse = Math.min(...current.verseNumbers)
-    document.getElementById(verseElementId(current, firstVerse))?.scrollIntoView({ block: 'start' })
+    const scrollToFocus = () => {
+      document.getElementById(verseElementId(current, firstVerse))?.scrollIntoView({ block: 'start' })
+    }
+    scrollToFocus()
+    /*
+     * Why: the reader turns off the browser's scroll anchoring, so the text reflowing in the reader font once it loads
+     * would move the verse away; the scroll is done again when the fonts the page is loading are ready. Reporting the
+     * focus shown clears it, so only a newer focus or unmounting cancels that, not this effect's cleanup. Without
+     * FontFace (tests) loadReaderFont loads nothing and document.fonts is missing too.
+     */
+    const scroll = ++scrollCount.current
+    if (typeof FontFace !== 'undefined') {
+      void document.fonts.ready.then(() => {
+        if (scroll === scrollCount.current) scrollToFocus()
+      })
+    }
     setFlashing(new Set(current.verseNumbers.map((verseNumber) => verseElementId(current, verseNumber))))
     onShownRef.current()
   }, [focusKey, hasChapters, isTopScreen])
+  useEffect(
+    () => () => {
+      scrollCount.current++
+    },
+    [],
+  )
   useEffect(() => {
     if (flashing.size === 0) return
     const timeout = setTimeout(() => {

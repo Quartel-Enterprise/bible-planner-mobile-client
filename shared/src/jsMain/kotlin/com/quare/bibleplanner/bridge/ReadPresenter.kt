@@ -54,8 +54,9 @@ class JsReadChapterLink internal constructor(
 )
 
 /*
- * Why: the screen sends a chapter's events by its index in JsReadState.chapters, and a verse's by its index in
- * verses, so TypeScript never builds a ChapterRef.
+ * Why: the screen sends a chapter's events by its bookId and chapterNumber, and a verse's by its number, so TypeScript
+ * never builds a ChapterRef. Not by index: vertical reading adds chapters above, so an index React drew can name
+ * another chapter in the ViewModel's newer state.
  */
 class JsReadChapter internal constructor(
     val bookId: String,
@@ -143,9 +144,12 @@ class ReadPresenter(
         )
     }
 
-    // Why: a chapter or verse index the state doesn't have (a stale render) is ignored, here and below.
-    fun handleChapterReadToggle(chapterIndex: Int) {
-        val chapter = findChapter(chapterIndex)?.chapter ?: return
+    // Why: a chapter or verse the state no longer shows (a stale render) is ignored, here and below.
+    fun handleChapterReadToggle(
+        bookId: String,
+        chapterNumber: Int,
+    ) {
+        val chapter = findChapter(bookId, chapterNumber)?.chapter ?: return
         send(
             ReadUiEvent.ToggleReadStatus(
                 bookId = chapter.bookId,
@@ -178,10 +182,11 @@ class ReadPresenter(
 
     // Why: the header's study button acts on the chapter at the top of the text, the card on the chapter it ends.
     fun handleChapterStudyClick(
-        chapterIndex: Int,
+        bookId: String,
+        chapterNumber: Int,
         isFromChapterEnd: Boolean,
     ) {
-        val chapter = findChapter(chapterIndex)?.chapter ?: return
+        val chapter = findChapter(bookId, chapterNumber)?.chapter ?: return
         send(
             ReadUiEvent.OnChapterStudyClick(
                 bookId = chapter.bookId,
@@ -192,11 +197,12 @@ class ReadPresenter(
     }
 
     fun handleNoteClick(
-        chapterIndex: Int,
-        verseIndex: Int,
+        bookId: String,
+        chapterNumber: Int,
+        verseNumber: Int,
     ) {
-        val chapter = findChapter(chapterIndex) ?: return
-        val noteMark = chapter.verses.getOrNull(verseIndex)?.noteMark ?: return
+        val chapter = findChapter(bookId, chapterNumber) ?: return
+        val noteMark = chapter.verses.firstOrNull { verse -> verse.number == verseNumber }?.noteMark ?: return
         send(
             ReadUiEvent.OnNoteIconClick(
                 chapter = chapter.chapter,
@@ -205,8 +211,11 @@ class ReadPresenter(
         )
     }
 
-    fun handleVisibleChapterChange(chapterIndex: Int) {
-        val chapter = findChapter(chapterIndex)?.chapter ?: return
+    fun handleVisibleChapterChange(
+        bookId: String,
+        chapterNumber: Int,
+    ) {
+        val chapter = findChapter(bookId, chapterNumber)?.chapter ?: return
         send(
             ReadUiEvent.OnVisibleChapterChanged(
                 bookId = chapter.bookId,
@@ -235,8 +244,12 @@ class ReadPresenter(
         send(ReadUiEvent.OnNavigationSuggestionClick(suggestion))
     }
 
-    private fun findChapter(chapterIndex: Int): ReadChapterUiModel? =
-        (state.content as? ReadContentUiState.Success)?.chapters?.getOrNull(chapterIndex)
+    private fun findChapter(
+        bookId: String,
+        chapterNumber: Int,
+    ): ReadChapterUiModel? = (state.content as? ReadContentUiState.Success)?.chapters?.firstOrNull { chapter ->
+        chapter.chapter.bookId.name == bookId && chapter.chapter.chapterNumber == chapterNumber
+    }
 
     private fun send(event: ReadUiEvent) {
         holder.viewModel.onEvent(event)

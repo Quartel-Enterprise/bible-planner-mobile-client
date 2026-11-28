@@ -7,12 +7,13 @@ import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { useLocale, useMessages } from '@/i18n/I18nProvider'
 import { bookName } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import { useIsTopScreen } from '@/navigation/screenVisibility'
 import { ChapterSection, ReadStatusButton } from './ChapterSection'
 import { chapterKey, chapterTitle, downloadButtonText, downloadStatusText } from './format'
 import { displayFont, loadReaderFont } from './readerFonts'
 import { useEdgeReached, usePrependAnchor, useVerseFocus, useVisibleChapterKey } from './useReaderScroll'
-import type { BookNames, ReadEvents, ReadMissingChapter, ReadState } from './model'
+import type { BookNames, ReadChapter, ReadEvents, ReadMissingChapter, ReadState } from './model'
 
 function ErrorContent({ state, bookNames, events }: { state: ReadState; bookNames: BookNames; events: ReadEvents }) {
   const { read: strings } = useMessages()
@@ -86,11 +87,11 @@ function DownloadButton({
 
 function HeaderActions({
   state,
-  visibleIndex,
+  visibleChapter,
   events,
 }: {
   state: ReadState
-  visibleIndex: number
+  visibleChapter: ReadChapter | undefined
   events: ReadEvents
 }) {
   const { read: strings } = useMessages()
@@ -111,9 +112,9 @@ function HeaderActions({
         size="icon"
         aria-label={strings.chapterStudy}
         aria-busy={state.isOpeningChapterStudy}
-        disabled={state.isOpeningChapterStudy || visibleIndex < 0}
+        disabled={state.isOpeningChapterStudy || !visibleChapter}
         onClick={() => {
-          events.handleChapterStudyClick(visibleIndex, false)
+          if (visibleChapter) events.handleChapterStudyClick(visibleChapter.bookId, visibleChapter.chapterNumber, false)
         }}
       >
         {state.isOpeningChapterStudy ? <LoaderCircle aria-hidden className="animate-spin" /> : <Sparkles aria-hidden />}
@@ -178,11 +179,11 @@ function BottomBar({ state, bookNames, events }: { state: ReadState; bookNames: 
   )
 }
 
-function EdgeLoading({ isLoading }: { isLoading: boolean }) {
+function EdgeLoading({ isLoading, className }: { isLoading: boolean; className?: string }) {
   const { loading } = useMessages()
   if (!isLoading) return null
   return (
-    <p role="status" className="flex justify-center py-8 text-muted-foreground">
+    <p role="status" className={cn('flex justify-center text-muted-foreground', className)}>
       <LoaderCircle aria-hidden className="animate-spin" />
       <span className="sr-only">{loading}</span>
     </p>
@@ -211,17 +212,21 @@ export function ReadContent({ state, bookNames, events }: Props) {
   const chaptersKey = chapters.map(chapterKey).join('|')
   const firstChapter = chapters.at(0)
 
-  const routeIndex = chapters.findIndex(
-    (chapter) => chapter.bookId === state.bookId && chapter.chapterNumber === state.chapterNumber,
-  )
   const observedKey = useVisibleChapterKey(rootRef, chaptersKey)
-  const observedIndex = observedKey === null ? -1 : chapters.findIndex((chapter) => chapterKey(chapter) === observedKey)
-  const visibleIndex = observedIndex >= 0 ? observedIndex : routeIndex
-  const visibleChapter = (visibleIndex >= 0 ? chapters[visibleIndex] : undefined) ?? state
+  const visibleChapter =
+    chapters.find((chapter) => chapterKey(chapter) === observedKey) ??
+    chapters.find((chapter) => chapterKey(chapter) === chapterKey(state))
+  const visibleKey = visibleChapter ? chapterKey(visibleChapter) : null
 
+  // Why: the chapter goes by its key, which stays its own when vertical reading adds chapters above it.
+  const visibleRef = useRef(visibleChapter)
   useEffect(() => {
-    if (visibleIndex >= 0) events.handleVisibleChapterChange(visibleIndex)
-  }, [events, visibleIndex, chaptersKey])
+    visibleRef.current = visibleChapter
+  })
+  useEffect(() => {
+    const visible = visibleRef.current
+    if (visible) events.handleVisibleChapterChange(visible.bookId, visible.chapterNumber)
+  }, [events, visibleKey])
 
   useEffect(() => {
     loadReaderFont(settings.font)
@@ -243,31 +248,35 @@ export function ReadContent({ state, bookNames, events }: Props) {
   return (
     <div className="flex min-h-svh flex-col">
       <ScreenHeader
-        title={chapterTitle(visibleChapter, bookNames, strings.read)}
+        title={chapterTitle(visibleChapter ?? state, bookNames, strings.read)}
         backLabel={strings.read.back}
         onBack={() => {
           events.handleBackClick()
         }}
-        actions={<HeaderActions state={state} visibleIndex={visibleIndex} events={events} />}
+        actions={<HeaderActions state={state} visibleChapter={visibleChapter} events={events} />}
       />
       {/* Why: vertical reading keeps the text in place itself when a chapter is added above it. */}
       <main ref={rootRef} className="mx-auto w-full max-w-2xl flex-1 px-5 pb-10 [overflow-anchor:none]">
         {state.content === 'success' ? (
           <>
-            <div ref={startRef} aria-hidden />
-            <EdgeLoading isLoading={state.isLoadingPreviousChapter} />
-            {chapters.map((chapter, chapterIndex) => (
+            {/*
+             * Why: the status for the chapter before floats over the top padding of the first chapter's header, so it
+             * never pushes the text down; usePrependAnchor then keeps the text in place when that chapter arrives.
+             */}
+            <div ref={startRef} className="relative">
+              <EdgeLoading isLoading={state.isLoadingPreviousChapter} className="absolute inset-x-0 top-0 py-1" />
+            </div>
+            {chapters.map((chapter) => (
               <ChapterSection
                 key={chapterKey(chapter)}
                 chapter={chapter}
-                chapterIndex={chapterIndex}
                 settings={settings}
                 bookNames={bookNames}
                 flashingVerses={flashingVerses}
                 events={events}
               />
             ))}
-            <EdgeLoading isLoading={state.isLoadingNextChapter} />
+            <EdgeLoading isLoading={state.isLoadingNextChapter} className="py-8" />
             <div ref={endRef} aria-hidden />
           </>
         ) : state.content === 'loading' ? (

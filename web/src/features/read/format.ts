@@ -27,13 +27,20 @@ const presetHighlights: Record<string, { rgb: string; alpha: number }> = {
   purple: { rgb: '179 136 245', alpha: 0.32 },
 }
 
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max)
+}
+
 /** The background of a highlighted verse, from its HighlightColor key; null for an unknown key. */
 export function highlightBackground(key: string): string | null {
   const preset = presetHighlights[key]
   if (preset) return `rgb(${preset.rgb} / ${String(preset.alpha)})`
-  const match = /^c:(\d{1,3}):(\d{1,3})$/.exec(key)
+  // Why: as HighlightColor.fromKey, which reads any integer, so values out of range are clamped instead of dropped.
+  const match = /^c:([+-]?\d+):([+-]?\d+)$/.exec(key)
   if (!match) return null
-  return `hsl(${String(Number(match[1]))} 80% ${String(Number(match[2]))}% / 0.35)`
+  const hue = clamp(Number(match[1]), 0, 360)
+  const lightness = clamp(Number(match[2]), 0, 100)
+  return `hsl(${String(hue)} 80% ${String(lightness)}% / 0.35)`
 }
 
 const bytesInMegabyte = 1024 * 1024

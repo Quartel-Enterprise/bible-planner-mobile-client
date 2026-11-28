@@ -69,20 +69,23 @@ export interface ReadState {
   readonly isOpeningChapterStudy: boolean
 }
 
-/** The events the screen sends: ReadPresenter's handle methods, or a test's fake. */
+/**
+ * The events the screen sends: ReadPresenter's handle methods, or a test's fake. A chapter is named by its bookId and
+ * chapterNumber and a verse by its number, never by index: vertical reading adds chapters above the ones drawn.
+ */
 export interface ReadEvents {
   handleBackClick(): void
   handleRetryClick(): void
   handleReadToggle(): void
-  handleChapterReadToggle(chapterIndex: number): void
+  handleChapterReadToggle(bookId: string, chapterNumber: number): void
   handlePreviousClick(): void
   handleNextClick(): void
   handleAppearanceClick(): void
   handleBibleVersionClick(): void
   handleDownloadClick(): void
-  handleChapterStudyClick(chapterIndex: number, isFromChapterEnd: boolean): void
-  handleNoteClick(chapterIndex: number, verseIndex: number): void
-  handleVisibleChapterChange(chapterIndex: number): void
+  handleChapterStudyClick(bookId: string, chapterNumber: number, isFromChapterEnd: boolean): void
+  handleNoteClick(bookId: string, chapterNumber: number, verseNumber: number): void
+  handleVisibleChapterChange(bookId: string, chapterNumber: number): void
   handleReachedStart(): void
   handleReachedEnd(): void
   handleVerseFocusShown(): void

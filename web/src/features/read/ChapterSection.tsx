@@ -49,14 +49,12 @@ function ChapterHeader({ chapter, bookNames }: { chapter: ReadChapter; bookNames
 interface VerseProps {
   chapter: ReadChapter
   verse: ReadVerse
-  verseIndex: number
-  chapterIndex: number
   settings: ReaderSettings
   isFlashing: boolean
   events: ReadEvents
 }
 
-function VerseRow({ chapter, verse, verseIndex, chapterIndex, settings, isFlashing, events }: VerseProps) {
+function VerseRow({ chapter, verse, settings, isFlashing, events }: VerseProps) {
   const { read: strings } = useMessages()
   const background = verse.highlight ? highlightBackground(verse.highlight) : null
   return (
@@ -77,7 +75,7 @@ function VerseRow({ chapter, verse, verseIndex, chapterIndex, settings, isFlashi
             aria-label={strings.openNote}
             className="ml-1 size-7 align-middle text-primary hover:text-primary"
             onClick={() => {
-              events.handleNoteClick(chapterIndex, verseIndex)
+              events.handleNoteClick(chapter.bookId, chapter.chapterNumber, verse.number)
             }}
           >
             <NotebookPen aria-hidden />
@@ -115,7 +113,6 @@ function StudyCard({ label, onClick }: { label: string | null; onClick: () => vo
 
 interface Props {
   chapter: ReadChapter
-  chapterIndex: number
   settings: ReaderSettings
   bookNames: BookNames
   /** The verses a note or study link focused, which flash for a moment. */
@@ -127,7 +124,7 @@ interface Props {
  * One chapter of the text: its header, its verses and how it ends, with the AI study and, in vertical reading, where
  * there is no bottom bar, its own read button.
  */
-export function ChapterSection({ chapter, chapterIndex, settings, bookNames, flashingVerses, events }: Props) {
+export function ChapterSection({ chapter, settings, bookNames, flashingVerses, events }: Props) {
   const { read: strings } = useMessages()
   const textStyle: CSSProperties = {
     fontFamily: readerFontFamily(settings.font),
@@ -138,13 +135,11 @@ export function ChapterSection({ chapter, chapterIndex, settings, bookNames, fla
     <section data-chapter-key={chapterKey(chapter)} aria-label={chapterTitle(chapter, bookNames, strings)}>
       <ChapterHeader chapter={chapter} bookNames={bookNames} />
       <div style={textStyle}>
-        {chapter.verses.map((verse, verseIndex) => (
+        {chapter.verses.map((verse) => (
           <VerseRow
             key={verse.number}
             chapter={chapter}
             verse={verse}
-            verseIndex={verseIndex}
-            chapterIndex={chapterIndex}
             settings={settings}
             isFlashing={flashingVerses.has(verseElementId(chapter, verse.number))}
             events={events}
@@ -154,7 +149,7 @@ export function ChapterSection({ chapter, chapterIndex, settings, bookNames, fla
       <StudyCard
         label={settings.isVerticalReadingEnabled ? chapterTitle(chapter, bookNames, strings) : null}
         onClick={() => {
-          events.handleChapterStudyClick(chapterIndex, true)
+          events.handleChapterStudyClick(chapter.bookId, chapter.chapterNumber, true)
         }}
       />
       {settings.isVerticalReadingEnabled && (
@@ -162,7 +157,7 @@ export function ChapterSection({ chapter, chapterIndex, settings, bookNames, fla
           <ReadStatusButton
             isRead={chapter.isRead}
             onClick={() => {
-              events.handleChapterReadToggle(chapterIndex)
+              events.handleChapterReadToggle(chapter.bookId, chapter.chapterNumber)
             }}
           />
         </div>

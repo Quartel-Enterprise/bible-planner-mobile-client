@@ -39,12 +39,12 @@ describe('ReadContent', () => {
     it('opens the appearance, the chapter study and the Bible versions', () => {
       const { events } = renderContent(aState())
 
-      fireEvent.click(screen.getByRole('button', { name: 'Reading Appearance' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Reading appearance' }))
       fireEvent.click(screen.getByRole('button', { name: 'Study' }))
       fireEvent.click(screen.getByRole('button', { name: 'Change Bible Version, KJV' }))
 
       expect(events.handleAppearanceClick).toHaveBeenCalledOnce()
-      expect(events.handleChapterStudyClick).toHaveBeenCalledWith(0, false)
+      expect(events.handleChapterStudyClick).toHaveBeenCalledWith('GEN', 1, false)
       expect(events.handleBibleVersionClick).toHaveBeenCalledOnce()
     })
 
@@ -60,7 +60,7 @@ describe('ReadContent', () => {
     it('reports the chapter at the top of the text, the route one before the page scrolls', () => {
       const { events } = renderContent(aState())
 
-      expect(events.handleVisibleChapterChange).toHaveBeenCalledWith(0)
+      expect(events.handleVisibleChapterChange).toHaveBeenCalledWith('GEN', 1)
     })
   })
 
@@ -111,11 +111,11 @@ describe('ReadContent', () => {
       const chapter = aChapter({ verses: [aVerse({ number: 1 }), aVerse({ number: 2, hasNoteIcon: true })] })
       const { events, rerender } = renderContent(aState({ chapters: [chapter] }))
 
-      fireEvent.click(screen.getByRole('button', { name: 'Open Note' }))
-      expect(events.handleNoteClick).toHaveBeenCalledWith(0, 1)
+      fireEvent.click(screen.getByRole('button', { name: 'Open note' }))
+      expect(events.handleNoteClick).toHaveBeenCalledWith('GEN', 1, 2)
 
       rerender(aState({ chapters: [chapter], settings: someSettings({ isNoteIconEnabled: false }) }))
-      expect(screen.queryByRole('button', { name: 'Open Note' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Open note' })).toBeNull()
     })
 
     it('opens the study of the chapter from the card at its end', () => {
@@ -123,7 +123,7 @@ describe('ReadContent', () => {
 
       fireEvent.click(screen.getByRole('button', { name: /Study this chapter/ }))
 
-      expect(events.handleChapterStudyClick).toHaveBeenCalledWith(0, true)
+      expect(events.handleChapterStudyClick).toHaveBeenCalledWith('GEN', 1, true)
     })
   })
 
@@ -132,8 +132,8 @@ describe('ReadContent', () => {
       const { events } = renderContent(aState({ previous: { bookId: 'RUT', chapterNumber: 4 } }))
 
       fireEvent.click(within(bottomBar()).getByRole('button', { name: 'Mark as Read' }))
-      fireEvent.click(within(bottomBar()).getByRole('button', { name: 'Previous Chapter, Ruth 4' }))
-      fireEvent.click(within(bottomBar()).getByRole('button', { name: 'Next Chapter, Genesis 2' }))
+      fireEvent.click(within(bottomBar()).getByRole('button', { name: 'Previous, Ruth 4' }))
+      fireEvent.click(within(bottomBar()).getByRole('button', { name: 'Next, Genesis 2' }))
 
       expect(events.handleReadToggle).toHaveBeenCalledOnce()
       expect(events.handlePreviousClick).toHaveBeenCalledOnce()
@@ -144,10 +144,8 @@ describe('ReadContent', () => {
       renderContent(aState({ isChapterRead: true, next: null }))
 
       expect(within(bottomBar()).getByRole('button', { name: 'Read' }).getAttribute('aria-pressed')).toBe('true')
-      expect(within(bottomBar()).getByRole<HTMLButtonElement>('button', { name: 'Previous Chapter' }).disabled).toBe(
-        true,
-      )
-      expect(within(bottomBar()).getByRole<HTMLButtonElement>('button', { name: 'Next Chapter' }).disabled).toBe(true)
+      expect(within(bottomBar()).getByRole<HTMLButtonElement>('button', { name: 'Previous' }).disabled).toBe(true)
+      expect(within(bottomBar()).getByRole<HTMLButtonElement>('button', { name: 'Next' }).disabled).toBe(true)
     })
   })
 
@@ -163,8 +161,21 @@ describe('ReadContent', () => {
       expect(screen.queryByRole('navigation')).toBeNull()
       const second = screen.getByRole('region', { name: 'Genesis 2' })
       fireEvent.click(within(second).getByRole('button', { name: 'Read' }))
-      expect(events.handleChapterReadToggle).toHaveBeenCalledWith(1)
+      expect(events.handleChapterReadToggle).toHaveBeenCalledWith('GEN', 2)
       expect(within(second).getByText('Genesis 2 · Summary, context and reflections · AI')).toBeTruthy()
+    })
+
+    it('keeps naming the chapters it drew when the chapter before is added above them', () => {
+      const second = aChapter({ chapterNumber: 2 })
+      const { events, rerender } = renderContent({ ...verticalState, chapterNumber: 2, chapters: [second] })
+
+      rerender({ ...verticalState, chapterNumber: 2, chapters: [aChapter(), second] })
+      fireEvent.click(
+        within(screen.getByRole('region', { name: 'Genesis 2' })).getByRole('button', { name: 'Mark as Read' }),
+      )
+
+      expect(events.handleVisibleChapterChange.mock.calls).toEqual([['GEN', 2]])
+      expect(events.handleChapterReadToggle).toHaveBeenCalledWith('GEN', 2)
     })
 
     it('shows a status while the chapter before or after loads', () => {
@@ -316,7 +327,7 @@ describe('ReadContent', () => {
         }),
       )
       expect(screen.getByText('Paused 42%')).toBeTruthy()
-      expect(screen.getByRole('button', { name: 'Resume Download' })).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'Resume download' })).toBeTruthy()
     })
   })
 })

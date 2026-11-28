@@ -16,9 +16,15 @@ describe('highlightBackground', () => {
     expect(highlightBackground('c:200:60')).toBe('hsl(200 80% 60% / 0.35)')
   })
 
+  it('reads a custom key with any integer, as HighlightColor does, and clamps it', () => {
+    expect(highlightBackground('c:1000:-5')).toBe('hsl(360 80% 0% / 0.35)')
+    expect(highlightBackground('c:+20:0150')).toBe('hsl(20 80% 100% / 0.35)')
+  })
+
   it('leaves an unknown key undrawn', () => {
     expect(highlightBackground('blue')).toBeNull()
     expect(highlightBackground('c:200')).toBeNull()
+    expect(highlightBackground('c:2.5:60')).toBeNull()
   })
 })
 
@@ -54,7 +60,7 @@ describe('downloadButtonText', () => {
     expect(downloadButtonText(aMissingChapter({ versionSizeInBytes: 1024 * 1024 }), strings, 'en')).toBe(
       'Download (1.0 MB)',
     )
-    expect(downloadButtonText(aMissingChapter({ downloadStatus: 'paused' }), strings, 'en')).toBe('Resume Download')
+    expect(downloadButtonText(aMissingChapter({ downloadStatus: 'paused' }), strings, 'en')).toBe('Resume download')
     expect(downloadButtonText(aMissingChapter({ downloadStatus: 'downloading' }), strings, 'en')).toBeNull()
   })
 })

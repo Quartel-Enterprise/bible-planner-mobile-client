@@ -148,7 +148,7 @@ export interface UnsupportedRouteMessages {
   back: string
 }
 
-/** The reader (a Bible chapter), from the SwiftUI reader's Read.strings. */
+/** The reader (a Bible chapter), from feature/read's strings.xml. */
 export interface ReadMessages {
   back: string
   chapterTitle: (book: string, chapter: number) => string
@@ -212,7 +212,7 @@ function plural(locale: Locale, one: (count: number) => string, other: (count: n
  * strings.xml (the view options, completed, progress, count and empty state from the SwiftUI screen's Books.strings),
  * day from the SwiftUI screen's Day.strings and Day.stringsdict, and deleteNotes from android/feature/delete_notes'
  * strings.xml. The unsupported route's title extends feature/release_notes' release_notes_tag_upcoming ("Not available
- * yet"), and its message and back come from the web and Day.strings. read comes from the SwiftUI reader's Read.strings.
+ * yet"), and its message and back come from the web and Day.strings. read comes from feature/read's strings.xml.
  */
 export const messages: Record<Locale, Messages> = {
   en: {
@@ -388,16 +388,16 @@ export const messages: Record<Locale, Messages> = {
     read: {
       back: 'Back',
       chapterTitle: (book, chapter) => `${book} ${String(chapter)}`,
-      readerAppearance: 'Reading Appearance',
+      readerAppearance: 'Reading appearance',
       chapterStudy: 'Study',
       changeBibleVersion: 'Change Bible Version',
-      previousChapter: 'Previous Chapter',
-      nextChapter: 'Next Chapter',
+      previousChapter: 'Previous',
+      nextChapter: 'Next',
       markAsRead: 'Mark as Read',
       statusRead: 'Read',
       markAsUnreadHint: 'Marks the chapter as unread',
       highlighted: 'Highlighted',
-      openNote: 'Open Note',
+      openNote: 'Open note',
       studyCardTitle: 'Study this chapter',
       studyCardSubtitle: 'Summary, context and reflections · AI',
       studyCardSubtitleWithChapter: (chapter) => `${chapter} · Summary, context and reflections · AI`,
@@ -409,7 +409,7 @@ export const messages: Record<Locale, Messages> = {
       downloadVersionWithSize: (size) => `Download (${size})`,
       downloadingProgress: (percent) => `Downloading ${percent}`,
       pausedProgress: (percent) => `Paused ${percent}`,
-      resumeDownload: 'Resume Download',
+      resumeDownload: 'Resume download',
       sizeProgress: (downloaded, total) => `${downloaded} of ${total}`,
       statusWithSize: (status, size) => `${status} · ${size}`,
       manageBibleVersions: 'Manage Bible Versions',
@@ -588,28 +588,28 @@ export const messages: Record<Locale, Messages> = {
     read: {
       back: 'Voltar',
       chapterTitle: (book, chapter) => `${book} ${String(chapter)}`,
-      readerAppearance: 'Aparência da Leitura',
+      readerAppearance: 'Aparência da leitura',
       chapterStudy: 'Estudo',
       changeBibleVersion: 'Mudar Versão da Bíblia',
-      previousChapter: 'Capítulo Anterior',
-      nextChapter: 'Próximo Capítulo',
+      previousChapter: 'Anterior',
+      nextChapter: 'Próximo',
       markAsRead: 'Marcar como Lido',
       statusRead: 'Lido',
       markAsUnreadHint: 'Marca o capítulo como não lido',
       highlighted: 'Destacado',
-      openNote: 'Abrir Anotação',
+      openNote: 'Abrir anotação',
       studyCardTitle: 'Estudar este capítulo',
       studyCardSubtitle: 'Resumo, contexto e reflexões · IA',
       studyCardSubtitleWithChapter: (chapter) => `${chapter} · Resumo, contexto e reflexões · IA`,
       unknownError: 'Ocorreu um erro desconhecido.',
-      retry: 'Tentar Novamente',
+      retry: 'Tentar novamente',
       chapterNotDownloaded: (book, chapter, version) =>
         `Você ainda não baixou “${book} ${String(chapter)}” na versão “${version}”.`,
       downloadVersion: 'Baixar',
       downloadVersionWithSize: (size) => `Baixar (${size})`,
       downloadingProgress: (percent) => `Baixando ${percent}`,
       pausedProgress: (percent) => `Pausado ${percent}`,
-      resumeDownload: 'Continuar Download',
+      resumeDownload: 'Continuar download',
       sizeProgress: (downloaded, total) => `${downloaded} de ${total}`,
       statusWithSize: (status, size) => `${status} · ${size}`,
       manageBibleVersions: 'Gerenciar Versões da Bíblia',
@@ -788,16 +788,16 @@ export const messages: Record<Locale, Messages> = {
     read: {
       back: 'Volver',
       chapterTitle: (book, chapter) => `${book} ${String(chapter)}`,
-      readerAppearance: 'Apariencia de la Lectura',
+      readerAppearance: 'Apariencia de la lectura',
       chapterStudy: 'Estudio',
       changeBibleVersion: 'Cambiar Versión de la Biblia',
-      previousChapter: 'Capítulo Anterior',
-      nextChapter: 'Capítulo Siguiente',
+      previousChapter: 'Anterior',
+      nextChapter: 'Siguiente',
       markAsRead: 'Marcar como Leído',
       statusRead: 'Leído',
       markAsUnreadHint: 'Marca el capítulo como no leído',
       highlighted: 'Resaltado',
-      openNote: 'Abrir Nota',
+      openNote: 'Abrir nota',
       studyCardTitle: 'Estudiar este capítulo',
       studyCardSubtitle: 'Resumen, contexto y reflexiones · IA',
       studyCardSubtitleWithChapter: (chapter) => `${chapter} · Resumen, contexto y reflexiones · IA`,
@@ -809,7 +809,7 @@ export const messages: Record<Locale, Messages> = {
       downloadVersionWithSize: (size) => `Descargar (${size})`,
       downloadingProgress: (percent) => `Descargando ${percent}`,
       pausedProgress: (percent) => `Pausado ${percent}`,
-      resumeDownload: 'Reanudar Descarga',
+      resumeDownload: 'Reanudar descarga',
       sizeProgress: (downloaded, total) => `${downloaded} de ${total}`,
       statusWithSize: (status, size) => `${status} · ${size}`,
       manageBibleVersions: 'Administrar Versiones de la Biblia',
