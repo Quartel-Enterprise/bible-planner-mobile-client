@@ -114,6 +114,20 @@ internal class BookDetailsViewModelTest {
     }
 
     @Test
+    fun `GIVEN a partially read book WHEN watching the state THEN reports its progress`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario()
+        val states = mutableListOf<BookDetailsUiState>()
+
+        // When
+        val watch = viewModel.stateWatcher.observe { states += it }
+
+        // Then
+        assertEquals(1, (states.last() as BookDetailsUiState.Success).readChaptersCount)
+        watch.cancel()
+    }
+
+    @Test
     fun `GIVEN a book without chapters WHEN opening THEN shows no progress and not completed`() =
         runTest(testDispatcher) {
             // Given
