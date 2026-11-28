@@ -23,3 +23,4 @@ None.
 
 - The wide layout keeps the search field always visible in the header, so it never fires this event.
 - Typing is not tracked: it is a continuous signal, not a click.
+- The React web app keeps the search field always visible, like the wide layout, so it never fires this event.

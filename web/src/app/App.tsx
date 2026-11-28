@@ -5,6 +5,7 @@ import { AppPreferencesProvider } from '@/app/AppPreferencesProvider'
 import { MainScreen } from '@/app/MainScreen'
 import { usePresenter, useWatch } from '@/bridge/usePresenter'
 import { LoadingState } from '@/components/LoadingState'
+import { AnnotationsScreen } from '@/features/annotations/AnnotationsScreen'
 import { BibleVersionDialog } from '@/features/bible-version/BibleVersionDialog'
 import { CongratsDialog } from '@/features/congrats/CongratsDialog'
 import { ContactSupportDialog } from '@/features/contact-support/ContactSupportDialog'
@@ -32,6 +33,7 @@ function renderScreen(route: JsRoute, controls: ScreenControls) {
   if (route.kind === 'day' && route.day) return <DayScreen route={route.day} />
   if (route.kind === 'read' && route.read) return <ReadScreen route={route.read} />
   if (route.kind === 'release_notes') return <ReleaseNotesScreen />
+  if (route.kind === 'annotations') return <AnnotationsScreen />
   if (route.kind === 'paywall' && route.paywall) return <PaywallScreen route={route.paywall} />
   return <UnsupportedRouteScreen onBack={controls.onBack} />
 }

@@ -22,3 +22,4 @@ None.
 ## Notes
 
 - The other filters stay as they were.
+- The React web app keeps the search field always visible, like the wide layout, so it never fires this event.

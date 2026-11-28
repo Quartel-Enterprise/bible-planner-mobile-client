@@ -136,7 +136,7 @@ class DayPresenter(
         minute: Int,
     ) {
         val loaded = loadedState ?: return
-        val utcDateMillis = date.toUtcDateMillis() ?: return
+        val utcDateMillis = date.toLocalDateOrNull()?.toUtcMillis() ?: return
         if (!loaded.datePickerUiState.selectableDates.isSelectableDate(utcDateMillis)) return
         if (hour !in 0..23 || minute !in 0..59) return
         send(DayUiEvent.OnDateSelected(utcDateMillis))

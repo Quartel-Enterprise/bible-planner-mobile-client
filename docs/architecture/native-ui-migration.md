@@ -227,7 +227,7 @@ JS analogue of `RootAppNavDisplay`: it has the stack follow the `Navigator`'s co
 exactly one), tracks the destination on top, and reports the entries as `JsRoute`s: an `id` (a number each route keeps
 while it is on the stack, since a plain `object` route has no readable `toString()` on JS), a `kind` (`"main"`, `"day"`,
 `"delete_notes"`, `"theme"`, `"app_language"`, `"contact_support"`, `"read"`, `"release_notes"`, `"bible_version"`,
-`"edit_plan_start_date"`, `"study_suggestion"`, `"reader_appearance"`, `"login"`, `"login_warning"`,
+`"edit_plan_start_date"`, `"study_suggestion"`, `"reader_appearance"`, `"annotations"`, `"login"`, `"login_warning"`,
 `"login_sync_nudge"`, `"paywall"`, `"paywall_teaser"`, `"congrats"`, `"subscription_details"`, or `"unsupported"` for a
 route the web doesn't draw yet) and the route's arguments in the field named
 after its kind (`JsDayRoute`), which the screen's presenter takes back (`new DayPresenter(route.day)`), so TypeScript
@@ -262,7 +262,13 @@ and note icons, the read button and the chapters around in a bottom bar, the AI 
 which asks for the chapters before and after as the page reaches its ends and keeps the text in place when one is
 added above. It doesn't select verses yet, since the shared selection panel isn't drawn on the web, and leaves out
 listening, whose audio player has no web implementation (`UnsupportedChapterAudioPlayer`), the ruler and focused
-verse aids, and the day completion banner, whose content comes from the banner's own ViewModel. The other screens come feature by feature.
+verse aids, and the day completion banner, whose content comes from the banner's own ViewModel.
+The Profile tab's annotations row opens the annotations route (`src/features/annotations`, over
+`AnnotationsPresenter`): the search field stays visible as in the other UIs' wide layout, so the web never sends the
+search's open and close events; the book, period and item menus report opening and dismissal like Android's dropdowns,
+but not the close that follows a pick (`useReportedMenu`); the custom range is one form with two browser date inputs;
+and a passage opens the reader at its verses through the back stack, while its note editor, sharing and the free notes
+warning show the placeholder until they are drawn. The other screens come feature by feature.
 A screen's components take the presenter's values through local interfaces (`model.ts`) and its `handle...` methods
 through an events interface, so their tests pass plain objects and a fake. Book names
 come from the shared Compose resources through `loadBookNames()` and `useBookNames`, and book group and testament
