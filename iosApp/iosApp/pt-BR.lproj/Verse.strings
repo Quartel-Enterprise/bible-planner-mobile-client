@@ -1,0 +1,43 @@
+/* Strings of the SwiftUI verse selection panel, its delete color alert and the share sheet. */
+
+/* Selection panel */
+"verse_reference" = "%1$@ %2$ld:%3$@";
+"close" = "Fechar";
+"save_verses" = "Salvar";
+"saved_verses" = "Salvo";
+"add_note" = "Anotação";
+"view_note" = "Ver anotação";
+"share" = "Compartilhar";
+"copy" = "Copiar";
+"copied_to_clipboard" = "Copiado para a área de transferência";
+"pro_only" = "Só no Pro";
+"color_teal" = "Azul-petróleo";
+"color_green" = "Verde";
+"color_yellow" = "Amarelo";
+"color_pink" = "Rosa";
+"color_orange" = "Laranja";
+"color_purple" = "Roxo";
+
+/* Custom colors */
+"custom_color" = "Cor personalizada";
+"custom_color_hint" = "Segure uma cor personalizada para removê-la da paleta";
+"remove_custom_color" = "Remover da paleta";
+"hue" = "Matiz";
+"lightness" = "Luminosidade";
+"cancel" = "Cancelar";
+"apply_color" = "Aplicar cor";
+
+/* Delete color alert */
+"delete_highlight_color_title" = "Excluir esta cor?";
+"delete_highlight_color_message" = "Você pode tirar a cor da paleta mantendo os destaques já feitos com ela, ou excluir tudo.";
+"delete_color_keep_highlights" = "Excluir cor e manter destaques";
+"delete_color_and_highlights" = "Excluir cor e destaques";
+"highlight_color_removed_kept" = "Cor removida da paleta. Destaques mantidos";
+"highlight_color_removed" = "Cor personalizada removida";
+
+/* Share sheet */
+"share_verse_title" = "Compartilhar";
+"share_as_text" = "Como texto";
+"share_as_text_description" = "Enviar o trecho pelo compartilhamento do sistema";
+"share_as_image" = "Como imagem";
+"share_as_image_description" = "Cartão para Stories e status do WhatsApp";
