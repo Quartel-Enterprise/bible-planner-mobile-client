@@ -61,9 +61,10 @@ describe('isLocale', () => {
 })
 
 describe('applyDocumentLocale', () => {
-  it('sets the document language', () => {
+  it('sets the document language and the title in it', () => {
     applyDocumentLocale('pt-BR')
 
     expect(document.documentElement.lang).toBe('pt-BR')
+    expect(document.title).toBe(messages['pt-BR'].appName)
   })
 })

@@ -5,9 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <title>Bible Planner</title>
-    <!-- Why: paints the first frame in the system's scheme; the stored theme replaces it once the app loads it. -->
+    <!--
+      Why: paints the first frame with the theme and contrast the app last applied (src/app/appearance.ts keeps them
+      under this key), or the system's scheme without them; the stored preferences replace them once the app loads.
+    -->
     <script>
-      document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      ;(function () {
+        var cached = {}
+        try {
+          cached = JSON.parse(localStorage.getItem('bibleplanner.appearance') || '{}') || {}
+        } catch (error) {}
+        var root = document.documentElement
+        var theme = cached.theme
+        root.dataset.theme =
+          theme === 'light' || theme === 'dark'
+            ? theme
+            : matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light'
+        if (cached.contrast === 'medium' || cached.contrast === 'high') root.dataset.contrast = cached.contrast
+      })()
     </script>
   </head>
   <body>

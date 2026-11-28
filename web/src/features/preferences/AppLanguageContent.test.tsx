@@ -22,16 +22,16 @@ describe('AppLanguageContent', () => {
   it('lists the languages in the page language, the selected one checked', () => {
     renderContent(aLanguageSelection({ selectedLanguage: 'pt-BR' }))
 
-    const names = screen.getAllByRole('radio').map((radio) => radio.closest('label')?.textContent)
+    const names = screen.getAllByRole('option').map((option) => option.textContent)
     expect(names).toEqual(['English', 'Portuguese (Brazil)', 'Spanish'])
-    expect(screen.getByRole('radio', { name: 'Portuguese (Brazil)' }).getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByRole('option', { name: 'Portuguese (Brazil)' }).getAttribute('aria-selected')).toBe('true')
   })
 
   it('selects a language once, and the ViewModel closes the sheet: no dismiss follows', () => {
     const events = renderContent(aLanguageSelection())
 
-    fireEvent.click(screen.getByRole('radio', { name: 'Spanish' }))
-    fireEvent.click(screen.getByRole('radio', { name: 'Portuguese (Brazil)' }))
+    fireEvent.click(screen.getByRole('option', { name: 'Spanish' }))
+    fireEvent.click(screen.getByRole('option', { name: 'Portuguese (Brazil)' }))
     fireEvent.click(screen.getByRole('button', { name: 'Done' }))
 
     expect(events.handleLanguageSelect).toHaveBeenCalledOnce()
@@ -39,10 +39,21 @@ describe('AppLanguageContent', () => {
     expect(events.handleDismiss).not.toHaveBeenCalled()
   })
 
+  it('moves between the languages with the arrow keys without switching or closing the sheet', () => {
+    const events = renderContent(aLanguageSelection())
+
+    fireEvent.keyDown(screen.getByRole('option', { name: 'English' }), { key: 'ArrowDown' })
+    fireEvent.keyDown(screen.getByRole('option', { name: 'Portuguese (Brazil)' }), { key: 'ArrowDown' })
+
+    expect(document.activeElement).toBe(screen.getByRole('option', { name: 'Spanish' }))
+    expect(events.handleLanguageSelect).not.toHaveBeenCalled()
+    expect(events.handleDismiss).not.toHaveBeenCalled()
+  })
+
   it('ignores a language the web lacks', () => {
     renderContent(aLanguageSelection({ languages: ['en', 'fr'] }))
 
-    expect(screen.getAllByRole('radio')).toHaveLength(1)
+    expect(screen.getAllByRole('option')).toHaveLength(1)
   })
 
   it('keeps syncing off when logged out, asking the ViewModel to explain instead', () => {
@@ -78,6 +89,6 @@ describe('AppLanguageContent', () => {
     )
 
     expect(screen.getByRole('dialog', { name: 'Idioma de la Aplicación' })).toBeTruthy()
-    expect(screen.getByRole('radio', { name: 'Español' })).toBeTruthy()
+    expect(screen.getByRole('option', { name: 'Español' })).toBeTruthy()
   })
 })

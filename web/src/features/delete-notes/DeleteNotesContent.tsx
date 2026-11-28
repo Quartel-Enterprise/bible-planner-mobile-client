@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { useMessages } from '@/i18n/I18nProvider'
 import { useOnce } from '@/lib/useOnce'
+import { useIsTopScreen } from '@/navigation/screenVisibility'
 
 /** The events the dialog sends: DeleteNotesPresenter's handle methods, or a test's fake. */
 export interface DeleteNotesEvents {
@@ -26,9 +27,11 @@ export function DeleteNotesContent({ events }: { events: DeleteNotesEvents }) {
   const { deleteNotes: strings } = useMessages()
   // Why: each event pops the back stack once it lands, so a second one (Escape after Delete) would pop the day too.
   const answer = useOnce()
+  // Why: closed while a screen pushed over it covers it, as every dialog entry is.
+  const isTop = useIsTopScreen()
   return (
     <AlertDialog
-      open
+      open={isTop}
       onOpenChange={(open) => {
         if (!open) {
           answer(() => {

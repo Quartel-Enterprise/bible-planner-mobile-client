@@ -4,7 +4,6 @@ import { useEffect, type ReactNode } from 'react'
 import { usePresenter, useWatch } from '@/bridge/usePresenter'
 import { I18nProvider, useLocale } from '@/i18n/I18nProvider'
 import { applyDocumentLocale } from '@/i18n/locale'
-import { messages } from '@/i18n/messages'
 import { useAppliedPreferences } from './appearance'
 
 /*
@@ -22,7 +21,6 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
   const locale = useAppliedPreferences(preferences, useLocale())
   useEffect(() => {
     applyDocumentLocale(locale)
-    document.title = messages[locale].appName
   }, [locale])
   return <I18nProvider locale={locale}>{children}</I18nProvider>
 }

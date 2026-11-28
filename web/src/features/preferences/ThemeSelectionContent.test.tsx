@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { I18nProvider } from '@/i18n/I18nProvider'
+import { ScreenVisibilityContext } from '@/navigation/screenVisibility'
 import type { ThemeSelection } from './model'
 import { aThemeSelection, fakeThemeEvents } from './testData'
 import { ThemeSelectionContent } from './ThemeSelectionContent'
@@ -22,9 +23,9 @@ describe('ThemeSelectionContent', () => {
   it('marks the active theme and selects another', () => {
     const events = renderContent(aThemeSelection())
 
-    expect(screen.getByRole('radio', { name: 'Dark' }).getAttribute('aria-checked')).toBe('true')
-    fireEvent.click(screen.getByRole('radio', { name: 'Light' }))
-    fireEvent.click(screen.getByRole('radio', { name: 'Dark' }))
+    expect(screen.getByRole('option', { name: 'Dark' }).getAttribute('aria-selected')).toBe('true')
+    fireEvent.click(screen.getByRole('option', { name: 'Light' }))
+    fireEvent.click(screen.getByRole('option', { name: 'Dark' }))
 
     expect(events.handleThemeSelect).toHaveBeenCalledOnce()
     expect(events.handleThemeSelect).toHaveBeenCalledWith('light')
@@ -87,6 +88,18 @@ describe('ThemeSelectionContent', () => {
     expect(events.handleDismiss).toHaveBeenCalledOnce()
   })
 
+  it('closes, without dismissing, while a screen it opened covers it', () => {
+    const events = fakeThemeEvents()
+    render(
+      <ScreenVisibilityContext value={false}>
+        <ThemeSelectionContent state={aThemeSelection()} events={events} />
+      </ScreenVisibilityContext>,
+    )
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(events.handleDismiss).not.toHaveBeenCalled()
+  })
+
   it('shows its strings in the provider locale', () => {
     render(
       <I18nProvider locale="pt-BR">
@@ -95,6 +108,6 @@ describe('ThemeSelectionContent', () => {
     )
 
     expect(screen.getByRole('dialog', { name: 'Tema' })).toBeTruthy()
-    expect(screen.getByRole('radio', { name: 'Escuro' })).toBeTruthy()
+    expect(screen.getByRole('option', { name: 'Escuro' })).toBeTruthy()
   })
 })

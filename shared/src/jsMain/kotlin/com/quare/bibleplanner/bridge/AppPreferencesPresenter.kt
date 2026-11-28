@@ -6,6 +6,7 @@ import com.quare.bibleplanner.core.preferences.themeselection.domain.usecase.Get
 import com.quare.bibleplanner.core.preferences.themeselection.domain.usecase.GetThemeOptionFlow
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.language.domain.usecase.GetAppLanguageFlow
+import com.quare.bibleplanner.core.utils.locale.toLocaleTag
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.combine

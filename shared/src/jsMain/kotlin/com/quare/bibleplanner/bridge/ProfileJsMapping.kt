@@ -1,10 +1,14 @@
 package com.quare.bibleplanner.bridge
 
+import com.quare.bibleplanner.core.preferences.studysuggestion.domain.model.StudySuggestionMode
 import com.quare.bibleplanner.core.preferences.studysuggestion.domain.model.StudySuggestionSettingsModel
 import com.quare.bibleplanner.core.profile.domain.model.AvatarSource
 import com.quare.bibleplanner.core.provider.billing.domain.model.SubscriptionStatus
+import com.quare.bibleplanner.core.utils.locale.toLocaleTag
 import com.quare.bibleplanner.feature.profile.domain.model.AccountStatusModel
 import com.quare.bibleplanner.feature.profile.presentation.model.AnnotationsSummaryModel
+import com.quare.bibleplanner.feature.profile.presentation.model.ProfileColorScheme
+import com.quare.bibleplanner.feature.profile.presentation.model.ProfileMessage
 import com.quare.bibleplanner.feature.profile.presentation.model.ProfileUiAction
 import com.quare.bibleplanner.feature.profile.presentation.model.ProfileUiState
 import software.quare.loadable.Loadable
@@ -22,7 +26,7 @@ internal fun ProfileUiState.toJs(): JsProfileState = JsProfileState(
     shouldShowDonateOption = shouldShowDonateOption.valueOrNull() == true,
     isInstagramLinkVisible = isInstagramLinkVisible.valueOrNull() == true,
     theme = theme.valueOrNull()?.toKey(),
-    colorScheme = colorScheme.valueOrNull()?.name?.lowercase(),
+    colorScheme = colorScheme.valueOrNull()?.toKey(),
     language = selectedLanguage.valueOrNull()?.toLocaleTag(),
     isBibleVersionLoading = bibleVersionName is Loadable.Loading,
     bibleVersionName = bibleVersionName.valueOrNull(),
@@ -41,7 +45,7 @@ internal fun ProfileUiState.toJs(): JsProfileState = JsProfileState(
 // Why: the Copy action has no sender in the ViewModel today, so the web leaves it out with the links.
 internal fun ProfileUiAction.toMessageKey(): String? = when (this) {
     ProfileUiAction.ShowNoProgressToDelete -> "no_progress_to_delete"
-    is ProfileUiAction.ShowSnackbar -> message.name.lowercase()
+    is ProfileUiAction.ShowSnackbar -> message.toKey()
     is ProfileUiAction.OpenLink, is ProfileUiAction.Copy -> null
 }
 
@@ -80,7 +84,30 @@ private fun createAccountWithoutUser(status: String): JsProfileAccount = JsProfi
     photoUrl = null,
 )
 
-private fun StudySuggestionSettingsModel.toKey(): String = if (isEnabled) mode.name.lowercase() else "disabled"
+private fun StudySuggestionSettingsModel.toKey(): String = if (isEnabled) {
+    when (mode) {
+        StudySuggestionMode.DIALOG -> "dialog"
+        StudySuggestionMode.BANNER -> "banner"
+    }
+} else {
+    "disabled"
+}
+
+// Why: the keys the web translates, spelled out so renaming an entry can't change them.
+private fun ProfileColorScheme.toKey(): String = when (this) {
+    ProfileColorScheme.DYNAMIC_COLORS -> "dynamic_colors"
+    ProfileColorScheme.STANDARD_CONTRAST -> "standard_contrast"
+    ProfileColorScheme.MEDIUM_CONTRAST -> "medium_contrast"
+    ProfileColorScheme.HIGH_CONTRAST -> "high_contrast"
+}
+
+private fun ProfileMessage.toKey(): String = when (this) {
+    ProfileMessage.DELETE_ACCOUNT_REQUIRES_INTERNET -> "delete_account_requires_internet"
+    ProfileMessage.LOGIN_REQUIRES_INTERNET -> "login_requires_internet"
+    ProfileMessage.LOGOUT_REQUIRES_INTERNET -> "logout_requires_internet"
+    ProfileMessage.UP_TO_DATE -> "up_to_date"
+    ProfileMessage.UPDATE_CHECK_FAILED -> "update_check_failed"
+}
 
 private fun AnnotationsSummaryModel.toJs(): JsAnnotationsSummary = JsAnnotationsSummary(
     highlightCount = highlightCount,

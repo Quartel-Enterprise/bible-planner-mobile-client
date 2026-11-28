@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { useIsTopScreen } from '@/navigation/screenVisibility'
 
 interface Props {
   title: string
@@ -17,9 +18,11 @@ interface Props {
  * stack, so closing it only sends the dismiss event, and the content scrolls when it is taller than the window.
  */
 export function SheetDialog({ title, doneLabel, onDismiss, children }: Props) {
+  // Why: a screen the sheet opened (its login warning) covers it; it closes meanwhile and comes back as it was left.
+  const isTop = useIsTopScreen()
   return (
     <Dialog
-      open
+      open={isTop}
       onOpenChange={(open) => {
         if (!open) onDismiss()
       }}

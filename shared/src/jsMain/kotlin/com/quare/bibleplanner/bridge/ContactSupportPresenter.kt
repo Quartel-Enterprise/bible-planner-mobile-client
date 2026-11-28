@@ -41,16 +41,13 @@ class ContactSupportPresenter {
         return JsWatch(watch::cancel)
     }
 
+    /*
+     * Why: the web says the address was copied once the browser's copy succeeds, so it doesn't watch NotifyEmailCopied,
+     * which the ViewModel sends right after this whether or not the copy works.
+     */
     fun observeCopy(onCopy: (String) -> Unit): JsWatch {
         val watch = holder.viewModel.actionWatcher.observe { action ->
             if (action is ContactSupportUiAction.Copy) onCopy(action.text)
-        }
-        return JsWatch(watch::cancel)
-    }
-
-    fun observeEmailCopied(onEmailCopied: () -> Unit): JsWatch {
-        val watch = holder.viewModel.actionWatcher.observe { action ->
-            if (action == ContactSupportUiAction.NotifyEmailCopied) onEmailCopied()
         }
         return JsWatch(watch::cancel)
     }

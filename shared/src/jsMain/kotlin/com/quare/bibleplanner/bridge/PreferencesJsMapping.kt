@@ -4,6 +4,7 @@ import com.quare.bibleplanner.core.model.theme.ContrastType
 import com.quare.bibleplanner.core.model.theme.Theme
 import com.quare.bibleplanner.core.provider.platform.Platform
 import com.quare.bibleplanner.core.utils.locale.Language
+import com.quare.bibleplanner.core.utils.locale.toLocaleTag
 import com.quare.bibleplanner.feature.applanguage.presentation.model.AppLanguageUiState
 import com.quare.bibleplanner.feature.contactsupport.domain.model.AccountStatusModel
 import com.quare.bibleplanner.feature.contactsupport.domain.model.SupportContact
@@ -17,19 +18,22 @@ import software.quare.loadable.valueOrNull
  * "standard", "medium" or "high". With the mapping of the preference sheets' presenters, it is kept out of the
  * @JsExport files, so the helpers stay out of the library's exports (where even private names clash).
  */
-internal fun Language.toLocaleTag(): String = when (this) {
-    Language.ENGLISH -> "en"
-    Language.PORTUGUESE_BRAZIL -> "pt-BR"
-    Language.SPANISH -> "es"
-}
-
 internal fun String.toLanguageOrNull(): Language? = Language.entries.find { it.toLocaleTag() == this }
 
-internal fun Theme.toKey(): String = name.lowercase()
+// Why: spelled out instead of derived from the enum names, so renaming an entry can't change what the web reads.
+internal fun Theme.toKey(): String = when (this) {
+    Theme.LIGHT -> "light"
+    Theme.DARK -> "dark"
+    Theme.SYSTEM -> "system"
+}
 
 internal fun String.toThemeOrNull(): Theme? = Theme.entries.find { it.toKey() == this }
 
-internal fun ContrastType.toKey(): String = name.lowercase()
+internal fun ContrastType.toKey(): String = when (this) {
+    ContrastType.Standard -> "standard"
+    ContrastType.Medium -> "medium"
+    ContrastType.High -> "high"
+}
 
 internal fun String.toContrastTypeOrNull(): ContrastType? = ContrastType.entries.find { it.toKey() == this }
 

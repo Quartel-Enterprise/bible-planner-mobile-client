@@ -13,7 +13,7 @@ import org.koin.mp.KoinPlatform
  * Why: TypeScript can't use the sealed account status, a Loadable, a LocalDate or an enum, so the profile crosses as
  * plain values. A preference is null while it loads; the ones that can be empty once loaded (the Bible version, the
  * plan's start date) say so with their own loading flag. subscription is "loading", "free", "pro", or "none" where
- * the platform has no billing; theme and colorScheme are the lowercase Theme and ProfileColorScheme names ("dark",
+ * the platform has no billing; theme and colorScheme are keys of the Theme and ProfileColorScheme entries ("dark",
  * "dynamic_colors"), language the locale tag ("pt-BR"), studySuggestion "disabled", "dialog" or "banner", and the dates
  * ISO dates ("2026-01-31").
  */
@@ -78,7 +78,7 @@ class ProfilePresenter {
     }
 
     /*
-     * Why: a snackbar of the shared screen, by key: "no_progress_to_delete", or a ProfileMessage name in lowercase
+     * Why: a snackbar of the shared screen, by key: "no_progress_to_delete", or a key per ProfileMessage
      * ("login_requires_internet", "up_to_date"), which the web translates.
      */
     fun observeMessage(onMessage: (String) -> Unit): JsWatch {

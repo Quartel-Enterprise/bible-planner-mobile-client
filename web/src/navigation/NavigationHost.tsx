@@ -1,4 +1,4 @@
-import { Fragment, memo, useLayoutEffect, useMemo, useRef, type FocusEvent, type ReactNode } from 'react'
+import { memo, useLayoutEffect, useMemo, useRef, type FocusEvent, type ReactNode } from 'react'
 
 import type { Route } from './model'
 import { ScreenVisibilityContext } from './screenVisibility'
@@ -103,8 +103,10 @@ const ScreenEntry = memo(
 
 /*
  * Why: the web's NavDisplay over the shared back stack. Every entry stays mounted, as each keeps its ViewModel on the
- * other platforms, so a screen comes back as it was left; only the top screen shows, with the dialogs above it. An
- * entry leaves (and disposes its presenter) when the stack pops it.
+ * other platforms, so a screen comes back as it was left; only the top screen shows, with the dialogs above it. A dialog
+ * entry under the top screen stays mounted too, told through useIsTopScreen that it is covered, so it closes until the
+ * screen above it pops (a theme sheet under its login warning). An entry leaves (and disposes its presenter) when the
+ * stack pops it.
  */
 export function NavigationHost<R extends Route>({ stack, renderScreen, renderDialog, onBack }: Props<R>) {
   const screenIndex = topScreenIndex(stack)
@@ -116,7 +118,12 @@ export function NavigationHost<R extends Route>({ stack, renderScreen, renderDia
     <div ref={rootRef} onFocus={onFocus}>
       {stack.map((route, index) => {
         if (isDialogRoute(route)) {
-          return index > screenIndex ? <Fragment key={route.id}>{renderDialog(route)}</Fragment> : null
+          // Why: a dialog a pushed screen covers stays mounted, keeping its ViewModel, and closes while it is covered.
+          return (
+            <ScreenVisibilityContext key={route.id} value={index > screenIndex}>
+              {renderDialog(route)}
+            </ScreenVisibilityContext>
+          )
         }
         return (
           <div key={route.id} data-route-id={route.id} hidden={index !== screenIndex} tabIndex={-1} className="outline-none">

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { useState } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { useEffect, useState } from 'react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { NavigationHost, type ScreenControls } from './NavigationHost'
 import type { Route } from './model'
@@ -32,12 +32,38 @@ function Screen({ route, controls }: { route: Route; controls: ScreenControls })
   )
 }
 
+/** How many times each dialog entry mounted, so a test sees one kept mounted while covered. */
+const dialogMounts = new Map<string, number>()
+
+/** A dialog entry with state of its own, drawn only while it is on top, as the real sheets close while covered. */
+function Dialog({ route }: { route: Route }) {
+  const [edits, setEdits] = useState(0)
+  const isTop = useIsTopScreen()
+  useEffect(() => {
+    dialogMounts.set(route.id, (dialogMounts.get(route.id) ?? 0) + 1)
+  }, [route.id])
+  if (!isTop) return null
+  return (
+    <div role="dialog" aria-label={route.id}>
+      <button
+        type="button"
+        onClick={() => {
+          setEdits(edits + 1)
+        }}
+      >
+        {`Edit ${route.id}`}
+      </button>
+      <p>{`${route.id} edited ${String(edits)}`}</p>
+    </div>
+  )
+}
+
 function renderHost(stack: readonly Route[], onBack = vi.fn<() => void>()) {
   const host = (next: readonly Route[]) => (
     <NavigationHost
       stack={next}
       renderScreen={(route, controls) => <Screen route={route} controls={controls} />}
-      renderDialog={(route) => <div role="dialog" aria-label={route.id} />}
+      renderDialog={(route) => <Dialog route={route} />}
       onBack={onBack}
     />
   )
@@ -55,6 +81,10 @@ function visibleHeadings(): string[] {
 }
 
 describe('NavigationHost', () => {
+  beforeEach(() => {
+    dialogMounts.clear()
+  })
+
   it('shows only the top screen and keeps the ones below mounted', () => {
     renderHost([aRoute('main'), aRoute('day')])
 
@@ -78,14 +108,18 @@ describe('NavigationHost', () => {
     expect(screen.getByRole('dialog', { name: 'contact_support' })).toBeTruthy()
   })
 
-  it('hides a sheet while a screen it opened covers it, and shows it again once popped', () => {
-    const { rerender } = renderHost([aRoute('main'), aRoute('theme'), aRoute('warning', 'unsupported')])
+  it('keeps a sheet mounted but closed while a screen it opened covers it, and shows it again as it was', () => {
+    const { rerender } = renderHost([aRoute('main'), aRoute('theme')])
+    fireEvent.click(screen.getByRole('button', { name: 'Edit theme' }))
 
+    rerender([aRoute('main'), aRoute('theme'), aRoute('warning', 'unsupported')])
     expect(screen.queryByRole('dialog', { name: 'theme' })).toBeNull()
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Not available on the web yet')
 
     rerender([aRoute('main'), aRoute('theme')])
 
-    expect(screen.getByRole('dialog', { name: 'theme' })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: 'theme' }).textContent).toContain('theme edited 1')
+    expect(dialogMounts.get('theme')).toBe(1)
     expect(visibleHeadings()).toEqual(['main'])
   })
 

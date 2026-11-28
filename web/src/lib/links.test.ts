@@ -33,33 +33,30 @@ describe('copyText', () => {
     vi.restoreAllMocks()
   })
 
-  it('writes the text to the clipboard', () => {
+  it('writes the text to the clipboard and says it did', async () => {
     const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue()
     vi.stubGlobal('navigator', { clipboard: { writeText } })
 
-    copyText('support@example.com')
+    const copied = await copyText('support@example.com')
 
     expect(writeText).toHaveBeenCalledWith('support@example.com')
+    expect(copied).toBe(true)
   })
 
-  it('logs instead of throwing where the page has no clipboard', () => {
+  it('logs and says it failed where the page has no clipboard', async () => {
     vi.stubGlobal('navigator', {})
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
-    expect(() => {
-      copyText('support@example.com')
-    }).not.toThrow()
+    await expect(copyText('support@example.com')).resolves.toBe(false)
     expect(log).toHaveBeenCalledOnce()
   })
 
-  it('logs a refused copy instead of throwing', async () => {
+  it('logs a refused copy and says it failed', async () => {
     const error = new Error('denied')
     vi.stubGlobal('navigator', { clipboard: { writeText: () => Promise.reject(error) } })
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
-    copyText('support@example.com')
-    await Promise.resolve()
-    await Promise.resolve()
+    await expect(copyText('support@example.com')).resolves.toBe(false)
 
     expect(log).toHaveBeenCalledWith('Copying to the clipboard failed', error)
   })

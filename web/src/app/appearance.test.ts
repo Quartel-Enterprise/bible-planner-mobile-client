@@ -1,7 +1,15 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { applyAppearance, resolveColorScheme, useAppliedPreferences, type AppPreferences } from './appearance'
+import {
+  APPEARANCE_STORAGE_KEY,
+  applyAppearance,
+  cacheAppearance,
+  readCachedAppearance,
+  resolveColorScheme,
+  useAppliedPreferences,
+  type AppPreferences,
+} from './appearance'
 
 function prefs(overrides: Partial<AppPreferences> = {}): AppPreferences {
   return { theme: 'system', contrast: 'standard', locale: 'en', ...overrides }
@@ -42,9 +50,47 @@ describe('applyAppearance', () => {
   })
 })
 
+describe('the cached appearance', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    localStorage.clear()
+  })
+
+  it('reads back the theme and contrast it cached', () => {
+    cacheAppearance({ theme: 'dark', contrast: 'high' })
+
+    expect(readCachedAppearance()).toEqual({ theme: 'dark', contrast: 'high' })
+  })
+
+  it('gives the system theme and the standard contrast when nothing or something else is stored', () => {
+    expect(readCachedAppearance()).toEqual({ theme: 'system', contrast: 'standard' })
+
+    localStorage.setItem(APPEARANCE_STORAGE_KEY, 'not json')
+    expect(readCachedAppearance()).toEqual({ theme: 'system', contrast: 'standard' })
+
+    localStorage.setItem(APPEARANCE_STORAGE_KEY, JSON.stringify({ theme: 3 }))
+    expect(readCachedAppearance()).toEqual({ theme: 'system', contrast: 'standard' })
+  })
+
+  it('neither throws nor caches when the storage is blocked', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+
+    expect(() => {
+      cacheAppearance({ theme: 'dark', contrast: 'high' })
+    }).not.toThrow()
+    expect(readCachedAppearance()).toEqual({ theme: 'system', contrast: 'standard' })
+  })
+})
+
 describe('useAppliedPreferences', () => {
   afterEach(() => {
     vi.restoreAllMocks()
+    localStorage.clear()
     delete document.documentElement.dataset.theme
     delete document.documentElement.dataset.contrast
   })
@@ -76,6 +122,28 @@ describe('useAppliedPreferences', () => {
     expect(result.current).toBe('es')
     expect(document.documentElement.dataset.theme).toBe('dark')
     expect(document.documentElement.dataset.contrast).toBeUndefined()
+  })
+
+  it('keeps the last applied theme and contrast until the preferences load', () => {
+    fakeSystemScheme(true)
+    cacheAppearance({ theme: 'light', contrast: 'high' })
+
+    renderHook(() => useAppliedPreferences(null, 'es'))
+
+    expect(document.documentElement.dataset.theme).toBe('light')
+    expect(document.documentElement.dataset.contrast).toBe('high')
+  })
+
+  it('caches the theme and contrast once the preferences load, not before', () => {
+    fakeSystemScheme(false)
+    const { rerender } = renderHook(({ preferences }) => useAppliedPreferences(preferences, 'en'), {
+      initialProps: { preferences: null as AppPreferences | null },
+    })
+    expect(localStorage.getItem(APPEARANCE_STORAGE_KEY)).toBeNull()
+
+    rerender({ preferences: prefs({ theme: 'dark', contrast: 'medium' }) })
+
+    expect(readCachedAppearance()).toEqual({ theme: 'dark', contrast: 'medium' })
   })
 
   it('applies the stored theme and contrast, and gives the stored language', () => {
