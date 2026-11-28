@@ -1,59 +1,45 @@
-import { MainPresenter, type JsMainTab } from 'bibleplanner-shared'
-import { useEffect, useRef } from 'react'
+import { NavigationPresenter, type JsRoute } from 'bibleplanner-shared'
+import { useCallback } from 'react'
 
+import { LoadingState } from '@/components/LoadingState'
 import { usePresenter, useWatch } from '@/bridge/usePresenter'
-import { MainTabList } from '@/app/MainTabList'
-import { ReadingPlanScreen } from '@/features/reading-plan/ReadingPlanScreen'
-import { useMessages } from '@/i18n/I18nProvider'
+import { MainScreen } from '@/app/MainScreen'
+import { DayScreen } from '@/features/day/DayScreen'
+import { DeleteNotesDialog } from '@/features/delete-notes/DeleteNotesDialog'
+import { NavigationHost, type ScreenControls } from '@/navigation/NavigationHost'
+import { UnsupportedRouteScreen } from '@/navigation/UnsupportedRouteScreen'
+import { useHistorySync } from '@/navigation/useHistorySync'
 
-/*
- * Why: the main screen's tabs come from its shared ViewModel; until the web has navigation the Plans tab, the first
- * screen migrated, is the one shown, and the other tabs are listed without a way to open them.
- */
-/*
- * Why: the header wraps to two rows on a narrow screen, so what scrolls under it (a week the plan jumps to, the sticky
- * overview) reads its real height from --header-height instead of assuming one row.
- */
-function useHeaderHeightVariable() {
-  const headerRef = useRef<HTMLElement>(null)
-  useEffect(() => {
-    const header = headerRef.current
-    if (!header || typeof ResizeObserver === 'undefined') return
-    const root = document.documentElement
-    const observer = new ResizeObserver(() => {
-      root.style.setProperty('--header-height', `${String(header.offsetHeight)}px`)
-    })
-    observer.observe(header)
-    return () => {
-      observer.disconnect()
-      root.style.removeProperty('--header-height')
-    }
-  }, [])
-  return headerRef
+function renderScreen(route: JsRoute, controls: ScreenControls) {
+  if (route.kind === 'main') return <MainScreen />
+  if (route.kind === 'day' && route.day) return <DayScreen route={route.day} />
+  return <UnsupportedRouteScreen onBack={controls.onBack} />
 }
 
-export function App() {
-  const strings = useMessages()
-  const presenter = usePresenter(() => new MainPresenter())
-  const tabs = useWatch(presenter, (p, onChange: (tabs: JsMainTab[]) => void) => p.observeTabs(onChange))
-  const headerRef = useHeaderHeightVariable()
+function renderDialog(route: JsRoute) {
+  if (route.kind === 'delete_notes' && route.deleteNotes) return <DeleteNotesDialog route={route.deleteNotes} />
+  return null
+}
 
+/**
+ * The app: the screens of the shared back stack, which the presenters' ViewModels push and pop as on the other
+ * platforms, with the browser's back and forward buttons moving through them.
+ */
+export function App() {
+  const navigation = usePresenter(() => new NavigationPresenter())
+  const stack = useWatch(navigation, (p, onChange: (stack: JsRoute[]) => void) => p.observeStack(onChange))
+  useHistorySync(navigation, stack?.length ?? null)
+  // Why: stable, so the screens NavigationHost keeps mounted don't re-render on every change of the stack.
+  const onBack = useCallback(() => {
+    navigation?.navigateBack()
+  }, [navigation])
   return (
     <div className="min-h-svh bg-background text-foreground">
-      <header ref={headerRef} className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <p className="text-lg font-semibold">{strings.appName}</p>
-          {tabs && (
-            <nav>
-              <MainTabList tabs={tabs} currentKey="plans" />
-            </nav>
-          )}
-        </div>
-      </header>
-      <main className="mx-auto max-w-6xl px-4 py-6">
-        <h1 className="sr-only">{strings.tabs.plans}</h1>
-        <ReadingPlanScreen />
-      </main>
+      {navigation && stack ? (
+        <NavigationHost stack={stack} renderScreen={renderScreen} renderDialog={renderDialog} onBack={onBack} />
+      ) : (
+        <LoadingState />
+      )}
     </div>
   )
 }

@@ -82,6 +82,7 @@ export interface ReadingPlanEvents {
   handlePlanClick(plan: string): void
   handleWeekExpandClick(weekNumber: number): void
   handleDayReadClick(weekNumber: number, dayNumber: number): void
+  handleDayClick(weekNumber: number, dayNumber: number): void
   handleToggleUpcomingExpanded(): void
   handleToggleCompletedExpanded(): void
   handleSkipToTodayClick(): void
@@ -89,5 +90,4 @@ export interface ReadingPlanEvents {
   handleFlashCompleted(): void
 }
 
-/** Book names by BookId name ("GEN"), from the shared resources. */
-export type BookNames = ReadonlyMap<string, string>
+export type { BookNames } from '@/lib/format'

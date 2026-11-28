@@ -29,27 +29,60 @@ function getTabLabel(tab: MainTab, labels: Messages['tabs']): string {
   return isTabKey(tab.key) ? labels[tab.key] : tab.key
 }
 
+const tabItemClass = 'flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium [&_svg]:size-4'
+
 /**
- * Lists the tabs as plain items, the shown one marked current: they become links once the web has navigation.
+ * Lists the tabs, the shown one marked current. A tab the web already draws (selectableKeys) is a button that shows it;
+ * the others stay plain items until their screens come to the web.
  */
-export function MainTabList({ tabs, currentKey }: { tabs: readonly MainTab[]; currentKey?: string }) {
+export function MainTabList({
+  tabs,
+  currentKey,
+  selectableKeys = [],
+  onTabSelect,
+}: {
+  tabs: readonly MainTab[]
+  currentKey?: string
+  selectableKeys?: readonly string[]
+  onTabSelect?: (key: string) => void
+}) {
   const { tabs: labels } = useMessages()
   return (
     <ul className="flex gap-2">
       {tabs.map((tab) => {
         const Icon = isTabKey(tab.key) ? tabIcons[tab.key] : CircleUser
         const isCurrent = tab.key === currentKey
-        return (
-          <li
-            key={tab.key}
-            aria-current={isCurrent ? 'page' : undefined}
-            className={cn(
-              'flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium [&_svg]:size-4',
-              isCurrent ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground',
-            )}
-          >
+        const content = (
+          <>
             <Icon aria-hidden />
             {getTabLabel(tab, labels)}
+          </>
+        )
+        const colors = isCurrent ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'
+        if (onTabSelect && selectableKeys.includes(tab.key)) {
+          return (
+            <li key={tab.key}>
+              <button
+                type="button"
+                aria-current={isCurrent ? 'page' : undefined}
+                onClick={() => {
+                  if (!isCurrent) onTabSelect(tab.key)
+                }}
+                className={cn(
+                  tabItemClass,
+                  colors,
+                  'transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                  !isCurrent && 'hover:bg-secondary/80',
+                )}
+              >
+                {content}
+              </button>
+            </li>
+          )
+        }
+        return (
+          <li key={tab.key} aria-current={isCurrent ? 'page' : undefined} className={cn(tabItemClass, colors)}>
+            {content}
           </li>
         )
       })}
