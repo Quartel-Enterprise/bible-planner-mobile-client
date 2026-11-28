@@ -56,4 +56,20 @@ describe('MainTabList', () => {
 
     expect(screen.queryByRole('button')).toBeNull()
   })
+
+  it('marks the shown tab as the current page', () => {
+    render(
+      <MainTabList
+        tabs={[
+          { key: 'plans', profileName: null },
+          { key: 'books', profileName: null },
+        ]}
+        currentKey="plans"
+      />,
+    )
+
+    const [plans, books] = screen.getAllByRole('listitem')
+    expect(plans?.getAttribute('aria-current')).toBe('page')
+    expect(books?.hasAttribute('aria-current')).toBe(false)
+  })
 })
