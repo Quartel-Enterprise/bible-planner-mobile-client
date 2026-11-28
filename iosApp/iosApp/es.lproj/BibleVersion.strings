@@ -1,0 +1,23 @@
+/* Strings of the SwiftUI Bible version sheet and the pending Bible updates sheet. */
+
+"title" = "Versión de la Biblia";
+"description" = "Descarga para leer sin conexión y elige tu versión predeterminada.";
+"download" = "Descargar";
+"pause" = "Pausar";
+"resume" = "Reanudar";
+"delete" = "Eliminar";
+"update" = "Actualizar";
+"downloaded" = "Descargado";
+"downloading_progress" = "Descargando %@";
+"paused_progress" = "Pausado %@";
+"tap_to_download" = "Toca para descargar";
+"update_available" = "Actualización disponible";
+"status_with_size" = "%1$@ · %2$@";
+"size_progress" = "%1$@ de %2$@";
+"load_error" = "No pudimos descargar las versiones de la Biblia a su dispositivo. Verifique su conexión a Internet e intente nuevamente.";
+"try_again" = "Intentar Nuevamente";
+"updates_available" = "Actualizaciones disponibles";
+"updates_description" = "Nuevas revisiones para versiones que descargaste. Elige cuáles actualizar.";
+"update_count" = "Actualizar (%ld)";
+"cancel" = "Cancelar";
+"done" = "OK";

@@ -22,3 +22,4 @@ None.
 ## Notes
 
 - Generic dismiss callback: treat volumes directionally, like [plan_overflow_dismissed](plan_overflow_dismissed.md).
+- The iOS app draws this menu with SwiftUI's native `Menu`, which doesn't report opening or closing, so iOS app versions from the SwiftUI annotations screen on never send it.

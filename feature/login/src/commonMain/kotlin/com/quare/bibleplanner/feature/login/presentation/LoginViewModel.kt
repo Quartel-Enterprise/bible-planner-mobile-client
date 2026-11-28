@@ -2,6 +2,7 @@ package com.quare.bibleplanner.feature.login.presentation
 
 import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
@@ -46,6 +47,11 @@ class LoginViewModel internal constructor(
 
     val uiAction: SharedFlow<LoginUiAction>
         field = MutableSharedFlow<LoginUiAction>()
+
+    // Why: SwiftUI can't collect a Flow; it observes the screen through these, built only when it asks for them.
+    val stateWatcher: FlowWatcher<LoginUiState> by lazy { FlowWatcher(state, viewModelScope) }
+
+    val actionWatcher: FlowWatcher<LoginUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     init {
         observe(observeAuthenticatedUserId()) { userId ->

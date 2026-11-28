@@ -9,12 +9,13 @@ import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.core.model.navigation.AppBackStack
 import org.koin.compose.koinInject
 
-private const val SHEET_KEY = "native_sheet_screen"
+internal const val NATIVE_SHEET_KEY = "native_sheet_screen"
 
 /*
  * Why: the entry draws nothing in Compose; its screen lives in the entry's ViewModelStore like any native screen, and
- * is presented only while no Compose route is above it. A Compose sheet or dialog opened from it (the login warning)
- * would otherwise show behind the UIKit sheet, so the sheet steps aside and comes back when that route is popped.
+ * is presented only while no Compose route is above it. A Compose sheet or dialog opened from it (deleting a Bible
+ * version) would otherwise show behind the UIKit sheet, so the sheet steps aside and comes back when that route is
+ * popped.
  */
 @Composable
 internal fun NativeSheetContent(
@@ -22,10 +23,23 @@ internal fun NativeSheetContent(
     createScreen: () -> NativeSheetScreen,
     isNativeSheet: (NavKey) -> Boolean,
 ) {
-    val screen = rememberNativeScreen(
-        key = SHEET_KEY,
-        createScreen = createScreen,
+    NativeSheetContent(
+        route = route,
+        screen = rememberNativeScreen(
+            key = NATIVE_SHEET_KEY,
+            createScreen = createScreen,
+        ),
+        isNativeSheet = isNativeSheet,
     )
+}
+
+// Why: an entry that also talks to its sheet (the login's sign-in states) keeps it from here and presents it below.
+@Composable
+internal fun NativeSheetContent(
+    route: NavKey,
+    screen: NativeSheetScreen,
+    isNativeSheet: (NavKey) -> Boolean,
+) {
     if (screen is NativeWideLayoutAware) {
         WideLayoutEffect(screen)
     }

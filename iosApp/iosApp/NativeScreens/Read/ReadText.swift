@@ -130,12 +130,21 @@ enum PresetHighlightKind: String {
     }
 
     var background: Color {
+        color(opacity: backgroundOpacity)
+    }
+
+    /// The opaque color a color filter's swatch shows.
+    var swatch: Color {
+        color(opacity: 1)
+    }
+
+    private func color(opacity: Double) -> Color {
         Color(
             .sRGB,
             red: Double((rgb >> 16) & 0xFF) / 255,
             green: Double((rgb >> 8) & 0xFF) / 255,
             blue: Double(rgb & 0xFF) / 255,
-            opacity: backgroundOpacity
+            opacity: opacity
         )
     }
 }
@@ -149,15 +158,25 @@ enum ReadHighlight {
         if let preset = color as? HighlightColorPreset {
             return PresetHighlightKind(rawValue: preset.preset.name)?.background
         }
-        if let custom = color as? HighlightColorCustom {
-            return hsl(
-                hue: Double(custom.hue),
-                saturation: customSaturation,
-                lightness: Double(custom.lightness) / 100,
-                opacity: customOpacity
-            )
+        return custom(color, opacity: customOpacity)
+    }
+
+    /// The opaque color of a highlight, as a color filter's swatch shows it.
+    static func swatch(_ color: any HighlightColor) -> Color {
+        if let preset = color as? HighlightColorPreset {
+            return PresetHighlightKind(rawValue: preset.preset.name)?.swatch ?? .secondary
         }
-        return nil
+        return custom(color, opacity: 1) ?? .secondary
+    }
+
+    private static func custom(_ color: (any HighlightColor)?, opacity: Double) -> Color? {
+        guard let custom = color as? HighlightColorCustom else { return nil }
+        return hsl(
+            hue: Double(custom.hue),
+            saturation: customSaturation,
+            lightness: Double(custom.lightness) / 100,
+            opacity: opacity
+        )
     }
 
     /// Compose's `Color.hsl`, which a custom highlight stores its color as.

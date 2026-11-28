@@ -1,0 +1,8 @@
+/* Strings of the SwiftUI notification permission alert. */
+
+"title" = "Ativar notificações";
+"explanation" = "Permita notificações para receber atualizações sobre o progresso do download da Bíblia, mesmo quando o app estiver fechado.";
+"accept" = "Aceitar";
+"decline" = "Agora não";
+"settings_message" = "As notificações estão desativadas. Por favor, ative-as nas configurações do seu dispositivo para receber atualizações do download da Bíblia.";
+"open_settings" = "Abrir configurações";

@@ -1,0 +1,11 @@
+/* Strings of the SwiftUI verse note sheet, copied from the Android verse note sheet. */
+
+"title" = "Note";
+"edit_title" = "Edit note";
+"delete" = "Delete note";
+"delete_title" = "Delete the note on %1$@?";
+"delete_body" = "The text of this note will be deleted. The verses stay available in the reader.";
+"delete_confirm" = "Delete";
+"delete_cancel" = "Cancel";
+"save" = "Save";
+"placeholder" = "Write your reflection, prayer or observation about this passage…";

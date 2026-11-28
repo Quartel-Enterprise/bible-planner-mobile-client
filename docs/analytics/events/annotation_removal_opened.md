@@ -6,7 +6,7 @@ The removal confirmation of an annotation was opened.
 
 ## When it fires
 
-The user picks Remove in a row's menu.
+The user picks Remove in a row's menu. The iOS app also sends it from the row's long-press menu and its swipe action.
 
 ## Trigger source
 

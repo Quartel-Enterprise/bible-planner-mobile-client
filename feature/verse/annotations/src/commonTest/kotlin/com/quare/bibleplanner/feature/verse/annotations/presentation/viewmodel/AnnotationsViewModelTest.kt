@@ -29,6 +29,7 @@ import com.quare.bibleplanner.feature.verse.annotations.presentation.model.Annot
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationsUiEvent
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationsUiState
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.OtherVersionAnnotationsUiModel
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -429,6 +430,78 @@ internal class AnnotationsViewModelTest {
     }
 
     @Test
+    fun `GIVEN the range picker WHEN applying twice THEN keeps the first range and tracks it once`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareLoadedScenario()
+            viewModel.onEvent(AnnotationsUiEvent.OnPeriodSelected(AnnotationPeriod.CUSTOM))
+            val firstRange = AnnotationsUiEvent.OnCustomRangeApply(
+                startUtcMillis = utcMillisOf(day = 20),
+                endUtcMillis = utcMillisOf(day = 26),
+            )
+
+            // When
+            viewModel.onEvent(firstRange)
+            viewModel.onEvent(
+                AnnotationsUiEvent.OnCustomRangeApply(
+                    startUtcMillis = utcMillisOf(day = 25),
+                    endUtcMillis = null,
+                ),
+            )
+
+            // Then
+            assertEquals(
+                expected = AnnotationDateRange(
+                    start = LocalDate(
+                        year = 2026,
+                        month = 9,
+                        day = 20,
+                    ),
+                    end = LocalDate(
+                        year = 2026,
+                        month = 9,
+                        day = 26,
+                    ),
+                ),
+                actual = states
+                    .last()
+                    .content
+                    .valueOrNull()
+                    ?.customRange,
+            )
+            assertEquals(
+                expected = 1,
+                actual = trackedEvents.count { it.first == AnalyticsEventNames.ANNOTATIONS_PERIOD_FILTER_CHANGED },
+            )
+        }
+
+    @Test
+    fun `GIVEN the range picker is closed WHEN a range is applied THEN keeps the period`() = runTest(testDispatcher) {
+        // Given
+        prepareLoadedScenario()
+
+        // When
+        viewModel.onEvent(
+            AnnotationsUiEvent.OnCustomRangeApply(
+                startUtcMillis = utcMillisOf(day = 25),
+                endUtcMillis = null,
+            ),
+        )
+
+        // Then
+        val content = states.last().content.valueOrNull()
+        assertEquals(
+            expected = AnnotationPeriod.ANY,
+            actual = content?.selectedPeriod,
+        )
+        assertNull(content?.customRange)
+        assertEquals(
+            expected = emptyList(),
+            actual = trackedEvents.filter { it.first == AnalyticsEventNames.ANNOTATIONS_PERIOD_FILTER_CHANGED },
+        )
+    }
+
+    @Test
     fun `GIVEN a colour WHEN tapping it twice THEN selects and clears it and tracks both`() = runTest(testDispatcher) {
         // Given
         prepareLoadedScenario()
@@ -513,7 +586,7 @@ internal class AnnotationsViewModelTest {
     @Test
     fun `GIVEN an item WHEN tapping it THEN opens its chapter with its read state`() = runTest(testDispatcher) {
         // Given
-        prepareLoadedScenario(isChapterRead = true)
+        prepareLoadedScenario(chapterReadAnswer = CompletableDeferred(true))
 
         // When
         viewModel.onEvent(AnnotationsUiEvent.OnItemClick(item(highlightedPassage)))
@@ -599,10 +672,73 @@ internal class AnnotationsViewModelTest {
         }
 
     @Test
+    fun `GIVEN a chapter still opening WHEN tapping the item again THEN opens it once`() = runTest(testDispatcher) {
+        // Given
+        val chapterRead = CompletableDeferred<Boolean>()
+        prepareLoadedScenario(chapterReadAnswer = chapterRead)
+        val highlighted = item(highlightedPassage)
+
+        // When
+        viewModel.onEvent(AnnotationsUiEvent.OnItemClick(highlighted))
+        viewModel.onEvent(AnnotationsUiEvent.OnItemClick(highlighted))
+        viewModel.onEvent(AnnotationsUiEvent.OnOpenInChapterClick(highlighted))
+        viewModel.onEvent(AnnotationsUiEvent.OnNoteClick(highlighted))
+        chapterRead.complete(true)
+        runCurrent()
+
+        // Then
+        assertEquals(
+            expected = listOf(
+                NavigationCommand.Navigate(
+                    ReadNavRoute(
+                        bookId = "JHN",
+                        chapterNumber = 3,
+                        isChapterRead = true,
+                        isFromBookDetails = false,
+                        targetVerseNumbers = listOf(16, 17),
+                    ),
+                ),
+            ),
+            actual = commands,
+        )
+    }
+
+    @Test
+    fun `GIVEN a note still opening WHEN tapping it again THEN skips taps until open`() = runTest(testDispatcher) {
+        // Given
+        val addVerseNoteBlocked = CompletableDeferred<Boolean>()
+        prepareLoadedScenario(addVerseNoteBlockedAnswer = addVerseNoteBlocked)
+        val highlighted = item(highlightedPassage)
+
+        // When
+        viewModel.onEvent(AnnotationsUiEvent.OnNoteClick(highlighted))
+        viewModel.onEvent(AnnotationsUiEvent.OnNoteClick(highlighted))
+        viewModel.onEvent(AnnotationsUiEvent.OnItemClick(highlighted))
+        addVerseNoteBlocked.complete(false)
+        runCurrent()
+        viewModel.onEvent(AnnotationsUiEvent.OnNoteClick(highlighted))
+
+        // Then
+        val noteRoute = NavigationCommand.Navigate(
+            VerseNoteNavRoute(
+                bibleVersionId = "arc",
+                bookId = "JHN",
+                chapterNumber = 3,
+                verseNumbers = listOf(16, 17),
+                noteId = null,
+            ),
+        )
+        assertEquals(
+            expected = listOf(noteRoute, noteRoute),
+            actual = commands,
+        )
+    }
+
+    @Test
     fun `GIVEN the verse notes limit is reached WHEN adding a note to an unnoted passage THEN opens the warning`() =
         runTest(testDispatcher) {
             // Given
-            prepareLoadedScenario(isAddVerseNoteBlocked = true)
+            prepareLoadedScenario(addVerseNoteBlockedAnswer = CompletableDeferred(true))
 
             // When
             viewModel.onEvent(AnnotationsUiEvent.OnNoteClick(item(highlightedPassage)))
@@ -632,7 +768,7 @@ internal class AnnotationsViewModelTest {
     fun `GIVEN the verse notes limit is reached WHEN opening an existing note THEN still opens the editor`() =
         runTest(testDispatcher) {
             // Given
-            prepareLoadedScenario(isAddVerseNoteBlocked = true)
+            prepareLoadedScenario(addVerseNoteBlockedAnswer = CompletableDeferred(true))
 
             // When
             viewModel.onEvent(AnnotationsUiEvent.OnNoteClick(item(notedPassage)))
@@ -865,20 +1001,20 @@ internal class AnnotationsViewModelTest {
         ?: error("No item for $passage")
 
     private suspend fun TestScope.prepareLoadedScenario(
-        isChapterRead: Boolean = false,
-        isAddVerseNoteBlocked: Boolean = false,
+        chapterReadAnswer: CompletableDeferred<Boolean> = CompletableDeferred(false),
+        addVerseNoteBlockedAnswer: CompletableDeferred<Boolean> = CompletableDeferred(false),
     ) {
         prepareScenario(
-            isChapterRead = isChapterRead,
-            isAddVerseNoteBlocked = isAddVerseNoteBlocked,
+            chapterReadAnswer = chapterReadAnswer,
+            addVerseNoteBlockedAnswer = addVerseNoteBlockedAnswer,
         )
         entries.emit(listOf(highlightedPassage.toEntry(), notedPassage.toEntry()))
         runCurrent()
     }
 
     private fun TestScope.prepareScenario(
-        isChapterRead: Boolean = false,
-        isAddVerseNoteBlocked: Boolean = false,
+        chapterReadAnswer: CompletableDeferred<Boolean> = CompletableDeferred(false),
+        addVerseNoteBlockedAnswer: CompletableDeferred<Boolean> = CompletableDeferred(false),
     ) {
         val navigator = Navigator()
         entries = MutableSharedFlow(replay = 1)
@@ -888,9 +1024,9 @@ internal class AnnotationsViewModelTest {
         selectedVersionIds = mutableListOf()
         viewModel = AnnotationsViewModel(
             removePassageAnnotations = { passage -> removedPassages += passage },
-            isWholeChapterRead = { _, _ -> isChapterRead },
+            isWholeChapterRead = { _, _ -> chapterReadAnswer.await() },
             setSelectedVersion = { versionId -> selectedVersionIds += versionId },
-            shouldBlockAddVerseNote = { isAddVerseNoteBlocked },
+            shouldBlockAddVerseNote = { addVerseNoteBlockedAnswer.await() },
             getMaxFreeVerseNotesAmount = { MAX_FREE_VERSE_NOTES },
             navigator = navigator,
             platform = Platform.Android,

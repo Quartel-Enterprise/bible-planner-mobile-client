@@ -1,0 +1,19 @@
+/* Strings of the SwiftUI study suggestion sheet. */
+
+"title" = "Sugestão de estudo";
+"scope_note" = "Vale apenas para a tela de leitura do capítulo.";
+"description" = "Ao marcar o último capítulo programado para o dia, o app oferece o estudo daquele dia. É uma análise que reúne todas as passagens lidas, diferente do estudo de cada capítulo.";
+"toggle_title" = "Mostrar a sugestão";
+"toggle_subtitle_on" = "Ao concluir o último capítulo do dia";
+"toggle_subtitle_off" = "Você não verá a sugestão";
+"how_it_appears" = "Como aparece";
+"mode_dialog_title" = "Aviso em destaque";
+"mode_dialog_description" = "Uma janela cobre a tela com o resumo do dia e o botão de gerar o estudo.";
+"mode_banner_title" = "Banner discreto";
+"mode_banner_description" = "Uma faixa no rodapé que não interrompe a leitura e some ao ser dispensada.";
+"enabled_message" = "Sugestão de estudo ativada";
+"disabled_message" = "Você não verá mais a sugestão ao concluir o dia";
+"mode_blocked_message" = "Ative a sugestão para escolher como ela aparece";
+"sync_description" = "Salva sua sugestão de estudo na conta e aplica em todos os aparelhos";
+"ok" = "OK";
+"done" = "OK";

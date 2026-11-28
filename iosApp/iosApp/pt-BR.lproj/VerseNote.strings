@@ -1,0 +1,11 @@
+/* Strings of the SwiftUI verse note sheet, copied from the Android verse note sheet. */
+
+"title" = "Anotação";
+"edit_title" = "Editar anotação";
+"delete" = "Excluir anotação";
+"delete_title" = "Excluir a anotação de %1$@?";
+"delete_body" = "O texto desta anotação será excluído. Os versículos continuam disponíveis na leitura.";
+"delete_confirm" = "Excluir";
+"delete_cancel" = "Cancelar";
+"save" = "Salvar";
+"placeholder" = "Escreva sua reflexão, oração ou observação sobre este trecho…";

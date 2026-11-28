@@ -1,0 +1,8 @@
+/* Strings of the SwiftUI notification permission alert. */
+
+"title" = "Enable notifications";
+"explanation" = "Allow notifications to receive updates on Bible download progress, even when the app is closed.";
+"accept" = "Accept";
+"decline" = "Not now";
+"settings_message" = "Notifications are disabled. Please enable them in your device settings to receive Bible download updates.";
+"open_settings" = "Open settings";

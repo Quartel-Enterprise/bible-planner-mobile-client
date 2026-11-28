@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
+import com.quare.bibleplanner.core.model.route.AnnotationsNavRoute
 import com.quare.bibleplanner.core.model.route.BookDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.ChapterListeningPlayerNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
@@ -78,6 +79,14 @@ internal class IosNativeEntryProvider(
             NativeScreenContent(
                 key = BOOK_DETAILS_KEY,
                 createScreen = { screenFactory.createBookDetailsScreen(key) },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
+        is AnnotationsNavRoute -> NavEntry(key) {
+            NativeScreenContent(
+                key = ANNOTATIONS_KEY,
+                createScreen = screenFactory::createAnnotationsScreen,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -169,6 +178,7 @@ internal class IosNativeEntryProvider(
         const val BANNER_HORIZONTAL_PADDING = 12
         const val BANNER_BOTTOM_SPACING = 12
         const val BOOK_DETAILS_KEY = "native_book_details_screen"
+        const val ANNOTATIONS_KEY = "native_annotations_screen"
     }
 }
 
