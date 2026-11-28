@@ -148,7 +148,7 @@ fun BookId.toBookNameResource(): StringResource = when (this) {
 @Composable
 fun BookId.getBookName(): String = stringResource(toBookNameResource())
 
-// Why: the React screens read every book name at once from these shared resources instead of keeping a copy.
+// Why: the SwiftUI and React screens read every book name from these shared resources, in Compose's language.
 suspend fun getBookNames(): Map<BookId, String> = coroutineScope {
     BookId.entries
         .map { bookId -> async { bookId to getString(bookId.toBookNameResource()) } }
