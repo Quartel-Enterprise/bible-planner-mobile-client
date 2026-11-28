@@ -16,10 +16,6 @@
 "period_custom" = "Personalizado";
 "apply_range" = "Aplicar";
 "clear_filters" = "Borrar";
-"clear_all_filters" = "Borrar todos los filtros";
-"highlight_color_section" = "Color del destacado";
-"period_section" = "Período";
-"book_section" = "Libro";
 "open_in_chapter" = "Abrir en el capítulo";
 "add_note" = "Añadir nota";
 "edit_note" = "Editar nota";
@@ -30,10 +26,7 @@
 "empty_title" = "Nada marcado todavía";
 "empty_body" = "Mientras lees, toca un versículo para destacarlo, guardarlo o anotarlo. Todo aparece aquí.";
 "no_results_title" = "Ningún elemento coincide con estos filtros";
-"search" = "Buscar";
 "search_hint" = "Buscar en versículos, libros y notas";
-"search_hint_short" = "Buscar versículo, libro o nota";
-"clear_search" = "Borrar búsqueda";
 "no_results_query" = "Sin resultados para “%1$@”";
 "no_results_query_hint" = "Buscamos en la referencia, el texto del versículo y las notas.";
 "no_results_filters_hint" = "Prueba a ampliar el período o cambiar el tipo.";
@@ -46,7 +39,6 @@
 "other_versions_empty_body" = "Tus marcas quedan en la versión de la Biblia en la que las hiciste.";
 "other_version_use" = "Usar %1$@";
 "back" = "Volver";
-"selected" = "Seleccionado";
 "color_teal" = "turquesa";
 "color_green" = "verde";
 "color_yellow" = "amarillo";

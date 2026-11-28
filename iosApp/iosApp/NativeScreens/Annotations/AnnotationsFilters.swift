@@ -11,6 +11,7 @@ struct AnnotationsFilterSection: View {
     let onEvent: (AnnotationsUiEvent) -> Void
 
     var body: some View {
+        let isAnyColorSelected = content.colorFilters.contains { $0.isSelected }
         Section {
             Picker(strings.text("type_all"), selection: typeBinding) {
                 ForEach(content.typeFilters, id: \.self) { filter in
@@ -29,7 +30,7 @@ struct AnnotationsFilterSection: View {
                     ForEach(content.colorFilters, id: \.self) { filter in
                         ColorFilterToggle(
                             filter: filter,
-                            isAnyColorSelected: content.colorFilters.contains { $0.isSelected },
+                            isAnyColorSelected: isAnyColorSelected,
                             label: strings.colorFilterLabel(filter.color)
                         ) {
                             onEvent(AnnotationsUiEventOnColorFilterClick(color: filter.color))

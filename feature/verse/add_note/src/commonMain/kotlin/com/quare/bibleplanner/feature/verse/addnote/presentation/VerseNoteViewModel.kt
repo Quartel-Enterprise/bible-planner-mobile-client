@@ -86,8 +86,8 @@ class VerseNoteViewModel internal constructor(
 
             VerseNoteUiEvent.OnDeleteCancel -> uiState.update { it.copy(isDeleteConfirmationVisible = false) }
 
-            VerseNoteUiEvent.OnDismiss ->
-                navigator.navigateBack()
+            // Why: a save or delete in flight leaves on its own; leaving now too would pop the screen below.
+            VerseNoteUiEvent.OnDismiss -> if (writeJob?.isActive != true) navigator.navigateBack()
         }
     }
 

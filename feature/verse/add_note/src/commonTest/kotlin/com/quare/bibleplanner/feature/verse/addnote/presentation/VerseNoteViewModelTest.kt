@@ -262,6 +262,26 @@ internal class VerseNoteViewModelTest {
         }
 
     @Test
+    fun `GIVEN a save in flight WHEN dismissing the editor THEN leaves only once`() = runTest(testDispatcher) {
+        // Given
+        val pendingWrite = CompletableDeferred<Unit>()
+        prepareScenario(pendingWrite = pendingWrite)
+        viewModel.onEvent(VerseNoteUiEvent.OnTextChange("Minha reflexao"))
+        viewModel.onEvent(VerseNoteUiEvent.OnSaveClick)
+
+        // When
+        viewModel.onEvent(VerseNoteUiEvent.OnDismiss)
+        pendingWrite.complete(Unit)
+        runCurrent()
+
+        // Then
+        assertEquals(
+            expected = listOf<NavigationCommand>(NavigationCommand.NavigateBack),
+            actual = commands,
+        )
+    }
+
+    @Test
     fun `GIVEN a note still loading WHEN the user types first THEN keeps the typed text once it loads`() =
         runTest(testDispatcher) {
             // Given
