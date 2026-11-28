@@ -129,6 +129,15 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   version, so the SwiftUI day opens the day study route from a row instead, and the analytics events only that card
   sends say so. `DayUiState.Loaded` offers `passageRows` and `dayIndex`, since Swift doesn't see `:core:plan` and a
   `Map` keyed by `Pair` reaches it with boxed keys.
+- The reader (`Read`) is a root route too, built with the `getReaderPane()` metadata so the verse selection and
+  study panel scenes still find it: tapping a verse selects it, and the shared selection panel (highlight, note,
+  share, copy) opens over the SwiftUI text. `createReadScreen` also gets a `NativeReadHost`, through which the
+  screen tells the Compose entry around it what only SwiftUI knows: its bottom bar's height (zero in vertical
+  reading), which the entry reserves with `ReserveBottomOverlayHeightEffect` so snackbars stay above the bar, and
+  the day completion banner, which keeps its Compose version over the reader and sends its dismissal back through
+  `NativeReadScreen`. `ReadHeaderUiModel.loadedVersionAbbreviation` unwraps the `Loadable` the framework doesn't
+  export. The reader fonts ship only in the Compose resources, so SwiftUI draws each with the closest system design.
+  Listening isn't drawn yet, so the listening events say iOS doesn't send them.
 
 ### Making a screen reachable from React
 

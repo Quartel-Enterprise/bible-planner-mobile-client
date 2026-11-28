@@ -31,3 +31,4 @@ User taps the read toggle in the chapter reader, or taps a chapter checkbox on t
 - On the Day screen the checkbox carries an `UpdateReadStatusOfPassageStrategy`: the `Chapter` strategy toggles one chapter, but the `EntireBook` strategy toggles a whole single-book passage at once — log one event per chapter affected, or treat the `EntireBook` case as [book_read_toggled](book_read_toggled.md) instead of inflating chapter counts.
 - A toggle that completes a book must also fire [book_completed](book_completed.md); it can cascade into [week_completed](week_completed.md), [plan_completed](plan_completed.md) and [bible_progress_milestone](bible_progress_milestone.md).
 - Do not log the failure path (`toggleChapterReadStatus().onFailure` shows a snackbar and rolls back).
+- The iOS app's SwiftUI reader doesn't offer listening yet, so iOS app versions from the SwiftUI reader on never send `source=listening_offer`.

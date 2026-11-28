@@ -1,0 +1,116 @@
+import Observation
+import Shared
+import SwiftUI
+import UIKit
+
+/// Keeps the reader's ViewModel for the screen's lifetime, follows its state, and tells the Compose entry around the
+/// screen what only SwiftUI knows: the bottom bar's height and the day completion banner to draw over it.
+@Observable
+final class ReadScreenModel {
+    private(set) var state: ReadUiState? = nil
+
+    @ObservationIgnored private let host: NativeReadHost
+    @ObservationIgnored private var holder: ViewModelHolder<ReadViewModel>?
+    @ObservationIgnored private var watches: [any Watch] = []
+    @ObservationIgnored private var reportedBottomBarHeight: CGFloat?
+    @ObservationIgnored private var reportedVisibleChapter: ReadChapterKey?
+
+    init(route: ReadNavRoute, host: NativeReadHost) {
+        self.host = host
+        // Koin only fails here on a wiring bug; the screen then stays on its loading state instead of crashing.
+        guard let holder = try? NativeViewModels.shared.createRead(route: route) else { return }
+        self.holder = holder
+        // The reader's ViewModel has no UiAction: it navigates through the shared back stack itself.
+        watches = [
+            holder.viewModel.stateWatcher.observe { [weak self] state in
+                self?.receive(state)
+            },
+        ]
+    }
+
+    func send(_ event: any ReadUiEvent) {
+        holder?.viewModel.onEvent(event: event)
+    }
+
+    func setWideLayout(_ isWide: Bool) {
+        send(ReadUiEventOnWidthClassChanged(isWide: isWide))
+    }
+
+    /// The bottom bar's height in points, home indicator included, or zero while vertical reading hides it.
+    func reportBottomBarHeight(_ height: CGFloat) {
+        guard height != reportedBottomBarHeight else { return }
+        reportedBottomBarHeight = height
+        host.onBottomBarHeightChange(heightPoints: Double(height))
+    }
+
+    /// The chapter at the top of the text, which vertical reading changes without leaving the screen.
+    func reportVisibleChapter(_ chapter: ReadChapterKey) {
+        guard chapter != reportedVisibleChapter else { return }
+        reportedVisibleChapter = chapter
+        send(ReadUiEventOnVisibleChapterChanged(bookId: chapter.bookId, chapterNumber: chapter.chapterNumber))
+    }
+
+    /// Ends the screen: stops watching and clears the ViewModel, which ends a verse selection made in its chapters.
+    func clear() {
+        watches.forEach { $0.cancel() }
+        watches = []
+        holder?.clear()
+        holder = nil
+    }
+
+    private func receive(_ state: ReadUiState) {
+        self.state = state
+        host.onDayCompletionBannerChange(day: state.dayCompletionBanner)
+    }
+}
+
+/// A chapter of the text, by book and number: vertical reading shows several chapters on one screen.
+struct ReadChapterKey: Hashable {
+    let bookId: BookId
+    let chapterNumber: Int32
+
+    init(bookId: BookId, chapterNumber: Int32) {
+        self.bookId = bookId
+        self.chapterNumber = chapterNumber
+    }
+
+    init(_ chapter: ReadChapterUiModel) {
+        self.init(bookId: chapter.chapter.bookId, chapterNumber: chapter.chapter.chapterNumber)
+    }
+
+    static func == (lhs: ReadChapterKey, rhs: ReadChapterKey) -> Bool {
+        lhs.bookId.name == rhs.bookId.name && lhs.chapterNumber == rhs.chapterNumber
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(bookId.name)
+        hasher.combine(chapterNumber)
+    }
+}
+
+/// Hosts the SwiftUI reader in place of the shared Read entry; Compose disposes it when the entry leaves the back stack.
+final class SwiftUIReadScreen: NativeReadScreen {
+    let viewController: UIViewController
+    private let model: ReadScreenModel
+
+    init(route: ReadNavRoute, host: NativeReadHost) {
+        let model = ReadScreenModel(route: route, host: host)
+        self.model = model
+        let hostingController = UIHostingController(rootView: ReadView(model: model))
+        // A SwiftUI NavigationStack inside the Compose interop view gets a zero leading layout margin,
+        // which pins the title to the screen edge; a UIKit navigation controller does not.
+        viewController = UINavigationController(rootViewController: hostingController)
+    }
+
+    func onWideLayoutChange(isWide: Bool) {
+        model.setWideLayout(isWide)
+    }
+
+    func onDayCompletionBannerDismissed() {
+        model.send(ReadUiEventOnDayCompletionBannerDismissed.shared)
+    }
+
+    func dispose() {
+        model.clear()
+    }
+}

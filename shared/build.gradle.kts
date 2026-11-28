@@ -83,6 +83,8 @@ kotlin {
 
         iosMain.dependencies {
             implementation(libs.androidx.sqlite.bundled)
+            // Why: the SwiftUI reader's entry keeps drawing the day completion banner in Compose over the reader.
+            implementation(projects.feature.dayReadingComplete)
         }
 
         // Why: the bridge package exports the presenters React uses, see docs/architecture/native-ui-migration.md.

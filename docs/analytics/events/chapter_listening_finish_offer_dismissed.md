@@ -19,3 +19,4 @@ None.
 ## Notes
 
 - Accepting it is [chapter_read_toggled](chapter_read_toggled.md) with `source=listening_offer`.
+- The iOS app's SwiftUI reader doesn't offer listening yet, so iOS app versions from the SwiftUI reader on never send it.

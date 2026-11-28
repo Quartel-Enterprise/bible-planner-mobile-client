@@ -13,4 +13,8 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
     func createDayScreen(route: DayNavRoute) -> any NativeDayScreen {
         SwiftUIDayScreen(route: route)
     }
+
+    func createReadScreen(route: ReadNavRoute, host: NativeReadHost) -> any NativeReadScreen {
+        SwiftUIReadScreen(route: route, host: host)
+    }
 }
