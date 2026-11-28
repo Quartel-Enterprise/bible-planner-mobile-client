@@ -1,10 +1,13 @@
 import type { Locale } from '@/i18n/messages'
 
+/** Book names by BookId name ("GEN"), from the shared resources. */
+export type BookNames = ReadonlyMap<string, string>
+
 /*
  * Why: book names come from the shared resources asynchronously and could fail to load; the BookId name keeps the
  * passage readable meanwhile instead of showing only its chapters.
  */
-export function bookName(bookId: string, bookNames: ReadonlyMap<string, string>): string {
+export function bookName(bookId: string, bookNames: BookNames): string {
   return bookNames.get(bookId) ?? bookId
 }
 

@@ -1,6 +1,7 @@
 import { Fragment, memo, useLayoutEffect, useMemo, useRef, type FocusEvent, type ReactNode } from 'react'
 
 import type { Route } from './model'
+import { ScreenVisibilityContext } from './screenVisibility'
 
 /** The kinds drawn as a dialog over the screen below them instead of in its place. */
 const dialogKinds: ReadonlySet<string> = new Set(['delete_notes'])
@@ -86,7 +87,7 @@ function ScreenEntryContent<R extends Route>({ route, controls, renderScreen }: 
 }
 
 /*
- * Why: each stack change brings new route objects, but an entry's id holds the route with its arguments, so the screens
+ * Why: each stack change brings new route objects, but an entry keeps its id while it stays on the stack, so the screens
  * kept mounted below (the main screen's whole plan, say) don't re-render on every push and pop.
  */
 const ScreenEntry = memo(
@@ -116,7 +117,9 @@ export function NavigationHost<R extends Route>({ stack, renderScreen, renderDia
         }
         return (
           <div key={route.id} data-route-id={route.id} hidden={index !== screenIndex} tabIndex={-1} className="outline-none">
-            <ScreenEntry route={route} controls={controls} renderScreen={renderScreen} />
+            <ScreenVisibilityContext value={index === screenIndex}>
+              <ScreenEntry route={route} controls={controls} renderScreen={renderScreen} />
+            </ScreenVisibilityContext>
           </div>
         )
       })}

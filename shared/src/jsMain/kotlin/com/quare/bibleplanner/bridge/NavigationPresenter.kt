@@ -16,9 +16,9 @@ import kotlinx.coroutines.launch
 import org.koin.mp.KoinPlatform
 
 /*
- * Why: TypeScript can't use the sealed NavKey, so each back stack entry crosses as plain values. id tells entries apart
- * (the route with its arguments), and kind is "main", "day", "delete_notes", or "unsupported" for a route the web
- * doesn't draw yet. The route's arguments come in the field named after its kind, null for the other kinds.
+ * Why: TypeScript can't use the sealed NavKey, so each back stack entry crosses as plain values. id tells entries
+ * apart (stable while the route stays on the stack), and kind is "main", "day", "delete_notes", or "unsupported" for a
+ * route the web doesn't draw yet. The route's arguments come in the field named after its kind, null for the other kinds.
  */
 class JsRoute internal constructor(
     val id: String,
@@ -74,8 +74,9 @@ class NavigationPresenter {
             flow = backStack.entries,
             scope = scope,
         )
+        val mapper = JsRouteMapper()
         val watch = watcher.observe { entries ->
-            onChange(entries.map { it.toJsRoute() }.toTypedArray())
+            onChange(mapper.map(entries))
         }
         return JsWatch(watch::cancel)
     }

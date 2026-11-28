@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { NavigationHost, type ScreenControls } from './NavigationHost'
 import type { Route } from './model'
+import { useIsTopScreen } from './screenVisibility'
 import { UnsupportedRouteScreen } from './UnsupportedRouteScreen'
 
 function aRoute(id: string, kind = id): Route {
@@ -12,10 +13,12 @@ function aRoute(id: string, kind = id): Route {
 
 function Screen({ route, controls }: { route: Route; controls: ScreenControls }) {
   const [clicks, setClicks] = useState(0)
+  const isTop = useIsTopScreen()
   if (route.kind === 'unsupported') return <UnsupportedRouteScreen onBack={controls.onBack} />
   return (
     <main>
       <h1>{route.id}</h1>
+      <p>{`${route.id} is ${isTop ? 'on top' : 'covered'}`}</p>
       <button
         type="button"
         onClick={() => {
@@ -97,5 +100,14 @@ describe('NavigationHost', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Back' })[1] as HTMLElement)
 
     expect(onBack).toHaveBeenCalledOnce()
+  })
+
+  it('tells each screen whether it is on top, so its overlays close while covered', () => {
+    const { rerender } = renderHost([aRoute('main')])
+
+    rerender([aRoute('main'), aRoute('day'), aRoute('notes', 'delete_notes')])
+
+    expect(screen.getByText('main is covered')).toBeTruthy()
+    expect(screen.getByText('day is on top')).toBeTruthy()
   })
 })

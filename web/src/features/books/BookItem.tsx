@@ -27,7 +27,8 @@ function StatusIcon({ isCompleted, className }: { isCompleted: boolean; classNam
 /*
  * The name, with the part the search matched in bold and the primary color, as the other UIs mark it. It is the button
  * that opens the book, stretched over the whole row or card (the item is its positioned ancestor), so the favorite
- * toggle stays a separate button above it instead of one nested inside.
+ * toggle stays a separate button above it instead of one nested inside. className styles the text itself, so a line
+ * clamp holds the name directly.
  */
 function BookName({
   id,
@@ -43,23 +44,25 @@ function BookName({
   className?: string
 }) {
   return (
-    <p id={id} className={cn('font-semibold', className)}>
+    <p id={id} className="font-semibold">
       <button
         type="button"
-        className="text-left outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
+        className="block w-full text-left outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
         onClick={() => {
           onBookClick(book.id)
         }}
       >
-        {highlightMatch(book.name, searchQuery).map((segment, index) =>
-          segment.isMatch ? (
-            <mark key={index} className="bg-transparent font-bold text-primary">
-              {segment.text}
-            </mark>
-          ) : (
-            segment.text
-          ),
-        )}
+        <span className={cn('block', className)}>
+          {highlightMatch(book.name, searchQuery).map((segment, index) =>
+            segment.isMatch ? (
+              <mark key={index} className="bg-transparent font-bold text-primary">
+                {segment.text}
+              </mark>
+            ) : (
+              segment.text
+            ),
+          )}
+        </span>
       </button>
     </p>
   )
