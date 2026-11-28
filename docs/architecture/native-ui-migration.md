@@ -179,6 +179,6 @@ A screen's components take the presenter's values through local interfaces (`mod
 through an events interface, so their tests pass plain objects and a fake. Until the web has navigation, the events
 that open another screen (a day, a book, the reader, the overflow menu's screens) have no presenter method. Book names
 come from the shared Compose resources through `loadBookNames()` and `useBookNames`, and book group and testament
-titles through `loadBookTitles()` and `useBookTitles`, never copied into `messages.ts`. See
+titles through `loadBookTitles()` and `useBookTitles`, read once per page and never copied into `messages.ts`. See
 [getting started](../getting-started.md#build-and-run-the-react-web-app) to run it and [CI](../ci.md#react-web-app)
 for its checks.

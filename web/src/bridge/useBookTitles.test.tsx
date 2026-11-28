@@ -8,29 +8,31 @@ type Titles = Parameters<Parameters<BookTitlesLoader>[0]>[0]
 /** Stands in for the shared library's loadBookTitles: it keeps the callback until the test delivers the titles. */
 function fakeLoader() {
   let deliver: Parameters<BookTitlesLoader>[0] | null = null
-  const cancel = vi.fn()
+  const reads = vi.fn()
   const load: BookTitlesLoader = (onLoaded) => {
+    reads()
     deliver = onLoaded
-    return { cancel }
+    return { cancel: () => undefined }
   }
   return {
     load,
-    cancel,
-    deliver: (titles: Titles) => {
-      act(() => {
+    reads,
+    deliver: async (titles: Titles) => {
+      await act(async () => {
         deliver?.(titles)
+        await Promise.resolve()
       })
     },
   }
 }
 
 describe('useBookTitles', () => {
-  it('is null until the titles arrive, then keys them by group and testament', () => {
+  it('is null until the titles arrive, then keys them by group and testament', async () => {
     const loader = fakeLoader()
     const { result } = renderHook(() => useBookTitles(loader.load))
 
     expect(result.current).toBeNull()
-    loader.deliver({
+    await loader.deliver({
       groups: [{ key: 'pentateuch', title: 'Pentateuch' }],
       testaments: [{ key: 'old', title: 'Old Testament' }],
     })
@@ -39,22 +41,25 @@ describe('useBookTitles', () => {
     expect(result.current?.testaments.get('old')).toBe('Old Testament')
   })
 
-  it('gives empty titles when the read failed and delivered none', () => {
+  it('gives empty titles when the read failed and delivered none', async () => {
     const loader = fakeLoader()
     const { result } = renderHook(() => useBookTitles(loader.load))
 
-    loader.deliver({ groups: [], testaments: [] })
+    await loader.deliver({ groups: [], testaments: [] })
 
     expect(result.current?.groups.size).toBe(0)
     expect(result.current?.testaments.size).toBe(0)
   })
 
-  it('cancels the read on unmount', () => {
+  it('reads the titles once across screens', async () => {
     const loader = fakeLoader()
-    const { unmount } = renderHook(() => useBookTitles(loader.load))
+    const first = renderHook(() => useBookTitles(loader.load))
+    await loader.deliver({ groups: [{ key: 'acts', title: 'Acts' }], testaments: [] })
+    first.unmount()
 
-    unmount()
+    const { result } = renderHook(() => useBookTitles(loader.load))
 
-    expect(loader.cancel).toHaveBeenCalledOnce()
+    expect(result.current?.groups.get('acts')).toBe('Acts')
+    expect(loader.reads).toHaveBeenCalledOnce()
   })
 })

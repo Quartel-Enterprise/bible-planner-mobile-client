@@ -68,7 +68,7 @@ class JsBookFilter internal constructor(
 class BooksPresenter {
     private val holder = ViewModelHolder(BooksViewModel::class) { KoinPlatform.getKoin().get() }
 
-    // Why: null while the books load.
+    // Why: null while the books load, and while the books table is still empty.
     fun observeState(onChange: (JsBooksState?) -> Unit): JsWatch {
         val watch = holder.viewModel.stateWatcher.observe { state -> onChange(state.toJs()) }
         return JsWatch(watch::cancel)

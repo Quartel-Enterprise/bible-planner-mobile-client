@@ -6,7 +6,6 @@ import com.quare.bibleplanner.core.books.domain.usecase.ObserveBooksScreenPrefer
 import com.quare.bibleplanner.core.books.domain.usecase.ToggleBookFavoriteUseCase
 import com.quare.bibleplanner.core.books.presentation.mapper.BookGroupMapper
 import com.quare.bibleplanner.core.books.presentation.model.BookTestament
-import com.quare.bibleplanner.core.books.util.getBookNames
 import com.quare.bibleplanner.core.loginnudge.domain.usecase.RequestLoginNudgeIfNeeded
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.book.BookDataModel
@@ -48,6 +47,7 @@ class BooksViewModel internal constructor(
     private val bookCategorizationMapper: BookCategorizationMapper,
     private val requestLoginNudgeIfNeeded: RequestLoginNudgeIfNeeded,
     private val navigator: Navigator,
+    loadBookNames: LoadBookNames,
     trackEvent: TrackEvent,
     observeBooksScreenPreferences: ObserveBooksScreenPreferencesUseCase,
 ) : TrackedViewModel<BooksUiEvent>(trackEvent) {
@@ -64,6 +64,7 @@ class BooksViewModel internal constructor(
 
     private var allBooks: List<BookDataModel> = emptyList()
     private var bookNames: Map<BookId, String> = emptyMap()
+    private var bookNamesJob: Job? = null
 
     init {
         observe(observeBooksScreenPreferences()) { result ->
@@ -82,9 +83,15 @@ class BooksViewModel internal constructor(
             }
 
             if (bookNames.isEmpty() && allBooks.isNotEmpty()) {
-                viewModelScope.launch {
-                    bookNames = getBookNames()
-                    updateState()
+                /*
+                 * Why: a later emission while the names load would start another read of all 66; the one running
+                 * draws the latest books when it ends.
+                 */
+                if (bookNamesJob?.isActive != true) {
+                    bookNamesJob = viewModelScope.launch {
+                        bookNames = loadBookNames()
+                        updateState()
+                    }
                 }
             } else {
                 updateState()

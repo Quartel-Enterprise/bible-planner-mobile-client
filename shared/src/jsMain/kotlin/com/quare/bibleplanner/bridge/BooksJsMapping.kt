@@ -13,22 +13,25 @@ import com.quare.bibleplanner.feature.books.presentation.model.BooksUiState
 
 /*
  * Why: the mapping of BooksPresenter lives in a file that isn't @JsExport, so its helpers stay out of the library's
- * exports (and their names can't clash there).
+ * exports (and their names can't clash there). Until the app content fills the books table (the first load, or
+ * offline before it can), Success has no book at all, which the web shows as loading rather than as a search or filter
+ * that matched nothing.
  */
 internal fun BooksUiState.toJs(): JsBooksState? = when (this) {
     BooksUiState.Loading -> null
-
-    is BooksUiState.Success -> JsBooksState(
-        testament = selectedTestamentFilter.toJsKey(),
-        searchQuery = searchQuery,
-        showsTestamentToggle = shouldShowTestamentToggle,
-        groups = visibleGroups.map { it.toJs() }.toTypedArray(),
-        filteredBooks = filteredBooks.toJs(),
-        filters = filterOptions.map { it.toJs() }.toTypedArray(),
-        sortOrder = sortOrder?.toJsKey(),
-        layout = layoutFormat.toJsKey(),
-    )
+    is BooksUiState.Success -> if (books.isEmpty()) null else toJsState()
 }
+
+private fun BooksUiState.Success.toJsState(): JsBooksState = JsBooksState(
+    testament = selectedTestamentFilter.toJsKey(),
+    searchQuery = searchQuery,
+    showsTestamentToggle = shouldShowTestamentToggle,
+    groups = visibleGroups.map { it.toJs() }.toTypedArray(),
+    filteredBooks = filteredBooks.toJs(),
+    filters = filterOptions.map { it.toJs() }.toTypedArray(),
+    sortOrder = sortOrder?.toJsKey(),
+    layout = layoutFormat.toJsKey(),
+)
 
 private fun BookGroupPresentationModel.toJs(): JsBookGroup = JsBookGroup(
     key = group.toJsKey(),

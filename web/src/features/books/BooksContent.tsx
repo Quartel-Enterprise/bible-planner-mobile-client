@@ -100,7 +100,7 @@ function BookSections({ state, titles, events }: { state: BooksState; titles: Bo
 }
 
 interface Props {
-  /** null until the presenter's first state, and while the books load. */
+  /** null until the presenter's first state, while the books load and while the books table is still empty. */
   state: BooksState | null | undefined
   /** null until the group and testament titles are read from the shared resources. */
   titles: BookTitles | null
