@@ -10,6 +10,7 @@ import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallTeaserReason
 import com.quare.bibleplanner.core.model.route.ShareVerseNavRoute
 import com.quare.bibleplanner.core.model.route.VerseNoteNavRoute
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
@@ -40,6 +41,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -122,6 +124,16 @@ class VerseSelectionViewModel internal constructor(
         started = SharingStarted.Eagerly,
         initialValue = null,
     )
+
+    /*
+     * Why: SwiftUI can't collect a Flow; it observes the panel through these, built only when it asks for them. An
+     * emptied selection pops the panel's route, so the SwiftUI panel never needs the null state.
+     */
+    val stateWatcher: FlowWatcher<VerseSelectionUiState> by lazy {
+        FlowWatcher(uiState.filterNotNull(), viewModelScope)
+    }
+
+    val actionWatcher: FlowWatcher<VerseSelectionUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     /*
      * Why: system back drops this entry without the close button, so the selection is

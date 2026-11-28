@@ -3,6 +3,7 @@ package com.quare.bibleplanner.feature.read.presentation.deletecolor
 import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.DeleteHighlightColorNavRoute
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
@@ -25,6 +26,9 @@ class DeleteHighlightColorViewModel internal constructor(
 
     val uiAction: SharedFlow<DeleteHighlightColorUiAction>
         field = MutableSharedFlow<DeleteHighlightColorUiAction>()
+
+    // Why: SwiftUI can't collect a Flow; its alert hears the deletion through this, built only when it asks for it.
+    val actionWatcher: FlowWatcher<DeleteHighlightColorUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     override fun handleEvent(event: DeleteHighlightColorUiEvent) {
         when (event) {

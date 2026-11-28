@@ -73,6 +73,8 @@ kotlin {
             export(projects.feature.deleteProgress)
             export(projects.core.date)
             export(projects.core.devices)
+            export(projects.feature.verse.selectionMenu)
+            export(projects.feature.verse.share)
             export(projects.feature.bookDetails)
             export(projects.feature.dayReadingComplete)
             export(projects.feature.inAppUpdate)
@@ -199,6 +201,8 @@ kotlin {
             api(projects.feature.studyUnlock)
             api(projects.feature.addNotesFreeWarning)
             api(projects.feature.congrats)
+            api(projects.feature.verse.selectionMenu)
+            api(projects.feature.verse.share)
 
             // Core
             api(projects.core.books)

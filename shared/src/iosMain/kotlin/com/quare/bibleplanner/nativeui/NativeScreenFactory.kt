@@ -6,6 +6,7 @@ import com.quare.bibleplanner.core.model.route.ChapterStudyNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.DayReadingCompleteNavRoute
 import com.quare.bibleplanner.core.model.route.DayStudyNavRoute
+import com.quare.bibleplanner.core.model.route.DeleteHighlightColorNavRoute
 import com.quare.bibleplanner.core.model.route.InAppUpdateNavRoute
 import com.quare.bibleplanner.core.model.route.LoginNavRoute
 import com.quare.bibleplanner.core.model.route.LoginWarningNavRoute
@@ -13,6 +14,7 @@ import com.quare.bibleplanner.core.model.route.PaywallNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.RenameDeviceNavRoute
+import com.quare.bibleplanner.core.model.route.ShareVerseNavRoute
 import com.quare.bibleplanner.core.model.route.StudyUnlockNavRoute
 import com.quare.bibleplanner.core.model.route.VerseNoteNavRoute
 
@@ -89,6 +91,12 @@ interface NativeScreenFactory {
     fun createDeleteAccountScreen(): NativeSheetScreen
 
     fun createDeleteProgressScreen(): NativeSheetScreen
+
+    fun createVerseSelectionScreen(host: NativeVerseSelectionHost): NativeVerseSelectionScreen
+
+    fun createDeleteHighlightColorScreen(route: DeleteHighlightColorNavRoute): NativeSheetScreen
+
+    fun createShareVerseScreen(route: ShareVerseNavRoute): NativeSheetScreen
 
     fun createReaderAppearanceScreen(): NativeReaderAppearanceScreen
 
