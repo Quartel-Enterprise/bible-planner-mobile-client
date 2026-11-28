@@ -199,6 +199,84 @@ internal class DonationViewModelTest {
         assertEquals(AnalyticsEventNames.DONATION_DISMISSED to emptyMap(), trackedEvents.single())
     }
 
+    @Test
+    fun `GIVEN the donation sheet WHEN a native UI watches the state THEN receives the current state right away`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            val states = mutableListOf<DonationUiState>()
+
+            // When
+            viewModel.stateWatcher.observe { states += it }
+
+            // Then
+            assertEquals(listOf(viewModel.uiState.value), states)
+        }
+
+    @Test
+    fun `GIVEN a native UI watches the state WHEN toggling bitcoin THEN receives the expanded state`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            val states = mutableListOf<DonationUiState>()
+            viewModel.stateWatcher.observe { states += it }
+
+            // When
+            viewModel.onEvent(DonationUiEvent.ToggleBitcoin)
+
+            // Then
+            assertEquals(2, states.size)
+            assertTrue(states.last().isBitcoinExpanded)
+        }
+
+    @Test
+    fun `GIVEN a native UI watches the state WHEN copying the pix key THEN receives it marked as copied`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            val states = mutableListOf<DonationUiState>()
+            viewModel.stateWatcher.observe { states += it }
+
+            // When
+            viewModel.onEvent(DonationUiEvent.Copy(DonationType.PIX))
+
+            // Then
+            assertEquals(DonationType.PIX, states.last().copiedType)
+        }
+
+    @Test
+    fun `GIVEN a native UI watches the actions WHEN copying the pix key THEN receives the copy of its address`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            val watchedActions = mutableListOf<DonationUiAction>()
+            viewModel.actionWatcher.observe { watchedActions += it }
+
+            // When
+            viewModel.onEvent(DonationUiEvent.Copy(DonationType.PIX))
+
+            // Then
+            assertEquals(listOf<DonationUiAction>(DonationUiAction.Copy(DonationBuildKonfig.PIX_KEY)), watchedActions)
+        }
+
+    @Test
+    fun `GIVEN a native UI watches the actions WHEN opening github sponsors THEN receives the sponsors page`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            val watchedActions = mutableListOf<DonationUiAction>()
+            viewModel.actionWatcher.observe { watchedActions += it }
+
+            // When
+            viewModel.onEvent(DonationUiEvent.OpenGitHubSponsors)
+
+            // Then
+            assertEquals(
+                listOf<DonationUiAction>(DonationUiAction.OpenUrl("https://github.com/sponsors/Quartel-Enterprise")),
+                watchedActions,
+            )
+        }
+
     private fun sectionToggled(
         section: String,
         isExpanded: Boolean,

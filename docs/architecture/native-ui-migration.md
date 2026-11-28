@@ -129,6 +129,9 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   version, so the SwiftUI day opens the day study route from a row instead, and the analytics events only that card
   sends say so. `DayUiState.Loaded` offers `passageRows` and `dayIndex`, since Swift doesn't see `:core:plan` and a
   `Map` keyed by `Pair` reaches it with boxed keys.
+- The paywall (`Pro/PaywallView`) is a root route drawn the same way, with `NativeScreenContent`; a failed purchase
+  shows an alert in place of the Compose snackbar. The sheets and dialogs around it (paywall teaser, study unlock,
+  free notes limit, congrats, subscription details, donation, PIX QR code) are drawn as [SwiftUI sheets](#swiftui-sheets).
 - The reader (`Read`) is a root route too, built with the `getReaderPane()` metadata so the verse selection and
   study panel scenes still find it: tapping a verse selects it, and the shared selection panel (highlight, note,
   share, copy) opens over the SwiftUI text. `createReadScreen` also gets a `NativeReadHost`, through which the
@@ -264,6 +267,14 @@ entry draws nothing in Compose. `NativeSheetContent` asks the Swift `NativeSheet
 Compose route is above it on the shared back stack (a Compose sheet or dialog opened from it would show behind the
 UIKit sheet otherwise), and to dismiss itself when the route is popped. A swipe down sends the screen's dismiss
 `UiEvent`, so the ViewModel pops the route as it does for the Compose sheet's close button.
+
+The paywall's dialog routes take this path too, as a sheet, or as a system alert (the free notes limit, through
+`NativeSheetPresenter(viewController:onUserDismiss:)`, which presents a controller as it is). `NativeScreenModel` keeps
+the ViewModel of a screen that only has a state, actions and events. Subscription details' ViewModel only reads the
+subscription, so Kotlin hands its screen a `close` that pops the route, as the Compose entry does. The PIX QR code
+comes from the shared Compose resources through `PixQrCode`, which `NativePixQrImage` hands to Swift as `Data`; the
+PIX sheet shares through the same `PixQrCode.share` as Compose, since the iOS `shareContent` presents from the topmost
+presented controller.
 
 The account screens (`Account`) take the same path for their dialog routes too: `SwiftUISheetScreen` takes a
 `NativePresentationStyle`, and `.dialog` presents a clear full-screen layer instead of a page sheet, which shows the
