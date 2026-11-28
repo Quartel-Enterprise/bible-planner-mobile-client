@@ -11,40 +11,17 @@ struct ChapterStudyView: View {
 
     var body: some View {
         let strings = StudyText(localization: localization, bookNames: bookNames)
-        Group {
+        StudyScreenChrome(
+            isLoaded: model.state != nil,
+            title: strings.text("chapter_title"),
+            subtitle: model.state.map { strings.chapterReference(bookId: $0.bookId, chapterNumber: $0.chapterNumber) },
+            backLabel: strings.text("back"),
+            locale: localization.locale
+        ) {
             if let state = model.state {
                 ChapterStudyContent(state: state, strings: strings, onEvent: model.send)
-            } else {
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .background(Color(.systemGroupedBackground))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button {
-                    NativeNavigator.shared.navigateBack()
-                } label: {
-                    Image(systemName: "chevron.backward")
-                }
-                .accessibilityLabel(strings.text("back"))
-            }
-            ToolbarItem(placement: .principal) {
-                VStack(spacing: 0) {
-                    Text(strings.text("chapter_title"))
-                        .font(.headline)
-                    if let state = model.state {
-                        Text(strings.chapterReference(bookId: state.bookId, chapterNumber: state.chapterNumber))
-                            .font(.caption)
-                            .foregroundStyle(Color.accentColor)
-                    }
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(.isHeader)
-            }
-        }
-        .environment(\.locale, localization.locale)
         .task {
             // Runs on the main actor, which Kotlin suspend functions called from Swift require.
             if let names = try? await NativeBookNames.shared.load() {
