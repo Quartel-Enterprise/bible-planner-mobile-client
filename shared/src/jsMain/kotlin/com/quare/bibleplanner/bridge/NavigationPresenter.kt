@@ -81,6 +81,8 @@ class NavigationPresenter {
     private val scope = MainScope()
 
     init {
+        // Why: a page coming back from a web sign-in starts where the login sheet left it, before any command lands.
+        backStack.restore(SignInReturnStack.take())
         val navigator = koin.get<Navigator>()
         val trackDestination = koin.get<TrackDestination>()
         scope.launch { backStack.follow(navigator.commands) }

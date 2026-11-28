@@ -91,6 +91,58 @@ internal class LoginViewModelTest {
         }
 
     @Test
+    fun `GIVEN no sign in left the page WHEN the session becomes authenticated THEN tracks no login`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+
+            // When
+            authenticatedUserId.value = "user-1"
+
+            // Then
+            assertTrue(trackedEvents.isEmpty())
+        }
+
+    @Test
+    fun `GIVEN a web sign in came back WHEN the session is authenticated THEN tracks the provider login`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(
+                pendingRedirectProvider = LoginProvider.APPLE,
+                isNewAccount = false,
+            )
+
+            // When
+            authenticatedUserId.value = "user-1"
+
+            // Then
+            assertEquals(
+                AnalyticsEventNames.LOGIN to mapOf<String, Any>(AnalyticsParams.METHOD to "apple"),
+                trackedEvents.single(),
+            )
+            assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        }
+
+    @Test
+    fun `GIVEN a new account back from a web sign in WHEN the session is authenticated THEN tracks a sign up`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(
+                pendingRedirectProvider = LoginProvider.GOOGLE,
+                isNewAccount = true,
+            )
+
+            // When
+            authenticatedUserId.value = "user-1"
+
+            // Then
+            assertEquals(
+                AnalyticsEventNames.SIGN_UP to mapOf<String, Any>(AnalyticsParams.METHOD to "google"),
+                trackedEvents.single(),
+            )
+        }
+
+    @Test
     fun `GIVEN the sheet is open WHEN dismissing it THEN navigates back and tracks the dismissal`() =
         runTest(testDispatcher) {
             // Given
@@ -406,6 +458,7 @@ internal class LoginViewModelTest {
     private fun TestScope.prepareScenario(
         signInResult: Result<Unit> = Result.success(Unit),
         isNewAccount: Boolean = false,
+        pendingRedirectProvider: LoginProvider? = null,
     ) {
         val navigator = Navigator()
         val recordedEvents = mutableListOf<Pair<String, Map<String, Any>>>()
@@ -425,10 +478,21 @@ internal class LoginViewModelTest {
             supabaseClient = supabaseClient,
             observeAuthenticatedUserId = { authenticatedUserId },
             uiStateFactory = LoginUiStateFactory(Platform.Android),
+            pendingRedirectSignIn = FakePendingRedirectSignIn(pendingRedirectProvider),
             trackEvent = { name, params -> recordedEvents += name to params },
         )
         actions = mutableListOf<LoginUiAction>().also { collected ->
             backgroundScope.launch { viewModel.uiAction.collect { collected += it } }
         }
     }
+}
+
+private class FakePendingRedirectSignIn(
+    private var provider: LoginProvider?,
+) : PendingRedirectSignIn {
+    override fun save(provider: LoginProvider) {
+        this.provider = provider
+    }
+
+    override fun take(): LoginProvider? = provider.also { provider = null }
 }

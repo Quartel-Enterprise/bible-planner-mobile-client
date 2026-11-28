@@ -1,14 +1,15 @@
 import { Award, CalendarDays, CircleCheck, Store, type LucideIcon } from 'lucide-react'
 
 import { LoadingState } from '@/components/LoadingState'
+import { RouteDialog } from '@/components/RouteDialog'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useLocale, useMessages } from '@/i18n/I18nProvider'
 import type { SubscriptionDetailsMessages } from '@/i18n/messages'
 import { formatLocalDateTime } from '@/lib/format'
+import { keyedLookup } from '@/lib/keyed'
 import { useOnce } from '@/lib/useOnce'
 import { cn } from '@/lib/utils'
-import { useIsTopScreen } from '@/navigation/screenVisibility'
 import type { SubscriptionDetailsEvents, SubscriptionDetailsState } from './model'
 
 const dateTimeFormat: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' }
@@ -35,15 +36,11 @@ function DetailItem({
   )
 }
 
-function keyedText<K extends string>(record: Record<K, string>, key: string | null | undefined): string | null {
-  return key != null && Object.hasOwn(record, key) ? record[key as K] : null
-}
-
 function LoadedDetails({ state, strings }: { state: SubscriptionDetailsState; strings: SubscriptionDetailsMessages }) {
   const locale = useLocale()
   const purchaseDate = formatLocalDateTime(state.purchaseDate, locale, dateTimeFormat)
   const expirationDate = formatLocalDateTime(state.expirationDate, locale, dateTimeFormat)
-  const store = keyedText(strings.stores, state.store)
+  const store = keyedLookup(strings.stores, state.store, null)
   return (
     <div className="flex flex-col gap-2">
       <dl>
@@ -51,7 +48,7 @@ function LoadedDetails({ state, strings }: { state: SubscriptionDetailsState; st
           icon={CircleCheck}
           iconClassName="text-primary"
           label={strings.active}
-          value={keyedText(strings.plans, state.planType) ?? strings.plans.unknown}
+          value={keyedLookup(strings.plans, state.planType, strings.plans.unknown)}
         />
       </dl>
       <h3 className="border-t pt-4 text-sm font-semibold text-primary">{strings.purchaseTitle}</h3>
@@ -96,14 +93,8 @@ export function SubscriptionDetailsContent({
       events.handleClose()
     })
   }
-  const isTop = useIsTopScreen()
   return (
-    <Dialog
-      open={isTop}
-      onOpenChange={(open) => {
-        if (!open) close()
-      }}
-    >
+    <RouteDialog onDismiss={close}>
       <DialogContent aria-describedby={undefined} className="max-h-[85svh] overflow-y-auto sm:max-w-md">
         <DialogHeader className="items-center gap-3 text-center">
           <Award aria-hidden className="size-6 text-primary" />
@@ -116,6 +107,6 @@ export function SubscriptionDetailsContent({
           </Button>
         </DialogFooter>
       </DialogContent>
-    </Dialog>
+    </RouteDialog>
   )
 }

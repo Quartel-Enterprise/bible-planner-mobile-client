@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
-import { useIsTopScreen } from '@/navigation/screenVisibility'
+import { RouteDialog } from '@/components/RouteDialog'
+import { DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 
 interface Props {
   /** The decorative icon above the title. */
@@ -20,14 +20,8 @@ interface Props {
  * stays open until its ViewModel pops the route, and closes while a screen pushed over it covers it.
  */
 export function PromptDialog({ icon, title, description, onDismiss, children }: Props) {
-  const isTop = useIsTopScreen()
   return (
-    <Dialog
-      open={isTop}
-      onOpenChange={(open) => {
-        if (!open) onDismiss()
-      }}
-    >
+    <RouteDialog onDismiss={onDismiss}>
       <DialogContent className="max-h-[85svh] gap-0 overflow-y-auto px-6 py-8 text-center sm:max-w-md">
         <div className="flex flex-col items-center">
           {icon}
@@ -36,6 +30,6 @@ export function PromptDialog({ icon, title, description, onDismiss, children }: 
         </div>
         <div className="mt-6 flex flex-col gap-2">{children}</div>
       </DialogContent>
-    </Dialog>
+    </RouteDialog>
   )
 }

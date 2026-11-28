@@ -1,10 +1,12 @@
 import { Loader2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
 
 import { LoadingState } from '@/components/LoadingState'
 import { SheetDialog } from '@/components/SheetDialog'
 import { Button } from '@/components/ui/button'
 import { useMessages } from '@/i18n/I18nProvider'
-import type { LoginMessages, LoginProviderKey } from '@/i18n/messages'
+import type { LoginMessages } from '@/i18n/messages'
+import { keyedLookup } from '@/lib/keyed'
 import { useOnce } from '@/lib/useOnce'
 import { loginErrorText } from './format'
 import type { LoginEvents, LoginLinks, LoginState } from './model'
@@ -12,9 +14,7 @@ import { ProviderLogo } from './ProviderLogo'
 
 /** A provider's button label; a key Kotlin adds later shows as it is. */
 function providerLabel(provider: string, strings: LoginMessages): string {
-  return Object.hasOwn(strings.continueWith, provider)
-    ? strings.continueWith[provider as LoginProviderKey]
-    : provider
+  return keyedLookup(strings.continueWith, provider, provider)
 }
 
 function LegalLink({ href, children }: { href: string; children: string }) {
@@ -28,16 +28,41 @@ function LegalLink({ href, children }: { href: string; children: string }) {
 }
 
 /*
+ * Why: the browser's back button can bring the page back from the back-forward cache as it left for the provider's
+ * OAuth page, with a provider still starting that no result will ever clear. True from then until the next click.
+ */
+function useIsRestoredFromCache(): [boolean, () => void] {
+  const [isRestored, setIsRestored] = useState(false)
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) setIsRestored(true)
+    }
+    window.addEventListener('pageshow', onPageShow)
+    return () => {
+      window.removeEventListener('pageshow', onPageShow)
+    }
+  }, [])
+  return [
+    isRestored,
+    () => {
+      setIsRestored(false)
+    },
+  ]
+}
+
+/*
  * Why: every provider button is off while one starts, since starting a sign-in sends the page to the provider's OAuth
  * page and a second start would race it.
  */
 function ProviderButtons({ state, events }: { state: LoginState; events: LoginEvents }) {
   const { login: strings } = useMessages()
-  const isStarting = state.loadingProvider != null
+  const [isRestoredFromCache, clearRestoredFromCache] = useIsRestoredFromCache()
+  const loadingProvider = isRestoredFromCache ? null : state.loadingProvider
+  const isStarting = loadingProvider != null
   return (
     <div className="flex flex-col gap-3">
       {state.providers.map((provider) => {
-        const isLoading = provider === state.loadingProvider
+        const isLoading = provider === loadingProvider
         return (
           <Button
             key={provider}
@@ -46,6 +71,7 @@ function ProviderButtons({ state, events }: { state: LoginState; events: LoginEv
             disabled={isStarting}
             aria-busy={isLoading}
             onClick={() => {
+              clearRestoredFromCache()
               events.handleProviderClick(provider)
             }}
           >

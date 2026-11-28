@@ -39,6 +39,7 @@ class LoginViewModel internal constructor(
     supabaseClient: SupabaseClient,
     observeAuthenticatedUserId: ObserveAuthenticatedUserId,
     uiStateFactory: LoginUiStateFactory,
+    pendingRedirectSignIn: PendingRedirectSignIn,
     trackEvent: TrackEvent,
 ) : TrackedViewModel<LoginUiEvent>(trackEvent) {
     val composeAuth: ComposeAuth = supabaseClient.composeAuth
@@ -54,8 +55,12 @@ class LoginViewModel internal constructor(
     val actionWatcher: FlowWatcher<LoginUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     init {
+        // Why: a web sign-in comes back as a new page that restores this sheet; its session is that provider's result.
+        var pendingRedirectProvider = pendingRedirectSignIn.take()
         observe(observeAuthenticatedUserId()) { userId ->
             if (userId != null) {
+                pendingRedirectProvider?.let(::trackSignInSuccess)
+                pendingRedirectProvider = null
                 navigateBack()
             }
         }
@@ -123,12 +128,7 @@ class LoginViewModel internal constructor(
 
     private fun trackAuthResult(uiEvent: LoginUiEvent.SocialAuthResult) {
         when (val result = uiEvent.result) {
-            is NativeSignInResult.Success -> viewModelScope.launch {
-                trackLoginEvent(
-                    name = if (isNewAccount()) AnalyticsEventNames.SIGN_UP else AnalyticsEventNames.LOGIN,
-                    provider = uiEvent.provider,
-                )
-            }
+            is NativeSignInResult.Success -> trackSignInSuccess(uiEvent.provider)
 
             is NativeSignInResult.ClosedByUser -> trackLoginEvent(
                 name = AnalyticsEventNames.LOGIN_CANCELLED,
@@ -138,6 +138,15 @@ class LoginViewModel internal constructor(
             else -> trackLoginFailed(
                 provider = uiEvent.provider,
                 reason = findLoginErrorOrNull(result)?.reasonParam ?: GOOGLE_UNAVAILABLE_REASON,
+            )
+        }
+    }
+
+    private fun trackSignInSuccess(provider: LoginProvider) {
+        viewModelScope.launch {
+            trackLoginEvent(
+                name = if (isNewAccount()) AnalyticsEventNames.SIGN_UP else AnalyticsEventNames.LOGIN,
+                provider = provider,
             )
         }
     }

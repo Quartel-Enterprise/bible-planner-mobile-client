@@ -45,6 +45,27 @@ describe('LoginContent', () => {
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Continue with Apple' }).disabled).toBe(true)
   })
 
+  it('turns the providers back on when the page comes back from the back-forward cache', () => {
+    const events = fakeEvents()
+    render(<LoginContent state={aState({ loadingProvider: 'google' })} links={links} events={events} />)
+
+    fireEvent(window, new PageTransitionEvent('pageshow', { persisted: true }))
+
+    const google = screen.getByRole<HTMLButtonElement>('button', { name: 'Continue with Google' })
+    expect(google.disabled).toBe(false)
+    expect(google.getAttribute('aria-busy')).toBe('false')
+    fireEvent.click(google)
+    expect(events.handleProviderClick.mock.calls).toEqual([['google']])
+  })
+
+  it('keeps the providers off when the page shows without the back-forward cache', () => {
+    render(<LoginContent state={aState({ loadingProvider: 'google' })} links={links} events={fakeEvents()} />)
+
+    fireEvent(window, new PageTransitionEvent('pageshow', { persisted: false }))
+
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Continue with Apple' }).disabled).toBe(true)
+  })
+
   it('announces the error of the last try', () => {
     render(<LoginContent state={aState({ error: 'connection' })} links={links} events={fakeEvents()} />)
 
