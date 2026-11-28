@@ -6,8 +6,9 @@ import SwiftUI
 @Observable
 final class PendingBibleUpdatesScreenModel {
     private(set) var items: [PendingBibleUpdateItem] = []
-    /// Set by the update button: the ViewModel pops the sheet once the updates start, so a second tap does nothing.
-    private(set) var isUpdating = false
+    /// Set by the update and cancel buttons and a swipe down: the ViewModel pops the sheet once it's done, so a second
+    /// close (one tap after the other, or a swipe while updating) would pop the screen below.
+    private(set) var isClosing = false
 
     @ObservationIgnored private let connection = ViewModelConnection<PendingBibleUpdatesViewModel> {
         try NativeViewModels.shared.createPendingBibleUpdates()
@@ -27,13 +28,21 @@ final class PendingBibleUpdatesScreenModel {
     }
 
     func update() {
-        guard !isUpdating else { return }
-        isUpdating = true
-        send(PendingBibleUpdatesUiEventOnUpdateClick.shared)
+        close(with: PendingBibleUpdatesUiEventOnUpdateClick.shared)
+    }
+
+    func dismiss() {
+        close(with: PendingBibleUpdatesUiEventOnDismissClick.shared)
     }
 
     func clear() {
         connection.clear()
+    }
+
+    private func close(with event: PendingBibleUpdatesUiEvent) {
+        guard !isClosing else { return }
+        isClosing = true
+        send(event)
     }
 }
 
@@ -66,9 +75,8 @@ struct PendingBibleUpdatesView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(strings.text("cancel")) {
-                        model.send(PendingBibleUpdatesUiEventOnDismissClick.shared)
-                    }
+                    Button(strings.text("cancel"), action: model.dismiss)
+                        .disabled(model.isClosing)
                 }
             }
             .safeAreaInset(edge: .bottom) {
@@ -78,7 +86,7 @@ struct PendingBibleUpdatesView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
-                .disabled(selectedCount == 0 || model.isUpdating)
+                .disabled(selectedCount == 0 || model.isClosing)
                 .padding()
             }
         }

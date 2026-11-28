@@ -10,18 +10,26 @@ enum PlanStartDay {
         return calendar
     }()
 
-    /// The same day in the user's calendar, at noon so no time zone moves it to another day.
+    /// The same day in the user's time zone, at noon so no time zone moves it to another day.
     static func localDate(utcMillis: Int64) -> Date {
         let utcDate = Date(timeIntervalSince1970: Double(utcMillis) / 1000)
         var components = utcCalendar.dateComponents([.year, .month, .day], from: utcDate)
         components.hour = 12
-        return Calendar.current.date(from: components) ?? utcDate
+        return localCalendar().date(from: components) ?? utcDate
     }
 
     static func utcMillis(of date: Date) -> Int64 {
-        let components = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        let components = localCalendar().dateComponents([.year, .month, .day], from: date)
         let utcDate = utcCalendar.date(from: components) ?? date
         return Int64((utcDate.timeIntervalSince1970 * 1000).rounded())
+    }
+
+    /// Gregorian like `utcCalendar`, so a device set to another calendar (Buddhist, Japanese) keeps the same day:
+    /// its year and era would otherwise be read as Gregorian ones.
+    private static func localCalendar() -> Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        return calendar
     }
 }
 
@@ -36,6 +44,9 @@ struct PlanStartDateText: Equatable, LocalizedStringTable {
 @Observable
 final class PlanStartDateScreenModel {
     private(set) var state: EditPlanStartDateUiState? = nil
+    /// The ViewModel closes the sheet once the date is saved; a second close meanwhile (a tap or a swipe down) would
+    /// close the screen below.
+    private(set) var isClosing = false
 
     @ObservationIgnored private let connection = ViewModelConnection<EditPlanStartDateViewModel> {
         try NativeViewModels.shared.createEditPlanStartDate()
@@ -47,7 +58,9 @@ final class PlanStartDateScreenModel {
         }
     }
 
-    func send(_ event: EditPlanStartDateUiEvent) {
+    func close(with event: EditPlanStartDateUiEvent) {
+        guard !isClosing else { return }
+        isClosing = true
         connection.viewModel?.onEvent(event: event)
     }
 
@@ -61,8 +74,6 @@ struct PlanStartDateView: View {
     let model: PlanStartDateScreenModel
     @State private var localization = NativeLocalization.current()
     @State private var selection: Date? = nil
-    /// The ViewModel closes the sheet once the date is saved; a second tap meanwhile would close the screen below.
-    @State private var isClosing = false
 
     var body: some View {
         let strings = PlanStartDateText(localization: localization)
@@ -91,27 +102,24 @@ struct PlanStartDateView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(strings.text("cancel")) {
-                        close(with: EditPlanStartDateUiEventOnDismissDialog.shared)
+                        model.close(with: EditPlanStartDateUiEventOnDismissDialog.shared)
                     }
-                    .disabled(isClosing)
+                    .disabled(model.isClosing)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(strings.text("ok")) {
                         guard let loaded else { return }
                         let date = selection ?? PlanStartDay.localDate(utcMillis: loaded.initialTimestamp)
-                        close(with: EditPlanStartDateUiEventOnDateSelected(utcDateMillis: PlanStartDay.utcMillis(of: date)))
+                        model.close(
+                            with: EditPlanStartDateUiEventOnDateSelected(utcDateMillis: PlanStartDay.utcMillis(of: date))
+                        )
                     }
-                    .disabled(loaded == nil || isClosing)
+                    .disabled(loaded == nil || model.isClosing)
                 }
             }
         }
         .environment(\.locale, localization.locale)
         .followingAppLanguage($localization)
-    }
-
-    private func close(with event: EditPlanStartDateUiEvent) {
-        isClosing = true
-        model.send(event)
     }
 }
 
@@ -122,7 +130,7 @@ enum PlanStartDateScreens {
         return SwiftUISheetScreen(
             rootView: PlanStartDateView(model: model),
             detents: [.large()],
-            onUserDismiss: { model.send(EditPlanStartDateUiEventOnDismissDialog.shared) },
+            onUserDismiss: { model.close(with: EditPlanStartDateUiEventOnDismissDialog.shared) },
             onDispose: model.clear
         )
     }

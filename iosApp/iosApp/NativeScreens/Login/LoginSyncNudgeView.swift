@@ -6,6 +6,9 @@ import SwiftUI
 @Observable
 final class LoginSyncNudgeScreenModel {
     private(set) var isDontShowAgainOn = false
+    /// The ViewModel saves the choice before it closes the sheet, so a second close meanwhile (a tap or a swipe down)
+    /// would pop the screen below.
+    private(set) var isClosing = false
 
     @ObservationIgnored private let connection = ViewModelConnection<LoginSyncNudgeViewModel> {
         try NativeViewModels.shared.createLoginSyncNudge()
@@ -19,6 +22,12 @@ final class LoginSyncNudgeScreenModel {
 
     func send(_ event: LoginSyncNudgeUiEvent) {
         connection.viewModel?.onEvent(event: event)
+    }
+
+    func close(with event: LoginSyncNudgeUiEvent) {
+        guard !isClosing else { return }
+        isClosing = true
+        send(event)
     }
 
     func clear() {
@@ -51,7 +60,7 @@ struct LoginSyncNudgeView: View {
                     set: { model.send(LoginSyncNudgeUiEventOnDontShowAgainToggled(isChecked: $0)) }
                 ))
                 Button {
-                    model.send(LoginSyncNudgeUiEventOnLoginClick.shared)
+                    model.close(with: LoginSyncNudgeUiEventOnLoginClick.shared)
                 } label: {
                     Text(strings.text("log_in"))
                         .frame(maxWidth: .infinity)
@@ -59,9 +68,10 @@ struct LoginSyncNudgeView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 Button(strings.text("not_now")) {
-                    model.send(LoginSyncNudgeUiEventOnNotNow.shared)
+                    model.close(with: LoginSyncNudgeUiEventOnNotNow.shared)
                 }
             }
+            .disabled(model.isClosing)
             .padding(24)
         }
         .environment(\.locale, localization.locale)
