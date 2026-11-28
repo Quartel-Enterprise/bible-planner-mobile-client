@@ -39,7 +39,10 @@ export function loadReaderFont(font: string): void {
   const file = readerFonts[font]?.file
   if (!file || loaded.has(font) || typeof FontFace === 'undefined') return
   loaded.add(font)
-  const face = new FontFace(familyName(font), `url("${new URL(`${fontFolder}/${file}`, document.baseURI).href}")`)
+  // Why: the default display blocks, hiding the text the fallback already drew for up to 3 seconds while the file loads.
+  const face = new FontFace(familyName(font), `url("${new URL(`${fontFolder}/${file}`, document.baseURI).href}")`, {
+    display: 'swap',
+  })
   document.fonts.add(face)
   // Why: a font that fails to load leaves its fallback, which is all a retry could give until the page reloads.
   face.load().catch(() => undefined)

@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.model.route.EditNameNavRoute
 import com.quare.bibleplanner.core.model.route.EditPhotoSourceNavRoute
 import com.quare.bibleplanner.core.model.route.NavRoute
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.feature.editprofile.presentation.model.EditProfileUiAction
 import com.quare.bibleplanner.feature.editprofile.presentation.model.EditProfileUiEvent
@@ -17,6 +18,9 @@ class EditProfileViewModel internal constructor(
 ) : TrackedViewModel<EditProfileUiEvent>(trackEvent) {
     val uiAction: SharedFlow<EditProfileUiAction>
         field = MutableSharedFlow<EditProfileUiAction>()
+
+    // Why: SwiftUI can't collect a Flow; it observes the screen through this, built only when it asks for it.
+    val actionWatcher: FlowWatcher<EditProfileUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     override fun handleEvent(event: EditProfileUiEvent) {
         when (event) {

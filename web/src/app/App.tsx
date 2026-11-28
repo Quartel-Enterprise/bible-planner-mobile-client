@@ -12,6 +12,7 @@ import { DeleteNotesDialog } from '@/features/delete-notes/DeleteNotesDialog'
 import { EditPlanStartDateDialog } from '@/features/edit-plan-start-date/EditPlanStartDateDialog'
 import { AppLanguageDialog } from '@/features/preferences/AppLanguageDialog'
 import { ThemeSelectionDialog } from '@/features/preferences/ThemeSelectionDialog'
+import { ReadScreen } from '@/features/read/ReadScreen'
 import { ReaderAppearanceDialog } from '@/features/reader-appearance/ReaderAppearanceDialog'
 import { ReleaseNotesScreen } from '@/features/release-notes/ReleaseNotesScreen'
 import { StudySuggestionDialog } from '@/features/study-suggestion/StudySuggestionDialog'
@@ -22,6 +23,7 @@ import { useHistorySync } from '@/navigation/useHistorySync'
 function renderScreen(route: JsRoute, controls: ScreenControls) {
   if (route.kind === 'main') return <MainScreen />
   if (route.kind === 'day' && route.day) return <DayScreen route={route.day} />
+  if (route.kind === 'read' && route.read) return <ReadScreen route={route.read} />
   if (route.kind === 'release_notes') return <ReleaseNotesScreen />
   return <UnsupportedRouteScreen onBack={controls.onBack} />
 }
