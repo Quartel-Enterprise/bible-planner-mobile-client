@@ -1,8 +1,8 @@
 import { StrictMode } from 'react'
 import { act, render, renderHook, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-import { usePresenter, useWatch, type Watch } from './usePresenter'
+import { useAction, usePresenter, useWatch, type Watch } from './usePresenter'
 
 /** Stands in for a shared library presenter: a FlowWatcher behind observe, a ViewModelHolder behind dispose. */
 class FakePresenter {
@@ -148,5 +148,60 @@ describe('useWatch', () => {
     expect(first.activeWatchCount).toBe(0)
     expect(second.activeWatchCount).toBe(1)
     expect(result.current).toBeNull()
+  })
+})
+
+describe('useAction', () => {
+  function observeAction(p: FakePresenter, onAction: () => void): Watch {
+    return p.observe(() => {
+      onAction()
+    })
+  }
+
+  it('runs the latest handler for each action', () => {
+    const presenter = new FakePresenter()
+    const first = vi.fn()
+    const latest = vi.fn()
+    const { rerender } = renderHook(({ onAction }) => {
+      useAction(presenter, observeAction, onAction)
+    }, { initialProps: { onAction: first } })
+
+    rerender({ onAction: latest })
+    act(() => {
+      presenter.emit('scroll')
+      presenter.emit('scroll')
+    })
+
+    expect(first).not.toHaveBeenCalled()
+    expect(latest).toHaveBeenCalledTimes(2)
+    expect(presenter.activeWatchCount).toBe(1)
+  })
+
+  it('does not watch while there is no presenter, and cancels on unmount', () => {
+    const presenter = new FakePresenter()
+    const { rerender, unmount } = renderHook(({ current }) => {
+      useAction(current, observeAction, () => undefined)
+    }, { initialProps: { current: null as FakePresenter | null } })
+
+    expect(presenter.activeWatchCount).toBe(0)
+    rerender({ current: presenter })
+    expect(presenter.activeWatchCount).toBe(1)
+    unmount()
+
+    expect(presenter.activeWatchCount).toBe(0)
+  })
+
+  it('hands each action its value', () => {
+    const presenter = new FakePresenter()
+    const onMessage = vi.fn<(message: string) => void>()
+    renderHook(() => {
+      useAction<FakePresenter, string>(presenter, (p, onAction) => p.observe(onAction), onMessage)
+    })
+
+    act(() => {
+      presenter.emit('nothing_to_delete')
+    })
+
+    expect(onMessage).toHaveBeenCalledWith('nothing_to_delete')
   })
 })

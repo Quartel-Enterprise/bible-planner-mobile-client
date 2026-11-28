@@ -39,7 +39,7 @@ import bibleplanner.feature.contact_support.generated.resources.diagnostics_lang
 import bibleplanner.feature.contact_support.generated.resources.diagnostics_platform_label
 import bibleplanner.feature.contact_support.generated.resources.diagnostics_subscription_label
 import bibleplanner.feature.contact_support.generated.resources.open_email_button
-import com.quare.bibleplanner.feature.contactsupport.domain.model.AccountStatusModel
+import com.quare.bibleplanner.feature.contactsupport.domain.model.SupportAccountStatusModel
 import com.quare.bibleplanner.feature.contactsupport.domain.model.SupportContact
 import com.quare.bibleplanner.feature.contactsupport.presentation.model.ContactSupportUiEvent
 import com.quare.bibleplanner.feature.contactsupport.presentation.model.ContactSupportUiState
@@ -255,9 +255,9 @@ private fun DiagnosticsRow(
 }
 
 @Composable
-private fun AccountStatusModel.toDisplayText(): String = when (this) {
-    is AccountStatusModel.LoggedIn -> user.email
+private fun SupportAccountStatusModel.toDisplayText(): String = when (this) {
+    is SupportAccountStatusModel.LoggedIn -> user.email
 
-    AccountStatusModel.LoggedOut, AccountStatusModel.Loading, AccountStatusModel.Error ->
+    SupportAccountStatusModel.LoggedOut, SupportAccountStatusModel.Loading, SupportAccountStatusModel.Error ->
         stringResource(Res.string.diagnostics_account_not_connected)
 }

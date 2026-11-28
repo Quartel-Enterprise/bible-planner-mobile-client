@@ -88,4 +88,9 @@ struct PlanDate: Equatable {
     func shortText(locale: Locale) -> String {
         date.formatted(.dateTime.day().month(.abbreviated).locale(locale))
     }
+
+    /// Such as "Mar 3, 2025", as the profile shows the plan's start.
+    func mediumText(locale: Locale) -> String {
+        date.formatted(.dateTime.day().month(.abbreviated).year().locale(locale))
+    }
 }

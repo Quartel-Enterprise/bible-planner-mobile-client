@@ -2,11 +2,12 @@ package com.quare.bibleplanner.feature.contactsupport.presentation.viewmodel
 
 import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.core.provider.billing.domain.model.SubscriptionStatus
-import com.quare.bibleplanner.feature.contactsupport.domain.model.AccountStatusModel
+import com.quare.bibleplanner.feature.contactsupport.domain.model.SupportAccountStatusModel
 import com.quare.bibleplanner.feature.contactsupport.domain.model.SupportContact
 import com.quare.bibleplanner.feature.contactsupport.presentation.factory.ContactSupportMailtoFactory
 import com.quare.bibleplanner.feature.contactsupport.presentation.factory.ContactSupportUiStateFactory
@@ -33,6 +34,11 @@ class ContactSupportViewModel internal constructor(
         field = MutableSharedFlow<ContactSupportUiAction>()
     val uiState: StateFlow<ContactSupportUiState>
         field = MutableStateFlow(uiStateFactory.createInitialState())
+
+    // Why: SwiftUI can't collect a Flow; it observes the screen through these, built only when it asks for them.
+    val stateWatcher: FlowWatcher<ContactSupportUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
+
+    val actionWatcher: FlowWatcher<ContactSupportUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     init {
         observe(uiStateFactory.create()) { state ->
@@ -70,10 +76,10 @@ class ContactSupportViewModel internal constructor(
         }
     }
 
-    private fun AccountStatusModel.toIsLoggedIn(): Boolean? = when (this) {
-        is AccountStatusModel.LoggedIn -> true
-        AccountStatusModel.LoggedOut -> false
-        AccountStatusModel.Loading, AccountStatusModel.Error -> null
+    private fun SupportAccountStatusModel.toIsLoggedIn(): Boolean? = when (this) {
+        is SupportAccountStatusModel.LoggedIn -> true
+        SupportAccountStatusModel.LoggedOut -> false
+        SupportAccountStatusModel.Loading, SupportAccountStatusModel.Error -> null
     }
 
     private fun Loadable<SubscriptionStatus?>.toIsPro(): Boolean? =

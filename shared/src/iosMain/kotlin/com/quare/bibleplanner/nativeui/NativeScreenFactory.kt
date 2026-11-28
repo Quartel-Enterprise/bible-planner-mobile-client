@@ -20,4 +20,12 @@ interface NativeScreenFactory {
     ): NativeReadScreen
 
     fun createListeningPlayerScreen(): NativeListeningPlayerScreen
+
+    fun createProfileScreen(): NativeScreen
+
+    fun createThemeSelectionScreen(): NativeSheetScreen
+
+    fun createAppLanguageScreen(): NativeSheetScreen
+
+    fun createContactSupportScreen(): NativeSheetScreen
 }

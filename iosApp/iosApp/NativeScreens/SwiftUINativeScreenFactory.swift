@@ -21,4 +21,20 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
     func createListeningPlayerScreen() -> any NativeListeningPlayerScreen {
         SwiftUIListeningPlayerScreen()
     }
+
+    func createProfileScreen() -> any NativeScreen {
+        ProfileScreens.profile()
+    }
+
+    func createThemeSelectionScreen() -> any NativeSheetScreen {
+        ProfileScreens.themeSelection()
+    }
+
+    func createAppLanguageScreen() -> any NativeSheetScreen {
+        ProfileScreens.appLanguage()
+    }
+
+    func createContactSupportScreen() -> any NativeSheetScreen {
+        ProfileScreens.contactSupport()
+    }
 }

@@ -1,0 +1,102 @@
+@file:JsExport
+
+package com.quare.bibleplanner.bridge
+
+import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.model.navigation.AppBackStack
+import com.quare.bibleplanner.core.model.route.DayNavRoute
+import com.quare.bibleplanner.core.model.route.DeleteNotesRoute
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
+import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackDestination
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import org.koin.mp.KoinPlatform
+
+/*
+ * Why: TypeScript can't use the sealed NavKey, so each back stack entry crosses as plain values. id tells entries
+ * apart (stable while the route stays on the stack), and kind is "main", "day", "delete_notes", or "unsupported" for a
+ * route the web doesn't draw yet. The route's arguments come in the field named after its kind, null for the other kinds.
+ */
+class JsRoute internal constructor(
+    val id: String,
+    val kind: String,
+    val day: JsDayRoute?,
+    val deleteNotes: JsDeleteNotesRoute?,
+)
+
+/*
+ * Why: the day's arguments, readingPlanType being the ReadingPlanType name ("CHRONOLOGICAL"). The presenter of the
+ * screen takes this object back, so TypeScript never builds a route the ViewModel would fail to read.
+ */
+class JsDayRoute internal constructor(
+    internal val route: DayNavRoute,
+) {
+    val weekNumber: Int get() = route.weekNumber
+    val dayNumber: Int get() = route.dayNumber
+    val readingPlanType: String get() = route.readingPlanType
+}
+
+class JsDeleteNotesRoute internal constructor(
+    internal val route: DeleteNotesRoute,
+) {
+    val weekNumber: Int get() = route.week
+    val dayNumber: Int get() = route.day
+}
+
+/*
+ * Why: the web's host of the shared back stack, the JS analogue of RootAppNavDisplay: it has AppBackStack follow the
+ * Navigator's commands, so the presenters' ViewModels navigate as they do on the other platforms, and reports the
+ * entries for React to draw. Only one host per page follows the commands, so React keeps exactly one of these, and
+ * dispose() stops following them. The web never reports a wide layout, so the study opens as a screen of its own.
+ */
+class NavigationPresenter {
+    private val koin = KoinPlatform.getKoin()
+    private val backStack = koin.get<AppBackStack>()
+    private val scope = MainScope()
+
+    init {
+        val navigator = koin.get<Navigator>()
+        val trackDestination = koin.get<TrackDestination>()
+        scope.launch { backStack.follow(navigator.commands) }
+        scope.launch {
+            backStack.entries
+                .map { entries -> entries.last() }
+                .distinctUntilChanged()
+                .collect(trackDestination::invoke)
+        }
+    }
+
+    fun observeStack(onChange: (Array<JsRoute>) -> Unit): JsWatch {
+        val watcher = FlowWatcher(
+            flow = backStack.entries,
+            scope = scope,
+        )
+        val mapper = JsRouteMapper()
+        val watch = watcher.observe { entries ->
+            onChange(mapper.map(entries))
+        }
+        return JsWatch(watch::cancel)
+    }
+
+    /*
+     * Why: the browser's back and forward buttons and the placeholder's back button move the stack directly, as
+     * Compose's NavDisplay does. Each returns the stack's new size, so the browser history learns at once whether the
+     * stack could follow (there may be nothing left to go forward to).
+     */
+    fun navigateBack(): Int {
+        backStack.navigateBack()
+        return backStack.entries.value.size
+    }
+
+    fun navigateForward(): Int {
+        backStack.navigateForward()
+        return backStack.entries.value.size
+    }
+
+    fun dispose() {
+        scope.cancel()
+    }
+}

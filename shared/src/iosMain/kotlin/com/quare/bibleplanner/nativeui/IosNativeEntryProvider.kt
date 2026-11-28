@@ -35,6 +35,8 @@ import kotlin.coroutines.resume
 internal class IosNativeEntryProvider(
     private val screenFactory: NativeScreenFactory,
 ) : NativeEntryProvider {
+    private val sheetEntries = IosNativeSheetEntries(screenFactory)
+
     override fun entryFor(key: NavKey): NavEntry<NavKey>? = when (key) {
         is ReleaseNotesNavRoute -> NavEntry(key) {
             val uriHandler = LocalUriHandler.current
@@ -64,7 +66,7 @@ internal class IosNativeEntryProvider(
             NativeListeningPlayerContent()
         }
 
-        else -> null
+        else -> sheetEntries.entryFor(key)
     }
 
     @Composable

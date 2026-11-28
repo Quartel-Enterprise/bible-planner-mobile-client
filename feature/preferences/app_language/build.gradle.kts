@@ -18,6 +18,7 @@ kotlin {
             implementation(projects.core.provider.platform)
             implementation(projects.core.provider.language)
             implementation(projects.core.model)
+            api(projects.core.presentation)
             implementation(projects.core.user)
             implementation(projects.core.utils)
 

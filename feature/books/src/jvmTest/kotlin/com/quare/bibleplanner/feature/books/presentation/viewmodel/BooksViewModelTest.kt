@@ -5,6 +5,7 @@ import com.quare.bibleplanner.core.books.domain.usecase.ToggleBookFavoriteUseCas
 import com.quare.bibleplanner.core.books.presentation.mapper.BookGroupMapper
 import com.quare.bibleplanner.core.books.presentation.model.BookGroup
 import com.quare.bibleplanner.core.books.testing.FakeBooksRepository
+import com.quare.bibleplanner.core.books.util.getBookNames
 import com.quare.bibleplanner.core.model.NavigationCommand
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.book.BookChapterModel
@@ -24,6 +25,7 @@ import com.quare.bibleplanner.feature.books.presentation.model.BookTestamentFilt
 import com.quare.bibleplanner.feature.books.presentation.model.BooksUiAction
 import com.quare.bibleplanner.feature.books.presentation.model.BooksUiEvent
 import com.quare.bibleplanner.feature.books.presentation.model.BooksUiState
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -135,6 +137,33 @@ internal class BooksViewModelTest {
         )
         assertEquals(listOf(BookGroup.Pentateuch), state.visibleGroups.map { it.group })
     }
+
+    @Test
+    fun `GIVEN the book names still loading WHEN the books change twice THEN reads the names once`() =
+        runTest(testDispatcher) {
+            // Given
+            val names = CompletableDeferred<Map<BookId, String>>()
+            var nameReads = 0
+            createViewModel(
+                loadBookNames = {
+                    nameReads++
+                    names.await()
+                },
+            )
+            runCurrent()
+
+            // When
+            repository.books.value = listOf(genesis)
+            runCurrent()
+            repository.books.value = listOf(genesis, exodus)
+            runCurrent()
+            names.complete(mapOf(BookId.GEN to "Genesis", BookId.EXO to "Exodus"))
+            advanceUntilIdle()
+
+            // Then
+            assertEquals(1, nameReads)
+            assertEquals(listOf("Genesis", "Exodus"), successState().filteredBooks.map { it.name })
+        }
 
     @Test
     fun `GIVEN a book without chapters WHEN opening THEN shows it with no progress`() = runTest(testDispatcher) {
@@ -889,9 +918,10 @@ internal class BooksViewModelTest {
         runCurrent()
     }
 
-    private suspend fun TestScope.prepareScenario(
+    private fun TestScope.createViewModel(
         layoutFormat: String? = null,
         selectedTestament: String? = null,
+        loadBookNames: LoadBookNames = LoadBookNames { getBookNames() },
     ) {
         val navigator = Navigator()
         val recordedEvents = mutableListOf<Pair<String, Map<String, Any>>>()
@@ -911,9 +941,20 @@ internal class BooksViewModelTest {
             bookCategorizationMapper = BookCategorizationMapper(bookGroupMapper),
             requestLoginNudgeIfNeeded = { loginNudgeRequests++ },
             navigator = navigator,
+            loadBookNames = loadBookNames,
             trackEvent = { name, params -> recordedEvents += name to params },
             observeBooksScreenPreferences = ObserveBooksScreenPreferencesUseCase(repository),
             getAppLanguageFlow = GetAppLanguageFlow { appLanguage },
+        )
+    }
+
+    private suspend fun TestScope.prepareScenario(
+        layoutFormat: String? = null,
+        selectedTestament: String? = null,
+    ) {
+        createViewModel(
+            layoutFormat = layoutFormat,
+            selectedTestament = selectedTestament,
         )
         viewModel.uiState.first { it is BooksUiState.Success }
         actions = mutableListOf<BooksUiAction>().also { collected ->

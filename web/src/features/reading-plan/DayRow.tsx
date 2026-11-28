@@ -1,10 +1,12 @@
+import { ChevronRight } from 'lucide-react'
 import { useEffect, useId, useRef } from 'react'
 
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useLocale, useMessages } from '@/i18n/I18nProvider'
 import { cn } from '@/lib/utils'
-import { formatPlanDate, readingLabel } from './format'
+import { formatPlanDate } from '@/lib/format'
+import { readingLabel } from './format'
 import type { BookNames, PlanDay, ReadingPlanEvents } from './model'
 
 interface Props {
@@ -44,7 +46,7 @@ function DateColumn({ day }: { day: PlanDay }) {
   )
 }
 
-/** One day of a week: its read checkbox, planned date and passages. */
+/** One day of a week: its read checkbox, and its planned date and passages, which open the day. */
 export function DayRow({ weekNumber, day, isFlashing, bookNames, events }: Props) {
   const { readingPlan: strings } = useMessages()
   const labelId = useId()
@@ -73,26 +75,35 @@ export function DayRow({ weekNumber, day, isFlashing, bookNames, events }: Props
           events.handleDayReadClick(weekNumber, day.number)
         }}
       />
-      <DateColumn day={day} />
-      <div id={labelId} className="flex min-w-0 flex-col gap-0.5">
-        <span className="flex flex-wrap items-center gap-1.5">
-          <span className={cn('font-medium', day.isRead && 'text-muted-foreground line-through')}>
-            {strings.dayNumber(day.globalIndex)}
+      <button
+        type="button"
+        className="-my-1 flex min-w-0 flex-1 items-center gap-3 rounded-md py-1 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        onClick={() => {
+          events.handleDayClick(weekNumber, day.number)
+        }}
+      >
+        <DateColumn day={day} />
+        <span id={labelId} className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="flex flex-wrap items-center gap-1.5">
+            <span className={cn('font-medium', day.isRead && 'text-muted-foreground line-through')}>
+              {strings.dayNumber(day.globalIndex)}
+            </span>
+            {day.isToday && !day.isRead ? (
+              <Badge>{strings.todayBadge}</Badge>
+            ) : (
+              day.isOverdue && (
+                <Badge variant="outline" className="border-orange-600/40 text-orange-700 dark:text-orange-300">
+                  {strings.chipOverdue}
+                </Badge>
+              )
+            )}
           </span>
-          {day.isToday && !day.isRead ? (
-            <Badge>{strings.todayBadge}</Badge>
-          ) : (
-            day.isOverdue && (
-              <Badge variant="outline" className="border-orange-600/40 text-orange-700 dark:text-orange-300">
-                {strings.chipOverdue}
-              </Badge>
-            )
-          )}
+          <span className={cn('text-sm text-muted-foreground', day.isRead && 'line-through')}>
+            {readingLabel(day.passages, bookNames)}
+          </span>
         </span>
-        <span className={cn('text-sm text-muted-foreground', day.isRead && 'line-through')}>
-          {readingLabel(day.passages, bookNames)}
-        </span>
-      </div>
+        <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+      </button>
     </li>
   )
 }
