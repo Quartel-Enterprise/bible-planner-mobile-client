@@ -19,4 +19,3 @@ None.
 ## Notes
 
 - The chip only shows after the person scrolled the verse being read out of view, which pauses the automatic scrolling.
-- The iOS app's SwiftUI reader doesn't offer listening yet, so iOS app versions from the SwiftUI reader on never send it.

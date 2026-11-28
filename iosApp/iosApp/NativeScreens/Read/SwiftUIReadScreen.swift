@@ -3,14 +3,21 @@ import Shared
 import SwiftUI
 import UIKit
 
-/// Keeps the reader's ViewModel for the screen's lifetime, follows its state, and tells the Compose entry around the
-/// screen what only SwiftUI knows: the bottom bar's height and the day completion banner to draw over it.
+/// Keeps the reader's and its listening's ViewModels for the screen's lifetime, follows their state, and tells the
+/// Compose entry around the screen what only SwiftUI knows: the bottom bar's height and the day completion banner to
+/// draw over it.
 @Observable
 final class ReadScreenModel {
     private(set) var state: ReadUiState? = nil
+    private(set) var listening: ReadListeningUiState? = nil
+    /// Whether the shared root lays the app out wide, where the listen button moves to the navigation bar.
+    private(set) var isWide = false
+    /// Goes up by one on each `ShowSleepTimerEnded`, so the view shows its notice.
+    private(set) var sleepTimerEndedCount = 0
 
     @ObservationIgnored private let host: NativeReadHost
     @ObservationIgnored private var holder: ViewModelHolder<ReadViewModel>?
+    @ObservationIgnored private var listeningHolder: ViewModelHolder<ReadListeningViewModel>?
     @ObservationIgnored private var watches: [any Watch] = []
     @ObservationIgnored private var reportedBottomBarHeight: CGFloat?
     @ObservationIgnored private var reportedVisibleChapter: ReadChapterKey?
@@ -26,13 +33,30 @@ final class ReadScreenModel {
                 self?.receive(state)
             },
         ]
+        guard let listeningHolder = try? NativeViewModels.shared.createReadListening(route: route) else { return }
+        self.listeningHolder = listeningHolder
+        watches += [
+            listeningHolder.viewModel.actionWatcher.observe { [weak self] action in
+                if action is ReadListeningUiActionShowSleepTimerEnded {
+                    self?.sleepTimerEndedCount += 1
+                }
+            },
+            listeningHolder.viewModel.stateWatcher.observe { [weak self] listening in
+                self?.listening = listening
+            },
+        ]
     }
 
     func send(_ event: any ReadUiEvent) {
         holder?.viewModel.onEvent(event: event)
     }
 
+    func sendListening(_ event: any ReadListeningUiEvent) {
+        listeningHolder?.viewModel.onEvent(event: event)
+    }
+
     func setWideLayout(_ isWide: Bool) {
+        self.isWide = isWide
         send(ReadUiEventOnWidthClassChanged(isWide: isWide))
     }
 
@@ -50,12 +74,15 @@ final class ReadScreenModel {
         send(ReadUiEventOnVisibleChapterChanged(bookId: chapter.bookId, chapterNumber: chapter.chapterNumber))
     }
 
-    /// Ends the screen: stops watching and clears the ViewModel, which ends a verse selection made in its chapters.
+    /// Ends the screen: stops watching and clears the ViewModels, which ends a verse selection made in its chapters
+    /// and detaches the reader from the listening session.
     func clear() {
         watches.forEach { $0.cancel() }
         watches = []
         holder?.clear()
         holder = nil
+        listeningHolder?.clear()
+        listeningHolder = nil
     }
 
     private func receive(_ state: ReadUiState) {

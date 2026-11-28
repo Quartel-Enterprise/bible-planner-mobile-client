@@ -2,15 +2,20 @@ import Shared
 import SwiftUI
 
 /// A verse: its section heading, if any, then its number and text. A tap selects it for the shared selection panel
-/// (highlight, note, share, copy); a note over it shows at the trailing edge.
+/// (highlight, note, share, copy); a note over it shows at the trailing edge. While the narration reads it, it is
+/// tinted and the word being read is marked.
 struct ReadVerseRow: View {
     private static let verticalPadding: CGFloat = 6
     private static let noteMarkWidth: CGFloat = 40
+    private static let listeningOpacity = 0.12
 
     let verse: VerseUiModel
     let style: ReadTextStyle
     let isNoteMarkShown: Bool
     let flashOpacity: Double
+    let isListening: Bool
+    /// The word being read, in the heading or the verse text; only on the verse being read.
+    let spokenWord: ListeningWordSpanUiModel?
     let strings: ReadText
     let onTap: () -> Void
     let onNoteTap: (VerseNoteMarkUiModel) -> Void
@@ -20,7 +25,7 @@ struct ReadVerseRow: View {
         VStack(alignment: .leading, spacing: 0) {
             if let heading = verse.heading {
                 // Out of the verse's tap target, since it titles a section rather than one verse.
-                Text(heading)
+                Text(spokenText(heading, target: .heading, isTextUntrimmed: false))
                     .font(style.font(scale: 0.94).weight(.semibold).italic())
                     .lineSpacing(style.lineSpacing)
                     .foregroundStyle(.secondary)
@@ -38,7 +43,7 @@ struct ReadVerseRow: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(strings.format("verse_label", Int(verse.number), verse.text))
-            .accessibilityValue(verse.highlightColor == nil ? "" : strings.text("highlighted"))
+            .accessibilityValue(accessibilityValue)
             .accessibilityHint(strings.text(verse.isSelected ? "deselect_verse_hint" : "select_verse_hint"))
             .accessibilityAddTraits(verse.isSelected ? .isSelected : [])
             .overlay(alignment: .topTrailing) {
@@ -55,16 +60,41 @@ struct ReadVerseRow: View {
             }
             .background(
                 RoundedRectangle(cornerRadius: 8)
-                    .fill(Color.accentColor.opacity(flashOpacity))
+                    .fill(Color.accentColor.opacity(max(flashOpacity, isListening ? Self.listeningOpacity : 0)))
+                    .animation(.easeInOut(duration: 0.3), value: isListening)
             )
         }
+    }
+
+    private var accessibilityValue: String {
+        var values: [String] = []
+        if verse.highlightColor != nil {
+            values.append(strings.text("highlighted"))
+        }
+        if isListening {
+            values.append(ListeningText(localization: strings.localization, bookNames: [:]).text("being_read"))
+        }
+        return values.joined(separator: ", ")
+    }
+
+    /// The text with the word being read marked, when the narration reads `target`.
+    private func spokenText(
+        _ text: String,
+        target: ListeningWordTargetKind,
+        isTextUntrimmed: Bool
+    ) -> AttributedString {
+        var attributed = AttributedString(text)
+        if let spokenWord, spokenWord.targetKind == target {
+            ListeningWordStyle.apply(spokenWord.range(in: text, isTextUntrimmed: isTextUntrimmed), to: &attributed)
+        }
+        return attributed
     }
 
     private var verseLine: some View {
         // Aligned by baseline: the tall line height puts the text's first baseline well below its top.
         HStack(alignment: .firstTextBaseline, spacing: 9) {
             Text(verse.number, format: .number)
-                .font(.system(size: style.fontSize * 0.68, weight: .semibold, design: .serif))
+                .font(ReadTextStyle.displayFont(size: style.fontSize * 0.68, weight: .semibold, faces: style.faces))
                 .foregroundStyle(.secondary)
                 .frame(minWidth: style.fontSize * 1.2, alignment: .trailing)
             Text(verseText)
@@ -81,6 +111,10 @@ struct ReadVerseRow: View {
         var text = AttributedString(verse.text)
         if let background = ReadHighlight.background(verse.highlightColor) {
             text.backgroundColor = background
+        }
+        // The narration counts the verse's offsets from its trimmed text.
+        if let spokenWord, spokenWord.targetKind == .verse {
+            ListeningWordStyle.apply(spokenWord.range(in: verse.text, isTextUntrimmed: true), to: &text)
         }
         return text
     }

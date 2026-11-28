@@ -1,21 +1,25 @@
 import Shared
 import SwiftUI
 
-/// The book's name over the chapter's big number, which opens each chapter of the text.
+/// The book's name over the chapter's big number, which opens each chapter of the text; listening marks either while
+/// the narration reads it.
 struct ReadChapterHeader: View {
     let chapter: ReadChapterUiModel
+    let faces: ReaderFaces
+    let spokenTarget: ListeningWordTargetKind?
     let strings: ReadText
 
+    @ScaledMetric(relativeTo: .subheadline) private var bookNameSize: CGFloat = 15
     @ScaledMetric(relativeTo: .largeTitle) private var chapterNumberSize: CGFloat = 60
 
     var body: some View {
         VStack(spacing: 4) {
-            Text(strings.bookName(chapter.chapter.bookId).uppercased(with: strings.locale))
-                .font(.system(.subheadline, design: .serif))
+            Text(spoken(strings.bookName(chapter.chapter.bookId).uppercased(with: strings.locale), as: .chapterBook))
+                .font(ReadTextStyle.displayFont(size: bookNameSize, faces: faces))
                 .tracking(3)
                 .foregroundStyle(.secondary)
-            Text(chapter.chapter.chapterNumber, format: .number)
-                .font(.system(size: chapterNumberSize, design: .serif))
+            Text(spoken(chapter.chapter.chapterNumber.formatted(.number.locale(strings.locale)), as: .chapterNumber))
+                .font(ReadTextStyle.displayFont(size: chapterNumberSize, faces: faces))
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
@@ -23,6 +27,15 @@ struct ReadChapterHeader: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(strings.chapterTitle(bookId: chapter.chapter.bookId, chapterNumber: chapter.chapter.chapterNumber))
         .accessibilityAddTraits(.isHeader)
+    }
+
+    /// The narration reads the book's name and the chapter's number whole, so either is marked whole.
+    private func spoken(_ text: String, as target: ListeningWordTargetKind) -> AttributedString {
+        var attributed = AttributedString(text)
+        if spokenTarget == target {
+            ListeningWordStyle.apply(NSRange(location: 0, length: text.utf16.count), to: &attributed)
+        }
+        return attributed
     }
 }
 
@@ -117,11 +130,13 @@ struct ReadChapterEndRow: View {
     }
 }
 
-/// The paged reader's bar: the chapter before, the chapter's read button and the chapter after.
-struct ReadBottomBar: View {
+/// The paged reader's bar: the chapter before, the listen button when listening is offered, the chapter's read button
+/// and the chapter after.
+struct ReadBottomBar<Listen: View>: View {
     let header: ReadHeaderUiModel
     let strings: ReadText
     let onEvent: (any ReadUiEvent) -> Void
+    @ViewBuilder let listen: Listen
 
     var body: some View {
         HStack(spacing: 12) {
@@ -131,6 +146,7 @@ struct ReadBottomBar: View {
                 strings: strings,
                 onEvent: onEvent
             )
+            listen
             ReadStatusButton(isRead: header.isChapterRead, strings: strings) {
                 onEvent(ReadUiEventToggleReadStatus(bookId: header.bookId, chapterNumber: header.chapterNumber))
             }

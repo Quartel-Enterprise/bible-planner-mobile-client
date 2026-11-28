@@ -17,4 +17,8 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
     func createReadScreen(route: ReadNavRoute, host: NativeReadHost) -> any NativeReadScreen {
         SwiftUIReadScreen(route: route, host: host)
     }
+
+    func createListeningPlayerScreen() -> any NativeListeningPlayerScreen {
+        SwiftUIListeningPlayerScreen()
+    }
 }

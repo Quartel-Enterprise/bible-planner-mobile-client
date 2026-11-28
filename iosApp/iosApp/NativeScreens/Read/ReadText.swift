@@ -33,13 +33,15 @@ struct ReadText: Equatable, LocalizedStringTable {
     }
 }
 
-/// The reader's text size and face, from the appearance settings scaled by Dynamic Type.
+/// The reader's text size and faces, from the appearance settings scaled by Dynamic Type.
 struct ReadTextStyle: Equatable {
     /// The shared reader spaces lines at 1.75 times the text size.
     private static let lineHeightRatio: CGFloat = 1.75
 
     let fontSize: CGFloat
+    /// The closest system design, while the reader font loads or when it can't be registered.
     let design: Font.Design
+    let faces: ReaderFaces
 
     var lineHeight: CGFloat {
         fontSize * Self.lineHeightRatio
@@ -47,11 +49,21 @@ struct ReadTextStyle: Equatable {
 
     /// The space SwiftUI adds between lines to reach `lineHeight`.
     var lineSpacing: CGFloat {
-        max(0, lineHeight - UIFont.systemFont(ofSize: fontSize).lineHeight)
+        let font = faces.textPostScriptName.flatMap { UIFont(name: $0, size: fontSize) }
+            ?? UIFont.systemFont(ofSize: fontSize)
+        return max(0, lineHeight - font.lineHeight)
     }
 
+    /// The reader font; fixed size, since `fontSize` already follows Dynamic Type.
     func font(scale: CGFloat = 1) -> Font {
-        .system(size: fontSize * scale, design: design)
+        guard let name = faces.textPostScriptName else { return .system(size: fontSize * scale, design: design) }
+        return .custom(name, fixedSize: fontSize * scale)
+    }
+
+    /// The serif the shared reader draws verse and chapter numbers with.
+    static func displayFont(size: CGFloat, weight: Font.Weight = .regular, faces: ReaderFaces) -> Font {
+        guard let name = faces.displayPostScriptName else { return .system(size: size, weight: weight, design: .serif) }
+        return .custom(name, fixedSize: size).weight(weight)
     }
 }
 
@@ -59,8 +71,7 @@ struct ReadTextStyle: Equatable {
  * Kotlin enums reach Swift as classes, so these Swift enums mirror them by `name` to get exhaustive switches.
  */
 
-/// The app's reader fonts ship in the shared Compose resources, not in the iOS bundle, so SwiftUI draws each one
-/// with the closest system design.
+/// The reader fonts, whose closest system design stands in until `ReaderFontRegistry` has registered the file.
 enum ReaderFontKind: String {
     case lora = "LORA"
     case literata = "LITERATA"

@@ -26,10 +26,14 @@ object NativeReaderFonts {
     }
 
     @OptIn(ExperimentalForeignApi::class)
-    private fun ByteArray.toNSData(): NSData = if (isEmpty()) NSData() else usePinned { pinned ->
-        NSData.create(
-            bytes = pinned.addressOf(0),
-            length = size.toULong(),
-        )
+    private fun ByteArray.toNSData(): NSData = if (isEmpty()) {
+        NSData()
+    } else {
+        usePinned { pinned ->
+            NSData.create(
+                bytes = pinned.addressOf(0),
+                length = size.toULong(),
+            )
+        }
     }
 }

@@ -2,13 +2,6 @@ package com.quare.bibleplanner.feature.read.presentation.listening.model
 
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningWordTargetModel
 
-enum class ListeningWordTarget {
-    CHAPTER_BOOK,
-    CHAPTER_NUMBER,
-    HEADING,
-    VERSE,
-}
-
 /*
  * Why: the word being read, as plain offsets SwiftUI can use: an IntRange reaches Swift as a boxed progression.
  * Offsets count UTF-16 units of the verse or heading text, from start to endExclusive; the chapter's book and

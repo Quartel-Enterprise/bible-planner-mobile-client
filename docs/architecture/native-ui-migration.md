@@ -136,8 +136,19 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   reading), which the entry reserves with `ReserveBottomOverlayHeightEffect` so snackbars stay above the bar, and
   the day completion banner, which keeps its Compose version over the reader and sends its dismissal back through
   `NativeReadScreen`. `ReadHeaderUiModel.loadedVersionAbbreviation` unwraps the `Loadable` the framework doesn't
-  export. The reader fonts ship only in the Compose resources, so SwiftUI draws each with the closest system design.
-  Listening isn't drawn yet, so the listening events say iOS doesn't send them.
+  export. The reader fonts ship only in the Compose resources, so `NativeReaderFonts.load` hands Swift each font
+  file's bytes (`ReaderFont.fontResource` maps the setting to its file) and `ReaderFontRegistry` registers them with
+  Core Text; the closest system design stands in only while a font loads or when its file fails to.
+- Listening is drawn in SwiftUI too. The reader watches its own `ReadListeningViewModel` beside `ReadViewModel`
+  (`stateWatcher`, and `actionWatcher` for the sleep timer's notice), so the same remote config gate
+  (`ReadListeningUiState.isAvailable`) shows the listen buttons, the mini player, the word being read and the finish
+  offer. `:core:chapter_listening` is exported, since its status and sleep timer enums reach Swift through the
+  state. `ListeningPlayerUiModel` exposes its times as clock text and the word being read as plain offsets
+  (`spokenWordSpan`), because a `Duration` and an `IntRange` don't reach Swift usable. The player route's entry
+  keeps the sheet scene's `getSheetPane()` metadata, but its `NativeListeningPlayerScreen` presents a native page
+  sheet instead of a Compose one: `SheetExitAnimationEffect` asks it to slide the sheet away (`dismissSheet`) or back
+  (`presentSheet`), and a swipe down sends `OnDismiss`. The speed options and the slider's mapping of a fraction to a
+  verse live in `ChapterListeningPlayerViewModel` (`speedOptions`, `OnSeek(fraction)`), so both apps share them.
 
 ### Making a screen reachable from React
 

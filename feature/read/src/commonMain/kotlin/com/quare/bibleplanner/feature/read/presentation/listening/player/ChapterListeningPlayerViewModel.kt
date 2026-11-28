@@ -38,6 +38,11 @@ class ChapterListeningPlayerViewModel internal constructor(
     private val playerUiModelMapper: ListeningPlayerUiModelMapper,
     trackEvent: TrackEvent,
 ) : TrackedViewModel<ChapterListeningPlayerUiEvent>(trackEvent) {
+    /*
+     * Why: the speeds both apps offer, so the Android and SwiftUI players don't each keep a copy. Declared before
+     * uiState, whose initial value reads it.
+     */
+    private val speedOptions = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)
     private val adjacentChapters = MutableStateFlow<Pair<ChapterLocationModel?, ChapterLocationModel?>>(null to null)
 
     val uiState: StateFlow<ChapterListeningPlayerUiState> = combine(
@@ -196,7 +201,7 @@ class ChapterListeningPlayerViewModel internal constructor(
             previousChapter = previousChapter,
             nextChapter = nextChapter,
             speed = state.settings.speed,
-            speedOptions = SPEED_OPTIONS,
+            speedOptions = speedOptions,
             sleepTimer = toSleepTimer(state.sleepTimer),
             isAutoNextEnabled = state.settings.isAutoNextEnabled || session?.mode == ListeningModeModel.DAY_READING,
             isAutoNextLocked = session?.mode == ListeningModeModel.DAY_READING,
@@ -219,9 +224,5 @@ class ChapterListeningPlayerViewModel internal constructor(
             selectedOption = ListeningSleepTimerOption.END_OF_CHAPTER,
             remaining = null,
         )
-    }
-
-    private companion object {
-        val SPEED_OPTIONS = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)
     }
 }

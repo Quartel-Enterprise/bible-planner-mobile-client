@@ -22,4 +22,3 @@ Tap on the headphones button of the bottom bar (phone), of the header (tablet/de
 ## Notes
 
 - A free user without the chapter unlocked goes on to the unlock sheet ([unlock_sheet_viewed](unlock_sheet_viewed.md) with `surface=chapter_listening`) or the Pro teaser.
-- The iOS app's SwiftUI reader doesn't offer listening yet, so iOS app versions from the SwiftUI reader on never send it, nor the rest of the listening funnel it starts: the player sheet and the mini player only open from the reader.
