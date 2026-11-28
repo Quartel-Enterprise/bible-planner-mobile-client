@@ -27,7 +27,14 @@ export function SheetDialog({ title, doneLabel, onDismiss, children }: Props) {
         if (!open) onDismiss()
       }}
     >
-      <DialogContent aria-describedby={undefined} className="max-h-[85svh] gap-0 overflow-y-auto p-0">
+      {/*
+       * Why: centered with margins instead of the dialog's translate, which would make it the box a fixed descendant
+       * (the study suggestion's snackbar) is placed in, so that one stays at the window's bottom instead of scrolling.
+       */}
+      <DialogContent
+        aria-describedby={undefined}
+        className="inset-0 m-auto h-fit max-h-[85svh] translate-none gap-0 overflow-y-auto p-0"
+      >
         <DialogHeader className="sticky top-0 z-10 flex-row items-center justify-between gap-2 border-b bg-background px-6 py-3 text-left">
           <DialogTitle>{title}</DialogTitle>
           <Button variant="ghost" className="text-primary hover:text-primary" onClick={onDismiss}>

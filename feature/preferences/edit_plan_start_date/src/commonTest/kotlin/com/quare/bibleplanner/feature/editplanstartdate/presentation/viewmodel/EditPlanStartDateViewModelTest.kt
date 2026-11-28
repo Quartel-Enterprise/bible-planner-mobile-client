@@ -89,6 +89,27 @@ internal class EditPlanStartDateViewModelTest {
         }
 
     @Test
+    fun `GIVEN a stored start date WHEN watching the state THEN delivers the stored date`() = runTest(testDispatcher) {
+        // Given
+        val startDate = LocalDate(
+            year = 2024,
+            month = 1,
+            day = 10,
+        )
+        prepareScenario(startDate = startDate)
+        val watchedStates = mutableListOf<EditPlanStartDateUiState>()
+
+        // When
+        viewModel.stateWatcher.observe { watchedStates += it }
+
+        // Then
+        assertEquals(
+            EditPlanStartDateUiState.Loaded(initialTimestamp = startDate.toTimestampUTC()),
+            watchedStates.last(),
+        )
+    }
+
+    @Test
     fun `GIVEN the dialog WHEN picking a date THEN saves its local midnight before closing and nudging login`() =
         runTest(testDispatcher) {
             // Given

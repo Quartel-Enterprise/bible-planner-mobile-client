@@ -39,7 +39,7 @@ class BibleVersionViewModel internal constructor(
             initialValue = BibleVersionsUiState.Loading,
         )
 
-    // Why: SwiftUI can't collect a Flow; it observes the screen through this, built only when it asks for it.
+    // Why: SwiftUI and the web can't collect a Flow; they observe the screen through this, built only when asked for.
     val stateWatcher: FlowWatcher<BibleVersionsUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
 
     override fun handleEvent(event: BibleVersionUiEvent) {

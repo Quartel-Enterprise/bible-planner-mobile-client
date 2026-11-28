@@ -135,6 +135,8 @@ kotlin {
                 implementation(projects.feature.contactSupport)
                 // Why: the signed in user the contact support state carries.
                 implementation(projects.core.user)
+                // Why: the release notes' relative dates, and the study suggestion's settings, also a Loadable (above).
+                implementation(projects.core.date)
             }
         }
 

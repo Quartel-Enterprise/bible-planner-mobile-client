@@ -14,6 +14,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             // Core
+            api(projects.core.presentation)
             implementation(projects.core.model)
             api(projects.core.presentation)
             implementation(projects.core.preferences.studySuggestion)

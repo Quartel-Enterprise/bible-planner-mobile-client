@@ -259,6 +259,25 @@ internal class BibleVersionViewModelTest {
         )
     }
 
+    @Test
+    fun `GIVEN two versions WHEN watching the state THEN delivers the versions grouped by language`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            val watchedStates = mutableListOf<BibleVersionsUiState>()
+
+            // When
+            viewModel.stateWatcher.observe { watchedStates += it }
+
+            // Then
+            assertEquals(
+                expected = BibleVersionsUiState.Success(
+                    mapOf(Language.PORTUGUESE_BRAZIL to listOf(selectedVersion, otherVersion)),
+                ),
+                actual = watchedStates.last(),
+            )
+        }
+
     private fun TestScope.prepareScenario() {
         downloaderFacade = FakeBibleVersionDownloaderFacade()
         bibleRepository = FakeBibleRepository(

@@ -165,7 +165,37 @@ internal class ReleaseNotesViewModelTest {
             )
         }
 
+    @Test
+    fun `GIVEN the release notes WHEN watching the state THEN delivers the loaded notes`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario()
+        val watchedStates = mutableListOf<ReleaseNotesUiState>()
+
+        // When
+        viewModel.stateWatcher.observe { watchedStates += it }
+
+        // Then
+        assertIs<ReleaseNotesUiState.Success>(watchedStates.last())
+        assertEquals(viewModel.uiState.value, watchedStates.last())
+    }
+
+    @Test
+    fun `GIVEN the actions are watched WHEN opening all releases on GitHub THEN delivers the releases page`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(collectActions = false)
+            val watchedActions = mutableListOf<ReleaseNotesUiAction>()
+            viewModel.actionWatcher.observe { watchedActions += it }
+
+            // When
+            viewModel.onEvent(ReleaseNotesUiEvent.OnGithubAllReleasesClicked)
+
+            // Then
+            assertEquals(listOf<ReleaseNotesUiAction>(ReleaseNotesUiAction.OpenUrl(RELEASES_URL)), watchedActions)
+        }
+
     private fun TestScope.prepareScenario(
+        collectActions: Boolean = true,
         result: Result<List<ReleaseNoteModel>> = Result.success(
             listOf(
                 ReleaseNoteModel(
@@ -188,8 +218,9 @@ internal class ReleaseNotesViewModelTest {
             platform = Platform.Android,
             trackEvent = { name, params -> recordedEvents += name to params },
         )
+        // Why: the actions come through a channel, so a second collector would take some of the watcher's.
         actions = mutableListOf<ReleaseNotesUiAction>().also { collected ->
-            backgroundScope.launch { viewModel.uiAction.collect { collected += it } }
+            if (collectActions) backgroundScope.launch { viewModel.uiAction.collect { collected += it } }
         }
     }
 
