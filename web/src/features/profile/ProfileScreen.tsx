@@ -1,8 +1,8 @@
 import { ProfilePresenter, type JsProfileState } from 'bibleplanner-shared'
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
 import { LoadingState } from '@/components/LoadingState'
-import { Snackbar } from '@/components/Snackbar'
+import { Snackbar, type SnackbarMessage } from '@/components/Snackbar'
 import { useAction, usePresenter, useWatch } from '@/bridge/usePresenter'
 import { useMessages } from '@/i18n/I18nProvider'
 import { openExternalLink } from '@/lib/links'
@@ -14,7 +14,8 @@ export function ProfileScreen() {
   const { profile: strings } = useMessages()
   const presenter = usePresenter(() => new ProfilePresenter())
   const state = useWatch(presenter, (p, onChange: (state: JsProfileState) => void) => p.observeState(onChange))
-  const [message, setMessage] = useState<string | null>(null)
+  const [message, setMessage] = useState<SnackbarMessage | null>(null)
+  const lastMessageId = useRef(0)
   const dismissMessage = useCallback(() => {
     setMessage(null)
   }, [])
@@ -22,7 +23,10 @@ export function ProfileScreen() {
     presenter,
     (p, onMessage) => p.observeMessage(onMessage),
     (key) => {
-      setMessage(profileMessageText(key, strings))
+      const text = profileMessageText(key, strings)
+      if (text === null) return
+      lastMessageId.current += 1
+      setMessage({ id: lastMessageId.current, text })
     },
   )
   useAction<ProfilePresenter, string>(presenter, (p, onOpenLink) => p.observeOpenLink(onOpenLink), openExternalLink)
