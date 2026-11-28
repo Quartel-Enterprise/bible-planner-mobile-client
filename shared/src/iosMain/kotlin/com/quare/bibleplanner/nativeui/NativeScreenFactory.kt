@@ -18,4 +18,6 @@ interface NativeScreenFactory {
         route: ReadNavRoute,
         host: NativeReadHost,
     ): NativeReadScreen
+
+    fun createListeningPlayerScreen(): NativeListeningPlayerScreen
 }

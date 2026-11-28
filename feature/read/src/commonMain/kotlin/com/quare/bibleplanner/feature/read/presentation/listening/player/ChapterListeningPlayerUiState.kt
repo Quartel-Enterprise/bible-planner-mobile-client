@@ -8,6 +8,7 @@ data class ChapterListeningPlayerUiState(
     val previousChapter: ChapterLocationModel?,
     val nextChapter: ChapterLocationModel?,
     val speed: Float,
+    val speedOptions: List<Float>,
     val sleepTimer: ListeningSleepTimerUiModel,
     val isAutoNextEnabled: Boolean,
     val isAutoNextLocked: Boolean,

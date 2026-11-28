@@ -191,7 +191,7 @@ internal class ChapterListeningPlayerViewModelTest {
             ChapterListeningPlayerUiEvent.OnNextVerseClick,
             ChapterListeningPlayerUiEvent.OnPreviousChapterClick,
             ChapterListeningPlayerUiEvent.OnNextChapterClick,
-            ChapterListeningPlayerUiEvent.OnSeek(1),
+            ChapterListeningPlayerUiEvent.OnSeek(1f),
             ChapterListeningPlayerUiEvent.OnSpeedClick(1.25f),
             ChapterListeningPlayerUiEvent.OnSleepTimerClick(ListeningSleepTimerOption.END_OF_CHAPTER),
             ChapterListeningPlayerUiEvent.OnAutoNextToggle(false),

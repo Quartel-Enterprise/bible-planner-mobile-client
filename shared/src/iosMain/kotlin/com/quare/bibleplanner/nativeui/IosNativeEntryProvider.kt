@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -15,16 +16,21 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
+import com.quare.bibleplanner.core.model.route.ChapterListeningPlayerNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.ReleaseNotesNavRoute
 import com.quare.bibleplanner.core.model.route.getDayStudyMainPane
 import com.quare.bibleplanner.core.model.route.getReaderPane
+import com.quare.bibleplanner.core.model.route.getSheetPane
 import com.quare.bibleplanner.core.navigation.NativeEntryProvider
 import com.quare.bibleplanner.feature.dayreadingcomplete.presentation.DayReadingCompleteBanner
 import com.quare.bibleplanner.feature.releasenotes.presentation.nativescreen.ReleaseNotesNativeRoot
 import com.quare.bibleplanner.ui.utils.LocalIsWideLayout
 import com.quare.bibleplanner.ui.utils.ReserveBottomOverlayHeightEffect
+import com.quare.bibleplanner.ui.utils.sheet.SheetExitAnimationEffect
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 
 internal class IosNativeEntryProvider(
     private val screenFactory: NativeScreenFactory,
@@ -49,6 +55,13 @@ internal class IosNativeEntryProvider(
             metadata = getReaderPane(),
         ) {
             NativeReadContent(route = key)
+        }
+
+        is ChapterListeningPlayerNavRoute -> NavEntry<NavKey>(
+            key = key,
+            metadata = getSheetPane(),
+        ) {
+            NativeListeningPlayerContent()
         }
 
         else -> null
@@ -115,7 +128,29 @@ internal class IosNativeEntryProvider(
         }
     }
 
+    @Composable
+    private fun NativeListeningPlayerContent() {
+        val screen = rememberNativeScreen(key = LISTENING_PLAYER_KEY) { screenFactory.createListeningPlayerScreen() }
+        // Why: the sheet scene keeps the entry until the native sheet has slid away, as it does for a Compose sheet.
+        SheetExitAnimationEffect(
+            animateOut = {
+                suspendCancellableCoroutine { continuation ->
+                    screen.dismissSheet {
+                        if (continuation.isActive) continuation.resume(Unit)
+                    }
+                }
+            },
+            animateBackIn = { screen.presentSheet() },
+        )
+        // Why: the view only presents the sheet over the whole window, so it takes no room nor touches of its own.
+        NativeScreenContent(
+            screen = screen,
+            modifier = Modifier.size(1.dp),
+        )
+    }
+
     private companion object {
+        const val LISTENING_PLAYER_KEY = "native_listening_player_screen"
         const val DAY_KEY = "native_day_screen"
         const val READ_KEY = "native_read_screen"
         const val BANNER_HORIZONTAL_PADDING = 12

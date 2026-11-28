@@ -20,11 +20,10 @@ import bibleplanner.feature.read.generated.resources.listening_speed
 import com.quare.bibleplanner.feature.read.presentation.listening.player.ChapterListeningPlayerUiEvent
 import org.jetbrains.compose.resources.stringResource
 
-private val speedOptions = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)
-
 @Composable
 internal fun SpeedCard(
     speed: Float,
+    speedOptions: List<Float>,
     onEvent: (ChapterListeningPlayerUiEvent) -> Unit,
 ) {
     PlayerSection(verticalPadding = 10.dp) {

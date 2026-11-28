@@ -9,6 +9,7 @@ import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningSleepT
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningSleepTimerOption
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.book.ChapterLocationModel
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
@@ -58,6 +59,9 @@ class ChapterListeningPlayerViewModel internal constructor(
         ),
     )
 
+    // Why: SwiftUI can't collect a Flow; it observes the player through this, built only when it asks for it.
+    val stateWatcher: FlowWatcher<ChapterListeningPlayerUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
+
     init {
         observe(
             controller.state
@@ -94,7 +98,7 @@ class ChapterListeningPlayerViewModel internal constructor(
                 chapter = uiState.value.nextChapter,
             )
 
-            is ChapterListeningPlayerUiEvent.OnSeek -> controller.skipToVerse(event.verseIndex)
+            is ChapterListeningPlayerUiEvent.OnSeek -> seek(event.fraction)
 
             is ChapterListeningPlayerUiEvent.OnSpeedClick -> controller.setSpeed(event.speed)
 
@@ -118,6 +122,13 @@ class ChapterListeningPlayerViewModel internal constructor(
 
             ChapterListeningPlayerUiEvent.OnDismiss -> navigator.navigateBack()
         }
+    }
+
+    private fun seek(fraction: Float) {
+        val verseCount = uiState.value.player?.verseCount ?: return
+        if (verseCount == 0) return
+        val maxIndex = verseCount - 1
+        controller.skipToVerse((fraction * maxIndex).toInt().coerceIn(0, maxIndex))
     }
 
     /*
@@ -185,6 +196,7 @@ class ChapterListeningPlayerViewModel internal constructor(
             previousChapter = previousChapter,
             nextChapter = nextChapter,
             speed = state.settings.speed,
+            speedOptions = SPEED_OPTIONS,
             sleepTimer = toSleepTimer(state.sleepTimer),
             isAutoNextEnabled = state.settings.isAutoNextEnabled || session?.mode == ListeningModeModel.DAY_READING,
             isAutoNextLocked = session?.mode == ListeningModeModel.DAY_READING,
@@ -207,5 +219,9 @@ class ChapterListeningPlayerViewModel internal constructor(
             selectedOption = ListeningSleepTimerOption.END_OF_CHAPTER,
             remaining = null,
         )
+    }
+
+    private companion object {
+        val SPEED_OPTIONS = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)
     }
 }
