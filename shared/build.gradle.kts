@@ -66,6 +66,8 @@ kotlin {
             export(projects.feature.deleteProgress)
             export(projects.core.date)
             export(projects.core.devices)
+            export(projects.feature.verse.selectionMenu)
+            export(projects.feature.verse.share)
         }
     }
 
@@ -113,6 +115,8 @@ kotlin {
             api(projects.feature.accountDetails)
             api(projects.feature.editProfile)
             api(projects.core.date)
+            // Why: the SwiftUI verse selection panel keeps the shared entry's instant scene transitions.
+            implementation(libs.navigation3.ui)
         }
 
         // Why: the bridge package exports the presenters React uses, see docs/architecture/native-ui-migration.md.
@@ -167,6 +171,8 @@ kotlin {
             api(projects.feature.studyUnlock)
             api(projects.feature.addNotesFreeWarning)
             api(projects.feature.congrats)
+            api(projects.feature.verse.selectionMenu)
+            api(projects.feature.verse.share)
 
             // Core
             api(projects.core.books)

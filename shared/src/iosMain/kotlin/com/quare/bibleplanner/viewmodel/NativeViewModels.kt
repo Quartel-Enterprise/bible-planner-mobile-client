@@ -2,10 +2,12 @@ package com.quare.bibleplanner.viewmodel
 
 import com.quare.bibleplanner.core.model.route.AddNotesFreeWarningNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
+import com.quare.bibleplanner.core.model.route.DeleteHighlightColorNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.RenameDeviceNavRoute
+import com.quare.bibleplanner.core.model.route.ShareVerseNavRoute
 import com.quare.bibleplanner.core.model.route.StudyUnlockNavRoute
 import com.quare.bibleplanner.core.presentation.bridge.ViewModelHolder
 import com.quare.bibleplanner.feature.accountdetails.presentation.viewmodel.AccountDetailsViewModel
@@ -29,12 +31,15 @@ import com.quare.bibleplanner.feature.paywall.presentation.viewmodel.PaywallView
 import com.quare.bibleplanner.feature.paywallteaser.presentation.viewmodel.PaywallTeaserViewModel
 import com.quare.bibleplanner.feature.profile.presentation.viewmodel.ProfileViewModel
 import com.quare.bibleplanner.feature.read.presentation.ReadViewModel
+import com.quare.bibleplanner.feature.read.presentation.deletecolor.DeleteHighlightColorViewModel
 import com.quare.bibleplanner.feature.read.presentation.listening.ReadListeningViewModel
 import com.quare.bibleplanner.feature.read.presentation.listening.player.ChapterListeningPlayerViewModel
 import com.quare.bibleplanner.feature.readingplan.presentation.viewmodel.ReadingPlanViewModel
 import com.quare.bibleplanner.feature.studyunlock.presentation.viewmodel.StudyUnlockViewModel
 import com.quare.bibleplanner.feature.subscriptiondetails.presentation.viewmodel.SubscriptionDetailsViewModel
 import com.quare.bibleplanner.feature.themeselection.presentation.ThemeSelectionViewModel
+import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.VerseSelectionViewModel
+import com.quare.bibleplanner.feature.verse.share.presentation.ShareVerseViewModel
 import org.koin.core.parameter.parametersOf
 import org.koin.mp.KoinPlatform
 
@@ -190,5 +195,24 @@ object NativeViewModels {
     fun createDeleteAllProgress(): ViewModelHolder<DeleteAllProgressViewModel> =
         ViewModelHolder(DeleteAllProgressViewModel::class) {
             KoinPlatform.getKoin().get()
+        }
+
+    @Throws(Exception::class)
+    fun createVerseSelection(): ViewModelHolder<VerseSelectionViewModel> =
+        ViewModelHolder(VerseSelectionViewModel::class) {
+            KoinPlatform.getKoin().get()
+        }
+
+    @Throws(Exception::class)
+    fun createDeleteHighlightColor(
+        route: DeleteHighlightColorNavRoute,
+    ): ViewModelHolder<DeleteHighlightColorViewModel> = ViewModelHolder(DeleteHighlightColorViewModel::class) {
+        KoinPlatform.getKoin().get { parametersOf(route) }
+    }
+
+    @Throws(Exception::class)
+    fun createShareVerse(route: ShareVerseNavRoute): ViewModelHolder<ShareVerseViewModel> =
+        ViewModelHolder(ShareVerseViewModel::class) {
+            KoinPlatform.getKoin().get { parametersOf(route) }
         }
 }

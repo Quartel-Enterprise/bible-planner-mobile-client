@@ -130,12 +130,21 @@ enum PresetHighlightKind: String {
     }
 
     var background: Color {
+        color(opacity: backgroundOpacity)
+    }
+
+    /// The solid color of its swatch in the verse selection panel.
+    var swatch: Color {
+        color(opacity: 1)
+    }
+
+    private func color(opacity: Double) -> Color {
         Color(
             .sRGB,
             red: Double((rgb >> 16) & 0xFF) / 255,
             green: Double((rgb >> 8) & 0xFF) / 255,
             blue: Double(rgb & 0xFF) / 255,
-            opacity: backgroundOpacity
+            opacity: opacity
         )
     }
 }
@@ -160,8 +169,24 @@ enum ReadHighlight {
         return nil
     }
 
+    /// The solid color of a highlight's swatch in the verse selection panel.
+    static func swatch(_ color: any HighlightColor) -> Color {
+        if let preset = color as? HighlightColorPreset {
+            return PresetHighlightKind(rawValue: preset.preset.name)?.swatch ?? .clear
+        }
+        if let custom = color as? HighlightColorCustom {
+            return customSwatch(hue: Int(custom.hue), lightness: Int(custom.lightness))
+        }
+        return .clear
+    }
+
+    /// A custom color's swatch from its hue (0 to 360) and lightness (0 to 100), as the color picker previews it.
+    static func customSwatch(hue: Int, lightness: Int) -> Color {
+        hsl(hue: Double(hue), saturation: customSaturation, lightness: Double(lightness) / 100, opacity: 1)
+    }
+
     /// Compose's `Color.hsl`, which a custom highlight stores its color as.
-    private static func hsl(hue: Double, saturation: Double, lightness: Double, opacity: Double) -> Color {
+    static func hsl(hue: Double, saturation: Double, lightness: Double, opacity: Double) -> Color {
         let chroma = (1 - abs(2 * lightness - 1)) * saturation
         let sector = (hue.truncatingRemainder(dividingBy: 360) + 360).truncatingRemainder(dividingBy: 360) / 60
         let second = chroma * (1 - abs(sector.truncatingRemainder(dividingBy: 2) - 1))

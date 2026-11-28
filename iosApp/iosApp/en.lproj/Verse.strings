@@ -1,0 +1,43 @@
+/* Strings of the SwiftUI verse selection panel, its delete color alert and the share sheet. */
+
+/* Selection panel */
+"verse_reference" = "%1$@ %2$ld:%3$@";
+"close" = "Close";
+"save_verses" = "Save";
+"saved_verses" = "Saved";
+"add_note" = "Note";
+"view_note" = "View note";
+"share" = "Share";
+"copy" = "Copy";
+"copied_to_clipboard" = "Copied to the clipboard";
+"pro_only" = "Pro only";
+"color_teal" = "Teal";
+"color_green" = "Green";
+"color_yellow" = "Yellow";
+"color_pink" = "Pink";
+"color_orange" = "Orange";
+"color_purple" = "Purple";
+
+/* Custom colors */
+"custom_color" = "Custom color";
+"custom_color_hint" = "Press and hold a custom color to remove it from the palette";
+"remove_custom_color" = "Remove from the palette";
+"hue" = "Hue";
+"lightness" = "Lightness";
+"cancel" = "Cancel";
+"apply_color" = "Apply color";
+
+/* Delete color alert */
+"delete_highlight_color_title" = "Delete this color?";
+"delete_highlight_color_message" = "You can take the color out of the palette and keep the highlights already made with it, or delete everything.";
+"delete_color_keep_highlights" = "Delete color, keep highlights";
+"delete_color_and_highlights" = "Delete color and highlights";
+"highlight_color_removed_kept" = "Color removed from the palette. Highlights kept";
+"highlight_color_removed" = "Custom color removed";
+
+/* Share sheet */
+"share_verse_title" = "Share";
+"share_as_text" = "As text";
+"share_as_text_description" = "Send the passage through the system share sheet";
+"share_as_image" = "As an image";
+"share_as_image_description" = "A card for Stories and WhatsApp status";

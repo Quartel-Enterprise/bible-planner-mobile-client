@@ -101,4 +101,16 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
     func createDeleteProgressScreen() -> any NativeSheetScreen {
         AccountScreens.deleteProgress()
     }
+
+    func createVerseSelectionScreen(host: NativeVerseSelectionHost) -> any NativeVerseSelectionScreen {
+        VerseScreens.selection(host: host)
+    }
+
+    func createDeleteHighlightColorScreen(route: DeleteHighlightColorNavRoute) -> any NativeSheetScreen {
+        VerseScreens.deleteHighlightColor(route: route)
+    }
+
+    func createShareVerseScreen(route: ShareVerseNavRoute) -> any NativeSheetScreen {
+        VerseScreens.shareVerse(route: route)
+    }
 }

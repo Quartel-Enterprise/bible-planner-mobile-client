@@ -148,6 +148,26 @@ internal class DeleteHighlightColorViewModelTest {
         )
     }
 
+    @Test
+    fun `GIVEN a native UI watches the actions WHEN confirming THEN hears the deletion before the dialog closes`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(colorKey = customColorKey)
+            val watchedActions = mutableListOf<DeleteHighlightColorUiAction>()
+            viewModel.actionWatcher.observe { watchedActions += it }
+
+            // When
+            viewModel.onEvent(DeleteHighlightColorUiEvent.OnConfirmClick(shouldKeepHighlights = true))
+
+            // Then
+            assertEquals(
+                expected = listOf<DeleteHighlightColorUiAction>(
+                    DeleteHighlightColorUiAction.NotifyDeletion(hasKeptHighlights = true),
+                ),
+                actual = watchedActions,
+            )
+        }
+
     private fun TestScope.prepareScenario(colorKey: String) {
         val navigator = Navigator()
         val collectedEvents = mutableListOf<Pair<String, Map<String, Any>>>()
