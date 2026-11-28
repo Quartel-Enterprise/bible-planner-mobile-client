@@ -2,16 +2,13 @@ import { BooksPresenter, loadBookTitles, type JsBooksState } from 'bibleplanner-
 
 import { useBookTitles } from '@/bridge/useBookTitles'
 import { useAction, usePresenter, useWatch } from '@/bridge/usePresenter'
+import { scrollBehavior } from '@/lib/utils'
 import { BooksContent } from './BooksContent'
 import type { BooksEvents } from './model'
 
-function prefersReducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
 /** Shows the books from the top after a search, filter, sort, testament or layout change, as the ViewModel asks. */
 function scrollBooksToTop() {
-  window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+  window.scrollTo({ top: 0, behavior: scrollBehavior() })
 }
 
 /** The Books tab over the shared BooksViewModel, through its presenter. */

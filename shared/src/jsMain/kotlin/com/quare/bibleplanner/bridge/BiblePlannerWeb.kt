@@ -19,7 +19,8 @@ private var appScope: CoroutineScope? = null
 fun startBiblePlanner() {
     if (appScope != null) return
     initializeKoinForWeb()
+    val initializeAppContent = KoinPlatform.getKoin().get<InitializeAppContent>()
     val scope = MainScope()
     appScope = scope
-    KoinPlatform.getKoin().get<InitializeAppContent>()(scope)
+    initializeAppContent(scope)
 }

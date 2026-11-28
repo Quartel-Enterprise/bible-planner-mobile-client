@@ -39,6 +39,13 @@ describe('highlightMatch', () => {
     ])
   })
 
+  it('keeps the decomposed accent of the last matched letter inside the match', () => {
+    expect(highlightMatch('Gênesis', 'ge')).toEqual([
+      { text: 'Gê', isMatch: true },
+      { text: 'nesis', isMatch: false },
+    ])
+  })
+
   it('marks a match at the end of the name', () => {
     expect(highlightMatch('Ruth', 'uth')).toEqual([
       { text: 'R', isMatch: false },

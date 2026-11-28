@@ -22,3 +22,5 @@ None.
 ## Notes
 
 - Because this fires from a generic dismiss callback, it is not a precise "user declined sorting" signal — treat volume trends directionally, not as a strict funnel step.
+- On the React web app it fires when the View Options menu closes, which also holds the layout, so a layout-only
+  change counts as an open without a sort change.
