@@ -4,8 +4,10 @@ import com.quare.bibleplanner.core.books.presentation.model.BookGroup
 import com.quare.bibleplanner.core.books.presentation.model.getBookGroupTitles
 import com.quare.bibleplanner.core.books.presentation.model.getBookTestamentTitles
 import com.quare.bibleplanner.core.books.presentation.model.key
+import com.quare.bibleplanner.core.books.presentation.model.titleRes
 import com.quare.bibleplanner.core.books.util.getBookNames
 import com.quare.bibleplanner.core.books.util.getReadingLabel
+import com.quare.bibleplanner.core.books.util.toBookNameResource
 import com.quare.bibleplanner.core.model.book.BookId
 import com.quare.bibleplanner.core.model.plan.PassageModel
 import com.quare.bibleplanner.feature.bookdetails.presentation.utils.toSynopsisResource
@@ -34,6 +36,13 @@ object NativeBookNames {
 
     // Why: BookGroup is a sealed interface, which Swift sees as a protocol with no stable name to key by.
     fun getGroupKey(group: BookGroup): String = group.key
+
+    // Why: a screen about one book reads only its name and group title instead of every book's.
+    @Throws(Exception::class)
+    suspend fun loadBookName(bookId: BookId): String = getString(bookId.toBookNameResource())
+
+    @Throws(Exception::class)
+    suspend fun loadGroupTitle(group: BookGroup): String = getString(group.titleRes)
 
     @Throws(Exception::class)
     suspend fun loadSynopsis(bookId: BookId): String = getString(bookId.toSynopsisResource())

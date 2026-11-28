@@ -2,13 +2,11 @@ package com.quare.bibleplanner.nativeui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.uikit.LocalUIViewController
 import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.core.model.navigation.AppBackStack
-import com.quare.bibleplanner.ui.utils.LocalIsWideLayout
 import org.koin.compose.koinInject
 
 private const val SHEET_KEY = "native_sheet_screen"
@@ -28,11 +26,8 @@ internal fun NativeSheetContent(
         key = SHEET_KEY,
         createScreen = createScreen,
     )
-    if (screen is NativeReaderAppearanceScreen) {
-        val isWide = LocalIsWideLayout.current
-        LaunchedEffect(screen, isWide) {
-            screen.onWideLayoutChange(isWide)
-        }
+    if (screen is NativeWideLayoutAware) {
+        WideLayoutEffect(screen)
     }
     val host = LocalUIViewController.current
     val backStack = koinInject<AppBackStack>()

@@ -51,9 +51,20 @@ struct DayReadingCompleteView: View {
                 readingLabel = try await NativeBookNames.shared.loadReadingLabel(passages: loaded.passages)
             } catch {
                 dlog("Failed to load the day's reading label: \(error)", tag: "DAY_READING_COMPLETE")
+                // The study button still shows, with the books by id, as the label reads without their names.
+                readingLabel = Self.fallbackReadingLabel(loaded)
             }
         }
         .followingAppLanguage($localization)
+    }
+
+    /// The label the shared one would build, with each book's id in place of its localized name ("GEN 1-3, MRK 1").
+    private static func fallbackReadingLabel(_ state: DayReadingCompleteUiStateLoaded) -> String {
+        state.passages.map { passage -> String in
+            guard let ranges = passage.chapterRanges, !ranges.isEmpty else { return passage.bookId.name }
+            return "\(passage.bookId.name) \(ranges)"
+        }
+        .joined(separator: ", ")
     }
 
     /// The passages by book and chapters, which a read state changing inside them keeps.

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -27,7 +26,6 @@ import com.quare.bibleplanner.core.model.route.getSheetPane
 import com.quare.bibleplanner.core.navigation.NativeEntryProvider
 import com.quare.bibleplanner.core.navigation.slot.RootDayCompletionBanner
 import com.quare.bibleplanner.feature.releasenotes.presentation.nativescreen.ReleaseNotesNativeRoot
-import com.quare.bibleplanner.ui.utils.LocalIsWideLayout
 import com.quare.bibleplanner.ui.utils.ReserveBottomOverlayHeightEffect
 import com.quare.bibleplanner.ui.utils.sheet.SheetExitAnimationEffect
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -81,10 +79,7 @@ internal class IosNativeEntryProvider(
     @Composable
     private fun NativeDayContent(route: DayNavRoute) {
         val screen = rememberNativeScreen(key = DAY_KEY) { screenFactory.createDayScreen(route) }
-        val isWide = LocalIsWideLayout.current
-        LaunchedEffect(screen, isWide) {
-            screen.onWideLayoutChange(isWide)
-        }
+        WideLayoutEffect(screen)
         NativeScreenContent(
             screen = screen,
             modifier = Modifier.fillMaxSize(),
@@ -104,10 +99,7 @@ internal class IosNativeEntryProvider(
             )
         }
         val host = hostedScreen.host
-        val isWide = LocalIsWideLayout.current
-        LaunchedEffect(hostedScreen, isWide) {
-            hostedScreen.screen.onWideLayoutChange(isWide)
-        }
+        WideLayoutEffect(hostedScreen.screen)
         val density = LocalDensity.current
         // Why: reads the host's state inside the lambda, so the reservation follows the bar instead of its first height.
         ReserveBottomOverlayHeightEffect {

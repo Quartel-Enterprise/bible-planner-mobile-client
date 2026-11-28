@@ -7,12 +7,12 @@ struct BookDetailsView: View {
     /// Read once: the app language screen opens only from the Profile tab, which this screen covers, so the language
     /// can't change while it shows.
     @State private var localization = NativeLocalization.current()
-    @State private var bookNames: [String: String] = [:]
-    @State private var groupTitles: [String: String] = [:]
+    @State private var bookName = ""
+    @State private var groupTitle = ""
     @State private var synopsis = ""
 
     var body: some View {
-        let strings = BookDetailsText(localization: localization, bookNames: bookNames, groupTitles: groupTitles)
+        let strings = BookDetailsText(localization: localization, bookName: bookName, groupTitle: groupTitle)
         let success = model.state as? BookDetailsUiStateSuccess
         Group {
             if let success {
@@ -22,7 +22,7 @@ struct BookDetailsView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .navigationTitle(success.map { strings.bookName($0.id) } ?? "")
+        .navigationTitle(strings.bookName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
@@ -48,17 +48,16 @@ struct BookDetailsView: View {
             }
         }
         .environment(\.locale, localization.locale)
-        .task {
-            // Runs on the main actor, which Kotlin suspend functions called from Swift require.
-            if let names = try? await NativeBookNames.shared.load() {
-                bookNames = names
-            }
-            if let titles = try? await NativeBookNames.shared.loadGroupTitles() {
-                groupTitles = titles
-            }
-        }
         .task(id: success?.id.name) {
-            guard let id = success?.id else { return }
+            guard let success else { return }
+            let id = success.id
+            // Runs on the main actor, which Kotlin suspend functions called from Swift require.
+            if let name = try? await NativeBookNames.shared.loadBookName(bookId: id) {
+                bookName = name
+            }
+            if let title = try? await NativeBookNames.shared.loadGroupTitle(group: success.bookGroup) {
+                groupTitle = title
+            }
             do {
                 synopsis = try await NativeBookNames.shared.loadSynopsis(bookId: id)
             } catch {
@@ -137,7 +136,7 @@ private struct BookDetailsList: View {
             HStack {
                 Text(strings.text("synopsis"))
                 Spacer(minLength: 8)
-                Text(strings.groupTitle(state.bookGroup))
+                Text(strings.groupTitle)
                     .font(.caption.weight(.semibold))
                     .textCase(nil)
                     .foregroundStyle(Color.accentColor)

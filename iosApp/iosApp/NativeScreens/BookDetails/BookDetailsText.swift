@@ -6,18 +6,10 @@ struct BookDetailsText: Equatable, LocalizedStringTable {
     static let table = "BookDetails"
 
     let localization: NativeLocalization
-    /// Book names by `BookId` name.
-    let bookNames: [String: String]
-    /// Book group titles by `NativeBookNames.getGroupKey`.
-    let groupTitles: [String: String]
-
-    func bookName(_ id: BookId) -> String {
-        bookNames[id.name] ?? ""
-    }
-
-    func groupTitle(_ group: any BookGroup) -> String {
-        groupTitles[NativeBookNames.shared.getGroupKey(group: group)] ?? ""
-    }
+    /// The book's name, empty until it loads.
+    let bookName: String
+    /// The book's group title, empty until it loads.
+    let groupTitle: String
 
     func readCount(read: Int32, total: Int32) -> String {
         format("read_count", Int(read), Int(total))
