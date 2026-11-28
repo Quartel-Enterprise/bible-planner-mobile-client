@@ -70,6 +70,36 @@ export interface ReadingPlanMessages {
   motivationBookCompleted: (book: string) => string
 }
 
+/*
+ * The Books tab. Book names, group titles and testament titles aren't here: the names come localized in the state, and
+ * the titles from the shared resources through loadBookTitles().
+ */
+export interface BooksMessages {
+  search: string
+  searchPlaceholder: string
+  clearSearch: string
+  testament: string
+  testamentAll: string
+  filter: string
+  filterOptions: Record<BookFilterKey, string>
+  viewOptions: string
+  layout: string
+  layoutOptions: Record<BookLayoutKey, string>
+  sortBy: string
+  sortOptions: Record<BookSortKey, string>
+  favorite: string
+  completed: string
+  progress: (chapters: string, percentage: string) => string
+  booksCount: Plural
+  emptyTitle: string
+  emptyMessage: string
+}
+
+/** The filters, layouts and sort orders, by the keys BooksPresenter gives. */
+export type BookFilterKey = 'only_read' | 'only_unread' | 'favorites'
+export type BookLayoutKey = 'list' | 'grid'
+export type BookSortKey = 'alphabetical_ascending' | 'alphabetical_descending'
+
 /** Every user-facing string of the React app. A missing translation is a type error. */
 export interface Messages {
   appName: string
@@ -84,6 +114,7 @@ export interface Messages {
     retry: string
   }
   readingPlan: ReadingPlanMessages
+  books: BooksMessages
 }
 
 function plural(locale: Locale, one: (count: number) => string, other: (count: number) => string): Plural {
@@ -95,7 +126,8 @@ function plural(locale: Locale, one: (count: number) => string, other: (count: n
  * Why: the same translations the other UIs use: appName from androidApp's app_name, the tabs from
  * feature/main's strings.xml, loading from android/designsystem's progress_dialog_loading, the error from
  * feature/paywall's error_unknown and feature/chat's chat_retry, and readingPlan from android/feature/reading_plan's
- * strings.xml (planOrder from the SwiftUI screen's ReadingPlan.strings).
+ * strings.xml (planOrder from the SwiftUI screen's ReadingPlan.strings), and books from android/feature/books'
+ * strings.xml (the view options, completed, progress, count and empty state from the SwiftUI screen's Books.strings).
  */
 export const messages: Record<Locale, Messages> = {
   en: {
@@ -198,6 +230,33 @@ export const messages: Record<Locale, Messages> = {
       motivationOnlyOneBookLeft: (book) => `Only ${book} left to go.`,
       motivationBookCompleted: (book) => `You finished ${book}. Next chapter!`,
     },
+    books: {
+      search: 'Search',
+      searchPlaceholder: 'Search book...',
+      clearSearch: 'Clear search',
+      testament: 'Testament',
+      testamentAll: 'All',
+      filter: 'Filter',
+      filterOptions: { only_read: 'Read', only_unread: 'Unread', favorites: 'Favorites' },
+      viewOptions: 'View Options',
+      layout: 'Layout',
+      layoutOptions: { list: 'List', grid: 'Grid' },
+      sortBy: 'Sort By',
+      sortOptions: {
+        alphabetical_ascending: 'Alphabetical (A-Z)',
+        alphabetical_descending: 'Alphabetical (Z-A)',
+      },
+      favorite: 'Favorite',
+      completed: 'Completed',
+      progress: (chapters, percentage) => `${chapters} chapters, ${percentage}`,
+      booksCount: plural(
+        'en',
+        (n) => `${String(n)} book`,
+        (n) => `${String(n)} books`,
+      ),
+      emptyTitle: 'No Books Found',
+      emptyMessage: 'Try another search or turn off a filter.',
+    },
   },
   'pt-BR': {
     appName: 'Planner Bíblico',
@@ -299,6 +358,33 @@ export const messages: Record<Locale, Messages> = {
       motivationOnlyOneBookLeft: (book) => `Apenas ${book} pela frente.`,
       motivationBookCompleted: (book) => `Você terminou ${book}. Próximo capítulo!`,
     },
+    books: {
+      search: 'Pesquisar',
+      searchPlaceholder: 'Pesquisar livro...',
+      clearSearch: 'Limpar pesquisa',
+      testament: 'Testamento',
+      testamentAll: 'Todos',
+      filter: 'Filtrar',
+      filterOptions: { only_read: 'Lidos', only_unread: 'Não lidos', favorites: 'Favoritos' },
+      viewOptions: 'Opções de exibição',
+      layout: 'Layout',
+      layoutOptions: { list: 'Lista', grid: 'Grade' },
+      sortBy: 'Ordenar por',
+      sortOptions: {
+        alphabetical_ascending: 'Alfabética (A-Z)',
+        alphabetical_descending: 'Alfabética (Z-A)',
+      },
+      favorite: 'Favorito',
+      completed: 'Concluído',
+      progress: (chapters, percentage) => `${chapters} capítulos, ${percentage}`,
+      booksCount: plural(
+        'pt-BR',
+        (n) => `${String(n)} livro`,
+        (n) => `${String(n)} livros`,
+      ),
+      emptyTitle: 'Nenhum livro encontrado',
+      emptyMessage: 'Tente outra pesquisa ou desative um filtro.',
+    },
   },
   es: {
     appName: 'Planner Bíblico',
@@ -399,6 +485,33 @@ export const messages: Record<Locale, Messages> = {
       },
       motivationOnlyOneBookLeft: (book) => `Solo queda ${book}.`,
       motivationBookCompleted: (book) => `Terminaste ${book}. ¡Próximo capítulo!`,
+    },
+    books: {
+      search: 'Buscar',
+      searchPlaceholder: 'Buscar libro...',
+      clearSearch: 'Borrar búsqueda',
+      testament: 'Testamento',
+      testamentAll: 'Todos',
+      filter: 'Filtrar',
+      filterOptions: { only_read: 'Leídos', only_unread: 'No leídos', favorites: 'Favoritos' },
+      viewOptions: 'Opciones de visualización',
+      layout: 'Diseño',
+      layoutOptions: { list: 'Lista', grid: 'Cuadrícula' },
+      sortBy: 'Ordenar por',
+      sortOptions: {
+        alphabetical_ascending: 'Alfabética (A-Z)',
+        alphabetical_descending: 'Alfabética (Z-A)',
+      },
+      favorite: 'Favorito',
+      completed: 'Completado',
+      progress: (chapters, percentage) => `${chapters} capítulos, ${percentage}`,
+      booksCount: plural(
+        'es',
+        (n) => `${String(n)} libro`,
+        (n) => `${String(n)} libros`,
+      ),
+      emptyTitle: 'No se encontraron libros',
+      emptyMessage: 'Prueba otra búsqueda o desactiva un filtro.',
     },
   },
 }

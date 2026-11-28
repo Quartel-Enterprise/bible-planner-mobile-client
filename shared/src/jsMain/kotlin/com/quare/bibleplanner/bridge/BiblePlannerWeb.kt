@@ -3,11 +3,23 @@
 package com.quare.bibleplanner.bridge
 
 import com.quare.bibleplanner.di.initializeKoinForWeb
+import com.quare.bibleplanner.domain.usecase.InitializeAppContent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.MainScope
+import org.koin.mp.KoinPlatform
+
+// Why: the app's content lives as long as the page, like the Compose root's AppViewModel.
+private var appScope: CoroutineScope? = null
 
 /*
  * Why: the React app calls this once before it creates any presenter, the JS analogue of the iOS App init that
- * starts Koin. A second call is ignored.
+ * starts Koin. It also initializes the app's content, as the Compose root's AppViewModel does on the other platforms:
+ * without it the books table stays empty and the Books tab finds nothing. A second call is ignored.
  */
 fun startBiblePlanner() {
+    if (appScope != null) return
     initializeKoinForWeb()
+    val scope = MainScope()
+    appScope = scope
+    KoinPlatform.getKoin().get<InitializeAppContent>()(scope)
 }

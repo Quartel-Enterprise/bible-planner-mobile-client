@@ -135,7 +135,10 @@ itself, as Swift does, but a presenter in `:shared`'s `jsMain` (`com.quare.bible
    calls `onEvent`, and `dispose()` clears the holder.
 
 `startBiblePlanner()` starts Koin with the web graph (`initializeKoinForWeb()` in `:shared`'s `webMain`, which the
-Compose web app's `main()` calls too) before any presenter is created.
+Compose web app's `main()` calls too) before any presenter is created, and runs `InitializeAppContent` for the page's
+lifetime, as the Compose root's `AppViewModel` does elsewhere (it fills the books table, among others).
+A one-off `UiAction` the web acts on gets its own `observe<Action>(callback)` (`BooksPresenter.observeScrollToTop`),
+which React watches with `useAction`.
 
 ### The React web app
 
@@ -168,11 +171,14 @@ translations the other UIs already use. `useMessages()` reads them; the locale i
 languages the app has, and sets `<html lang>`. `RootErrorBoundary` shows a translated error with a retry instead of
 a blank page when a presenter throws (Koin failing to build its ViewModel, say).
 
-The app shows the main screen's tabs in its header, as plain items until the web has navigation, and the Plans tab
-(`src/features/reading-plan`, over `ReadingPlanPresenter`) below them; the other screens come feature by feature.
+The app shows the main screen's tabs in its header and the selected tab below them: the Plans tab
+(`src/features/reading-plan`, over `ReadingPlanPresenter`) and the Books tab (`src/features/books`, over
+`BooksPresenter`) switch with plain state until the web has navigation, which unmounts the hidden tab (so its
+presenter is disposed), and the profile tab stays a plain item; the other screens come feature by feature.
 A screen's components take the presenter's values through local interfaces (`model.ts`) and its `handle...` methods
 through an events interface, so their tests pass plain objects and a fake. Until the web has navigation, the events
-that open another screen (a day, the reader, the overflow menu's screens) have no presenter method. Book names come
-from the shared Compose resources through `loadBookNames()` and `useBookNames`, never copied into `messages.ts`. See
+that open another screen (a day, a book, the reader, the overflow menu's screens) have no presenter method. Book names
+come from the shared Compose resources through `loadBookNames()` and `useBookNames`, and book group and testament
+titles through `loadBookTitles()` and `useBookTitles`, never copied into `messages.ts`. See
 [getting started](../getting-started.md#build-and-run-the-react-web-app) to run it and [CI](../ci.md#react-web-app)
 for its checks.

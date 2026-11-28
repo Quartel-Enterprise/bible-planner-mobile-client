@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-import { useMessages } from '@/i18n/I18nProvider'
+import { LoadingState } from '@/components/LoadingState'
 import { PlanHeroCard } from './PlanHeroCard'
 import { PlanOrderSwitch } from './PlanOrderSwitch'
 import { PlanProgressCard } from './PlanProgressCard'
@@ -51,15 +51,6 @@ function useFlashTimeout(state: ReadingPlanState | null, events: ReadingPlanEven
       window.clearTimeout(timeout)
     }
   }, [flashTarget, events])
-}
-
-function LoadingState() {
-  const strings = useMessages()
-  return (
-    <p role="status" className="py-12 text-center text-sm text-muted-foreground">
-      {strings.loading}
-    </p>
-  )
 }
 
 interface Props {
