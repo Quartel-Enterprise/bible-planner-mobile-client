@@ -48,7 +48,7 @@ class LoginViewModel internal constructor(
     val uiAction: SharedFlow<LoginUiAction>
         field = MutableSharedFlow<LoginUiAction>()
 
-    // Why: SwiftUI can't collect a Flow; it observes the screen through these, built only when it asks for them.
+    // Why: the web's presenter can't collect a Flow; it observes the sheet through these, built only when it asks.
     val stateWatcher: FlowWatcher<LoginUiState> by lazy { FlowWatcher(state, viewModelScope) }
 
     val actionWatcher: FlowWatcher<LoginUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }

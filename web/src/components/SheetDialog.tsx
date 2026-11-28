@@ -18,7 +18,7 @@ interface Props {
  * stack, so closing it only sends the dismiss event, and the content scrolls when it is taller than the window.
  */
 export function SheetDialog({ title, doneLabel, onDismiss, children }: Props) {
-  // Why: a screen the sheet opened (its login warning) covers it; it closes meanwhile and comes back as it was left.
+  // Why: a screen the sheet opened covers it; it closes meanwhile and comes back as it was left.
   const isTop = useIsTopScreen()
   return (
     <Dialog
