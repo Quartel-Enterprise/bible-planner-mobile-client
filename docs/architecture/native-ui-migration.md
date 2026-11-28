@@ -165,7 +165,9 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   verses read like everywhere else ("1-3, 5") through `NativeVerseReferences`.
 - The AI chat (`Chat`) is a root route too. The screen sends the same `ChatUiEvent`s as Compose, so sending, retrying,
   the suggestions, the paywall from the locked composer and the login warning for a signed-out send all go through
-  `ChatViewModel`, and its back button pops the route through `NativeNavigator`, as the Compose entry does. The thread
+  `ChatViewModel`, and its back button pops the route once through `NativeNavigator`, as the Compose entry does.
+  `createChatScreen` gets a `NativeBottomOverlayHost`, to which the screen reports its composer's height, so the entry
+  keeps the root's snackbars above it with `ReserveBottomOverlayHeightEffect`, as the Compose screen does. The thread
   follows its end while an answer streams until the user drags it (`onScrollPhaseChange`), and scrolls on
   `ChatUiAction.ScrollToBottom` only while it follows, as Android's `ChatScrollEffect` does. The history is a sheet on
   every width, with the system search field; rename is a system alert with a text field and delete a confirmation alert,

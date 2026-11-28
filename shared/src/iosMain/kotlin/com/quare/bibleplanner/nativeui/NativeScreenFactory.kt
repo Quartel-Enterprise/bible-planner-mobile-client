@@ -101,5 +101,8 @@ interface NativeScreenFactory {
 
     fun createVerseNoteScreen(route: VerseNoteNavRoute): NativeSheetScreen
 
-    fun createChatScreen(route: ChatNavRoute): NativeScreen
+    fun createChatScreen(
+        route: ChatNavRoute,
+        host: NativeBottomOverlayHost,
+    ): NativeScreen
 }

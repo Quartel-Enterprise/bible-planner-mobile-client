@@ -21,8 +21,10 @@ struct ChatView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbarContent(strings: strings) }
         .sheet(isPresented: historyBinding) {
-            ChatHistoryView(model: model, strings: strings)
-                .environment(\.locale, localization.locale)
+            if let history = model.state?.history {
+                ChatHistoryView(model: model, history: history, strings: strings)
+                    .environment(\.locale, localization.locale)
+            }
         }
         .environment(\.locale, localization.locale)
     }
@@ -31,7 +33,7 @@ struct ChatView: View {
     private func toolbarContent(strings: ChatText) -> some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Button {
-                NativeNavigator.shared.navigateBack()
+                model.navigateBack()
             } label: {
                 Image(systemName: "chevron.backward")
             }
@@ -133,7 +135,10 @@ private struct ChatThreadView: View {
         .onChange(of: state.isAnswering) { _, isAnswering in
             if isAnswering { isFollowing = true }
         }
-        .onChange(of: state.messages.first?.id) { _, _ in
+        .onChange(of: state.messages.first?.id) { oldId, _ in
+            // The server's echo of a new conversation's first question opens no other conversation, and must not pull
+            // back to the end a user who scrolled up while it is answered.
+            if oldId == nil, state.isAnswering { return }
             // Another conversation opened: it starts at its end, like the thread the screen opened with.
             isFollowing = true
             position.scrollTo(edge: .bottom)
@@ -147,6 +152,11 @@ private struct ChatThreadView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             ChatComposer(model: model, state: state, strings: strings)
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.size.height + proxy.safeAreaInsets.bottom
+                } action: { height in
+                    model.reportComposerHeight(height)
+                }
         }
     }
 

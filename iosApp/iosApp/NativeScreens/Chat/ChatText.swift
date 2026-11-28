@@ -69,14 +69,13 @@ struct ChatText: Equatable, LocalizedStringTable {
     }
 
     /// A history section's title; a month of an earlier year names its year, which would otherwise read the same as
-    /// that month of this year.
-    func bucketTitle(_ bucket: any ChatConversationBucket) -> String {
+    /// that month of this year. The caller reads the current year once for all sections.
+    func bucketTitle(_ bucket: any ChatConversationBucket, currentYear: Int) -> String {
         switch bucket {
         case is ChatConversationBucketToday: return dates.text("today")
         case is ChatConversationBucketYesterday: return dates.text("yesterday")
         case let month as ChatConversationBucketInMonth:
             let name = dates.monthName(ordinal: Int(month.month.ordinal))
-            let currentYear = Calendar(identifier: .gregorian).component(.year, from: Date())
             guard Int(month.year) != currentYear else { return name }
             return format("bucket_month_year", name, Int(month.year))
         default: return text("bucket_last_seven_days")

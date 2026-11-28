@@ -16,11 +16,15 @@ final class ChatScreenModel {
     private(set) var scrollRequestCount = 0
 
     @ObservationIgnored private let connection: ViewModelConnection<ChatViewModel>
+    @ObservationIgnored private let host: NativeBottomOverlayHost
+    @ObservationIgnored private var reportedComposerHeight: CGFloat?
+    @ObservationIgnored private let routeExit = RouteExit()
     /// Text sent to the ViewModel, so a state that arrives late never overwrites newer keystrokes.
     @ObservationIgnored private var inputEchoes = PendingEchoes()
     @ObservationIgnored private var queryEchoes = PendingEchoes()
 
-    init(route: ChatNavRoute) {
+    init(route: ChatNavRoute, host: NativeBottomOverlayHost) {
+        self.host = host
         connection = ViewModelConnection { try NativeViewModels.shared.createChat(route: route) }
         connection.watch { viewModel in
             [
@@ -34,6 +38,18 @@ final class ChatScreenModel {
 
     func send(_ event: any ChatUiEvent) {
         connection.viewModel?.onEvent(event: event)
+    }
+
+    /// Leaves the chat once: a second tap on back while the screen slides away would pop the screen below it.
+    func navigateBack() {
+        routeExit.leave { NativeNavigator.shared.navigateBack() }
+    }
+
+    /// The composer's height in points, measured from the window's bottom edge, so the shared snackbars stay above it.
+    func reportComposerHeight(_ height: CGFloat) {
+        guard height != reportedComposerHeight else { return }
+        reportedComposerHeight = height
+        host.onHeightChange(heightPoints: Double(height))
     }
 
     func editInput(_ text: String) {
@@ -73,8 +89,8 @@ final class SwiftUIChatScreen: NativeScreen {
     let viewController: UIViewController
     private let model: ChatScreenModel
 
-    init(route: ChatNavRoute) {
-        let model = ChatScreenModel(route: route)
+    init(route: ChatNavRoute, host: NativeBottomOverlayHost) {
+        let model = ChatScreenModel(route: route, host: host)
         self.model = model
         let hostingController = UIHostingController(rootView: ChatView(model: model))
         // A SwiftUI NavigationStack inside the Compose interop view gets a zero leading layout margin,

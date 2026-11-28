@@ -158,7 +158,7 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
         VerseNoteScreens.verseNote(route: route)
     }
 
-    func createChatScreen(route: ChatNavRoute) -> any NativeScreen {
-        SwiftUIChatScreen(route: route)
+    func createChatScreen(route: ChatNavRoute, host: NativeBottomOverlayHost) -> any NativeScreen {
+        SwiftUIChatScreen(route: route, host: host)
     }
 }

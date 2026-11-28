@@ -93,11 +93,7 @@ internal class IosNativeEntryProvider(
         }
 
         is ChatNavRoute -> NavEntry(key) {
-            NativeScreenContent(
-                key = CHAT_KEY,
-                createScreen = { screenFactory.createChatScreen(key) },
-                modifier = Modifier.fillMaxSize(),
-            )
+            NativeChatContent(route = key)
         }
 
         else -> sheetEntries.entryFor(key)
@@ -159,6 +155,30 @@ internal class IosNativeEntryProvider(
     }
 
     @Composable
+    private fun NativeChatContent(route: ChatNavRoute) {
+        val hostedScreen = rememberNativeScreen(key = CHAT_KEY) {
+            val host = NativeBottomOverlayHost()
+            HostedChatScreen(
+                host = host,
+                screen = screenFactory.createChatScreen(
+                    route = route,
+                    host = host,
+                ),
+            )
+        }
+        val host = hostedScreen.host
+        val density = LocalDensity.current
+        // Why: keeps the root snackbars above the composer; reads the host's state inside the lambda to follow it.
+        ReserveBottomOverlayHeightEffect {
+            with(density) { host.heightPoints.dp.toPx() }
+        }
+        NativeScreenContent(
+            screen = hostedScreen,
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+
+    @Composable
     private fun NativeListeningPlayerContent() {
         val screen = rememberNativeScreen(key = LISTENING_PLAYER_KEY) { screenFactory.createListeningPlayerScreen() }
         // Why: the sheet scene keeps the entry until the native sheet has slid away, as it does for a Compose sheet.
@@ -192,8 +212,13 @@ internal class IosNativeEntryProvider(
     }
 }
 
-// Why: keeps the host beside the screen in the entry's ViewModelStore, so both live exactly as long as the entry.
+// Why: these keep the host beside the screen in the entry's ViewModelStore, so both live exactly as long as the entry.
 private class HostedReadScreen(
     val host: NativeReadHost,
     val screen: NativeReadScreen,
+) : NativeScreen by screen
+
+private class HostedChatScreen(
+    val host: NativeBottomOverlayHost,
+    screen: NativeScreen,
 ) : NativeScreen by screen

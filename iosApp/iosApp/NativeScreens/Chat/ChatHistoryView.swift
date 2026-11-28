@@ -5,6 +5,8 @@ import SwiftUI
 /// delete from a swipe or a long press.
 struct ChatHistoryView: View {
     let model: ChatScreenModel
+    /// Only the history, not the whole state, so a streamed answer's tokens don't redraw the sheet.
+    let history: ChatHistoryUiState
     let strings: ChatText
 
     /// What the rename alert's field shows; sent to the ViewModel when the rename is confirmed.
@@ -43,8 +45,8 @@ struct ChatHistoryView: View {
                         model.send(ChatUiEventOnRenameConfirm.shared)
                     }
                 }
-                .onChange(of: model.state?.history.renamingId, initial: true) { _, renamingId in
-                    if renamingId != nil { renameText = model.state?.history.renameDraft ?? "" }
+                .onChange(of: history.renamingId, initial: true) { _, renamingId in
+                    if renamingId != nil { renameText = history.renameDraft }
                 }
         }
         .alert(strings.text("delete_confirmation"), isPresented: deleteBinding) {
@@ -59,10 +61,11 @@ struct ChatHistoryView: View {
 
     @ViewBuilder
     private var content: some View {
-        if let history = model.state?.history, !history.groups.isEmpty {
+        if !history.groups.isEmpty {
+            let currentYear = Calendar(identifier: .gregorian).component(.year, from: Date())
             List {
                 ForEach(history.groups, id: \.bucketKey) { group in
-                    Section(strings.bucketTitle(group.bucket)) {
+                    Section(strings.bucketTitle(group.bucket, currentYear: currentYear)) {
                         ForEach(group.conversations, id: \.id) { conversation in
                             ChatHistoryRow(conversation: conversation, strings: strings, onEvent: model.send)
                         }
@@ -70,7 +73,7 @@ struct ChatHistoryView: View {
                 }
             }
             .listStyle(.insetGrouped)
-        } else if model.state?.history.hasConversations == true {
+        } else if history.hasConversations {
             ContentUnavailableView(strings.text("no_conversations_found"), systemImage: "magnifyingglass")
         } else {
             ContentUnavailableView {
@@ -87,9 +90,9 @@ struct ChatHistoryView: View {
     /// keep the rename or the removal pending. A cancel after an answer changes nothing.
     private var renameBinding: Binding<Bool> {
         Binding(
-            get: { model.state?.history.renamingId != nil },
+            get: { history.renamingId != nil },
             set: { isShowing in
-                if !isShowing, model.state?.history.renamingId != nil {
+                if !isShowing, history.renamingId != nil {
                     model.send(ChatUiEventOnRenameCancel.shared)
                 }
             }
@@ -98,9 +101,9 @@ struct ChatHistoryView: View {
 
     private var deleteBinding: Binding<Bool> {
         Binding(
-            get: { model.state?.history.deletingId != nil },
+            get: { history.deletingId != nil },
             set: { isShowing in
-                if !isShowing, model.state?.history.deletingId != nil {
+                if !isShowing, history.deletingId != nil {
                     model.send(ChatUiEventOnDeleteCancel.shared)
                 }
             }
