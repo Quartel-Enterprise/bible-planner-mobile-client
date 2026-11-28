@@ -25,11 +25,20 @@ function BookCollection({ books, state, events }: { books: readonly Book[]; stat
   const onFavoriteToggle = (bookId: string) => {
     events.handleFavoriteToggle(bookId)
   }
+  const onBookClick = (bookId: string) => {
+    events.handleBookClick(bookId)
+  }
   if (state.layout === 'grid') {
     return (
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {books.map((book) => (
-          <BookCard key={book.id} book={book} searchQuery={state.searchQuery} onFavoriteToggle={onFavoriteToggle} />
+          <BookCard
+            key={book.id}
+            book={book}
+            searchQuery={state.searchQuery}
+            onFavoriteToggle={onFavoriteToggle}
+            onBookClick={onBookClick}
+          />
         ))}
       </ul>
     )
@@ -37,7 +46,13 @@ function BookCollection({ books, state, events }: { books: readonly Book[]; stat
   return (
     <ul className="divide-y overflow-hidden rounded-xl border bg-card text-card-foreground">
       {books.map((book) => (
-        <BookRow key={book.id} book={book} searchQuery={state.searchQuery} onFavoriteToggle={onFavoriteToggle} />
+        <BookRow
+          key={book.id}
+          book={book}
+          searchQuery={state.searchQuery}
+          onFavoriteToggle={onFavoriteToggle}
+          onBookClick={onBookClick}
+        />
       ))}
     </ul>
   )
@@ -109,8 +124,8 @@ interface Props {
 
 /**
  * The Books tab: search, filters and view options above the books by group, or the books a search or filter found.
- * Opening a book needs web navigation, so only the favorite toggle of a book is interactive. It only draws the state
- * and sends events; BooksScreen connects it to the shared ViewModel.
+ * A book opens its details through the shared back stack, and has a favorite toggle. It only draws the state and sends
+ * events; BooksScreen connects it to the shared ViewModel.
  */
 export function BooksContent({ state, titles, events }: Props) {
   if (!state || !titles) return <LoadingState />

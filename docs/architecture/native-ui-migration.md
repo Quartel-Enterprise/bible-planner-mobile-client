@@ -151,7 +151,8 @@ itself, as Swift does, but a presenter in `:shared`'s `jsMain` (`com.quare.bible
 Compose web app's `main()` calls too) before any presenter is created, and runs `InitializeAppContent` for the page's
 lifetime, as the Compose root's `AppViewModel` does elsewhere (it fills the books table, among others).
 A one-off `UiAction` the web acts on gets its own `observe<Action>(callback)` (`BooksPresenter.observeScrollToTop`),
-which React watches with `useAction`.
+which React watches with `useAction`; an action that carries a value hands it to the callback
+(`DayPresenter.observeMessage`).
 
 ### The React web app
 
@@ -184,13 +185,31 @@ translations the other UIs already use. `useMessages()` reads them; the locale i
 languages the app has, and sets `<html lang>`. `RootErrorBoundary` shows a translated error with a retry instead of
 a blank page when a presenter throws (Koin failing to build its ViewModel, say).
 
-The app shows the main screen's tabs in its header and the selected tab below them: the Plans tab
+The app draws the shared back stack (`src/navigation`). `NavigationPresenter` is the web's host of `AppBackStack`, the
+JS analogue of `RootAppNavDisplay`: it has the stack follow the `Navigator`'s commands (one per page, so `App` keeps
+exactly one), tracks the destination on top, and reports the entries as `JsRoute`s: an `id`, a `kind` (`"main"`,
+`"day"`, `"delete_notes"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's arguments in the
+field named after its kind (`JsDayRoute`), which the screen's presenter takes back (`new DayPresenter(route.day)`), so
+TypeScript never builds a route itself. The presenters' ViewModels push and pop through the `Navigator` exactly as on
+the other platforms; the web never reports a wide layout, so the study opens as a screen of its own, as on a phone.
+`NavigationHost` keeps every entry mounted, as each keeps its ViewModel elsewhere, shows the top screen with the dialog
+routes above it (`delete_notes`, an alert dialog), and gives a screen that comes back on top its scroll position and
+focus. A route the web doesn't draw yet shows `UnsupportedRouteScreen`, "not available on the web yet" with a back
+button. `HistorySync` keeps the browser history in step: every entry the app pushes adds a history entry that carries its
+depth, an app pop goes back in history, and the browser's back and forward buttons pop or re-push the stack
+(`NavigationPresenter.navigateBack()` and `navigateForward()` return the new size, so a forward the stack can't follow
+is undone). The URL never changes, so a reload starts from the main screen.
+
+The main route shows the main screen's tabs in its header and the selected tab below them: the Plans tab
 (`src/features/reading-plan`, over `ReadingPlanPresenter`) and the Books tab (`src/features/books`, over
-`BooksPresenter`) switch with plain state until the web has navigation, which unmounts the hidden tab (so its
-presenter is disposed), and the profile tab stays a plain item; the other screens come feature by feature.
+`BooksPresenter`) switch with plain state, which unmounts the hidden tab (so its presenter is disposed), and the profile
+tab stays a plain item. A day of the plan opens the Day screen (`src/features/day`, over `DayPresenter`), and a book its
+details route, which shows the placeholder until it is drawn. The Day screen follows the SwiftUI one: its notes field
+keeps what the user types and skips the state's echoes of it (`useNotesField`), the completed date is one form with the
+browser's date and time inputs that sends the ViewModel's two steps together, and the daily study, the chat and the
+reader open through the back stack. The other screens come feature by feature.
 A screen's components take the presenter's values through local interfaces (`model.ts`) and its `handle...` methods
-through an events interface, so their tests pass plain objects and a fake. Until the web has navigation, the events
-that open another screen (a day, a book, the reader, the overflow menu's screens) have no presenter method. Book names
+through an events interface, so their tests pass plain objects and a fake. Book names
 come from the shared Compose resources through `loadBookNames()` and `useBookNames`, and book group and testament
 titles through `loadBookTitles()` and `useBookTitles`, read once per page and never copied into `messages.ts`. See
 [getting started](../getting-started.md#build-and-run-the-react-web-app) to run it and [CI](../ci.md#react-web-app)

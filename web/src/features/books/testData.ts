@@ -85,5 +85,6 @@ export function fakeEvents() {
     handleSortMenuOpenChange: vi.fn<(isOpen: boolean) => void>(),
     handleLayoutSelect: vi.fn<(layout: string) => void>(),
     handleFavoriteToggle: vi.fn<(bookId: string) => void>(),
+    handleBookClick: vi.fn<(bookId: string) => void>(),
   } satisfies BooksEvents
 }

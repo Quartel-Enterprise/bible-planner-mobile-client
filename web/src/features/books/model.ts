@@ -46,4 +46,5 @@ export interface BooksEvents {
   handleSortMenuOpenChange(isOpen: boolean): void
   handleLayoutSelect(layout: string): void
   handleFavoriteToggle(bookId: string): void
+  handleBookClick(bookId: string): void
 }
