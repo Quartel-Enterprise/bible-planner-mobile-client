@@ -10,6 +10,7 @@ import { DayScreen } from '@/features/day/DayScreen'
 import { DeleteNotesDialog } from '@/features/delete-notes/DeleteNotesDialog'
 import { AppLanguageDialog } from '@/features/preferences/AppLanguageDialog'
 import { ThemeSelectionDialog } from '@/features/preferences/ThemeSelectionDialog'
+import { ReadScreen } from '@/features/read/ReadScreen'
 import { NavigationHost, type ScreenControls } from '@/navigation/NavigationHost'
 import { UnsupportedRouteScreen } from '@/navigation/UnsupportedRouteScreen'
 import { useHistorySync } from '@/navigation/useHistorySync'
@@ -18,6 +19,7 @@ import { AnnotationsScreen } from '@/features/annotations/AnnotationsScreen'
 function renderScreen(route: JsRoute, controls: ScreenControls) {
   if (route.kind === 'main') return <MainScreen />
   if (route.kind === 'day' && route.day) return <DayScreen route={route.day} />
+  if (route.kind === 'read' && route.read) return <ReadScreen route={route.read} />
   if (route.kind === 'annotations') return <AnnotationsScreen />
   return <UnsupportedRouteScreen onBack={controls.onBack} />
 }
