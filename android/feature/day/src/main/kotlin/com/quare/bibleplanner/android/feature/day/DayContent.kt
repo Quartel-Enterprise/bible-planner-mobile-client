@@ -28,12 +28,14 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.feature.day.presentation.model.DayPassageRow
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiEvent
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiState
 import com.quare.bibleplanner.ui.utils.asStable
@@ -193,7 +195,7 @@ private fun DayNarrowContent(
         }
         centeredItem(key = "passages") {
             DayPassagesCard(
-                rows = state.passageRows,
+                rows = rememberPassageRows(state),
                 onEvent = onEvent,
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
@@ -230,6 +232,14 @@ private fun DayNarrowContent(
         }
     }
 }
+
+/*
+ * Why: passageRows builds a new list on every read, and a new list keeps the card from skipping the recompositions
+ * each notes keystroke causes; the rows only change with the passages and their read status.
+ */
+@Composable
+private fun rememberPassageRows(state: DayUiState.Loaded): List<DayPassageRow> =
+    remember(state.day.passages, state.chapterReadStatus) { state.passageRows }
 
 private fun LazyListScope.centeredItem(
     key: String,
@@ -293,7 +303,7 @@ private fun DayWideContent(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 DayPassagesCard(
-                    rows = state.passageRows,
+                    rows = rememberPassageRows(state),
                     onEvent = onEvent,
                 )
                 DayReadStatusButton(

@@ -73,7 +73,7 @@ struct DayText: Equatable {
         components.day = Int(readDate.day)
         components.hour = Int(readDate.hour) ?? 0
         components.minute = Int(readDate.minute) ?? 0
-        guard let date = Calendar.current.date(from: components) else { return text("no_date_set") }
+        guard let date = DayPickerDates.localCalendar.date(from: components) else { return text("no_date_set") }
         return date.formatted(
             .dateTime.day().month(.abbreviated).year().hour().minute().locale(localization.locale)
         )

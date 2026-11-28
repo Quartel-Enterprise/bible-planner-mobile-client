@@ -76,7 +76,8 @@ final class DayScreenModel {
     /// limit) replaces the field's text.
     private func syncNotes(_ stateNotes: String) {
         if let echoIndex = pendingNoteEchoes.firstIndex(of: stateNotes) {
-            pendingNoteEchoes.removeFirst(echoIndex)
+            // Drops the echo itself along with the older ones the conflated state skipped.
+            pendingNoteEchoes.removeFirst(echoIndex + 1)
         } else if stateNotes != notes {
             pendingNoteEchoes.removeAll()
             notes = stateNotes
