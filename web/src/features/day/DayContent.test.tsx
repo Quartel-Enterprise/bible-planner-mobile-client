@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { I18nProvider } from '@/i18n/I18nProvider'
+import { ScreenVisibilityContext } from '@/navigation/screenVisibility'
 import { DayContent } from './DayContent'
 import type { DayLoaded } from './model'
 import { aDatePicker, aDay, aRow, bookNames, fakeEvents } from './testData'
@@ -175,6 +176,22 @@ describe('DayContent', () => {
       expect(done.disabled).toBe(true)
       expect(within(dialog).getByLabelText('Completed Date').getAttribute('aria-invalid')).toBe('true')
       expect(events.handleEditReadDate).not.toHaveBeenCalled()
+    })
+
+    it('dismisses the picker instead of showing it over a screen that covers the day', () => {
+      const events = fakeEvents()
+      render(
+        <ScreenVisibilityContext value={false}>
+          <DayContent
+            state={aDay({ isRead: true, datePicker: aDatePicker({ visiblePicker: 'date' }) })}
+            bookNames={bookNames}
+            events={events}
+          />
+        </ScreenVisibilityContext>,
+      )
+
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(events.handleDismissPicker).toHaveBeenCalledOnce()
     })
 
     it('dismisses the picker from Cancel and from Escape', () => {

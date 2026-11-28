@@ -90,5 +90,4 @@ export interface ReadingPlanEvents {
   handleFlashCompleted(): void
 }
 
-/** Book names by BookId name ("GEN"), from the shared resources. */
-export type BookNames = ReadonlyMap<string, string>
+export type { BookNames } from '@/lib/format'

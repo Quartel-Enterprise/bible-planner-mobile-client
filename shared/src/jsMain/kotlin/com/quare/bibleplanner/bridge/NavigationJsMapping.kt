@@ -8,9 +8,24 @@ import com.quare.bibleplanner.core.model.route.DeleteNotesRoute
 import com.quare.bibleplanner.core.model.route.MainNavRoute
 import com.quare.bibleplanner.core.model.route.ThemeNavRoute
 
-// Why: kept out of the @JsExport file, so the helper stays out of the library's exports.
-internal fun NavKey.toJsRoute(): JsRoute = JsRoute(
-    id = toString(),
+/*
+ * Why: a JsRoute's id tells React's entries apart, so it can't come from toString(): a plain object route
+ * (PixQrNavRoute) prints as "[object Object]" on JS. Each route gets a number the first time it is on the stack, found
+ * again by equality (a data class by its arguments, an object by identity), and keeps it while it stays there.
+ * Kept out of the @JsExport file, so the mapping stays out of the library's exports.
+ */
+internal class JsRouteMapper {
+    private val ids = mutableMapOf<NavKey, String>()
+    private var nextId = 0
+
+    fun map(entries: List<NavKey>): Array<JsRoute> {
+        ids.keys.retainAll(entries.toSet())
+        return entries.map { route -> route.toJsRoute(id = ids.getOrPut(route) { "route-${nextId++}" }) }.toTypedArray()
+    }
+}
+
+private fun NavKey.toJsRoute(id: String): JsRoute = JsRoute(
+    id = id,
     kind = when (this) {
         MainNavRoute -> "main"
         is DayNavRoute -> "day"

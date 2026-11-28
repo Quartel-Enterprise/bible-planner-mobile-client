@@ -82,6 +82,9 @@ class DayPresenter(
         KoinPlatform.getKoin().get { parametersOf(route.route) }
     }
 
+    private val loadedState: DayUiState.Loaded?
+        get() = holder.viewModel.uiState.value as? DayUiState.Loaded
+
     // Why: null while the day loads.
     fun observeState(onChange: (JsDayLoaded?) -> Unit): JsWatch {
         val watch = holder.viewModel.stateWatcher.observe { state -> onChange(state.toJs()) }
@@ -135,7 +138,7 @@ class DayPresenter(
         hour: Int,
         minute: Int,
     ) {
-        val loaded = holder.viewModel.uiState.value as? DayUiState.Loaded ?: return
+        val loaded = loadedState ?: return
         val utcDateMillis = date.toUtcDateMillis() ?: return
         if (!loaded.datePickerUiState.selectableDates.isSelectableDate(utcDateMillis)) return
         if (hour !in 0..23 || minute !in 0..59) return
@@ -176,10 +179,7 @@ class DayPresenter(
         holder.clear()
     }
 
-    private fun findPassageRow(rowIndex: Int): DayPassageRow? {
-        val loaded = holder.viewModel.uiState.value as? DayUiState.Loaded ?: return null
-        return loaded.passageRows.getOrNull(rowIndex)
-    }
+    private fun findPassageRow(rowIndex: Int): DayPassageRow? = loadedState?.passageRows?.getOrNull(rowIndex)
 
     private fun send(event: DayUiEvent) {
         holder.viewModel.onEvent(event)

@@ -2,7 +2,7 @@ import { DayPresenter, loadBookNames, type JsDayLoaded, type JsDayMessage, type 
 import { useCallback, useRef, useState } from 'react'
 
 import { LoadingState } from '@/components/LoadingState'
-import { Snackbar } from '@/components/Snackbar'
+import { Snackbar, type SnackbarMessage } from '@/components/Snackbar'
 import { useAction, usePresenter, useWatch } from '@/bridge/usePresenter'
 import { useBookNames } from '@/bridge/useBookNames'
 import { useMessages } from '@/i18n/I18nProvider'
@@ -18,7 +18,8 @@ export function DayScreen({ route }: { route: JsDayRoute }) {
   )
   const bookNames = useBookNames(loadBookNames)
   const notesRef = useRef<HTMLTextAreaElement>(null)
-  const [message, setMessage] = useState<string | null>(null)
+  const [message, setMessage] = useState<SnackbarMessage | null>(null)
+  const lastMessageId = useRef(0)
   const dismissMessage = useCallback(() => {
     setMessage(null)
   }, [])
@@ -26,7 +27,10 @@ export function DayScreen({ route }: { route: JsDayRoute }) {
     presenter,
     (p, onMessage) => p.observeMessage(onMessage),
     (dayMessage) => {
-      setMessage(messageText(dayMessage, strings.day))
+      const text = messageText(dayMessage, strings.day)
+      if (text === null) return
+      lastMessageId.current += 1
+      setMessage({ id: lastMessageId.current, text })
     },
   )
   useAction(

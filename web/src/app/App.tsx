@@ -1,4 +1,5 @@
 import { NavigationPresenter, type JsRoute } from 'bibleplanner-shared'
+import { useCallback } from 'react'
 
 import { LoadingState } from '@/components/LoadingState'
 import { usePresenter, useWatch } from '@/bridge/usePresenter'
@@ -35,18 +36,15 @@ export function App() {
   const navigation = usePresenter(() => new NavigationPresenter())
   const stack = useWatch(navigation, (p, onChange: (stack: JsRoute[]) => void) => p.observeStack(onChange))
   useHistorySync(navigation, stack?.length ?? null)
+  // Why: stable, so the screens NavigationHost keeps mounted don't re-render on every change of the stack.
+  const onBack = useCallback(() => {
+    navigation?.navigateBack()
+  }, [navigation])
   return (
     <AppPreferencesProvider>
       <div className="min-h-svh bg-background text-foreground">
         {navigation && stack ? (
-          <NavigationHost
-            stack={stack}
-            renderScreen={renderScreen}
-            renderDialog={renderDialog}
-            onBack={() => {
-              navigation.navigateBack()
-            }}
-          />
+          <NavigationHost stack={stack} renderScreen={renderScreen} renderDialog={renderDialog} onBack={onBack} />
         ) : (
           <LoadingState />
         )}

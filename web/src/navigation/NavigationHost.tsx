@@ -1,6 +1,7 @@
-import { Fragment, useLayoutEffect, useRef, type FocusEvent, type ReactNode } from 'react'
+import { Fragment, memo, useLayoutEffect, useMemo, useRef, type FocusEvent, type ReactNode } from 'react'
 
 import type { Route } from './model'
+import { ScreenVisibilityContext } from './screenVisibility'
 
 /*
  * The kinds drawn as a dialog over the screen below them instead of in its place: the alert dialogs, and the routes the
@@ -78,6 +79,28 @@ function useScreenRestoration(visibleId: string | undefined, stack: readonly Rou
   return { rootRef, onFocus }
 }
 
+interface ScreenEntryProps<R extends Route> {
+  route: R
+  controls: ScreenControls
+  renderScreen: (route: R, controls: ScreenControls) => ReactNode
+}
+
+function ScreenEntryContent<R extends Route>({ route, controls, renderScreen }: ScreenEntryProps<R>) {
+  return renderScreen(route, controls)
+}
+
+/*
+ * Why: each stack change brings new route objects, but an entry keeps its id while it stays on the stack, so the screens
+ * kept mounted below (the main screen's whole plan, say) don't re-render on every push and pop.
+ */
+const ScreenEntry = memo(
+  ScreenEntryContent,
+  (previous, next) =>
+    previous.route.id === next.route.id &&
+    previous.controls === next.controls &&
+    previous.renderScreen === next.renderScreen,
+) as typeof ScreenEntryContent
+
 /*
  * Why: the web's NavDisplay over the shared back stack. Every entry stays mounted, as each keeps its ViewModel on the
  * other platforms, so a screen comes back as it was left; only the top screen shows, with the dialogs above it. An
@@ -87,6 +110,7 @@ export function NavigationHost<R extends Route>({ stack, renderScreen, renderDia
   const screenIndex = topScreenIndex(stack)
   const visibleId = stack[screenIndex]?.id
   const { rootRef, onFocus } = useScreenRestoration(visibleId, stack)
+  const controls = useMemo<ScreenControls>(() => ({ onBack }), [onBack])
 
   return (
     <div ref={rootRef} onFocus={onFocus}>
@@ -96,7 +120,9 @@ export function NavigationHost<R extends Route>({ stack, renderScreen, renderDia
         }
         return (
           <div key={route.id} data-route-id={route.id} hidden={index !== screenIndex} tabIndex={-1} className="outline-none">
-            {renderScreen(route, { onBack })}
+            <ScreenVisibilityContext value={index === screenIndex}>
+              <ScreenEntry route={route} controls={controls} renderScreen={renderScreen} />
+            </ScreenVisibilityContext>
           </div>
         )
       })}
