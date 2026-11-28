@@ -8,6 +8,7 @@ final class EditNameScreenModel {
     /// The name to start from, once the profile has loaded: empty when the account has none.
     private(set) var initialName: String? = nil
 
+    @ObservationIgnored private let routeExit = RouteExit()
     @ObservationIgnored private let connection = ViewModelConnection<EditNameViewModel> {
         try NativeViewModels.shared.createEditName()
     }
@@ -31,7 +32,7 @@ final class EditNameScreenModel {
 
     /// The shared dialog closes itself on cancel, without telling its ViewModel.
     func cancel() {
-        NativeNavigator.shared.navigateBack()
+        routeExit.leave { NativeNavigator.shared.navigateBack() }
     }
 
     func clear() {

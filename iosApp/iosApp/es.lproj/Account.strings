@@ -25,6 +25,7 @@
 "rename_device_name_label" = "Nombre del dispositivo";
 "rename_device_save" = "Guardar";
 "rename_device_cancel" = "Cancelar";
+"rename_device_renaming" = "Renombrando…";
 "rename_device_error" = "Algo salió mal. Inténtalo de nuevo.";
 
 "edit_profile_title" = "Editar perfil";

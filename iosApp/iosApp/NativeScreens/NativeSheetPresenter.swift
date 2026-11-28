@@ -41,7 +41,7 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
         rootView: some View,
         style: NativePresentationStyle = .resizableSheet,
         canUserDismiss: @escaping () -> Bool = { true },
-        onUserDismiss: @escaping () -> Void
+        onUserDismiss: @escaping () -> Void = {}
     ) {
         let presentation = NativePresentation()
         let hostingController = UIHostingController(rootView: rootView.environment(presentation))
@@ -149,7 +149,7 @@ final class SwiftUISheetScreen: NativeSheetScreen {
         rootView: some View,
         style: NativePresentationStyle = .resizableSheet,
         canUserDismiss: @escaping () -> Bool = { true },
-        onUserDismiss: @escaping () -> Void,
+        onUserDismiss: @escaping () -> Void = {},
         onDispose: @escaping () -> Void
     ) {
         presenter = NativeSheetPresenter(

@@ -3,6 +3,7 @@ import PhotosUI
 import Shared
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 /// Keeps the profile photo ViewModel for the sheet's lifetime, follows its state and actions, and opens the system
 /// photo picker or the camera when it asks.
@@ -12,7 +13,10 @@ final class EditPhotoSourceScreenModel {
     var message: EditProfileMessageKind? = nil
     var isPhotoPickerShown = false
     var isCameraShown = false
-    var pickedItem: PhotosPickerItem? = nil
+    /// A picker is up or still sliding away: UIKit drops an alert presented over it, so a message waits for it.
+    @ObservationIgnored private var isPickerOnScreen = false
+    @ObservationIgnored private var pendingMessage: EditProfileMessageKind? = nil
+    @ObservationIgnored private let routeExit = RouteExit()
 
     @ObservationIgnored private let connection = ViewModelConnection<ProfilePhotoViewModel> {
         try NativeViewModels.shared.createProfilePhoto()
@@ -48,26 +52,34 @@ final class EditPhotoSourceScreenModel {
 
     /// The shared sheet closes itself, without telling its ViewModel.
     func close() {
-        NativeNavigator.shared.navigateBack()
+        routeExit.leave { NativeNavigator.shared.navigateBack() }
     }
 
     /// Hands the picked image to the ViewModel as a file, which opens the shared crop screen.
-    func receivePickedItem() {
-        guard let item = pickedItem else { return }
-        pickedItem = nil
-        Task { @MainActor [weak self] in
-            let data = try? await item.loadTransferable(type: Data.self)
-            let url = await Task.detached(priority: .userInitiated) { data.flatMap(PickedPhotoFile.write(data:)) }.value
-            self?.sendPicked(url)
+    func receiveLibraryPhoto(_ provider: NSItemProvider?) {
+        isPhotoPickerShown = false
+        guard let provider else { return }
+        provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { [weak self] data, _ in
+            let url = data.flatMap(PickedPhotoFile.write(data:))
+            DispatchQueue.main.async { self?.sendPicked(url) }
         }
     }
 
     func receiveCameraPhoto(_ image: UIImage?) {
         isCameraShown = false
         guard let image else { return }
-        Task { @MainActor [weak self] in
-            let url = await Task.detached(priority: .userInitiated) { PickedPhotoFile.write(image: image) }.value
-            self?.sendPicked(url)
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let url = PickedPhotoFile.write(image: image)
+            DispatchQueue.main.async { self?.sendPicked(url) }
+        }
+    }
+
+    /// A picker finished sliding away: the message that came while it moved can show now.
+    func pickerDidDismiss() {
+        isPickerOnScreen = false
+        if let pendingMessage {
+            message = pendingMessage
+            self.pendingMessage = nil
         }
     }
 
@@ -81,12 +93,14 @@ final class EditPhotoSourceScreenModel {
 
     private func handle(_ action: any ProfilePhotoUiAction) {
         if let openCrop = action as? ProfilePhotoUiActionOpenCrop {
-            NativeNavigator.shared.navigateReplacingTop(route: openCrop.route)
+            routeExit.leave { NativeNavigator.shared.navigateReplacingTop(route: openCrop.route) }
         } else if action is ProfilePhotoUiActionPhotoChanged {
-            NativeNavigator.shared.navigateBack()
+            routeExit.leave { NativeNavigator.shared.navigateBack() }
         } else if action is ProfilePhotoUiActionLaunchGalleryPicker {
+            isPickerOnScreen = true
             isPhotoPickerShown = true
         } else if action is ProfilePhotoUiActionLaunchCameraPicker {
+            isPickerOnScreen = true
             isCameraShown = true
         } else if let snackbar = action as? ProfilePhotoUiActionShowSnackbar {
             show(EditProfileMessageKind(snackbar.message))
@@ -98,6 +112,8 @@ final class EditPhotoSourceScreenModel {
         if message.isShownAfterClosing {
             let strings = AccountText(localization: NativeLocalization.current())
             NativeSnackbar.shared.show(text: strings.editProfileMessage(message), isDismissible: true)
+        } else if isPickerOnScreen {
+            pendingMessage = message
         } else {
             self.message = message
         }
@@ -139,9 +155,11 @@ struct EditPhotoSourceView: View {
                 }
             }
         }
-        .photosPicker(isPresented: $model.isPhotoPickerShown, selection: $model.pickedItem, matching: .images)
-        .onChange(of: model.pickedItem) { _, _ in model.receivePickedItem() }
-        .fullScreenCover(isPresented: $model.isCameraShown) {
+        .sheet(isPresented: $model.isPhotoPickerShown, onDismiss: model.pickerDidDismiss) {
+            PhotoLibraryPicker(onFinish: model.receiveLibraryPhoto)
+                .ignoresSafeArea()
+        }
+        .fullScreenCover(isPresented: $model.isCameraShown, onDismiss: model.pickerDidDismiss) {
             CameraPicker(onFinish: model.receiveCameraPhoto)
                 .ignoresSafeArea()
         }
@@ -155,6 +173,38 @@ struct EditPhotoSourceView: View {
     private func sourceButton(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label(title, systemImage: systemImage)
+        }
+    }
+}
+
+/// The system photo picker for one image, returning its item provider or nil when cancelled.
+private struct PhotoLibraryPicker: UIViewControllerRepresentable {
+    let onFinish: (NSItemProvider?) -> Void
+
+    func makeUIViewController(context: Context) -> PHPickerViewController {
+        var configuration = PHPickerConfiguration()
+        configuration.filter = .images
+        configuration.selectionLimit = 1
+        let picker = PHPickerViewController(configuration: configuration)
+        picker.delegate = context.coordinator
+        return picker
+    }
+
+    func updateUIViewController(_ uiViewController: PHPickerViewController, context: Context) {}
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onFinish: onFinish)
+    }
+
+    final class Coordinator: NSObject, PHPickerViewControllerDelegate {
+        private let onFinish: (NSItemProvider?) -> Void
+
+        init(onFinish: @escaping (NSItemProvider?) -> Void) {
+            self.onFinish = onFinish
+        }
+
+        func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
+            onFinish(results.first?.itemProvider)
         }
     }
 }
@@ -228,15 +278,30 @@ enum PickedPhotoFile {
         return upright.jpegData(compressionQuality: jpegQuality).flatMap(save)
     }
 
+    private static let filePrefix = "profile-photo-"
+
+    /// The crop screen reads the file after this sheet is gone, so the photos picked before are deleted here instead.
     private static func save(_ data: Data) -> URL? {
+        deleteEarlierFiles()
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("profile-photo-\(UUID().uuidString)")
+            .appendingPathComponent("\(filePrefix)\(UUID().uuidString)")
             .appendingPathExtension("jpg")
         do {
             try data.write(to: url, options: .atomic)
             return url
         } catch {
             return nil
+        }
+    }
+}
+
+private extension PickedPhotoFile {
+    static func deleteEarlierFiles() {
+        let fileManager = FileManager.default
+        let directory = fileManager.temporaryDirectory
+        let names = (try? fileManager.contentsOfDirectory(atPath: directory.path)) ?? []
+        for name in names where name.hasPrefix(filePrefix) {
+            try? fileManager.removeItem(at: directory.appendingPathComponent(name))
         }
     }
 }

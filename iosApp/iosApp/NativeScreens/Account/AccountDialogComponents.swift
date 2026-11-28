@@ -92,12 +92,29 @@ private struct DialogAlertModifier<Actions: View, Message: View>: ViewModifier {
                 title,
                 isPresented: Binding(
                     get: { presentation.isOnScreen && isPresented },
-                    set: { isPresented = $0 }
+                    // Only the user closes it while the layer is on screen; the layer going away closes it too,
+                    // which isn't an answer.
+                    set: { isShown in
+                        guard isShown || presentation.isOnScreen else { return }
+                        isPresented = isShown
+                    }
                 )
             ) {
                 actions
             } message: {
                 message
             }
+    }
+}
+
+/// Leaves a route at most once: a second tap on Done, or a swipe, while the sheet already slides away would pop the
+/// screen below it.
+final class RouteExit {
+    private var hasLeft = false
+
+    func leave(_ navigate: () -> Void) {
+        guard !hasLeft else { return }
+        hasLeft = true
+        navigate()
     }
 }

@@ -2,7 +2,7 @@ import Observation
 import Shared
 import SwiftUI
 
-/// Keeps the delete progress ViewModel for the dialog's lifetime and follows its state.
+/// Keeps the delete progress ViewModel for the dialog's lifetime and follows its state and actions.
 @Observable
 final class DeleteProgressScreenModel {
     private(set) var state: (any DeleteAllProgressUiState)? = nil
@@ -18,6 +18,11 @@ final class DeleteProgressScreenModel {
                 viewModel.stateWatcher.observe { [weak self] state in
                     self?.state = state
                     // A failure goes back to idle, which asks again.
+                    self?.confirmationAnswer.reopen()
+                },
+                // A failure within one frame never reports its loading state, so its action asks again too.
+                viewModel.actionWatcher.observe { [weak self] action in
+                    guard action is DeleteAllProgressUiActionShowError else { return }
                     self?.confirmationAnswer.reopen()
                 },
             ]

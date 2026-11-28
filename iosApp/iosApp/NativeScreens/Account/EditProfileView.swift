@@ -4,14 +4,20 @@ import SwiftUI
 
 /// Keeps the edit profile ViewModel for the sheet's lifetime and opens the route its actions name.
 final class EditProfileScreenModel {
+    private let routeExit = RouteExit()
     private let connection = ViewModelConnection<EditProfileViewModel> {
         try NativeViewModels.shared.createEditProfile()
     }
 
     init() {
+        let routeExit = self.routeExit
         connection.watch { viewModel in
             // The shared sheet swaps itself for the name dialog or the photo sheet, as this does.
-            [viewModel.actionWatcher.observe { action in NativeNavigator.shared.navigateReplacingTop(route: action.route) }]
+            [
+                viewModel.actionWatcher.observe { action in
+                    routeExit.leave { NativeNavigator.shared.navigateReplacingTop(route: action.route) }
+                },
+            ]
         }
     }
 
@@ -21,7 +27,7 @@ final class EditProfileScreenModel {
 
     /// The shared sheet closes itself, without telling its ViewModel.
     func close() {
-        NativeNavigator.shared.navigateBack()
+        routeExit.leave { NativeNavigator.shared.navigateBack() }
     }
 
     func clear() {

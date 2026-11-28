@@ -104,7 +104,6 @@ kotlin {
             api(projects.feature.accountDetails)
             api(projects.feature.editProfile)
             api(projects.core.date)
-            api(projects.core.devices)
         }
 
         // Why: the bridge package exports the presenters React uses, see docs/architecture/native-ui-migration.md.
@@ -167,7 +166,7 @@ kotlin {
             api(projects.core.presentation)
             implementation(projects.core.studyUnlock)
             api(projects.core.utils)
-            implementation(projects.core.devices)
+            api(projects.core.devices)
             implementation(projects.core.installAttribution)
 
             // UI

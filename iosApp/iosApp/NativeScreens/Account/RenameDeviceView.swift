@@ -37,6 +37,8 @@ struct RenameDeviceView: View {
     @State private var localization = NativeLocalization.current()
     @State private var name: String
     @State private var alertAnswer = AlertAnswer()
+    /// The rename goes to the server before the route closes, so the layer says so instead of blocking taps unseen.
+    @State private var isRenaming = false
 
     init(model: RenameDeviceScreenModel) {
         self.model = model
@@ -45,11 +47,12 @@ struct RenameDeviceView: View {
 
     var body: some View {
         let strings = AccountText(localization: localization)
-        DialogLayer(progress: nil)
+        DialogLayer(progress: isRenaming ? DialogProgress(message: strings.text("rename_device_renaming")) : nil)
             .dialogAlert(strings.text("rename_device_title"), isPresented: isAlertShown) {
                 TextField(strings.text("rename_device_name_label"), text: $name)
                 Button(strings.text("rename_device_save")) {
                     alertAnswer.answer()
+                    isRenaming = true
                     model.send(RenameDeviceUiEventOnConfirmClick(newName: name))
                 }
                 .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

@@ -8,6 +8,7 @@ final class AccountDetailsScreenModel {
     private(set) var state: AccountDetailsUiState? = nil
     var message: AccountDetailsMessageKind? = nil
 
+    @ObservationIgnored private let routeExit = RouteExit()
     @ObservationIgnored private let connection = ViewModelConnection<AccountDetailsViewModel> {
         try NativeViewModels.shared.createAccountDetails()
     }
@@ -36,7 +37,7 @@ final class AccountDetailsScreenModel {
 
     /// The shared sheet closes itself, without telling its ViewModel.
     func close() {
-        NativeNavigator.shared.navigateBack()
+        routeExit.leave { NativeNavigator.shared.navigateBack() }
     }
 
     func clear() {

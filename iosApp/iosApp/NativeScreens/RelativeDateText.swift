@@ -40,11 +40,6 @@ struct RelativeDateText: Equatable, LocalizedStringTable {
         "\(dateRepresentation(representation)), \(time(date))"
     }
 
-    /// Such as "Mar 3, 2025".
-    func mediumDate(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month(.abbreviated).year().locale(locale))
-    }
-
     /// The in-app language decides the words, but the user's clock setting decides between 12 and 24 hours, which a
     /// locale built from a language tag alone would ignore.
     private func time(_ date: Date) -> String {

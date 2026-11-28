@@ -4,6 +4,7 @@ import SwiftUI
 /// Builds the SwiftUI account sheets and dialogs, each with its own screen model.
 ///
 /// A route the shared UI closes from its own close button, without an event, is closed the same way on a swipe down.
+/// A dialog has no swipe down, so it passes no `onUserDismiss`.
 enum AccountScreens {
     static func accountDetails() -> any NativeSheetScreen {
         let model = AccountDetailsScreenModel()
@@ -19,7 +20,6 @@ enum AccountScreens {
         return SwiftUISheetScreen(
             rootView: RenameDeviceView(model: model),
             style: .dialog,
-            onUserDismiss: { model.send(RenameDeviceUiEventOnDismiss.shared) },
             onDispose: model.clear
         )
     }
@@ -39,7 +39,6 @@ enum AccountScreens {
         return SwiftUISheetScreen(
             rootView: EditNameView(model: model),
             style: .dialog,
-            onUserDismiss: model.cancel,
             onDispose: model.clear
         )
     }
@@ -59,7 +58,6 @@ enum AccountScreens {
         return SwiftUISheetScreen(
             rootView: LogoutView(model: model),
             style: .dialog,
-            onUserDismiss: { model.send(LogoutUiEventOnDismiss.shared) },
             onDispose: model.clear
         )
     }
@@ -80,7 +78,6 @@ enum AccountScreens {
         return SwiftUISheetScreen(
             rootView: DeleteProgressView(model: model),
             style: .dialog,
-            onUserDismiss: { model.send(DeleteAllProgressUiEventOnCancel.shared) },
             onDispose: model.clear
         )
     }

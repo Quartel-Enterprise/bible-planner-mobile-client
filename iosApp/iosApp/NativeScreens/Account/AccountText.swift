@@ -31,7 +31,8 @@ struct AccountText: Equatable, LocalizedStringTable {
 
     func createdAt(_ info: AccountInfo) -> String {
         guard let instant = info.createdAt else { return text("account_details_value_unknown") }
-        return dates.mediumDate(Date(kotlinEpochMillis: NativeDates.shared.getEpochMillis(instant: instant)))
+        return PlanDate(date: Date(kotlinEpochMillis: NativeDates.shared.getEpochMillis(instant: instant)))
+            .mediumText(locale: locale)
     }
 
     func activeDevices(_ count: Int) -> String {
