@@ -33,6 +33,7 @@ private struct ReaderAppearanceForm: View {
 
     /// The size the slider shows while it is dragged, ahead of the saved setting coming back.
     @State private var draggedFontSize: Float?
+    @State private var isDraggingFontSize = false
     /// Each font's PostScript name once registered, by `ReaderFont` name, so a tile previews its own font.
     @State private var postScriptNames: [String: String] = [:]
 
@@ -81,6 +82,11 @@ private struct ReaderAppearanceForm: View {
         }
         .animation(.default, value: settings.isRulerEnabled)
         .animation(.default, value: state.isFontMenuExpanded)
+        .onChange(of: settings.fontSizeSp) { _, savedFontSize in
+            // Keeps the dragged size until the saved one catches up, so the thumb doesn't jump back a step.
+            guard !isDraggingFontSize, savedFontSize == draggedFontSize else { return }
+            draggedFontSize = nil
+        }
         .task {
             await loadPostScriptNames()
         }
@@ -109,9 +115,14 @@ private struct ReaderAppearanceForm: View {
                     in: limits.minFontSize ... limits.maxFontSize,
                     step: limits.fontSizeStep,
                     onEditingChanged: { isEditing in
+                        isDraggingFontSize = isEditing
                         guard !isEditing else { return }
-                        onEvent(ReaderAppearanceUiEventOnFontSizeChangeFinished(fontSizeSp: fontSize))
-                        draggedFontSize = nil
+                        // Read now: the last step may not have rendered yet, so the captured size can be a step behind.
+                        let finishedFontSize = draggedFontSize ?? settings.fontSizeSp
+                        onEvent(ReaderAppearanceUiEventOnFontSizeChangeFinished(fontSizeSp: finishedFontSize))
+                        if settings.fontSizeSp == finishedFontSize {
+                            draggedFontSize = nil
+                        }
                     }
                 )
                 .accessibilityLabel(strings.text("text_size"))

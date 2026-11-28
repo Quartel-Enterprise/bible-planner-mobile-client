@@ -59,8 +59,10 @@ struct BookDetailsView: View {
         }
         .task(id: success?.id.name) {
             guard let id = success?.id else { return }
-            if let text = try? await NativeBookNames.shared.loadSynopsis(bookId: id) {
-                synopsis = text
+            do {
+                synopsis = try await NativeBookNames.shared.loadSynopsis(bookId: id)
+            } catch {
+                dlog("Failed to load the synopsis of \(id.name): \(error)", tag: "BOOK_DETAILS")
             }
         }
     }

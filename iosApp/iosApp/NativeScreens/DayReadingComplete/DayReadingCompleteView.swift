@@ -43,11 +43,14 @@ struct DayReadingCompleteView: View {
             Button(strings.text("ok"), role: .cancel) {}
         }
         .environment(\.locale, localization.locale)
-        .task(id: loaded.map(Self.passageKeys)) {
+        // Keyed by the language too, so the book names in the label follow an in-app language change.
+        .task(id: loaded.map { Self.passageKeys($0) + [localization.languageTag] }) {
             guard let loaded else { return }
             // Runs on the main actor, which Kotlin suspend functions called from Swift require.
-            if let label = try? await NativeBookNames.shared.loadReadingLabel(passages: loaded.passages) {
-                readingLabel = label
+            do {
+                readingLabel = try await NativeBookNames.shared.loadReadingLabel(passages: loaded.passages)
+            } catch {
+                dlog("Failed to load the day's reading label: \(error)", tag: "DAY_READING_COMPLETE")
             }
         }
         .followingAppLanguage($localization)
@@ -90,7 +93,8 @@ private struct DayReadingCompleteContent: View {
                     .frame(maxWidth: bodyMaxWidth)
                 studyCard(dayLabel: dayLabel, readingLabel: label)
                     .padding(.top, 8)
-                ctaSection(isToday: dayLabel == nil, readingLabel: readingLabel)
+                // By the timing alone, as the Compose sheet words the button, even when the planned day is unknown.
+                ctaSection(isToday: DayTimingKind(state.timing) == .onTime, readingLabel: readingLabel)
                     .padding(.top, 6)
                 Button(strings.text("never_show")) {
                     onEvent(DayReadingCompleteUiEventOnNeverShowAgainClick.shared)
