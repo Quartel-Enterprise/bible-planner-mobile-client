@@ -16,7 +16,7 @@ export interface BibleVersion {
 }
 
 export interface BibleVersionGroup {
-  /** The Language name ("ENGLISH", "PORTUGUESE_BRAZIL", "SPANISH"). */
+  /** The Language's locale tag ("en", "pt-BR", "es"). */
   readonly language: string
   readonly versions: readonly BibleVersion[]
 }

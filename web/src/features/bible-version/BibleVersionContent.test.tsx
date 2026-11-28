@@ -58,7 +58,7 @@ describe('BibleVersionContent', () => {
     const state = aState({
       groups: [
         {
-          language: 'ENGLISH',
+          language: 'en',
           versions: [
             aVersion({ id: 'KJV', name: 'King James Version' }),
             aVersion({ id: 'ASV', name: 'American Standard', downloadStatus: 'downloading', progress: 0.5 }),

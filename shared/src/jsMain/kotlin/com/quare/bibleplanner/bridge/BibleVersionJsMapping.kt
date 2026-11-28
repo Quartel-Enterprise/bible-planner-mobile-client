@@ -2,6 +2,7 @@ package com.quare.bibleplanner.bridge
 
 import com.quare.bibleplanner.core.books.domain.model.BibleModel
 import com.quare.bibleplanner.core.model.downloadstatus.DownloadStatusModel
+import com.quare.bibleplanner.core.utils.locale.toLocaleTag
 import com.quare.bibleplanner.feature.bibleversion.presentation.model.BibleVersionsUiState
 
 /*
@@ -24,7 +25,7 @@ internal fun BibleVersionsUiState.toJs(): JsBibleVersionsState = when (this) {
         groups = data
             .map { (language, versions) ->
                 JsBibleVersionGroup(
-                    language = language.name,
+                    language = language.toLocaleTag(),
                     versions = versions.map { version -> version.toJs() }.toTypedArray(),
                 )
             }.toTypedArray(),

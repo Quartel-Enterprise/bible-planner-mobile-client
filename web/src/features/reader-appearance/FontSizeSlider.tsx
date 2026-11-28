@@ -12,7 +12,9 @@ interface Props {
 /*
  * Why: the ViewModel saves each size while the slider moves (the reader below follows it live) but tracks only the one
  * it is let go at. React's onChange fires on every move, so the release comes from the input's native change event.
- * The saved size arrives after an async write, so the slider shows the dragged size meanwhile.
+ * The saved size arrives after an async write, so the slider keeps the dragged size, even once let go, until the saved
+ * one catches up: dropping it on release would snap the slider back to the previous size meanwhile (and an arrow key
+ * held down would step from that stale size again).
  */
 export function FontSizeSlider({ appearance, events }: Props) {
   const { readerAppearance: strings } = useMessages()
@@ -20,6 +22,7 @@ export function FontSizeSlider({ appearance, events }: Props) {
   const inputId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const [draggedSize, setDraggedSize] = useState<number | null>(null)
+  const [isReleased, setIsReleased] = useState(false)
   const eventsRef = useRef(events)
   useEffect(() => {
     eventsRef.current = events
@@ -29,13 +32,17 @@ export function FontSizeSlider({ appearance, events }: Props) {
     if (!input) return
     const onRelease = () => {
       eventsRef.current.handleFontSizeChangeFinished(Number(input.value))
-      setDraggedSize(null)
+      setIsReleased(true)
     }
     input.addEventListener('change', onRelease)
     return () => {
       input.removeEventListener('change', onRelease)
     }
   }, [])
+  if (isReleased && draggedSize === appearance.fontSize) {
+    setDraggedSize(null)
+    setIsReleased(false)
+  }
   const size = draggedSize ?? appearance.fontSize
   const sizeText = `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(size)} px`
   const sampleFont = readerFontFamily(displayFont)
@@ -66,6 +73,7 @@ export function FontSizeSlider({ appearance, events }: Props) {
           onChange={(event) => {
             const next = Number(event.target.value)
             setDraggedSize(next)
+            setIsReleased(false)
             events.handleFontSizeChange(next)
           }}
         />

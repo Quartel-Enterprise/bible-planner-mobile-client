@@ -17,7 +17,7 @@ class JsBibleVersionsState internal constructor(
     val groups: Array<JsBibleVersionGroup>,
 )
 
-// Why: language is the Language name ("ENGLISH", "PORTUGUESE_BRAZIL", "SPANISH"), which the web translates.
+// Why: language is the Language's locale tag ("en", "pt-BR", "es"), as the other presenters give it; the web names it.
 class JsBibleVersionGroup internal constructor(
     val language: String,
     val versions: Array<JsBibleVersion>,

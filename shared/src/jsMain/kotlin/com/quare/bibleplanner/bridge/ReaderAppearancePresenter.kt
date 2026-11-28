@@ -35,6 +35,9 @@ class JsReaderAppearance internal constructor(
 class ReaderAppearancePresenter {
     private val holder = ViewModelHolder(ReaderAppearanceViewModel::class) { KoinPlatform.getKoin().get() }
 
+    // Why: built once, so each state keeps the same array and the web's effects keyed on it don't rerun every time.
+    private val fontNames = ReaderFont.entries.map { font -> font.name }.toTypedArray()
+
     fun observeState(onChange: (JsReaderAppearance) -> Unit): JsWatch {
         val watch = holder.viewModel.stateWatcher.observe { state ->
             val settings = state.settings
@@ -45,7 +48,7 @@ class ReaderAppearancePresenter {
                     maxFontSize = ReaderFontSize.MAX.toDouble(),
                     fontSizeStep = ReaderFontSize.STEP.toDouble(),
                     font = settings.font.name,
-                    fonts = ReaderFont.entries.map { font -> font.name }.toTypedArray(),
+                    fonts = fontNames,
                     isFontMenuExpanded = state.isFontMenuExpanded,
                     isNoteIconEnabled = settings.isNoteIconEnabled,
                     isVerticalReadingEnabled = settings.isVerticalReadingEnabled,

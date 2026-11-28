@@ -32,7 +32,11 @@ function StartDateForm({
   const strings = useMessages().editPlanStartDate
   const dateId = useId()
   const [date, setDate] = useState(initialDate)
-  const isDateValid = parsePlanDate(date) !== null
+  /*
+   * Why: the presenter ignores a day the calendar lacks ("2026-02-31", typed where the browser has no date picker), and
+   * the dialog sends only its first answer, so saving one would leave the dialog stuck.
+   */
+  const isDateValid = parsePlanDate(date)?.toISOString().startsWith(date) === true
   return (
     <form
       className="flex flex-col gap-4"

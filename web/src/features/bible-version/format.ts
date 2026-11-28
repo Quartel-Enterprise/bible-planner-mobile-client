@@ -1,4 +1,4 @@
-import type { BibleVersionMessages, Locale } from '@/i18n/messages'
+import { isLocale, type BibleVersionMessages, type Locale } from '@/i18n/messages'
 import type { BibleVersion } from './model'
 
 const BYTES_IN_MEGABYTE = 1_000_000
@@ -41,13 +41,12 @@ export function statusText(version: BibleVersion, strings: BibleVersionMessages,
   }
 }
 
-/** The Locale of each Language name BibleVersionPresenter gives, so a group's title is the app language sheet's name. */
-const languageLocales: Readonly<Record<string, Locale>> = { ENGLISH: 'en', PORTUGUESE_BRAZIL: 'pt-BR', SPANISH: 'es' }
-
-/** A language group's title; an unknown Language name (one Kotlin adds later) shows as itself. */
+/**
+ * A language group's title, by the locale tag BibleVersionPresenter gives, as the app language sheet names it; an
+ * unknown tag (a language Kotlin adds later) shows as itself.
+ */
 export function languageName(language: string, languageNames: Readonly<Record<Locale, string>>): string {
-  const locale = Object.hasOwn(languageLocales, language) ? languageLocales[language] : undefined
-  return locale === undefined ? language : languageNames[locale]
+  return isLocale(language) ? languageNames[language] : language
 }
 
 /** The chip's letters, the first three of the version's id, as the apps show them. */

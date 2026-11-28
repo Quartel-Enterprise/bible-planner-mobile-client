@@ -58,6 +58,20 @@ describe('ReaderAppearanceContent', () => {
     expect(events.handleFontSizeChangeFinished.mock.calls).toEqual([[19.5]])
   })
 
+  it('keeps the size it is let go at until the saved size arrives, then follows the saved one', () => {
+    const events = fakeEvents()
+    const { rerender } = render(<ReaderAppearanceContent appearance={anAppearance()} events={events} />)
+
+    fireEvent.input(slider(), { target: { value: '19.5' } })
+    fireEvent.change(slider())
+    expect(slider().value).toBe('19.5')
+
+    rerender(<ReaderAppearanceContent appearance={anAppearance({ fontSize: 19.5 })} events={events} />)
+    rerender(<ReaderAppearanceContent appearance={anAppearance({ fontSize: 20 })} events={events} />)
+
+    expect(slider().value).toBe('20')
+  })
+
   it('opens the font list through the ViewModel, which keeps it open', () => {
     const events = fakeEvents()
     const { rerender } = render(<ReaderAppearanceContent appearance={anAppearance()} events={events} />)

@@ -215,7 +215,9 @@ The app draws the shared back stack (`src/navigation`). `NavigationPresenter` is
 JS analogue of `RootAppNavDisplay`: it has the stack follow the `Navigator`'s commands (one per page, so `App` keeps
 exactly one), tracks the destination on top, and reports the entries as `JsRoute`s: an `id` (a number each route keeps
 while it is on the stack, since a plain `object` route has no readable `toString()` on JS), a `kind` (`"main"`, `"day"`,
-`"delete_notes"`, `"theme"`, `"app_language"`, `"contact_support"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's arguments in the field named
+`"delete_notes"`, `"theme"`, `"app_language"`, `"contact_support"`, `"release_notes"`, `"bible_version"`,
+`"edit_plan_start_date"`, `"study_suggestion"`, `"reader_appearance"`, or `"unsupported"` for a route the web doesn't
+draw yet) and the route's arguments in the field named
 after its kind (`JsDayRoute`), which the screen's presenter takes back (`new DayPresenter(route.day)`), so TypeScript
 never builds a route itself. The presenters' ViewModels push and pop through the `Navigator` exactly as on the other
 platforms; the web never reports a wide layout, so the study opens as a screen of its own, as on a phone.
@@ -252,13 +254,15 @@ for its checks.
 
 The preference routes are drawn too, and the Profile tab's rows open them (the Bible version, plan start date, study
 suggestion and release notes rows; the reader's appearance opens from the reader). The release notes
-(`src/features/release-notes`, over `ReleaseNotesPresenter`) are a screen whose GitHub links open in a new tab. The routes the other UIs show as a sheet are dialog routes in
-`NavigationHost`, each in a `SheetDialog` with a Done button that only sends the ViewModel's dismiss event: the Bible
-versions (`src/features/bible-version`), whose downloads run in the page through the web graph's
-`InProcessBibleVersionDownloader`, the study suggestion (`src/features/study-suggestion`), with its snackbar inside the
-dialog and the theme sheet's sync switch (`SyncToggle`), and the reader's appearance (`src/features/reader-appearance`), which offers only what the one-column web reader
-draws (no reading ruler or focused verse). The plan start date (`src/features/edit-plan-start-date`) is a dialog with the
-browser's date input, closed like the sheets while a screen pushed over it covers it (`useIsTopScreen`). Each sheet sends its first dismissal only (`useOnce`), since a second would pop the entry below.
+(`src/features/release-notes`, over `ReleaseNotesPresenter`) are a screen whose GitHub links open in a new tab. The
+routes the other UIs show as a sheet are dialog routes in `NavigationHost`, each in a `SheetDialog` with a Done button
+that only sends the ViewModel's dismiss event: the Bible versions (`src/features/bible-version`), whose downloads run
+in the page through the web graph's `InProcessBibleVersionDownloader`, the study suggestion
+(`src/features/study-suggestion`), with its snackbar inside the dialog and the theme sheet's sync switch
+(`SyncToggle`), and the reader's appearance (`src/features/reader-appearance`), which offers only what the one-column
+web reader draws (no reading ruler or focused verse). The plan start date (`src/features/edit-plan-start-date`) is a
+dialog with the browser's date input, closed like the sheets while a screen pushed over it covers it
+(`useIsTopScreen`). Each sheet sends its first dismissal only (`useOnce`), since a second would pop the entry below.
 
 ### SwiftUI sheets
 

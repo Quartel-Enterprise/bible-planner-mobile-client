@@ -22,13 +22,13 @@ export function aState(overrides: Partial<BibleVersionsState> = {}): BibleVersio
     status: 'success',
     groups: [
       {
-        language: 'PORTUGUESE_BRAZIL',
+        language: 'pt-BR',
         versions: [
           aVersion({ id: 'ACF', name: 'Almeida Corrigida Fiel', isSelected: true, downloadStatus: 'downloaded' }),
           aVersion(),
         ],
       },
-      { language: 'ENGLISH', versions: [aVersion({ id: 'KJV', name: 'King James Version' })] },
+      { language: 'en', versions: [aVersion({ id: 'KJV', name: 'King James Version' })] },
     ],
     ...overrides,
   }
