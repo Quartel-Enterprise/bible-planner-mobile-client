@@ -291,6 +291,57 @@ export interface ContactSupportMessages {
   done: string
 }
 
+/** The annotation types, periods and highlight color presets, by the keys AnnotationsPresenter gives. */
+export type AnnotationTypeKey = 'all' | 'highlights' | 'saved' | 'notes'
+export type AnnotationPeriodKey = 'any' | 'today' | 'last_7_days' | 'last_30_days' | 'custom'
+export type HighlightPresetKey = 'teal' | 'green' | 'yellow' | 'pink' | 'orange' | 'purple'
+
+/** The annotations route, from android/feature/annotations' strings.xml. */
+export interface AnnotationsMessages {
+  title: string
+  back: string
+  search: string
+  searchPlaceholder: string
+  clearSearch: string
+  itemCount: Plural
+  types: Record<AnnotationTypeKey, string>
+  filterBook: string
+  allBooks: string
+  filterDate: string
+  periods: Record<AnnotationPeriodKey, string>
+  highlightColorSection: string
+  colorFilter: (color: string) => string
+  colors: Record<HighlightPresetKey | 'custom', string>
+  clearFilters: string
+  rangeStart: string
+  rangeEnd: string
+  apply: string
+  cancel: string
+  today: string
+  yesterday: string
+  openInChapter: string
+  addNote: string
+  editNote: string
+  share: string
+  remove: string
+  moreOptions: string
+  emptyTitle: string
+  emptyBody: string
+  noResultsTitle: string
+  noResultsQuery: (query: string) => string
+  noResultsQueryHint: string
+  noResultsFiltersHint: string
+  noResultsClear: string
+  removeTitle: (passage: string) => string
+  removeBody: string
+  removed: string
+  ok: string
+  otherVersionsEmptyTitle: string
+  otherVersionsEmptyBody: string
+  useVersion: (version: string) => string
+  otherVersionCount: (count: number, version: string) => string
+}
+
 /** Every user-facing string of the React app. A missing translation is a type error. */
 export interface Messages {
   appName: string
@@ -315,6 +366,12 @@ export interface Messages {
   contactSupport: ContactSupportMessages
   /** Each language in the UI's language, as the app language sheet lists them. */
   languageNames: Record<Locale, string>
+  releaseNotes: ReleaseNotesMessages
+  bibleVersion: BibleVersionMessages
+  editPlanStartDate: EditPlanStartDateMessages
+  studySuggestion: StudySuggestionMessages
+  readerAppearance: ReaderAppearanceMessages
+  annotations: AnnotationsMessages
 }
 
 function plural(locale: Locale, one: (count: number) => string, other: (count: number) => string): Plural {
@@ -332,7 +389,9 @@ function plural(locale: Locale, one: (count: number) => string, other: (count: n
  * strings.xml. The unsupported route's title extends feature/release_notes' release_notes_tag_upcoming ("Not available
  * yet"), and its message and back come from the web and Day.strings. profile comes from the SwiftUI screen's
  * Profile.strings and Profile.stringsdict, preferences and languageNames from the SwiftUI sheets' Preferences.strings,
- * contactSupport from ContactSupport.strings, and read from feature/read's strings.xml.
+ * contactSupport from ContactSupport.strings, and read from feature/read's strings.xml. annotations comes from
+ * android/feature/annotations' strings.xml, today and yesterday from android/designsystem's, and the custom range's
+ * start and end labels from Material 3's date range picker.
  */
 export const messages: Record<Locale, Messages> = {
   en: {
@@ -652,6 +711,166 @@ export const messages: Record<Locale, Messages> = {
       done: 'Done',
     },
     languageNames: { en: 'English', 'pt-BR': 'Portuguese (Brazil)', es: 'Spanish' },
+    releaseNotes: {
+      title: 'Release Notes',
+      back: 'Back',
+      openOnGithub: 'Open on GitHub',
+      tabs: { latest: 'Latest Update', upcoming: 'Future Versions', past_versions: 'Past Versions' },
+      tagLatest: 'LATEST',
+      tagUpcoming: 'NOT AVAILABLE YET',
+      errorLoading: 'Failed to load release notes. Please try again later.',
+      relativeDate: {
+        today: 'Today',
+        yesterday: 'Yesterday',
+        tomorrow: 'Tomorrow',
+        daysAgo: plural(
+          'en',
+          (count) => `${String(count)} day ago`,
+          (count) => `${String(count)} days ago`,
+        ),
+        lastWeek: 'Last week',
+        weeksAgo: plural(
+          'en',
+          (count) => `${String(count)} week ago`,
+          (count) => `${String(count)} weeks ago`,
+        ),
+        lastMonth: 'Last month',
+        monthsAgo: plural(
+          'en',
+          (count) => `${String(count)} month ago`,
+          (count) => `${String(count)} months ago`,
+        ),
+      },
+    },
+    bibleVersion: {
+      title: 'Bible Version',
+      description: 'Download to read offline and choose your default version.',
+      download: 'Download',
+      pause: 'Pause',
+      resume: 'Resume',
+      delete: 'Delete',
+      update: 'Update',
+      downloaded: 'Downloaded',
+      downloadingProgress: (percent) => `Downloading ${percent}%`,
+      pausedProgress: (percent) => `Paused ${percent}%`,
+      tapToDownload: 'Tap to download',
+      updateAvailable: 'Update available',
+      statusWithSize: (status, size) => `${status} · ${size}`,
+      sizeProgress: (done, total) => `${done} of ${total}`,
+      megabytes: (whole, tenth) => `${String(whole)}.${String(tenth)} MB`,
+      loadError:
+        'We were unable to download the Bible versions to your device. Please check your internet connection and try again.',
+      tryAgain: 'Try Again',
+    },
+    editPlanStartDate: { title: 'Plan start date', ok: 'OK', cancel: 'Cancel' },
+    studySuggestion: {
+      title: 'Study suggestion',
+      scopeNote: 'Applies only to the chapter reading screen.',
+      description:
+        "When you mark the last chapter planned for the day, the app offers that day's study. It's an analysis that brings together all the passages you read, different from each chapter's study.",
+      toggleTitle: 'Show the suggestion',
+      toggleSubtitleOn: "When you finish the day's last chapter",
+      toggleSubtitleOff: "You won't see the suggestion",
+      howItAppears: 'HOW IT APPEARS',
+      modes: {
+        dialog: {
+          title: 'Prominent notice',
+          description: "A window covers the screen with the day's summary and the button to generate the study.",
+        },
+        banner: {
+          title: 'Discreet banner',
+          description: "A strip at the bottom that doesn't interrupt your reading and goes away when dismissed.",
+        },
+      },
+      messages: {
+        enabled: 'Study suggestion enabled',
+        disabled: "You won't see the suggestion anymore when you finish the day",
+        mode_blocked: 'Enable the suggestion to choose how it appears',
+      },
+      syncDescription: 'Saves your study suggestion setting to your account and applies it to all your devices',
+      ok: 'OK',
+    },
+    readerAppearance: {
+      title: 'Reading appearance',
+      textSize: 'Text size',
+      textSizeSample: 'A',
+      font: 'Font',
+      fontPreview: 'Aa',
+      fonts: {
+        LORA: 'Lora',
+        LITERATA: 'Literata',
+        GARAMOND: 'Garamond',
+        CRIMSON: 'Crimson',
+        BITTER: 'Bitter',
+        SYSTEM: 'System',
+        NUNITO: 'Nunito',
+        ATKINSON: 'Atkinson',
+        DYSLEXIC: 'Dyslexic',
+      },
+      noteIcon: 'Note icon',
+      noteIconDescription: 'Marks the verses you wrote notes on; tap it to open the note',
+      verticalReading: 'Vertical reading',
+      verticalReadingDescription: 'Keep going into the next or previous chapter without leaving the screen',
+    },
+    annotations: {
+      title: 'Annotations',
+      back: 'Back',
+      search: 'Search',
+      searchPlaceholder: 'Search verse, book or note',
+      clearSearch: 'Clear search',
+      itemCount: plural('en', (n) => `${String(n)} item`, (n) => `${String(n)} items`),
+      types: { all: 'All', highlights: 'Highlights', saved: 'Saved', notes: 'Notes' },
+      filterBook: 'Book',
+      allBooks: 'All books',
+      filterDate: 'Date',
+      periods: {
+        any: 'Any date',
+        today: 'Today',
+        last_7_days: 'Last 7 days',
+        last_30_days: 'Last 30 days',
+        custom: 'Custom',
+      },
+      highlightColorSection: 'Highlight color',
+      colorFilter: (color) => `Filter by ${color}`,
+      colors: {
+        teal: 'Teal',
+        green: 'Green',
+        yellow: 'Yellow',
+        pink: 'Pink',
+        orange: 'Orange',
+        purple: 'Purple',
+        custom: 'custom color',
+      },
+      clearFilters: 'Clear',
+      rangeStart: 'Start date',
+      rangeEnd: 'End date',
+      apply: 'Apply',
+      cancel: 'Cancel',
+      today: 'Today',
+      yesterday: 'Yesterday',
+      openInChapter: 'Open in chapter',
+      addNote: 'Add note',
+      editNote: 'Edit note',
+      share: 'Share',
+      remove: 'Remove',
+      moreOptions: 'More options',
+      emptyTitle: 'Nothing marked yet',
+      emptyBody: 'While reading, tap a verse to highlight, save or add a note. Everything shows up here.',
+      noResultsTitle: 'No items match these filters',
+      noResultsQuery: (query) => `No results for “${query}”`,
+      noResultsQueryHint: 'We search the reference, the verse text and the notes.',
+      noResultsFiltersHint: 'Try widening the period or changing the type.',
+      noResultsClear: 'Clear filters',
+      removeTitle: (passage) => `Remove ${passage}?`,
+      removeBody: 'Everything you marked on this passage will be removed. The text stays available in the reader.',
+      removed: 'Removed from your annotations',
+      ok: 'OK',
+      otherVersionsEmptyTitle: 'Nothing marked in this version',
+      otherVersionsEmptyBody: 'Your marks stay with the Bible version you made them in.',
+      useVersion: (version) => `Use ${version}`,
+      otherVersionCount: (count, version) =>
+        plural('en', (n) => `${String(n)} mark in ${version}`, (n) => `${String(n)} marks in ${version}`)(count),
+    },
   },
   'pt-BR': {
     appName: 'Planner Bíblico',
@@ -970,6 +1189,168 @@ export const messages: Record<Locale, Messages> = {
       done: 'OK',
     },
     languageNames: { en: 'Inglês', 'pt-BR': 'Português (Brasil)', es: 'Espanhol' },
+    releaseNotes: {
+      title: 'Notas de Atualização',
+      back: 'Voltar',
+      openOnGithub: 'Abrir no GitHub',
+      tabs: { latest: 'Última Atualização', upcoming: 'Versões Futuras', past_versions: 'Versões Anteriores' },
+      tagLatest: 'RECENTE',
+      tagUpcoming: 'NÃO DISPONÍVEL AINDA',
+      errorLoading: 'Falha ao carregar as notas de atualização. Por favor, tente novamente mais tarde.',
+      relativeDate: {
+        today: 'Hoje',
+        yesterday: 'Ontem',
+        tomorrow: 'Amanhã',
+        daysAgo: plural(
+          'pt-BR',
+          (count) => `${String(count)} dia atrás`,
+          (count) => `${String(count)} dias atrás`,
+        ),
+        lastWeek: 'Semana passada',
+        weeksAgo: plural(
+          'pt-BR',
+          (count) => `${String(count)} semana atrás`,
+          (count) => `${String(count)} semanas atrás`,
+        ),
+        lastMonth: 'Mês passado',
+        monthsAgo: plural(
+          'pt-BR',
+          (count) => `${String(count)} mês atrás`,
+          (count) => `${String(count)} meses atrás`,
+        ),
+      },
+    },
+    bibleVersion: {
+      title: 'Versão da Bíblia',
+      description: 'Baixe para ler offline e escolha sua versão padrão.',
+      download: 'Baixar',
+      pause: 'Pausar',
+      resume: 'Retomar',
+      delete: 'Excluir',
+      update: 'Atualizar',
+      downloaded: 'Baixado',
+      downloadingProgress: (percent) => `Baixando ${percent}%`,
+      pausedProgress: (percent) => `Pausado ${percent}%`,
+      tapToDownload: 'Toque para baixar',
+      updateAvailable: 'Atualização disponível',
+      statusWithSize: (status, size) => `${status} · ${size}`,
+      sizeProgress: (done, total) => `${done} de ${total}`,
+      megabytes: (whole, tenth) => `${String(whole)},${String(tenth)} MB`,
+      loadError:
+        'Não foi possível baixar as versões da Bíblia para o seu dispositivo. Verifique sua conexão com a internet e tente novamente.',
+      tryAgain: 'Tentar Novamente',
+    },
+    editPlanStartDate: { title: 'Data de início do plano', ok: 'OK', cancel: 'Cancelar' },
+    studySuggestion: {
+      title: 'Sugestão de estudo',
+      scopeNote: 'Vale apenas para a tela de leitura do capítulo.',
+      description:
+        'Ao marcar o último capítulo programado para o dia, o app oferece o estudo daquele dia. É uma análise que reúne todas as passagens lidas, diferente do estudo de cada capítulo.',
+      toggleTitle: 'Mostrar a sugestão',
+      toggleSubtitleOn: 'Ao concluir o último capítulo do dia',
+      toggleSubtitleOff: 'Você não verá a sugestão',
+      howItAppears: 'COMO APARECE',
+      modes: {
+        dialog: {
+          title: 'Aviso em destaque',
+          description: 'Uma janela cobre a tela com o resumo do dia e o botão de gerar o estudo.',
+        },
+        banner: {
+          title: 'Banner discreto',
+          description: 'Uma faixa no rodapé que não interrompe a leitura e some ao ser dispensada.',
+        },
+      },
+      messages: {
+        enabled: 'Sugestão de estudo ativada',
+        disabled: 'Você não verá mais a sugestão ao concluir o dia',
+        mode_blocked: 'Ative a sugestão para escolher como ela aparece',
+      },
+      syncDescription: 'Salva sua sugestão de estudo na conta e aplica em todos os aparelhos',
+      ok: 'OK',
+    },
+    readerAppearance: {
+      title: 'Aparência da leitura',
+      textSize: 'Tamanho do texto',
+      textSizeSample: 'A',
+      font: 'Fonte',
+      fontPreview: 'Aa',
+      fonts: {
+        LORA: 'Lora',
+        LITERATA: 'Literata',
+        GARAMOND: 'Garamond',
+        CRIMSON: 'Crimson',
+        BITTER: 'Bitter',
+        SYSTEM: 'Sistema',
+        NUNITO: 'Nunito',
+        ATKINSON: 'Atkinson',
+        DYSLEXIC: 'Dislexia',
+      },
+      noteIcon: 'Ícone de anotações',
+      noteIconDescription: 'Marca os versículos anotados; toque para abrir',
+      verticalReading: 'Leitura vertical',
+      verticalReadingDescription: 'Continue no capítulo seguinte ou no anterior sem sair da tela',
+    },
+    annotations: {
+      title: 'Marcações',
+      back: 'Voltar',
+      search: 'Buscar',
+      searchPlaceholder: 'Buscar versículo, livro ou anotação',
+      clearSearch: 'Limpar busca',
+      itemCount: plural('pt-BR', (n) => `${String(n)} item`, (n) => `${String(n)} itens`),
+      types: { all: 'Todos', highlights: 'Destaques', saved: 'Salvos', notes: 'Anotações' },
+      filterBook: 'Livro',
+      allBooks: 'Todos os livros',
+      filterDate: 'Data',
+      periods: {
+        any: 'Qualquer data',
+        today: 'Hoje',
+        last_7_days: 'Últimos 7 dias',
+        last_30_days: 'Últimos 30 dias',
+        custom: 'Personalizado',
+      },
+      highlightColorSection: 'Cor do destaque',
+      colorFilter: (color) => `Filtrar por ${color}`,
+      colors: {
+        teal: 'turquesa',
+        green: 'verde',
+        yellow: 'amarelo',
+        pink: 'rosa',
+        orange: 'laranja',
+        purple: 'roxo',
+        custom: 'cor personalizada',
+      },
+      clearFilters: 'Limpar',
+      rangeStart: 'Data de início',
+      rangeEnd: 'Data de término',
+      apply: 'Aplicar',
+      cancel: 'Cancelar',
+      today: 'Hoje',
+      yesterday: 'Ontem',
+      openInChapter: 'Abrir no capítulo',
+      addNote: 'Adicionar anotação',
+      editNote: 'Editar anotação',
+      share: 'Compartilhar',
+      remove: 'Remover',
+      moreOptions: 'Mais opções',
+      emptyTitle: 'Nada marcado ainda',
+      emptyBody: 'Durante a leitura, toque em um versículo para destacar, salvar ou anotar. Tudo aparece aqui.',
+      noResultsTitle: 'Nenhum item com esses filtros',
+      noResultsQuery: (query) => `Nenhum resultado para “${query}”`,
+      noResultsQueryHint: 'Buscamos na referência, no texto do versículo e nas anotações.',
+      noResultsFiltersHint: 'Tente ampliar o período ou trocar o tipo.',
+      noResultsClear: 'Limpar filtros',
+      removeTitle: (passage) => `Remover ${passage}?`,
+      removeBody: 'Tudo o que você marcou nesta passagem será removido. O texto continua disponível na leitura.',
+      removed: 'Removido das suas marcações',
+      ok: 'OK',
+      otherVersionsEmptyTitle: 'Nada marcado nesta versão',
+      otherVersionsEmptyBody: 'Suas marcações ficam na versão da Bíblia em que foram feitas.',
+      useVersion: (version) => `Usar ${version}`,
+      otherVersionCount: (count, version) =>
+        plural('pt-BR', (n) => `${String(n)} marcação em ${version}`, (n) => `${String(n)} marcações em ${version}`)(
+          count,
+        ),
+    },
   },
   es: {
     appName: 'Planner Bíblico',
@@ -1288,6 +1669,166 @@ export const messages: Record<Locale, Messages> = {
       done: 'OK',
     },
     languageNames: { en: 'Inglés', 'pt-BR': 'Portugués (Brasil)', es: 'Español' },
+    releaseNotes: {
+      title: 'Notas de la Versión',
+      back: 'Volver',
+      openOnGithub: 'Abrir en GitHub',
+      tabs: { latest: 'Última Actualización', upcoming: 'Próximas Versiones', past_versions: 'Versiones Anteriores' },
+      tagLatest: 'RECIENTE',
+      tagUpcoming: 'AÚN NO DISPONIBLE',
+      errorLoading: 'Error al cargar las notas de la versión. Por favor, inténtelo de nuevo más tarde.',
+      relativeDate: {
+        today: 'Hoy',
+        yesterday: 'Ayer',
+        tomorrow: 'Mañana',
+        daysAgo: plural(
+          'es',
+          (count) => `Hace ${String(count)} día`,
+          (count) => `Hace ${String(count)} días`,
+        ),
+        lastWeek: 'Semana pasada',
+        weeksAgo: plural(
+          'es',
+          (count) => `Hace ${String(count)} semana`,
+          (count) => `Hace ${String(count)} semanas`,
+        ),
+        lastMonth: 'Mes pasado',
+        monthsAgo: plural(
+          'es',
+          (count) => `Hace ${String(count)} mes`,
+          (count) => `Hace ${String(count)} meses`,
+        ),
+      },
+    },
+    bibleVersion: {
+      title: 'Versión de la Biblia',
+      description: 'Descarga para leer sin conexión y elige tu versión predeterminada.',
+      download: 'Descargar',
+      pause: 'Pausar',
+      resume: 'Reanudar',
+      delete: 'Eliminar',
+      update: 'Actualizar',
+      downloaded: 'Descargado',
+      downloadingProgress: (percent) => `Descargando ${percent}%`,
+      pausedProgress: (percent) => `Pausado ${percent}%`,
+      tapToDownload: 'Toca para descargar',
+      updateAvailable: 'Actualización disponible',
+      statusWithSize: (status, size) => `${status} · ${size}`,
+      sizeProgress: (done, total) => `${done} de ${total}`,
+      megabytes: (whole, tenth) => `${String(whole)},${String(tenth)} MB`,
+      loadError:
+        'No pudimos descargar las versiones de la Biblia a su dispositivo. Verifique su conexión a Internet e intente nuevamente.',
+      tryAgain: 'Intentar Nuevamente',
+    },
+    editPlanStartDate: { title: 'Fecha de inicio del plan', ok: 'Aceptar', cancel: 'Cancelar' },
+    studySuggestion: {
+      title: 'Sugerencia de estudio',
+      scopeNote: 'Vale solo para la pantalla de lectura del capítulo.',
+      description:
+        'Al marcar el último capítulo programado para el día, la app ofrece el estudio de ese día. Es un análisis que reúne todos los pasajes leídos, diferente del estudio de cada capítulo.',
+      toggleTitle: 'Mostrar la sugerencia',
+      toggleSubtitleOn: 'Al concluir el último capítulo del día',
+      toggleSubtitleOff: 'No verás la sugerencia',
+      howItAppears: 'CÓMO APARECE',
+      modes: {
+        dialog: {
+          title: 'Aviso destacado',
+          description: 'Una ventana cubre la pantalla con el resumen del día y el botón para generar el estudio.',
+        },
+        banner: {
+          title: 'Banner discreto',
+          description: 'Una franja en la parte inferior que no interrumpe la lectura y desaparece al descartarla.',
+        },
+      },
+      messages: {
+        enabled: 'Sugerencia de estudio activada',
+        disabled: 'Ya no verás la sugerencia al concluir el día',
+        mode_blocked: 'Activa la sugerencia para elegir cómo aparece',
+      },
+      syncDescription: 'Guarda tu sugerencia de estudio en tu cuenta y la aplica en todos tus dispositivos',
+      ok: 'Aceptar',
+    },
+    readerAppearance: {
+      title: 'Apariencia de la lectura',
+      textSize: 'Tamaño del texto',
+      textSizeSample: 'A',
+      font: 'Fuente',
+      fontPreview: 'Aa',
+      fonts: {
+        LORA: 'Lora',
+        LITERATA: 'Literata',
+        GARAMOND: 'Garamond',
+        CRIMSON: 'Crimson',
+        BITTER: 'Bitter',
+        SYSTEM: 'Sistema',
+        NUNITO: 'Nunito',
+        ATKINSON: 'Atkinson',
+        DYSLEXIC: 'Dislexia',
+      },
+      noteIcon: 'Icono de notas',
+      noteIconDescription: 'Marca los versículos con notas; tócalo para abrir la nota',
+      verticalReading: 'Lectura vertical',
+      verticalReadingDescription: 'Sigue en el capítulo siguiente o en el anterior sin salir de la pantalla',
+    },
+    annotations: {
+      title: 'Anotaciones',
+      back: 'Volver',
+      search: 'Buscar',
+      searchPlaceholder: 'Buscar versículo, libro o nota',
+      clearSearch: 'Borrar búsqueda',
+      itemCount: plural('es', (n) => `${String(n)} elemento`, (n) => `${String(n)} elementos`),
+      types: { all: 'Todos', highlights: 'Destacados', saved: 'Guardados', notes: 'Notas' },
+      filterBook: 'Libro',
+      allBooks: 'Todos los libros',
+      filterDate: 'Fecha',
+      periods: {
+        any: 'Cualquier fecha',
+        today: 'Hoy',
+        last_7_days: 'Últimos 7 días',
+        last_30_days: 'Últimos 30 días',
+        custom: 'Personalizado',
+      },
+      highlightColorSection: 'Color del destacado',
+      colorFilter: (color) => `Filtrar por ${color}`,
+      colors: {
+        teal: 'turquesa',
+        green: 'verde',
+        yellow: 'amarillo',
+        pink: 'rosa',
+        orange: 'naranja',
+        purple: 'morado',
+        custom: 'color personalizado',
+      },
+      clearFilters: 'Borrar',
+      rangeStart: 'Fecha de inicio',
+      rangeEnd: 'Fecha de finalización',
+      apply: 'Aplicar',
+      cancel: 'Cancelar',
+      today: 'Hoy',
+      yesterday: 'Ayer',
+      openInChapter: 'Abrir en el capítulo',
+      addNote: 'Añadir nota',
+      editNote: 'Editar nota',
+      share: 'Compartir',
+      remove: 'Quitar',
+      moreOptions: 'Más opciones',
+      emptyTitle: 'Nada marcado todavía',
+      emptyBody: 'Mientras lees, toca un versículo para destacarlo, guardarlo o anotarlo. Todo aparece aquí.',
+      noResultsTitle: 'Ningún elemento coincide con estos filtros',
+      noResultsQuery: (query) => `Sin resultados para “${query}”`,
+      noResultsQueryHint: 'Buscamos en la referencia, el texto del versículo y las notas.',
+      noResultsFiltersHint: 'Prueba a ampliar el período o cambiar el tipo.',
+      noResultsClear: 'Borrar filtros',
+      removeTitle: (passage) => `¿Quitar ${passage}?`,
+      removeBody: 'Todo lo que marcaste en este pasaje se quitará. El texto sigue disponible en la lectura.',
+      removed: 'Quitado de tus anotaciones',
+      ok: 'OK',
+      otherVersionsEmptyTitle: 'Nada marcado en esta versión',
+      otherVersionsEmptyBody: 'Tus marcas quedan en la versión de la Biblia en la que las hiciste.',
+      useVersion: (version) => `Usar ${version}`,
+      otherVersionCount: (count, version) =>
+        plural('es', (n) => `${String(n)} marca en ${version}`, (n) => `${String(n)} marcas en ${version}`)(count),
+    },
   },
 }
 
@@ -1307,4 +1848,92 @@ export function resolveLocale(languages: readonly string[]): Locale {
 /** Whether a tag a presenter gives ("pt-BR") is one of the app's locales. */
 export function isLocale(tag: string | null | undefined): tag is Locale {
   return tag != null && (locales as readonly string[]).includes(tag)
+}
+
+/** The release notes, from android/feature/release_notes' strings.xml, with android/designsystem's relative dates. */
+export interface ReleaseNotesMessages {
+  title: string
+  back: string
+  openOnGithub: string
+  /** By the ReleaseNotesTab key ReleaseNotesPresenter gives. */
+  tabs: Record<ReleaseNotesTabKey, string>
+  tagLatest: string
+  tagUpcoming: string
+  errorLoading: string
+  relativeDate: {
+    today: string
+    yesterday: string
+    tomorrow: string
+    daysAgo: Plural
+    lastWeek: string
+    weeksAgo: Plural
+    lastMonth: string
+    monthsAgo: Plural
+  }
+}
+
+export type ReleaseNotesTabKey = 'latest' | 'upcoming' | 'past_versions'
+
+/** The Bible version sheet, from android/feature/bible_version's strings.xml; its language titles are languageNames. */
+export interface BibleVersionMessages {
+  title: string
+  description: string
+  download: string
+  pause: string
+  resume: string
+  delete: string
+  update: string
+  downloaded: string
+  downloadingProgress: (percent: string) => string
+  pausedProgress: (percent: string) => string
+  tapToDownload: string
+  updateAvailable: string
+  statusWithSize: (status: string, size: string) => string
+  sizeProgress: (done: string, total: string) => string
+  /** A size in megabytes with one decimal place, as the apps write it. */
+  megabytes: (whole: number, tenth: number) => string
+  loadError: string
+  tryAgain: string
+}
+
+/** The plan start date editor: its title is the Profile row's (profile_start_date), the buttons its strings.xml's. */
+export interface EditPlanStartDateMessages {
+  title: string
+  ok: string
+  cancel: string
+}
+
+/** The study suggestion sheet, from android/feature/study_suggestion's strings.xml; its sync row's title is preferences'. */
+export interface StudySuggestionMessages {
+  title: string
+  scopeNote: string
+  description: string
+  toggleTitle: string
+  toggleSubtitleOn: string
+  toggleSubtitleOff: string
+  howItAppears: string
+  /** By the StudySuggestionMode key StudySuggestionPresenter gives. */
+  modes: Record<'dialog' | 'banner', { title: string; description: string }>
+  /** By the message key StudySuggestionPresenter gives. */
+  messages: Record<'enabled' | 'disabled' | 'mode_blocked', string>
+  syncDescription: string
+  ok: string
+}
+
+/** The reader's appearance sheet, from android/feature/reader_appearance's strings.xml. */
+export interface ReaderAppearanceMessages {
+  title: string
+  textSize: string
+  textSizeSample: string
+  font: string
+  fontPreview: string
+  /** By the ReaderFont name ReaderAppearancePresenter gives. */
+  fonts: Record<
+    'LORA' | 'LITERATA' | 'GARAMOND' | 'CRIMSON' | 'BITTER' | 'SYSTEM' | 'NUNITO' | 'ATKINSON' | 'DYSLEXIC',
+    string
+  >
+  noteIcon: string
+  noteIconDescription: string
+  verticalReading: string
+  verticalReadingDescription: string
 }

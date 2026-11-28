@@ -2,6 +2,7 @@ package com.quare.bibleplanner.feature.releasenotes.presentation.viewmodel
 
 import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
@@ -30,6 +31,11 @@ class ReleaseNotesViewModel internal constructor(
 
     private val _uiAction = Channel<ReleaseNotesUiAction>()
     val uiAction = _uiAction.receiveAsFlow()
+
+    // Why: the web can't collect a Flow; it observes the screen through these, built only when it asks for them.
+    val stateWatcher: FlowWatcher<ReleaseNotesUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
+
+    val actionWatcher: FlowWatcher<ReleaseNotesUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     init {
         loadReleaseNotes()

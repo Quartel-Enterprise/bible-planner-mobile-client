@@ -34,6 +34,7 @@ kotlin {
         commonMain.dependencies {
             // Core
             implementation(projects.core.model)
+            api(projects.core.presentation)
             implementation(projects.core.user)
             implementation(projects.core.utils)
             implementation(projects.core.provider.analytics)

@@ -11,6 +11,11 @@ export function bookName(bookId: string, bookNames: BookNames): string {
   return bookNames.get(bookId) ?? bookId
 }
 
+/** The text of a key a presenter gives, or the key itself for one this app doesn't know yet. */
+export function labelOf<K extends string>(labels: Record<K, string>, key: string): string {
+  return key in labels ? labels[key as K] : key
+}
+
 /** A planned date, an ISO date without a time zone, read as that calendar day wherever the browser is. */
 export function parsePlanDate(isoDate: string): Date | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate)

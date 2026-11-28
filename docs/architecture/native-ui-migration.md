@@ -162,6 +162,17 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   before sending `OnClearSelectionClick`, as the Compose panel does. `stateWatcher` skips the null state, since an
   emptied selection pops the panel's route. `VerseSelectionUiState.verseNumbersLabel` gives Swift the verses part of
   the reference ("1-3, 5"), and a copy shows the root's snackbar through `NativeSnackbar`.
+- The book details screen (`BookDetails`) is a root route too. Its synopsis and the day reading complete's reading
+  label ("Genesis 1-3, Mark 1", what the study is generated with) come from the shared Compose resources through
+  `NativeBookNames.loadSynopsis` and `loadReadingLabel`.
+- The annotations screen (`Annotations`) is a root route too. Its search is the system search field, its type
+  filter a segmented control, and its book and period filters SwiftUI `Menu`s, which send only the option picked: the
+  menu, row menu and search clear events the Compose dropdowns and field send never come from iOS, and their analytics
+  events say so. A row opens its chapter on a tap and its actions (open in chapter, add or edit note, share, remove)
+  from its menu, a long press or a swipe; the removal still asks first. The custom period is a sheet with a start and an
+  end date picker that sends the same UTC midnights as Material's range picker (`DayPickerDates`). The removal notice
+  goes to the root's snackbar through `NativeSnackbar`, since the Compose root draws it over a root route. A passage's
+  verses read like everywhere else ("1-3, 5") through `NativeVerseReferences`.
 
 ### Making a screen reachable from React
 
@@ -228,7 +239,9 @@ The app draws the shared back stack (`src/navigation`). `NavigationPresenter` is
 JS analogue of `RootAppNavDisplay`: it has the stack follow the `Navigator`'s commands (one per page, so `App` keeps
 exactly one), tracks the destination on top, and reports the entries as `JsRoute`s: an `id` (a number each route keeps
 while it is on the stack, since a plain `object` route has no readable `toString()` on JS), a `kind` (`"main"`, `"day"`,
-`"delete_notes"`, `"theme"`, `"app_language"`, `"contact_support"`, `"read"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's arguments in the field named
+`"delete_notes"`, `"theme"`, `"app_language"`, `"contact_support"`, `"read"`, `"release_notes"`, `"bible_version"`,
+`"edit_plan_start_date"`, `"study_suggestion"`, `"reader_appearance"`, `"annotations"`, or `"unsupported"` for a route
+the web doesn't draw yet) and the route's arguments in the field named
 after its kind (`JsDayRoute`), which the screen's presenter takes back (`new DayPresenter(route.day)`), so TypeScript
 never builds a route itself. The presenters' ViewModels push and pop through the `Navigator` exactly as on the other
 platforms; the web never reports a wide layout, so the study opens as a screen of its own, as on a phone.
@@ -261,13 +274,31 @@ and note icons, the read button and the chapters around in a bottom bar, the AI 
 which asks for the chapters before and after as the page reaches its ends and keeps the text in place when one is
 added above. It doesn't select verses yet, since the shared selection panel isn't drawn on the web, and leaves out
 listening, whose audio player has no web implementation (`UnsupportedChapterAudioPlayer`), the ruler and focused
-verse aids, and the day completion banner, whose content comes from the banner's own ViewModel. The other screens come feature by feature.
+verse aids, and the day completion banner, whose content comes from the banner's own ViewModel.
+The Profile tab's annotations row opens the annotations route (`src/features/annotations`, over
+`AnnotationsPresenter`): the search field stays visible as in the other UIs' wide layout, so the web never sends the
+search's open and close events; the book, period and item menus report opening and dismissal like Android's dropdowns,
+but not the close that follows a pick (`useReportedMenu`); the custom range is one form with two browser date inputs;
+and a passage opens the reader at its verses through the back stack, while its note editor, sharing and the free notes
+warning show the placeholder until they are drawn. The other screens come feature by feature.
 A screen's components take the presenter's values through local interfaces (`model.ts`) and its `handle...` methods
 through an events interface, so their tests pass plain objects and a fake. Book names
 come from the shared Compose resources through `loadBookNames()` and `useBookNames`, and book group and testament
 titles through `loadBookTitles()` and `useBookTitles`, read once per page and never copied into `messages.ts`. See
 [getting started](../getting-started.md#build-and-run-the-react-web-app) to run it and [CI](../ci.md#react-web-app)
 for its checks.
+
+The preference routes are drawn too, and the Profile tab's rows open them (the Bible version, plan start date, study
+suggestion and release notes rows), as do the reader's header buttons (its appearance and Bible version). The release
+notes (`src/features/release-notes`, over `ReleaseNotesPresenter`) are a screen whose GitHub links open in a new tab. The
+routes the other UIs show as a sheet are dialog routes in `NavigationHost`, each in a `SheetDialog` with a Done button
+that only sends the ViewModel's dismiss event: the Bible versions (`src/features/bible-version`), whose downloads run
+in the page through the web graph's `InProcessBibleVersionDownloader`, the study suggestion
+(`src/features/study-suggestion`), with its snackbar inside the dialog and the theme sheet's sync switch
+(`SyncToggle`), and the reader's appearance (`src/features/reader-appearance`), which offers only what the one-column
+web reader draws (no reading ruler or focused verse). The plan start date (`src/features/edit-plan-start-date`) is a
+dialog with the browser's date input, closed like the sheets while a screen pushed over it covers it
+(`useIsTopScreen`). Each sheet sends its first dismissal only (`useOnce`), since a second would pop the entry below.
 
 ### SwiftUI sheets
 
@@ -277,6 +308,22 @@ entry draws nothing in Compose. `NativeSheetContent` asks the Swift `NativeSheet
 Compose route is above it on the shared back stack (a Compose sheet or dialog opened from it would show behind the
 UIKit sheet otherwise), and to dismiss itself when the route is popped. A swipe down sends the screen's dismiss
 `UiEvent`, so the ViewModel pops the route as it does for the Compose sheet's close button.
+
+The login sheet, the Bible version and pending Bible updates sheets and the study suggestion sheet are drawn this way,
+and so are a few dialog routes, with the same overlay entry: the login warning and the notification permission as
+system alerts (`NativeAlertScreen`, which gets a new `UIAlertController` when the state changes after UIKit closed the
+last one on a tap), and the login sync nudge and the plan start date as small sheets. A route with arguments
+(`LoginWarningNavRoute`) is matched by type in `IosNativeSheetEntries.findScreenFactoryOrNull`, since each one is a
+new key.
+compose-auth starts a native sign-in only from a state remembered in a composition, so the login entry
+(`NativeLoginContent`) remembers the Google and Apple states in the Compose root with `rememberNativeLoginSignIn`
+(`:feature:login` `iosMain`) and hands them to the SwiftUI sheet (`NativeLoginScreen`), which sends the click event
+`NativeLoginSignIn.createClickEvent` builds and every result to the `LoginViewModel`. Sign in with Apple is Apple's
+own `ASAuthorizationAppleIDButton` starting that shared flow. The login entry stays composed until the sheet has slid
+away (`SheetExitAnimationEffect` waiting on `dismissSheet(onDismissed:)`), so a result that arrives as the route pops
+still reaches the ViewModel. A message that outlives its sheet (the login success) shows as a system alert from a window
+of its own (`NativeNotice`), since the Compose root's snackbar would sit under any native sheet still on screen. Other
+dialog routes stay in Compose for now.
 
 The paywall's dialog routes take this path too, as a sheet, or as a system alert (the free notes limit, through
 `NativeSheetPresenter(viewController:onUserDismiss:)`, which presents a controller as it is). `NativeScreenModel` keeps
@@ -307,3 +354,16 @@ through `NativeSnackbar`, and the share route (`ShareVerseNavRoute`, as text or 
 shares the text through the system share sheet. The image composer it opens (`ShareVerseImageNavRoute`) keeps its
 Compose version: its card is a Compose drawing captured to a PNG, and `ShareVerseUiState` holds the photo background
 as a Compose `ImageBitmap`, so the share sheet steps aside while the composer shows and comes back when it closes.
+The reader appearance, day reading complete and update prompt sheets are page sheets this way too; the day reading
+complete and update prompt routes carry values, so `IosNativeSheetEntries` matches them by type, like
+`RenameDeviceNavRoute`. The focused verse option shows only on wide layouts, so `NativeSheetContent` hands the root's
+`LocalIsWideLayout` to a `NativeReaderAppearanceScreen`. Swift lists the fonts from `NativeReaderFonts.fonts`, since
+`ReaderFont`'s module isn't exported, and reads the size and ruler limits from `NativeReaderAppearanceLimits`
+(constants named `MIN` and `MAX` would meet the Objective-C macros). The day reading complete's "don't show again"
+confirmation goes to `NativeSnackbar`; its offline message is an alert in the sheet.
+
+The verse note editor (`VerseNote`) is a page sheet matched by type in `IosNativeSheetEntries`, opened from the
+annotations screen or the reader's selection panel. The editor keeps the saved note until the user types and then
+only what they type, as `VerseNoteViewModel` does for a note that loads late. A swipe down closes it without saving,
+like the shared sheet's close button, and the delete confirmation is a system alert. The free notes limit stays where
+it is: the screen that opens the editor sends the Compose warning route instead when the limit is reached.

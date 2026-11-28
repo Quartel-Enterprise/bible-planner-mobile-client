@@ -22,8 +22,8 @@ final class DayScreenModel {
 
     @ObservationIgnored private var holder: ViewModelHolder<DayViewModel>?
     @ObservationIgnored private var watches: [any Watch] = []
-    /// Notes sent to the ViewModel whose state hasn't come back yet.
-    @ObservationIgnored private var pendingNoteEchoes: [String] = []
+    /// Notes sent to the ViewModel, so a state that arrives late never overwrites newer keystrokes.
+    @ObservationIgnored private var noteEchoes = PendingEchoes()
 
     init(route: DayNavRoute) {
         // Koin only fails here on a wiring bug; the screen then stays on its loading state instead of crashing.
@@ -47,7 +47,7 @@ final class DayScreenModel {
     func editNotes(_ text: String) {
         guard text != notes else { return }
         notes = text
-        pendingNoteEchoes.append(text)
+        noteEchoes.append(text)
         send(DayUiEventOnNotesChanged(notes: text))
     }
 
@@ -71,16 +71,11 @@ final class DayScreenModel {
         }
     }
 
-    /// The field keeps what the user types, so a state that arrives late never overwrites newer keystrokes. Notes the
-    /// ViewModel echoes back are skipped; any other value (deleted from the dialog, or removed by the free notes
-    /// limit) replaces the field's text.
+    /// The field keeps what the user types: notes the ViewModel echoes back are skipped, and any other value (deleted
+    /// from the dialog, or removed by the free notes limit) replaces the field's text.
     private func syncNotes(_ stateNotes: String) {
-        if let echoIndex = pendingNoteEchoes.firstIndex(of: stateNotes) {
-            // Drops the echo itself along with the older ones the conflated state skipped.
-            pendingNoteEchoes.removeFirst(echoIndex + 1)
-        } else if stateNotes != notes {
-            pendingNoteEchoes.removeAll()
-            notes = stateNotes
+        if let replacement = noteEchoes.replacement(for: stateNotes, fieldText: notes) {
+            notes = replacement
         }
     }
 

@@ -1,0 +1,23 @@
+/* Strings of the SwiftUI Bible version sheet and the pending Bible updates sheet. */
+
+"title" = "Bible Version";
+"description" = "Download to read offline and choose your default version.";
+"download" = "Download";
+"pause" = "Pause";
+"resume" = "Resume";
+"delete" = "Delete";
+"update" = "Update";
+"downloaded" = "Downloaded";
+"downloading_progress" = "Downloading %@";
+"paused_progress" = "Paused %@";
+"tap_to_download" = "Tap to download";
+"update_available" = "Update available";
+"status_with_size" = "%1$@ · %2$@";
+"size_progress" = "%1$@ of %2$@";
+"load_error" = "We were unable to download the Bible versions to your device. Please check your internet connection and try again.";
+"try_again" = "Try Again";
+"updates_available" = "Updates available";
+"updates_description" = "New revisions for versions you downloaded. Choose which to update.";
+"update_count" = "Update (%ld)";
+"cancel" = "Cancel";
+"done" = "Done";

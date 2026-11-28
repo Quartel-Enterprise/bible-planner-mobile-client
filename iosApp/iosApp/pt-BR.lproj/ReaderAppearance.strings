@@ -1,0 +1,28 @@
+/* Strings of the SwiftUI reader appearance sheet. */
+
+"title" = "Aparência da Leitura";
+"done" = "OK";
+"text_size" = "Tamanho do Texto";
+"text_size_value" = "%@ pt";
+"text_size_sample" = "A";
+"font" = "Fonte";
+"font_preview" = "Aa";
+"note_icon" = "Ícone de Anotações";
+"note_icon_description" = "Marca os versículos anotados; toque para abrir";
+"ruler" = "Régua de Leitura";
+"ruler_description" = "Começa no título do capítulo; arraste a alça para mover";
+"ruler_description_wide" = "A linha sob o cursor fica em foco";
+"ruler_height" = "Altura da Faixa";
+"focused_verse" = "Versículo em Foco";
+"focused_verse_description" = "Escurece o restante do capítulo enquanto você lê um versículo";
+"vertical_reading" = "Leitura Vertical";
+"vertical_reading_description" = "Continue no capítulo seguinte ou no anterior sem sair da tela";
+"font_lora" = "Lora";
+"font_literata" = "Literata";
+"font_garamond" = "Garamond";
+"font_crimson" = "Crimson";
+"font_bitter" = "Bitter";
+"font_system" = "Sistema";
+"font_nunito" = "Nunito";
+"font_atkinson" = "Atkinson";
+"font_dyslexic" = "Dislexia";

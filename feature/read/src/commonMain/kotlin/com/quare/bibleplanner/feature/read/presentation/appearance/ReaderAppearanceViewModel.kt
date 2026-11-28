@@ -2,6 +2,7 @@ package com.quare.bibleplanner.feature.read.presentation.appearance
 
 import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
@@ -62,6 +63,9 @@ class ReaderAppearanceViewModel internal constructor(
             isFontMenuExpanded = false,
         ),
     )
+
+    // Why: SwiftUI and the web can't collect a Flow; they observe the sheet through this, built only when asked for.
+    val stateWatcher: FlowWatcher<ReaderAppearanceUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
 
     override fun handleEvent(event: ReaderAppearanceUiEvent) {
         when (event) {

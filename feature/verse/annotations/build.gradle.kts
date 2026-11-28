@@ -13,6 +13,9 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            // Why: the stateWatcher and actionWatcher the SwiftUI screen and the React web app observe.
+            api(projects.core.presentation)
+
             // Core
             implementation(projects.core.books)
             implementation(projects.core.date)

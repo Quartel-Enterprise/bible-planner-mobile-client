@@ -8,7 +8,10 @@ sealed interface BibleVersionsUiState {
 
     data class Success(
         val data: Map<Language, List<BibleModel>>,
-    ) : BibleVersionsUiState
+    ) : BibleVersionsUiState {
+        // Why: a Map reaches Swift as a Dictionary, which loses the order the languages are listed in.
+        val languages: List<Language> = data.keys.toList()
+    }
 
     data object Error : BibleVersionsUiState
 }

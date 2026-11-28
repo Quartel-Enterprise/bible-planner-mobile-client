@@ -1,7 +1,6 @@
 package com.quare.bibleplanner.android.feature.bibleversion
 
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.android.designsystem.theme.ExpressiveTheme
@@ -15,7 +14,10 @@ internal fun PendingBibleUpdatesNavRoute.toNavEntry(): NavEntry<NavKey> = NavEnt
     metadata = getSheetPane(),
 ) {
     val viewModel = koinViewModel<PendingBibleUpdatesViewModel>()
-    val pendingUpdates by viewModel.pendingUpdates.collectAsState()
+    val pendingUpdates = viewModel.pendingUpdates
+        .collectAsState()
+        .value
+        .orEmpty()
     // Why: the updates load asynchronously, and the sheet only opens once there is something to show.
     if (pendingUpdates.isNotEmpty()) {
         ExpressiveTheme {

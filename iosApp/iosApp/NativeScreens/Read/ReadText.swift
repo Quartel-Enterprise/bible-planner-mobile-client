@@ -133,7 +133,7 @@ enum PresetHighlightKind: String {
         color(opacity: backgroundOpacity)
     }
 
-    /// The solid color of its swatch in the verse selection panel.
+    /// The opaque color a color filter's swatch shows.
     var swatch: Color {
         color(opacity: 1)
     }
@@ -158,26 +158,25 @@ enum ReadHighlight {
         if let preset = color as? HighlightColorPreset {
             return PresetHighlightKind(rawValue: preset.preset.name)?.background
         }
-        if let custom = color as? HighlightColorCustom {
-            return hsl(
-                hue: Double(custom.hue),
-                saturation: customSaturation,
-                lightness: Double(custom.lightness) / 100,
-                opacity: customOpacity
-            )
-        }
-        return nil
+        return custom(color, opacity: customOpacity)
     }
 
-    /// The solid color of a highlight's swatch in the verse selection panel.
+    /// The opaque color of a highlight, as its swatch shows it in a color filter or the verse selection panel.
     static func swatch(_ color: any HighlightColor) -> Color {
         if let preset = color as? HighlightColorPreset {
-            return PresetHighlightKind(rawValue: preset.preset.name)?.swatch ?? .clear
+            return PresetHighlightKind(rawValue: preset.preset.name)?.swatch ?? .secondary
         }
-        if let custom = color as? HighlightColorCustom {
-            return customSwatch(hue: Int(custom.hue), lightness: Int(custom.lightness))
-        }
-        return .clear
+        return custom(color, opacity: 1) ?? .secondary
+    }
+
+    private static func custom(_ color: (any HighlightColor)?, opacity: Double) -> Color? {
+        guard let custom = color as? HighlightColorCustom else { return nil }
+        return hsl(
+            hue: Double(custom.hue),
+            saturation: customSaturation,
+            lightness: Double(custom.lightness) / 100,
+            opacity: opacity
+        )
     }
 
     /// A custom color's swatch from its hue (0 to 360) and lightness (0 to 100), as the color picker previews it.

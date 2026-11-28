@@ -8,6 +8,7 @@ import com.quare.bibleplanner.core.preferences.studysuggestion.domain.model.Stud
 import com.quare.bibleplanner.core.preferences.studysuggestion.domain.usecase.SetStudySuggestionEnabled
 import com.quare.bibleplanner.core.preferences.studysuggestion.domain.usecase.SetStudySuggestionMode
 import com.quare.bibleplanner.core.preferences.studysuggestion.domain.usecase.SetStudySuggestionSyncEnabled
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.feature.studysuggestion.presentation.factory.StudySuggestionUiStateFactory
 import com.quare.bibleplanner.feature.studysuggestion.presentation.model.StudySuggestionMessage
@@ -40,6 +41,11 @@ class StudySuggestionViewModel internal constructor(
 
     val uiAction: SharedFlow<StudySuggestionUiAction>
         field = MutableSharedFlow<StudySuggestionUiAction>()
+
+    // Why: SwiftUI and the web can't collect a Flow; they observe the screen through these, built only when asked for.
+    val stateWatcher: FlowWatcher<StudySuggestionUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
+
+    val actionWatcher: FlowWatcher<StudySuggestionUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     override fun handleEvent(event: StudySuggestionUiEvent) {
         when (event) {

@@ -6,6 +6,7 @@ import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.book.BookId
 import com.quare.bibleplanner.core.model.book.ChapterRef
 import com.quare.bibleplanner.core.model.route.VerseNoteNavRoute
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
@@ -41,6 +42,9 @@ class VerseNoteViewModel internal constructor(
     // Why: a second save or delete tap before the write finishes would write twice and leave twice.
     private var writeJob: Job? = null
 
+    // Why: a note that loads after the user started typing must not replace what they typed.
+    private var isTextEdited = false
+
     val uiState: StateFlow<VerseNoteUiState>
         field = MutableStateFlow(
             VerseNoteUiState(
@@ -55,6 +59,8 @@ class VerseNoteViewModel internal constructor(
             ),
         )
 
+    val stateWatcher: FlowWatcher<VerseNoteUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
+
     init {
         loadNote()
         loadQuote()
@@ -63,6 +69,7 @@ class VerseNoteViewModel internal constructor(
     override fun handleEvent(event: VerseNoteUiEvent) {
         when (event) {
             is VerseNoteUiEvent.OnTextChange -> {
+                isTextEdited = true
                 uiState.update {
                     it.copy(
                         text = event.text,
@@ -79,8 +86,8 @@ class VerseNoteViewModel internal constructor(
 
             VerseNoteUiEvent.OnDeleteCancel -> uiState.update { it.copy(isDeleteConfirmationVisible = false) }
 
-            VerseNoteUiEvent.OnDismiss ->
-                navigator.navigateBack()
+            // Why: a save or delete in flight leaves on its own; leaving now too would pop the screen below.
+            VerseNoteUiEvent.OnDismiss -> if (writeJob?.isActive != true) navigator.navigateBack()
         }
     }
 
@@ -88,6 +95,7 @@ class VerseNoteViewModel internal constructor(
         val existingNoteId = noteId ?: return
         viewModelScope.launch {
             val note = getVerseNote(existingNoteId) ?: return@launch
+            if (isTextEdited) return@launch
             uiState.update {
                 it.copy(
                     text = note.text,

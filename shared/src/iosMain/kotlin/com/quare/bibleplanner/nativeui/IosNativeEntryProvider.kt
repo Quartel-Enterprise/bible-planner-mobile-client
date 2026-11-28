@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -21,6 +20,8 @@ import androidx.compose.ui.unit.coerceAtMost
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
+import com.quare.bibleplanner.core.model.route.AnnotationsNavRoute
+import com.quare.bibleplanner.core.model.route.BookDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.ChapterListeningPlayerNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallNavRoute
@@ -90,16 +91,29 @@ internal class IosNativeEntryProvider(
             NativeVerseSelectionContent()
         }
 
+        is BookDetailsNavRoute -> NavEntry(key) {
+            NativeScreenContent(
+                key = BOOK_DETAILS_KEY,
+                createScreen = { screenFactory.createBookDetailsScreen(key) },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
+        is AnnotationsNavRoute -> NavEntry(key) {
+            NativeScreenContent(
+                key = ANNOTATIONS_KEY,
+                createScreen = screenFactory::createAnnotationsScreen,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
         else -> sheetEntries.entryFor(key)
     }
 
     @Composable
     private fun NativeDayContent(route: DayNavRoute) {
         val screen = rememberNativeScreen(key = DAY_KEY) { screenFactory.createDayScreen(route) }
-        val isWide = LocalIsWideLayout.current
-        LaunchedEffect(screen, isWide) {
-            screen.onWideLayoutChange(isWide)
-        }
+        WideLayoutEffect(screen)
         NativeScreenContent(
             screen = screen,
             modifier = Modifier.fillMaxSize(),
@@ -119,10 +133,7 @@ internal class IosNativeEntryProvider(
             )
         }
         val host = hostedScreen.host
-        val isWide = LocalIsWideLayout.current
-        LaunchedEffect(hostedScreen, isWide) {
-            hostedScreen.screen.onWideLayoutChange(isWide)
-        }
+        WideLayoutEffect(hostedScreen.screen)
         val density = LocalDensity.current
         // Why: reads the host's state inside the lambda, so the reservation follows the bar instead of its first height.
         ReserveBottomOverlayHeightEffect {
@@ -184,10 +195,8 @@ internal class IosNativeEntryProvider(
                 screen = screenFactory.createVerseSelectionScreen(host),
             )
         }
+        WideLayoutEffect(hostedScreen.screen)
         val isWide = LocalIsWideLayout.current
-        LaunchedEffect(hostedScreen, isWide) {
-            hostedScreen.screen.onWideLayoutChange(isWide)
-        }
         // Why: one call for both layouts, so a width change resizes the hosted view instead of hosting it again.
         BoxWithConstraints(modifier = if (isWide) Modifier.fillMaxSize() else Modifier.fillMaxWidth()) {
             val panelModifier = if (isWide) {
@@ -220,6 +229,8 @@ internal class IosNativeEntryProvider(
         const val VERSE_SELECTION_KEY = "native_verse_selection_screen"
         const val MIN_PANEL_HEIGHT = 1
         const val NARROW_PANEL_MAX_HEIGHT_FRACTION = 0.9f
+        const val BOOK_DETAILS_KEY = "native_book_details_screen"
+        const val ANNOTATIONS_KEY = "native_annotations_screen"
     }
 }
 

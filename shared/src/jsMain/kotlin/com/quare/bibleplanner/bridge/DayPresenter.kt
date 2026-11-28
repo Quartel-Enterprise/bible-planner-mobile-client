@@ -8,9 +8,6 @@ import com.quare.bibleplanner.feature.day.presentation.model.DayUiAction
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiEvent
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiState
 import com.quare.bibleplanner.feature.day.presentation.viewmodel.DayViewModel
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
 import org.koin.core.parameter.parametersOf
 import org.koin.mp.KoinPlatform
 
@@ -139,7 +136,7 @@ class DayPresenter(
         minute: Int,
     ) {
         val loaded = loadedState ?: return
-        val utcDateMillis = date.toUtcDateMillis() ?: return
+        val utcDateMillis = date.toLocalDateOrNull()?.toUtcMillis() ?: return
         if (!loaded.datePickerUiState.selectableDates.isSelectableDate(utcDateMillis)) return
         if (hour !in 0..23 || minute !in 0..59) return
         send(DayUiEvent.OnDateSelected(utcDateMillis))
@@ -185,7 +182,3 @@ class DayPresenter(
         holder.viewModel.onEvent(event)
     }
 }
-
-private fun String.toUtcDateMillis(): Long? = runCatching {
-    LocalDate.parse(this).atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
-}.getOrNull()

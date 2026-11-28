@@ -51,6 +51,13 @@ kotlin {
             export(projects.core.provider.platform)
             export(projects.core.preferences.studySuggestion)
             export(projects.core.utils)
+            export(projects.feature.login)
+            export(projects.feature.loginWarning)
+            export(projects.feature.loginSyncNudge)
+            export(projects.feature.notificationPermission)
+            export(projects.feature.preferences.bibleVersion)
+            export(projects.feature.preferences.editPlanStartDate)
+            export(projects.feature.preferences.studySuggestion)
             export(projects.feature.paywall)
             export(projects.feature.paywallTeaser)
             export(projects.feature.subscriptionDetails)
@@ -68,6 +75,11 @@ kotlin {
             export(projects.core.devices)
             export(projects.feature.verse.selectionMenu)
             export(projects.feature.verse.share)
+            export(projects.feature.bookDetails)
+            export(projects.feature.dayReadingComplete)
+            export(projects.feature.inAppUpdate)
+            export(projects.feature.verse.annotations)
+            export(projects.feature.verse.addNote)
         }
     }
 
@@ -115,6 +127,9 @@ kotlin {
             api(projects.feature.accountDetails)
             api(projects.feature.editProfile)
             api(projects.core.date)
+            // Why: the SwiftUI annotations screen and verse note sheet reach their ViewModels through the framework.
+            api(projects.feature.verse.annotations)
+            api(projects.feature.verse.addNote)
         }
 
         // Why: the bridge package exports the presenters React uses, see docs/architecture/native-ui-migration.md.
@@ -130,6 +145,10 @@ kotlin {
                 implementation(projects.feature.contactSupport)
                 // Why: the signed in user the contact support state carries.
                 implementation(projects.core.user)
+                // Why: the release notes' relative dates, and the study suggestion's settings, also a Loadable (above).
+                implementation(projects.core.date)
+                // Why: the annotations route the Profile tab opens, which commonMain reaches only through :core:navigation.
+                implementation(projects.feature.verse.annotations)
             }
         }
 
@@ -161,6 +180,10 @@ kotlin {
             api(projects.feature.preferences.appLanguage)
             api(projects.feature.profile)
             api(projects.feature.contactSupport)
+            api(projects.feature.bookDetails)
+            api(projects.feature.dayReadingComplete)
+            api(projects.feature.loginWarning)
+            api(projects.feature.loginSyncNudge)
             api(projects.feature.paywall)
             api(projects.feature.paywallTeaser)
             api(projects.feature.subscriptionDetails)

@@ -1,0 +1,30 @@
+/* Strings of the SwiftUI login sheet, the login warning and the login sync nudge. */
+
+"continue_with_google" = "Continuar con Google";
+"not_now" = "Ahora no";
+"error_try_again_later" = "Algo salió mal. Por favor, inténtalo de nuevo más tarde.";
+"error_connection" = "Se agotó el tiempo de conexión. Verifica tu internet e inténtalo de nuevo.";
+"error_email_required" = "Necesitas compartir tu correo electrónico para iniciar sesión. Inténtalo de nuevo y elige compartirlo.";
+"google_unavailable_title" = "No se pudo iniciar sesión con Google";
+"google_unavailable_message" = "Este dispositivo no proporcionó una cuenta de Google. Agrega una si aún no la tienes o inténtalo más tarde; también puedes iniciar sesión con otra opción.";
+"google_unavailable_confirm" = "Agregar cuenta";
+"google_unavailable_dismiss" = "Cancelar";
+"result_success" = "Sesión iniciada correctamente";
+"ok" = "OK";
+"terms_part_1" = "Al continuar, aceptas nuestros ";
+"terms_part_2" = " y\n";
+"terms_of_service" = "Términos de Servicio";
+"privacy_policy" = "Política de Privacidad";
+"terms_part_3" = ".";
+"warning_title" = "Inicio de sesión requerido";
+"warning_message_theme" = "Inicia sesión primero para mantener tu tema sincronizado en todos tus dispositivos.";
+"warning_message_language" = "Inicia sesión primero para mantener tu idioma sincronizado en todos tus dispositivos.";
+"warning_message_purchase" = "Inicia sesión primero para que tu suscripción Pro quede vinculada a tu cuenta en todos tus dispositivos.";
+"warning_message_day_study" = "Inicia sesión primero para que tus análisis gratis de IA queden vinculados a tu cuenta en todos tus dispositivos.";
+"warning_message_ai_chat" = "Inicia sesión primero para que tus conversaciones con la IA queden guardadas en tu cuenta en todos tus dispositivos.";
+"warning_message_chapter_listening" = "Inicia sesión para escuchar los capítulos narrados con voces naturales.";
+"warning_message_study_suggestion" = "Inicia sesión primero para mantener tu sugerencia de estudio sincronizada en todos tus dispositivos.";
+"log_in" = "Iniciar sesión";
+"sync_nudge_title" = "Guarda tu progreso";
+"sync_nudge_message" = "No has iniciado sesión, así que este cambio solo se guarda en este dispositivo. Inicia sesión para respaldarlo y mantenerlo sincronizado en todos tus dispositivos.";
+"sync_nudge_dont_show_again" = "No volver a mostrar";

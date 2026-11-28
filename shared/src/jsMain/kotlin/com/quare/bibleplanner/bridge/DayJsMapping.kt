@@ -7,9 +7,6 @@ import com.quare.bibleplanner.feature.day.presentation.model.DayUiAction
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiState
 import com.quare.bibleplanner.feature.day.presentation.model.PickerType
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Instant
 
 /*
  * Why: the mapping of DayPresenter lives in a file that isn't @JsExport, so its helpers stay out of the library's
@@ -65,11 +62,7 @@ private fun DatePickerUiState.toJs(): JsDayDatePicker = JsDayDatePicker(
         PickerType.TIME -> "time"
         null -> null
     },
-    initialDate = Instant
-        .fromEpochMilliseconds(initialTimestamp)
-        .toLocalDateTime(TimeZone.UTC)
-        .date
-        .toString(),
+    initialDate = initialTimestamp.toUtcIsoDate(),
     initialHour = initialHour,
     initialMinute = initialMinute,
     latestSelectableDate = selectableDates.latestSelectableDate.toString(),

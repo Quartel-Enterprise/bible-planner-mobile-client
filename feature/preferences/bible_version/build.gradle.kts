@@ -15,6 +15,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             // Core
+            api(projects.core.presentation)
             implementation(projects.core.date)
             implementation(projects.core.provider.dataStore)
             implementation(projects.core.provider.language)
@@ -23,6 +24,7 @@ kotlin {
             implementation(projects.core.provider.supabase)
             implementation(projects.core.provider.analytics)
             implementation(projects.core.model)
+            api(projects.core.presentation)
             implementation(projects.core.books)
             implementation(projects.core.network)
             implementation(projects.core.utils)

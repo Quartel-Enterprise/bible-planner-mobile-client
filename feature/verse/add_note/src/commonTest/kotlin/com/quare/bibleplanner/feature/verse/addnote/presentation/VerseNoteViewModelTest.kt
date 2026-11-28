@@ -261,6 +261,49 @@ internal class VerseNoteViewModelTest {
             )
         }
 
+    @Test
+    fun `GIVEN a save in flight WHEN dismissing the editor THEN leaves only once`() = runTest(testDispatcher) {
+        // Given
+        val pendingWrite = CompletableDeferred<Unit>()
+        prepareScenario(pendingWrite = pendingWrite)
+        viewModel.onEvent(VerseNoteUiEvent.OnTextChange("Minha reflexao"))
+        viewModel.onEvent(VerseNoteUiEvent.OnSaveClick)
+
+        // When
+        viewModel.onEvent(VerseNoteUiEvent.OnDismiss)
+        pendingWrite.complete(Unit)
+        runCurrent()
+
+        // Then
+        assertEquals(
+            expected = listOf<NavigationCommand>(NavigationCommand.NavigateBack),
+            actual = commands,
+        )
+    }
+
+    @Test
+    fun `GIVEN a note still loading WHEN the user types first THEN keeps the typed text once it loads`() =
+        runTest(testDispatcher) {
+            // Given
+            val pendingNote = CompletableDeferred<VerseNote?>()
+            prepareScenario(
+                existingNote = existingNote(),
+                pendingNote = pendingNote,
+            )
+            viewModel.onEvent(VerseNoteUiEvent.OnTextChange("Digitado antes"))
+
+            // When
+            pendingNote.complete(existingNote())
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = "Digitado antes",
+                actual = viewModel.uiState.value.text,
+            )
+            assertTrue(viewModel.uiState.value.isSaveEnabled)
+        }
+
     private fun existingNote(): VerseNote = VerseNote(
         id = "note-1",
         chapter = testChapter,
@@ -273,6 +316,7 @@ internal class VerseNoteViewModelTest {
     private fun TestScope.prepareScenario(
         existingNote: VerseNote? = null,
         pendingWrite: CompletableDeferred<Unit>? = null,
+        pendingNote: CompletableDeferred<VerseNote?>? = null,
     ) {
         savedNotes = mutableListOf()
         deletedNoteIds = mutableListOf()
@@ -285,7 +329,7 @@ internal class VerseNoteViewModelTest {
                 verseNumbers = verseNumbers,
                 noteId = existingNote?.id,
             ),
-            getVerseNote = { existingNote },
+            getVerseNote = { pendingNote?.await() ?: existingNote },
             saveVerseNote = { noteId, _, _, text ->
                 savedNotes += noteId to text
                 pendingWrite?.await()

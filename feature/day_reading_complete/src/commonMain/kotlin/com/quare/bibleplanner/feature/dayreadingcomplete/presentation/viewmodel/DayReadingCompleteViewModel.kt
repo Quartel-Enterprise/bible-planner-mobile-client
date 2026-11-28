@@ -14,6 +14,7 @@ import com.quare.bibleplanner.core.model.route.PaywallEntrySource
 import com.quare.bibleplanner.core.model.route.PaywallNavRoute
 import com.quare.bibleplanner.core.model.route.toDayNavRoute
 import com.quare.bibleplanner.core.preferences.studysuggestion.domain.usecase.SetStudySuggestionEnabled
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.core.studyunlock.domain.store.StudyUnlockResultStore
@@ -57,6 +58,11 @@ class DayReadingCompleteViewModel internal constructor(
 
     val uiAction: SharedFlow<DayReadingCompleteUiAction>
         field = MutableSharedFlow<DayReadingCompleteUiAction>(extraBufferCapacity = 1)
+
+    // Why: SwiftUI can't collect a Flow; it observes the sheet through these, built only when it asks for them.
+    val stateWatcher: FlowWatcher<DayReadingCompleteUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
+
+    val actionWatcher: FlowWatcher<DayReadingCompleteUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     private var passages: List<PassageModel> = emptyList()
     private var rewardedReadingLabel = ""

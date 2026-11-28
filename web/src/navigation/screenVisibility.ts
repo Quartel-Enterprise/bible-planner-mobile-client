@@ -48,3 +48,20 @@ export function useScreenOverlay(onOpenChange: (isOpen: boolean) => void): {
     },
   }
 }
+
+/**
+ * Whether a dialog the ViewModel opens over the screen shows: while the ViewModel has it open and the screen is the top
+ * one. Radix portals the dialog out of the screen, so a screen pushed over it dismisses it, as leaving the screen does
+ * on the other UIs.
+ */
+export function useDismissWhenCovered(isOpen: boolean, dismiss: () => void): boolean {
+  const isTop = useIsTopScreen()
+  const dismissRef = useRef(dismiss)
+  useEffect(() => {
+    dismissRef.current = dismiss
+  })
+  useEffect(() => {
+    if (!isTop && isOpen) dismissRef.current()
+  }, [isTop, isOpen])
+  return isOpen && isTop
+}
