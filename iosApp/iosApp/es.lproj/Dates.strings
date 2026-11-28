@@ -1,0 +1,8 @@
+/* Relative dates and times the SwiftUI screens show. Plurals are in Dates.stringsdict. */
+
+"active_now" = "Activo ahora";
+"today" = "Hoy";
+"yesterday" = "Ayer";
+"tomorrow" = "Mañana";
+"last_week" = "Semana pasada";
+"last_month" = "Mes pasado";

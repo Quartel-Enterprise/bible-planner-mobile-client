@@ -1,9 +1,9 @@
 import { Construction } from 'lucide-react'
-import { useRef } from 'react'
 
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { Button } from '@/components/ui/button'
 import { useMessages } from '@/i18n/I18nProvider'
+import { useOnce } from '@/lib/useOnce'
 
 /**
  * What a back stack entry the web doesn't draw yet shows (the reader, the chat, the daily study...), so a ViewModel
@@ -11,12 +11,9 @@ import { useMessages } from '@/i18n/I18nProvider'
  */
 export function UnsupportedRouteScreen({ onBack }: { onBack: () => void }) {
   const { unsupportedRoute: strings } = useMessages()
-  // Why: the screen stays until the stack's new state renders, and a second click there would pop the one below too.
-  const hasLeft = useRef(false)
+  const once = useOnce()
   const leave = () => {
-    if (hasLeft.current) return
-    hasLeft.current = true
-    onBack()
+    once(onBack)
   }
   return (
     <>

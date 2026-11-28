@@ -60,6 +60,10 @@ struct PlanDate: Equatable {
 
     let date: Date
 
+    init(date: Date) {
+        self.date = date
+    }
+
     init?(kotlinIsoDate: String) {
         let parts = kotlinIsoDate.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return nil }

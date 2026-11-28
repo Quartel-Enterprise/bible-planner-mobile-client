@@ -5,6 +5,7 @@ import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
+import com.quare.bibleplanner.core.model.route.RenameDeviceNavRoute
 import com.quare.bibleplanner.core.model.route.StudyUnlockNavRoute
 
 /*
@@ -48,4 +49,20 @@ interface NativeScreenFactory {
     fun createDonationScreen(): NativeSheetScreen
 
     fun createPixQrScreen(): NativeSheetScreen
+
+    fun createAccountDetailsScreen(): NativeSheetScreen
+
+    fun createRenameDeviceScreen(route: RenameDeviceNavRoute): NativeSheetScreen
+
+    fun createEditProfileScreen(): NativeSheetScreen
+
+    fun createEditNameScreen(): NativeSheetScreen
+
+    fun createEditPhotoSourceScreen(): NativeSheetScreen
+
+    fun createLogoutScreen(): NativeSheetScreen
+
+    fun createDeleteAccountScreen(): NativeSheetScreen
+
+    fun createDeleteProgressScreen(): NativeSheetScreen
 }

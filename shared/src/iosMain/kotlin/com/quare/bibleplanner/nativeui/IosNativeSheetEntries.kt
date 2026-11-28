@@ -3,13 +3,21 @@ package com.quare.bibleplanner.nativeui
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.model.route.AccountDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.AddNotesFreeWarningNavRoute
 import com.quare.bibleplanner.core.model.route.AppLanguageNavRoute
 import com.quare.bibleplanner.core.model.route.CongratsNavRoute
 import com.quare.bibleplanner.core.model.route.ContactSupportNavRoute
+import com.quare.bibleplanner.core.model.route.DeleteAccountNavRoute
+import com.quare.bibleplanner.core.model.route.DeleteAllProgressNavRoute
 import com.quare.bibleplanner.core.model.route.DonationNavRoute
+import com.quare.bibleplanner.core.model.route.EditNameNavRoute
+import com.quare.bibleplanner.core.model.route.EditPhotoSourceNavRoute
+import com.quare.bibleplanner.core.model.route.EditProfileNavRoute
+import com.quare.bibleplanner.core.model.route.LogoutNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
 import com.quare.bibleplanner.core.model.route.PixQrNavRoute
+import com.quare.bibleplanner.core.model.route.RenameDeviceNavRoute
 import com.quare.bibleplanner.core.model.route.StudyUnlockNavRoute
 import com.quare.bibleplanner.core.model.route.SubscriptionDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.ThemeNavRoute
@@ -20,8 +28,25 @@ import org.koin.compose.koinInject
 internal class IosNativeSheetEntries(
     private val screenFactory: NativeScreenFactory,
 ) {
+    private val sheets: Map<NavKey, () -> NativeSheetScreen> = mapOf(
+        ThemeNavRoute to screenFactory::createThemeSelectionScreen,
+        AppLanguageNavRoute to screenFactory::createAppLanguageScreen,
+        ContactSupportNavRoute to screenFactory::createContactSupportScreen,
+        AccountDetailsNavRoute to screenFactory::createAccountDetailsScreen,
+        EditProfileNavRoute to screenFactory::createEditProfileScreen,
+        EditPhotoSourceNavRoute to screenFactory::createEditPhotoSourceScreen,
+        DeleteAccountNavRoute to screenFactory::createDeleteAccountScreen,
+        CongratsNavRoute to screenFactory::createCongratsScreen,
+        DonationNavRoute to screenFactory::createDonationScreen,
+        PixQrNavRoute to screenFactory::createPixQrScreen,
+        // Why: the shared UI draws these as dialogs; Swift shows them as alerts the same way, over the screens below.
+        EditNameNavRoute to screenFactory::createEditNameScreen,
+        LogoutNavRoute to screenFactory::createLogoutScreen,
+        DeleteAllProgressNavRoute to screenFactory::createDeleteProgressScreen,
+    )
+
     fun entryFor(key: NavKey): NavEntry<NavKey>? {
-        val createScreen = findScreenFor(key) ?: return null
+        val createScreen = findScreenFactoryOrNull(key) ?: return null
         // Why: the sheet metadata keeps the route an overlay scene, so the screens below it stay drawn.
         return NavEntry(
             key = key,
@@ -31,37 +56,35 @@ internal class IosNativeSheetEntries(
             NativeSheetContent(
                 route = key,
                 createScreen = { createScreen(navigator) },
-                isNativeSheet = ::isNativeSheet,
+                isNativeSheet = { route -> findScreenFactoryOrNull(route) != null },
             )
         }
     }
 
-    private fun isNativeSheet(key: NavKey): Boolean = findScreenFor(key) != null
+    // Why: a route that carries values can't be a key of the map, which matches routes by equality.
+    private fun findScreenFactoryOrNull(key: NavKey): ((Navigator) -> NativeSheetScreen)? {
+        val screenFactoryForRoute = sheets[key]
+        return if (screenFactoryForRoute != null) {
+            { _ -> screenFactoryForRoute() }
+        } else {
+            findRouteScreenFactoryOrNull(key)
+        }
+    }
 
-    // Why: routes with arguments are data classes, so they are matched by type rather than looked up by value.
-    private fun findScreenFor(key: NavKey): ((Navigator) -> NativeSheetScreen)? = when (key) {
-        ThemeNavRoute -> { _ -> screenFactory.createThemeSelectionScreen() }
-
-        AppLanguageNavRoute -> { _ -> screenFactory.createAppLanguageScreen() }
-
-        ContactSupportNavRoute -> { _ -> screenFactory.createContactSupportScreen() }
-
-        is PaywallTeaserNavRoute -> { _ -> screenFactory.createPaywallTeaserScreen(key) }
-
-        is StudyUnlockNavRoute -> { _ -> screenFactory.createStudyUnlockScreen(key) }
-
-        is AddNotesFreeWarningNavRoute -> { _ -> screenFactory.createAddNotesFreeWarningScreen(key) }
-
-        CongratsNavRoute -> { _ -> screenFactory.createCongratsScreen() }
-
+    private fun findRouteScreenFactoryOrNull(key: NavKey): ((Navigator) -> NativeSheetScreen)? = when (key) {
         // Why: its ViewModel only reads the subscription, so the screen closes itself like the Compose entry does.
         SubscriptionDetailsNavRoute -> { navigator ->
             screenFactory.createSubscriptionDetailsScreen(close = navigator::navigateBack)
         }
 
-        DonationNavRoute -> { _ -> screenFactory.createDonationScreen() }
+        is RenameDeviceNavRoute -> { _ -> screenFactory.createRenameDeviceScreen(key) }
 
-        PixQrNavRoute -> { _ -> screenFactory.createPixQrScreen() }
+        is PaywallTeaserNavRoute -> { _ -> screenFactory.createPaywallTeaserScreen(key) }
+
+        is StudyUnlockNavRoute -> { _ -> screenFactory.createStudyUnlockScreen(key) }
+
+        // Why: the shared UI draws it as a dialog; Swift shows it as a system alert.
+        is AddNotesFreeWarningNavRoute -> { _ -> screenFactory.createAddNotesFreeWarningScreen(key) }
 
         else -> null
     }
