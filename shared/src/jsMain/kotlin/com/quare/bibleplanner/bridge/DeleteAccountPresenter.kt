@@ -23,8 +23,8 @@ class JsDeleteAccountState internal constructor(
 )
 
 /*
- * Why: the delete account dialog, a dialog route. Its ViewModel checks the typed keyword, deletes the account and closes
- * the route; it ignores the cancel and dismiss events while it works.
+ * Why: the delete account dialog, a dialog route. Its ViewModel checks the typed keyword, deletes the account and
+ * closes the route; it ignores the cancel and dismiss events while it works.
  */
 class DeleteAccountPresenter {
     private val holder = ViewModelHolder(DeleteAccountViewModel::class) { KoinPlatform.getKoin().get() }

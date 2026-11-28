@@ -1,4 +1,5 @@
 import { CircleUserRound, Trash2, X, type LucideIcon } from 'lucide-react'
+import { useState } from 'react'
 
 import { RootSnackbarHost } from '@/components/RootSnackbar'
 import { Button } from '@/components/ui/button'
@@ -14,14 +15,16 @@ interface ShortcutProps {
   icon: LucideIcon
   label: string
   isDestructive?: boolean
+  isDisabled: boolean
   onClick: () => void
 }
 
-function PhotoShortcut({ icon: Icon, label, isDestructive = false, onClick }: ShortcutProps) {
+function PhotoShortcut({ icon: Icon, label, isDestructive = false, isDisabled, onClick }: ShortcutProps) {
   return (
     <button
       type="button"
-      className="flex w-20 flex-col items-center gap-2 rounded-xl text-sm text-white outline-none focus-visible:ring-[3px] focus-visible:ring-white/60"
+      disabled={isDisabled}
+      className="flex w-20 flex-col items-center gap-2 rounded-xl text-sm text-white outline-none focus-visible:ring-[3px] focus-visible:ring-white/60 disabled:opacity-50"
       onClick={onClick}
     >
       <span
@@ -37,14 +40,36 @@ function PhotoShortcut({ icon: Icon, label, isDestructive = false, onClick }: Sh
   )
 }
 
+interface Props {
+  state: ProfilePhotoState | null
+  /** How many messages the ViewModel sent, each one the end of a shortcut's change. */
+  messageCount: number
+  events: ProfilePhotoEvents
+}
+
+/** A shortcut's change, and the state and message count it was started from. */
+interface PendingChange {
+  state: ProfilePhotoState | null
+  messageCount: number
+}
+
 /*
- * Why: the profile's photo shown large over a blurred page, with the shortcuts the web can finish (the provider's photo,
- * removing it) and a close button, as the shared expanded photo, which fills the window. It stays open as the photo changes, so its message
- * shows inside it; Close, Escape and a click outside pop the route once.
+ * Why: the profile's photo shown large over a blurred page, with the shortcuts the web can finish (the provider's
+ * photo, removing it) and a close button, as the shared expanded photo, which fills the window. It stays open as the
+ * photo changes, so its message shows inside it; Close, Escape and a click outside pop the route once. A shortcut's
+ * change ends with a message, so the shortcuts stay off from a click until the next message or state arrives, and a
+ * double click doesn't make the change twice.
  */
-export function ExpandedPhotoContent({ state, events }: { state: ProfilePhotoState | null; events: ProfilePhotoEvents }) {
+export function ExpandedPhotoContent({ state, messageCount, events }: Props) {
   const { account: strings } = useMessages()
   const once = useOnce()
+  const [pending, setPending] = useState<PendingChange | null>(null)
+  const isChanging = pending !== null && pending.state === state && pending.messageCount === messageCount
+  const change = (action: () => void) => {
+    if (isChanging) return
+    setPending({ state, messageCount })
+    action()
+  }
   const isTop = useIsTopScreen()
   const dismiss = () => {
     once(() => {
@@ -77,8 +102,11 @@ export function ExpandedPhotoContent({ state, events }: { state: ProfilePhotoSta
             <PhotoShortcut
               icon={CircleUserRound}
               label={strings.photo.shortProvider}
+              isDisabled={isChanging}
               onClick={() => {
-                events.handleUseProviderPhotoClick()
+                change(() => {
+                  events.handleUseProviderPhotoClick()
+                })
               }}
             />
           )}
@@ -87,8 +115,11 @@ export function ExpandedPhotoContent({ state, events }: { state: ProfilePhotoSta
               icon={Trash2}
               label={strings.photo.shortRemove}
               isDestructive
+              isDisabled={isChanging}
               onClick={() => {
-                events.handleRemovePhotoClick()
+                change(() => {
+                  events.handleRemovePhotoClick()
+                })
               }}
             />
           )}

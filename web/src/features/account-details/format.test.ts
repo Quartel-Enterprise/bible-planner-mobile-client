@@ -25,8 +25,9 @@ describe('relativeTimeText', () => {
 })
 
 describe('lastLoginText', () => {
-  it('joins the day and the time, or shows the unknown mark', () => {
-    expect(lastLoginText(anAccountInfo(), en, 'en')).toBe('Today, 2:05 PM')
+  it('joins the day and the time on a 24-hour clock, as Compose does, or shows the unknown mark', () => {
+    expect(lastLoginText(anAccountInfo(), en, 'en')).toBe('Today, 14:05')
+    expect(lastLoginText(anAccountInfo({ lastSignInDateTime: '2026-01-31T00:05:00' }), en, 'en')).toBe('Today, 00:05')
     expect(lastLoginText(anAccountInfo(), messages.es, 'es')).toBe('Hoy, 14:05')
     expect(lastLoginText(anAccountInfo({ lastSignInDateTime: null }), en, 'en')).toBe('—')
   })

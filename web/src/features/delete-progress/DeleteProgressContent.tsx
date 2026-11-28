@@ -20,8 +20,8 @@ interface Props {
 }
 
 /*
- * Why: the delete all progress confirmation: what goes and what stays, then the reset's progress and its check until the
- * ViewModel closes the dialog. A failed reset asks again, as the SwiftUI dialog does.
+ * Why: the delete all progress confirmation: what goes and what stays, then the reset's progress and its check until
+ * the ViewModel closes the dialog. A failed reset asks again, as the SwiftUI dialog does.
  */
 export function DeleteProgressContent({ status, errorCount, events }: Props) {
   const { account: strings } = useMessages()

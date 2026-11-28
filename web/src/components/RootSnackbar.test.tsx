@@ -51,7 +51,7 @@ describe('RootSnackbar', () => {
     expect(screen.getByRole('status').textContent).toBe('')
   })
 
-  it('shows the message inside the last host mounted instead of at the root', () => {
+  it('shows the message inside the last host mounted, keeping the root region in the page, empty', () => {
     const view = render(
       <RootSnackbarProvider>
         <ShowButton text="Session ended" />
@@ -60,12 +60,13 @@ describe('RootSnackbar', () => {
         </section>
       </RootSnackbarProvider>,
     )
+    const [hostRegion, rootRegion] = screen.getAllByRole('status')
 
     fireEvent.click(screen.getByRole('button', { name: 'Show' }))
 
-    const statuses = screen.getAllByRole('status')
-    expect(statuses).toHaveLength(1)
-    expect(screen.getByRole('region', { name: 'dialog' }).textContent).toContain('Session ended')
+    expect(screen.getByRole('region', { name: 'dialog' }).contains(hostRegion ?? null)).toBe(true)
+    expect(hostRegion?.textContent).toContain('Session ended')
+    expect(rootRegion?.textContent).toBe('')
     act(() => {
       view.rerender(
         <RootSnackbarProvider>
@@ -73,7 +74,8 @@ describe('RootSnackbar', () => {
         </RootSnackbarProvider>,
       )
     })
-    expect(screen.getAllByRole('status')).toHaveLength(1)
+    expect(screen.getAllByRole('status')).toEqual([rootRegion])
+    expect(rootRegion?.textContent).toContain('Session ended')
   })
 
   it('ignores messages outside the provider', () => {

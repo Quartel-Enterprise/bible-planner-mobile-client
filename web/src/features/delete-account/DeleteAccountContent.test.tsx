@@ -49,6 +49,14 @@ describe('DeleteAccountContent', () => {
     expect((field as HTMLInputElement).value).toBe('dele')
   })
 
+  it('shows a loading bar instead of the keyword until it arrives', () => {
+    renderContent(aState({ confirmationKeyword: null }))
+
+    const field = screen.getByRole('textbox', { name: 'Loading' })
+    expect(field.getAttribute('placeholder')).toBeNull()
+    expect(screen.getByRole('alertdialog').textContent).not.toContain('Type')
+  })
+
   it('keeps Delete off until the ViewModel accepts the keyword', () => {
     const { events, rerender } = renderContent(aState())
     const confirm = screen.getByRole('button', { name: 'Delete account' })

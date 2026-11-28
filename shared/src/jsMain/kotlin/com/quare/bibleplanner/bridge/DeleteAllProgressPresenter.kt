@@ -21,7 +21,10 @@ class DeleteAllProgressPresenter {
         return JsWatch(watch::cancel)
     }
 
-    // Why: a reset that fails within one frame may never report its loading state, so the failure comes as its own call.
+    /*
+     * Why: a reset that fails within one frame may never report its loading state, so the failure comes as its own
+     * call.
+     */
     fun observeError(onError: () -> Unit): JsWatch {
         val watch = holder.viewModel.actionWatcher.observe { action ->
             when (action) {

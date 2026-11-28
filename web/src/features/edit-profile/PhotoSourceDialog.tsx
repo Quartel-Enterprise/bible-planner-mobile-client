@@ -1,4 +1,5 @@
 import { ProfilePhotoPresenter, type JsProfilePhotoState } from 'bibleplanner-shared'
+import { useState } from 'react'
 
 import { useRootSnackbar } from '@/components/RootSnackbar'
 import { useAction, usePresenter, useWatch } from '@/bridge/usePresenter'
@@ -15,12 +16,14 @@ import { ExpandedPhotoContent } from './ExpandedPhotoContent'
 function ProfilePhotoDialog({ isSheet }: { isSheet: boolean }) {
   const { account: strings } = useMessages()
   const showMessage = useRootSnackbar()
+  const [messageCount, setMessageCount] = useState(0)
   const presenter = usePresenter(() => new ProfilePhotoPresenter(isSheet))
   const state = useWatch(presenter, (p, onChange: (state: JsProfilePhotoState) => void) => p.observeState(onChange))
   useAction<ProfilePhotoPresenter, string>(
     presenter,
     (p, onMessage) => p.observeMessage(onMessage),
     (key) => {
+      setMessageCount((count) => count + 1)
       const text = photoMessageText(key, strings)
       if (text !== null) showMessage(text)
     },
@@ -29,7 +32,7 @@ function ProfilePhotoDialog({ isSheet }: { isSheet: boolean }) {
   return isSheet ? (
     <PhotoSourceContent state={state} events={presenter} />
   ) : (
-    <ExpandedPhotoContent state={state} events={presenter} />
+    <ExpandedPhotoContent state={state} messageCount={messageCount} events={presenter} />
   )
 }
 

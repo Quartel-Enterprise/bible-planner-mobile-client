@@ -1,5 +1,5 @@
 import { Check, LoaderCircle } from 'lucide-react'
-import { useCallback, useRef, type ReactNode, type RefObject } from 'react'
+import type { ReactNode, RefObject } from 'react'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -11,6 +11,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { useOnce } from '@/lib/useOnce'
 import { cn } from '@/lib/utils'
 import { useIsTopScreen } from '@/navigation/screenVisibility'
 
@@ -42,24 +43,6 @@ interface Props {
   initialFocus?: RefObject<HTMLElement | null>
   /** What goes between the description and the actions: a field, a list of consequences. */
   children?: ReactNode
-}
-
-const NOT_ANSWERED = Symbol('not answered')
-
-/*
- * Why: each answer pops the back stack or starts the ViewModel's work, so only the first is sent (Escape after Confirm
- * would pop the screen below too) until answerKey changes, when the ViewModel asks again.
- */
-function useAnswer(answerKey: unknown): (action: () => void) => void {
-  const answeredKey = useRef<unknown>(NOT_ANSWERED)
-  return useCallback(
-    (action: () => void) => {
-      if (Object.is(answeredKey.current, answerKey)) return
-      answeredKey.current = answerKey
-      action()
-    },
-    [answerKey],
-  )
 }
 
 function ProgressContent({ title, progress }: { title: string; progress: AccountDialogProgress }) {
@@ -100,7 +83,9 @@ export function AccountAlertDialog({
   initialFocus,
   children,
 }: Props) {
-  const answer = useAnswer(answerKey)
+  // Why: each answer pops the back stack or starts the ViewModel's work, so only the first is sent (Escape after
+  // Confirm would pop the screen below too) until answerKey changes, when the ViewModel asks again.
+  const answer = useOnce(answerKey)
   const isTop = useIsTopScreen()
   return (
     <AlertDialog

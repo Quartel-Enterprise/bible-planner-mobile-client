@@ -10,17 +10,19 @@ import type { ProfilePhotoEvents, ProfilePhotoState } from './model'
  * Why: the photo sheet, with the rows the shared sheet shows that the web can finish: going back to the provider's
  * photo and removing the shown one. Picking a new photo leads to the shared crop screen, which the web can't draw yet,
  * so the sheet says so instead of offering the gallery and the camera. Each row's change closes the sheet, so only the
- * first answer is sent.
+ * first row's answer is sent. Done and Escape have their own guard, so they still pop the route, once, after a row
+ * whose change never came.
  */
 export function PhotoSourceContent({ state, events }: { state: ProfilePhotoState | null; events: ProfilePhotoEvents }) {
   const { account: strings } = useMessages()
-  const once = useOnce()
+  const pick = useOnce()
+  const dismissOnce = useOnce()
   return (
     <SheetDialog
       title={strings.photo.title}
       doneLabel={strings.done}
       onDismiss={() => {
-        once(() => {
+        dismissOnce(() => {
           events.handleDismiss()
         })
       }}
@@ -32,7 +34,7 @@ export function PhotoSourceContent({ state, events }: { state: ProfilePhotoState
               icon={CircleUserRound}
               label={strings.photo.useProvider}
               onClick={() => {
-                once(() => {
+                pick(() => {
                   events.handleUseProviderPhotoClick()
                 })
               }}
@@ -44,7 +46,7 @@ export function PhotoSourceContent({ state, events }: { state: ProfilePhotoState
               label={strings.photo.remove}
               isDestructive
               onClick={() => {
-                once(() => {
+                pick(() => {
                   events.handleRemovePhotoClick()
                 })
               }}

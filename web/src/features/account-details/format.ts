@@ -27,10 +27,14 @@ export function deviceDetailLine(device: Device, messages: Messages, locale: Loc
   return device.locationLine ? `${device.locationLine} · ${relative}` : relative
 }
 
-/** The last login as the other UIs word it ("Today, 2:05 PM"), or the unknown mark. */
+/** The last login as the other UIs word it, always on a 24-hour clock ("Today, 14:05"), or the unknown mark. */
 export function lastLoginText(info: AccountInfo, messages: Messages, locale: Locale): string {
   const day = info.lastSignInDay ? relativeDateText(info.lastSignInDay, messages.releaseNotes, locale) : null
-  const time = formatLocalDateTime(info.lastSignInDateTime, locale, { timeStyle: 'short' })
+  const time = formatLocalDateTime(info.lastSignInDateTime, locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  })
   return day && time ? `${day}, ${time}` : messages.account.details.unknown
 }
 

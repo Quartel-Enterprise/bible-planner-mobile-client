@@ -25,6 +25,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { SkeletonText } from '@/features/profile/ProfileRow'
 import { useLocale, useMessages } from '@/i18n/I18nProvider'
 import { useOnce } from '@/lib/useOnce'
 import { cn } from '@/lib/utils'
@@ -35,10 +36,6 @@ const formFactorIcons: Record<string, LucideIcon> = {
   phone: Smartphone,
   tablet: Tablet,
   computer: Laptop,
-}
-
-function Skeleton({ className }: { className: string }) {
-  return <span aria-hidden className={cn('block animate-pulse rounded bg-muted', className)} />
 }
 
 function InfoRow({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
@@ -78,10 +75,10 @@ function SkeletonRows({ count }: { count: number }) {
     <div role="status" aria-label={loading}>
       {Array.from({ length: count }, (_, index) => (
         <div key={index} className="flex items-center gap-3.5 px-1 py-3">
-          <Skeleton className="size-6" />
+          <SkeletonText className="size-6" />
           <span className="flex flex-1 flex-col gap-1.5">
-            <Skeleton className="h-3 w-1/3" />
-            <Skeleton className="h-4 w-3/5" />
+            <SkeletonText className="h-3 w-1/3" />
+            <SkeletonText className="h-4 w-3/5" />
           </span>
         </div>
       ))}
@@ -92,7 +89,7 @@ function SkeletonRows({ count }: { count: number }) {
 function DeviceMenu({ device, events }: { device: Device; events: AccountDetailsEvents }) {
   const { account: strings } = useMessages()
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
@@ -176,7 +173,7 @@ function DevicesSection({ state, events }: { state: AccountDetailsState; events:
           {devices ? (
             <span className="text-xs text-muted-foreground">{strings.details.devicesActive(devices.length)}</span>
           ) : (
-            <Skeleton className="h-3 w-1/4" />
+            <SkeletonText className="h-3 w-1/4" />
           )}
         </span>
         <ChevronDown

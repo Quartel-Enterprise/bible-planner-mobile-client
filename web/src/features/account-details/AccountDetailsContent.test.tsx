@@ -24,7 +24,7 @@ describe('AccountDetailsContent', () => {
     const dialog = screen.getByRole('dialog', { name: 'Account details' })
     expect(dialog.textContent).toContain('Login method')
     expect(dialog.textContent).toContain('Google')
-    expect(dialog.textContent).toContain('Today, 2:05 PM')
+    expect(dialog.textContent).toContain('Today, 14:05')
     expect(dialog.textContent).toContain('Mar 9, 2025')
   })
 

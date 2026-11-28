@@ -17,8 +17,8 @@ class JsLogoutState internal constructor(
 )
 
 /*
- * Why: the sign out confirmation, a dialog route. Its ViewModel signs out and closes the route, staying open to ask again
- * when the pending changes can't sync or the sign out fails.
+ * Why: the sign out confirmation, a dialog route. Its ViewModel signs out and closes the route, staying open to ask
+ * again when the pending changes can't sync or the sign out fails.
  */
 class LogoutPresenter {
     private val holder = ViewModelHolder(LogoutViewModel::class) { KoinPlatform.getKoin().get() }

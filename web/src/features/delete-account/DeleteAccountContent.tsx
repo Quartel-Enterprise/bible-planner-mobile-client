@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input'
 import { AccountAlertDialog, type AccountDialogProgress } from '@/features/account/AccountAlertDialog'
 import { ConsequenceList } from '@/features/account/ConsequenceList'
 import { ErrorNotice } from '@/features/account/ErrorNotice'
+import { SkeletonText } from '@/features/profile/ProfileRow'
 import { useMessages } from '@/i18n/I18nProvider'
 import type { AccountMessages } from '@/i18n/messages'
 import { labelOf } from '@/lib/format'
@@ -26,16 +27,16 @@ function progressOf(state: DeleteAccountState, strings: AccountMessages): Accoun
 
 /*
  * Why: the delete account dialog: what goes, the subscription to cancel first for a Pro subscriber, and the keyword to
- * type, which the ViewModel checks to enable Delete. The field keeps what the user types and sends each change, and the
- * dialog shows the deletion's phases until the ViewModel closes it.
+ * type, which the ViewModel checks to enable Delete, its label a loading bar until the keyword arrives. The field keeps
+ * what the user types and sends each change, and the dialog shows the deletion's phases until the ViewModel closes it.
  */
 export function DeleteAccountContent({ state, errorCount, events }: Props) {
-  const { account: strings } = useMessages()
+  const { account: strings, loading } = useMessages()
   const [text, setText] = useState(state?.confirmationText ?? '')
   const inputId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   if (!state) return null
-  const keyword = state.confirmationKeyword ?? ''
+  const keyword = state.confirmationKeyword
   const store = state.subscriptionStore
   return (
     <AccountAlertDialog
@@ -75,13 +76,20 @@ export function DeleteAccountContent({ state, errorCount, events }: Props) {
       <p className="text-xs text-muted-foreground">{strings.deleteAccount.serversNote}</p>
       <div className="flex flex-col gap-2">
         <label htmlFor={inputId} className="text-sm text-muted-foreground">
-          {strings.deleteAccount.confirmationLabel(keyword)}
+          {keyword ? (
+            strings.deleteAccount.confirmationLabel(keyword)
+          ) : (
+            <>
+              <span className="sr-only">{loading}</span>
+              <SkeletonText className="h-4 w-40" />
+            </>
+          )}
         </label>
         <Input
           ref={inputRef}
           id={inputId}
           value={text}
-          placeholder={keyword}
+          placeholder={keyword ?? undefined}
           autoCapitalize="characters"
           autoComplete="off"
           spellCheck={false}
