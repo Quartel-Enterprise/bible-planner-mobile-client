@@ -7,8 +7,10 @@ import { usePresenter, useWatch } from '@/bridge/usePresenter'
 import { LoadingState } from '@/components/LoadingState'
 import { AnnotationsScreen } from '@/features/annotations/AnnotationsScreen'
 import { BibleVersionDialog } from '@/features/bible-version/BibleVersionDialog'
+import { ChapterStudyScreen } from '@/features/chapter-study/ChapterStudyScreen'
 import { ContactSupportDialog } from '@/features/contact-support/ContactSupportDialog'
 import { DayScreen } from '@/features/day/DayScreen'
+import { DayStudyScreen } from '@/features/day-study/DayStudyScreen'
 import { DeleteNotesDialog } from '@/features/delete-notes/DeleteNotesDialog'
 import { EditPlanStartDateDialog } from '@/features/edit-plan-start-date/EditPlanStartDateDialog'
 import { AppLanguageDialog } from '@/features/preferences/AppLanguageDialog'
@@ -27,6 +29,10 @@ function renderScreen(route: JsRoute, controls: ScreenControls) {
   if (route.kind === 'read' && route.read) return <ReadScreen route={route.read} />
   if (route.kind === 'release_notes') return <ReleaseNotesScreen />
   if (route.kind === 'annotations') return <AnnotationsScreen />
+  if (route.kind === 'chapter_study' && route.chapterStudy) {
+    return <ChapterStudyScreen route={route.chapterStudy} onBack={controls.onBack} />
+  }
+  if (route.kind === 'day_study' && route.dayStudy) return <DayStudyScreen route={route.dayStudy} onBack={controls.onBack} />
   return <UnsupportedRouteScreen onBack={controls.onBack} />
 }
 

@@ -11,6 +11,17 @@ export function bookName(bookId: string, bookNames: BookNames): string {
   return bookNames.get(bookId) ?? bookId
 }
 
+/** A passage's reference as the other UIs write it ("John 3:16-17"), or its chapter's ("John 3") without verses. */
+export function verseReference(
+  bookId: string,
+  chapterNumber: number,
+  verses: string | null | undefined,
+  bookNames: BookNames,
+): string {
+  const reference = `${bookName(bookId, bookNames)} ${String(chapterNumber)}`
+  return verses ? `${reference}:${verses}` : reference
+}
+
 /** The text of a key a presenter gives, or the key itself for one this app doesn't know yet. */
 export function labelOf<K extends string>(labels: Record<K, string>, key: string): string {
   return key in labels ? labels[key as K] : key

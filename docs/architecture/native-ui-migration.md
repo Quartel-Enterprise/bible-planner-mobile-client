@@ -287,6 +287,18 @@ web reader draws (no reading ruler or focused verse). The plan start date (`src/
 dialog with the browser's date input, closed like the sheets while a screen pushed over it covers it
 (`useIsTopScreen`). Each sheet sends its first dismissal only (`useOnce`), since a second would pop the entry below.
 
+The chapter and day studies are screens too (route kinds `"chapter_study"` and `"day_study"`), opened from the reader's
+study button and card and from the day's study row. `ChapterStudyPresenter` and `DayStudyPresenter` word both heroes in
+one `JsStudyHero` (badge, subtitle and button keys, the same choices as the Compose heroes), so `src/features/study`
+draws the hero with its free quota or Pro badge and lock, the generation's phases, and the offline or generic error with
+its retry for both. The chapter study (`src/features/chapter-study`) shows the summary, context, outline (back to the
+reader at those verses, as on a phone), people and places, key verse with sharing, cross references (the reader at
+them), reflection questions and the AI disclaimer, with a chat button in its header; the day study
+(`src/features/day-study`) shows its summary, context and questions tabs, with the ask the AI entry, and its notices in a
+snackbar. A day study generated earlier opens on its own: `JsDayStudyState.shouldAutoOpen` carries the condition of the
+Compose pane's effect, and the screen sends the same card click. Sharing, the chat, the login warning, the study unlock
+and the paywall still show the placeholder, but every click sends its `UiEvent`, so analytics stay the same.
+
 ### SwiftUI sheets
 
 A route the shared UI draws as a sheet (`getSheetPane()`) is drawn on iOS as a UIKit page sheet instead:
