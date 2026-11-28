@@ -19,3 +19,4 @@ None.
 ## Notes
 
 - Navigates to `LoginWarningNavRoute` with `reason = day_study`. Related: [screen_view](screen_view.md) (`login_warning` with `reason`) fires separately once the dialog becomes visible; [login_warning_shown](login_warning_shown.md), [login_warning_accepted](login_warning_accepted.md), and [login_warning_dismissed](login_warning_dismissed.md) cover the resulting funnel.
+- Only the study card on the Day screen sends it. The iOS app's SwiftUI Day screen opens the day study route instead of drawing that card, so iOS app versions from the SwiftUI Day screen on never send it; the route's own login check covers them.

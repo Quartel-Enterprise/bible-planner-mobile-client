@@ -77,7 +77,7 @@ fun initializeKoinForIos(
                     single { adsConsentDataSource }
                     single { downloadLiveActivity }
                     single { releaseNotesScreenFactory }
-                    single<NativeEntryProvider> { IosNativeEntryProvider() }
+                    single<NativeEntryProvider> { IosNativeEntryProvider(nativeScreenFactory) }
                     single<NativeTabContentProvider> { IosNativeTabContentProvider(nativeScreenFactory) }
                     factory<RequestInAppReview> {
                         RequestInAppReview {

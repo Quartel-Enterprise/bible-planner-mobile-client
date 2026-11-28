@@ -24,9 +24,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.core.books.util.getBookName
-import com.quare.bibleplanner.core.model.plan.PassageModel
-import com.quare.bibleplanner.feature.day.domain.model.ChapterClickStrategy
-import com.quare.bibleplanner.feature.day.domain.model.UpdateReadStatusOfPassageStrategy
+import com.quare.bibleplanner.feature.day.presentation.model.DayPassageRow
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiEvent
 
 // Why: the baseline profile journeys (tools/baseline-profile Journeys.kt) find the chapters by this tag.
@@ -34,12 +32,10 @@ private const val DAY_PASSAGES_TAG = "day_passages"
 
 @Composable
 internal fun DayPassagesCard(
-    passages: List<PassageModel>,
-    chapterReadStatus: Map<Pair<Int, Int>, Boolean>,
+    rows: List<DayPassageRow>,
     onEvent: (DayUiEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val rows = passages.toRows(chapterReadStatus)
     ElevatedCard(
         modifier = modifier
             .testTag(DAY_PASSAGES_TAG)
@@ -60,45 +56,9 @@ internal fun DayPassagesCard(
     }
 }
 
-// Why: a passage without chapters is a whole book, read and toggled as one row.
-private fun List<PassageModel>.toRows(chapterReadStatus: Map<Pair<Int, Int>, Boolean>): List<PassageRowModel> =
-    flatMapIndexed { passageIndex, passage ->
-        if (passage.chapters.isEmpty()) {
-            listOf(
-                PassageRowModel(
-                    passage = passage,
-                    chapter = null,
-                    isRead = passage.isRead,
-                    clickStrategy = ChapterClickStrategy.NavigateToFirstChapterOfTheBook(
-                        bookId = passage.bookId,
-                        isChapterRead = passage.isRead,
-                    ),
-                    toggleStrategy = UpdateReadStatusOfPassageStrategy.EntireBook(passageIndex),
-                ),
-            )
-        } else {
-            passage.chapters.mapIndexed { chapterIndex, chapter ->
-                PassageRowModel(
-                    passage = passage,
-                    chapter = chapter,
-                    isRead = chapterReadStatus[passageIndex to chapterIndex] == true,
-                    clickStrategy = ChapterClickStrategy.NavigateToChapter(
-                        bookId = passage.bookId,
-                        isChapterRead = passage.isRead,
-                        chapterNumber = chapter.number,
-                    ),
-                    toggleStrategy = UpdateReadStatusOfPassageStrategy.Chapter(
-                        passageIndex = passageIndex,
-                        chapterIndex = chapterIndex,
-                    ),
-                )
-            }
-        }
-    }
-
 @Composable
 private fun PassageRow(
-    row: PassageRowModel,
+    row: DayPassageRow,
     onEvent: (DayUiEvent) -> Unit,
 ) {
     val bookName = row.passage.bookId.getBookName()

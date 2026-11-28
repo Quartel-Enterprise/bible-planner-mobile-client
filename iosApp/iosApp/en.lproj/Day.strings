@@ -1,0 +1,31 @@
+/* Strings of the SwiftUI day screen (a reading plan day). Plurals are in Day.stringsdict. */
+
+"day_title" = "Day %ld";
+"week_title" = "Week %ld";
+"back" = "Back";
+"ask_ai" = "Ask the AI";
+"mark_day_read" = "Mark as Read";
+"mark_day_unread" = "Mark as Unread";
+"passages_section" = "Passages";
+"verses_range" = "Verses %1$ld–%2$ld";
+"status_read" = "Read";
+"status_unread" = "Unread";
+"mark_passage_read" = "Mark %@ as read";
+"mark_passage_unread" = "Mark %@ as unread";
+"open_chapter_hint" = "Opens the chapter";
+"study_title" = "Daily study";
+"study_subtitle" = "Overview of this day's passages";
+"planned_read_date" = "Planned Read Date";
+"completed_date" = "Completed Date";
+"no_date_set" = "No date set";
+"edit_completed_date" = "Edit Completed Date";
+"select_time" = "Select Time";
+"notes" = "Notes";
+"notes_placeholder" = "Write your personal notes about the day's passages…";
+"clear_notes" = "Clear Notes";
+"nothing_to_delete" = "There's nothing to delete yet";
+"failed_to_toggle_chapter" = "Failed to toggle chapter read status";
+"ok" = "OK";
+"cancel" = "Cancel";
+"next" = "Next";
+"done" = "Done";
