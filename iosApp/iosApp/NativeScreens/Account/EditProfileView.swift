@@ -1,0 +1,60 @@
+import Observation
+import Shared
+import SwiftUI
+
+/// Keeps the edit profile ViewModel for the sheet's lifetime and opens the route its actions name.
+final class EditProfileScreenModel {
+    private let connection = ViewModelConnection<EditProfileViewModel> {
+        try NativeViewModels.shared.createEditProfile()
+    }
+
+    init() {
+        connection.watch { viewModel in
+            // The shared sheet swaps itself for the name dialog or the photo sheet, as this does.
+            [viewModel.actionWatcher.observe { action in NativeNavigator.shared.navigateReplacingTop(route: action.route) }]
+        }
+    }
+
+    func send(_ event: EditProfileUiEvent) {
+        connection.viewModel?.onEvent(event: event)
+    }
+
+    /// The shared sheet closes itself, without telling its ViewModel.
+    func close() {
+        NativeNavigator.shared.navigateBack()
+    }
+
+    func clear() {
+        connection.clear()
+    }
+}
+
+/// The edit profile sheet: change the name or the photo.
+struct EditProfileView: View {
+    let model: EditProfileScreenModel
+    @State private var localization = NativeLocalization.current()
+
+    var body: some View {
+        let strings = AccountText(localization: localization)
+        SheetNavigation(
+            title: strings.text("edit_profile_title"),
+            doneTitle: strings.text("done"),
+            onDone: model.close
+        ) {
+            List {
+                Button {
+                    model.send(EditProfileUiEventOnChangeNameClick.shared)
+                } label: {
+                    Label(strings.text("edit_profile_change_name"), systemImage: "person.text.rectangle")
+                }
+                Button {
+                    model.send(EditProfileUiEventOnChangeImageClick.shared)
+                } label: {
+                    Label(strings.text("edit_profile_change_image"), systemImage: "camera")
+                }
+            }
+        }
+        .environment(\.locale, localization.locale)
+        .followingAppLanguage($localization)
+    }
+}

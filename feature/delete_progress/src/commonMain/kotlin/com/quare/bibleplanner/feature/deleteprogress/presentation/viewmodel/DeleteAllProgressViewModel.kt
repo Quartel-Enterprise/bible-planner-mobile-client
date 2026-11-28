@@ -3,6 +3,7 @@ package com.quare.bibleplanner.feature.deleteprogress.presentation.viewmodel
 import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.books.domain.usecase.ResetAllProgressUseCase
 import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.core.utils.suspendRunCatching
@@ -26,6 +27,9 @@ class DeleteAllProgressViewModel internal constructor(
 
     val uiState: StateFlow<DeleteAllProgressUiState>
         field = MutableStateFlow<DeleteAllProgressUiState>(DeleteAllProgressUiState.Idle)
+
+    // Why: SwiftUI can't collect a Flow; it observes the screen through this, built only when it asks for it.
+    val stateWatcher: FlowWatcher<DeleteAllProgressUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
 
     override fun handleEvent(event: DeleteAllProgressUiEvent) {
         when (event) {

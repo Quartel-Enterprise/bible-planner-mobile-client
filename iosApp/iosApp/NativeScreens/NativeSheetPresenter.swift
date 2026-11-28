@@ -2,6 +2,18 @@ import Shared
 import SwiftUI
 import UIKit
 
+/// How a shared sheet or dialog route shows over the Compose root.
+enum NativePresentationStyle {
+    /// A page sheet resting at these heights, with a grabber.
+    case sheet(detents: [UISheetPresentationController.Detent])
+    /// A clear layer over the whole screen, for a system alert or a progress card over the screens below.
+    case dialog
+
+    static var resizableSheet: NativePresentationStyle {
+        .sheet(detents: [.medium(), .large()])
+    }
+}
+
 /// Presents a SwiftUI screen as a system sheet over the Compose root, for a route the shared UI draws as a sheet.
 ///
 /// Compose decides when it shows (see `NativeSheetContent`); this only waits for UIKit to be ready. A swipe down is
@@ -12,18 +24,32 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
 
     let viewController: UIViewController
     private let onUserDismiss: () -> Void
+    private let canUserDismiss: () -> Bool
     private weak var host: UIViewController?
     private var isWanted = false
 
-    init(rootView: some View, onUserDismiss: @escaping () -> Void) {
+    init(
+        rootView: some View,
+        style: NativePresentationStyle = .resizableSheet,
+        canUserDismiss: @escaping () -> Bool = { true },
+        onUserDismiss: @escaping () -> Void
+    ) {
         let hostingController = UIHostingController(rootView: rootView)
-        hostingController.modalPresentationStyle = .pageSheet
-        if let sheet = hostingController.sheetPresentationController {
-            sheet.detents = [.medium(), .large()]
-            sheet.prefersGrabberVisible = true
+        switch style {
+        case let .sheet(detents):
+            hostingController.modalPresentationStyle = .pageSheet
+            if let sheet = hostingController.sheetPresentationController {
+                sheet.detents = detents
+                sheet.prefersGrabberVisible = true
+            }
+        case .dialog:
+            hostingController.modalPresentationStyle = .overFullScreen
+            hostingController.modalTransitionStyle = .crossDissolve
+            hostingController.view.backgroundColor = .clear
         }
         viewController = hostingController
         self.onUserDismiss = onUserDismiss
+        self.canUserDismiss = canUserDismiss
         super.init()
         hostingController.presentationController?.delegate = self
     }
@@ -37,6 +63,11 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
     func dismiss() {
         isWanted = false
         dismissWhenReady()
+    }
+
+    /// A sheet whose work can't be left halfway (an account being deleted) refuses the swipe down.
+    func presentationControllerShouldDismiss(_ presentationController: UIPresentationController) -> Bool {
+        canUserDismiss()
     }
 
     func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
@@ -99,8 +130,19 @@ final class SwiftUISheetScreen: NativeSheetScreen {
         presenter.viewController
     }
 
-    init(rootView: some View, onUserDismiss: @escaping () -> Void, onDispose: @escaping () -> Void) {
-        presenter = NativeSheetPresenter(rootView: rootView, onUserDismiss: onUserDismiss)
+    init(
+        rootView: some View,
+        style: NativePresentationStyle = .resizableSheet,
+        canUserDismiss: @escaping () -> Bool = { true },
+        onUserDismiss: @escaping () -> Void,
+        onDispose: @escaping () -> Void
+    ) {
+        presenter = NativeSheetPresenter(
+            rootView: rootView,
+            style: style,
+            canUserDismiss: canUserDismiss,
+            onUserDismiss: onUserDismiss
+        )
         self.onDispose = onDispose
     }
 

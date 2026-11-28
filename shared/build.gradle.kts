@@ -50,6 +50,13 @@ kotlin {
             export(projects.core.provider.platform)
             export(projects.core.preferences.studySuggestion)
             export(projects.core.utils)
+            export(projects.feature.accountDetails)
+            export(projects.feature.editProfile)
+            export(projects.feature.logout)
+            export(projects.feature.deleteAccount)
+            export(projects.feature.deleteProgress)
+            export(projects.core.date)
+            export(projects.core.devices)
         }
     }
 
@@ -92,6 +99,12 @@ kotlin {
         iosMain.dependencies {
             implementation(libs.androidx.sqlite.bundled)
             implementation(libs.quare.loadable)
+
+            // Why: the SwiftUI account screens reach these modules' types through the Shared framework.
+            api(projects.feature.accountDetails)
+            api(projects.feature.editProfile)
+            api(projects.core.date)
+            api(projects.core.devices)
         }
 
         // Why: the bridge package exports the presenters React uses, see docs/architecture/native-ui-migration.md.
