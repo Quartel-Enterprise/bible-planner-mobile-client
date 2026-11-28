@@ -12,25 +12,26 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
 
     let viewController: UIViewController
     private let onUserDismiss: () -> Void
+    private let isSheet: Bool
     private weak var host: UIViewController?
     private var isWanted = false
 
     /// Presents any controller as it is, such as an alert for a route the shared UI draws as a dialog.
-    init(viewController: UIViewController, onUserDismiss: @escaping () -> Void) {
-        self.viewController = viewController
-        self.onUserDismiss = onUserDismiss
-        super.init()
+    convenience init(viewController: UIViewController, onUserDismiss: @escaping () -> Void) {
+        self.init(viewController: viewController, isSheet: false, onUserDismiss: onUserDismiss)
     }
 
     convenience init(rootView: some View, onUserDismiss: @escaping () -> Void) {
         let hostingController = UIHostingController(rootView: rootView)
         hostingController.modalPresentationStyle = .pageSheet
-        if let sheet = hostingController.sheetPresentationController {
-            sheet.detents = [.medium(), .large()]
-            sheet.prefersGrabberVisible = true
-        }
-        self.init(viewController: hostingController, onUserDismiss: onUserDismiss)
-        hostingController.presentationController?.delegate = self
+        self.init(viewController: hostingController, isSheet: true, onUserDismiss: onUserDismiss)
+    }
+
+    private init(viewController: UIViewController, isSheet: Bool, onUserDismiss: @escaping () -> Void) {
+        self.viewController = viewController
+        self.isSheet = isSheet
+        self.onUserDismiss = onUserDismiss
+        super.init()
     }
 
     func present(from host: UIViewController) {
@@ -74,7 +75,19 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
             retry { [weak self] in self?.presentWhenReady() }
             return
         }
+        configureSheet()
         presenter.present(viewController, animated: true)
+    }
+
+    /// Set before every presentation: a sheet that stepped aside and comes back may get a new presentation
+    /// controller, which would lose the detents and the delegate that reports a swipe down.
+    private func configureSheet() {
+        guard isSheet else { return }
+        if let sheet = viewController.sheetPresentationController {
+            sheet.detents = [.medium(), .large()]
+            sheet.prefersGrabberVisible = true
+        }
+        viewController.presentationController?.delegate = self
     }
 
     /// Retries hold the presenter strongly: Compose may drop the screen while the sheet still slides in, and a sheet

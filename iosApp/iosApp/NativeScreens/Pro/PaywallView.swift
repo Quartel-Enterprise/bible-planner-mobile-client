@@ -117,12 +117,7 @@ private struct PaywallHero: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            Image(systemName: "crown.fill")
-                .font(.system(size: 30, weight: .semibold))
-                .foregroundStyle(Color.accentColor)
-                .frame(width: 64, height: 64)
-                .background(Color.accentColor.opacity(0.15), in: RoundedRectangle(cornerRadius: 18))
-                .accessibilityHidden(true)
+            AccentIconTile(systemImage: "crown.fill")
             (Text(strings.text("title_become")) + Text(" ") + Text(strings.text("title_pro")).foregroundStyle(.tint))
                 .font(.largeTitle.bold())
                 .multilineTextAlignment(.center)

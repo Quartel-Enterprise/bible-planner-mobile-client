@@ -80,7 +80,7 @@ enum ProScreens {
         model.followState { viewModel, onEach in
             viewModel.stateWatcher.observe { state in
                 onEach(state)
-                // Without an active subscription there is nothing to show, so the sheet closes, as on Compose.
+                // Without an active subscription there is nothing to show (Compose draws no dialog), so it closes.
                 if state is SubscriptionDetailsUiStateError {
                     closeOnce()
                 }

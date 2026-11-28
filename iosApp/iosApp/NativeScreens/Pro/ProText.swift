@@ -152,7 +152,8 @@ struct ProText: Equatable, LocalizedStringTable {
         components.day = day[2]
         components.hour = time.first.map { Int($0) } ?? 0
         components.minute = time.count > 1 ? Int(time[1]) : 0
-        guard let date = Calendar.current.date(from: components) else { return kotlinIsoDateTime }
+        // Kotlin's dates are Gregorian, while `Calendar.current` can be Buddhist or Japanese.
+        guard let date = DayPickerDates.localCalendar.date(from: components) else { return kotlinIsoDateTime }
         return date.formatted(.dateTime.day().month(.abbreviated).year().hour().minute().locale(locale))
     }
 

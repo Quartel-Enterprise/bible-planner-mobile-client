@@ -15,7 +15,7 @@ struct SubscriptionDetailsView: View {
                 if let loaded = model.state as? SubscriptionDetailsUiStateLoaded {
                     details(loaded, strings: strings)
                 } else {
-                    // The Error state closes the sheet from SubscriptionDetailsScreens; only loading reaches here.
+                    // The Error state closes the sheet from ProScreens; only loading reaches here.
                     ProgressView()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
