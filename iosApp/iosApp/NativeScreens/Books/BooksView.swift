@@ -1,0 +1,295 @@
+import Shared
+import SwiftUI
+
+/// The Books tab: the books by group and testament, with search, filters, sorting and a list or grid layout.
+struct BooksView: View {
+    let model: BooksScreenModel
+    @State private var localization = NativeLocalization.current()
+    @State private var groupTitles: [String: String] = [:]
+    @State private var testamentTitles: [String: String] = [:]
+    @State private var searchText = ""
+
+    var body: some View {
+        let strings = BooksText(localization: localization, groupTitles: groupTitles, testamentTitles: testamentTitles)
+        BooksContent(
+            state: model.state,
+            scrollToTopRequest: model.scrollToTopRequest,
+            strings: strings,
+            onEvent: model.send
+        )
+        .navigationTitle(strings.text("title"))
+        .searchable(
+            text: $searchText,
+            placement: .navigationBarDrawer(displayMode: .always),
+            prompt: Text(strings.text("search_prompt"))
+        )
+        .onChange(of: searchText) { _, query in
+            model.send(BooksUiEventOnSearchQueryChange(query: query))
+        }
+        .environment(\.locale, localization.locale)
+        .task(id: localization.languageTag) {
+            // Runs on the main actor, which Kotlin suspend functions called from Swift require.
+            if let titles = try? await NativeBookNames.shared.loadGroupTitles() {
+                groupTitles = titles
+            }
+            if let titles = try? await NativeBookNames.shared.loadTestamentTitles() {
+                testamentTitles = titles
+            }
+        }
+        .followingAppLanguage($localization)
+    }
+}
+
+private enum RowID {
+    static let top = "books_top"
+}
+
+private struct BooksContent: View {
+    /// Keeps the grid's cards and the list's rows from stretching across a wide iPad screen.
+    private let regularContentMaxWidth: CGFloat = 900
+
+    let state: (any BooksUiState)?
+    let scrollToTopRequest: Int
+    let strings: BooksText
+    let onEvent: (BooksUiEvent) -> Void
+
+    @State private var contentWidth: CGFloat = 0
+
+    var body: some View {
+        if let success = state as? BooksUiStateSuccess {
+            ScrollViewReader { proxy in
+                layout(state: success)
+                    .overlay {
+                        if isEmpty(success) {
+                            ContentUnavailableView(
+                                strings.text("empty_title"),
+                                systemImage: "book.closed",
+                                description: Text(strings.text("empty_message"))
+                            )
+                        }
+                    }
+                    .onChange(of: scrollToTopRequest) {
+                        withAnimation {
+                            proxy.scrollTo(RowID.top, anchor: .top)
+                        }
+                    }
+            }
+            .toolbar { toolbarContent(state: success) }
+        } else {
+            ProgressView()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    private func isEmpty(_ state: BooksUiStateSuccess) -> Bool {
+        state.shouldShowTestamentToggle ? state.visibleGroups.isEmpty : state.filteredBooks.isEmpty
+    }
+
+    @ViewBuilder
+    private func layout(state: BooksUiStateSuccess) -> some View {
+        switch BookLayoutKind(state.layoutFormat) {
+        case .list: list(state: state)
+        case .grid: grid(state: state)
+        }
+    }
+
+    // MARK: List
+
+    private func list(state: BooksUiStateSuccess) -> some View {
+        List {
+            if state.shouldShowTestamentToggle {
+                Section {
+                    testamentPicker(state: state)
+                        .id(RowID.top)
+                }
+                ForEach(state.visibleGroups, id: \.groupKey) { presentationGroup in
+                    Section(strings.groupTitle(presentationGroup.group)) {
+                        bookRows(presentationGroup.books, state: state)
+                    }
+                }
+            } else if !state.filteredBooks.isEmpty {
+                Section {
+                    bookRows(state.filteredBooks, state: state)
+                } header: {
+                    Text(strings.booksCount(state.filteredBooks.count))
+                        .id(RowID.top)
+                }
+            }
+        }
+        .listStyle(.insetGrouped)
+        .contentMargins(.horizontal, listHorizontalMargin, for: .scrollContent)
+        .onGeometryChange(for: CGFloat.self) { geometry in
+            geometry.size.width
+        } action: { width in
+            contentWidth = width
+        }
+    }
+
+    private func bookRows(_ books: [BookPresentationModel], state: BooksUiStateSuccess) -> some View {
+        ForEach(books, id: \.id) { book in
+            BookRow(book: book, searchQuery: state.searchQuery, strings: strings, onEvent: onEvent)
+        }
+    }
+
+    // MARK: Grid
+
+    private func grid(state: BooksUiStateSuccess) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                if state.shouldShowTestamentToggle {
+                    testamentPicker(state: state)
+                        .id(RowID.top)
+                } else if !state.filteredBooks.isEmpty {
+                    gridHeader(strings.booksCount(state.filteredBooks.count))
+                        .id(RowID.top)
+                }
+                LazyVGrid(
+                    columns: [GridItem(.adaptive(minimum: 150), spacing: 12)],
+                    alignment: .leading,
+                    spacing: 12
+                ) {
+                    if state.shouldShowTestamentToggle {
+                        ForEach(state.visibleGroups, id: \.groupKey) { presentationGroup in
+                            Section {
+                                bookCards(presentationGroup.books, state: state)
+                            } header: {
+                                gridHeader(strings.groupTitle(presentationGroup.group))
+                            }
+                        }
+                    } else {
+                        bookCards(state.filteredBooks, state: state)
+                    }
+                }
+            }
+            .padding()
+            .frame(maxWidth: regularContentMaxWidth)
+            .frame(maxWidth: .infinity)
+        }
+        .background(Color(uiColor: .systemGroupedBackground))
+    }
+
+    private func bookCards(_ books: [BookPresentationModel], state: BooksUiStateSuccess) -> some View {
+        ForEach(books, id: \.id) { book in
+            BookCard(book: book, searchQuery: state.searchQuery, strings: strings, onEvent: onEvent)
+        }
+    }
+
+    private func gridHeader(_ title: String) -> some View {
+        Text(title)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 12)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Centers the list in a readable column on a wide iPad screen, as the grid does.
+    private var listHorizontalMargin: CGFloat {
+        max((contentWidth - regularContentMaxWidth) / 2, 0)
+    }
+
+    // MARK: Testament
+
+    private func testamentPicker(state: BooksUiStateSuccess) -> some View {
+        let selectedFilter = state.selectedTestamentFilter
+        let selection = Binding<BookTestamentFilter>(
+            get: { selectedFilter },
+            set: { filter in
+                if filter != selectedFilter {
+                    onEvent(BooksUiEventOnTestamentSelect(testamentFilter: filter))
+                }
+            }
+        )
+        // Segments while the three testaments fit on one line, a menu otherwise.
+        return ViewThatFits(in: .horizontal) {
+            testamentPicker(selection: selection)
+                .pickerStyle(.segmented)
+            testamentPicker(selection: selection)
+                .pickerStyle(.menu)
+        }
+    }
+
+    private func testamentPicker(selection: Binding<BookTestamentFilter>) -> some View {
+        Picker(strings.text("testament"), selection: selection) {
+            ForEach(BookTestamentFilter.entries, id: \.self) { filter in
+                Text(strings.testamentTitle(filter))
+                    .tag(filter)
+            }
+        }
+    }
+
+    // MARK: Toolbar
+
+    @ToolbarContentBuilder
+    private func toolbarContent(state: BooksUiStateSuccess) -> some ToolbarContent {
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            filterMenu(state: state)
+            viewOptionsMenu(state: state)
+        }
+    }
+
+    private func filterMenu(state: BooksUiStateSuccess) -> some View {
+        let isFiltering = state.filterOptions.contains { $0.isSelected }
+        return Menu {
+            ForEach(state.filterOptions, id: \.type) { option in
+                if let kind = BookFilterKind(option.type) {
+                    Toggle(isOn: Binding(
+                        get: { option.isSelected },
+                        set: { _ in onEvent(BooksUiEventOnToggleFilter(filterType: option.type)) }
+                    )) {
+                        Label(strings.filterTitle(kind), systemImage: strings.filterSymbol(kind))
+                    }
+                }
+            }
+        } label: {
+            Label(
+                strings.text("filter"),
+                systemImage: isFiltering
+                    ? "line.3.horizontal.decrease.circle.fill"
+                    : "line.3.horizontal.decrease.circle"
+            )
+        }
+    }
+
+    private func viewOptionsMenu(state: BooksUiStateSuccess) -> some View {
+        let selectedLayout = state.layoutFormat
+        let layoutSelection = Binding<BookLayoutFormat>(
+            get: { selectedLayout },
+            set: { format in
+                if format != selectedLayout {
+                    onEvent(BooksUiEventOnLayoutFormatSelect(layoutFormat: format))
+                }
+            }
+        )
+        return Menu {
+            Picker(strings.text("layout"), selection: layoutSelection) {
+                ForEach(BookLayoutFormat.entries, id: \.self) { format in
+                    let kind = BookLayoutKind(format)
+                    Label(strings.layoutTitle(kind), systemImage: strings.layoutSymbol(kind))
+                        .tag(format)
+                }
+            }
+            .pickerStyle(.inline)
+            Section(strings.text("sort_by")) {
+                ForEach(BookSortOrder.entries, id: \.self) { order in
+                    sortToggle(order: order, selectedOrder: state.sortOrder)
+                }
+            }
+        } label: {
+            Label(strings.text("view_options"), systemImage: "ellipsis.circle")
+        }
+    }
+
+    @ViewBuilder
+    private func sortToggle(order: BookSortOrder, selectedOrder: BookSortOrder?) -> some View {
+        if let kind = BookSortKind(order) {
+            // Picking the selected order again clears it, back to the canonical order.
+            Toggle(isOn: Binding(
+                get: { order == selectedOrder },
+                set: { _ in onEvent(BooksUiEventOnSortOrderSelect(sortOrder: order)) }
+            )) {
+                Label(strings.sortTitle(kind), systemImage: strings.sortSymbol(kind))
+            }
+        }
+    }
+}

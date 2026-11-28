@@ -1,4 +1,3 @@
-import Combine
 import Shared
 import SwiftUI
 
@@ -20,15 +19,7 @@ struct ReadingPlanView: View {
                     bookNames = names
                 }
             }
-            .onReceive(
-                NotificationCenter.default
-                    .publisher(for: UserDefaults.didChangeNotification)
-                    .receive(on: DispatchQueue.main)
-            ) { _ in
-                // Any defaults write posts this; only a new AppleLanguages, set by the app language screen, matters.
-                guard NativeLocalization.currentLanguageTag() != localization.languageTag else { return }
-                localization = NativeLocalization.current()
-            }
+            .followingAppLanguage($localization)
     }
 
     private var noProgressAlertBinding: Binding<Bool> {

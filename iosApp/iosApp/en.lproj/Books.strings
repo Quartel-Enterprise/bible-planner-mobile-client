@@ -1,0 +1,25 @@
+/* Strings of the SwiftUI books screen (the Books tab). Plurals are in Books.stringsdict. Book names, group
+   titles and testament titles come from the shared Compose resources through NativeBookNames. */
+
+"title" = "Books";
+"search_prompt" = "Search Books";
+"testament" = "Testament";
+"testament_all" = "All";
+"filter" = "Filter";
+"filter_read" = "Read";
+"filter_unread" = "Unread";
+"filter_favorites" = "Favorites";
+"view_options" = "View Options";
+"layout" = "Layout";
+"layout_list" = "List";
+"layout_grid" = "Grid";
+"sort_by" = "Sort By";
+"sort_alphabetical_ascending" = "Name (A–Z)";
+"sort_alphabetical_descending" = "Name (Z–A)";
+"favorite" = "Favorite";
+"favorite_add" = "Add to Favorites";
+"favorite_remove" = "Remove from Favorites";
+"completed" = "Completed";
+"progress_accessibility" = "%1$@ chapters, %2$@";
+"empty_title" = "No Books Found";
+"empty_message" = "Try another search or turn off a filter.";

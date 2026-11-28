@@ -13,7 +13,10 @@ import bibleplanner.core.books.generated.resources.pauline_epistles
 import bibleplanner.core.books.generated.resources.pentateuch
 import bibleplanner.core.books.generated.resources.revelation
 import bibleplanner.core.books.generated.resources.wisdom_books
+import com.quare.bibleplanner.core.books.presentation.mapper.BookGroupMapper
+import com.quare.bibleplanner.core.model.book.BookId
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 
 // Why: the models stay plain Kotlin for SwiftUI, which maps them to its own text; Compose reads the titles here.
 val BookGroup.titleRes: StringResource
@@ -35,3 +38,16 @@ val BookTestament.titleRes: StringResource
         BookTestament.OldTestament -> Res.string.old_testament
         BookTestament.NewTestament -> Res.string.new_testament
     }
+
+// Why: the SwiftUI screens read the group titles from these shared resources too, in the language Compose uses.
+suspend fun getBookGroupTitles(): Map<BookGroup, String> {
+    val bookGroupMapper = BookGroupMapper()
+    return BookId.entries
+        .map(bookGroupMapper::fromBookId)
+        .distinct()
+        .associateWith { group -> getString(group.titleRes) }
+}
+
+suspend fun getBookTestamentTitles(): Map<BookTestament, String> = BookTestament.entries.associateWith { testament ->
+    getString(testament.titleRes)
+}
