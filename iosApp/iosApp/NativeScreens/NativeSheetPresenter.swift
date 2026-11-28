@@ -34,6 +34,8 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
     private let presentation: NativePresentation
     private let onUserDismiss: () -> Void
     private let canUserDismiss: () -> Bool
+    /// How the hosted SwiftUI screen shows, or nil for a controller presented as it is (a system alert).
+    private let style: NativePresentationStyle?
     private weak var host: UIViewController?
     private var isWanted = false
     /// Waiting for the sheet to finish sliding away, or to be gone already.
@@ -48,12 +50,8 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
         let presentation = NativePresentation()
         let hostingController = UIHostingController(rootView: rootView.environment(presentation))
         switch style {
-        case let .sheet(detents):
+        case .sheet:
             hostingController.modalPresentationStyle = .pageSheet
-            if let sheet = hostingController.sheetPresentationController {
-                sheet.detents = detents
-                sheet.prefersGrabberVisible = true
-            }
         case .dialog:
             hostingController.modalPresentationStyle = .overFullScreen
             hostingController.modalTransitionStyle = .crossDissolve
@@ -61,35 +59,39 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
         }
         self.init(
             viewController: hostingController,
+            style: style,
             presentation: presentation,
             canUserDismiss: canUserDismiss,
             onUserDismiss: onUserDismiss
         )
-        hostingController.presentationController?.delegate = self
     }
 
-    /// Presents a ready UIKit controller the same way, such as a `UIAlertController`, which UIKit dismisses itself
-    /// when one of its buttons is tapped, so it has no swipe down to report.
-    convenience init(viewController: UIViewController) {
+    /// Presents any controller as it is, such as a system alert for a route the shared UI draws as a dialog. It only
+    /// closes through its own buttons, which reach the ViewModel, so nothing reports a swipe down.
+    convenience init(viewController: UIViewController, onUserDismiss: @escaping () -> Void = {}) {
         self.init(
             viewController: viewController,
+            style: nil,
             presentation: NativePresentation(),
             canUserDismiss: { true },
-            onUserDismiss: {}
+            onUserDismiss: onUserDismiss
         )
     }
 
     private init(
         viewController: UIViewController,
+        style: NativePresentationStyle?,
         presentation: NativePresentation,
         canUserDismiss: @escaping () -> Bool,
         onUserDismiss: @escaping () -> Void
     ) {
         self.viewController = viewController
+        self.style = style
         self.presentation = presentation
         self.onUserDismiss = onUserDismiss
         self.canUserDismiss = canUserDismiss
         super.init()
+        configurePresentation()
     }
 
     func present(from host: UIViewController) {
@@ -146,9 +148,21 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
             retry { [weak self] in self?.presentWhenReady() }
             return
         }
+        configurePresentation()
         presenter.present(viewController, animated: true) { [weak self] in
             self?.presentation.isOnScreen = true
         }
+    }
+
+    /// Set before every presentation: a sheet that stepped aside and comes back may get a new presentation
+    /// controller, which would lose the detents and the delegate that reports a swipe down.
+    private func configurePresentation() {
+        guard let style else { return }
+        if case let .sheet(detents) = style, let sheet = viewController.sheetPresentationController {
+            sheet.detents = detents
+            sheet.prefersGrabberVisible = true
+        }
+        viewController.presentationController?.delegate = self
     }
 
     /// Retries hold the presenter strongly: Compose may drop the screen while the sheet still slides in, and a sheet
@@ -190,20 +204,27 @@ class SwiftUISheetScreen: NativeSheetScreen {
         presenter.viewController
     }
 
-    init(
+    init(presenter: NativeSheetPresenter, onDispose: @escaping () -> Void) {
+        self.presenter = presenter
+        self.onDispose = onDispose
+    }
+
+    convenience init(
         rootView: some View,
         style: NativePresentationStyle = .resizableSheet,
         canUserDismiss: @escaping () -> Bool = { true },
         onUserDismiss: @escaping () -> Void = {},
         onDispose: @escaping () -> Void
     ) {
-        presenter = NativeSheetPresenter(
-            rootView: rootView,
-            style: style,
-            canUserDismiss: canUserDismiss,
-            onUserDismiss: onUserDismiss
+        self.init(
+            presenter: NativeSheetPresenter(
+                rootView: rootView,
+                style: style,
+                canUserDismiss: canUserDismiss,
+                onUserDismiss: onUserDismiss
+            ),
+            onDispose: onDispose
         )
-        self.onDispose = onDispose
     }
 
     func present(host: UIViewController) {
@@ -214,8 +235,9 @@ class SwiftUISheetScreen: NativeSheetScreen {
         presenter.dismiss()
     }
 
-    /// For Kotlin to keep the route's entry until the sheet has slid away.
-    func dismissSheet(onDismissed: @escaping () -> Void) {
+    /// For Kotlin to keep the route's entry until the sheet has slid away. `@objc` because only `NativeLoginScreen`
+    /// asks for it, and a subclass doesn't expose a method to an `@objc` protocol on its own.
+    @objc func dismissSheet(onDismissed: @escaping () -> Void) {
         presenter.dismiss(onDismissed: onDismissed)
     }
 

@@ -1,0 +1,29 @@
+/* Strings of the SwiftUI donation sheet and its PIX QR code. */
+
+/* Donation */
+"donation_title" = "Apoya este proyecto";
+"donation_description" = "Tu apoyo ayuda a mantener los servidores funcionando y a difundir la palabra. Toda contribución ayuda.";
+"bitcoin" = "Bitcoin";
+"bitcoin_description" = "On-chain y Lightning";
+"usdt" = "USDT";
+"usdt_description" = "ERC20 / TRC20";
+"pix" = "Pix brasileño";
+"pix_description" = "Clave Aleatoria y Código QR";
+"gh_sponsors" = "GitHub Sponsors";
+"gh_sponsors_description" = "Mensual o pago único";
+"maybe_later" = "Quizás más tarde";
+"onchain" = "On-chain";
+"lightning" = "Lightning Network";
+"trc20" = "TRC20";
+"erc20" = "ERC20";
+"address_copied" = "Dirección copiada";
+"copy_hint" = "Copia la dirección";
+"pix_random_key" = "Clave Aleatoria";
+"pix_qr_code" = "Código QR";
+
+/* PIX QR code */
+"pix_qr_title" = "Código QR PIX";
+"pix_qr_description" = "Código QR PIX";
+"pix_qr_instruction" = "Escanee este código QR con su aplicación bancaria";
+"share" = "Compartir";
+"close" = "Cerrar";

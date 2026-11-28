@@ -76,9 +76,12 @@ final class SwiftUILoginScreen: SwiftUISheetScreen, NativeLoginScreen {
     init(route: LoginNavRoute) {
         let model = LoginScreenModel(notifiesResult: route.notifyResultViaSnackbar)
         self.model = model
+        // The designated init, since a subclass can't call the convenience one that builds the presenter.
         super.init(
-            rootView: LoginView(model: model),
-            onUserDismiss: { model.close(with: LoginUiEventDismissClick.shared) },
+            presenter: NativeSheetPresenter(
+                rootView: LoginView(model: model),
+                onUserDismiss: { model.close(with: LoginUiEventDismissClick.shared) }
+            ),
             onDispose: model.clear
         )
     }

@@ -70,6 +70,38 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
         StudySuggestionScreens.studySuggestion()
     }
 
+    func createPaywallScreen(route: PaywallNavRoute) -> any NativeScreen {
+        ProScreens.paywall(route: route)
+    }
+
+    func createPaywallTeaserScreen(route: PaywallTeaserNavRoute) -> any NativeSheetScreen {
+        ProScreens.paywallTeaser(route: route)
+    }
+
+    func createStudyUnlockScreen(route: StudyUnlockNavRoute) -> any NativeSheetScreen {
+        ProScreens.studyUnlock(route: route)
+    }
+
+    func createAddNotesFreeWarningScreen(route: AddNotesFreeWarningNavRoute) -> any NativeSheetScreen {
+        ProScreens.addNotesFreeWarning(route: route)
+    }
+
+    func createCongratsScreen() -> any NativeSheetScreen {
+        ProScreens.congrats()
+    }
+
+    func createSubscriptionDetailsScreen(close: @escaping () -> Void) -> any NativeSheetScreen {
+        ProScreens.subscriptionDetails(close: close)
+    }
+
+    func createDonationScreen() -> any NativeSheetScreen {
+        DonationScreens.donation()
+    }
+
+    func createPixQrScreen() -> any NativeSheetScreen {
+        DonationScreens.pixQr()
+    }
+
     func createAccountDetailsScreen() -> any NativeSheetScreen {
         AccountScreens.accountDetails()
     }

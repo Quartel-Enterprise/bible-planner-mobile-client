@@ -71,13 +71,3 @@ enum DeleteAccountPhaseKind: String {
         self.init(rawValue: phase.name)
     }
 }
-
-enum PurchaseStoreKind: String {
-    case appStore = "APP_STORE"
-    case playStore = "PLAY_STORE"
-    case web = "WEB"
-
-    init?(_ store: PurchaseStore) {
-        self.init(rawValue: store.name)
-    }
-}

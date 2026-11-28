@@ -75,6 +75,41 @@ internal class PixQrViewModelTest {
         assertEquals(AnalyticsEventNames.PIX_QR_DISMISSED to emptyMap(), trackedEvents.single())
     }
 
+    @Test
+    fun `GIVEN a native UI watches the actions WHEN sharing THEN receives the share message with the store link`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            val watchedActions = mutableListOf<PixQrUiAction>()
+            viewModel.actionWatcher.observe { watchedActions += it }
+
+            // When
+            viewModel.onEvent(PixQrUiEvent.Share)
+            // Why: the message loads from the resources off the test dispatcher, so this waits for the action.
+            viewModel.uiAction.first()
+            runCurrent()
+
+            // Then
+            val message = assertIs<PixQrUiAction.ShareQrCode>(watchedActions.single()).message
+            assertTrue(message.startsWith("🙏 Support Bible Planner with PIX!"))
+            assertTrue(message.endsWith("https://play.google.com/store/apps/details?id=com.quare.bibleplanner&hl=en"))
+        }
+
+    @Test
+    fun `GIVEN a native UI watches the actions WHEN dismissing THEN receives no action`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario()
+        val watchedActions = mutableListOf<PixQrUiAction>()
+        viewModel.actionWatcher.observe { watchedActions += it }
+
+        // When
+        viewModel.onEvent(PixQrUiEvent.Dismiss)
+        runCurrent()
+
+        // Then
+        assertTrue(watchedActions.isEmpty())
+    }
+
     private fun TestScope.prepareScenario() {
         val navigator = Navigator()
         val recordedEvents = mutableListOf<Pair<String, Map<String, Any>>>()
