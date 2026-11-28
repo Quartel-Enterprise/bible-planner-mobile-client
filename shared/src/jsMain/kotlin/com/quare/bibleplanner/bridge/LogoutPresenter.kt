@@ -23,19 +23,12 @@ class JsLogoutState internal constructor(
 class LogoutPresenter {
     private val holder = ViewModelHolder(LogoutViewModel::class) { KoinPlatform.getKoin().get() }
 
-    /*
-     * Why: key is "success", emitted as the dialog closes (the web shows it on the root's snackbar), or "error", emitted
-     * while it stays open to ask again.
-     */
-    fun observeMessage(onMessage: (String) -> Unit): JsWatch {
-        val watch = holder.viewModel.actionWatcher.observe { action -> onMessage(action.toOutcomeKey()) }
-        return JsWatch(watch::cancel)
-    }
+    // Why: see toOutcomeKey for the keys.
+    fun observeMessage(onMessage: (String) -> Unit): JsWatch =
+        holder.viewModel.actionWatcher.observeJs { action -> onMessage(action.toOutcomeKey()) }
 
-    fun observeState(onChange: (JsLogoutState) -> Unit): JsWatch {
-        val watch = holder.viewModel.stateWatcher.observe { state -> onChange(state.toJs()) }
-        return JsWatch(watch::cancel)
-    }
+    fun observeState(onChange: (JsLogoutState) -> Unit): JsWatch =
+        holder.viewModel.stateWatcher.observeJs { state -> onChange(state.toJs()) }
 
     fun handleConfirm() {
         send(LogoutUiEvent.ConfirmLogoutClick.OnConfirmLogout)

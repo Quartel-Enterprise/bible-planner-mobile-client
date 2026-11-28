@@ -1,5 +1,6 @@
 package com.quare.bibleplanner.bridge
 
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.profile.domain.model.AvatarSource
 import com.quare.bibleplanner.feature.deleteaccount.presentation.model.DeleteAccountUiAction
 import com.quare.bibleplanner.feature.deleteaccount.presentation.model.DeleteAccountUiState
@@ -78,7 +79,11 @@ internal fun LogoutUiAction.toOutcomeKey(): String = when (this) {
     is LogoutUiAction.ShowError -> "error"
 }
 
+// Why: the delete account's outcome, with the same keys as the sign out's.
 internal fun DeleteAccountUiAction.toOutcomeKey(): String = when (this) {
     DeleteAccountUiAction.NotifySuccess -> "success"
     DeleteAccountUiAction.ShowError -> "error"
 }
+
+// Why: React stops observing through a JsWatch, since the common Watch can't be exported.
+internal fun <T : Any> FlowWatcher<T>.observeJs(onEach: (T) -> Unit): JsWatch = JsWatch(observe(onEach)::cancel)
