@@ -21,11 +21,21 @@ internal class IosNativeTabContentProvider(
             }
         }
 
-        MainNavRouteDestination.Books, MainNavRouteDestination.Profile -> null
+        MainNavRouteDestination.Books -> {
+            {
+                NativeTabContent(
+                    key = BOOKS_KEY,
+                    createScreen = screenFactory::createBooksScreen,
+                )
+            }
+        }
+
+        MainNavRouteDestination.Profile -> null
     }
 
     private companion object {
         const val READING_PLAN_KEY = "native_reading_plan_screen"
+        const val BOOKS_KEY = "native_books_screen"
     }
 }
 

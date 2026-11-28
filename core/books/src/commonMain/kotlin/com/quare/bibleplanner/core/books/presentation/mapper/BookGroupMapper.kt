@@ -14,6 +14,8 @@ import com.quare.bibleplanner.core.books.presentation.model.BookGroup.WisdomBook
 import com.quare.bibleplanner.core.model.book.BookId
 
 class BookGroupMapper {
+    val canonicalGroupOrder: List<BookGroup> by lazy { BookId.entries.map(::fromBookId).distinct() }
+
     fun fromBookId(bookId: BookId): BookGroup = when (bookId) {
         BookId.GEN,
         BookId.EXO,

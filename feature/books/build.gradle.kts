@@ -25,6 +25,8 @@ kotlin {
             api(projects.core.presentation)
             implementation(projects.core.provider.analytics)
             implementation(projects.core.loginNudge)
+            implementation(projects.core.provider.language)
+            implementation(projects.core.utils)
 
             // UI
             implementation(projects.ui.component)

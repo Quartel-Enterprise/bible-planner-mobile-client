@@ -9,5 +9,7 @@ import com.quare.bibleplanner.core.model.route.DayNavRoute
 interface NativeScreenFactory {
     fun createReadingPlanScreen(): NativeScreen
 
+    fun createBooksScreen(): NativeScreen
+
     fun createDayScreen(route: DayNavRoute): NativeDayScreen
 }

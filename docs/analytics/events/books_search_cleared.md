@@ -22,3 +22,4 @@ None.
 ## Notes
 
 - Complements [books_search_used](books_search_used.md), which tracks entering a query.
+- The SwiftUI Books tab on iOS clears the search with the search field's own clear and Cancel buttons, which send an empty `OnSearchQueryChange` instead, so iOS app versions from the SwiftUI Books tab on never send it.
