@@ -1,6 +1,7 @@
 package com.quare.bibleplanner.feature.read.presentation.listening.model
 
 import com.quare.bibleplanner.core.model.book.ChapterLocationModel
+import com.quare.bibleplanner.feature.read.presentation.listening.getListeningMinutes as estimateListeningMinutes
 
 data class ReadListeningUiState(
     val isAvailable: Boolean,
@@ -8,4 +9,10 @@ data class ReadListeningUiState(
     val todayChapters: List<ChapterLocationModel>,
     val player: ListeningPlayerUiModel?,
     val finishOffer: ListeningFinishOfferUiModel?,
-)
+) {
+    // Why: the listen shortcut's estimate at the chosen speed, reachable from Swift without a file facade.
+    fun getListeningMinutes(verseTexts: List<String>): Int = estimateListeningMinutes(
+        verseTexts = verseTexts,
+        speed = speed,
+    )
+}

@@ -52,7 +52,6 @@ private const val SPEED_MAX_FRACTION_DIGITS = 2
 private const val THIRTY_MINUTES = 30
 private val cardShape = RoundedCornerShape(16.dp)
 private val daySegmentHeight = 6.dp
-private val speedOptions = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)
 private val sleepTimerOptions = ListeningSleepTimerOption.entries
 
 @Composable
@@ -207,6 +206,7 @@ internal fun DayProgressCard(
 @Composable
 internal fun SpeedCard(
     speed: Float,
+    speedOptions: List<Float>,
     onEvent: (ChapterListeningPlayerUiEvent) -> Unit,
 ) {
     val locale = LocalConfiguration.current.locales[0]

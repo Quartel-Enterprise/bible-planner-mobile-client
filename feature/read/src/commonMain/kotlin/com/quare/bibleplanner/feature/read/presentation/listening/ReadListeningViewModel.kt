@@ -16,6 +16,7 @@ import com.quare.bibleplanner.core.model.book.BookId
 import com.quare.bibleplanner.core.model.book.ChapterLocationModel
 import com.quare.bibleplanner.core.model.route.ChapterListeningPlayerNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
@@ -108,6 +109,21 @@ class ReadListeningViewModel internal constructor(
             finishOffer = null,
         ),
     )
+
+    // Why: SwiftUI can't collect a Flow; it observes listening through these, built only when it asks for them.
+    val stateWatcher: FlowWatcher<ReadListeningUiState> by lazy {
+        FlowWatcher(
+            flow = uiState,
+            scope = viewModelScope,
+        )
+    }
+
+    val actionWatcher: FlowWatcher<ReadListeningUiAction> by lazy {
+        FlowWatcher(
+            flow = uiAction,
+            scope = viewModelScope,
+        )
+    }
 
     init {
         controller.attachReader()

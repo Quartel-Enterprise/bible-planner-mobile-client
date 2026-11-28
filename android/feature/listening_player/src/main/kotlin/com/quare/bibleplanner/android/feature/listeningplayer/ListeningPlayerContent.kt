@@ -146,6 +146,7 @@ private fun ListeningPlayerBodyContent(
     )
     SpeedCard(
         speed = uiState.speed,
+        speedOptions = uiState.speedOptions,
         onEvent = onEvent,
     )
     SleepTimerCard(

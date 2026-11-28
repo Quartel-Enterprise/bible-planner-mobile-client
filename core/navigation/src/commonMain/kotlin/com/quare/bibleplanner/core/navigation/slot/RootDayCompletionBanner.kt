@@ -6,7 +6,8 @@ import com.quare.bibleplanner.core.model.plan.PlanDayLocationModel
 import com.quare.bibleplanner.feature.dayreadingcomplete.presentation.DayReadingCompleteBanner
 import com.quare.bibleplanner.feature.read.presentation.DayCompletionBannerSlot
 
-internal object RootDayCompletionBanner : DayCompletionBannerSlot {
+// Why: public so the iOS reader's entry in :shared draws the same banner as the shared reader.
+object RootDayCompletionBanner : DayCompletionBannerSlot {
     @Composable
     override fun Content(
         day: PlanDayLocationModel,
