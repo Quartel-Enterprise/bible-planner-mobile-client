@@ -1,3 +1,4 @@
+import Observation
 import Shared
 import SwiftUI
 import UIKit
@@ -14,6 +15,13 @@ enum NativePresentationStyle {
     }
 }
 
+/// Whether a presented screen has finished coming in, read from the SwiftUI environment by content that UIKit only
+/// takes once its controller is on screen (an alert, which UIKit drops while its presenter is still being presented).
+@Observable
+final class NativePresentation {
+    fileprivate(set) var isOnScreen = false
+}
+
 /// Presents a SwiftUI screen as a system sheet over the Compose root, for a route the shared UI draws as a sheet.
 ///
 /// Compose decides when it shows (see `NativeSheetContent`); this only waits for UIKit to be ready. A swipe down is
@@ -23,6 +31,7 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
     private static let retryDelay: TimeInterval = 0.1
 
     let viewController: UIViewController
+    private let presentation: NativePresentation
     private let onUserDismiss: () -> Void
     private let canUserDismiss: () -> Bool
     private weak var host: UIViewController?
@@ -34,7 +43,8 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
         canUserDismiss: @escaping () -> Bool = { true },
         onUserDismiss: @escaping () -> Void
     ) {
-        let hostingController = UIHostingController(rootView: rootView)
+        let presentation = NativePresentation()
+        let hostingController = UIHostingController(rootView: rootView.environment(presentation))
         switch style {
         case let .sheet(detents):
             hostingController.modalPresentationStyle = .pageSheet
@@ -48,6 +58,7 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
             hostingController.view.backgroundColor = .clear
         }
         viewController = hostingController
+        self.presentation = presentation
         self.onUserDismiss = onUserDismiss
         self.canUserDismiss = canUserDismiss
         super.init()
@@ -73,6 +84,7 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
     func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
         // Compose already asked it to go (its route popped, or a Compose route above it): popping again would
         // remove another route.
+        presentation.isOnScreen = false
         guard isWanted else { return }
         isWanted = false
         onUserDismiss()
@@ -100,7 +112,9 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
             retry { [weak self] in self?.presentWhenReady() }
             return
         }
-        presenter.present(viewController, animated: true)
+        presenter.present(viewController, animated: true) { [weak self] in
+            self?.presentation.isOnScreen = true
+        }
     }
 
     /// Retries hold the presenter strongly: Compose may drop the screen while the sheet still slides in, and a sheet
@@ -112,6 +126,7 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
             retry { self.dismissWhenReady() }
             return
         }
+        presentation.isOnScreen = false
         // From the presenting controller, so a sheet stacked on this one goes away with it.
         presenting.dismiss(animated: true)
     }

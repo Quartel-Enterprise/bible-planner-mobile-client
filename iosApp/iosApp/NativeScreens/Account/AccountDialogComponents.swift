@@ -65,8 +65,8 @@ struct AlertAnswer {
 }
 
 extension View {
-    /// The system alert of a dialog route, shown once its clear layer has finished fading in: UIKit drops an alert
-    /// presented from a controller that is still being presented.
+    /// The system alert of a dialog route, shown once its clear layer is on screen: UIKit drops an alert presented
+    /// from a controller that is still being presented.
     func dialogAlert<Actions: View, Message: View>(
         _ title: String,
         isPresented: Binding<Bool>,
@@ -78,32 +78,26 @@ extension View {
 }
 
 private struct DialogAlertModifier<Actions: View, Message: View>: ViewModifier {
-    /// Longer than the layer's cross-dissolve.
-    private let presentationDelay: Duration = .milliseconds(400)
-
     let title: String
     @Binding var isPresented: Bool
     let actions: Actions
     let message: Message
 
-    @State private var isLayerShown = false
+    /// Set by `NativeSheetPresenter` when the layer's presentation completes.
+    @Environment(NativePresentation.self) private var presentation
 
     func body(content: Content) -> some View {
         content
             .alert(
                 title,
                 isPresented: Binding(
-                    get: { isLayerShown && isPresented },
+                    get: { presentation.isOnScreen && isPresented },
                     set: { isPresented = $0 }
                 )
             ) {
                 actions
             } message: {
                 message
-            }
-            .task {
-                try? await Task.sleep(for: presentationDelay)
-                isLayerShown = true
             }
     }
 }
