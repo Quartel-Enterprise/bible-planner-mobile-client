@@ -50,7 +50,9 @@ struct RelativeDateText: Equatable, LocalizedStringTable {
     private func time(_ date: Date) -> String {
         let systemTimeFormat = DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .autoupdatingCurrent) ?? ""
         var components = Locale.Components(locale: locale)
-        components.hourCycle = systemTimeFormat.contains("a") ? .oneToTwelve : .zeroToTwentyThree
+        // A 12-hour clock writes its hour as "h" or "K"; the day period may be "a", "b" or "B", or missing.
+        let isTwelveHour = systemTimeFormat.contains("h") || systemTimeFormat.contains("K")
+        components.hourCycle = isTwelveHour ? .oneToTwelve : .zeroToTwentyThree
         return date.formatted(.dateTime.hour().minute().locale(Locale(components: components)))
     }
 }

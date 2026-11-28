@@ -116,7 +116,7 @@ private struct AccountDetailsList: View {
             Section {
                 DisclosureGroup(isExpanded: devicesExpansion) {
                     if let devices {
-                        ForEach(devices, id: \.self) { device in
+                        ForEach(devices, id: \.id) { device in
                             DeviceRow(device: device, strings: strings, onEvent: onEvent)
                         }
                     } else {

@@ -52,7 +52,7 @@ struct EditNameView: View {
     let model: EditNameScreenModel
     @State private var localization = NativeLocalization.current()
     @State private var name = ""
-    @State private var isAnswered = false
+    @State private var alertAnswer = AlertAnswer()
 
     var body: some View {
         let strings = AccountText(localization: localization)
@@ -61,12 +61,12 @@ struct EditNameView: View {
                 TextField(strings.text("edit_profile_name_placeholder"), text: $name)
                     .textContentType(.name)
                 Button(strings.text("edit_profile_save")) {
-                    isAnswered = true
+                    alertAnswer.answer()
                     model.save(name)
                 }
                 .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 Button(strings.text("edit_profile_cancel"), role: .cancel) {
-                    isAnswered = true
+                    alertAnswer.answer()
                     model.cancel()
                 }
             } message: {
@@ -84,6 +84,9 @@ struct EditNameView: View {
 
     /// Open from the moment the name has loaded until the user answers.
     private var isAlertShown: Binding<Bool> {
-        Binding(get: { model.initialName != nil && !isAnswered }, set: { if !$0 { isAnswered = true } })
+        Binding(
+            get: { model.initialName != nil && !alertAnswer.isAnswered },
+            set: { if !$0 { alertAnswer.answer() } }
+        )
     }
 }

@@ -27,7 +27,7 @@ internal class IosNativeSheetEntries(
         EditProfileNavRoute to screenFactory::createEditProfileScreen,
         EditPhotoSourceNavRoute to screenFactory::createEditPhotoSourceScreen,
         DeleteAccountNavRoute to screenFactory::createDeleteAccountScreen,
-        // Why: the shared UI draws these as dialogs; Swift presents them as alerts the same way, over the screens below.
+        // Why: the shared UI draws these as dialogs; Swift shows them as alerts the same way, over the screens below.
         EditNameNavRoute to screenFactory::createEditNameScreen,
         LogoutNavRoute to screenFactory::createLogoutScreen,
         DeleteAllProgressNavRoute to screenFactory::createDeleteProgressScreen,

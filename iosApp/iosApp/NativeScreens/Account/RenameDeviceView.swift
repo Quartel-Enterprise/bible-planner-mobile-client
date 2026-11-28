@@ -36,7 +36,7 @@ struct RenameDeviceView: View {
     let model: RenameDeviceScreenModel
     @State private var localization = NativeLocalization.current()
     @State private var name: String
-    @State private var isAnswered = false
+    @State private var alertAnswer = AlertAnswer()
 
     init(model: RenameDeviceScreenModel) {
         self.model = model
@@ -49,10 +49,12 @@ struct RenameDeviceView: View {
             .dialogAlert(strings.text("rename_device_title"), isPresented: isAlertShown) {
                 TextField(strings.text("rename_device_name_label"), text: $name)
                 Button(strings.text("rename_device_save")) {
+                    alertAnswer.answer()
                     model.send(RenameDeviceUiEventOnConfirmClick(newName: name))
                 }
                 .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 Button(strings.text("rename_device_cancel"), role: .cancel) {
+                    alertAnswer.answer()
                     model.send(RenameDeviceUiEventOnDismiss.shared)
                 }
             } message: {
@@ -64,6 +66,6 @@ struct RenameDeviceView: View {
 
     /// Open until the user answers; the ViewModel then closes the route.
     private var isAlertShown: Binding<Bool> {
-        Binding(get: { !isAnswered }, set: { if !$0 { isAnswered = true } })
+        Binding(get: { !alertAnswer.isAnswered }, set: { if !$0 { alertAnswer.answer() } })
     }
 }
