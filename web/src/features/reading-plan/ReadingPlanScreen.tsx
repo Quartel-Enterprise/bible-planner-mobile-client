@@ -9,8 +9,7 @@ export function ReadingPlanScreen() {
   const presenter = usePresenter(() => new ReadingPlanPresenter())
   const state = useWatch(presenter, (p, onChange: (state: JsReadingPlanState) => void) => p.observeState(onChange))
   const bookNames = useBookNames(loadBookNames)
-  if (!presenter) return <ReadingPlanContent state={null} bookNames={bookNames} events={noEvents} />
-  return <ReadingPlanContent state={state} bookNames={bookNames} events={presenter} />
+  return <ReadingPlanContent state={state} bookNames={bookNames} events={presenter ?? noEvents} />
 }
 
 const ignore = () => undefined

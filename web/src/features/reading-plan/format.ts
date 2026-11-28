@@ -27,6 +27,19 @@ export function parsePlanDate(isoDate: string): Date | null {
   return new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)))
 }
 
+const dateFormats = new Map<string, Intl.DateTimeFormat>()
+
+// Why: every day row formats its date several times on each render, and building an Intl formatter is costly.
+function getDateFormat(locale: Locale, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const key = `${locale}|${JSON.stringify(options)}`
+  let format = dateFormats.get(key)
+  if (!format) {
+    format = new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' })
+    dateFormats.set(key, format)
+  }
+  return format
+}
+
 /** Formats a planned date in the UI's locale; the date is kept in UTC so no time zone moves it a day. */
 export function formatPlanDate(
   isoDate: string | null | undefined,
@@ -35,7 +48,7 @@ export function formatPlanDate(
 ): string | null {
   const date = isoDate ? parsePlanDate(isoDate) : null
   if (!date) return null
-  return new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(date)
+  return getDateFormat(locale, options).format(date)
 }
 
 /** A short date, like "Jan 5", for the hero. */
@@ -49,7 +62,7 @@ export function formatProgress(progress: number, locale: Locale): string {
 }
 
 function isMotivationKey(key: string, strings: ReadingPlanMessages): key is MotivationKey {
-  return key in strings.motivation
+  return Object.hasOwn(strings.motivation, key)
 }
 
 /** The motivation line; an unknown key (one Kotlin adds later) falls back to the plan's first message. */

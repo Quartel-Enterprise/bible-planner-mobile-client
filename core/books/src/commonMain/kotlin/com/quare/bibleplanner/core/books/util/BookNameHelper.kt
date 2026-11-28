@@ -145,7 +145,7 @@ fun BookId.toBookNameResource(): StringResource = when (this) {
 @Composable
 fun BookId.getBookName(): String = stringResource(toBookNameResource())
 
-// Why: the SwiftUI screens read book names from these shared resources too, in the language Compose uses.
+// Why: the React screens read every book name at once from these shared resources instead of keeping a copy.
 suspend fun getBookNames(): Map<BookId, String> = BookId.entries.associateWith { bookId ->
     getString(bookId.toBookNameResource())
 }

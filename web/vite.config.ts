@@ -69,14 +69,27 @@ function composeResources(): Plugin {
           next()
           return
         }
-        const file = path.resolve(sharedLibraryDirectory, `.${decodeURIComponent(url)}`)
-        // Why: a ../ in the URL must not reach files outside the resources folder.
-        if (!file.startsWith(composeResourcesDirectory + path.sep) || !fs.existsSync(file)) {
+        let file: string
+        try {
+          file = path.resolve(sharedLibraryDirectory, `.${decodeURIComponent(url)}`)
+        } catch {
+          next()
+          return
+        }
+        // Why: a ../ in the URL must not reach files outside the resources folder, and a folder can't be streamed.
+        if (
+          !file.startsWith(composeResourcesDirectory + path.sep) ||
+          fs.statSync(file, { throwIfNoEntry: false })?.isFile() !== true
+        ) {
           next()
           return
         }
         response.setHeader('Content-Type', composeResourceTypes[path.extname(file)] ?? 'application/octet-stream')
-        fs.createReadStream(file).pipe(response)
+        fs.createReadStream(file)
+          .on('error', (error) => {
+            next(error)
+          })
+          .pipe(response)
       })
     },
     writeBundle(options) {

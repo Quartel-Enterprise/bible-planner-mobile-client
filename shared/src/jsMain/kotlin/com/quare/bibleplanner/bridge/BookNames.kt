@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 
 /*
  * Why: book names stay in the shared Compose resources until step 4 of the native UI migration gives them one native
- * home, so React reads them from there, as the SwiftUI screens do, instead of a copy of the 66 names per language.
+ * home, so React reads them from there instead of a copy of the 66 names per language.
  * id is the BookId name ("GEN", "FIRST_SA"), as the presenters give it.
  */
 class JsBookName internal constructor(
