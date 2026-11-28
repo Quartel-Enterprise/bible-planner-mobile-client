@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
+import com.quare.bibleplanner.core.model.route.AnnotationsNavRoute
 import com.quare.bibleplanner.core.model.route.ChapterListeningPlayerNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
@@ -64,6 +65,14 @@ internal class IosNativeEntryProvider(
             metadata = getSheetPane(),
         ) {
             NativeListeningPlayerContent()
+        }
+
+        is AnnotationsNavRoute -> NavEntry(key) {
+            NativeScreenContent(
+                key = ANNOTATIONS_KEY,
+                createScreen = screenFactory::createAnnotationsScreen,
+                modifier = Modifier.fillMaxSize(),
+            )
         }
 
         else -> sheetEntries.entryFor(key)
@@ -157,6 +166,7 @@ internal class IosNativeEntryProvider(
         const val READ_KEY = "native_read_screen"
         const val BANNER_HORIZONTAL_PADDING = 12
         const val BANNER_BOTTOM_SPACING = 12
+        const val ANNOTATIONS_KEY = "native_annotations_screen"
     }
 }
 

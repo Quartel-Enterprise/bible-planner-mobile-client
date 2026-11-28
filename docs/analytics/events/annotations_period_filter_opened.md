@@ -22,3 +22,4 @@ None.
 ## Notes
 
 - The wide layout lists the periods inline, so it never fires this event.
+- The iOS app draws this menu with SwiftUI's native `Menu`, which doesn't report opening or closing, so iOS app versions from the SwiftUI annotations screen on never send it.

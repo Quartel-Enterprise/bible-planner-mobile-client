@@ -13,6 +13,7 @@ import com.quare.bibleplanner.core.model.route.EditProfileNavRoute
 import com.quare.bibleplanner.core.model.route.LogoutNavRoute
 import com.quare.bibleplanner.core.model.route.RenameDeviceNavRoute
 import com.quare.bibleplanner.core.model.route.ThemeNavRoute
+import com.quare.bibleplanner.core.model.route.VerseNoteNavRoute
 import com.quare.bibleplanner.core.model.route.getSheetPane
 
 // Why: the sheet routes drawn in SwiftUI, apart from IosNativeEntryProvider so each new sheet is one line here.
@@ -54,11 +55,16 @@ internal class IosNativeSheetEntries(
         return when {
             screenFactoryForRoute != null -> screenFactoryForRoute
             key is RenameDeviceNavRoute -> createRenameDeviceScreenFactory(key)
+            key is VerseNoteNavRoute -> createVerseNoteScreenFactory(key)
             else -> null
         }
     }
 
     private fun createRenameDeviceScreenFactory(route: RenameDeviceNavRoute): () -> NativeSheetScreen = {
         screenFactory.createRenameDeviceScreen(route)
+    }
+
+    private fun createVerseNoteScreenFactory(route: VerseNoteNavRoute): () -> NativeSheetScreen = {
+        screenFactory.createVerseNoteScreen(route)
     }
 }

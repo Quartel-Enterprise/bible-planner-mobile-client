@@ -10,6 +10,7 @@ import com.quare.bibleplanner.core.model.route.AddNotesFreeWarningType
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.ShareVerseNavRoute
 import com.quare.bibleplanner.core.model.route.VerseNoteNavRoute
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
@@ -110,6 +111,10 @@ class AnnotationsViewModel internal constructor(
             searchQuery = "",
         ),
     )
+
+    val stateWatcher: FlowWatcher<AnnotationsUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
+
+    val actionWatcher: FlowWatcher<AnnotationsUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     override fun handleEvent(event: AnnotationsUiEvent) {
         when (event) {

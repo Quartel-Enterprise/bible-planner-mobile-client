@@ -58,6 +58,8 @@ kotlin {
             export(projects.feature.deleteProgress)
             export(projects.core.date)
             export(projects.core.devices)
+            export(projects.feature.verse.annotations)
+            export(projects.feature.verse.addNote)
         }
     }
 
@@ -105,6 +107,9 @@ kotlin {
             api(projects.feature.accountDetails)
             api(projects.feature.editProfile)
             api(projects.core.date)
+            // Why: the SwiftUI annotations screen and verse note sheet reach their ViewModels through the framework.
+            api(projects.feature.verse.annotations)
+            api(projects.feature.verse.addNote)
         }
 
         // Why: the bridge package exports the presenters React uses, see docs/architecture/native-ui-migration.md.

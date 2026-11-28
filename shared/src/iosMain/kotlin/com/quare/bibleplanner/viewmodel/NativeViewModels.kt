@@ -3,6 +3,7 @@ package com.quare.bibleplanner.viewmodel
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.RenameDeviceNavRoute
+import com.quare.bibleplanner.core.model.route.VerseNoteNavRoute
 import com.quare.bibleplanner.core.presentation.bridge.ViewModelHolder
 import com.quare.bibleplanner.feature.accountdetails.presentation.viewmodel.AccountDetailsViewModel
 import com.quare.bibleplanner.feature.accountdetails.presentation.viewmodel.RenameDeviceViewModel
@@ -23,6 +24,8 @@ import com.quare.bibleplanner.feature.read.presentation.listening.ReadListeningV
 import com.quare.bibleplanner.feature.read.presentation.listening.player.ChapterListeningPlayerViewModel
 import com.quare.bibleplanner.feature.readingplan.presentation.viewmodel.ReadingPlanViewModel
 import com.quare.bibleplanner.feature.themeselection.presentation.ThemeSelectionViewModel
+import com.quare.bibleplanner.feature.verse.addnote.presentation.VerseNoteViewModel
+import com.quare.bibleplanner.feature.verse.annotations.presentation.viewmodel.AnnotationsViewModel
 import org.koin.core.parameter.parametersOf
 import org.koin.mp.KoinPlatform
 
@@ -133,5 +136,16 @@ object NativeViewModels {
     fun createDeleteAllProgress(): ViewModelHolder<DeleteAllProgressViewModel> =
         ViewModelHolder(DeleteAllProgressViewModel::class) {
             KoinPlatform.getKoin().get()
+        }
+
+    @Throws(Exception::class)
+    fun createAnnotations(): ViewModelHolder<AnnotationsViewModel> = ViewModelHolder(AnnotationsViewModel::class) {
+        KoinPlatform.getKoin().get()
+    }
+
+    @Throws(Exception::class)
+    fun createVerseNote(route: VerseNoteNavRoute): ViewModelHolder<VerseNoteViewModel> =
+        ViewModelHolder(VerseNoteViewModel::class) {
+            KoinPlatform.getKoin().get { parametersOf(route) }
         }
 }
