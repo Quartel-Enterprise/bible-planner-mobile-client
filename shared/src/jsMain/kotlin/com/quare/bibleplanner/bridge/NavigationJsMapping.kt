@@ -3,15 +3,22 @@ package com.quare.bibleplanner.bridge
 import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.core.model.route.AppLanguageNavRoute
 import com.quare.bibleplanner.core.model.route.BibleVersionSelectorRoute
+import com.quare.bibleplanner.core.model.route.CongratsNavRoute
 import com.quare.bibleplanner.core.model.route.ContactSupportNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteNotesRoute
 import com.quare.bibleplanner.core.model.route.EditPlanStartDateNavRoute
+import com.quare.bibleplanner.core.model.route.LoginNavRoute
+import com.quare.bibleplanner.core.model.route.LoginSyncNudgeNavRoute
+import com.quare.bibleplanner.core.model.route.LoginWarningNavRoute
 import com.quare.bibleplanner.core.model.route.MainNavRoute
+import com.quare.bibleplanner.core.model.route.PaywallNavRoute
+import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.ReaderAppearanceNavRoute
 import com.quare.bibleplanner.core.model.route.ReleaseNotesNavRoute
 import com.quare.bibleplanner.core.model.route.StudySuggestionNavRoute
+import com.quare.bibleplanner.core.model.route.SubscriptionDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.ThemeNavRoute
 
 /*
@@ -45,9 +52,19 @@ private fun NavKey.toJsRoute(id: String): JsRoute = JsRoute(
         EditPlanStartDateNavRoute -> "edit_plan_start_date"
         StudySuggestionNavRoute -> "study_suggestion"
         ReaderAppearanceNavRoute -> "reader_appearance"
+        is LoginNavRoute -> "login"
+        is LoginWarningNavRoute -> "login_warning"
+        LoginSyncNudgeNavRoute -> "login_sync_nudge"
+        is PaywallNavRoute -> "paywall"
+        is PaywallTeaserNavRoute -> "paywall_teaser"
+        CongratsNavRoute -> "congrats"
+        SubscriptionDetailsNavRoute -> "subscription_details"
         else -> "unsupported"
     },
     day = (this as? DayNavRoute)?.let(::JsDayRoute),
     deleteNotes = (this as? DeleteNotesRoute)?.let(::JsDeleteNotesRoute),
     read = (this as? ReadNavRoute)?.let(::JsReadRoute),
+    loginWarning = (this as? LoginWarningNavRoute)?.let(::JsLoginWarningRoute),
+    paywall = (this as? PaywallNavRoute)?.let(::JsPaywallRoute),
+    paywallTeaser = (this as? PaywallTeaserNavRoute)?.let(::JsPaywallTeaserRoute),
 )

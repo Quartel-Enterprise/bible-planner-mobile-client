@@ -39,6 +39,19 @@ internal class LoginSyncNudgeViewModelTest {
     }
 
     @Test
+    fun `GIVEN a native UI watches the checkbox WHEN toggling it THEN receives each value`() = runTest(testDispatcher) {
+        // Given
+        val values = mutableListOf<Boolean>()
+        viewModel.dontShowAgainWatcher.observe { values += it }
+
+        // When
+        viewModel.onEvent(LoginSyncNudgeUiEvent.OnDontShowAgainToggled(isChecked = true))
+
+        // Then
+        assertEquals(listOf(false, true), values)
+    }
+
+    @Test
     fun `GIVEN the checkbox unchecked WHEN tapping login THEN tracks accepted only`() = runTest(testDispatcher) {
         // When
         viewModel.onEvent(LoginSyncNudgeUiEvent.OnLoginClick)

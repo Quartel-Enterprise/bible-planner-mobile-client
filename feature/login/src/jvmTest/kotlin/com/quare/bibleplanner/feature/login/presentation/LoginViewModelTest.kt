@@ -353,6 +353,44 @@ internal class LoginViewModelTest {
             assertEquals(AnalyticsEventNames.GOOGLE_ACCOUNT_ADD_DECLINED to emptyMap(), trackedEvents.last())
         }
 
+    @Test
+    fun `GIVEN a native UI watches the state WHEN clicking a provider THEN receives it loading`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            val states = mutableListOf<LoginUiState>()
+            viewModel.stateWatcher.observe { states += it }
+
+            // When
+            viewModel.onEvent(LoginUiEvent.SocialLoginClick(LoginProvider.GOOGLE, nativeSignInState))
+
+            // Then
+            assertEquals(listOf(null, LoginProvider.GOOGLE), states.map { it.loadingProvider })
+        }
+
+    @Test
+    fun `GIVEN a native UI watches the actions WHEN the native sign in succeeds THEN receives the success`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            val watchedActions = mutableListOf<LoginUiAction>()
+            viewModel.actionWatcher.observe { watchedActions += it }
+
+            // When
+            viewModel.onEvent(
+                LoginUiEvent.SocialAuthResult(
+                    provider = LoginProvider.GOOGLE,
+                    result = NativeSignInResult.Success(SignInResultData.Google()),
+                ),
+            )
+
+            // Then
+            assertEquals(
+                listOf<LoginUiAction>(LoginUiAction.NotifyLoginResult(LoginResultMessage.SUCCESS)),
+                watchedActions,
+            )
+        }
+
     private fun showGoogleSignInUnavailableDialog() {
         viewModel.onEvent(
             LoginUiEvent.SocialAuthResult(

@@ -130,6 +130,12 @@ kotlin {
                 implementation(projects.core.user)
                 // Why: the release notes' relative dates, and the study suggestion's settings, also a Loadable (above).
                 implementation(projects.core.date)
+                // Why: the login warning and the login sync nudge, which commonMain reaches only through :core:navigation.
+                implementation(projects.feature.loginWarning)
+                implementation(projects.feature.loginSyncNudge)
+                // Why: the login click event carries a compose-auth NativeSignInState, which LoginJsMapping creates.
+                implementation(project.dependencies.platform(libs.supabase.bom))
+                implementation(libs.supabase.compose.auth)
             }
         }
 
