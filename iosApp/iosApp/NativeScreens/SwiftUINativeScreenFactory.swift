@@ -38,6 +38,38 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
         ProfileScreens.contactSupport()
     }
 
+    func createLoginScreen(route: LoginNavRoute) -> any NativeLoginScreen {
+        LoginScreens.login(route: route)
+    }
+
+    func createLoginWarningScreen(route: LoginWarningNavRoute) -> any NativeSheetScreen {
+        LoginScreens.loginWarning(route: route)
+    }
+
+    func createLoginSyncNudgeScreen() -> any NativeSheetScreen {
+        LoginScreens.loginSyncNudge()
+    }
+
+    func createNotificationPermissionScreen() -> any NativeSheetScreen {
+        NotificationPermissionAlertModel.makeScreen()
+    }
+
+    func createBibleVersionScreen() -> any NativeSheetScreen {
+        BibleVersionScreens.bibleVersion()
+    }
+
+    func createPendingBibleUpdatesScreen() -> any NativeSheetScreen {
+        BibleVersionScreens.pendingUpdates()
+    }
+
+    func createEditPlanStartDateScreen() -> any NativeSheetScreen {
+        PlanStartDateScreens.planStartDate()
+    }
+
+    func createStudySuggestionScreen() -> any NativeSheetScreen {
+        StudySuggestionScreens.studySuggestion()
+    }
+
     func createPaywallScreen(route: PaywallNavRoute) -> any NativeScreen {
         ProScreens.paywall(route: route)
     }
@@ -100,6 +132,22 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
 
     func createDeleteProgressScreen() -> any NativeSheetScreen {
         AccountScreens.deleteProgress()
+    }
+
+    func createReaderAppearanceScreen() -> any NativeReaderAppearanceScreen {
+        SwiftUIReaderAppearanceScreen()
+    }
+
+    func createBookDetailsScreen(route: BookDetailsNavRoute) -> any NativeScreen {
+        SwiftUIBookDetailsScreen(route: route)
+    }
+
+    func createDayReadingCompleteScreen(route: DayReadingCompleteNavRoute) -> any NativeSheetScreen {
+        DayReadingCompleteScreens.dayReadingComplete(route: route)
+    }
+
+    func createInAppUpdateScreen(route: InAppUpdateNavRoute) -> any NativeSheetScreen {
+        InAppUpdateScreens.inAppUpdate(route: route)
     }
 
     func createAnnotationsScreen() -> any NativeScreen {

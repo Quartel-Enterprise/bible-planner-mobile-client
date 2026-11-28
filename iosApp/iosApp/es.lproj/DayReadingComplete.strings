@@ -1,0 +1,20 @@
+/* Strings of the SwiftUI day reading complete sheet. */
+
+"close" = "Cerrar";
+"ok" = "OK";
+"kicker_today" = "LECTURA DE HOY COMPLETADA";
+"kicker_other_day" = "LECTURA DE %@ COMPLETADA";
+"title_on_time" = "Terminaste %@";
+"title_overdue" = "Pusiste al día el %@";
+"title_early" = "Te adelantaste hasta el %@";
+"card_title_today" = "Estudio del día";
+"card_title_other_day" = "Estudio del %@";
+"cta_generate_today" = "Generar Estudio del Día";
+"cta_generate_other_day" = "Generar Estudio de Ese Día";
+"cta_view_today" = "Ver Estudio del Día";
+"cta_view_other_day" = "Ver Estudio de Ese Día";
+"cta_subscribe" = "Suscribirse a Pro";
+"cta_unlock" = "Desbloquear";
+"offline_message" = "Ahora mismo no tienes conexión, así que no es posible generar el estudio.";
+"never_show" = "No Mostrar de Nuevo";
+"never_show_confirmation" = "Ya no verás esta sugerencia. Puedes reactivarla en Perfil › Preferencias.";

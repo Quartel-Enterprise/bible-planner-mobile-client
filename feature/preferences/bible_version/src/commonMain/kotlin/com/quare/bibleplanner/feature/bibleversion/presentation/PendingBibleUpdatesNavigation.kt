@@ -1,7 +1,6 @@
 package com.quare.bibleplanner.feature.bibleversion.presentation
 
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import bibleplanner.feature.preferences.bible_version.generated.resources.Res
@@ -19,7 +18,10 @@ import org.koin.compose.viewmodel.koinViewModel
 fun EntryProviderScope<NavKey>.pendingBibleUpdates() {
     entry<PendingBibleUpdatesNavRoute>(metadata = getSheetPane()) {
         val viewModel = koinViewModel<PendingBibleUpdatesViewModel>()
-        val pendingUpdates by viewModel.pendingUpdates.collectAsState()
+        val pendingUpdates = viewModel.pendingUpdates
+            .collectAsState()
+            .value
+            .orEmpty()
         if (pendingUpdates.isNotEmpty()) {
             val title = if (pendingUpdates.size > 1) {
                 stringResource(Res.string.update_available_title)

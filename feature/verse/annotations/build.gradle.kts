@@ -13,7 +13,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            // Why: the stateWatcher and actionWatcher the SwiftUI annotations screen observes, see native-ui-migration.md.
+            // Why: the stateWatcher and actionWatcher the SwiftUI screen and the React web app observe.
             api(projects.core.presentation)
 
             // Core

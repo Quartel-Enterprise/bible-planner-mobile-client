@@ -1,9 +1,14 @@
 package com.quare.bibleplanner.nativeui
 
 import com.quare.bibleplanner.core.model.route.AddNotesFreeWarningNavRoute
+import com.quare.bibleplanner.core.model.route.BookDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.ChapterStudyNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
+import com.quare.bibleplanner.core.model.route.DayReadingCompleteNavRoute
 import com.quare.bibleplanner.core.model.route.DayStudyNavRoute
+import com.quare.bibleplanner.core.model.route.InAppUpdateNavRoute
+import com.quare.bibleplanner.core.model.route.LoginNavRoute
+import com.quare.bibleplanner.core.model.route.LoginWarningNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
@@ -37,6 +42,22 @@ interface NativeScreenFactory {
 
     fun createContactSupportScreen(): NativeSheetScreen
 
+    fun createLoginScreen(route: LoginNavRoute): NativeLoginScreen
+
+    fun createLoginWarningScreen(route: LoginWarningNavRoute): NativeSheetScreen
+
+    fun createLoginSyncNudgeScreen(): NativeSheetScreen
+
+    fun createNotificationPermissionScreen(): NativeSheetScreen
+
+    fun createBibleVersionScreen(): NativeSheetScreen
+
+    fun createPendingBibleUpdatesScreen(): NativeSheetScreen
+
+    fun createEditPlanStartDateScreen(): NativeSheetScreen
+
+    fun createStudySuggestionScreen(): NativeSheetScreen
+
     fun createPaywallScreen(route: PaywallNavRoute): NativeScreen
 
     fun createPaywallTeaserScreen(route: PaywallTeaserNavRoute): NativeSheetScreen
@@ -68,6 +89,14 @@ interface NativeScreenFactory {
     fun createDeleteAccountScreen(): NativeSheetScreen
 
     fun createDeleteProgressScreen(): NativeSheetScreen
+
+    fun createReaderAppearanceScreen(): NativeReaderAppearanceScreen
+
+    fun createBookDetailsScreen(route: BookDetailsNavRoute): NativeScreen
+
+    fun createDayReadingCompleteScreen(route: DayReadingCompleteNavRoute): NativeSheetScreen
+
+    fun createInAppUpdateScreen(route: InAppUpdateNavRoute): NativeSheetScreen
 
     fun createAnnotationsScreen(): NativeScreen
 
