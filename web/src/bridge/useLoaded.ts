@@ -12,8 +12,9 @@ interface Read<T> {
 }
 
 /*
- * Why: the names and titles don't change while the page is open (the web has no in-app language switch), so each
- * loader is read once per page instead of on every tab switch. Keyed by the loader itself, so a test's fake loader
+ * Why: the names and titles don't change while the page is open (they follow the browser's language, not the app
+ * language setting, until step 4 of the native UI migration), so each loader is read once per page instead of on every
+ * tab switch. Keyed by the loader itself, so a test's fake loader
  * gets its own read.
  */
 const reads = new WeakMap<Loader<unknown>, Read<unknown>>()

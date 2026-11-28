@@ -5,6 +5,7 @@ import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.DayReadingCompleteNavRoute
 import com.quare.bibleplanner.core.model.route.InAppUpdateNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
+import com.quare.bibleplanner.core.model.route.RenameDeviceNavRoute
 
 /*
  * Why: implemented in Swift, one function per screen drawn in SwiftUI, so Kotlin decides where each one shows and
@@ -31,6 +32,22 @@ interface NativeScreenFactory {
     fun createAppLanguageScreen(): NativeSheetScreen
 
     fun createContactSupportScreen(): NativeSheetScreen
+
+    fun createAccountDetailsScreen(): NativeSheetScreen
+
+    fun createRenameDeviceScreen(route: RenameDeviceNavRoute): NativeSheetScreen
+
+    fun createEditProfileScreen(): NativeSheetScreen
+
+    fun createEditNameScreen(): NativeSheetScreen
+
+    fun createEditPhotoSourceScreen(): NativeSheetScreen
+
+    fun createLogoutScreen(): NativeSheetScreen
+
+    fun createDeleteAccountScreen(): NativeSheetScreen
+
+    fun createDeleteProgressScreen(): NativeSheetScreen
 
     fun createReaderAppearanceScreen(): NativeReaderAppearanceScreen
 

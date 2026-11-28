@@ -62,7 +62,7 @@ final class DayReadingCompleteScreenModel {
         case .neverShowConfirmation:
             // The sheet closes with this message, so the shared root's snackbar shows it, as on the Compose sheet.
             let strings = DayReadingCompleteText(localization: NativeLocalization.current())
-            try? NativeSnackbar.shared.show(text: strings.text("never_show_confirmation"))
+            NativeSnackbar.shared.show(text: strings.text("never_show_confirmation"), isDismissible: true)
         }
     }
 }
