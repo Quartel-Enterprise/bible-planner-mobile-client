@@ -25,7 +25,9 @@ class JsBibleVersionGroup internal constructor(
 
 /*
  * Why: downloadStatus is "not_started", "downloading", "paused" or "downloaded", progress the download's share from
- * 0 to 1 (0 unless it is in progress), and sizeInBytes null when the server didn't say.
+ * 0 to 1 (0 unless it is in progress) and progressText that share as the apps write the percentage ("" unless in
+ * progress). sizeInBytes is null when the server didn't say, and downloadedBytes the part of it downloaded (null unless
+ * in progress with a size).
  */
 class JsBibleVersion internal constructor(
     val id: String,
@@ -34,7 +36,9 @@ class JsBibleVersion internal constructor(
     val hasPendingUpdate: Boolean,
     val downloadStatus: String,
     val progress: Double,
+    val progressText: String,
     val sizeInBytes: Double?,
+    val downloadedBytes: Double?,
 )
 
 /*

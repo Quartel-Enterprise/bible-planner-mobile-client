@@ -53,7 +53,7 @@ function FontCard({ appearance, events }: { appearance: ReaderAppearance; events
           aria-label={strings.font}
           value={appearance.font}
           onValueChange={(font) => {
-            if (font !== appearance.font) events.handleFontClick(font)
+            events.handleFontClick(font)
           }}
           className="grid grid-cols-3 gap-2 px-3 pb-3"
         >

@@ -10,32 +10,27 @@ export function megabytesText(bytes: number, strings: BibleVersionMessages): str
   return strings.megabytes(whole, tenth)
 }
 
-/** A download's share as a percentage number with up to two decimals, in the UI's locale ("42.5"). */
-function percentText(progress: number, locale: Locale): string {
-  return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(progress * 100)
-}
-
 function withSize(status: string, version: BibleVersion, strings: BibleVersionMessages): string {
   if (version.sizeInBytes == null) return status
   return strings.statusWithSize(status, megabytesText(version.sizeInBytes, strings))
 }
 
 function withDownloadedSize(status: string, version: BibleVersion, strings: BibleVersionMessages): string {
-  if (version.sizeInBytes == null) return status
-  const done = megabytesText(version.sizeInBytes * version.progress, strings)
+  if (version.sizeInBytes == null || version.downloadedBytes == null) return status
+  const done = megabytesText(version.downloadedBytes, strings)
   const total = megabytesText(version.sizeInBytes, strings)
   return strings.statusWithSize(status, strings.sizeProgress(done, total))
 }
 
 /** The line under a version's name: its download state, with its size when the server gave one. */
-export function statusText(version: BibleVersion, strings: BibleVersionMessages, locale: Locale): string {
+export function statusText(version: BibleVersion, strings: BibleVersionMessages): string {
   switch (version.downloadStatus) {
     case 'downloaded':
       return withSize(version.hasPendingUpdate ? strings.updateAvailable : strings.downloaded, version, strings)
     case 'downloading':
-      return withDownloadedSize(strings.downloadingProgress(percentText(version.progress, locale)), version, strings)
+      return withDownloadedSize(strings.downloadingProgress(version.progressText), version, strings)
     case 'paused':
-      return withDownloadedSize(strings.pausedProgress(percentText(version.progress, locale)), version, strings)
+      return withDownloadedSize(strings.pausedProgress(version.progressText), version, strings)
     default:
       return version.sizeInBytes == null ? strings.tapToDownload : megabytesText(version.sizeInBytes, strings)
   }

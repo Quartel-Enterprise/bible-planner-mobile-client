@@ -6,7 +6,7 @@ import { SheetDialog } from '@/components/SheetDialog'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { useLocale, useMessages } from '@/i18n/I18nProvider'
+import { useMessages } from '@/i18n/I18nProvider'
 import { useOnce } from '@/lib/useOnce'
 import { cn } from '@/lib/utils'
 import { abbreviation, languageName, statusText } from './format'
@@ -97,7 +97,6 @@ function VersionActions({ version, events }: { version: BibleVersion; events: Bi
 
 function VersionRow({ version, events }: { version: BibleVersion; events: BibleVersionEvents }) {
   const { bibleVersion: strings } = useMessages()
-  const locale = useLocale()
   const isInProgress = version.downloadStatus === 'downloading' || version.downloadStatus === 'paused'
   const isUpdate = version.downloadStatus === 'downloaded' && version.hasPendingUpdate
   return (
@@ -116,7 +115,7 @@ function VersionRow({ version, events }: { version: BibleVersion; events: BibleV
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className={cn(version.isSelected && 'font-semibold')}>{version.name}</span>
           <span className={cn('text-xs', isUpdate ? 'font-semibold text-primary' : 'text-muted-foreground')}>
-            {statusText(version, strings, locale)}
+            {statusText(version, strings)}
           </span>
           {isInProgress && (
             <Progress
@@ -142,7 +141,7 @@ function VersionGroups({ state, events }: { state: BibleVersionsState; events: B
       aria-label={strings.title}
       value={selectedId}
       onValueChange={(versionId) => {
-        if (versionId !== selectedId) events.handleSelect(versionId)
+        events.handleSelect(versionId)
       }}
       className="gap-4"
     >

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { useLocale, useMessages } from '@/i18n/I18nProvider'
 import { useOnce } from '@/lib/useOnce'
+import { cn } from '@/lib/utils'
 import { relativeDateText, tabTitle } from './format'
 import type { ReleaseNote, ReleaseNotesEvents, ReleaseNotesState } from './model'
 
@@ -18,15 +19,37 @@ function NoteTag({ type }: { type: string }) {
   return null
 }
 
-function NoteBody({ note }: { note: ReleaseNote }) {
+/** A released version's title opens its GitHub page; its stretched hit area makes the whole card clickable. */
+function VersionTitle({ note, events }: { note: ReleaseNote; events: ReleaseNotesEvents }) {
+  if (!note.isClickable) return note.version
+  return (
+    <button
+      type="button"
+      className="rounded-sm text-left outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
+      onClick={() => {
+        events.handleVersionClick(note.version)
+      }}
+    >
+      {note.version}
+    </button>
+  )
+}
+
+/*
+ * Why: a released version opens its GitHub page, so its card is clickable, through its title alone (the heading, date
+ * and changes stay plain content for assistive technology); an upcoming one has no page yet and stays a plain card.
+ */
+function NoteCard({ note, events }: { note: ReleaseNote; events: ReleaseNotesEvents }) {
   const { releaseNotes: strings } = useMessages()
   const locale = useLocale()
   const date = note.date ? relativeDateText(note.date, strings, locale) : null
   return (
-    <>
+    <Card className={cn('relative gap-0 p-4', note.isClickable && 'transition-colors hover:bg-accent/50')}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-xl font-bold">{note.version}</h2>
+          <h2 className="text-xl font-bold">
+            <VersionTitle note={note} events={events} />
+          </h2>
           {date && <p className="text-xs text-muted-foreground">{date}</p>}
         </div>
         <NoteTag type={note.type} />
@@ -42,33 +65,6 @@ function NoteBody({ note }: { note: ReleaseNote }) {
           </li>
         ))}
       </ul>
-    </>
-  )
-}
-
-/*
- * Why: a released version opens its GitHub page, so its whole card is a link-like button; an upcoming one has no page
- * yet and stays a plain card.
- */
-function NoteCard({ note, events }: { note: ReleaseNote; events: ReleaseNotesEvents }) {
-  if (!note.isClickable) {
-    return (
-      <Card className="gap-0 p-4">
-        <NoteBody note={note} />
-      </Card>
-    )
-  }
-  return (
-    <Card className="gap-0 p-0 transition-colors hover:bg-accent/50">
-      <button
-        type="button"
-        className="rounded-xl p-4 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-        onClick={() => {
-          events.handleVersionClick(note.version)
-        }}
-      >
-        <NoteBody note={note} />
-      </button>
     </Card>
   )
 }

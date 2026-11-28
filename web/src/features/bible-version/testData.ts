@@ -12,7 +12,9 @@ export function aVersion(overrides: Partial<BibleVersion> = {}): BibleVersion {
     hasPendingUpdate: false,
     downloadStatus: 'not_started',
     progress: 0,
+    progressText: '',
     sizeInBytes: 4_560_000,
+    downloadedBytes: null,
     ...overrides,
   }
 }

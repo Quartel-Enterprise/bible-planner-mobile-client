@@ -12,7 +12,11 @@ export interface BibleVersion {
   readonly downloadStatus: string
   /** The download's share, from 0 to 1. */
   readonly progress: number
+  /** The share as the apps write the percentage ("42.5"), empty unless in progress. */
+  readonly progressText: string
   readonly sizeInBytes: number | null | undefined
+  /** The downloaded part of sizeInBytes, null unless in progress with a size. */
+  readonly downloadedBytes: number | null | undefined
 }
 
 export interface BibleVersionGroup {

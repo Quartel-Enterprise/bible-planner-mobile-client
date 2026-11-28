@@ -43,6 +43,18 @@ private fun BibleModel.toJs(): JsBibleVersion = JsBibleVersion(
         is DownloadStatusModel.InProgress.Paused -> "paused"
         DownloadStatusModel.Downloaded -> "downloaded"
     },
-    progress = (downloadStatus as? DownloadStatusModel.InProgress)?.progress?.toDouble() ?: 0.0,
+    progress = inProgress?.progress?.toDouble() ?: 0.0,
+    progressText = inProgress?.progressStr.orEmpty(),
     sizeInBytes = version.size?.toDouble(),
+    downloadedBytes = findDownloadedBytes()?.toDouble(),
 )
+
+// Why: the same Long truncation the apps' rows use for the downloaded part of the size.
+private fun BibleModel.findDownloadedBytes(): Long? {
+    val progress = inProgress?.progress ?: return null
+    val size = version.size ?: return null
+    return (size * progress).toLong()
+}
+
+private val BibleModel.inProgress: DownloadStatusModel.InProgress?
+    get() = downloadStatus as? DownloadStatusModel.InProgress

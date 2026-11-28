@@ -47,12 +47,29 @@ describe('StudySuggestionContent', () => {
     expect(events.handleToggle.mock.calls).toEqual([[false]])
   })
 
-  it('picks another mode, but not the selected one again', () => {
+  it('sends each mode tap, an arrow key choosing the mode it moves to', () => {
     const events = fakeEvents()
     render(<StudySuggestionContent state={aState()} events={events} />)
 
-    fireEvent.click(screen.getByRole('radio', { name: /Prominent notice/ }))
     fireEvent.click(screen.getByRole('radio', { name: /Discreet banner/ }))
+    // Why: Radix clicks the radio an arrow key moves the focus to while the key is down.
+    const dialog = screen.getByRole('radio', { name: /Prominent notice/ })
+    fireEvent.keyDown(dialog, { key: 'ArrowUp' })
+    fireEvent.click(dialog)
+    fireEvent.keyUp(dialog, { key: 'ArrowUp' })
+
+    expect(events.handleModeClick.mock.calls).toEqual([['banner'], ['dialog']])
+  })
+
+  it('only moves the focus with the arrow keys while the suggestion is off, explaining nothing', () => {
+    const events = fakeEvents()
+    render(<StudySuggestionContent state={aState({ settings: { isEnabled: false, mode: 'dialog' } })} events={events} />)
+
+    const banner = screen.getByRole('radio', { name: /Discreet banner/ })
+    fireEvent.keyDown(banner, { key: 'ArrowDown' })
+    fireEvent.click(banner)
+    fireEvent.keyUp(banner, { key: 'ArrowDown' })
+    fireEvent.click(banner)
 
     expect(events.handleModeClick.mock.calls).toEqual([['banner']])
   })

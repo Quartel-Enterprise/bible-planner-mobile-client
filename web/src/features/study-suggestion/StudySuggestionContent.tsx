@@ -1,5 +1,5 @@
 import { BookOpen } from 'lucide-react'
-import { useId, type ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
 
 import { LoadingState } from '@/components/LoadingState'
 import { SheetDialog } from '@/components/SheetDialog'
@@ -60,10 +60,13 @@ function ModePreview({ mode }: { mode: string }) {
   )
 }
 
+const arrowKeys: ReadonlySet<string> = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
+
 /*
- * Why: with the suggestion off the modes stay tappable but dimmed, so a tap can explain why they can't be chosen; the
- * presenter turns the tap into that explanation. A click reaches the item even on the selected mode, which the radio
- * group itself wouldn't report.
+ * Why: with the suggestion off the modes stay tappable but dimmed, so a tap can explain why they can't be chosen; every
+ * activation goes to the presenter, which decides between choosing the mode and that explanation. Radix clicks the radio
+ * an arrow key moves the focus to, so a focus move is told apart (the arrow is still down) and only follows the focus
+ * while the modes can be chosen, as a radio group does, instead of explaining on every arrow press.
  */
 function ModesSection({
   settings,
@@ -76,6 +79,7 @@ function ModesSection({
 }) {
   const { studySuggestion: strings } = useMessages()
   const headingId = useId()
+  const isArrowDown = useRef(false)
   return (
     <section className={cn('flex flex-col gap-2.5', !settings.isEnabled && 'opacity-45')}>
       <h3 id={headingId} className="text-xs font-semibold tracking-wide text-muted-foreground">
@@ -84,8 +88,11 @@ function ModesSection({
       <RadioGroup
         aria-labelledby={headingId}
         value={settings.mode}
-        onValueChange={(mode) => {
-          if (settings.isEnabled && mode !== settings.mode) events.handleModeClick(mode)
+        onKeyDown={(event) => {
+          if (arrowKeys.has(event.key)) isArrowDown.current = true
+        }}
+        onKeyUp={() => {
+          isArrowDown.current = false
         }}
         className="gap-2.5"
       >
@@ -108,7 +115,8 @@ function ModesSection({
               <RadioGroupItem
                 value={mode}
                 onClick={() => {
-                  if (!settings.isEnabled) events.handleModeClick(mode)
+                  if (isArrowDown.current && !settings.isEnabled) return
+                  events.handleModeClick(mode)
                 }}
               />
             </label>
