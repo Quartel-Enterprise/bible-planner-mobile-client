@@ -7,8 +7,16 @@ import { ScreenVisibilityContext } from './screenVisibility'
 const dialogKinds: ReadonlySet<string> = new Set(['delete_notes'])
 
 function isDialogRoute(route: Route): boolean {
-  return dialogKinds.has(route.kind)
+  return dialogKinds.has(route.kind) || sheetKinds.has(route.kind)
 }
+
+/** The routes the other UIs draw as a sheet or a picker dialog, drawn as dialogs too. */
+const sheetKinds: ReadonlySet<string> = new Set([
+  'bible_version',
+  'edit_plan_start_date',
+  'study_suggestion',
+  'reader_appearance',
+])
 
 /** The index of the screen that shows: the last entry that isn't a dialog. */
 function topScreenIndex(stack: readonly Route[]): number {

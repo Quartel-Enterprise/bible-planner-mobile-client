@@ -89,6 +89,23 @@ internal class ReaderAppearanceViewModelTest {
     }
 
     @Test
+    fun `GIVEN the state is watched WHEN the stored settings load THEN delivers them`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario()
+        val watchedStates = mutableListOf<ReaderAppearanceUiState>()
+        viewModel.stateWatcher.observe { watchedStates += it }
+
+        // When
+        settings.emit(storedSettings)
+
+        // Then
+        assertEquals(
+            expected = storedSettings,
+            actual = watchedStates.last().settings,
+        )
+    }
+
+    @Test
     fun `GIVEN the slider being dragged WHEN the size changes THEN saves it without tracking`() =
         runTest(testDispatcher) {
             // Given

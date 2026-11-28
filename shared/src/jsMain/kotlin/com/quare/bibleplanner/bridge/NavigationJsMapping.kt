@@ -1,9 +1,14 @@
 package com.quare.bibleplanner.bridge
 
 import androidx.navigation3.runtime.NavKey
+import com.quare.bibleplanner.core.model.route.BibleVersionSelectorRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteNotesRoute
+import com.quare.bibleplanner.core.model.route.EditPlanStartDateNavRoute
 import com.quare.bibleplanner.core.model.route.MainNavRoute
+import com.quare.bibleplanner.core.model.route.ReaderAppearanceNavRoute
+import com.quare.bibleplanner.core.model.route.ReleaseNotesNavRoute
+import com.quare.bibleplanner.core.model.route.StudySuggestionNavRoute
 
 /*
  * Why: a JsRoute's id tells React's entries apart, so it can't come from toString(): a plain object route
@@ -27,6 +32,11 @@ private fun NavKey.toJsRoute(id: String): JsRoute = JsRoute(
         MainNavRoute -> "main"
         is DayNavRoute -> "day"
         is DeleteNotesRoute -> "delete_notes"
+        ReleaseNotesNavRoute -> "release_notes"
+        BibleVersionSelectorRoute -> "bible_version"
+        EditPlanStartDateNavRoute -> "edit_plan_start_date"
+        StudySuggestionNavRoute -> "study_suggestion"
+        ReaderAppearanceNavRoute -> "reader_appearance"
         else -> "unsupported"
     },
     day = (this as? DayNavRoute)?.let(::JsDayRoute),

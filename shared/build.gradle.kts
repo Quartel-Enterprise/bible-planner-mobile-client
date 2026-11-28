@@ -101,6 +101,10 @@ kotlin {
             dependencies {
                 // Why: the delete notes dialog the React day opens; commonMain reaches it only through :core:navigation.
                 implementation(projects.feature.deleteNotes)
+                // Why: the release notes' relative dates and the study suggestion's Loadable settings, which the
+                // presenters unwrap into plain values.
+                implementation(projects.core.date)
+                implementation(libs.quare.loadable)
             }
         }
 

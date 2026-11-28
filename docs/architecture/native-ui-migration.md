@@ -238,6 +238,15 @@ titles through `loadBookTitles()` and `useBookTitles`, read once per page and ne
 [getting started](../getting-started.md#build-and-run-the-react-web-app) to run it and [CI](../ci.md#react-web-app)
 for its checks.
 
+The preference routes are drawn too. The release notes (`src/features/release-notes`, over `ReleaseNotesPresenter`) are
+a screen whose GitHub links open in a new tab. The routes the other UIs show as a sheet are dialog routes in
+`NavigationHost`, each in a `SheetDialog` with a Done button that only sends the ViewModel's dismiss event: the Bible
+versions (`src/features/bible-version`), whose downloads run in the page through the web graph's
+`InProcessBibleVersionDownloader`, the study suggestion (`src/features/study-suggestion`), with its snackbar inside the
+dialog, and the reader's appearance (`src/features/reader-appearance`), which offers only what the one-column web reader
+draws (no reading ruler or focused verse). The plan start date (`src/features/edit-plan-start-date`) is a dialog with the
+browser's date input. Each sheet sends its first dismissal only (`useOnce`), since a second would pop the entry below.
+
 ### SwiftUI sheets
 
 A route the shared UI draws as a sheet (`getSheetPane()`) is drawn on iOS as a UIKit page sheet instead:

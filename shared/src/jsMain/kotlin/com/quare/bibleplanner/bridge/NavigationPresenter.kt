@@ -19,6 +19,8 @@ import org.koin.mp.KoinPlatform
  * Why: TypeScript can't use the sealed NavKey, so each back stack entry crosses as plain values. id tells entries
  * apart (stable while the route stays on the stack), and kind is "main", "day", "delete_notes", or "unsupported" for a
  * route the web doesn't draw yet. The route's arguments come in the field named after its kind, null for the other kinds.
+ * The preference routes ("release_notes", "bible_version", "edit_plan_start_date", "study_suggestion",
+ * "reader_appearance") take no arguments.
  */
 class JsRoute internal constructor(
     val id: String,

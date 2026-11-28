@@ -9,15 +9,25 @@ import { DeleteNotesDialog } from '@/features/delete-notes/DeleteNotesDialog'
 import { NavigationHost, type ScreenControls } from '@/navigation/NavigationHost'
 import { UnsupportedRouteScreen } from '@/navigation/UnsupportedRouteScreen'
 import { useHistorySync } from '@/navigation/useHistorySync'
+import { BibleVersionDialog } from '@/features/bible-version/BibleVersionDialog'
+import { EditPlanStartDateDialog } from '@/features/edit-plan-start-date/EditPlanStartDateDialog'
+import { ReaderAppearanceDialog } from '@/features/reader-appearance/ReaderAppearanceDialog'
+import { ReleaseNotesScreen } from '@/features/release-notes/ReleaseNotesScreen'
+import { StudySuggestionDialog } from '@/features/study-suggestion/StudySuggestionDialog'
 
 function renderScreen(route: JsRoute, controls: ScreenControls) {
   if (route.kind === 'main') return <MainScreen />
   if (route.kind === 'day' && route.day) return <DayScreen route={route.day} />
+  if (route.kind === 'release_notes') return <ReleaseNotesScreen />
   return <UnsupportedRouteScreen onBack={controls.onBack} />
 }
 
 function renderDialog(route: JsRoute) {
   if (route.kind === 'delete_notes' && route.deleteNotes) return <DeleteNotesDialog route={route.deleteNotes} />
+  if (route.kind === 'bible_version') return <BibleVersionDialog />
+  if (route.kind === 'edit_plan_start_date') return <EditPlanStartDateDialog />
+  if (route.kind === 'study_suggestion') return <StudySuggestionDialog />
+  if (route.kind === 'reader_appearance') return <ReaderAppearanceDialog />
   return null
 }
 

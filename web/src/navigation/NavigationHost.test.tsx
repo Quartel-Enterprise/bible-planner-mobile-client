@@ -69,6 +69,21 @@ describe('NavigationHost', () => {
     expect(screen.getByRole('dialog', { name: 'notes' })).toBeTruthy()
   })
 
+  it('draws the preference sheets over the screen below them', () => {
+    renderHost([
+      aRoute('main'),
+      aRoute('bible_version'),
+      aRoute('edit_plan_start_date'),
+      aRoute('study_suggestion'),
+      aRoute('reader_appearance'),
+    ])
+
+    expect(visibleHeadings()).toEqual(['main'])
+    for (const kind of ['bible_version', 'edit_plan_start_date', 'study_suggestion', 'reader_appearance']) {
+      expect(screen.getByRole('dialog', { name: kind })).toBeTruthy()
+    }
+  })
+
   it('keeps a screen as it was while another covers it', () => {
     const { rerender } = renderHost([aRoute('main')])
     fireEvent.click(screen.getByRole('button', { name: 'Open from main' }))
