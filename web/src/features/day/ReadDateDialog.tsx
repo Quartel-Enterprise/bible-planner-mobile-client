@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { useMessages } from '@/i18n/I18nProvider'
+import { parsePlanDate } from '@/lib/format'
 import { parseTimeInput, timeInputValue } from './format'
 import type { DayDatePicker, DayEvents } from './model'
 
@@ -30,7 +31,7 @@ function ReadDateForm({ datePicker, events }: Props) {
   const [date, setDate] = useState(datePicker.initialDate)
   const [time, setTime] = useState(timeInputValue(datePicker.initialHour, datePicker.initialMinute))
   // Why: ISO dates compare as text; typing can still reach a later day than the input's max allows picking.
-  const isDateValid = /^\d{4}-\d{2}-\d{2}$/.test(date) && date <= datePicker.latestSelectableDate
+  const isDateValid = parsePlanDate(date) !== null && date <= datePicker.latestSelectableDate
   const parsedTime = parseTimeInput(time)
 
   return (

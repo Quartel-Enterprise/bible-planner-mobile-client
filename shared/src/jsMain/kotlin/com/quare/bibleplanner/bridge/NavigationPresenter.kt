@@ -70,7 +70,11 @@ class NavigationPresenter {
     }
 
     fun observeStack(onChange: (Array<JsRoute>) -> Unit): JsWatch {
-        val watch = FlowWatcher(backStack.entries, scope).observe { entries ->
+        val watcher = FlowWatcher(
+            flow = backStack.entries,
+            scope = scope,
+        )
+        val watch = watcher.observe { entries ->
             onChange(entries.map { it.toJsRoute() }.toTypedArray())
         }
         return JsWatch(watch::cancel)
