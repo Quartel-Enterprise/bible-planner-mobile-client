@@ -42,7 +42,7 @@ class StudySuggestionViewModel internal constructor(
     val uiAction: SharedFlow<StudySuggestionUiAction>
         field = MutableSharedFlow<StudySuggestionUiAction>()
 
-    // Why: the web can't collect a Flow; it observes the screen through these, built only when it asks for them.
+    // Why: SwiftUI and the web can't collect a Flow; they observe the screen through these, built only when asked for.
     val stateWatcher: FlowWatcher<StudySuggestionUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
 
     val actionWatcher: FlowWatcher<StudySuggestionUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }

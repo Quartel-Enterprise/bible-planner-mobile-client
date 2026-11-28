@@ -313,6 +313,22 @@ Compose route is above it on the shared back stack (a Compose sheet or dialog op
 UIKit sheet otherwise), and to dismiss itself when the route is popped. A swipe down sends the screen's dismiss
 `UiEvent`, so the ViewModel pops the route as it does for the Compose sheet's close button.
 
+The login sheet, the Bible version and pending Bible updates sheets and the study suggestion sheet are drawn this way,
+and so are a few dialog routes, with the same overlay entry: the login warning and the notification permission as
+system alerts (`NativeAlertScreen`, which gets a new `UIAlertController` when the state changes after UIKit closed the
+last one on a tap), and the login sync nudge and the plan start date as small sheets. A route with arguments
+(`LoginWarningNavRoute`) is matched by type in `IosNativeSheetEntries.findScreenFactoryOrNull`, since each one is a
+new key.
+compose-auth starts a native sign-in only from a state remembered in a composition, so the login entry
+(`NativeLoginContent`) remembers the Google and Apple states in the Compose root with `rememberNativeLoginSignIn`
+(`:feature:login` `iosMain`) and hands them to the SwiftUI sheet (`NativeLoginScreen`), which sends the click event
+`NativeLoginSignIn.createClickEvent` builds and every result to the `LoginViewModel`. Sign in with Apple is Apple's
+own `ASAuthorizationAppleIDButton` starting that shared flow. The login entry stays composed until the sheet has slid
+away (`SheetExitAnimationEffect` waiting on `dismissSheet(onDismissed:)`), so a result that arrives as the route pops
+still reaches the ViewModel. A message that outlives its sheet (the login success) shows as a system alert from a window
+of its own (`NativeNotice`), since the Compose root's snackbar would sit under any native sheet still on screen. Other
+dialog routes stay in Compose for now.
+
 The paywall's dialog routes take this path too, as a sheet, or as a system alert (the free notes limit, through
 `NativeSheetPresenter(viewController:onUserDismiss:)`, which presents a controller as it is). `NativeScreenModel` keeps
 the ViewModel of a screen that only has a state, actions and events. Subscription details' ViewModel only reads the

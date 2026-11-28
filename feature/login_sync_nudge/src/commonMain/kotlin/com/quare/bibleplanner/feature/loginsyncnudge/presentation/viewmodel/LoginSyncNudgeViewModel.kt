@@ -24,7 +24,7 @@ class LoginSyncNudgeViewModel internal constructor(
     val dontShowAgain: StateFlow<Boolean>
         field = MutableStateFlow<Boolean>(false)
 
-    // Why: the web's presenter can't collect a Flow; it observes the alert through this, built only when it asks.
+    // Why: SwiftUI can't collect a Flow; it observes the screen through this, built only when it asks for it.
     val dontShowAgainWatcher: FlowWatcher<Boolean> by lazy { FlowWatcher(dontShowAgain, viewModelScope) }
 
     override fun handleEvent(event: LoginSyncNudgeUiEvent) {
