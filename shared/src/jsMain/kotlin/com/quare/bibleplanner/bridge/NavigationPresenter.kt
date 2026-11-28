@@ -19,9 +19,8 @@ import org.koin.mp.KoinPlatform
  * Why: TypeScript can't use the sealed NavKey, so each back stack entry crosses as plain values. id tells entries
  * apart (stable while the route stays on the stack), and kind is "main", "day", "delete_notes", "theme",
  * "app_language", "contact_support", "read", "release_notes", "bible_version", "edit_plan_start_date",
- * "study_suggestion", "reader_appearance", "annotations", or "unsupported" for a route the web doesn't draw yet. The
- * route's arguments come in the field named after its kind, null for the other kinds. The chapter and day studies are
- * "chapter_study" and "day_study".
+ * "study_suggestion", "reader_appearance", "annotations", "chapter_study", "day_study", or "unsupported" for a route
+ * the web doesn't draw yet. The route's arguments come in the field named after its kind, null for the other kinds.
  */
 class JsRoute internal constructor(
     val id: String,

@@ -227,7 +227,8 @@ JS analogue of `RootAppNavDisplay`: it has the stack follow the `Navigator`'s co
 exactly one), tracks the destination on top, and reports the entries as `JsRoute`s: an `id` (a number each route keeps
 while it is on the stack, since a plain `object` route has no readable `toString()` on JS), a `kind` (`"main"`, `"day"`,
 `"delete_notes"`, `"theme"`, `"app_language"`, `"contact_support"`, `"read"`, `"release_notes"`, `"bible_version"`,
-`"edit_plan_start_date"`, `"study_suggestion"`, `"reader_appearance"`, `"annotations"`, or `"unsupported"` for a route
+`"edit_plan_start_date"`, `"study_suggestion"`, `"reader_appearance"`, `"annotations"`, `"chapter_study"`,
+`"day_study"`, or `"unsupported"` for a route
 the web doesn't draw yet) and the route's arguments in the field named
 after its kind (`JsDayRoute`), which the screen's presenter takes back (`new DayPresenter(route.day)`), so TypeScript
 never builds a route itself. The presenters' ViewModels push and pop through the `Navigator` exactly as on the other
