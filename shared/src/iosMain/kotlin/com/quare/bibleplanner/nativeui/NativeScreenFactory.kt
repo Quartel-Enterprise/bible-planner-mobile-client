@@ -4,6 +4,7 @@ import com.quare.bibleplanner.core.model.route.AddNotesFreeWarningNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
+import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.StudyUnlockNavRoute
 
 /*
@@ -16,6 +17,13 @@ interface NativeScreenFactory {
     fun createBooksScreen(): NativeScreen
 
     fun createDayScreen(route: DayNavRoute): NativeDayScreen
+
+    fun createReadScreen(
+        route: ReadNavRoute,
+        host: NativeReadHost,
+    ): NativeReadScreen
+
+    fun createListeningPlayerScreen(): NativeListeningPlayerScreen
 
     fun createProfileScreen(): NativeScreen
 

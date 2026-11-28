@@ -1,0 +1,34 @@
+/* Strings of the SwiftUI reader (a Bible chapter). */
+
+"back" = "Back";
+"chapter_title" = "%1$@ %2$ld";
+"reader_appearance" = "Reading Appearance";
+"chapter_study" = "Study";
+"change_bible_version" = "Change Bible Version";
+"previous_chapter" = "Previous Chapter";
+"next_chapter" = "Next Chapter";
+"mark_as_read" = "Mark as Read";
+"status_read" = "Read";
+"mark_as_unread_hint" = "Marks the chapter as unread";
+"verse_label" = "Verse %1$ld. %2$@";
+"highlighted" = "Highlighted";
+"select_verse_hint" = "Selects the verse to highlight, note, share or copy it";
+"deselect_verse_hint" = "Removes the verse from the selection";
+"open_note" = "Open Note";
+"study_card_title" = "Study this chapter";
+"study_card_subtitle" = "Summary, context and reflections · AI";
+"study_card_subtitle_with_chapter" = "%@ · Summary, context and reflections · AI";
+"unknown_error" = "An unknown error occurred.";
+"retry" = "Retry";
+"chapter_not_downloaded" = "You haven't downloaded “%1$@ %2$ld” in the “%3$@” version yet.";
+"download_version" = "Download";
+"download_version_with_size" = "Download (%@)";
+"downloading_progress" = "Downloading %@";
+"paused_progress" = "Paused %@";
+"resume_download" = "Resume Download";
+"size_progress" = "%1$@ of %2$@";
+"status_with_size" = "%1$@ · %2$@";
+"manage_bible_versions" = "Manage Bible Versions";
+"reading_ruler" = "Reading Ruler";
+"reading_ruler_hint" = "Swipe up or down to move it along the text";
+"dismiss_ruler" = "Turn Off the Reading Ruler";

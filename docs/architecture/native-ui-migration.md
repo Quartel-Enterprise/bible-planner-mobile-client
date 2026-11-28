@@ -132,6 +132,26 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
 - The paywall (`Pro/PaywallView`) is a root route drawn the same way, with `NativeScreenContent`; a failed purchase
   shows an alert in place of the Compose snackbar. The sheets and dialogs around it (paywall teaser, study unlock,
   free notes limit, congrats, subscription details, donation, PIX QR code) are drawn as [SwiftUI sheets](#swiftui-sheets).
+- The reader (`Read`) is a root route too, built with the `getReaderPane()` metadata so the verse selection and
+  study panel scenes still find it: tapping a verse selects it, and the shared selection panel (highlight, note,
+  share, copy) opens over the SwiftUI text. `createReadScreen` also gets a `NativeReadHost`, through which the
+  screen tells the Compose entry around it what only SwiftUI knows: its bottom bar's height (zero in vertical
+  reading), which the entry reserves with `ReserveBottomOverlayHeightEffect` so snackbars stay above the bar, and
+  the day completion banner, which keeps its Compose version over the reader (the same `RootDayCompletionBanner`
+  slot the shared reader gets) and sends its dismissal back through `NativeReadScreen`. `ReadHeaderUiModel.loadedVersionAbbreviation` unwraps the `Loadable` the framework doesn't
+  export. The reader fonts ship only in the Compose resources, so `NativeReaderFonts.load` hands Swift each font
+  file's bytes (`ReaderFont.fontResource` maps the setting to its file) and `ReaderFontRegistry` registers them with
+  Core Text; the closest system design stands in only while a font loads or when its file fails to.
+- Listening is drawn in SwiftUI too. The reader watches its own `ReadListeningViewModel` beside `ReadViewModel`
+  (`stateWatcher`, and `actionWatcher` for the sleep timer's notice), so the same remote config gate
+  (`ReadListeningUiState.isAvailable`) shows the listen buttons, the mini player, the word being read and the finish
+  offer. `:core:chapter_listening` is exported, since its status and sleep timer enums reach Swift through the
+  state. `ListeningPlayerUiModel` exposes its times as clock text and the word being read as plain offsets
+  (`spokenWordSpan`), because a `Duration` and an `IntRange` don't reach Swift usable. The player route's entry
+  keeps the sheet scene's `getSheetPane()` metadata, but its `NativeListeningPlayerScreen` presents a native page
+  sheet instead of a Compose one: `SheetExitAnimationEffect` asks it to slide the sheet away (`dismissSheet`) or back
+  (`presentSheet`), and a swipe down sends `OnDismiss`. The speed options and the slider's mapping of a fraction to a
+  verse live in `ChapterListeningPlayerViewModel` (`speedOptions`, `OnSeek(fraction)`), so both apps share them.
 
 ### Making a screen reachable from React
 
