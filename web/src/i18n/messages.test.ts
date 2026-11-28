@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { applyDocumentLocale } from './locale'
-import { locales, messages, resolveLocale } from './messages'
+import { isLocale, locales, messages, resolveLocale } from './messages'
 
 describe('resolveLocale', () => {
   it('picks the first language the app has', () => {
@@ -49,6 +49,14 @@ describe('messages', () => {
     expect(streakDays(3)).toBe('3 days in a row')
     expect(messages['pt-BR'].readingPlan.seeMoreWeeks(1)).toBe('Ver mais 1 semana')
     expect(messages.es.readingPlan.seeMoreWeeks(4)).toBe('Ver 4 semanas más')
+  })
+})
+
+describe('isLocale', () => {
+  it('accepts only the exact tags the app has', () => {
+    expect(isLocale('pt-BR')).toBe(true)
+    expect(isLocale('pt')).toBe(false)
+    expect(isLocale(null)).toBe(false)
   })
 })
 

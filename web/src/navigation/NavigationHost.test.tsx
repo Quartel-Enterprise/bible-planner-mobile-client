@@ -66,6 +66,26 @@ describe('NavigationHost', () => {
     expect(screen.getByRole('dialog', { name: 'notes' })).toBeTruthy()
   })
 
+  it('draws the routes the other UIs show as sheets over the screen below them', () => {
+    renderHost([aRoute('main'), aRoute('theme'), aRoute('app_language'), aRoute('contact_support')])
+
+    expect(visibleHeadings()).toEqual(['main'])
+    expect(screen.getByRole('dialog', { name: 'theme' })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: 'app_language' })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: 'contact_support' })).toBeTruthy()
+  })
+
+  it('hides a sheet while a screen it opened covers it, and shows it again once popped', () => {
+    const { rerender } = renderHost([aRoute('main'), aRoute('theme'), aRoute('warning', 'unsupported')])
+
+    expect(screen.queryByRole('dialog', { name: 'theme' })).toBeNull()
+
+    rerender([aRoute('main'), aRoute('theme')])
+
+    expect(screen.getByRole('dialog', { name: 'theme' })).toBeTruthy()
+    expect(visibleHeadings()).toEqual(['main'])
+  })
+
   it('keeps a screen as it was while another covers it', () => {
     const { rerender } = renderHost([aRoute('main')])
     fireEvent.click(screen.getByRole('button', { name: 'Open from main' }))

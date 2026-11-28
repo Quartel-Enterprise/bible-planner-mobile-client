@@ -1,5 +1,3 @@
-import { useRef } from 'react'
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,6 +9,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { useMessages } from '@/i18n/I18nProvider'
+import { useOnce } from '@/lib/useOnce'
 
 /** The events the dialog sends: DeleteNotesPresenter's handle methods, or a test's fake. */
 export interface DeleteNotesEvents {
@@ -26,12 +25,7 @@ export interface DeleteNotesEvents {
 export function DeleteNotesContent({ events }: { events: DeleteNotesEvents }) {
   const { deleteNotes: strings } = useMessages()
   // Why: each event pops the back stack once it lands, so a second one (Escape after Delete) would pop the day too.
-  const hasAnswered = useRef(false)
-  const answer = (send: () => void) => {
-    if (hasAnswered.current) return
-    hasAnswered.current = true
-    send()
-  }
+  const answer = useOnce()
   return (
     <AlertDialog
       open

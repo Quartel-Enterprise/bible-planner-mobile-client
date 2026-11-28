@@ -2,6 +2,7 @@ package com.quare.bibleplanner.feature.contactsupport.presentation.viewmodel
 
 import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
@@ -33,6 +34,11 @@ class ContactSupportViewModel internal constructor(
         field = MutableSharedFlow<ContactSupportUiAction>()
     val uiState: StateFlow<ContactSupportUiState>
         field = MutableStateFlow(uiStateFactory.createInitialState())
+
+    // Why: SwiftUI can't collect a Flow; it observes the screen through these, built only when it asks for them.
+    val stateWatcher: FlowWatcher<ContactSupportUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
+
+    val actionWatcher: FlowWatcher<ContactSupportUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     init {
         observe(uiStateFactory.create()) { state ->

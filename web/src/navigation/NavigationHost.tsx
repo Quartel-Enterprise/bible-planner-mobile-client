@@ -2,8 +2,11 @@ import { Fragment, useLayoutEffect, useRef, type FocusEvent, type ReactNode } fr
 
 import type { Route } from './model'
 
-/** The kinds drawn as a dialog over the screen below them instead of in its place. */
-const dialogKinds: ReadonlySet<string> = new Set(['delete_notes'])
+/*
+ * The kinds drawn as a dialog over the screen below them instead of in its place: the alert dialogs, and the routes the
+ * other UIs draw as a sheet.
+ */
+const dialogKinds: ReadonlySet<string> = new Set(['delete_notes', 'theme', 'app_language', 'contact_support'])
 
 function isDialogRoute(route: Route): boolean {
   return dialogKinds.has(route.kind)

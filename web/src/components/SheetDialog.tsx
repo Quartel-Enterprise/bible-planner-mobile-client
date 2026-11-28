@@ -1,0 +1,38 @@
+import type { ReactNode } from 'react'
+
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+
+interface Props {
+  title: string
+  doneLabel: string
+  /** Asks the ViewModel to close the sheet; Done, Escape and a click outside all send it. */
+  onDismiss: () => void
+  children: ReactNode
+}
+
+/*
+ * Why: the web's take on the other UIs' sheets (the theme, the app language, contact support): a dialog with its title
+ * and a Done button, like the SwiftUI sheets. It stays open until its ViewModel pops the route from the shared back
+ * stack, so closing it only sends the dismiss event, and the content scrolls when it is taller than the window.
+ */
+export function SheetDialog({ title, doneLabel, onDismiss, children }: Props) {
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onDismiss()
+      }}
+    >
+      <DialogContent aria-describedby={undefined} className="max-h-[85svh] gap-0 overflow-y-auto p-0">
+        <DialogHeader className="sticky top-0 z-10 flex-row items-center justify-between gap-2 border-b bg-background px-6 py-3 text-left">
+          <DialogTitle>{title}</DialogTitle>
+          <Button variant="ghost" className="text-primary hover:text-primary" onClick={onDismiss}>
+            {doneLabel}
+          </Button>
+        </DialogHeader>
+        <div className="flex flex-col gap-6 p-6">{children}</div>
+      </DialogContent>
+    </Dialog>
+  )
+}
