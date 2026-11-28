@@ -28,8 +28,12 @@ internal fun DayStudyRouteUiState.toJs(): JsDayStudyState {
         currentPhaseIndex = generation?.currentPhaseIndex ?: 0,
         isOffline = generationError == DayStudyGenerationError.OFFLINE,
         study = openStudy?.toJs(),
-        // Why: the same condition as DayStudyPane's effect, which opens a study generated earlier.
-        shouldAutoOpen = openStudy == null &&
+        /*
+         * Why: DayStudyPane's condition, which opens a study generated earlier, plus no open in flight: the ViewModel
+         * drops a click while one runs, so this turns true again once it ends and React's effect retries.
+         */
+        shouldAutoOpen = !isOpeningStudy &&
+            openStudy == null &&
             generation == null &&
             generationError == null &&
             loadedCard?.mode == DayStudyCardMode.VIEW,
