@@ -233,5 +233,5 @@ drawn this way too, as a sheet, or as a system alert (the free notes limit, thro
 `NativeSheetPresenter(viewController:onUserDismiss:)`). `NativeScreenModel` keeps the ViewModel of a screen that only
 has a state, actions and events. Subscription details' ViewModel only reads the subscription, so Kotlin hands its
 screen a `close` that pops the route, as the Compose entry does. The PIX QR code comes from the shared Compose
-resources through `NativePixQrImage`, and the PIX sheet presents the share sheet from itself, since the window's root
-is already presenting the sheet. Other dialog routes stay in Compose for now.
+resources through `PixQrCode`, which `NativePixQrImage` hands to Swift as `Data`; the PIX sheet shares through the
+same `PixQrCode.share` as Compose, since the iOS `shareContent` presents from the topmost presented controller. Other dialog routes stay in Compose for now.

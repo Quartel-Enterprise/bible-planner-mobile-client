@@ -77,8 +77,9 @@ enum TeaserReasonKind: String {
     case chapterListeningProOnly = "CHAPTER_LISTENING_PRO_ONLY"
     case shareImageStyle = "SHARE_IMAGE_STYLE"
 
-    init(_ reason: PaywallTeaserReason) {
-        self = TeaserReasonKind(rawValue: reason.name) ?? .chapterStudyLimit
+    /// nil for a reason added in Kotlin and not mirrored here yet, which gets the paywall's general pitch.
+    init?(_ reason: PaywallTeaserReason) {
+        self.init(rawValue: reason.name)
     }
 }
 
@@ -88,8 +89,9 @@ enum StudyUnlockVideoKind: String {
     case playing = "PLAYING"
     case unavailable = "UNAVAILABLE"
 
-    init(_ state: StudyUnlockVideoState) {
-        self = StudyUnlockVideoKind(rawValue: state.name) ?? .loading
+    /// nil for a state added in Kotlin and not mirrored here yet, which shows no caption and no way to watch.
+    init?(_ state: StudyUnlockVideoState) {
+        self.init(rawValue: state.name)
     }
 }
 

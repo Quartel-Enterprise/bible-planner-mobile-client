@@ -7,7 +7,10 @@ import UIKit
 @Observable
 final class PaywallScreenModel {
     private(set) var state: (any PaywallUiState)? = nil
-    var error: PaywallErrorAlert? = nil
+    /// The last error, kept after the alert closes so its title doesn't go empty while it fades out.
+    private(set) var error: PaywallErrorAlert? = nil
+    /// Whether the error alert shows; the alert's own dismissal sets it back to false.
+    var isErrorShown = false
 
     @ObservationIgnored private let connection: ViewModelConnection<PaywallViewModel>
 
@@ -21,12 +24,6 @@ final class PaywallScreenModel {
         }
     }
 
-    /// Whether the error alert shows; the alert's own dismissal clears it.
-    var isErrorShown: Bool {
-        get { error != nil }
-        set { if !newValue { error = nil } }
-    }
-
     func send(_ event: any PaywallUiEvent) {
         connection.viewModel?.onEvent(event: event)
     }
@@ -37,9 +34,12 @@ final class PaywallScreenModel {
     }
 
     private func handle(_ action: any PaywallUiAction) {
-        if let showError = action as? PaywallUiActionShowError {
-            error = PaywallErrorAlert(kind: PaywallErrorKind(showError.error), storeName: showError.storeName)
-        }
+        guard let showError = action as? PaywallUiActionShowError else { return }
+        let kind = PaywallErrorKind(showError.error)
+        // The user closed the store's own purchase sheet: that is a choice, not an error to alert about.
+        guard kind != .purchaseCancelled else { return }
+        error = PaywallErrorAlert(kind: kind, storeName: showError.storeName)
+        isErrorShown = true
     }
 }
 

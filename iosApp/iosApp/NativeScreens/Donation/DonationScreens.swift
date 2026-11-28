@@ -27,19 +27,18 @@ enum DonationScreens {
             { try NativeViewModels.shared.createPixQr() },
             deliver: { viewModel, event in viewModel.onEvent(event: event) }
         )
-        let presenter = NativeSheetPresenter(
-            rootView: PixQrView(onEvent: model.send),
-            onUserDismiss: { model.send(PixQrUiEventDismiss.shared) }
-        )
-        model.followActions { [weak presenter] viewModel in
+        model.followActions { viewModel in
             viewModel.actionWatcher.observe { action in
                 guard let share = action as? PixQrUiActionShareQrCode else { return }
-                Task { @MainActor in
-                    await presentShareSheet(message: share.message, from: presenter?.viewController)
-                }
+                // The shared share presents from the topmost controller, which is this sheet.
+                Task { @MainActor in try? await PixQrCode.shared.share(message: share.message) }
             }
         }
-        return SwiftUISheetScreen(presenter: presenter, onDispose: model.clear)
+        return SwiftUISheetScreen(
+            rootView: PixQrView(onEvent: model.send),
+            onUserDismiss: { model.send(PixQrUiEventDismiss.shared) },
+            onDispose: model.clear
+        )
     }
 
     @MainActor
@@ -49,26 +48,5 @@ enum DonationScreens {
         } else if let openUrl = action as? DonationUiActionOpenUrl, let url = URL(string: openUrl.url) {
             UIApplication.shared.open(url)
         }
-    }
-
-    /// Shares the QR code with the message the ViewModel builds, from the sheet itself: the window's root is already
-    /// presenting the sheet, so the shared `shareContent`, which presents from the root, can't show it here.
-    @MainActor
-    private static func presentShareSheet(message: String, from host: UIViewController?) async {
-        var items: [Any] = [message]
-        if let data = try? await NativePixQrImage.shared.load(), let image = UIImage(data: data) {
-            items.append(image)
-        }
-        guard let host, host.presentedViewController == nil else { return }
-        let activity = UIActivityViewController(activityItems: items, applicationActivities: nil)
-        // An iPad shows it as a popover, which needs an anchor.
-        activity.popoverPresentationController?.sourceView = host.view
-        activity.popoverPresentationController?.sourceRect = CGRect(
-            x: host.view.bounds.midX,
-            y: host.view.bounds.midY,
-            width: 0,
-            height: 0
-        )
-        host.present(activity, animated: true)
     }
 }

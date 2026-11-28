@@ -64,8 +64,9 @@ struct ProText: Equatable, LocalizedStringTable {
 
     // MARK: Paywall teaser
 
-    func teaserTitle(_ reason: TeaserReasonKind) -> String {
+    func teaserTitle(_ reason: TeaserReasonKind?) -> String {
         switch reason {
+        case nil: text("title_become") + " " + text("title_pro")
         case .highlightCustomColor: text("teaser_highlight_custom_color_title")
         case .chapterStudyLimit: text("teaser_chapter_study_limit_title")
         case .chapterListeningLimit, .chapterListeningFreeLimit: text("teaser_chapter_listening_limit_title")
@@ -74,8 +75,9 @@ struct ProText: Equatable, LocalizedStringTable {
         }
     }
 
-    func teaserBody(_ reason: TeaserReasonKind) -> String {
+    func teaserBody(_ reason: TeaserReasonKind?) -> String {
         switch reason {
+        case nil: text("subtitle")
         case .highlightCustomColor: text("teaser_highlight_custom_color_body")
         case .chapterStudyLimit: text("teaser_chapter_study_limit_body")
         case .chapterListeningLimit: text("teaser_chapter_listening_limit_body")
@@ -85,8 +87,9 @@ struct ProText: Equatable, LocalizedStringTable {
         }
     }
 
-    func teaserDismiss(_ reason: TeaserReasonKind) -> String {
+    func teaserDismiss(_ reason: TeaserReasonKind?) -> String {
         switch reason {
+        case nil: text("not_now")
         case .highlightCustomColor: text("teaser_highlight_custom_color_dismiss")
         case .shareImageStyle: text("teaser_share_image_style_dismiss")
         case .chapterStudyLimit, .chapterListeningLimit, .chapterListeningFreeLimit, .chapterListeningProOnly:
@@ -112,6 +115,7 @@ struct ProText: Equatable, LocalizedStringTable {
                 ? text("study_unlock_video_unavailable_free")
                 : text("study_unlock_video_unavailable")
         case .ready, .playing: format("study_unlock_remaining_today", Int(state.rewardedRemainingToday))
+        case nil: ""
         }
     }
 

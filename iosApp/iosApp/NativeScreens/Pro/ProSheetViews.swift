@@ -8,7 +8,8 @@ import SwiftUI
 
 /// Why a free feature stops here, with the way to Pro and the way back.
 struct PaywallTeaserView: View {
-    let reason: TeaserReasonKind
+    /// nil for a reason this app doesn't know yet, which shows the paywall's general pitch.
+    let reason: TeaserReasonKind?
     let onEvent: (any PaywallTeaserUiEvent) -> Void
     @State private var localization = NativeLocalization.current()
 
@@ -87,7 +88,7 @@ private struct StudyUnlockContent: View {
     let strings: ProText
     let onEvent: (any StudyUnlockUiEvent) -> Void
 
-    private var video: StudyUnlockVideoKind {
+    private var video: StudyUnlockVideoKind? {
         StudyUnlockVideoKind(state.videoState)
     }
 
