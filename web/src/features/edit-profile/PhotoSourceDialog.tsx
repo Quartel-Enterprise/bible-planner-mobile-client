@@ -1,0 +1,44 @@
+import { ProfilePhotoPresenter, type JsProfilePhotoState } from 'bibleplanner-shared'
+
+import { useRootSnackbar } from '@/components/RootSnackbar'
+import { useAction, usePresenter, useWatch } from '@/bridge/usePresenter'
+import { useMessages } from '@/i18n/I18nProvider'
+import { photoMessageText } from './format'
+import { PhotoSourceContent } from './PhotoSourceContent'
+import { ExpandedPhotoContent } from './ExpandedPhotoContent'
+
+/*
+ * Why: the photo sheet (closesOnPhotoChange) and the expanded photo share ProfilePhotoViewModel through its presenter.
+ * The sheet's message follows its close, and the expanded photo hosts the snackbar itself, so both hand their messages
+ * to the app's snackbar.
+ */
+function ProfilePhotoDialog({ isSheet }: { isSheet: boolean }) {
+  const { account: strings } = useMessages()
+  const showMessage = useRootSnackbar()
+  const presenter = usePresenter(() => new ProfilePhotoPresenter(isSheet))
+  const state = useWatch(presenter, (p, onChange: (state: JsProfilePhotoState) => void) => p.observeState(onChange))
+  useAction<ProfilePhotoPresenter, string>(
+    presenter,
+    (p, onMessage) => p.observeMessage(onMessage),
+    (key) => {
+      const text = photoMessageText(key, strings)
+      if (text !== null) showMessage(text)
+    },
+  )
+  if (!presenter) return null
+  return isSheet ? (
+    <PhotoSourceContent state={state} events={presenter} />
+  ) : (
+    <ExpandedPhotoContent state={state} events={presenter} />
+  )
+}
+
+/** The photo sheet that edit profile opens. */
+export function PhotoSourceDialog() {
+  return <ProfilePhotoDialog isSheet />
+}
+
+/** The profile's photo shown large, which the Profile tab's avatar opens. */
+export function ExpandedPhotoDialog() {
+  return <ProfilePhotoDialog isSheet={false} />
+}
