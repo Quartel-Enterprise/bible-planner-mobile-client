@@ -32,10 +32,3 @@ enum ProfileAlert: Equatable {
     case message(ProfileMessageKind)
     case noProgressToDelete
 }
-
-extension PlanDate {
-    /// The date as the profile shows the plan's start, such as "Mar 3, 2025".
-    func mediumText(locale: Locale) -> String {
-        date.formatted(.dateTime.day().month(.abbreviated).year().locale(locale))
-    }
-}

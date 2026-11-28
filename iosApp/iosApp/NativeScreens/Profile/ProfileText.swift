@@ -77,7 +77,8 @@ struct ProfileText: Equatable, LocalizedStringTable {
         return PreferencesText(localization: localization).languageName(language)
     }
 
-    /// The version's name, with how much of it has downloaded while a download runs.
+    /// The version's name, with how much of it has downloaded while a download runs. Rounded down, as the shared
+    /// screen does, so an unfinished download never reads 100%.
     func bibleVersionSubtitle(_ state: ProfileUiState) -> String? {
         guard let name = NativeLoadable.shared.valueOrNull(loadable: state.bibleVersionName) as? String else {
             return nil
@@ -85,7 +86,9 @@ struct ProfileText: Equatable, LocalizedStringTable {
         guard let progress = NativeLoadable.shared.valueOrNull(loadable: state.bibleDownloadProgress) as? NSNumber else {
             return name
         }
-        return "\(name) (\(Double(progress.floatValue).formatted(.percent.precision(.fractionLength(0)).locale(locale))))"
+        let percent = Double(progress.floatValue)
+            .formatted(.percent.precision(.fractionLength(0)).rounded(rule: .down).locale(locale))
+        return "\(name) (\(percent))"
     }
 
     func planStartDateSubtitle(_ state: ProfileUiState) -> String? {
@@ -102,7 +105,7 @@ struct ProfileText: Equatable, LocalizedStringTable {
             as? StudySuggestionSettingsModel
         else { return nil }
         guard settings.isEnabled else { return text("study_suggestion_disabled") }
-        return settings.mode.name == "BANNER"
+        return settings.mode == StudySuggestionMode.banner
             ? text("study_suggestion_enabled_banner")
             : text("study_suggestion_enabled_dialog")
     }
