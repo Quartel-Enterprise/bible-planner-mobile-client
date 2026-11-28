@@ -152,6 +152,16 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   sheet instead of a Compose one: `SheetExitAnimationEffect` asks it to slide the sheet away (`dismissSheet`) or back
   (`presentSheet`), and a swipe down sends `OnDismiss`. The speed options and the slider's mapping of a fraction to a
   verse live in `ChapterListeningPlayerViewModel` (`speedOptions`, `OnSeek(fraction)`), so both apps share them.
+- The verse selection panel (`Verse`) is drawn in SwiftUI over the SwiftUI reader. Its entry keeps the
+  `getVerseSelectionPane()` metadata and the shared entry's instant transitions, so `VerseSelectionSceneStrategy` still
+  puts it beside the reader on wide screens, where it fills the pane, and over the reader's bottom on narrow ones.
+  There Compose can't wrap a hosted view's content, so the panel reports its height (home indicator included) through
+  `NativeVerseSelectionHost` and the entry sizes its view to it, at most 90% of the screen, which leaves the reader
+  above it taking the taps that grow the selection. `NativeVerseSelectionScreen.onWideLayoutChange` hands it the
+  shared root's `LocalIsWideLayout`, and on narrow screens it slides in, follows a drag on its grabber and slides away
+  before sending `OnClearSelectionClick`, as the Compose panel does. `stateWatcher` skips the null state, since an
+  emptied selection pops the panel's route. `VerseSelectionUiState.verseNumbersLabel` gives Swift the verses part of
+  the reference ("1-3, 5"), and a copy shows the root's snackbar through `NativeSnackbar`.
 - The book details screen (`BookDetails`) is a root route too. Its synopsis and the day reading complete's reading
   label ("Genesis 1-3, Mark 1", what the study is generated with) come from the shared Compose resources through
   `NativeBookNames.loadSynopsis` and `loadReadingLabel`.
@@ -338,6 +348,12 @@ stays in Compose, since `CropPhotoUiState` holds a Compose `ImageBitmap`. Relati
 `RelativeTime` and `DateRepresentation` through `RelativeDateText` (`Dates.strings`), and a Kotlin `Instant`
 through `NativeDates`.
 
+The verse selection panel's routes take this path too: the delete highlight color dialog is a system alert (its
+color dot is left out, since an alert has no room for one), whose deletion message goes to the root's snackbar
+through `NativeSnackbar`, and the share route (`ShareVerseNavRoute`, as text or as an image) is a page sheet that
+shares the text through the system share sheet. The image composer it opens (`ShareVerseImageNavRoute`) keeps its
+Compose version: its card is a Compose drawing captured to a PNG, and `ShareVerseUiState` holds the photo background
+as a Compose `ImageBitmap`, so the share sheet steps aside while the composer shows and comes back when it closes.
 The reader appearance, day reading complete and update prompt sheets are page sheets this way too; the day reading
 complete and update prompt routes carry values, so `IosNativeSheetEntries` matches them by type, like
 `RenameDeviceNavRoute`. The focused verse option shows only on wide layouts, so `NativeSheetContent` hands the root's

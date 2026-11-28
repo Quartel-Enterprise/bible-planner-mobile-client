@@ -161,7 +161,7 @@ enum ReadHighlight {
         return custom(color, opacity: customOpacity)
     }
 
-    /// The opaque color of a highlight, as a color filter's swatch shows it.
+    /// The opaque color of a highlight, as its swatch shows it in a color filter or the verse selection panel.
     static func swatch(_ color: any HighlightColor) -> Color {
         if let preset = color as? HighlightColorPreset {
             return PresetHighlightKind(rawValue: preset.preset.name)?.swatch ?? .secondary
@@ -177,6 +177,11 @@ enum ReadHighlight {
             lightness: Double(custom.lightness) / 100,
             opacity: opacity
         )
+    }
+
+    /// A custom color's swatch from its hue (0 to 360) and lightness (0 to 100), as the color picker previews it.
+    static func customSwatch(hue: Int, lightness: Int) -> Color {
+        hsl(hue: Double(hue), saturation: customSaturation, lightness: Double(lightness) / 100, opacity: 1)
     }
 
     /// Compose's `Color.hsl`, which a custom highlight stores its color as.
