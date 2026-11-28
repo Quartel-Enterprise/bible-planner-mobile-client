@@ -7,13 +7,12 @@ import {
   LayoutGrid,
   List,
   ListFilter,
-  Search,
   SlidersHorizontal,
-  X,
   type LucideIcon,
 } from 'lucide-react'
-import { useId, useRef, useState } from 'react'
+import { useId } from 'react'
 
+import { SearchField } from '@/components/SearchField'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -26,7 +25,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Input } from '@/components/ui/input'
 import { useScreenOverlay } from '@/navigation/screenVisibility'
 import { useMessages } from '@/i18n/I18nProvider'
 import type { BookFilterKey, BookLayoutKey, BookSortKey } from '@/i18n/messages'
@@ -60,53 +58,21 @@ function iconOf(icons: Record<string, LucideIcon>, key: string): LucideIcon | nu
 const layoutKeys: readonly BookLayoutKey[] = ['list', 'grid']
 const sortKeys: readonly BookSortKey[] = ['alphabetical_ascending', 'alphabetical_descending']
 
-/*
- * Why: the field keeps what was typed itself, since the ViewModel's query comes back a moment later and a controlled
- * input fed from it would move the caret. Escape clears it, like the field's clear button.
- */
-function SearchField({ initialQuery, events }: { initialQuery: string; events: BooksEvents }) {
+function BooksSearchField({ initialQuery, events }: { initialQuery: string; events: BooksEvents }) {
   const strings = useMessages().books
-  const [query, setQuery] = useState(initialQuery)
-  const inputRef = useRef<HTMLInputElement>(null)
-  const clear = () => {
-    setQuery('')
-    events.handleClearSearch()
-  }
   return (
-    <div role="search" className="relative min-w-0 flex-1">
-      <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-      <Input
-        ref={inputRef}
-        type="search"
-        aria-label={strings.search}
-        placeholder={strings.searchPlaceholder}
-        value={query}
-        onChange={(event) => {
-          setQuery(event.target.value)
-          events.handleSearchQueryChange(event.target.value)
-        }}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape' && query) {
-            event.preventDefault()
-            clear()
-          }
-        }}
-        className="bg-background pr-9 pl-9 [&::-webkit-search-cancel-button]:hidden"
-      />
-      {query && (
-        <button
-          type="button"
-          aria-label={strings.clearSearch}
-          onClick={() => {
-            clear()
-            inputRef.current?.focus()
-          }}
-          className="absolute top-1/2 right-1 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
-        >
-          <X aria-hidden className="size-4" />
-        </button>
-      )}
-    </div>
+    <SearchField
+      initialQuery={initialQuery}
+      label={strings.search}
+      placeholder={strings.searchPlaceholder}
+      clearLabel={strings.clearSearch}
+      onQueryChange={(query) => {
+        events.handleSearchQueryChange(query)
+      }}
+      onClear={() => {
+        events.handleClearSearch()
+      }}
+    />
   )
 }
 
@@ -213,7 +179,7 @@ function ViewOptionsMenu({ state, events }: { state: BooksState; events: BooksEv
 export function BooksToolbar({ state, events }: { state: BooksState; events: BooksEvents }) {
   return (
     <div className="flex items-center gap-2">
-      <SearchField initialQuery={state.searchQuery} events={events} />
+      <BooksSearchField initialQuery={state.searchQuery} events={events} />
       <FilterMenu state={state} events={events} />
       <ViewOptionsMenu state={state} events={events} />
     </div>

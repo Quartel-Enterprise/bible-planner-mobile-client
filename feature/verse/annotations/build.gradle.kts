@@ -13,6 +13,9 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            // Why: the stateWatcher and actionWatcher the React web app observes, see native-ui-migration.md.
+            api(projects.core.presentation)
+
             // Core
             implementation(projects.core.books)
             implementation(projects.core.date)

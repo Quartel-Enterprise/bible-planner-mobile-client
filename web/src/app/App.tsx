@@ -13,10 +13,12 @@ import { ThemeSelectionDialog } from '@/features/preferences/ThemeSelectionDialo
 import { NavigationHost, type ScreenControls } from '@/navigation/NavigationHost'
 import { UnsupportedRouteScreen } from '@/navigation/UnsupportedRouteScreen'
 import { useHistorySync } from '@/navigation/useHistorySync'
+import { AnnotationsScreen } from '@/features/annotations/AnnotationsScreen'
 
 function renderScreen(route: JsRoute, controls: ScreenControls) {
   if (route.kind === 'main') return <MainScreen />
   if (route.kind === 'day' && route.day) return <DayScreen route={route.day} />
+  if (route.kind === 'annotations') return <AnnotationsScreen />
   return <UnsupportedRouteScreen onBack={controls.onBack} />
 }
 

@@ -118,6 +118,8 @@ kotlin {
                 implementation(projects.feature.contactSupport)
                 // Why: the signed in user the contact support state carries.
                 implementation(projects.core.user)
+                // Why: the annotations route the Profile tab opens, which commonMain reaches only through :core:navigation.
+                implementation(projects.feature.verse.annotations)
             }
         }
 

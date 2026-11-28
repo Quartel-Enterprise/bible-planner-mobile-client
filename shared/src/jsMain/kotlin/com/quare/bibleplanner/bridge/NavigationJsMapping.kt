@@ -1,6 +1,7 @@
 package com.quare.bibleplanner.bridge
 
 import androidx.navigation3.runtime.NavKey
+import com.quare.bibleplanner.core.model.route.AnnotationsNavRoute
 import com.quare.bibleplanner.core.model.route.AppLanguageNavRoute
 import com.quare.bibleplanner.core.model.route.ContactSupportNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
@@ -33,6 +34,7 @@ private fun NavKey.toJsRoute(id: String): JsRoute = JsRoute(
         ThemeNavRoute -> "theme"
         AppLanguageNavRoute -> "app_language"
         ContactSupportNavRoute -> "contact_support"
+        AnnotationsNavRoute -> "annotations"
         else -> "unsupported"
     },
     day = (this as? DayNavRoute)?.let(::JsDayRoute),

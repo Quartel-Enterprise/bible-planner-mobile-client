@@ -215,7 +215,7 @@ The app draws the shared back stack (`src/navigation`). `NavigationPresenter` is
 JS analogue of `RootAppNavDisplay`: it has the stack follow the `Navigator`'s commands (one per page, so `App` keeps
 exactly one), tracks the destination on top, and reports the entries as `JsRoute`s: an `id` (a number each route keeps
 while it is on the stack, since a plain `object` route has no readable `toString()` on JS), a `kind` (`"main"`, `"day"`,
-`"delete_notes"`, `"theme"`, `"app_language"`, `"contact_support"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's arguments in the field named
+`"delete_notes"`, `"theme"`, `"app_language"`, `"contact_support"`, `"annotations"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's arguments in the field named
 after its kind (`JsDayRoute`), which the screen's presenter takes back (`new DayPresenter(route.day)`), so TypeScript
 never builds a route itself. The presenters' ViewModels push and pop through the `Navigator` exactly as on the other
 platforms; the web never reports a wide layout, so the study opens as a screen of its own, as on a phone.
@@ -242,7 +242,12 @@ theme, app language and contact support sheets (`src/features/preferences`, `src
 through the back stack and the routes the web doesn't draw yet (login, the paywall, the account...) show the
 placeholder. The rows the shared state shows or hides per platform (checking for updates, the privacy options, dynamic
 colors in the theme sheet) follow it on JS, and links the ViewModels hand over open in a new tab (`openExternalLink`),
-a `mailto:` one in the email app. The other screens come feature by feature.
+a `mailto:` one in the email app. The Profile tab's annotations row opens the annotations route
+(`src/features/annotations`, over `AnnotationsPresenter`): the search field stays visible as in the other UIs' wide
+layout, so the web never sends the search's open and close events; the book, period and item menus report opening and
+dismissal like Android's dropdowns, but not the close that follows a pick (`useReportedMenu`); the custom range is one
+form with two browser date inputs; and a passage opens its chapter, its note editor, sharing or the free notes warning
+through the back stack, which show the placeholder until they are drawn. The other screens come feature by feature.
 A screen's components take the presenter's values through local interfaces (`model.ts`) and its `handle...` methods
 through an events interface, so their tests pass plain objects and a fake. Book names
 come from the shared Compose resources through `loadBookNames()` and `useBookNames`, and book group and testament
