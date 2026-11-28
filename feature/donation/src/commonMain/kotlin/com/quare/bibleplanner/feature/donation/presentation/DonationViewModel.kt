@@ -3,6 +3,7 @@ package com.quare.bibleplanner.feature.donation.presentation
 import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.PixQrNavRoute
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
@@ -25,6 +26,11 @@ class DonationViewModel internal constructor(
 
     val uiAction: SharedFlow<DonationUiAction>
         field = MutableSharedFlow<DonationUiAction>()
+
+    // Why: SwiftUI can't collect a Flow; it observes the screen through these, built only when it asks for them.
+    val stateWatcher: FlowWatcher<DonationUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
+
+    val actionWatcher: FlowWatcher<DonationUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     override fun handleEvent(event: DonationUiEvent) {
         when (event) {

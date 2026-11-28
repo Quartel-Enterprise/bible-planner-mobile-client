@@ -505,6 +505,118 @@ internal class PaywallViewModelTest {
             assertTrue(commands.isEmpty())
         }
 
+    @Test
+    fun `GIVEN available offerings WHEN a native UI watches the state THEN receives the current state`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            val states = mutableListOf<PaywallUiState>()
+
+            // When
+            viewModel.stateWatcher.observe { states += it }
+
+            // Then
+            assertEquals(listOf(viewModel.uiState.value), states)
+            assertIs<PaywallUiState.Success>(states.single())
+        }
+
+    @Test
+    fun `GIVEN failing offerings WHEN a native UI watches the state THEN receives the error state`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(offerings = Result.failure(IllegalStateException("boom")))
+            val states = mutableListOf<PaywallUiState>()
+
+            // When
+            viewModel.stateWatcher.observe { states += it }
+
+            // Then
+            assertEquals(listOf<PaywallUiState>(PaywallUiState.Error), states)
+        }
+
+    @Test
+    fun `GIVEN a native UI watches the state WHEN selecting the monthly plan THEN receives the updated selection`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            val states = mutableListOf<PaywallUiState>()
+            viewModel.stateWatcher.observe { states += it }
+
+            // When
+            viewModel.onEvent(PaywallUiEvent.OnPlanSelected(SubscriptionPlanType.Monthly))
+
+            // Then
+            assertEquals(2, states.size)
+            assertEquals(
+                listOf(SubscriptionPlanType.Monthly),
+                assertIs<PaywallUiState.Success>(states.last())
+                    .subscriptionPlans
+                    .filter { it.isSelected }
+                    .map { it.type },
+            )
+        }
+
+    @Test
+    fun `GIVEN a native UI watches the actions WHEN a purchase is cancelled THEN receives the error with the store`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(
+                platform = Platform.Ios,
+                purchaseResult = { Result.failure(BillingException.UserCancelled()) },
+            )
+            val watchedActions = mutableListOf<PaywallUiAction>()
+            viewModel.actionWatcher.observe { watchedActions += it }
+
+            // When
+            viewModel.onEvent(PaywallUiEvent.OnStartProJourneyClick)
+
+            // Then
+            assertEquals(
+                listOf<PaywallUiAction>(
+                    PaywallUiAction.ShowError(PaywallError.PURCHASE_CANCELLED, storeName = "App Store"),
+                ),
+                watchedActions,
+            )
+        }
+
+    @Test
+    fun `GIVEN a native UI watches the actions WHEN a restore fails THEN receives the error with the store`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(restoreResult = Result.failure(BillingException.RestorePurchaseFailed()))
+            val watchedActions = mutableListOf<PaywallUiAction>()
+            viewModel.actionWatcher.observe { watchedActions += it }
+
+            // When
+            viewModel.onEvent(PaywallUiEvent.OnRestorePurchases)
+
+            // Then
+            assertEquals(
+                listOf<PaywallUiAction>(
+                    PaywallUiAction.ShowError(
+                        error = PaywallError.RESTORE_PURCHASE_FAILED,
+                        storeName = "Google Play Store",
+                    ),
+                ),
+                watchedActions,
+            )
+        }
+
+    @Test
+    fun `GIVEN a native UI watches the actions WHEN a purchase succeeds THEN receives no action`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            val watchedActions = mutableListOf<PaywallUiAction>()
+            viewModel.actionWatcher.observe { watchedActions += it }
+
+            // When
+            viewModel.onEvent(PaywallUiEvent.OnStartProJourneyClick)
+
+            // Then
+            assertEquals(emptyList(), watchedActions)
+        }
+
     private fun TestScope.prepareScenario(
         platform: Platform = Platform.Android,
         userId: String? = "user-1",
