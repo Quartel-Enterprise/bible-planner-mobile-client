@@ -1,0 +1,28 @@
+/* Strings of the SwiftUI reader appearance sheet. */
+
+"title" = "Reading Appearance";
+"done" = "Done";
+"text_size" = "Text Size";
+"text_size_value" = "%@ pt";
+"text_size_sample" = "A";
+"font" = "Font";
+"font_preview" = "Aa";
+"note_icon" = "Note Icon";
+"note_icon_description" = "Marks the verses you wrote notes on; tap it to open the note";
+"ruler" = "Reading Ruler";
+"ruler_description" = "Starts at the chapter title; drag the handle to move it";
+"ruler_description_wide" = "The line under the cursor stays in focus";
+"ruler_height" = "Band Height";
+"focused_verse" = "Focused Verse";
+"focused_verse_description" = "Dims the rest of the chapter while you read a verse";
+"vertical_reading" = "Vertical Reading";
+"vertical_reading_description" = "Keep going into the next or previous chapter without leaving the screen";
+"font_lora" = "Lora";
+"font_literata" = "Literata";
+"font_garamond" = "Garamond";
+"font_crimson" = "Crimson";
+"font_bitter" = "Bitter";
+"font_system" = "System";
+"font_nunito" = "Nunito";
+"font_atkinson" = "Atkinson";
+"font_dyslexic" = "Dyslexic";

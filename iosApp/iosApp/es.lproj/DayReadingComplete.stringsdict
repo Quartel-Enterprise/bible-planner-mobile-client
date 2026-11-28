@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>body_early</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>Este era el último capítulo programado para el %2$@, una lectura adelantada. El estudio de ese día reúne el pasaje en un solo lugar — es diferente del estudio de este capítulo.</string>
+			<key>other</key>
+			<string>Este era el último capítulo programado para el %2$@, una lectura adelantada. El estudio de ese día reúne los %1$ld pasajes en un solo lugar — es diferente del estudio de este capítulo.</string>
+		</dict>
+	</dict>
+	<key>body_on_time</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>Este era el último capítulo programado para hoy. El estudio del día reúne el pasaje en un solo lugar — es diferente del estudio de este capítulo.</string>
+			<key>other</key>
+			<string>Este era el último capítulo programado para hoy. El estudio del día reúne los %1$ld pasajes en un solo lugar — es diferente del estudio de este capítulo.</string>
+		</dict>
+	</dict>
+	<key>body_overdue</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>Este era el último capítulo programado para el %2$@, una lectura atrasada. El estudio de ese día reúne el pasaje en un solo lugar — es diferente del estudio de este capítulo.</string>
+			<key>other</key>
+			<string>Este era el último capítulo programado para el %2$@, una lectura atrasada. El estudio de ese día reúne los %1$ld pasajes en un solo lugar — es diferente del estudio de este capítulo.</string>
+		</dict>
+	</dict>
+	<key>card_subtitle</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>%1$@ · resumen, contexto y reflexión del capítulo</string>
+			<key>other</key>
+			<string>%1$@ · resumen, contexto y reflexiones de los %2$ld capítulos</string>
+		</dict>
+	</dict>
+	<key>quota_exhausted</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>Ya usaste tu %1$ld análisis gratis</string>
+			<key>other</key>
+			<string>Ya usaste tus %1$ld análisis gratis</string>
+		</dict>
+	</dict>
+	<key>quota_hint</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>%1$ld de %2$ld análisis gratis restante · generar usa 1</string>
+			<key>other</key>
+			<string>%1$ld de %2$ld análisis gratis restantes · generar usa 1</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

@@ -152,6 +152,9 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   sheet instead of a Compose one: `SheetExitAnimationEffect` asks it to slide the sheet away (`dismissSheet`) or back
   (`presentSheet`), and a swipe down sends `OnDismiss`. The speed options and the slider's mapping of a fraction to a
   verse live in `ChapterListeningPlayerViewModel` (`speedOptions`, `OnSeek(fraction)`), so both apps share them.
+- The book details screen (`BookDetails`) is a root route too. Its synopsis and the day reading complete's reading
+  label ("Genesis 1-3, Mark 1", what the study is generated with) come from the shared Compose resources through
+  `NativeBookNames.loadSynopsis` and `loadReadingLabel`.
 - The annotations screen (`Annotations`) is a root route too. Its search is the system search field, its type
   filter a segmented control, and its book and period filters SwiftUI `Menu`s, which send only the option picked: the
   menu, row menu and search clear events the Compose dropdowns and field send never come from iOS, and their analytics
@@ -334,6 +337,14 @@ to a JPEG file, which `NativePhotoPicker` turns into the `PlatformFile` the shar
 stays in Compose, since `CropPhotoUiState` holds a Compose `ImageBitmap`. Relative times and dates read
 `RelativeTime` and `DateRepresentation` through `RelativeDateText` (`Dates.strings`), and a Kotlin `Instant`
 through `NativeDates`.
+
+The reader appearance, day reading complete and update prompt sheets are page sheets this way too; the day reading
+complete and update prompt routes carry values, so `IosNativeSheetEntries` matches them by type, like
+`RenameDeviceNavRoute`. The focused verse option shows only on wide layouts, so `NativeSheetContent` hands the root's
+`LocalIsWideLayout` to a `NativeReaderAppearanceScreen`. Swift lists the fonts from `NativeReaderFonts.fonts`, since
+`ReaderFont`'s module isn't exported, and reads the size and ruler limits from `NativeReaderAppearanceLimits`
+(constants named `MIN` and `MAX` would meet the Objective-C macros). The day reading complete's "don't show again"
+confirmation goes to `NativeSnackbar`; its offline message is an alert in the sheet.
 
 The verse note editor (`VerseNote`) is a page sheet matched by type in `IosNativeSheetEntries`, opened from the
 annotations screen or the reader's selection panel. The editor keeps the saved note until the user types and then

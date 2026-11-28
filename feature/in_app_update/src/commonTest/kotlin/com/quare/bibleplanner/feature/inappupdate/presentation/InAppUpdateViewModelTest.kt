@@ -67,6 +67,21 @@ internal class InAppUpdateViewModelTest {
         }
 
     @Test
+    fun `GIVEN a known version WHEN watching the state THEN reports the version`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario()
+        openPrompt(versionName = VERSION_NAME)
+        val states = mutableListOf<InAppUpdateUiState>()
+
+        // When
+        val watch = viewModel.stateWatcher.observe { states += it }
+
+        // Then
+        assertEquals(listOf(InAppUpdateUiState(versionName = VERSION_NAME)), states)
+        watch.cancel()
+    }
+
+    @Test
     fun `GIVEN an unknown version WHEN the prompt opens THEN tracks the prompt without a version`() =
         runTest(testDispatcher) {
             // Given

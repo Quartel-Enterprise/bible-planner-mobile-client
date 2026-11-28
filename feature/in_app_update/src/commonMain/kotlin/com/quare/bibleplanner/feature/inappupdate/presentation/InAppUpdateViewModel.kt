@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.inappupdate.domain.usecase.StartUpdate
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.InAppUpdateNavRoute
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
@@ -30,6 +31,9 @@ class InAppUpdateViewModel internal constructor(
 
     val uiState: StateFlow<InAppUpdateUiState>
         field = MutableStateFlow(InAppUpdateUiState(versionName = route.versionName))
+
+    // Why: SwiftUI can't collect a Flow; it observes the sheet through this, built only when it asks for it.
+    val stateWatcher: FlowWatcher<InAppUpdateUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
 
     init {
         trackEvent(AnalyticsEventNames.UPDATE_PROMPT_SHOWN, getPromptParams(route.versionName))

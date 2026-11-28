@@ -40,6 +40,9 @@ internal fun NativeSheetContent(
     screen: NativeSheetScreen,
     isNativeSheet: (NavKey) -> Boolean,
 ) {
+    if (screen is NativeWideLayoutAware) {
+        WideLayoutEffect(screen)
+    }
     val host = LocalUIViewController.current
     val backStack = koinInject<AppBackStack>()
     val routes by backStack.entries.collectAsState()
