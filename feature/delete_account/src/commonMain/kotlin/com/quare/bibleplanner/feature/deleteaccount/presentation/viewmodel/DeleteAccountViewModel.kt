@@ -3,6 +3,7 @@ package com.quare.bibleplanner.feature.deleteaccount.presentation.viewmodel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
@@ -72,6 +73,11 @@ class DeleteAccountViewModel internal constructor(
             .onEach { status -> uiState.update { it.withSubscription(status) } }
             .launchIn(viewModelScope)
     }
+
+    // Why: SwiftUI can't collect a Flow; it observes the screen through these, built only when it asks for them.
+    val stateWatcher: FlowWatcher<DeleteAccountUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
+
+    val actionWatcher: FlowWatcher<DeleteAccountUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     override fun handleEvent(event: DeleteAccountUiEvent) {
         when (event) {

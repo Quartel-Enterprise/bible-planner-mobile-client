@@ -7,6 +7,7 @@ import com.quare.bibleplanner.core.model.NavigationCommand
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.room.db.AppDatabase
+import com.quare.bibleplanner.feature.deleteprogress.presentation.model.DeleteAllProgressUiAction
 import com.quare.bibleplanner.feature.deleteprogress.presentation.model.DeleteAllProgressUiEvent
 import com.quare.bibleplanner.feature.deleteprogress.presentation.model.DeleteAllProgressUiState
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +35,7 @@ internal class DeleteAllProgressViewModelTest {
     private lateinit var database: AppDatabase
     private lateinit var commands: MutableList<NavigationCommand>
     private lateinit var trackedEvents: MutableList<String>
+    private lateinit var actions: MutableList<DeleteAllProgressUiAction>
 
     @BeforeTest
     fun setUp() {
@@ -93,6 +95,20 @@ internal class DeleteAllProgressViewModelTest {
     }
 
     @Test
+    fun `GIVEN the reset fails WHEN confirming THEN emits the error action`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario()
+        database.close()
+
+        // When
+        viewModel.onEvent(DeleteAllProgressUiEvent.OnConfirmDelete)
+        runCurrent()
+
+        // Then
+        assertEquals(listOf<DeleteAllProgressUiAction>(DeleteAllProgressUiAction.ShowError), actions)
+    }
+
+    @Test
     fun `GIVEN the confirmation WHEN cancelling THEN closes the dialog and tracks the cancellation`() =
         runTest(testDispatcher) {
             // Given
@@ -115,6 +131,7 @@ internal class DeleteAllProgressViewModelTest {
             .build()
         commands = mutableListOf()
         trackedEvents = mutableListOf()
+        actions = mutableListOf()
         backgroundScope.launch { navigator.commands.collect(commands::add) }
         viewModel = DeleteAllProgressViewModel(
             resetAllProgress = ResetAllProgressUseCase(
@@ -127,6 +144,7 @@ internal class DeleteAllProgressViewModelTest {
             navigator = navigator,
             trackEvent = { name, _ -> trackedEvents += name },
         )
+        backgroundScope.launch { viewModel.uiAction.collect(actions::add) }
     }
 
     private companion object {

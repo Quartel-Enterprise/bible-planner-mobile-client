@@ -257,5 +257,19 @@ A route the shared UI draws as a sheet (`getSheetPane()`) is drawn on iOS as a U
 entry draws nothing in Compose. `NativeSheetContent` asks the Swift `NativeSheetScreen` to present itself while no
 Compose route is above it on the shared back stack (a Compose sheet or dialog opened from it would show behind the
 UIKit sheet otherwise), and to dismiss itself when the route is popped. A swipe down sends the screen's dismiss
-`UiEvent`, so the ViewModel pops the route as it does for the Compose sheet's close button. Dialog routes stay in
-Compose for now.
+`UiEvent`, so the ViewModel pops the route as it does for the Compose sheet's close button.
+
+The account screens (`Account`) take the same path for their dialog routes too: `SwiftUISheetScreen` takes a
+`NativePresentationStyle`, and `.dialog` presents a clear full-screen layer instead of a page sheet, which shows the
+system alert (sign out, delete all progress, rename device, edit name) and, while the ViewModel works, a progress card
+for each phase. Delete account is a page sheet (a form with the keyword to type) that refuses the swipe down while the
+account is being deleted. A route that carries values, like `RenameDeviceNavRoute`, is matched by type in
+`IosNativeSheetEntries`. A few shared routes close themselves or open the next route from their UI rather than their
+ViewModel (account details, edit profile, the photo sheet, the name dialog); their SwiftUI versions do the same
+through `NativeNavigator` (`:shared` `iosMain`). A message emitted as the route closes (signed out, account deleted,
+name updated) goes to the root's snackbar through `NativeSnackbar`, with the text Swift resolved; one the route
+stays open for shows as an alert in it. The photo sheet opens the system photo picker or camera and writes the photo
+to a JPEG file, which `NativePhotoPicker` turns into the `PlatformFile` the shared crop route reads: the crop screen
+stays in Compose, since `CropPhotoUiState` holds a Compose `ImageBitmap`. Relative times and dates read
+`RelativeTime` and `DateRepresentation` through `RelativeDateText` (`Dates.strings`), and a Kotlin `Instant`
+through `NativeDates`.

@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.devices.domain.usecase.RenameDevice
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.RenameDeviceNavRoute
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.feature.accountdetails.presentation.model.RenameDeviceUiAction
@@ -24,6 +25,9 @@ class RenameDeviceViewModel internal constructor(
 
     val uiAction: SharedFlow<RenameDeviceUiAction>
         field = MutableSharedFlow<RenameDeviceUiAction>()
+
+    // Why: SwiftUI can't collect a Flow; it observes the screen through this, built only when it asks for it.
+    val actionWatcher: FlowWatcher<RenameDeviceUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     override fun handleEvent(event: RenameDeviceUiEvent) {
         when (event) {
