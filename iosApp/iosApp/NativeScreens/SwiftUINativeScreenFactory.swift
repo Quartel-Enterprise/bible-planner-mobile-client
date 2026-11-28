@@ -109,4 +109,12 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
     func createVerseNoteScreen(route: VerseNoteNavRoute) -> any NativeSheetScreen {
         VerseNoteScreens.verseNote(route: route)
     }
+
+    func createChapterStudyScreen(route: ChapterStudyNavRoute) -> any NativeStudyScreen {
+        SwiftUIChapterStudyScreen(route: route)
+    }
+
+    func createDayStudyScreen(route: DayStudyNavRoute) -> any NativeStudyScreen {
+        SwiftUIDayStudyScreen(route: route)
+    }
 }

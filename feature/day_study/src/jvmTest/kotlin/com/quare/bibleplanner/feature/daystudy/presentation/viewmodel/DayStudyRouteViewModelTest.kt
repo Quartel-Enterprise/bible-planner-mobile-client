@@ -430,6 +430,51 @@ internal class DayStudyRouteViewModelTest {
         }
 
     @Test
+    fun `GIVEN a native UI watches the state WHEN the passages load THEN receives the reading label`() =
+        viewModelStore.runTest {
+            // Given
+            prepareScenario()
+            val states = mutableListOf<DayStudyRouteUiState>()
+            viewModel.stateWatcher.observe { states += it }
+
+            // When
+            awaitPassages()
+
+            // Then
+            assertNull(states.first().passageLabel)
+            assertEquals(
+                expected = viewModel.uiState.value,
+                actual = states.last(),
+            )
+            assertEquals(passages.getReadingLabel(), states.last().passageLabel)
+        }
+
+    @Test
+    fun `GIVEN a native UI watches the actions WHEN the free quota is in use THEN receives the wait notice`() =
+        viewModelStore.runTest {
+            // Given
+            prepareScenario(
+                usedCount = 1,
+                generatingCount = 2,
+            )
+            awaitPassages()
+            val watchedActions = mutableListOf<DayStudyRouteUiAction>()
+            viewModel.actionWatcher.observe { watchedActions += it }
+
+            // When
+            viewModel.onEvent(DayStudyRouteUiEvent.OnCardClick)
+            runCurrent()
+
+            // Then
+            assertEquals(
+                listOf<DayStudyRouteUiAction>(
+                    DayStudyRouteUiAction.ShowWaitForGenerations(count = 2),
+                ),
+                watchedActions,
+            )
+        }
+
+    @Test
     fun `GIVEN a cached study WHEN tapping view THEN opens it and tracks a cached open`() = viewModelStore.runTest {
         // Given
         prepareScenario(

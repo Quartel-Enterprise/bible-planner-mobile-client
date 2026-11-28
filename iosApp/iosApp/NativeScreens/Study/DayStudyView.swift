@@ -1,0 +1,301 @@
+import Shared
+import SwiftUI
+
+/// The AI study of a plan day's passages: the offer to generate it, its progress or failure, and the study in tabs.
+struct DayStudyView: View {
+    let model: DayStudyScreenModel
+    /// Read once: the app language screen opens only from the Profile tab, which this screen covers, so the language
+    /// can't change while it shows.
+    @State private var localization = NativeLocalization.current()
+
+    var body: some View {
+        let strings = StudyText(localization: localization, bookNames: [:])
+        Group {
+            if let state = model.state {
+                DayStudyContent(
+                    state: state,
+                    card: model.card,
+                    isWide: model.isWide,
+                    strings: strings,
+                    onEvent: model.send
+                )
+            } else {
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .background(Color(.systemGroupedBackground))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    NativeNavigator.shared.navigateBack()
+                } label: {
+                    Image(systemName: "chevron.backward")
+                }
+                .accessibilityLabel(strings.text("back"))
+            }
+            ToolbarItem(placement: .principal) {
+                VStack(spacing: 0) {
+                    Text(strings.text("day_title"))
+                        .font(.headline)
+                    if let passageLabel = model.state?.passageLabel {
+                        Text(passageLabel)
+                            .font(.caption)
+                            .foregroundStyle(Color.accentColor)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isHeader)
+            }
+        }
+        .environment(\.locale, localization.locale)
+    }
+}
+
+private struct DayStudyContent: View {
+    let state: DayStudyRouteUiState
+    let card: DayStudyCardUiModel?
+    let isWide: Bool
+    let strings: StudyText
+    let onEvent: (any DayStudyRouteUiEvent) -> Void
+
+    var body: some View {
+        content
+            // A study generated before opens by itself, as the shared pane does.
+            .onChange(of: shouldOpenGeneratedStudy, initial: true) { _, shouldOpen in
+                if shouldOpen {
+                    onEvent(DayStudyRouteUiEventOnCardClick.shared)
+                }
+            }
+    }
+
+    private var shouldOpenGeneratedStudy: Bool {
+        state.openStudy == nil && state.generation == nil && state.generationError == nil &&
+            DayStudyCardModeKind(card?.mode) == .view
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if let generation = state.generation {
+            StudyGeneratingView(
+                strings: strings,
+                subtitle: strings.text("day_generating_subtitle"),
+                phases: strings.dayPhases,
+                currentPhaseIndex: Int(generation.currentPhaseIndex)
+            )
+        } else if let study = state.openStudy {
+            DayStudyTabsView(
+                study: study,
+                showsHeader: isWide,
+                strings: strings,
+                onAskAiClick: { onEvent(DayStudyRouteUiEventOnAskAiClick.shared) }
+            )
+        } else if let error = state.generationError {
+            StudyErrorView(strings: strings, isOffline: error.name == "OFFLINE") {
+                onEvent(DayStudyRouteUiEventOnRetryClick.shared)
+            }
+        } else if let card {
+            let isLocked = DayStudyCardModeKind(card.mode) == .locked
+            StudyHeroView(
+                systemImage: isLocked ? "lock.fill" : "sparkles",
+                title: strings.text("day_title"),
+                badge: strings.dayBadge(card),
+                subtitle: strings.daySubtitle(card),
+                buttonSystemImage: isLocked ? "lock.open.fill" : "sparkles",
+                buttonTitle: strings.dayButton(card),
+                isLoading: state.isOpeningStudy,
+                onClick: { onEvent(DayStudyRouteUiEventOnCardClick.shared) }
+            )
+        } else {
+            ProgressView()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+}
+
+private struct DayStudyTabsView: View {
+    let study: DayStudyModel
+    let showsHeader: Bool
+    let strings: StudyText
+    let onAskAiClick: () -> Void
+
+    @State private var selectedTab: DayStudyTabKind = .summary
+
+    var body: some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 12) {
+                if showsHeader {
+                    header
+                }
+                Picker(strings.text("day_title"), selection: $selectedTab) {
+                    ForEach(DayStudyTabKind.allCases, id: \.self) { tab in
+                        Text(strings.tabTitle(tab)).tag(tab)
+                    }
+                }
+                .pickerStyle(.segmented)
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, showsHeader ? 16 : 8)
+            .padding(.bottom, 8)
+            .frame(maxWidth: studyContentMaxWidth)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    switch selectedTab {
+                    case .summary: summary
+                    case .context: context
+                    case .questions: questions
+                    }
+                    StudyDisclaimer(strings: strings)
+                        .padding(.top, 20)
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 10)
+                .padding(.bottom, 24)
+                .frame(maxWidth: studyContentMaxWidth)
+                .frame(maxWidth: .infinity)
+            }
+            // Each tab starts at its top.
+            .id(selectedTab)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Label {
+                Text(strings.text("day_title"))
+                    .font(.title2.weight(.semibold))
+            } icon: {
+                Image(systemName: "sparkles")
+                    .foregroundStyle(Color.accentColor)
+            }
+            .accessibilityAddTraits(.isHeader)
+            Text(study.passageLabel)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(Color.accentColor)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: Tabs
+
+    private var summary: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            StudyExpandableText(text: study.overview, strings: strings)
+            StudySectionLabel(text: strings.text("day_summary_by_chapter"))
+            ForEach(Array(study.chapterSummaries.enumerated()), id: \.offset) { index, chapterSummary in
+                StudyDisclosureCard(
+                    title: chapterSummary.title,
+                    detail: chapterSummary.body,
+                    isInitiallyExpanded: index == 0
+                )
+            }
+            takeaways
+                .padding(.top, 14)
+        }
+    }
+
+    private var takeaways: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(strings.text("day_summary_takeaways"))
+                .font(.subheadline.weight(.semibold))
+                .accessibilityAddTraits(.isHeader)
+            ForEach(Array(study.takeaways.enumerated()), id: \.offset) { _, takeaway in
+                Label {
+                    Text(takeaway)
+                        .font(.subheadline)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                } icon: {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(Color.accentColor)
+                }
+            }
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    private var context: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            tabTitle(strings.text("day_context_title"), systemImage: "scroll")
+            StudyExpandableText(text: study.context.body, strings: strings)
+            if !study.context.facts.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(Array(study.context.facts.enumerated()), id: \.offset) { _, fact in
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text(fact.label)
+                                .font(.caption.bold())
+                                .foregroundStyle(Color.accentColor)
+                                .frame(minWidth: 62, alignment: .leading)
+                            Text(fact.value)
+                                .font(.subheadline)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 14)
+                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+                .padding(.top, 4)
+            }
+        }
+    }
+
+    private var questions: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            tabTitle(strings.text("day_questions_title"), systemImage: "questionmark.circle")
+                .padding(.bottom, 4)
+            ForEach(Array(study.commonQuestions.enumerated()), id: \.offset) { _, question in
+                StudyDisclosureCard(title: question.question, detail: question.answer, isInitiallyExpanded: false)
+            }
+            askAboutReadingCard
+                .padding(.top, 12)
+        }
+    }
+
+    private func tabTitle(_ title: String, systemImage: String) -> some View {
+        Label {
+            Text(title)
+                .font(.headline)
+        } icon: {
+            Image(systemName: systemImage)
+                .foregroundStyle(Color.accentColor)
+        }
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Opens the chat about this day, drawn like the field it leads to.
+    private var askAboutReadingCard: some View {
+        Button(action: onAskAiClick) {
+            VStack(alignment: .leading, spacing: 10) {
+                Label(strings.text("day_chat_entry_title"), systemImage: "bubble.left.and.bubble.right.fill")
+                    .font(.subheadline.weight(.semibold))
+                HStack(spacing: 8) {
+                    Text(strings.format("day_chat_entry_placeholder", study.passageLabel))
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "arrow.forward")
+                        .foregroundStyle(Color.accentColor)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 11)
+                .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 12))
+                Label(strings.text("day_chat_entry_hint"), systemImage: "bolt.fill")
+                    .font(.caption)
+            }
+            .foregroundStyle(.primary)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.accentColor.opacity(0.15), in: RoundedRectangle(cornerRadius: 16))
+            .contentShape(RoundedRectangle(cornerRadius: 16))
+        }
+        .buttonStyle(.plain)
+    }
+}

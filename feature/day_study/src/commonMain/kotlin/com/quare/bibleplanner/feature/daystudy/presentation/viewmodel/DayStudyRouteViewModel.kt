@@ -26,6 +26,7 @@ import com.quare.bibleplanner.core.model.route.PaywallNavRoute
 import com.quare.bibleplanner.core.model.route.StudyUnlockNavRoute
 import com.quare.bibleplanner.core.model.route.StudyUnlockSurface
 import com.quare.bibleplanner.core.model.route.toDayNavRoute
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.model.toPlanTypeAnalyticsValue
@@ -95,6 +96,10 @@ class DayStudyRouteViewModel internal constructor(
 
     val uiAction: SharedFlow<DayStudyRouteUiAction>
         field = MutableSharedFlow<DayStudyRouteUiAction>()
+
+    val stateWatcher: FlowWatcher<DayStudyRouteUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
+
+    val actionWatcher: FlowWatcher<DayStudyRouteUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     private val completionPause = 700.milliseconds
 

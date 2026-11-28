@@ -1,7 +1,9 @@
 package com.quare.bibleplanner.viewmodel
 
 import com.quare.bibleplanner.core.model.route.AddNotesFreeWarningNavRoute
+import com.quare.bibleplanner.core.model.route.ChapterStudyNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
+import com.quare.bibleplanner.core.model.route.DayStudyNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
@@ -14,9 +16,11 @@ import com.quare.bibleplanner.feature.accountdetails.presentation.viewmodel.Rena
 import com.quare.bibleplanner.feature.addnotesfreewarning.presentation.viewmodel.AddNotesFreeWarningViewModel
 import com.quare.bibleplanner.feature.applanguage.presentation.AppLanguageViewModel
 import com.quare.bibleplanner.feature.books.presentation.viewmodel.BooksViewModel
+import com.quare.bibleplanner.feature.chapterstudy.presentation.viewmodel.ChapterStudyViewModel
 import com.quare.bibleplanner.feature.congrats.presentation.viewmodel.CongratsViewModel
 import com.quare.bibleplanner.feature.contactsupport.presentation.viewmodel.ContactSupportViewModel
 import com.quare.bibleplanner.feature.day.presentation.viewmodel.DayViewModel
+import com.quare.bibleplanner.feature.daystudy.presentation.viewmodel.DayStudyRouteViewModel
 import com.quare.bibleplanner.feature.deleteaccount.presentation.viewmodel.DeleteAccountViewModel
 import com.quare.bibleplanner.feature.deleteprogress.presentation.viewmodel.DeleteAllProgressViewModel
 import com.quare.bibleplanner.feature.donation.pixqr.presentation.PixQrViewModel
@@ -203,6 +207,18 @@ object NativeViewModels {
     @Throws(Exception::class)
     fun createVerseNote(route: VerseNoteNavRoute): ViewModelHolder<VerseNoteViewModel> =
         ViewModelHolder(VerseNoteViewModel::class) {
+            KoinPlatform.getKoin().get { parametersOf(route) }
+        }
+
+    @Throws(Exception::class)
+    fun createChapterStudy(route: ChapterStudyNavRoute): ViewModelHolder<ChapterStudyViewModel> =
+        ViewModelHolder(ChapterStudyViewModel::class) {
+            KoinPlatform.getKoin().get { parametersOf(route) }
+        }
+
+    @Throws(Exception::class)
+    fun createDayStudy(route: DayStudyNavRoute): ViewModelHolder<DayStudyRouteViewModel> =
+        ViewModelHolder(DayStudyRouteViewModel::class) {
             KoinPlatform.getKoin().get { parametersOf(route) }
         }
 }

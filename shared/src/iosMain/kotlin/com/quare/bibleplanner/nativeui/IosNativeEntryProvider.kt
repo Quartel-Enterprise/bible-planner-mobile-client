@@ -18,10 +18,14 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.core.model.route.AnnotationsNavRoute
 import com.quare.bibleplanner.core.model.route.ChapterListeningPlayerNavRoute
+import com.quare.bibleplanner.core.model.route.ChapterStudyNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
+import com.quare.bibleplanner.core.model.route.DayStudyNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.ReleaseNotesNavRoute
+import com.quare.bibleplanner.core.model.route.getChapterStudyPane
+import com.quare.bibleplanner.core.model.route.getDayStudyDetailPane
 import com.quare.bibleplanner.core.model.route.getDayStudyMainPane
 import com.quare.bibleplanner.core.model.route.getReaderPane
 import com.quare.bibleplanner.core.model.route.getSheetPane
@@ -84,7 +88,42 @@ internal class IosNativeEntryProvider(
             )
         }
 
+        // Why: the study panel scene puts the chapter study beside the reader by this metadata on wide screens.
+        is ChapterStudyNavRoute -> NavEntry<NavKey>(
+            key = key,
+            metadata = getChapterStudyPane(),
+        ) {
+            NativeStudyContent(key = CHAPTER_STUDY_KEY) { screenFactory.createChapterStudyScreen(key) }
+        }
+
+        // Why: the study panel scene puts the day study beside the day by this metadata on wide screens.
+        is DayStudyNavRoute -> NavEntry<NavKey>(
+            key = key,
+            metadata = getDayStudyDetailPane(),
+        ) {
+            NativeStudyContent(key = DAY_STUDY_KEY) { screenFactory.createDayStudyScreen(key) }
+        }
+
         else -> sheetEntries.entryFor(key)
+    }
+
+    @Composable
+    private fun NativeStudyContent(
+        key: String,
+        createScreen: () -> NativeStudyScreen,
+    ) {
+        val screen = rememberNativeScreen(
+            key = key,
+            createScreen = createScreen,
+        )
+        val isWide = LocalIsWideLayout.current
+        LaunchedEffect(screen, isWide) {
+            screen.onWideLayoutChange(isWide)
+        }
+        NativeScreenContent(
+            screen = screen,
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 
     @Composable
@@ -177,6 +216,8 @@ internal class IosNativeEntryProvider(
         const val BANNER_HORIZONTAL_PADDING = 12
         const val BANNER_BOTTOM_SPACING = 12
         const val ANNOTATIONS_KEY = "native_annotations_screen"
+        const val CHAPTER_STUDY_KEY = "native_chapter_study_screen"
+        const val DAY_STUDY_KEY = "native_day_study_screen"
     }
 }
 

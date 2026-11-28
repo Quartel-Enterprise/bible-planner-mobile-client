@@ -160,6 +160,17 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   end date picker that sends the same UTC midnights as Material's range picker (`DayPickerDates`). The removal notice
   goes to the root's snackbar through `NativeSnackbar`, since the Compose root draws it over a root route. A passage's
   verses read like everywhere else ("1-3, 5") through `NativeVerseReferences`.
+- The chapter study (`Study/ChapterStudyView`) and the day study (`Study/DayStudyView`) are root routes too, built
+  with the `getChapterStudyPane()` and `getDayStudyDetailPane()` metadata so the study panel scene still puts them
+  beside the reader and the day on wide screens. Their entries hand the screen the root's `LocalIsWideLayout` through
+  `NativeStudyScreen.onWideLayoutChange`: beside the other pane the screen hides its navigation bar (the day study shows
+  its own header instead), and the chapter study sends `ChapterStudyUiEvent.OnWidthClassChanged` so an outline tap
+  keeps the study open. Both read their `Loadable`s through `NativeLoadable` and their text from `Study.strings`. The
+  study's sections are SwiftUI views over the shared models (the AI writes plain text, not markdown): the day study's
+  tabs are a segmented control instead of a swipeable pager, its chapters and questions expand on a tap, and the
+  chapter study's Chat button floats at the bottom like the Compose FAB. The day study's notices (free limit reached,
+  wait for other studies) go to the root's snackbar through `NativeSnackbar`, which also shows them beside the day,
+  where the Compose pane had no snackbar host. A study generated before opens by itself, as the shared pane does.
 
 ### Making a screen reachable from React
 

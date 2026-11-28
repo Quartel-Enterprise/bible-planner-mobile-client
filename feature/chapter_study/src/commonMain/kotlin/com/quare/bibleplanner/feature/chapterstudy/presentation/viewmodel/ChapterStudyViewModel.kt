@@ -28,6 +28,7 @@ import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.ShareVerseNavRoute
 import com.quare.bibleplanner.core.model.route.StudyUnlockNavRoute
 import com.quare.bibleplanner.core.model.route.StudyUnlockSurface
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
@@ -91,6 +92,8 @@ class ChapterStudyViewModel internal constructor(
                 content = ChapterStudyContentUiState.Loading,
             ),
         )
+
+    val stateWatcher: FlowWatcher<ChapterStudyUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
 
     init {
         viewModelScope.launch { openStudy() }
