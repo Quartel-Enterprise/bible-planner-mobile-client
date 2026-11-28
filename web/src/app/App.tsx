@@ -6,6 +6,7 @@ import { usePresenter, useWatch } from '@/bridge/usePresenter'
 import { MainScreen } from '@/app/MainScreen'
 import { DayScreen } from '@/features/day/DayScreen'
 import { DeleteNotesDialog } from '@/features/delete-notes/DeleteNotesDialog'
+import { ReadScreen } from '@/features/read/ReadScreen'
 import { NavigationHost, type ScreenControls } from '@/navigation/NavigationHost'
 import { UnsupportedRouteScreen } from '@/navigation/UnsupportedRouteScreen'
 import { useHistorySync } from '@/navigation/useHistorySync'
@@ -13,6 +14,7 @@ import { useHistorySync } from '@/navigation/useHistorySync'
 function renderScreen(route: JsRoute, controls: ScreenControls) {
   if (route.kind === 'main') return <MainScreen />
   if (route.kind === 'day' && route.day) return <DayScreen route={route.day} />
+  if (route.kind === 'read' && route.read) return <ReadScreen route={route.read} />
   return <UnsupportedRouteScreen onBack={controls.onBack} />
 }
 

@@ -148,6 +148,36 @@ export interface UnsupportedRouteMessages {
   back: string
 }
 
+/** The reader (a Bible chapter), from the SwiftUI reader's Read.strings. */
+export interface ReadMessages {
+  back: string
+  chapterTitle: (book: string, chapter: number) => string
+  readerAppearance: string
+  chapterStudy: string
+  changeBibleVersion: string
+  previousChapter: string
+  nextChapter: string
+  markAsRead: string
+  statusRead: string
+  markAsUnreadHint: string
+  highlighted: string
+  openNote: string
+  studyCardTitle: string
+  studyCardSubtitle: string
+  studyCardSubtitleWithChapter: (chapter: string) => string
+  unknownError: string
+  retry: string
+  chapterNotDownloaded: (book: string, chapter: number, version: string) => string
+  downloadVersion: string
+  downloadVersionWithSize: (size: string) => string
+  downloadingProgress: (percent: string) => string
+  pausedProgress: (percent: string) => string
+  resumeDownload: string
+  sizeProgress: (downloaded: string, total: string) => string
+  statusWithSize: (status: string, size: string) => string
+  manageBibleVersions: string
+}
+
 /** Every user-facing string of the React app. A missing translation is a type error. */
 export interface Messages {
   appName: string
@@ -166,6 +196,7 @@ export interface Messages {
   day: DayMessages
   deleteNotes: DeleteNotesMessages
   unsupportedRoute: UnsupportedRouteMessages
+  read: ReadMessages
 }
 
 function plural(locale: Locale, one: (count: number) => string, other: (count: number) => string): Plural {
@@ -181,7 +212,7 @@ function plural(locale: Locale, one: (count: number) => string, other: (count: n
  * strings.xml (the view options, completed, progress, count and empty state from the SwiftUI screen's Books.strings),
  * day from the SwiftUI screen's Day.strings and Day.stringsdict, and deleteNotes from android/feature/delete_notes'
  * strings.xml. The unsupported route's title extends feature/release_notes' release_notes_tag_upcoming ("Not available
- * yet"), and its message and back come from the web and Day.strings.
+ * yet"), and its message and back come from the web and Day.strings. read comes from the SwiftUI reader's Read.strings.
  */
 export const messages: Record<Locale, Messages> = {
   en: {
@@ -354,6 +385,35 @@ export const messages: Record<Locale, Messages> = {
       message: 'For now, this screen is only in the app.',
       back: 'Back',
     },
+    read: {
+      back: 'Back',
+      chapterTitle: (book, chapter) => `${book} ${String(chapter)}`,
+      readerAppearance: 'Reading Appearance',
+      chapterStudy: 'Study',
+      changeBibleVersion: 'Change Bible Version',
+      previousChapter: 'Previous Chapter',
+      nextChapter: 'Next Chapter',
+      markAsRead: 'Mark as Read',
+      statusRead: 'Read',
+      markAsUnreadHint: 'Marks the chapter as unread',
+      highlighted: 'Highlighted',
+      openNote: 'Open Note',
+      studyCardTitle: 'Study this chapter',
+      studyCardSubtitle: 'Summary, context and reflections · AI',
+      studyCardSubtitleWithChapter: (chapter) => `${chapter} · Summary, context and reflections · AI`,
+      unknownError: 'An unknown error occurred.',
+      retry: 'Retry',
+      chapterNotDownloaded: (book, chapter, version) =>
+        `You haven't downloaded “${book} ${String(chapter)}” in the “${version}” version yet.`,
+      downloadVersion: 'Download',
+      downloadVersionWithSize: (size) => `Download (${size})`,
+      downloadingProgress: (percent) => `Downloading ${percent}`,
+      pausedProgress: (percent) => `Paused ${percent}`,
+      resumeDownload: 'Resume Download',
+      sizeProgress: (downloaded, total) => `${downloaded} of ${total}`,
+      statusWithSize: (status, size) => `${status} · ${size}`,
+      manageBibleVersions: 'Manage Bible Versions',
+    },
   },
   'pt-BR': {
     appName: 'Planner Bíblico',
@@ -525,6 +585,35 @@ export const messages: Record<Locale, Messages> = {
       message: 'Por enquanto, esta tela só está no app.',
       back: 'Voltar',
     },
+    read: {
+      back: 'Voltar',
+      chapterTitle: (book, chapter) => `${book} ${String(chapter)}`,
+      readerAppearance: 'Aparência da Leitura',
+      chapterStudy: 'Estudo',
+      changeBibleVersion: 'Mudar Versão da Bíblia',
+      previousChapter: 'Capítulo Anterior',
+      nextChapter: 'Próximo Capítulo',
+      markAsRead: 'Marcar como Lido',
+      statusRead: 'Lido',
+      markAsUnreadHint: 'Marca o capítulo como não lido',
+      highlighted: 'Destacado',
+      openNote: 'Abrir Anotação',
+      studyCardTitle: 'Estudar este capítulo',
+      studyCardSubtitle: 'Resumo, contexto e reflexões · IA',
+      studyCardSubtitleWithChapter: (chapter) => `${chapter} · Resumo, contexto e reflexões · IA`,
+      unknownError: 'Ocorreu um erro desconhecido.',
+      retry: 'Tentar Novamente',
+      chapterNotDownloaded: (book, chapter, version) =>
+        `Você ainda não baixou “${book} ${String(chapter)}” na versão “${version}”.`,
+      downloadVersion: 'Baixar',
+      downloadVersionWithSize: (size) => `Baixar (${size})`,
+      downloadingProgress: (percent) => `Baixando ${percent}`,
+      pausedProgress: (percent) => `Pausado ${percent}`,
+      resumeDownload: 'Continuar Download',
+      sizeProgress: (downloaded, total) => `${downloaded} de ${total}`,
+      statusWithSize: (status, size) => `${status} · ${size}`,
+      manageBibleVersions: 'Gerenciar Versões da Bíblia',
+    },
   },
   es: {
     appName: 'Planner Bíblico',
@@ -695,6 +784,35 @@ export const messages: Record<Locale, Messages> = {
       title: 'Aún no disponible en la web',
       message: 'Por ahora, esta pantalla solo está en la app.',
       back: 'Volver',
+    },
+    read: {
+      back: 'Volver',
+      chapterTitle: (book, chapter) => `${book} ${String(chapter)}`,
+      readerAppearance: 'Apariencia de la Lectura',
+      chapterStudy: 'Estudio',
+      changeBibleVersion: 'Cambiar Versión de la Biblia',
+      previousChapter: 'Capítulo Anterior',
+      nextChapter: 'Capítulo Siguiente',
+      markAsRead: 'Marcar como Leído',
+      statusRead: 'Leído',
+      markAsUnreadHint: 'Marca el capítulo como no leído',
+      highlighted: 'Resaltado',
+      openNote: 'Abrir Nota',
+      studyCardTitle: 'Estudiar este capítulo',
+      studyCardSubtitle: 'Resumen, contexto y reflexiones · IA',
+      studyCardSubtitleWithChapter: (chapter) => `${chapter} · Resumen, contexto y reflexiones · IA`,
+      unknownError: 'Ocurrió un error desconocido.',
+      retry: 'Reintentar',
+      chapterNotDownloaded: (book, chapter, version) =>
+        `Aún no has descargado “${book} ${String(chapter)}” en la versión “${version}”.`,
+      downloadVersion: 'Descargar',
+      downloadVersionWithSize: (size) => `Descargar (${size})`,
+      downloadingProgress: (percent) => `Descargando ${percent}`,
+      pausedProgress: (percent) => `Pausado ${percent}`,
+      resumeDownload: 'Reanudar Descarga',
+      sizeProgress: (downloaded, total) => `${downloaded} de ${total}`,
+      statusWithSize: (status, size) => `${status} · ${size}`,
+      manageBibleVersions: 'Administrar Versiones de la Biblia',
     },
   },
 }

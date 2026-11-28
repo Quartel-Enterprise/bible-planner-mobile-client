@@ -100,6 +100,8 @@ kotlin {
             dependencies {
                 // Why: the delete notes dialog the React day opens; commonMain reaches it only through :core:navigation.
                 implementation(projects.feature.deleteNotes)
+                // Why: the reader's header keeps its Bible version abbreviation in a Loadable, which ReadPresenter unwraps.
+                implementation(libs.quare.loadable)
             }
         }
 

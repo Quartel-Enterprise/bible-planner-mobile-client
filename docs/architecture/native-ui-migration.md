@@ -210,7 +210,13 @@ tab stays a plain item. A day of the plan opens the Day screen (`src/features/da
 details route, which shows the placeholder until it is drawn. The Day screen follows the SwiftUI one: its notes field
 keeps what the user types and skips the state's echoes of it (`useNotesField`), the completed date is one form with the
 browser's date and time inputs that sends the ViewModel's two steps together, and the daily study, the chat and the
-reader open through the back stack. The other screens come feature by feature.
+reader open through the back stack. A passage opens the reader (`src/features/read`, over `ReadPresenter`): the chapter's
+text at the appearance settings' size and font (loaded from the shared Compose resources' font folder), its highlights
+and note icons, the read button and the chapters around in a bottom bar, the AI study card, and vertical reading,
+which asks for the chapters before and after as the page reaches its ends and keeps the text in place when one is
+added above. It doesn't select verses yet, since the shared selection panel isn't drawn on the web, and leaves out
+listening, whose audio player has no web implementation (`UnsupportedChapterAudioPlayer`), the ruler and focused
+verse aids, and the day completion banner, whose content comes from the banner's own ViewModel. The other screens come feature by feature.
 A screen's components take the presenter's values through local interfaces (`model.ts`) and its `handle...` methods
 through an events interface, so their tests pass plain objects and a fake. Book names
 come from the shared Compose resources through `loadBookNames()` and `useBookNames`, and book group and testament
