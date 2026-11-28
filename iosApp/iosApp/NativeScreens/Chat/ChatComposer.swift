@@ -110,7 +110,7 @@ private struct ChatSuggestionBar: View {
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Color.primary)
                     Spacer(minLength: 0)
-                    Image(systemName: "chevron.up")
+                    Image(systemName: "chevron.down")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.secondary)
                         .rotationEffect(.degrees(isExpanded ? 180 : 0))

@@ -121,10 +121,12 @@ private struct ChatThreadView: View {
                 position.scrollTo(edge: .bottom)
             }
         }
-        .onScrollPhaseChange { _, phase in
+        .onScrollPhaseChange { oldPhase, phase in
             switch phase {
             case .tracking, .interacting: isFollowing = false
-            case .idle: isFollowing = isAtEnd
+            // Only a scroll the user drove decides; an animated scroll to the end that the streamed answer outgrew
+            // must not release a thread the user never touched.
+            case .idle where oldPhase != .animating: isFollowing = isAtEnd
             default: break
             }
         }
