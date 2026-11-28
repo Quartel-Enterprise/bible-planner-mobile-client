@@ -143,7 +143,9 @@ class AnnotationsPresenter {
     // Why: the other UIs say "Removed from your annotations" in the app's snackbar once a passage is removed.
     fun observeAnnotationRemoved(onRemoved: () -> Unit): JsWatch {
         val watch = holder.viewModel.actionWatcher.observe { action ->
-            if (action == AnnotationsUiAction.NotifyAnnotationRemoved) onRemoved()
+            when (action) {
+                AnnotationsUiAction.NotifyAnnotationRemoved -> onRemoved()
+            }
         }
         return JsWatch(watch::cancel)
     }

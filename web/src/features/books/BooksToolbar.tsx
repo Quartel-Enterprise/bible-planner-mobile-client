@@ -28,12 +28,8 @@ import {
 import { useScreenOverlay } from '@/navigation/screenVisibility'
 import { useMessages } from '@/i18n/I18nProvider'
 import type { BookFilterKey, BookLayoutKey, BookSortKey } from '@/i18n/messages'
+import { labelOf } from '@/lib/format'
 import type { BooksEvents, BooksState } from './model'
-
-/** The text of a key the presenter gives, or the key itself for one this app doesn't know yet. */
-function labelOf<K extends string>(labels: Record<K, string>, key: string): string {
-  return key in labels ? labels[key as K] : key
-}
 
 const filterIcons: Record<BookFilterKey, LucideIcon> = {
   only_read: CircleCheck,

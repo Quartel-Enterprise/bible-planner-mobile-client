@@ -704,7 +704,7 @@ internal class AnnotationsViewModelTest {
     }
 
     @Test
-    fun `GIVEN a note still opening WHEN tapping it again THEN opens the editor once`() = runTest(testDispatcher) {
+    fun `GIVEN a note still opening WHEN tapping it again THEN skips taps until open`() = runTest(testDispatcher) {
         // Given
         val addVerseNoteBlocked = CompletableDeferred<Boolean>()
         prepareLoadedScenario(addVerseNoteBlockedAnswer = addVerseNoteBlocked)

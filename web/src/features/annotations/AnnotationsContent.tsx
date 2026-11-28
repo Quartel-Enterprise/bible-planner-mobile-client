@@ -1,5 +1,5 @@
 import { FunnelX, Highlighter, SearchX } from 'lucide-react'
-import { useId } from 'react'
+import { useId, useState } from 'react'
 
 import { LoadingState } from '@/components/LoadingState'
 import { ScreenHeader } from '@/components/ScreenHeader'
@@ -78,7 +78,7 @@ function EmptyContent({ content, events }: { content: Content; events: Annotatio
 }
 
 /** No passage matches the search or the filters, with a way to clear them. */
-function NoResultsContent({ query, events }: { query: string; events: AnnotationsEvents }) {
+function NoResultsContent({ query, onClearFilters }: { query: string; onClearFilters: () => void }) {
   const strings = useMessages().annotations
   const Icon = query === '' ? FunnelX : SearchX
   return (
@@ -88,13 +88,7 @@ function NoResultsContent({ query, events }: { query: string; events: Annotation
       <p className="text-sm text-muted-foreground">
         {query === '' ? strings.noResultsFiltersHint : strings.noResultsQueryHint}
       </p>
-      <Button
-        variant="ghost"
-        className="text-primary hover:text-primary"
-        onClick={() => {
-          events.handleClearFilters()
-        }}
-      >
+      <Button variant="ghost" className="text-primary hover:text-primary" onClick={onClearFilters}>
         {strings.noResultsClear}
       </Button>
     </div>
@@ -139,11 +133,21 @@ function LoadedContent({
   events: AnnotationsEvents
 }) {
   const strings = useMessages().annotations
+  const [searchFieldKey, setSearchFieldKey] = useState(0)
   if (content.totalCount === 0) return <EmptyContent content={content} events={events} />
+  /*
+   * Why: clearing the filters clears the ViewModel's query too, which the search field keeps on its own, so the field
+   * starts over empty instead of still showing what was typed.
+   */
+  const clearFilters = () => {
+    setSearchFieldKey((key) => key + 1)
+    events.handleClearFilters()
+  }
   return (
     <div className="flex flex-col gap-4">
       <SearchField
-        initialQuery={state.searchQuery}
+        key={searchFieldKey}
+        initialQuery={searchFieldKey === 0 ? state.searchQuery : ''}
         label={strings.search}
         placeholder={strings.searchPlaceholder}
         clearLabel={strings.clearSearch}
@@ -154,9 +158,9 @@ function LoadedContent({
           events.handleSearchClear()
         }}
       />
-      <AnnotationsFilterBar content={content} bookNames={bookNames} events={events} />
+      <AnnotationsFilterBar content={content} bookNames={bookNames} events={events} onClearFilters={clearFilters} />
       {content.shownCount === 0 ? (
-        <NoResultsContent query={state.searchQuery.trim()} events={events} />
+        <NoResultsContent query={state.searchQuery.trim()} onClearFilters={clearFilters} />
       ) : (
         <>
           {content.otherVersions.length > 0 && (

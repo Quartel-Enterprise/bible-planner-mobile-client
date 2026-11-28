@@ -140,6 +140,16 @@ describe('AnnotationsContent', () => {
       expect(events.handleClearFilters).toHaveBeenCalledOnce()
     })
 
+    it('empties the field when the filters are cleared, which clears the query too', () => {
+      const { events } = renderContent(aState({ content: aContent({ hasActiveFilters: true }) }))
+
+      fireEvent.change(screen.getByRole('searchbox', { name: 'Search' }), { target: { value: 'love' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
+
+      expect(events.handleClearFilters).toHaveBeenCalledOnce()
+      expect(screen.getByRole<HTMLInputElement>('searchbox', { name: 'Search' }).value).toBe('')
+    })
+
     it('says nothing matches the filters without a query', () => {
       renderContent(aState({ content: aContent({ shownCount: 0, groups: [], hasActiveFilters: true }) }))
 

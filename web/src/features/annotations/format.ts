@@ -1,11 +1,6 @@
 import type { AnnotationsMessages, HighlightPresetKey, Locale } from '@/i18n/messages'
-import { bookName, formatPlanDate, parsePlanDate } from '@/lib/format'
+import { bookName, formatPlanDate, labelOf, parsePlanDate } from '@/lib/format'
 import type { AnnotationGroup, AnnotationItem, AnnotationsContent, BookNames, HighlightColor } from './model'
-
-/** The text of a key the presenter gives, or the key itself for one this app doesn't know yet. */
-export function labelOf<K extends string>(labels: Record<K, string>, key: string): string {
-  return key in labels ? labels[key as K] : key
-}
 
 /** A passage's reference as the other UIs write it ("John 3:16-17"). */
 export function passageTitle(item: AnnotationItem, bookNames: BookNames): string {
@@ -25,8 +20,11 @@ export function groupTitle(group: AnnotationGroup, strings: AnnotationsMessages,
   // Why: a month with no year still needs a full date to format, and the first day exists in every month.
   const isoMonth = String(group.month).padStart(2, '0')
   const date = `${String(group.year ?? 2000)}-${isoMonth}-01`
-  const text = formatPlanDate(date, locale, group.year == null ? { month: 'long' } : { month: 'long', year: 'numeric' })
-  return text ? capitalize(text, locale) : group.label
+  const text = formatPlanDate(date, locale, { month: 'long' })
+  if (!text) return group.label
+  // Why: the year follows the month name as on the other UIs ("Dezembro 2025"), not Intl's "dezembro de 2025".
+  const monthName = capitalize(text, locale)
+  return group.year == null ? monthName : `${monthName} ${String(group.year)}`
 }
 
 function shortDate(isoDate: string, today: string, locale: Locale): string {
@@ -126,5 +124,7 @@ export function colorName(color: HighlightColor, strings: AnnotationsMessages): 
 
 /** Whether an ISO date is one the range picker accepts: a real date no later than today (ISO dates compare as text). */
 export function isSelectableDate(date: string, today: string): boolean {
-  return parsePlanDate(date) !== null && date <= today
+  // Why: Date.UTC rolls a day past the month's end over ("2026-02-30" is March 2), which LocalDate.parse refuses.
+  const parsed = parsePlanDate(date)
+  return parsed !== null && parsed.toISOString().slice(0, 10) === date && date <= today
 }

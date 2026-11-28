@@ -10,9 +10,9 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useLocale, useMessages } from '@/i18n/I18nProvider'
 import type { AnnotationTypeKey } from '@/i18n/messages'
-import { bookName } from '@/lib/format'
+import { bookName, labelOf } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { colorName, labelOf, periodLabel, swatchColor } from './format'
+import { colorName, periodLabel, swatchColor } from './format'
 import type { AnnotationColorFilter, AnnotationsContent, AnnotationsEvents, BookNames } from './model'
 import { useReportedMenu } from './useReportedMenu'
 
@@ -204,7 +204,12 @@ function ColorToggle({
 }
 
 /** The filters above the list: the types, the book, the period and the highlight colors, and a way to clear them. */
-export function AnnotationsFilterBar({ content, bookNames, events }: Props) {
+export function AnnotationsFilterBar({
+  content,
+  bookNames,
+  events,
+  onClearFilters,
+}: Props & { onClearFilters: () => void }) {
   const strings = useMessages().annotations
   const isAnyColorSelected = content.colorFilters.some((filter) => filter.isSelected)
   return (
@@ -226,14 +231,7 @@ export function AnnotationsFilterBar({ content, bookNames, events }: Props) {
           </div>
         )}
         {content.hasActiveFilters && (
-          <Button
-            size="sm"
-            variant="ghost"
-            className="text-primary hover:text-primary"
-            onClick={() => {
-              events.handleClearFilters()
-            }}
-          >
+          <Button size="sm" variant="ghost" className="text-primary hover:text-primary" onClick={onClearFilters}>
             {strings.clearFilters}
           </Button>
         )}

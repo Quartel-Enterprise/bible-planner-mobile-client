@@ -312,7 +312,6 @@ export interface AnnotationsMessages {
   highlightColorSection: string
   colorFilter: (color: string) => string
   colors: Record<HighlightPresetKey | 'custom', string>
-  selected: string
   clearFilters: string
   rangeStart: string
   rangeEnd: string
@@ -736,7 +735,6 @@ export const messages: Record<Locale, Messages> = {
         purple: 'Purple',
         custom: 'custom color',
       },
-      selected: 'Selected',
       clearFilters: 'Clear',
       rangeStart: 'Start date',
       rangeEnd: 'End date',
@@ -1114,7 +1112,6 @@ export const messages: Record<Locale, Messages> = {
         purple: 'roxo',
         custom: 'cor personalizada',
       },
-      selected: 'Selecionado',
       clearFilters: 'Limpar',
       rangeStart: 'Data de início',
       rangeEnd: 'Data de término',
@@ -1494,7 +1491,6 @@ export const messages: Record<Locale, Messages> = {
         purple: 'morado',
         custom: 'color personalizado',
       },
-      selected: 'Seleccionado',
       clearFilters: 'Borrar',
       rangeStart: 'Fecha de inicio',
       rangeEnd: 'Fecha de finalización',

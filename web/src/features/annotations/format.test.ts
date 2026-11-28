@@ -37,6 +37,9 @@ describe('groupTitle', () => {
     expect(groupTitle(aGroup({ label: 'month', month: 3, year: null }), messages['pt-BR'].annotations, 'pt-BR')).toBe(
       'Março',
     )
+    expect(groupTitle(aGroup({ label: 'month', month: 12, year: 2025 }), messages['pt-BR'].annotations, 'pt-BR')).toBe(
+      'Dezembro 2025',
+    )
   })
 })
 
@@ -89,5 +92,10 @@ describe('isSelectableDate', () => {
     expect(isSelectableDate('2026-09-26', '2026-09-26')).toBe(true)
     expect(isSelectableDate('2026-09-27', '2026-09-26')).toBe(false)
     expect(isSelectableDate('', '2026-09-26')).toBe(false)
+  })
+
+  it('refuses a day past the end of its month', () => {
+    expect(isSelectableDate('2026-02-30', '2026-09-26')).toBe(false)
+    expect(isSelectableDate('2026-02-28', '2026-09-26')).toBe(true)
   })
 })
