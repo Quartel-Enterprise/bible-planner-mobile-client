@@ -2,7 +2,7 @@ import Shared
 import SwiftUI
 
 /// Maps the books state to text and SF Symbols in the in-app language.
-struct BooksText: Equatable {
+struct BooksText: Equatable, LocalizedStringTable {
     static let table = "Books"
 
     let localization: NativeLocalization
@@ -10,17 +10,6 @@ struct BooksText: Equatable {
     let groupTitles: [String: String]
     /// Testament titles by `BookTestament` name, loaded from the shared Compose resources.
     let testamentTitles: [String: String]
-
-    var locale: Locale { localization.locale }
-
-    func text(_ key: String) -> String {
-        localization.text(key, table: Self.table)
-    }
-
-    /// Formats a string or a `.stringsdict` plural; integers go in as `Int` for the `%ld` specifiers.
-    func format(_ key: String, _ arguments: CVarArg...) -> String {
-        String(format: text(key), locale: locale, arguments: arguments)
-    }
 
     func groupTitle(_ group: any BookGroup) -> String {
         groupTitles[NativeBookNames.shared.getGroupKey(group: group)] ?? ""
