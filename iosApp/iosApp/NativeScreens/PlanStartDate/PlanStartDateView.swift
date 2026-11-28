@@ -129,7 +129,7 @@ enum PlanStartDateScreens {
         let model = PlanStartDateScreenModel()
         return SwiftUISheetScreen(
             rootView: PlanStartDateView(model: model),
-            detents: [.large()],
+            style: .sheet(detents: [.large()]),
             onUserDismiss: { model.close(with: EditPlanStartDateUiEventOnDismissDialog.shared) },
             onDispose: model.clear
         )

@@ -1,0 +1,91 @@
+/* Strings of the SwiftUI account screens: account details, rename device, edit profile, sign out and the
+ * delete account and delete progress flows. Plurals are in Account.stringsdict. */
+
+"done" = "Done";
+"ok" = "OK";
+
+"account_details_title" = "Account details";
+"account_details_login_method" = "Login method";
+"account_details_login_google" = "Google";
+"account_details_login_apple" = "Apple";
+"account_details_login_other" = "Email";
+"account_details_last_login" = "Last login";
+"account_details_created_at" = "Account created on";
+"account_details_value_unknown" = "—";
+"account_details_connected_devices" = "Connected devices";
+"account_details_this_device" = "THIS DEVICE";
+"account_details_device_options" = "Device options";
+"account_details_rename" = "Rename";
+"account_details_sign_out" = "Sign out";
+"account_details_logout" = "Sign out of account";
+"account_details_device_signed_out" = "Session ended on that device";
+"account_details_action_error" = "Something went wrong. Please try again.";
+
+"rename_device_title" = "Rename device";
+"rename_device_name_label" = "Device name";
+"rename_device_save" = "Save";
+"rename_device_cancel" = "Cancel";
+"rename_device_renaming" = "Renaming…";
+"rename_device_error" = "Something went wrong. Please try again.";
+
+"edit_profile_title" = "Edit profile";
+"edit_profile_change_name" = "Change name";
+"edit_profile_change_image" = "Change image";
+"edit_profile_name_title" = "Your name";
+"edit_profile_name_subtitle" = "How you want to be called in the app.";
+"edit_profile_name_placeholder" = "Type your name";
+"edit_profile_cancel" = "Cancel";
+"edit_profile_save" = "Save";
+"edit_profile_name_updated" = "Name updated";
+"edit_profile_photo_title" = "Profile photo";
+"edit_profile_photo_use_provider" = "Use photo from your Google account";
+"edit_profile_photo_gallery" = "Choose from gallery";
+"edit_profile_photo_camera" = "Take a photo";
+"edit_profile_photo_remove" = "Remove current photo";
+"edit_profile_photo_synced" = "Photo synced from your Google account";
+"edit_profile_photo_removed" = "Photo removed";
+"edit_profile_photo_updated" = "Profile photo updated";
+"edit_profile_photo_too_large" = "That image is too large. Pick one under 15 MB.";
+"edit_profile_photo_unreadable" = "That file could not be read as an image.";
+
+"logout_title" = "Sign out";
+"logout_message" = "Are you sure you want to sign out of your account?";
+"logout_confirm" = "Sign out";
+"logout_cancel" = "Cancel";
+"logout_error_message" = "Couldn't sign out. Please try again.";
+"logout_sign_out_anyway" = "Sign out anyway";
+"logout_pending_changes_error_title" = "Couldn't sign out";
+"logout_pending_changes_error_message" = "We couldn't sync your %@ before signing out. Try again, or stay signed in.";
+"logout_pending_favorites" = "favorites";
+"logout_syncing_progress" = "Syncing your progress…";
+"logout_ending_session" = "Ending session…";
+"logout_success_message" = "You signed out safely";
+
+"delete_account_title" = "Delete your account?";
+"delete_account_message" = "This action is permanent and cannot be undone. The following will be deleted:";
+"delete_account_removes_progress" = "Progress, streak and reading plans";
+"delete_account_removes_notes" = "Highlights, notes and AI conversations";
+"delete_account_removes_preferences" = "Preferences and synced data";
+"delete_account_subscription_warning" = "Your Pro subscription is not cancelled automatically. Cancel it %@ before deleting your account.";
+"delete_account_store_google_play" = "on Google Play";
+"delete_account_store_app_store" = "on the App Store";
+"delete_account_store_web" = "on the website where you subscribed";
+"delete_account_servers_note" = "Your data is permanently removed from our servers the moment you delete the account.";
+"delete_account_confirmation_label" = "Type %@ to confirm";
+"delete_account_deleting_data" = "Removing your data…";
+"delete_account_closing" = "Closing your account…";
+"delete_account_deleted" = "Account deleted";
+"delete_account_confirm" = "Delete account";
+"delete_account_cancel" = "Cancel";
+"delete_account_success_message" = "Account deleted. We will miss you.";
+"delete_account_error_message" = "We could not delete your account. Please try again.";
+
+"delete_all_progress_title" = "Delete all progress?";
+"delete_all_progress_message" = "This removes from all your devices and from the cloud:";
+"delete_all_progress_removes_chapters" = "Chapters you have read and your reading streak";
+"delete_all_progress_removes_plans" = "Plans in progress and completed ones";
+"delete_all_progress_keeps_account" = "Your account, subscription and preferences are kept";
+"delete_all_progress_deleting" = "Deleting your progress…";
+"delete_all_progress_deleted" = "Progress deleted";
+"delete_all_progress_cancel" = "Cancel";
+"delete_all_progress_confirm" = "Delete";

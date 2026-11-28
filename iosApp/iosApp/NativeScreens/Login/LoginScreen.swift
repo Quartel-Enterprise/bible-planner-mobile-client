@@ -128,7 +128,7 @@ enum LoginScreens {
         let model = LoginSyncNudgeScreenModel()
         return SwiftUISheetScreen(
             rootView: LoginSyncNudgeView(model: model),
-            detents: [.medium()],
+            style: .sheet(detents: [.medium()]),
             onUserDismiss: { model.close(with: LoginSyncNudgeUiEventOnDismiss.shared) },
             onDispose: model.clear
         )

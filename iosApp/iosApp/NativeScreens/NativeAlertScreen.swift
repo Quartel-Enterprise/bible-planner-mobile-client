@@ -74,7 +74,7 @@ final class NativeAlertScreen: NativeSheetScreen {
 
     /// An alert has no swipe to dismiss: each of its buttons sends its own event instead.
     private static func makePresenter(_ content: NativeAlertContent) -> NativeSheetPresenter {
-        NativeSheetPresenter(viewController: content.makeController(), onUserDismiss: {})
+        NativeSheetPresenter(viewController: content.makeController())
     }
 }
 

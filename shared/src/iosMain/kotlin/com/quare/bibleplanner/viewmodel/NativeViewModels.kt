@@ -3,17 +3,26 @@ package com.quare.bibleplanner.viewmodel
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.LoginWarningNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
+import com.quare.bibleplanner.core.model.route.RenameDeviceNavRoute
 import com.quare.bibleplanner.core.presentation.bridge.ViewModelHolder
+import com.quare.bibleplanner.feature.accountdetails.presentation.viewmodel.AccountDetailsViewModel
+import com.quare.bibleplanner.feature.accountdetails.presentation.viewmodel.RenameDeviceViewModel
 import com.quare.bibleplanner.feature.applanguage.presentation.AppLanguageViewModel
 import com.quare.bibleplanner.feature.bibleversion.presentation.BibleVersionViewModel
 import com.quare.bibleplanner.feature.bibleversion.presentation.PendingBibleUpdatesViewModel
 import com.quare.bibleplanner.feature.books.presentation.viewmodel.BooksViewModel
 import com.quare.bibleplanner.feature.contactsupport.presentation.viewmodel.ContactSupportViewModel
 import com.quare.bibleplanner.feature.day.presentation.viewmodel.DayViewModel
+import com.quare.bibleplanner.feature.deleteaccount.presentation.viewmodel.DeleteAccountViewModel
+import com.quare.bibleplanner.feature.deleteprogress.presentation.viewmodel.DeleteAllProgressViewModel
 import com.quare.bibleplanner.feature.editplanstartdate.presentation.viewmodel.EditPlanStartDateViewModel
+import com.quare.bibleplanner.feature.editprofile.presentation.viewmodel.EditNameViewModel
+import com.quare.bibleplanner.feature.editprofile.presentation.viewmodel.EditProfileViewModel
+import com.quare.bibleplanner.feature.editprofile.presentation.viewmodel.ProfilePhotoViewModel
 import com.quare.bibleplanner.feature.login.presentation.LoginViewModel
 import com.quare.bibleplanner.feature.loginsyncnudge.presentation.viewmodel.LoginSyncNudgeViewModel
 import com.quare.bibleplanner.feature.loginwarning.presentation.viewmodel.LoginWarningViewModel
+import com.quare.bibleplanner.feature.logout.presentation.viewmodel.LogoutViewModel
 import com.quare.bibleplanner.feature.main.presentation.viewmodel.MainScreenViewModel
 import com.quare.bibleplanner.feature.notificationpermission.presentation.viewmodel.NotificationPermissionViewModel
 import com.quare.bibleplanner.feature.profile.presentation.viewmodel.ProfileViewModel
@@ -88,6 +97,50 @@ object NativeViewModels {
     @Throws(Exception::class)
     fun createContactSupport(): ViewModelHolder<ContactSupportViewModel> =
         ViewModelHolder(ContactSupportViewModel::class) {
+            KoinPlatform.getKoin().get()
+        }
+
+    @Throws(Exception::class)
+    fun createAccountDetails(): ViewModelHolder<AccountDetailsViewModel> =
+        ViewModelHolder(AccountDetailsViewModel::class) {
+            KoinPlatform.getKoin().get()
+        }
+
+    @Throws(Exception::class)
+    fun createRenameDevice(route: RenameDeviceNavRoute): ViewModelHolder<RenameDeviceViewModel> =
+        ViewModelHolder(RenameDeviceViewModel::class) {
+            KoinPlatform.getKoin().get { parametersOf(route) }
+        }
+
+    @Throws(Exception::class)
+    fun createEditProfile(): ViewModelHolder<EditProfileViewModel> = ViewModelHolder(EditProfileViewModel::class) {
+        KoinPlatform.getKoin().get()
+    }
+
+    @Throws(Exception::class)
+    fun createEditName(): ViewModelHolder<EditNameViewModel> = ViewModelHolder(EditNameViewModel::class) {
+        KoinPlatform.getKoin().get()
+    }
+
+    @Throws(Exception::class)
+    fun createProfilePhoto(): ViewModelHolder<ProfilePhotoViewModel> = ViewModelHolder(ProfilePhotoViewModel::class) {
+        KoinPlatform.getKoin().get()
+    }
+
+    @Throws(Exception::class)
+    fun createLogout(): ViewModelHolder<LogoutViewModel> = ViewModelHolder(LogoutViewModel::class) {
+        KoinPlatform.getKoin().get()
+    }
+
+    @Throws(Exception::class)
+    fun createDeleteAccount(): ViewModelHolder<DeleteAccountViewModel> =
+        ViewModelHolder(DeleteAccountViewModel::class) {
+            KoinPlatform.getKoin().get()
+        }
+
+    @Throws(Exception::class)
+    fun createDeleteAllProgress(): ViewModelHolder<DeleteAllProgressViewModel> =
+        ViewModelHolder(DeleteAllProgressViewModel::class) {
             KoinPlatform.getKoin().get()
         }
 

@@ -69,4 +69,36 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
     func createStudySuggestionScreen() -> any NativeSheetScreen {
         StudySuggestionScreens.studySuggestion()
     }
+
+    func createAccountDetailsScreen() -> any NativeSheetScreen {
+        AccountScreens.accountDetails()
+    }
+
+    func createRenameDeviceScreen(route: RenameDeviceNavRoute) -> any NativeSheetScreen {
+        AccountScreens.renameDevice(route: route)
+    }
+
+    func createEditProfileScreen() -> any NativeSheetScreen {
+        AccountScreens.editProfile()
+    }
+
+    func createEditNameScreen() -> any NativeSheetScreen {
+        AccountScreens.editName()
+    }
+
+    func createEditPhotoSourceScreen() -> any NativeSheetScreen {
+        AccountScreens.editPhotoSource()
+    }
+
+    func createLogoutScreen() -> any NativeSheetScreen {
+        AccountScreens.logout()
+    }
+
+    func createDeleteAccountScreen() -> any NativeSheetScreen {
+        AccountScreens.deleteAccount()
+    }
+
+    func createDeleteProgressScreen() -> any NativeSheetScreen {
+        AccountScreens.deleteProgress()
+    }
 }

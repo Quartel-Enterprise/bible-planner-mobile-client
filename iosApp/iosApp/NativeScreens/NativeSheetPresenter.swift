@@ -1,6 +1,26 @@
+import Observation
 import Shared
 import SwiftUI
 import UIKit
+
+/// How a shared sheet or dialog route shows over the Compose root.
+enum NativePresentationStyle {
+    /// A page sheet resting at these heights, with a grabber.
+    case sheet(detents: [UISheetPresentationController.Detent])
+    /// A clear layer over the whole screen, for a system alert or a progress card over the screens below.
+    case dialog
+
+    static var resizableSheet: NativePresentationStyle {
+        .sheet(detents: [.medium(), .large()])
+    }
+}
+
+/// Whether a presented screen has finished coming in, read from the SwiftUI environment by content that UIKit only
+/// takes once its controller is on screen (an alert, which UIKit drops while its presenter is still being presented).
+@Observable
+final class NativePresentation {
+    fileprivate(set) var isOnScreen = false
+}
 
 /// Presents a SwiftUI screen as a system sheet over the Compose root, for a route the shared UI draws as a sheet.
 ///
@@ -11,7 +31,9 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
     private static let retryDelay: TimeInterval = 0.1
 
     let viewController: UIViewController
+    private let presentation: NativePresentation
     private let onUserDismiss: () -> Void
+    private let canUserDismiss: () -> Bool
     private weak var host: UIViewController?
     private var isWanted = false
     /// Waiting for the sheet to finish sliding away, or to be gone already.
@@ -19,23 +41,54 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
 
     convenience init(
         rootView: some View,
-        detents: [UISheetPresentationController.Detent] = [.medium(), .large()],
-        onUserDismiss: @escaping () -> Void
+        style: NativePresentationStyle = .resizableSheet,
+        canUserDismiss: @escaping () -> Bool = { true },
+        onUserDismiss: @escaping () -> Void = {}
     ) {
-        let hostingController = UIHostingController(rootView: rootView)
-        hostingController.modalPresentationStyle = .pageSheet
-        if let sheet = hostingController.sheetPresentationController {
-            sheet.detents = detents
-            sheet.prefersGrabberVisible = true
+        let presentation = NativePresentation()
+        let hostingController = UIHostingController(rootView: rootView.environment(presentation))
+        switch style {
+        case let .sheet(detents):
+            hostingController.modalPresentationStyle = .pageSheet
+            if let sheet = hostingController.sheetPresentationController {
+                sheet.detents = detents
+                sheet.prefersGrabberVisible = true
+            }
+        case .dialog:
+            hostingController.modalPresentationStyle = .overFullScreen
+            hostingController.modalTransitionStyle = .crossDissolve
+            hostingController.view.backgroundColor = .clear
         }
-        self.init(viewController: hostingController, onUserDismiss: onUserDismiss)
+        self.init(
+            viewController: hostingController,
+            presentation: presentation,
+            canUserDismiss: canUserDismiss,
+            onUserDismiss: onUserDismiss
+        )
         hostingController.presentationController?.delegate = self
     }
 
-    /// Presents any controller the same way, such as an alert, which UIKit dismisses itself when a button is tapped.
-    init(viewController: UIViewController, onUserDismiss: @escaping () -> Void) {
+    /// Presents a ready UIKit controller the same way, such as a `UIAlertController`, which UIKit dismisses itself
+    /// when one of its buttons is tapped, so it has no swipe down to report.
+    convenience init(viewController: UIViewController) {
+        self.init(
+            viewController: viewController,
+            presentation: NativePresentation(),
+            canUserDismiss: { true },
+            onUserDismiss: {}
+        )
+    }
+
+    private init(
+        viewController: UIViewController,
+        presentation: NativePresentation,
+        canUserDismiss: @escaping () -> Bool,
+        onUserDismiss: @escaping () -> Void
+    ) {
         self.viewController = viewController
+        self.presentation = presentation
         self.onUserDismiss = onUserDismiss
+        self.canUserDismiss = canUserDismiss
         super.init()
     }
 
@@ -56,10 +109,16 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
         dismiss()
     }
 
+    /// A sheet whose work can't be left halfway (an account being deleted) refuses the swipe down.
+    func presentationControllerShouldDismiss(_ presentationController: UIPresentationController) -> Bool {
+        canUserDismiss()
+    }
+
     func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
-        finishDismissal()
         // Compose already asked it to go (its route popped, or a Compose route above it): popping again would
         // remove another route.
+        presentation.isOnScreen = false
+        finishDismissal()
         guard isWanted else { return }
         isWanted = false
         onUserDismiss()
@@ -87,7 +146,9 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
             retry { [weak self] in self?.presentWhenReady() }
             return
         }
-        presenter.present(viewController, animated: true)
+        presenter.present(viewController, animated: true) { [weak self] in
+            self?.presentation.isOnScreen = true
+        }
     }
 
     /// Retries hold the presenter strongly: Compose may drop the screen while the sheet still slides in, and a sheet
@@ -103,6 +164,7 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
             retry { self.dismissWhenReady() }
             return
         }
+        presentation.isOnScreen = false
         // From the presenting controller, so a sheet stacked on this one goes away with it.
         presenting.dismiss(animated: true) { self.finishDismissal() }
     }
@@ -130,11 +192,17 @@ class SwiftUISheetScreen: NativeSheetScreen {
 
     init(
         rootView: some View,
-        detents: [UISheetPresentationController.Detent] = [.medium(), .large()],
-        onUserDismiss: @escaping () -> Void,
+        style: NativePresentationStyle = .resizableSheet,
+        canUserDismiss: @escaping () -> Bool = { true },
+        onUserDismiss: @escaping () -> Void = {},
         onDispose: @escaping () -> Void
     ) {
-        presenter = NativeSheetPresenter(rootView: rootView, detents: detents, onUserDismiss: onUserDismiss)
+        presenter = NativeSheetPresenter(
+            rootView: rootView,
+            style: style,
+            canUserDismiss: canUserDismiss,
+            onUserDismiss: onUserDismiss
+        )
         self.onDispose = onDispose
     }
 

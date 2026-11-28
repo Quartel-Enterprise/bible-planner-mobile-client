@@ -58,6 +58,13 @@ kotlin {
             export(projects.feature.preferences.bibleVersion)
             export(projects.feature.preferences.editPlanStartDate)
             export(projects.feature.preferences.studySuggestion)
+            export(projects.feature.accountDetails)
+            export(projects.feature.editProfile)
+            export(projects.feature.logout)
+            export(projects.feature.deleteAccount)
+            export(projects.feature.deleteProgress)
+            export(projects.core.date)
+            export(projects.core.devices)
         }
     }
 
@@ -100,6 +107,11 @@ kotlin {
         iosMain.dependencies {
             implementation(libs.androidx.sqlite.bundled)
             implementation(libs.quare.loadable)
+
+            // Why: the SwiftUI account screens reach these modules' types through the Shared framework.
+            api(projects.feature.accountDetails)
+            api(projects.feature.editProfile)
+            api(projects.core.date)
         }
 
         // Why: the bridge package exports the presenters React uses, see docs/architecture/native-ui-migration.md.
@@ -108,6 +120,11 @@ kotlin {
             dependencies {
                 // Why: the delete notes dialog the React day opens; commonMain reaches it only through :core:navigation.
                 implementation(projects.feature.deleteNotes)
+                // Why: the Profile tab and the contact support sheet it opens, which commonMain reaches the same way.
+                implementation(projects.feature.profile)
+                implementation(projects.feature.contactSupport)
+                // Why: the signed in user the contact support state carries.
+                implementation(projects.core.user)
             }
         }
 
@@ -165,7 +182,7 @@ kotlin {
             api(projects.core.presentation)
             implementation(projects.core.studyUnlock)
             api(projects.core.utils)
-            implementation(projects.core.devices)
+            api(projects.core.devices)
             implementation(projects.core.installAttribution)
 
             // UI
