@@ -4,6 +4,7 @@ import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.core.model.route.AnnotationsNavRoute
 import com.quare.bibleplanner.core.model.route.AppLanguageNavRoute
 import com.quare.bibleplanner.core.model.route.BibleVersionSelectorRoute
+import com.quare.bibleplanner.core.model.route.ChatNavRoute
 import com.quare.bibleplanner.core.model.route.ContactSupportNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteNotesRoute
@@ -47,9 +48,11 @@ private fun NavKey.toJsRoute(id: String): JsRoute = JsRoute(
         StudySuggestionNavRoute -> "study_suggestion"
         ReaderAppearanceNavRoute -> "reader_appearance"
         AnnotationsNavRoute -> "annotations"
+        is ChatNavRoute -> "chat"
         else -> "unsupported"
     },
     day = (this as? DayNavRoute)?.let(::JsDayRoute),
     deleteNotes = (this as? DeleteNotesRoute)?.let(::JsDeleteNotesRoute),
     read = (this as? ReadNavRoute)?.let(::JsReadRoute),
+    chat = (this as? ChatNavRoute)?.let(::JsChatRoute),
 )

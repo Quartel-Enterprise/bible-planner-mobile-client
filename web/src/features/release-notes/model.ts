@@ -3,14 +3,9 @@
  * ReleaseNotesPresenter.kt), so the components take plain objects in tests and the real classes in the app.
  */
 
-export interface RelativeDate {
-  /** "today", "yesterday", "tomorrow", "days_ago", "last_week", "weeks_ago", "last_month", "months_ago" or "date". */
-  readonly kind: string
-  /** How many days, weeks or months ago. */
-  readonly count: number | null | undefined
-  /** An ISO date, for the "date" kind. */
-  readonly date: string | null | undefined
-}
+import type { RelativeDate } from '@/lib/relativeDate'
+
+export type { RelativeDate }
 
 export interface ReleaseNote {
   readonly version: string

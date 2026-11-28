@@ -44,7 +44,8 @@ private fun createEmptyState(status: String): JsReleaseNotesState = JsReleaseNot
     notes = emptyArray(),
 )
 
-private fun DateRepresentation.toJs(): JsRelativeDate = when (this) {
+// Why: internal, since the chat history words its older conversations the same way.
+internal fun DateRepresentation.toJs(): JsRelativeDate = when (this) {
     DateRepresentation.Today -> JsRelativeDate(
         kind = "today",
         count = null,
