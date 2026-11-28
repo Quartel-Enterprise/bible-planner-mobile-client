@@ -11,6 +11,7 @@ interface Props {
   book: Book
   searchQuery: string
   onFavoriteToggle: (bookId: string) => void
+  onBookClick: (bookId: string) => void
 }
 
 function StatusIcon({ isCompleted, className }: { isCompleted: boolean; className?: string }) {
@@ -23,29 +24,46 @@ function StatusIcon({ isCompleted, className }: { isCompleted: boolean; classNam
   )
 }
 
-/** The name, with the part the search matched in bold and the primary color, as the other UIs mark it. */
+/*
+ * The name, with the part the search matched in bold and the primary color, as the other UIs mark it. It is the button
+ * that opens the book, stretched over the whole row or card (the item is its positioned ancestor), so the favorite
+ * toggle stays a separate button above it instead of one nested inside. className styles the text itself, so a line
+ * clamp holds the name directly.
+ */
 function BookName({
   id,
   book,
   searchQuery,
+  onBookClick,
   className,
 }: {
   id: string
   book: Book
   searchQuery: string
+  onBookClick: (bookId: string) => void
   className?: string
 }) {
   return (
-    <p id={id} className={cn('font-semibold', className)}>
-      {highlightMatch(book.name, searchQuery).map((segment, index) =>
-        segment.isMatch ? (
-          <mark key={index} className="bg-transparent font-bold text-primary">
-            {segment.text}
-          </mark>
-        ) : (
-          segment.text
-        ),
-      )}
+    <p id={id} className="font-semibold">
+      <button
+        type="button"
+        className="block w-full text-left outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
+        onClick={() => {
+          onBookClick(book.id)
+        }}
+      >
+        <span className={cn('block', className)}>
+          {highlightMatch(book.name, searchQuery).map((segment, index) =>
+            segment.isMatch ? (
+              <mark key={index} className="bg-transparent font-bold text-primary">
+                {segment.text}
+              </mark>
+            ) : (
+              segment.text
+            ),
+          )}
+        </span>
+      </button>
     </p>
   )
 }
@@ -84,7 +102,7 @@ function FavoriteButton({ book, nameId, onFavoriteToggle }: Props & { nameId: st
       onClick={() => {
         onFavoriteToggle(book.id)
       }}
-      className="inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="relative z-[1] inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
       <Heart
         aria-hidden
@@ -94,14 +112,14 @@ function FavoriteButton({ book, nameId, onFavoriteToggle }: Props & { nameId: st
   )
 }
 
-/** A book in the list layout: its status, name and chapter progress, and a favorite toggle. */
+/** A book in the list layout: its status, name and chapter progress, and a favorite toggle; the row opens the book. */
 export function BookRow(props: Props) {
   const nameId = useId()
   return (
-    <li className="flex items-center gap-3 px-4 py-3">
+    <li className="relative flex items-center gap-3 px-4 py-3 hover:bg-accent/50">
       <StatusIcon isCompleted={props.book.isCompleted} className="size-6" />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <BookName id={nameId} book={props.book} searchQuery={props.searchQuery} />
+        <BookName id={nameId} book={props.book} searchQuery={props.searchQuery} onBookClick={props.onBookClick} />
         <BookProgress book={props.book} />
       </div>
       <FavoriteButton {...props} nameId={nameId} />
@@ -109,16 +127,22 @@ export function BookRow(props: Props) {
   )
 }
 
-/** A book in the grid layout: a card with its status, name and chapter progress, and a favorite toggle. */
+/** A book in the grid layout: a card with its status, name and chapter progress, and a favorite toggle; it opens the book. */
 export function BookCard(props: Props) {
   const nameId = useId()
   return (
-    <li className="flex flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground">
+    <li className="relative flex flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground hover:bg-accent/50">
       <div className="flex items-start justify-between gap-2">
         <StatusIcon isCompleted={props.book.isCompleted} className="mt-1 size-6" />
         <FavoriteButton {...props} nameId={nameId} />
       </div>
-      <BookName id={nameId} book={props.book} searchQuery={props.searchQuery} className="line-clamp-2 min-h-[2lh]" />
+      <BookName
+        id={nameId}
+        book={props.book}
+        searchQuery={props.searchQuery}
+        onBookClick={props.onBookClick}
+        className="line-clamp-2 min-h-[2lh]"
+      />
       <BookProgress book={props.book} />
     </li>
   )

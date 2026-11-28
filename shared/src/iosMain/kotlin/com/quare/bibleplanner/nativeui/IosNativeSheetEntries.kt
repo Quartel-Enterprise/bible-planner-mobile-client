@@ -4,12 +4,15 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.AddNotesFreeWarningNavRoute
+import com.quare.bibleplanner.core.model.route.AppLanguageNavRoute
 import com.quare.bibleplanner.core.model.route.CongratsNavRoute
+import com.quare.bibleplanner.core.model.route.ContactSupportNavRoute
 import com.quare.bibleplanner.core.model.route.DonationNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
 import com.quare.bibleplanner.core.model.route.PixQrNavRoute
 import com.quare.bibleplanner.core.model.route.StudyUnlockNavRoute
 import com.quare.bibleplanner.core.model.route.SubscriptionDetailsNavRoute
+import com.quare.bibleplanner.core.model.route.ThemeNavRoute
 import com.quare.bibleplanner.core.model.route.getSheetPane
 import org.koin.compose.koinInject
 
@@ -37,6 +40,12 @@ internal class IosNativeSheetEntries(
 
     // Why: routes with arguments are data classes, so they are matched by type rather than looked up by value.
     private fun findScreenFor(key: NavKey): ((Navigator) -> NativeSheetScreen)? = when (key) {
+        ThemeNavRoute -> { _ -> screenFactory.createThemeSelectionScreen() }
+
+        AppLanguageNavRoute -> { _ -> screenFactory.createAppLanguageScreen() }
+
+        ContactSupportNavRoute -> { _ -> screenFactory.createContactSupportScreen() }
+
         is PaywallTeaserNavRoute -> { _ -> screenFactory.createPaywallTeaserScreen(key) }
 
         is StudyUnlockNavRoute -> { _ -> screenFactory.createStudyUnlockScreen(key) }

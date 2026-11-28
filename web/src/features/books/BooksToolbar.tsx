@@ -27,6 +27,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
+import { useScreenOverlay } from '@/navigation/screenVisibility'
 import { useMessages } from '@/i18n/I18nProvider'
 import type { BookFilterKey, BookLayoutKey, BookSortKey } from '@/i18n/messages'
 import type { BooksEvents, BooksState } from './model'
@@ -125,12 +126,11 @@ function MenuButton({ icon: Icon, label, isActive }: { icon: LucideIcon; label: 
 function FilterMenu({ state, events }: { state: BooksState; events: BooksEvents }) {
   const strings = useMessages().books
   const isFiltering = state.filters.some((filter) => filter.isSelected)
+  const menu = useScreenOverlay((isOpen) => {
+    events.handleFilterMenuOpenChange(isOpen)
+  })
   return (
-    <DropdownMenu
-      onOpenChange={(isOpen) => {
-        events.handleFilterMenuOpenChange(isOpen)
-      }}
-    >
+    <DropdownMenu {...menu}>
       <MenuButton icon={ListFilter} label={strings.filter} isActive={isFiltering} />
       <DropdownMenuContent align="end">
         <DropdownMenuGroup aria-label={strings.filter}>
@@ -160,12 +160,11 @@ function ViewOptionsMenu({ state, events }: { state: BooksState; events: BooksEv
   const strings = useMessages().books
   const layoutLabelId = useId()
   const sortLabelId = useId()
+  const menu = useScreenOverlay((isOpen) => {
+    events.handleSortMenuOpenChange(isOpen)
+  })
   return (
-    <DropdownMenu
-      onOpenChange={(isOpen) => {
-        events.handleSortMenuOpenChange(isOpen)
-      }}
-    >
+    <DropdownMenu {...menu}>
       <MenuButton icon={SlidersHorizontal} label={strings.viewOptions} />
       <DropdownMenuContent align="end" className="min-w-52">
         <DropdownMenuLabel id={layoutLabelId}>{strings.layout}</DropdownMenuLabel>

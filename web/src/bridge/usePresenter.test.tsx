@@ -190,4 +190,18 @@ describe('useAction', () => {
 
     expect(presenter.activeWatchCount).toBe(0)
   })
+
+  it('hands each action its value', () => {
+    const presenter = new FakePresenter()
+    const onMessage = vi.fn<(message: string) => void>()
+    renderHook(() => {
+      useAction<FakePresenter, string>(presenter, (p, onAction) => p.observe(onAction), onMessage)
+    })
+
+    act(() => {
+      presenter.emit('nothing_to_delete')
+    })
+
+    expect(onMessage).toHaveBeenCalledWith('nothing_to_delete')
+  })
 })

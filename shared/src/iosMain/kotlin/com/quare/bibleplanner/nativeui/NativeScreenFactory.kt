@@ -17,6 +17,14 @@ interface NativeScreenFactory {
 
     fun createDayScreen(route: DayNavRoute): NativeDayScreen
 
+    fun createProfileScreen(): NativeScreen
+
+    fun createThemeSelectionScreen(): NativeSheetScreen
+
+    fun createAppLanguageScreen(): NativeSheetScreen
+
+    fun createContactSupportScreen(): NativeSheetScreen
+
     fun createPaywallScreen(route: PaywallNavRoute): NativeScreen
 
     fun createPaywallTeaserScreen(route: PaywallTeaserNavRoute): NativeSheetScreen

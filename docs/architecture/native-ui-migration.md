@@ -129,16 +129,9 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   version, so the SwiftUI day opens the day study route from a row instead, and the analytics events only that card
   sends say so. `DayUiState.Loaded` offers `passageRows` and `dayIndex`, since Swift doesn't see `:core:plan` and a
   `Map` keyed by `Pair` reaches it with boxed keys.
-- The paywall (`Pro/PaywallView`) is a root route drawn the same way, with `NativeScreenContent`. The routes the
-  shared UI draws as a sheet or a dialog go through `IosNativeSheetEntries` instead: the entry keeps the sheet's
-  metadata and draws nothing in Compose, and `NativeSheetContent` presents a `NativeSheetScreen` over the Compose
-  root with UIKit (a system sheet, or a system alert for the free notes limit) while no Compose route is above it.
-  A swipe down reaches the ViewModel as its dismiss event. The paywall teaser, study unlock, congrats, subscription
-  details, donation and PIX QR code screens are drawn this way. `NativeScreenModel` keeps the ViewModel of a screen
-  that only has a state, actions and events. Subscription details' ViewModel only reads the subscription, so Kotlin
-  hands its screen a `close` that pops the route, as the Compose entry does. The PIX QR code comes from the shared
-  Compose resources through `NativePixQrImage`, and the PIX sheet shares it from itself, since the window's root is
-  already presenting the sheet. A failed purchase shows an alert in place of the Compose snackbar.
+- The paywall (`Pro/PaywallView`) is a root route drawn the same way, with `NativeScreenContent`; a failed purchase
+  shows an alert in place of the Compose snackbar. The sheets and dialogs around it (paywall teaser, study unlock,
+  free notes limit, congrats, subscription details, donation, PIX QR code) are drawn as [SwiftUI sheets](#swiftui-sheets).
 
 ### Making a screen reachable from React
 
@@ -161,7 +154,8 @@ itself, as Swift does, but a presenter in `:shared`'s `jsMain` (`com.quare.bible
 Compose web app's `main()` calls too) before any presenter is created, and runs `InitializeAppContent` for the page's
 lifetime, as the Compose root's `AppViewModel` does elsewhere (it fills the books table, among others).
 A one-off `UiAction` the web acts on gets its own `observe<Action>(callback)` (`BooksPresenter.observeScrollToTop`),
-which React watches with `useAction`.
+which React watches with `useAction`; an action that carries a value hands it to the callback
+(`DayPresenter.observeMessage`).
 
 ### The React web app
 
@@ -194,14 +188,50 @@ translations the other UIs already use. `useMessages()` reads them; the locale i
 languages the app has, and sets `<html lang>`. `RootErrorBoundary` shows a translated error with a retry instead of
 a blank page when a presenter throws (Koin failing to build its ViewModel, say).
 
-The app shows the main screen's tabs in its header and the selected tab below them: the Plans tab
+The app draws the shared back stack (`src/navigation`). `NavigationPresenter` is the web's host of `AppBackStack`, the
+JS analogue of `RootAppNavDisplay`: it has the stack follow the `Navigator`'s commands (one per page, so `App` keeps
+exactly one), tracks the destination on top, and reports the entries as `JsRoute`s: an `id` (a number each route keeps
+while it is on the stack, since a plain `object` route has no readable `toString()` on JS), a `kind` (`"main"`, `"day"`,
+`"delete_notes"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's arguments in the field named
+after its kind (`JsDayRoute`), which the screen's presenter takes back (`new DayPresenter(route.day)`), so TypeScript
+never builds a route itself. The presenters' ViewModels push and pop through the `Navigator` exactly as on the other
+platforms; the web never reports a wide layout, so the study opens as a screen of its own, as on a phone.
+`NavigationHost` keeps every entry mounted, as each keeps its ViewModel elsewhere, shows the top screen with the dialog
+routes above it (`delete_notes`, an alert dialog), and gives a screen that comes back on top its scroll position and
+focus. Radix portals dialogs and menus out of the hidden entry, so each entry tells its screen whether it is on top
+(`useIsTopScreen`), and a screen's own overlays close while it is covered (`useScreenOverlay` for a menu; the day's date
+editor dismisses its picker). A route the web doesn't draw yet shows `UnsupportedRouteScreen`, "not available on the web
+yet" with a back button. `HistorySync` keeps the browser history in step: every entry the app pushes adds a history
+entry that carries its depth, an app pop goes back in history, and the browser's back and forward buttons pop or re-push
+the stack (`NavigationPresenter.navigateBack()` and `navigateForward()` return the new size, so a forward the stack
+can't follow is undone). The URL never changes, so a reload starts from the main screen.
+
+The main route shows the main screen's tabs in its header and the selected tab below them: the Plans tab
 (`src/features/reading-plan`, over `ReadingPlanPresenter`) and the Books tab (`src/features/books`, over
-`BooksPresenter`) switch with plain state until the web has navigation, which unmounts the hidden tab (so its
-presenter is disposed), and the profile tab stays a plain item; the other screens come feature by feature.
+`BooksPresenter`) switch with plain state, which unmounts the hidden tab (so its presenter is disposed), and the profile
+tab stays a plain item. A day of the plan opens the Day screen (`src/features/day`, over `DayPresenter`), and a book its
+details route, which shows the placeholder until it is drawn. The Day screen follows the SwiftUI one: its notes field
+keeps what the user types and skips the state's echoes of it (`useNotesField`), the completed date is one form with the
+browser's date and time inputs that sends the ViewModel's two steps together, and the daily study, the chat and the
+reader open through the back stack. The other screens come feature by feature.
 A screen's components take the presenter's values through local interfaces (`model.ts`) and its `handle...` methods
-through an events interface, so their tests pass plain objects and a fake. Until the web has navigation, the events
-that open another screen (a day, a book, the reader, the overflow menu's screens) have no presenter method. Book names
+through an events interface, so their tests pass plain objects and a fake. Book names
 come from the shared Compose resources through `loadBookNames()` and `useBookNames`, and book group and testament
 titles through `loadBookTitles()` and `useBookTitles`, read once per page and never copied into `messages.ts`. See
 [getting started](../getting-started.md#build-and-run-the-react-web-app) to run it and [CI](../ci.md#react-web-app)
 for its checks.
+
+### SwiftUI sheets
+
+A route the shared UI draws as a sheet (`getSheetPane()`) is drawn on iOS as a UIKit page sheet instead:
+`IosNativeSheetEntries` keeps the route's sheet metadata, so it stays an overlay over the screens below, and its
+entry draws nothing in Compose. `NativeSheetContent` asks the Swift `NativeSheetScreen` to present itself while no
+Compose route is above it on the shared back stack (a Compose sheet or dialog opened from it would show behind the
+UIKit sheet otherwise), and to dismiss itself when the route is popped. A swipe down sends the screen's dismiss
+`UiEvent`, so the ViewModel pops the route as it does for the Compose sheet's close button. Some dialog routes are
+drawn this way too, as a sheet, or as a system alert (the free notes limit, through
+`NativeSheetPresenter(viewController:onUserDismiss:)`). `NativeScreenModel` keeps the ViewModel of a screen that only
+has a state, actions and events. Subscription details' ViewModel only reads the subscription, so Kotlin hands its
+screen a `close` that pops the route, as the Compose entry does. The PIX QR code comes from the shared Compose
+resources through `NativePixQrImage`, and the PIX sheet presents the share sheet from itself, since the window's root
+is already presenting the sheet. Other dialog routes stay in Compose for now.

@@ -6,7 +6,8 @@ outside any UI toolkit in `AppBackStack` (`core/model/.../navigation/`), a Koin 
 `RootAppNavDisplay` draws those entries, reports its width with `updateLayout`, and mirrors them into a
 saved `NavBackStack`; each new composition starts from that saved stack (`MainNavRoute` on a fresh start),
 so a new activity in a process that is still alive doesn't reopen the previous session. Because it lives outside Compose,
-a SwiftUI or React UI can read the same `AppBackStack`. There is no `NavController`.
+a SwiftUI or React UI can read the same `AppBackStack`: the React web app hosts it through `NavigationPresenter`
+(see [the React web app](native-ui-migration.md#the-react-web-app)). There is no `NavController`.
 
 ### 1. Define a type-safe route in `core/model/src/.../route/`
 

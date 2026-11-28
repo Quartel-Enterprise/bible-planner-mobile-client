@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { messages } from '@/i18n/messages'
-import { formatPlanDate, formatProgress, motivationText, parsePlanDate, readingLabel } from './format'
+import { formatPlanDate, parsePlanDate } from '@/lib/format'
+import { formatProgress, motivationText, readingLabel } from './format'
 import { bookNames } from './testData'
 
 const strings = messages.en.readingPlan

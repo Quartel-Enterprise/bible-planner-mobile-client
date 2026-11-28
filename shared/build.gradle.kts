@@ -42,6 +42,14 @@ kotlin {
             export(projects.core.books)
             export(projects.feature.day)
             export(projects.feature.releaseNotes)
+            export(projects.feature.profile)
+            export(projects.feature.preferences.themeSelection)
+            export(projects.feature.preferences.appLanguage)
+            export(projects.feature.contactSupport)
+            export(projects.core.provider.billing)
+            export(projects.core.provider.platform)
+            export(projects.core.preferences.studySuggestion)
+            export(projects.core.utils)
             export(projects.feature.paywall)
             export(projects.feature.paywallTeaser)
             export(projects.feature.subscriptionDetails)
@@ -50,7 +58,6 @@ kotlin {
             export(projects.feature.studyUnlock)
             export(projects.feature.addNotesFreeWarning)
             export(projects.feature.congrats)
-            export(projects.core.provider.billing)
         }
     }
 
@@ -92,11 +99,16 @@ kotlin {
 
         iosMain.dependencies {
             implementation(libs.androidx.sqlite.bundled)
+            implementation(libs.quare.loadable)
         }
 
         // Why: the bridge package exports the presenters React uses, see docs/architecture/native-ui-migration.md.
         jsMain {
             languageSettings.optIn("kotlin.js.ExperimentalJsExport")
+            dependencies {
+                // Why: the delete notes dialog the React day opens; commonMain reaches it only through :core:navigation.
+                implementation(projects.feature.deleteNotes)
+            }
         }
 
         jvmMain.dependencies {
@@ -124,6 +136,8 @@ kotlin {
             api(projects.feature.preferences.editPlanStartDate)
             api(projects.feature.preferences.bibleVersion)
             api(projects.feature.preferences.appLanguage)
+            api(projects.feature.profile)
+            api(projects.feature.contactSupport)
             api(projects.feature.paywall)
             api(projects.feature.paywallTeaser)
             api(projects.feature.subscriptionDetails)

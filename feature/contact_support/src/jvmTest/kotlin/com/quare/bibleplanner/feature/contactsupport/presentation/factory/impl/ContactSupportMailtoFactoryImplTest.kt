@@ -5,7 +5,7 @@ import bibleplanner.feature.contact_support.generated.resources.contact_support_
 import com.quare.bibleplanner.core.provider.billing.domain.model.SubscriptionStatus
 import com.quare.bibleplanner.core.provider.platform.Platform
 import com.quare.bibleplanner.core.utils.locale.Language
-import com.quare.bibleplanner.feature.contactsupport.domain.model.AccountStatusModel
+import com.quare.bibleplanner.feature.contactsupport.domain.model.SupportAccountStatusModel
 import com.quare.bibleplanner.feature.contactsupport.domain.model.SupportContact
 import com.quare.bibleplanner.feature.contactsupport.presentation.model.ContactSupportUiState
 import kotlinx.coroutines.test.runTest
@@ -58,7 +58,7 @@ internal class ContactSupportMailtoFactoryImplTest {
         }
 
     private fun someState(): ContactSupportUiState = ContactSupportUiState(
-        accountStatusModel = AccountStatusModel.LoggedOut,
+        accountStatusModel = SupportAccountStatusModel.LoggedOut,
         subscriptionStatus = Loadable.Loaded(SubscriptionStatus.Free),
         selectedLanguage = Loadable.Loaded(Language.ENGLISH),
         appVersion = "1.0.0",

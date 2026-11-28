@@ -1,0 +1,22 @@
+/* Strings of the SwiftUI contact support sheet. */
+
+"title" = "Contactar soporte";
+"description" = "Abriremos tu app de correo con un mensaje listo. Solo describe el problema y envíalo — la atención es 100% humana, realizada por personas reales.";
+"email_to" = "Para";
+"diagnostics_header" = "Se incluirá en el correo";
+"app_version_label" = "Versión de la app";
+"platform_label" = "Plataforma";
+"language_label" = "Idioma";
+"account_label" = "Cuenta";
+"subscription_label" = "Suscripción";
+"account_not_connected" = "No conectada";
+"subscription_free" = "Gratuita";
+"subscription_pro" = "Pro";
+"platform_android" = "Android";
+"platform_ios" = "iOS";
+"platform_desktop" = "Escritorio";
+"platform_web" = "Web";
+"open_email" = "Abrir correo";
+"copy_email" = "Copiar dirección de correo";
+"email_copied" = "Correo copiado al portapapeles";
+"done" = "OK";

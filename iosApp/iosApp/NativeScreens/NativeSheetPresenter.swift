@@ -45,6 +45,9 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
     }
 
     func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+        // Compose already asked it to go (its route popped, or a Compose route above it): popping again would
+        // remove another route.
+        guard isWanted else { return }
         isWanted = false
         onUserDismiss()
     }
@@ -74,13 +77,15 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
         presenter.present(viewController, animated: true)
     }
 
+    /// Retries hold the presenter strongly: Compose may drop the screen while the sheet still slides in, and a sheet
+    /// nobody dismisses would stay on screen over a cleared ViewModel.
     private func dismissWhenReady() {
         guard !isWanted, let presenting = viewController.presentingViewController else { return }
-        guard !viewController.isBeingPresented else {
-            retry { [weak self] in self?.dismissWhenReady() }
+        // An interactive swipe also reports isBeingDismissed, and the user may still cancel it.
+        guard !viewController.isBeingPresented, !viewController.isBeingDismissed else {
+            retry { self.dismissWhenReady() }
             return
         }
-        guard !viewController.isBeingDismissed else { return }
         // From the presenting controller, so a sheet stacked on this one goes away with it.
         presenting.dismiss(animated: true)
     }
