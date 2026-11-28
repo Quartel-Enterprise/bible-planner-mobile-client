@@ -1,0 +1,79 @@
+import Shared
+import UIKit
+
+/// One button of a native alert.
+struct NativeAlertAction {
+    let title: String
+    var style: UIAlertAction.Style = .default
+    var isPreferred = false
+    let handler: () -> Void
+}
+
+/// What a native alert shows.
+struct NativeAlertContent {
+    let title: String
+    let message: String
+    let actions: [NativeAlertAction]
+
+    func makeController() -> UIAlertController {
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        for action in actions {
+            let alertAction = UIAlertAction(title: action.title, style: action.style) { _ in action.handler() }
+            alert.addAction(alertAction)
+            if action.isPreferred {
+                alert.preferredAction = alertAction
+            }
+        }
+        return alert
+    }
+}
+
+/// A shared dialog route drawn as a system alert: Compose presents and dismisses it like a native sheet.
+///
+/// UIKit closes an alert as soon as one of its buttons is tapped, before the ViewModel pops the route, so a route that
+/// stays on with new content (the notification permission's settings step) gets a new alert through `show(_:)`.
+final class NativeAlertScreen: NativeSheetScreen {
+    private var presenter: NativeSheetPresenter
+    private weak var host: UIViewController?
+    private var isShown = false
+    private let onDispose: () -> Void
+
+    var viewController: UIViewController {
+        presenter.viewController
+    }
+
+    init(content: NativeAlertContent, onDispose: @escaping () -> Void) {
+        presenter = Self.makePresenter(content)
+        self.onDispose = onDispose
+    }
+
+    /// Replaces the alert: the one on screen goes away and the new one shows while Compose shows the route.
+    func show(_ content: NativeAlertContent) {
+        presenter.dismiss()
+        presenter = Self.makePresenter(content)
+        if isShown, let host {
+            presenter.present(from: host)
+        }
+    }
+
+    func present(host: UIViewController) {
+        self.host = host
+        isShown = true
+        presenter.present(from: host)
+    }
+
+    func dismissSheet() {
+        isShown = false
+        presenter.dismiss()
+    }
+
+    func dispose() {
+        dismissSheet()
+        onDispose()
+    }
+
+    /// An alert has no swipe to dismiss: each of its buttons sends its own event instead.
+    private static func makePresenter(_ content: NativeAlertContent) -> NativeSheetPresenter {
+        NativeSheetPresenter(viewController: content.makeController(), onUserDismiss: {})
+    }
+}

@@ -2,6 +2,7 @@ package com.quare.bibleplanner.feature.bibleversion.presentation
 
 import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
@@ -28,6 +29,11 @@ class PendingBibleUpdatesViewModel internal constructor(
 ) : TrackedViewModel<PendingBibleUpdatesUiEvent>(trackEvent) {
     val pendingUpdates: StateFlow<List<PendingBibleUpdateItem>>
         field = MutableStateFlow<List<PendingBibleUpdateItem>>(emptyList())
+
+    // Why: SwiftUI can't collect a Flow; it observes the screen through this, built only when it asks for it.
+    val pendingUpdatesWatcher: FlowWatcher<List<PendingBibleUpdateItem>> by lazy {
+        FlowWatcher(pendingUpdates, viewModelScope)
+    }
 
     // Why: updating can outlast any UI tap guard, and a second run would download again and close twice.
     private var updateJob: Job? = null

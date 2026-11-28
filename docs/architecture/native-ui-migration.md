@@ -225,5 +225,16 @@ A route the shared UI draws as a sheet (`getSheetPane()`) is drawn on iOS as a U
 entry draws nothing in Compose. `NativeSheetContent` asks the Swift `NativeSheetScreen` to present itself while no
 Compose route is above it on the shared back stack (a Compose sheet or dialog opened from it would show behind the
 UIKit sheet otherwise), and to dismiss itself when the route is popped. A swipe down sends the screen's dismiss
-`UiEvent`, so the ViewModel pops the route as it does for the Compose sheet's close button. Dialog routes stay in
-Compose for now.
+`UiEvent`, so the ViewModel pops the route as it does for the Compose sheet's close button.
+
+The login sheet, the Bible version and pending Bible updates sheets and the study suggestion sheet are drawn this way,
+and so are a few dialog routes, with the same overlay entry: the login warning and the notification permission as
+system alerts (`NativeAlertScreen`, which gets a new `UIAlertController` when the state changes after UIKit closed the
+last one on a tap), and the login sync nudge and the plan start date as small sheets. A route with arguments
+(`LoginWarningNavRoute`) is matched by type in `IosNativeSheetEntries.findRouteSheet`, since each one is a new key.
+compose-auth starts a native sign-in only from a state remembered in a composition, so the login entry
+(`NativeLoginContent`) remembers the Google and Apple states in the Compose root with `rememberNativeLoginSignIn`
+(`:feature:login` `iosMain`) and hands them to the SwiftUI sheet (`NativeLoginScreen`), which sends the click event
+`NativeLoginSignIn.createClickEvent` builds and every result to the `LoginViewModel`. Sign in with Apple is Apple's
+own `ASAuthorizationAppleIDButton` starting that shared flow. A message that outlives its sheet (the login result)
+goes to the Compose root's snackbar through `NativeSnackbar`. Other dialog routes stay in Compose for now.

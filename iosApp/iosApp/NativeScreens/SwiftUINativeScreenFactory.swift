@@ -29,4 +29,36 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
     func createContactSupportScreen() -> any NativeSheetScreen {
         ProfileScreens.contactSupport()
     }
+
+    func createLoginScreen(route: LoginNavRoute) -> any NativeLoginScreen {
+        LoginScreens.login(route: route)
+    }
+
+    func createLoginWarningScreen(route: LoginWarningNavRoute) -> any NativeSheetScreen {
+        LoginScreens.loginWarning(route: route)
+    }
+
+    func createLoginSyncNudgeScreen() -> any NativeSheetScreen {
+        LoginScreens.loginSyncNudge()
+    }
+
+    func createNotificationPermissionScreen() -> any NativeSheetScreen {
+        NotificationPermissionAlertModel.makeScreen()
+    }
+
+    func createBibleVersionScreen() -> any NativeSheetScreen {
+        BibleVersionScreens.bibleVersion()
+    }
+
+    func createPendingBibleUpdatesScreen() -> any NativeSheetScreen {
+        BibleVersionScreens.pendingUpdates()
+    }
+
+    func createEditPlanStartDateScreen() -> any NativeSheetScreen {
+        PlanStartDateScreens.planStartDate()
+    }
+
+    func createStudySuggestionScreen() -> any NativeSheetScreen {
+        StudySuggestionScreens.studySuggestion()
+    }
 }

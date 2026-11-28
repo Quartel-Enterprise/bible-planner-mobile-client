@@ -5,6 +5,7 @@ import com.quare.bibleplanner.core.loginnudge.domain.usecase.DismissLoginNudgePe
 import com.quare.bibleplanner.core.loginnudge.domain.usecase.SnoozeLoginNudge
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.LoginNavRoute
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.feature.loginsyncnudge.presentation.model.LoginSyncNudgeUiEvent
@@ -22,6 +23,9 @@ class LoginSyncNudgeViewModel internal constructor(
 ) : TrackedViewModel<LoginSyncNudgeUiEvent>(trackEvent) {
     val dontShowAgain: StateFlow<Boolean>
         field = MutableStateFlow<Boolean>(false)
+
+    // Why: SwiftUI can't collect a Flow; it observes the screen through this, built only when it asks for it.
+    val dontShowAgainWatcher: FlowWatcher<Boolean> by lazy { FlowWatcher(dontShowAgain, viewModelScope) }
 
     override fun handleEvent(event: LoginSyncNudgeUiEvent) {
         when (event) {

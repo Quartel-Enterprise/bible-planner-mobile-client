@@ -15,6 +15,7 @@ kotlin {
         commonMain.dependencies {
             // Core
             implementation(projects.core.model)
+            api(projects.core.presentation)
             implementation(projects.core.preferences.studySuggestion)
             implementation(projects.core.provider.analytics)
             implementation(projects.core.user)

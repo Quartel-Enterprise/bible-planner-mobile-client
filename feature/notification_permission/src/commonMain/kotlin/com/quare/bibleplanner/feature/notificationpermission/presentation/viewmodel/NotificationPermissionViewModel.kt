@@ -2,6 +2,7 @@ package com.quare.bibleplanner.feature.notificationpermission.presentation.viewm
 
 import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
@@ -31,6 +32,11 @@ class NotificationPermissionViewModel internal constructor(
 
     val uiAction: SharedFlow<NotificationPermissionUiAction>
         field = MutableSharedFlow<NotificationPermissionUiAction>()
+
+    // Why: SwiftUI can't collect a Flow; it observes the screen through these, built only when it asks for them.
+    val stateWatcher: FlowWatcher<NotificationPermissionUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
+
+    val actionWatcher: FlowWatcher<NotificationPermissionUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     override fun handleEvent(event: NotificationPermissionUiEvent) {
         when (event) {

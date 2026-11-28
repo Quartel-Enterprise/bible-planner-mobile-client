@@ -50,6 +50,13 @@ kotlin {
             export(projects.core.provider.platform)
             export(projects.core.preferences.studySuggestion)
             export(projects.core.utils)
+            export(projects.feature.login)
+            export(projects.feature.loginWarning)
+            export(projects.feature.loginSyncNudge)
+            export(projects.feature.notificationPermission)
+            export(projects.feature.preferences.bibleVersion)
+            export(projects.feature.preferences.editPlanStartDate)
+            export(projects.feature.preferences.studySuggestion)
         }
     }
 
@@ -130,6 +137,8 @@ kotlin {
             api(projects.feature.preferences.appLanguage)
             api(projects.feature.profile)
             api(projects.feature.contactSupport)
+            api(projects.feature.loginWarning)
+            api(projects.feature.loginSyncNudge)
 
             // Core
             api(projects.core.books)

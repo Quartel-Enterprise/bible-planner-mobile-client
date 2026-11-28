@@ -11,6 +11,7 @@ import com.quare.bibleplanner.core.loginnudge.domain.usecase.RequestLoginNudgeIf
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.plan.domain.repository.PlanRepository
 import com.quare.bibleplanner.core.plan.domain.usecase.SetPlanStartTimeUseCase
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.feature.editplanstartdate.presentation.model.EditPlanStartDateUiEvent
 import com.quare.bibleplanner.feature.editplanstartdate.presentation.model.EditPlanStartDateUiState
@@ -34,6 +35,9 @@ class EditPlanStartDateViewModel internal constructor(
 ) : TrackedViewModel<EditPlanStartDateUiEvent>(trackEvent) {
     val uiState: StateFlow<EditPlanStartDateUiState>
         field = MutableStateFlow<EditPlanStartDateUiState>(EditPlanStartDateUiState.Loading)
+
+    // Why: SwiftUI can't collect a Flow; it observes the screen through this, built only when it asks for it.
+    val stateWatcher: FlowWatcher<EditPlanStartDateUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
 
     init {
         loadInitialState()

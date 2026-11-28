@@ -15,17 +15,26 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
     private weak var host: UIViewController?
     private var isWanted = false
 
-    init(rootView: some View, onUserDismiss: @escaping () -> Void) {
+    convenience init(
+        rootView: some View,
+        detents: [UISheetPresentationController.Detent] = [.medium(), .large()],
+        onUserDismiss: @escaping () -> Void
+    ) {
         let hostingController = UIHostingController(rootView: rootView)
         hostingController.modalPresentationStyle = .pageSheet
         if let sheet = hostingController.sheetPresentationController {
-            sheet.detents = [.medium(), .large()]
+            sheet.detents = detents
             sheet.prefersGrabberVisible = true
         }
-        viewController = hostingController
+        self.init(viewController: hostingController, onUserDismiss: onUserDismiss)
+        hostingController.presentationController?.delegate = self
+    }
+
+    /// Presents any controller the same way, such as an alert, which UIKit dismisses itself when a button is tapped.
+    init(viewController: UIViewController, onUserDismiss: @escaping () -> Void) {
+        self.viewController = viewController
         self.onUserDismiss = onUserDismiss
         super.init()
-        hostingController.presentationController?.delegate = self
     }
 
     func present(from host: UIViewController) {
@@ -91,7 +100,8 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
 }
 
 /// A shared sheet route drawn in SwiftUI: Compose presents and dismisses it, and disposes it when the route is gone.
-final class SwiftUISheetScreen: NativeSheetScreen {
+/// Open for a sheet that Kotlin also talks to, such as the login's.
+class SwiftUISheetScreen: NativeSheetScreen {
     private let presenter: NativeSheetPresenter
     private let onDispose: () -> Void
 
@@ -99,8 +109,13 @@ final class SwiftUISheetScreen: NativeSheetScreen {
         presenter.viewController
     }
 
-    init(rootView: some View, onUserDismiss: @escaping () -> Void, onDispose: @escaping () -> Void) {
-        presenter = NativeSheetPresenter(rootView: rootView, onUserDismiss: onUserDismiss)
+    init(
+        rootView: some View,
+        detents: [UISheetPresentationController.Detent] = [.medium(), .large()],
+        onUserDismiss: @escaping () -> Void,
+        onDispose: @escaping () -> Void
+    ) {
+        presenter = NativeSheetPresenter(rootView: rootView, detents: detents, onUserDismiss: onUserDismiss)
         self.onDispose = onDispose
     }
 

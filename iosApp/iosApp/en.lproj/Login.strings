@@ -1,0 +1,30 @@
+/* Strings of the SwiftUI login sheet, the login warning and the login sync nudge. */
+
+"continue_with_google" = "Continue with Google";
+"not_now" = "Not now";
+"error_try_again_later" = "Something went wrong. Please try again later.";
+"error_connection" = "Connection timed out. Check your internet and try again.";
+"error_email_required" = "You need to share your email to sign in. Try again and choose to share it.";
+"google_unavailable_title" = "Couldn't sign in with Google";
+"google_unavailable_message" = "This device didn't provide a Google account. Add one if you haven't yet, or try again later — you can also sign in with another option.";
+"google_unavailable_confirm" = "Add account";
+"google_unavailable_dismiss" = "Cancel";
+"result_success" = "Signed in successfully";
+"result_error" = "Couldn't sign in. Please try again.";
+"terms_part_1" = "By continuing, you agree to our ";
+"terms_part_2" = " and\n";
+"terms_of_service" = "Terms of Service";
+"privacy_policy" = "Privacy Policy";
+"terms_part_3" = ".";
+"warning_title" = "Login required";
+"warning_message_theme" = "Log in first to keep your theme synced across all your devices.";
+"warning_message_language" = "Log in first to keep your language synced across all your devices.";
+"warning_message_purchase" = "Log in first so your Pro subscription stays linked to your account across all your devices.";
+"warning_message_day_study" = "Log in first so your free AI analyses stay linked to your account across all your devices.";
+"warning_message_ai_chat" = "Log in first so your conversations with the AI stay saved in your account across all your devices.";
+"warning_message_chapter_listening" = "Log in to listen to the chapters narrated with natural voices.";
+"warning_message_study_suggestion" = "Log in first to keep your study suggestion setting synced across all your devices.";
+"log_in" = "Log in";
+"sync_nudge_title" = "Save your progress";
+"sync_nudge_message" = "You're not signed in, so this change is only saved on this device. Log in to back it up and keep it synced across your devices.";
+"sync_nudge_dont_show_again" = "Don't show again";
