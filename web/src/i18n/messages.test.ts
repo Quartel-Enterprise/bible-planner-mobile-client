@@ -23,14 +23,32 @@ describe('resolveLocale', () => {
   })
 })
 
+/** Every string of a messages tree, with each function called on sample arguments (a count, then a name). */
+function allTexts(value: unknown): string[] {
+  if (typeof value === 'string') return [value]
+  if (typeof value === 'function') return [String((value as (...args: unknown[]) => unknown)(2, 'Ruth'))]
+  if (typeof value === 'object' && value !== null) return Object.values(value).flatMap(allTexts)
+  return []
+}
+
 describe('messages', () => {
   it('has every string in every locale', () => {
     for (const locale of locales) {
-      const { tabs, error, ...rest } = messages[locale]
-      for (const value of [...Object.values(rest), ...Object.values(tabs), ...Object.values(error)]) {
-        expect(value.trim()).not.toBe('')
+      const texts = allTexts(messages[locale])
+      expect(texts.length).toBe(allTexts(messages.en).length)
+      for (const text of texts) {
+        expect(text.trim()).not.toBe('')
       }
     }
+  })
+
+  it('picks the plural form by count', () => {
+    const { streakDays } = messages.en.readingPlan
+
+    expect(streakDays(1)).toBe('1 day in a row')
+    expect(streakDays(3)).toBe('3 days in a row')
+    expect(messages['pt-BR'].readingPlan.seeMoreWeeks(1)).toBe('Ver mais 1 semana')
+    expect(messages.es.readingPlan.seeMoreWeeks(4)).toBe('Ver 4 semanas más')
   })
 })
 

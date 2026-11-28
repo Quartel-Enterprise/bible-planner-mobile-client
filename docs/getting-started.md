@@ -103,8 +103,8 @@ it from DevTools → Application → Storage → Clear site data to start over.
 ## Build and run the React web app
 
 The React app in [/web](../web) is the web UI that replaces the Compose one screen by screen (see
-[native UI migration](architecture/native-ui-migration.md#the-react-web-app)). It only shows a
-placeholder for now. It imports the shared Kotlin code as a JS library, so build that first, then
+[native UI migration](architecture/native-ui-migration.md#the-react-web-app)). It shows the Plans
+tab for now. It imports the shared Kotlin code as a JS library, so build that first, then
 install and start Vite:
 
 ```shell
