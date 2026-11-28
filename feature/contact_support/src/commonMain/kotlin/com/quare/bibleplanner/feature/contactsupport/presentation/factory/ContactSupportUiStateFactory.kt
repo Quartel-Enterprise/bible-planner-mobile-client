@@ -5,7 +5,7 @@ import com.quare.bibleplanner.core.provider.billing.domain.usecase.GetSubscripti
 import com.quare.bibleplanner.core.provider.language.domain.usecase.GetAppLanguageFlow
 import com.quare.bibleplanner.core.provider.platform.Platform
 import com.quare.bibleplanner.core.user.data.mapper.SessionUserMapper
-import com.quare.bibleplanner.feature.contactsupport.domain.model.AccountStatusModel
+import com.quare.bibleplanner.feature.contactsupport.domain.model.SupportAccountStatusModel
 import com.quare.bibleplanner.feature.contactsupport.generated.ContactSupportBuildKonfig
 import com.quare.bibleplanner.feature.contactsupport.presentation.model.ContactSupportUiState
 import io.github.jan.supabase.auth.status.SessionStatus
@@ -26,7 +26,7 @@ internal class ContactSupportUiStateFactory(
     private val platform: Platform,
 ) {
     fun createInitialState(): ContactSupportUiState = ContactSupportUiState(
-        accountStatusModel = AccountStatusModel.Loading,
+        accountStatusModel = SupportAccountStatusModel.Loading,
         subscriptionStatus = Loadable.Loading,
         selectedLanguage = Loadable.Loading,
         appVersion = ContactSupportBuildKonfig.APP_VERSION,
@@ -48,17 +48,17 @@ internal class ContactSupportUiStateFactory(
     private fun observeSubscriptionStatus(): Flow<SubscriptionStatus?> =
         getSubscriptionStatusFlow?.invoke() ?: flowOf(null)
 
-    private fun SessionStatus.toAccountStatusModel(): AccountStatusModel = when (this) {
+    private fun SessionStatus.toAccountStatusModel(): SupportAccountStatusModel = when (this) {
         is SessionStatus.Authenticated -> {
             session.user
                 ?.let(sessionUserMapper::map)
-                ?.let(AccountStatusModel::LoggedIn) ?: AccountStatusModel.Error
+                ?.let(SupportAccountStatusModel::LoggedIn) ?: SupportAccountStatusModel.Error
         }
 
-        SessionStatus.Initializing -> AccountStatusModel.Loading
+        SessionStatus.Initializing -> SupportAccountStatusModel.Loading
 
-        is SessionStatus.NotAuthenticated -> AccountStatusModel.LoggedOut
+        is SessionStatus.NotAuthenticated -> SupportAccountStatusModel.LoggedOut
 
-        is SessionStatus.RefreshFailure -> AccountStatusModel.Error
+        is SessionStatus.RefreshFailure -> SupportAccountStatusModel.Error
     }
 }

@@ -19,6 +19,7 @@ kotlin {
             implementation(projects.core.provider.analytics)
             implementation(projects.core.provider.platform)
             implementation(projects.core.model)
+            api(projects.core.presentation)
             implementation(projects.core.user)
 
             // UI

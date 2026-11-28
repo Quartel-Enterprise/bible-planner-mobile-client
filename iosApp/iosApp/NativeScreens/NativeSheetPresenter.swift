@@ -1,0 +1,114 @@
+import Shared
+import SwiftUI
+import UIKit
+
+/// Presents a SwiftUI screen as a system sheet over the Compose root, for a route the shared UI draws as a sheet.
+///
+/// Compose decides when it shows (see `NativeSheetContent`); this only waits for UIKit to be ready. A swipe down is
+/// the user closing the sheet, so it goes to the screen's ViewModel, which pops the route.
+final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDelegate {
+    /// How long to wait before trying again while another presentation is still moving.
+    private static let retryDelay: TimeInterval = 0.1
+
+    let viewController: UIViewController
+    private let onUserDismiss: () -> Void
+    private weak var host: UIViewController?
+    private var isWanted = false
+
+    init(rootView: some View, onUserDismiss: @escaping () -> Void) {
+        let hostingController = UIHostingController(rootView: rootView)
+        hostingController.modalPresentationStyle = .pageSheet
+        if let sheet = hostingController.sheetPresentationController {
+            sheet.detents = [.medium(), .large()]
+            sheet.prefersGrabberVisible = true
+        }
+        viewController = hostingController
+        self.onUserDismiss = onUserDismiss
+        super.init()
+        hostingController.presentationController?.delegate = self
+    }
+
+    func present(from host: UIViewController) {
+        self.host = host
+        isWanted = true
+        presentWhenReady()
+    }
+
+    func dismiss() {
+        isWanted = false
+        dismissWhenReady()
+    }
+
+    func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+        isWanted = false
+        onUserDismiss()
+    }
+
+    private func presentWhenReady() {
+        guard isWanted else { return }
+        // Shown again while it still slides away from an earlier dismissal.
+        if viewController.isBeingDismissed {
+            retry { [weak self] in self?.presentWhenReady() }
+            return
+        }
+        guard viewController.presentingViewController == nil else { return }
+        // The window's root, since the Compose controller is a child that doesn't present on its own.
+        guard var presenter = host?.view.window?.rootViewController ?? host else { return }
+        while let presented = presenter.presentedViewController {
+            // UIKit drops a presentation started while another one is still sliding away.
+            if presented.isBeingDismissed || presented.isBeingPresented {
+                retry { [weak self] in self?.presentWhenReady() }
+                return
+            }
+            presenter = presented
+        }
+        guard presenter.view.window != nil else {
+            retry { [weak self] in self?.presentWhenReady() }
+            return
+        }
+        presenter.present(viewController, animated: true)
+    }
+
+    private func dismissWhenReady() {
+        guard !isWanted, let presenting = viewController.presentingViewController else { return }
+        guard !viewController.isBeingPresented else {
+            retry { [weak self] in self?.dismissWhenReady() }
+            return
+        }
+        guard !viewController.isBeingDismissed else { return }
+        // From the presenting controller, so a sheet stacked on this one goes away with it.
+        presenting.dismiss(animated: true)
+    }
+
+    private func retry(_ action: @escaping () -> Void) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.retryDelay, execute: action)
+    }
+}
+
+/// A shared sheet route drawn in SwiftUI: Compose presents and dismisses it, and disposes it when the route is gone.
+final class SwiftUISheetScreen: NativeSheetScreen {
+    private let presenter: NativeSheetPresenter
+    private let onDispose: () -> Void
+
+    var viewController: UIViewController {
+        presenter.viewController
+    }
+
+    init(rootView: some View, onUserDismiss: @escaping () -> Void, onDispose: @escaping () -> Void) {
+        presenter = NativeSheetPresenter(rootView: rootView, onUserDismiss: onUserDismiss)
+        self.onDispose = onDispose
+    }
+
+    func present(host: UIViewController) {
+        presenter.present(from: host)
+    }
+
+    func dismissSheet() {
+        presenter.dismiss()
+    }
+
+    func dispose() {
+        presenter.dismiss()
+        onDispose()
+    }
+}

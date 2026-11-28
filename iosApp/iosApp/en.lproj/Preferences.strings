@@ -1,0 +1,21 @@
+/* Strings of the SwiftUI theme and app language sheets, and the language names other screens show. */
+
+"theme_title" = "Theme";
+"appearance" = "Appearance";
+"theme_light" = "Light";
+"theme_dark" = "Dark";
+"theme_system" = "System";
+"dynamic_colors" = "Dynamic colors";
+"dynamic_colors_info" = "Information";
+"contrast" = "Contrast";
+"contrast_standard" = "Standard";
+"contrast_medium" = "Medium";
+"contrast_high" = "High";
+"theme_sync_description" = "Saves your theme to your account and applies it to all your devices";
+"language_title" = "App Language";
+"language_sync_description" = "Keep your language the same on all your devices";
+"sync_title" = "Sync across devices";
+"language_english" = "English";
+"language_portuguese_brazil" = "Portuguese (Brazil)";
+"language_spanish" = "Spanish";
+"done" = "Done";

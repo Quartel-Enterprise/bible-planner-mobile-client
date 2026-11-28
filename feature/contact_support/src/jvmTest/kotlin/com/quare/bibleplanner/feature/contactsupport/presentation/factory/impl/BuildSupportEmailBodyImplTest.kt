@@ -18,7 +18,7 @@ import com.quare.bibleplanner.core.provider.billing.domain.model.SubscriptionSta
 import com.quare.bibleplanner.core.provider.platform.Platform
 import com.quare.bibleplanner.core.user.domain.model.UserModel
 import com.quare.bibleplanner.core.utils.locale.Language
-import com.quare.bibleplanner.feature.contactsupport.domain.model.AccountStatusModel
+import com.quare.bibleplanner.feature.contactsupport.domain.model.SupportAccountStatusModel
 import com.quare.bibleplanner.feature.contactsupport.presentation.model.ContactSupportUiState
 import kotlinx.coroutines.test.runTest
 import org.jetbrains.compose.resources.getString
@@ -35,7 +35,7 @@ internal class BuildSupportEmailBodyImplTest {
         // Given
         prepareScenario()
         val state = ContactSupportUiState(
-            accountStatusModel = AccountStatusModel.LoggedIn(
+            accountStatusModel = SupportAccountStatusModel.LoggedIn(
                 user = UserModel(
                     id = "user-1",
                     name = "Ana",
@@ -91,7 +91,7 @@ internal class BuildSupportEmailBodyImplTest {
             // Given
             prepareScenario()
             val state = ContactSupportUiState(
-                accountStatusModel = AccountStatusModel.LoggedOut,
+                accountStatusModel = SupportAccountStatusModel.LoggedOut,
                 subscriptionStatus = Loadable.Loaded(SubscriptionStatus.Free),
                 selectedLanguage = Loadable.Loading,
                 appVersion = "1.0.0",
