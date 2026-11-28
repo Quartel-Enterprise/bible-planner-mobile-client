@@ -74,6 +74,21 @@ internal class ReaderAppearanceViewModelTest {
     }
 
     @Test
+    fun `GIVEN a state watcher WHEN stored settings load THEN reports them`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario()
+        val states = mutableListOf<ReaderAppearanceUiState>()
+        val watch = viewModel.stateWatcher.observe { states += it }
+
+        // When
+        settings.emit(storedSettings)
+
+        // Then
+        assertEquals(storedSettings, states.last().settings)
+        watch.cancel()
+    }
+
+    @Test
     fun `GIVEN stored settings WHEN they load THEN shows them`() = runTest(testDispatcher) {
         // Given
         prepareScenario()

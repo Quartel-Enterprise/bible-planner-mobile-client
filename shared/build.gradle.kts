@@ -51,6 +51,9 @@ kotlin {
             export(projects.core.provider.platform)
             export(projects.core.preferences.studySuggestion)
             export(projects.core.utils)
+            export(projects.feature.bookDetails)
+            export(projects.feature.dayReadingComplete)
+            export(projects.feature.inAppUpdate)
         }
     }
 
@@ -132,6 +135,8 @@ kotlin {
             api(projects.feature.preferences.appLanguage)
             api(projects.feature.profile)
             api(projects.feature.contactSupport)
+            api(projects.feature.bookDetails)
+            api(projects.feature.dayReadingComplete)
 
             // Core
             api(projects.core.books)

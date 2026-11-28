@@ -1,15 +1,22 @@
 package com.quare.bibleplanner.viewmodel
 
+import com.quare.bibleplanner.core.model.route.BookDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
+import com.quare.bibleplanner.core.model.route.DayReadingCompleteNavRoute
+import com.quare.bibleplanner.core.model.route.InAppUpdateNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.presentation.bridge.ViewModelHolder
 import com.quare.bibleplanner.feature.applanguage.presentation.AppLanguageViewModel
+import com.quare.bibleplanner.feature.bookdetails.presentation.viewmodel.BookDetailsViewModel
 import com.quare.bibleplanner.feature.books.presentation.viewmodel.BooksViewModel
 import com.quare.bibleplanner.feature.contactsupport.presentation.viewmodel.ContactSupportViewModel
 import com.quare.bibleplanner.feature.day.presentation.viewmodel.DayViewModel
+import com.quare.bibleplanner.feature.dayreadingcomplete.presentation.viewmodel.DayReadingCompleteViewModel
+import com.quare.bibleplanner.feature.inappupdate.presentation.InAppUpdateViewModel
 import com.quare.bibleplanner.feature.main.presentation.viewmodel.MainScreenViewModel
 import com.quare.bibleplanner.feature.profile.presentation.viewmodel.ProfileViewModel
 import com.quare.bibleplanner.feature.read.presentation.ReadViewModel
+import com.quare.bibleplanner.feature.read.presentation.appearance.ReaderAppearanceViewModel
 import com.quare.bibleplanner.feature.read.presentation.listening.ReadListeningViewModel
 import com.quare.bibleplanner.feature.read.presentation.listening.player.ChapterListeningPlayerViewModel
 import com.quare.bibleplanner.feature.readingplan.presentation.viewmodel.ReadingPlanViewModel
@@ -80,5 +87,29 @@ object NativeViewModels {
     fun createContactSupport(): ViewModelHolder<ContactSupportViewModel> =
         ViewModelHolder(ContactSupportViewModel::class) {
             KoinPlatform.getKoin().get()
+        }
+
+    @Throws(Exception::class)
+    fun createReaderAppearance(): ViewModelHolder<ReaderAppearanceViewModel> =
+        ViewModelHolder(ReaderAppearanceViewModel::class) {
+            KoinPlatform.getKoin().get()
+        }
+
+    @Throws(Exception::class)
+    fun createBookDetails(route: BookDetailsNavRoute): ViewModelHolder<BookDetailsViewModel> =
+        ViewModelHolder(BookDetailsViewModel::class) {
+            KoinPlatform.getKoin().get { parametersOf(route) }
+        }
+
+    @Throws(Exception::class)
+    fun createDayReadingComplete(route: DayReadingCompleteNavRoute): ViewModelHolder<DayReadingCompleteViewModel> =
+        ViewModelHolder(DayReadingCompleteViewModel::class) {
+            KoinPlatform.getKoin().get { parametersOf(route) }
+        }
+
+    @Throws(Exception::class)
+    fun createInAppUpdate(route: InAppUpdateNavRoute): ViewModelHolder<InAppUpdateViewModel> =
+        ViewModelHolder(InAppUpdateViewModel::class) {
+            KoinPlatform.getKoin().get { parametersOf(route) }
         }
 }

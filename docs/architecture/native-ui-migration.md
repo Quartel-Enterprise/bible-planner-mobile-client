@@ -149,6 +149,9 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   sheet instead of a Compose one: `SheetExitAnimationEffect` asks it to slide the sheet away (`dismissSheet`) or back
   (`presentSheet`), and a swipe down sends `OnDismiss`. The speed options and the slider's mapping of a fraction to a
   verse live in `ChapterListeningPlayerViewModel` (`speedOptions`, `OnSeek(fraction)`), so both apps share them.
+- The book details screen (`BookDetails`) is a root route too. Its synopsis and the day reading complete's reading
+  label ("Genesis 1-3, Mark 1", what the study is generated with) come from the shared Compose resources through
+  `NativeBookNames.loadSynopsis` and `loadReadingLabel`.
 
 ### Making a screen reachable from React
 
@@ -247,3 +250,12 @@ Compose route is above it on the shared back stack (a Compose sheet or dialog op
 UIKit sheet otherwise), and to dismiss itself when the route is popped. A swipe down sends the screen's dismiss
 `UiEvent`, so the ViewModel pops the route as it does for the Compose sheet's close button. Dialog routes stay in
 Compose for now.
+
+The reader appearance, day reading complete and update prompt sheets are drawn this way too. A sheet route that
+carries arguments (`DayReadingCompleteNavRoute`, `InAppUpdateNavRoute`) can't be a key of the sheets map, so
+`IosNativeSheetEntries` builds its screen from the route instead. The focused verse option shows only on wide layouts,
+so `NativeSheetContent` hands the root's `LocalIsWideLayout` to a `NativeReaderAppearanceScreen`, and Swift lists the
+fonts from `NativeReaderFonts.fonts`, since `ReaderFont`'s module isn't exported, and the size and ruler limits from
+`NativeReaderAppearanceLimits` (constants named `MIN` and `MAX` would meet the Objective-C macros). A message a sheet
+confirms as it closes (the day reading complete's "don't show again") goes to the shared root's snackbar through
+`NativeSnackbar`; one shown while it stays open (offline) is an alert in the sheet.

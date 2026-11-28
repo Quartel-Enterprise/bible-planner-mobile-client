@@ -1,0 +1,14 @@
+/* Strings of the SwiftUI book details screen. */
+
+"back" = "Volver";
+"favorite" = "Favorito";
+"reading_progress" = "Progreso de Lectura";
+"read_count" = "%1$ld / %2$ld leídos";
+"synopsis" = "Sinopsis";
+"show_more" = "Ver Más";
+"show_less" = "Ver Menos";
+"chapters" = "Capítulos";
+"mark_all_as_read" = "Marcar Todos como Leídos";
+"mark_all_as_unread" = "Marcar Todos como No Leídos";
+"chapter_read" = "Leído";
+"chapter_unread" = "No leído";

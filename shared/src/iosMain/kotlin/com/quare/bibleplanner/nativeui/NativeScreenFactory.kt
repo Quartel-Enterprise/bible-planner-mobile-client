@@ -1,6 +1,9 @@
 package com.quare.bibleplanner.nativeui
 
+import com.quare.bibleplanner.core.model.route.BookDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
+import com.quare.bibleplanner.core.model.route.DayReadingCompleteNavRoute
+import com.quare.bibleplanner.core.model.route.InAppUpdateNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 
 /*
@@ -28,4 +31,12 @@ interface NativeScreenFactory {
     fun createAppLanguageScreen(): NativeSheetScreen
 
     fun createContactSupportScreen(): NativeSheetScreen
+
+    fun createReaderAppearanceScreen(): NativeReaderAppearanceScreen
+
+    fun createBookDetailsScreen(route: BookDetailsNavRoute): NativeScreen
+
+    fun createDayReadingCompleteScreen(route: DayReadingCompleteNavRoute): NativeSheetScreen
+
+    fun createInAppUpdateScreen(route: InAppUpdateNavRoute): NativeSheetScreen
 }

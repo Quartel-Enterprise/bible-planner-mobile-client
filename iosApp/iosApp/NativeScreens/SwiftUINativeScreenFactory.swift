@@ -37,4 +37,20 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
     func createContactSupportScreen() -> any NativeSheetScreen {
         ProfileScreens.contactSupport()
     }
+
+    func createReaderAppearanceScreen() -> any NativeReaderAppearanceScreen {
+        SwiftUIReaderAppearanceScreen()
+    }
+
+    func createBookDetailsScreen(route: BookDetailsNavRoute) -> any NativeScreen {
+        SwiftUIBookDetailsScreen(route: route)
+    }
+
+    func createDayReadingCompleteScreen(route: DayReadingCompleteNavRoute) -> any NativeSheetScreen {
+        DayReadingCompleteScreens.dayReadingComplete(route: route)
+    }
+
+    func createInAppUpdateScreen(route: InAppUpdateNavRoute) -> any NativeSheetScreen {
+        InAppUpdateScreens.inAppUpdate(route: route)
+    }
 }
