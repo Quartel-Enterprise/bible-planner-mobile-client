@@ -95,6 +95,18 @@ describe('ReadContent', () => {
       expect(screen.getByText('(Highlighted)')).toBeTruthy()
     })
 
+    it('keeps verses untappable until the web draws the verse selection', () => {
+      const { events } = renderContent(aState())
+
+      const verse = screen.getByText('The earth was without form.')
+      fireEvent.click(verse)
+
+      expect(verse.closest('button, [role="button"]')).toBeNull()
+      for (const handler of Object.values(events)) {
+        if (handler !== events.handleVisibleChapterChange) expect(handler).not.toHaveBeenCalled()
+      }
+    })
+
     it('opens a note from its icon, unless the settings hide the icons', () => {
       const chapter = aChapter({ verses: [aVerse({ number: 1 }), aVerse({ number: 2, hasNoteIcon: true })] })
       const { events, rerender } = renderContent(aState({ chapters: [chapter] }))
