@@ -100,6 +100,54 @@ export type BookFilterKey = 'only_read' | 'only_unread' | 'favorites'
 export type BookLayoutKey = 'list' | 'grid'
 export type BookSortKey = 'alphabetical_ascending' | 'alphabetical_descending'
 
+/** The day screen, from the SwiftUI screen's Day.strings and Day.stringsdict. */
+export interface DayMessages {
+  dayTitle: (day: number) => string
+  weekTitle: (week: number) => string
+  back: string
+  askAi: string
+  markDayRead: string
+  markDayUnread: string
+  passagesSection: string
+  passagesProgress: (read: number, total: number) => string
+  versesRange: (start: number, end: number) => string
+  statusRead: string
+  statusUnread: string
+  markPassageRead: (passage: string) => string
+  markPassageUnread: (passage: string) => string
+  openChapterHint: string
+  studyTitle: string
+  studySubtitle: string
+  plannedReadDate: string
+  completedDate: string
+  noDateSet: string
+  editCompletedDate: string
+  selectTime: string
+  notes: string
+  notesPlaceholder: string
+  clearNotes: string
+  nothingToDelete: string
+  failedToToggleChapter: string
+  ok: string
+  cancel: string
+  done: string
+}
+
+/** The confirmation before a day's notes are deleted, from android/feature/delete_notes' strings.xml. */
+export interface DeleteNotesMessages {
+  title: string
+  message: string
+  cancel: string
+  confirm: string
+}
+
+/** What a route the web doesn't draw yet shows, with a way back. */
+export interface UnsupportedRouteMessages {
+  title: string
+  message: string
+  back: string
+}
+
 /** Every user-facing string of the React app. A missing translation is a type error. */
 export interface Messages {
   appName: string
@@ -115,6 +163,9 @@ export interface Messages {
   }
   readingPlan: ReadingPlanMessages
   books: BooksMessages
+  day: DayMessages
+  deleteNotes: DeleteNotesMessages
+  unsupportedRoute: UnsupportedRouteMessages
 }
 
 function plural(locale: Locale, one: (count: number) => string, other: (count: number) => string): Plural {
@@ -126,8 +177,11 @@ function plural(locale: Locale, one: (count: number) => string, other: (count: n
  * Why: the same translations the other UIs use: appName from androidApp's app_name, the tabs from
  * feature/main's strings.xml, loading from android/designsystem's progress_dialog_loading, the error from
  * feature/paywall's error_unknown and feature/chat's chat_retry, and readingPlan from android/feature/reading_plan's
- * strings.xml (planOrder from the SwiftUI screen's ReadingPlan.strings), and books from android/feature/books'
- * strings.xml (the view options, completed, progress, count and empty state from the SwiftUI screen's Books.strings).
+ * strings.xml (planOrder from the SwiftUI screen's ReadingPlan.strings), books from android/feature/books'
+ * strings.xml (the view options, completed, progress, count and empty state from the SwiftUI screen's Books.strings),
+ * day from the SwiftUI screen's Day.strings and Day.stringsdict, and deleteNotes from android/feature/delete_notes'
+ * strings.xml. The unsupported route's title extends feature/release_notes' release_notes_tag_upcoming ("Not available
+ * yet"), and its message and back come from the web and Day.strings.
  */
 export const messages: Record<Locale, Messages> = {
   en: {
@@ -257,6 +311,49 @@ export const messages: Record<Locale, Messages> = {
       emptyTitle: 'No Books Found',
       emptyMessage: 'Try another search or turn off a filter.',
     },
+    day: {
+      dayTitle: (day) => `Day ${String(day)}`,
+      weekTitle: (week) => `Week ${String(week)}`,
+      back: 'Back',
+      askAi: 'Ask the AI',
+      markDayRead: 'Mark as Read',
+      markDayUnread: 'Mark as Unread',
+      passagesSection: 'Passages',
+      passagesProgress: (read, total) =>
+        `${String(read)} of ${String(total)} ${total === 1 ? 'passage read' : 'passages read'}`,
+      versesRange: (start, end) => `Verses ${String(start)}–${String(end)}`,
+      statusRead: 'Read',
+      statusUnread: 'Unread',
+      markPassageRead: (passage) => `Mark ${passage} as read`,
+      markPassageUnread: (passage) => `Mark ${passage} as unread`,
+      openChapterHint: 'Opens the chapter',
+      studyTitle: 'Daily study',
+      studySubtitle: "Overview of this day's passages",
+      plannedReadDate: 'Planned Read Date',
+      completedDate: 'Completed Date',
+      noDateSet: 'No date set',
+      editCompletedDate: 'Edit Completed Date',
+      selectTime: 'Select Time',
+      notes: 'Notes',
+      notesPlaceholder: "Write your personal notes about the day's passages…",
+      clearNotes: 'Clear Notes',
+      nothingToDelete: "There's nothing to delete yet",
+      failedToToggleChapter: 'Failed to toggle chapter read status',
+      ok: 'OK',
+      cancel: 'Cancel',
+      done: 'Done',
+    },
+    deleteNotes: {
+      title: 'Delete Notes',
+      message: 'Are you sure you want to delete the notes for this day? This action cannot be undone.',
+      cancel: 'Cancel',
+      confirm: 'Delete',
+    },
+    unsupportedRoute: {
+      title: 'Not available on the web yet',
+      message: 'For now, this screen is only in the app.',
+      back: 'Back',
+    },
   },
   'pt-BR': {
     appName: 'Planner Bíblico',
@@ -385,6 +482,49 @@ export const messages: Record<Locale, Messages> = {
       emptyTitle: 'Nenhum livro encontrado',
       emptyMessage: 'Tente outra pesquisa ou desative um filtro.',
     },
+    day: {
+      dayTitle: (day) => `Dia ${String(day)}`,
+      weekTitle: (week) => `Semana ${String(week)}`,
+      back: 'Voltar',
+      askAi: 'Pergunte à IA',
+      markDayRead: 'Marcar como lido',
+      markDayUnread: 'Marcar como não lido',
+      passagesSection: 'Passagens',
+      passagesProgress: (read, total) =>
+        `${String(read)} de ${String(total)} ${total === 1 ? 'passagem lida' : 'passagens lidas'}`,
+      versesRange: (start, end) => `Versículos ${String(start)}–${String(end)}`,
+      statusRead: 'Lido',
+      statusUnread: 'Não lido',
+      markPassageRead: (passage) => `Marcar ${passage} como lido`,
+      markPassageUnread: (passage) => `Marcar ${passage} como não lido`,
+      openChapterHint: 'Abre o capítulo',
+      studyTitle: 'Estudo do dia',
+      studySubtitle: 'Visão geral das passagens deste dia',
+      plannedReadDate: 'Data de leitura programada',
+      completedDate: 'Data de conclusão',
+      noDateSet: 'Nenhuma data definida',
+      editCompletedDate: 'Editar data de conclusão',
+      selectTime: 'Selecionar hora',
+      notes: 'Notas',
+      notesPlaceholder: 'Escreva suas notas pessoais sobre as passagens do dia…',
+      clearNotes: 'Limpar notas',
+      nothingToDelete: 'Não há nada para deletar ainda',
+      failedToToggleChapter: 'Falha ao alternar o status de leitura do capítulo',
+      ok: 'OK',
+      cancel: 'Cancelar',
+      done: 'Concluir',
+    },
+    deleteNotes: {
+      title: 'Excluir Notas',
+      message: 'Tem certeza de que deseja excluir as notas deste dia? Esta ação não pode ser desfeita.',
+      cancel: 'Cancelar',
+      confirm: 'Excluir',
+    },
+    unsupportedRoute: {
+      title: 'Não disponível na web ainda',
+      message: 'Por enquanto, esta tela só está no app.',
+      back: 'Voltar',
+    },
   },
   es: {
     appName: 'Planner Bíblico',
@@ -512,6 +652,49 @@ export const messages: Record<Locale, Messages> = {
       ),
       emptyTitle: 'No se encontraron libros',
       emptyMessage: 'Prueba otra búsqueda o desactiva un filtro.',
+    },
+    day: {
+      dayTitle: (day) => `Día ${String(day)}`,
+      weekTitle: (week) => `Semana ${String(week)}`,
+      back: 'Volver',
+      askAi: 'Pregúntale a la IA',
+      markDayRead: 'Marcar como leído',
+      markDayUnread: 'Marcar como no leído',
+      passagesSection: 'Pasajes',
+      passagesProgress: (read, total) =>
+        `${String(read)} de ${String(total)} ${total === 1 ? 'pasaje leído' : 'pasajes leídos'}`,
+      versesRange: (start, end) => `Versículos ${String(start)}–${String(end)}`,
+      statusRead: 'Leído',
+      statusUnread: 'No leído',
+      markPassageRead: (passage) => `Marcar ${passage} como leído`,
+      markPassageUnread: (passage) => `Marcar ${passage} como no leído`,
+      openChapterHint: 'Abre el capítulo',
+      studyTitle: 'Estudio del día',
+      studySubtitle: 'Resumen de los pasajes de este día',
+      plannedReadDate: 'Fecha de lectura programada',
+      completedDate: 'Fecha de finalización',
+      noDateSet: 'No hay fecha establecida',
+      editCompletedDate: 'Editar fecha de finalización',
+      selectTime: 'Seleccionar hora',
+      notes: 'Notas',
+      notesPlaceholder: 'Escribe tus notas personales sobre los pasajes del día…',
+      clearNotes: 'Limpiar notas',
+      nothingToDelete: 'No hay nada que eliminar todavía',
+      failedToToggleChapter: 'No se pudo alternar el estado de lectura del capítulo',
+      ok: 'Aceptar',
+      cancel: 'Cancelar',
+      done: 'Listo',
+    },
+    deleteNotes: {
+      title: 'Eliminar Notas',
+      message: '¿Estás seguro de que deseas eliminar las notas de este día? Esta acción no se puede deshacer.',
+      cancel: 'Cancelar',
+      confirm: 'Eliminar',
+    },
+    unsupportedRoute: {
+      title: 'Aún no disponible en la web',
+      message: 'Por ahora, esta pantalla solo está en la app.',
+      back: 'Volver',
     },
   },
 }

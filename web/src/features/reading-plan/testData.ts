@@ -113,6 +113,7 @@ export function fakeEvents() {
     handlePlanClick: vi.fn<(plan: string) => void>(),
     handleWeekExpandClick: vi.fn<(weekNumber: number) => void>(),
     handleDayReadClick: vi.fn<(weekNumber: number, dayNumber: number) => void>(),
+    handleDayClick: vi.fn<(weekNumber: number, dayNumber: number) => void>(),
     handleToggleUpcomingExpanded: vi.fn<() => void>(),
     handleToggleCompletedExpanded: vi.fn<() => void>(),
     handleSkipToTodayClick: vi.fn<() => void>(),

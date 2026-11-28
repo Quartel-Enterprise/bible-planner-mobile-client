@@ -88,6 +88,10 @@ kotlin {
         // Why: the bridge package exports the presenters React uses, see docs/architecture/native-ui-migration.md.
         jsMain {
             languageSettings.optIn("kotlin.js.ExperimentalJsExport")
+            dependencies {
+                // Why: the delete notes dialog the React day opens; commonMain reaches it only through :core:navigation.
+                implementation(projects.feature.deleteNotes)
+            }
         }
 
         jvmMain.dependencies {

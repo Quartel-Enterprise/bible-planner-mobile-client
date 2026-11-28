@@ -10,6 +10,7 @@ import com.quare.bibleplanner.feature.books.presentation.model.BookSortOrder
 import com.quare.bibleplanner.feature.books.presentation.model.BookTestamentFilter
 import com.quare.bibleplanner.feature.books.presentation.model.BooksUiAction
 import com.quare.bibleplanner.feature.books.presentation.model.BooksUiEvent
+import com.quare.bibleplanner.feature.books.presentation.model.BooksUiState
 import com.quare.bibleplanner.feature.books.presentation.viewmodel.BooksViewModel
 import org.koin.mp.KoinPlatform
 
@@ -63,7 +64,8 @@ class JsBookFilter internal constructor(
 /*
  * Why: the JS analogue of NativeViewModels.createBooks(): React reaches the books' ViewModel through this presenter,
  * which maps its state to exported types and clears its ViewModelHolder on dispose(). Only the events the web screen
- * sends have a method: opening a book needs web navigation, and the testament menu is a segmented toggle on the web.
+ * sends have a method: the testament menu is a segmented toggle on the web. Opening a book navigates through the shared
+ * back stack, which NavigationPresenter draws.
  */
 class BooksPresenter {
     private val holder = ViewModelHolder(BooksViewModel::class) { KoinPlatform.getKoin().get() }
@@ -122,6 +124,13 @@ class BooksPresenter {
     fun handleLayoutSelect(layout: String) {
         val format = BookLayoutFormat.entries.find { it.toJsKey() == layout } ?: return
         send(BooksUiEvent.OnLayoutFormatSelect(format))
+    }
+
+    // Why: the event carries the book's presentation model, so the book is looked up in the state the screen shows.
+    fun handleBookClick(bookId: String) {
+        val state = holder.viewModel.uiState.value as? BooksUiState.Success ?: return
+        val book = state.books.find { it.id.name == bookId } ?: return
+        send(BooksUiEvent.OnBookClick(book))
     }
 
     fun handleFavoriteToggle(bookId: String) {

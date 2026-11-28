@@ -1,0 +1,113 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
+import { describe, expect, it, vi } from 'vitest'
+
+import { NavigationHost, type ScreenControls } from './NavigationHost'
+import type { Route } from './model'
+import { useIsTopScreen } from './screenVisibility'
+import { UnsupportedRouteScreen } from './UnsupportedRouteScreen'
+
+function aRoute(id: string, kind = id): Route {
+  return { id, kind, day: null, deleteNotes: null }
+}
+
+function Screen({ route, controls }: { route: Route; controls: ScreenControls }) {
+  const [clicks, setClicks] = useState(0)
+  const isTop = useIsTopScreen()
+  if (route.kind === 'unsupported') return <UnsupportedRouteScreen onBack={controls.onBack} />
+  return (
+    <main>
+      <h1>{route.id}</h1>
+      <p>{`${route.id} is ${isTop ? 'on top' : 'covered'}`}</p>
+      <button
+        type="button"
+        onClick={() => {
+          setClicks(clicks + 1)
+        }}
+      >
+        {`Open from ${route.id}`}
+      </button>
+      <p>{`${route.id} clicked ${String(clicks)}`}</p>
+    </main>
+  )
+}
+
+function renderHost(stack: readonly Route[], onBack = vi.fn<() => void>()) {
+  const host = (next: readonly Route[]) => (
+    <NavigationHost
+      stack={next}
+      renderScreen={(route, controls) => <Screen route={route} controls={controls} />}
+      renderDialog={(route) => <div role="dialog" aria-label={route.id} />}
+      onBack={onBack}
+    />
+  )
+  const view = render(host(stack))
+  return {
+    onBack,
+    rerender: (next: readonly Route[]) => {
+      view.rerender(host(next))
+    },
+  }
+}
+
+function visibleHeadings(): string[] {
+  return screen.queryAllByRole('heading', { level: 1 }).map((heading) => heading.textContent)
+}
+
+describe('NavigationHost', () => {
+  it('shows only the top screen and keeps the ones below mounted', () => {
+    renderHost([aRoute('main'), aRoute('day')])
+
+    expect(visibleHeadings()).toEqual(['day'])
+    expect(screen.getByRole('heading', { name: 'main', hidden: true })).toBeTruthy()
+  })
+
+  it('draws a dialog over the screen below it', () => {
+    renderHost([aRoute('main'), aRoute('day'), aRoute('notes', 'delete_notes')])
+
+    expect(visibleHeadings()).toEqual(['day'])
+    expect(screen.getByRole('dialog', { name: 'notes' })).toBeTruthy()
+  })
+
+  it('keeps a screen as it was while another covers it', () => {
+    const { rerender } = renderHost([aRoute('main')])
+    fireEvent.click(screen.getByRole('button', { name: 'Open from main' }))
+
+    rerender([aRoute('main'), aRoute('day')])
+    rerender([aRoute('main')])
+
+    expect(visibleHeadings()).toEqual(['main'])
+    expect(screen.getByText('main clicked 1')).toBeTruthy()
+  })
+
+  it('gives the focus back to what opened the screen that was popped', () => {
+    const { rerender } = renderHost([aRoute('main')])
+    const opener = screen.getByRole('button', { name: 'Open from main' })
+    opener.focus()
+
+    rerender([aRoute('main'), aRoute('day')])
+    expect(document.activeElement?.getAttribute('data-route-id')).toBe('day')
+    rerender([aRoute('main')])
+
+    expect(document.activeElement).toBe(opener)
+  })
+
+  it('shows the placeholder for a route the web lacks, whose back pops the stack once', () => {
+    const { onBack } = renderHost([aRoute('main'), aRoute('reader', 'unsupported')])
+
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Not available on the web yet')
+    fireEvent.click(screen.getAllByRole('button', { name: 'Back' })[0] as HTMLElement)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Back' })[1] as HTMLElement)
+
+    expect(onBack).toHaveBeenCalledOnce()
+  })
+
+  it('tells each screen whether it is on top, so its overlays close while covered', () => {
+    const { rerender } = renderHost([aRoute('main')])
+
+    rerender([aRoute('main'), aRoute('day'), aRoute('notes', 'delete_notes')])
+
+    expect(screen.getByText('main is covered')).toBeTruthy()
+    expect(screen.getByText('day is on top')).toBeTruthy()
+  })
+})

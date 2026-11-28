@@ -55,13 +55,14 @@ export function useWatch<P, S>(
 }
 
 /**
- * Runs onAction for each one-off action a presenter's flow emits (a scroll to the top, say), from the presenter's
- * creation until it changes or the screen goes away. The latest onAction runs, so an inline arrow function is fine.
+ * Runs onAction for each one-off action a presenter's flow emits (a scroll to the top, a snackbar's message), from the
+ * presenter's creation until it changes or the screen goes away. An action may carry a value, which onAction receives.
+ * The latest onAction runs, so an inline arrow function is fine.
  */
-export function useAction<P>(
+export function useAction<P, A = void>(
   presenter: P | null,
-  observe: (presenter: P, onAction: () => void) => Watch,
-  onAction: () => void,
+  observe: (presenter: P, onAction: (action: A) => void) => Watch,
+  onAction: (action: NoInfer<A>) => void,
 ): void {
   const observeRef = useRef(observe)
   const onActionRef = useRef(onAction)
@@ -70,8 +71,8 @@ export function useAction<P>(
   })
   useEffect(() => {
     if (!presenter) return
-    const watch = observeRef.current(presenter, () => {
-      onActionRef.current()
+    const watch = observeRef.current(presenter, (action) => {
+      onActionRef.current(action)
     })
     return () => {
       watch.cancel()

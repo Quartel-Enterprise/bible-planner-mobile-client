@@ -103,8 +103,8 @@ class JsPlanDay internal constructor(
 /*
  * Why: the JS analogue of NativeViewModels.createReadingPlan(): React reaches the reading plan's ViewModel through
  * this presenter, which maps its state to exported types and clears its ViewModelHolder on dispose(). Only the events
- * the web screen sends have a method; the ones that open another screen, and the actions they lead to, come with web
- * navigation.
+ * the web screen sends have a method. Opening a day navigates through the shared back stack, which NavigationPresenter
+ * draws.
  */
 class ReadingPlanPresenter {
     private val holder = ViewModelHolder(ReadingPlanViewModel::class) { KoinPlatform.getKoin().get() }
@@ -130,6 +130,18 @@ class ReadingPlanPresenter {
     ) {
         send(
             ReadingPlanUiEvent.OnDayReadClick(
+                dayNumber = dayNumber,
+                weekNumber = weekNumber,
+            ),
+        )
+    }
+
+    fun handleDayClick(
+        weekNumber: Int,
+        dayNumber: Int,
+    ) {
+        send(
+            ReadingPlanUiEvent.OnDayClick(
                 dayNumber = dayNumber,
                 weekNumber = weekNumber,
             ),

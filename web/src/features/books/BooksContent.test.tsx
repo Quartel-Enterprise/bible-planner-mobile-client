@@ -275,10 +275,22 @@ describe('BooksContent', () => {
       expect(events.handleFavoriteToggle).toHaveBeenCalledWith('EXO')
     })
 
-    it('has nothing else to click until the web can open a book', () => {
-      renderContent(aState({ groups: [aGroup({ books: [genesis] })] }))
+    it('opens a book by id from the button its name is', () => {
+      const { events } = renderContent(aState({ groups: [aGroup({ books: [genesis] })] }))
 
-      expect(within(bookItem('Genesis')).getAllByRole('button')).toHaveLength(1)
+      expect(within(bookItem('Genesis')).getAllByRole('button')).toHaveLength(2)
+      fireEvent.click(within(bookItem('Genesis')).getByRole('button', { name: 'Genesis' }))
+
+      expect(events.handleBookClick).toHaveBeenCalledWith('GEN')
+      expect(events.handleFavoriteToggle).not.toHaveBeenCalled()
+    })
+
+    it('opens a book from its card in the grid layout', () => {
+      const { events } = renderContent(aState({ layout: 'grid' }))
+
+      fireEvent.click(within(bookItem('Exodus')).getByRole('button', { name: 'Exodus' }))
+
+      expect(events.handleBookClick).toHaveBeenCalledWith('EXO')
     })
 
     it('draws the same books as cards in the grid layout', () => {

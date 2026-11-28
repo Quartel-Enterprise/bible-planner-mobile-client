@@ -272,6 +272,21 @@ describe('ReadingPlanContent', () => {
       expect(events.handleDayReadClick).toHaveBeenCalledWith(4, 3)
     })
 
+    it('opens a day from its date and passages, without toggling it', () => {
+      const { events } = renderContent(
+        aState({
+          loaded: aLoaded({
+            sections: [aSection({ weeks: [aWeek({ number: 4, days: [aDay({ number: 3, globalIndex: 24 })] })] })],
+          }),
+        }),
+      )
+
+      fireEvent.click(screen.getByRole('button', { name: /Day 24/ }))
+
+      expect(events.handleDayClick).toHaveBeenCalledWith(4, 3)
+      expect(events.handleDayReadClick).not.toHaveBeenCalled()
+    })
+
     it('badges today and an overdue day', () => {
       renderContent(
         aState({
