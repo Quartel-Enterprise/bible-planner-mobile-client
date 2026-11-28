@@ -39,7 +39,7 @@ suspend fun getVerseReferenceLabel(
     verseNumbers = verseNumbers,
 )
 
-private fun buildVerseReferenceLabel(
+fun buildVerseReferenceLabel(
     bookName: String,
     chapterNumber: Int,
     verseNumbers: List<Int>,
