@@ -28,6 +28,7 @@ import com.quare.bibleplanner.core.model.route.ReleaseNotesNavRoute
 import com.quare.bibleplanner.core.model.route.StudySuggestionNavRoute
 import com.quare.bibleplanner.core.model.route.SubscriptionDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.ThemeNavRoute
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.ads.domain.service.AdsConsentService
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.core.provider.platform.domain.usecase.GetAppStoreLinkUseCase
@@ -88,6 +89,11 @@ class ProfileViewModel internal constructor(
         started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
         initialValue = uiStateFactory.createInitialState(),
     )
+
+    // Why: SwiftUI can't collect a Flow; it observes the screen through these, built only when it asks for them.
+    val stateWatcher: FlowWatcher<ProfileUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
+
+    val actionWatcher: FlowWatcher<ProfileUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     override fun handleEvent(event: ProfileUiEvent) {
         when (event) {

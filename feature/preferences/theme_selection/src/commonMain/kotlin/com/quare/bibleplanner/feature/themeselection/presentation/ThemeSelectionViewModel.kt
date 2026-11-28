@@ -11,6 +11,7 @@ import com.quare.bibleplanner.core.preferences.materialyou.domain.usecase.SetIsD
 import com.quare.bibleplanner.core.preferences.themeselection.domain.usecase.SetContrastType
 import com.quare.bibleplanner.core.preferences.themeselection.domain.usecase.SetThemeOption
 import com.quare.bibleplanner.core.preferences.themeselection.domain.usecase.SetThemeSyncEnabled
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.feature.themeselection.presentation.factory.ThemeSelectionUiStateFactory
 import com.quare.bibleplanner.feature.themeselection.presentation.model.ThemeSelectionUiEvent
@@ -41,6 +42,9 @@ class ThemeSelectionViewModel internal constructor(
             isLoggedIn = false,
         ),
     )
+
+    // Why: SwiftUI can't collect a Flow; it observes the screen through this, built only when it asks for it.
+    val stateWatcher: FlowWatcher<ThemeSelectionUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
 
     override fun handleEvent(event: ThemeSelectionUiEvent) {
         when (event) {

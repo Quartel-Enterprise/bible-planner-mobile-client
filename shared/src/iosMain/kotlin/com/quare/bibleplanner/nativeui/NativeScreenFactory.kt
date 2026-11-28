@@ -12,4 +12,12 @@ interface NativeScreenFactory {
     fun createBooksScreen(): NativeScreen
 
     fun createDayScreen(route: DayNavRoute): NativeDayScreen
+
+    fun createProfileScreen(): NativeScreen
+
+    fun createThemeSelectionScreen(): NativeSheetScreen
+
+    fun createAppLanguageScreen(): NativeSheetScreen
+
+    fun createContactSupportScreen(): NativeSheetScreen
 }

@@ -1,0 +1,78 @@
+import SwiftUI
+
+/// The frame of every native sheet: an inline title and a Done button that closes it through its ViewModel.
+struct SheetNavigation<Content: View>: View {
+    let title: String
+    let doneTitle: String
+    let onDone: () -> Void
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        NavigationStack {
+            content
+                .navigationTitle(title)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(doneTitle, action: onDone)
+                    }
+                }
+        }
+    }
+}
+
+/// A row of a single choice list, checked when selected, like the choices in the Settings app.
+struct CheckmarkRow: View {
+    let title: String
+    var systemImage: String? = nil
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack {
+                if let systemImage {
+                    Label(title, systemImage: systemImage)
+                } else {
+                    Text(title)
+                }
+                Spacer()
+                if isSelected {
+                    Image(systemName: "checkmark")
+                        .fontWeight(.semibold)
+                        .foregroundStyle(Color.accentColor)
+                        .accessibilityHidden(true)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .foregroundStyle(.primary)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+/// Saving a preference to the account needs one, so logged out the switch stays off and a tap explains why instead
+/// of toggling it, as the shared row does.
+struct SyncAcrossDevicesToggle: View {
+    private let loggedOutOpacity = 0.55
+
+    let title: String
+    let isOn: Bool
+    let isLoggedIn: Bool
+    let onToggle: (Bool) -> Void
+    let onBlockedTap: () -> Void
+
+    var body: some View {
+        Toggle(title, isOn: Binding(
+            get: { isOn && isLoggedIn },
+            set: { newValue in
+                if isLoggedIn {
+                    onToggle(newValue)
+                } else {
+                    onBlockedTap()
+                }
+            }
+        ))
+        .opacity(isLoggedIn ? 1 : loggedOutOpacity)
+    }
+}

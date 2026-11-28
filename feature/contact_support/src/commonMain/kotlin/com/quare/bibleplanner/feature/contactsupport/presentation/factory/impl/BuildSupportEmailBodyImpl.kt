@@ -7,7 +7,7 @@ import bibleplanner.feature.contact_support.generated.resources.diagnostics_app_
 import bibleplanner.feature.contact_support.generated.resources.diagnostics_language_label
 import bibleplanner.feature.contact_support.generated.resources.diagnostics_platform_label
 import bibleplanner.feature.contact_support.generated.resources.diagnostics_subscription_label
-import com.quare.bibleplanner.feature.contactsupport.domain.model.AccountStatusModel
+import com.quare.bibleplanner.feature.contactsupport.domain.model.SupportAccountStatusModel
 import com.quare.bibleplanner.feature.contactsupport.presentation.factory.BuildSupportEmailBody
 import com.quare.bibleplanner.feature.contactsupport.presentation.model.ContactSupportUiState
 import com.quare.bibleplanner.feature.contactsupport.presentation.model.toStringResource
@@ -27,9 +27,9 @@ internal class BuildSupportEmailBodyImpl : BuildSupportEmailBody {
             .orEmpty()
         val accountLabel = getString(Res.string.diagnostics_account_label)
         val accountValue = when (val accountStatus = state.accountStatusModel) {
-            is AccountStatusModel.LoggedIn -> accountStatus.user.email
+            is SupportAccountStatusModel.LoggedIn -> accountStatus.user.email
 
-            AccountStatusModel.LoggedOut, AccountStatusModel.Loading, AccountStatusModel.Error ->
+            SupportAccountStatusModel.LoggedOut, SupportAccountStatusModel.Loading, SupportAccountStatusModel.Error ->
                 getString(Res.string.diagnostics_account_not_connected)
         }
         val subscriptionLabel = getString(Res.string.diagnostics_subscription_label)

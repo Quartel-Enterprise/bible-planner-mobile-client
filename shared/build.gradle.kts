@@ -42,6 +42,14 @@ kotlin {
             export(projects.core.books)
             export(projects.feature.day)
             export(projects.feature.releaseNotes)
+            export(projects.feature.profile)
+            export(projects.feature.preferences.themeSelection)
+            export(projects.feature.preferences.appLanguage)
+            export(projects.feature.contactSupport)
+            export(projects.core.provider.billing)
+            export(projects.core.provider.platform)
+            export(projects.core.preferences.studySuggestion)
+            export(projects.core.utils)
         }
     }
 
@@ -83,6 +91,7 @@ kotlin {
 
         iosMain.dependencies {
             implementation(libs.androidx.sqlite.bundled)
+            implementation(libs.quare.loadable)
         }
 
         // Why: the bridge package exports the presenters React uses, see docs/architecture/native-ui-migration.md.
@@ -119,6 +128,8 @@ kotlin {
             api(projects.feature.preferences.editPlanStartDate)
             api(projects.feature.preferences.bibleVersion)
             api(projects.feature.preferences.appLanguage)
+            api(projects.feature.profile)
+            api(projects.feature.contactSupport)
 
             // Core
             api(projects.core.books)

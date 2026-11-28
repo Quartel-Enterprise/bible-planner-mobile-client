@@ -217,3 +217,13 @@ come from the shared Compose resources through `loadBookNames()` and `useBookNam
 titles through `loadBookTitles()` and `useBookTitles`, read once per page and never copied into `messages.ts`. See
 [getting started](../getting-started.md#build-and-run-the-react-web-app) to run it and [CI](../ci.md#react-web-app)
 for its checks.
+
+### SwiftUI sheets
+
+A route the shared UI draws as a sheet (`getSheetPane()`) is drawn on iOS as a UIKit page sheet instead:
+`IosNativeSheetEntries` keeps the route's sheet metadata, so it stays an overlay over the screens below, and its
+entry draws nothing in Compose. `NativeSheetContent` asks the Swift `NativeSheetScreen` to present itself while no
+Compose route is above it on the shared back stack (a Compose sheet or dialog opened from it would show behind the
+UIKit sheet otherwise), and to dismiss itself when the route is popped. A swipe down sends the screen's dismiss
+`UiEvent`, so the ViewModel pops the route as it does for the Compose sheet's close button. Dialog routes stay in
+Compose for now.

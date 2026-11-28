@@ -17,6 +17,8 @@ import com.quare.bibleplanner.ui.utils.LocalIsWideLayout
 internal class IosNativeEntryProvider(
     private val screenFactory: NativeScreenFactory,
 ) : NativeEntryProvider {
+    private val sheetEntries = IosNativeSheetEntries(screenFactory)
+
     override fun entryFor(key: NavKey): NavEntry<NavKey>? = when (key) {
         is ReleaseNotesNavRoute -> NavEntry(key) {
             val uriHandler = LocalUriHandler.current
@@ -31,7 +33,7 @@ internal class IosNativeEntryProvider(
             NativeDayContent(route = key)
         }
 
-        else -> null
+        else -> sheetEntries.entryFor(key)
     }
 
     @Composable
