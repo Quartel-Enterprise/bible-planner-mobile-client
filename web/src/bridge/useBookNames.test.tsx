@@ -6,29 +6,31 @@ import { useBookNames, type BookNamesLoader } from './useBookNames'
 /** Stands in for the shared library's loadBookNames: it keeps the callback until the test delivers the names. */
 function fakeLoader() {
   let deliver: Parameters<BookNamesLoader>[0] | null = null
-  const cancel = vi.fn()
+  const reads = vi.fn()
   const load: BookNamesLoader = (onLoaded) => {
+    reads()
     deliver = onLoaded
-    return { cancel }
+    return { cancel: () => undefined }
   }
   return {
     load,
-    cancel,
-    deliver: (names: { id: string; name: string }[]) => {
-      act(() => {
+    reads,
+    deliver: async (names: { id: string; name: string }[]) => {
+      await act(async () => {
         deliver?.(names)
+        await Promise.resolve()
       })
     },
   }
 }
 
 describe('useBookNames', () => {
-  it('is empty until the names arrive, then keys them by book id', () => {
+  it('is empty until the names arrive, then keys them by book id', async () => {
     const loader = fakeLoader()
     const { result } = renderHook(() => useBookNames(loader.load))
 
     expect(result.current.size).toBe(0)
-    loader.deliver([
+    await loader.deliver([
       { id: 'GEN', name: 'Genesis' },
       { id: 'EXO', name: 'Exodus' },
     ])
@@ -37,12 +39,41 @@ describe('useBookNames', () => {
     expect(result.current.get('EXO')).toBe('Exodus')
   })
 
-  it('cancels the read on unmount', () => {
+  it('reads the names once, and a later screen starts from them', async () => {
     const loader = fakeLoader()
-    const { unmount } = renderHook(() => useBookNames(loader.load))
+    const first = renderHook(() => useBookNames(loader.load))
+    await loader.deliver([{ id: 'GEN', name: 'Genesis' }])
+    first.unmount()
 
-    unmount()
+    const { result } = renderHook(() => useBookNames(loader.load))
 
-    expect(loader.cancel).toHaveBeenCalledOnce()
+    expect(result.current.get('GEN')).toBe('Genesis')
+    expect(loader.reads).toHaveBeenCalledOnce()
+  })
+
+  it('shares a read still running with a screen mounted meanwhile', async () => {
+    const loader = fakeLoader()
+    const first = renderHook(() => useBookNames(loader.load))
+    first.unmount()
+    const { result } = renderHook(() => useBookNames(loader.load))
+
+    await loader.deliver([{ id: 'GEN', name: 'Genesis' }])
+
+    expect(result.current.get('GEN')).toBe('Genesis')
+    expect(loader.reads).toHaveBeenCalledOnce()
+  })
+
+  it('takes names a loader delivers at once', async () => {
+    const load: BookNamesLoader = (onLoaded) => {
+      onLoaded([{ id: 'RUT', name: 'Ruth' }])
+      return { cancel: () => undefined }
+    }
+    const { result } = renderHook(() => useBookNames(load))
+
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(result.current.get('RUT')).toBe('Ruth')
   })
 })

@@ -47,7 +47,7 @@ suspend fun getBookTestamentTitles(): Map<BookTestament, String> = BookTestament
     getString(testament.titleRes)
 }
 
-// Why: SwiftUI keys the group titles by this, since a sealed interface reaches Swift as a protocol with no stable name.
+// Why: SwiftUI and React key the group titles by this, since a sealed interface reaches them with no stable name.
 val BookGroup.key: String
     get() = when (this) {
         BookGroup.Pentateuch -> "pentateuch"

@@ -6,7 +6,6 @@ import com.quare.bibleplanner.core.books.domain.usecase.ObserveBooksScreenPrefer
 import com.quare.bibleplanner.core.books.domain.usecase.ToggleBookFavoriteUseCase
 import com.quare.bibleplanner.core.books.presentation.mapper.BookGroupMapper
 import com.quare.bibleplanner.core.books.presentation.model.BookTestament
-import com.quare.bibleplanner.core.books.util.getBookNames
 import com.quare.bibleplanner.core.loginnudge.domain.usecase.RequestLoginNudgeIfNeeded
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.book.BookDataModel
@@ -51,6 +50,7 @@ class BooksViewModel internal constructor(
     private val bookCategorizationMapper: BookCategorizationMapper,
     private val requestLoginNudgeIfNeeded: RequestLoginNudgeIfNeeded,
     private val navigator: Navigator,
+    private val loadBookNames: LoadBookNames,
     trackEvent: TrackEvent,
     observeBooksScreenPreferences: ObserveBooksScreenPreferencesUseCase,
     getAppLanguageFlow: GetAppLanguageFlow,
@@ -68,6 +68,7 @@ class BooksViewModel internal constructor(
 
     private var allBooks: List<BookDataModel> = emptyList()
     private var bookNames: Map<BookId, String> = emptyMap()
+    private var bookNamesJob: Job? = null
 
     init {
         observe(observeBooksScreenPreferences()) { result ->
@@ -86,20 +87,28 @@ class BooksViewModel internal constructor(
             }
 
             if (bookNames.isEmpty() && allBooks.isNotEmpty()) {
-                viewModelScope.launch { reloadBookNames() }
+                /*
+                 * Why: a later emission while the names load would start another read of all 66; the one running
+                 * draws the latest books when it ends.
+                 */
+                if (bookNamesJob?.isActive != true) reloadBookNames()
             } else {
                 updateState()
             }
         }
         // Why: the names feed search and sort too, so an in-app language switch reloads them instead of mixing languages.
         observe(getAppLanguageFlow().distinctUntilChanged().drop(1)) {
+            // Why: a read still running is in the old language, so it gives way to one in the new language.
+            bookNamesJob?.cancel()
             reloadBookNames()
         }
     }
 
-    private suspend fun reloadBookNames() {
-        bookNames = getBookNames()
-        updateState()
+    private fun reloadBookNames() {
+        bookNamesJob = viewModelScope.launch {
+            bookNames = loadBookNames()
+            updateState()
+        }
     }
 
     private var activeFilterTypes: Set<BookFilterType> = emptySet()

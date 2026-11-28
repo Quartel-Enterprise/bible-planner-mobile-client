@@ -1,16 +1,13 @@
 import { useEffect } from 'react'
 
-import { useMessages } from '@/i18n/I18nProvider'
+import { LoadingState } from '@/components/LoadingState'
+import { scrollBehavior } from '@/lib/utils'
 import { PlanHeroCard } from './PlanHeroCard'
 import { PlanOrderSwitch } from './PlanOrderSwitch'
 import { PlanProgressCard } from './PlanProgressCard'
 import { weekElementId } from './format'
 import { WeekSections } from './WeekSections'
 import type { BookNames, ReadingPlanEvents, ReadingPlanState } from './model'
-
-function prefersReducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
 
 /*
  * Why: the ViewModel asks for a scroll by setting scrollToWeekNumber and waits for OnScrollToWeekCompleted to clear
@@ -25,7 +22,7 @@ function useScrollToWeek(state: ReadingPlanState | null, events: ReadingPlanEven
     if (weekNumber <= 0 || !isLoaded) return
     if (!isAutomatic) {
       document.getElementById(weekElementId(weekNumber))?.scrollIntoView({
-        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        behavior: scrollBehavior(),
         block: 'start',
       })
     }
@@ -51,15 +48,6 @@ function useFlashTimeout(state: ReadingPlanState | null, events: ReadingPlanEven
       window.clearTimeout(timeout)
     }
   }, [flashTarget, events])
-}
-
-function LoadingState() {
-  const strings = useMessages()
-  return (
-    <p role="status" className="py-12 text-center text-sm text-muted-foreground">
-      {strings.loading}
-    </p>
-  )
 }
 
 interface Props {
