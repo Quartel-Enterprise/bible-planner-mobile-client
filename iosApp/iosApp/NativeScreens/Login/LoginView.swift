@@ -38,8 +38,9 @@ struct LoginView: View {
                     .multilineTextAlignment(.center)
                     .padding(.top, 16)
                 Button(strings.text("not_now")) {
-                    model.send(LoginUiEventNotNowClick.shared)
+                    model.close(with: LoginUiEventNotNowClick.shared)
                 }
+                .disabled(model.isClosing)
                 .padding(.top, 8)
             }
             .padding(24)

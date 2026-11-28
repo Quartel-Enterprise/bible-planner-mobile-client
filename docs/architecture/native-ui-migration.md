@@ -256,5 +256,8 @@ compose-auth starts a native sign-in only from a state remembered in a compositi
 (`NativeLoginContent`) remembers the Google and Apple states in the Compose root with `rememberNativeLoginSignIn`
 (`:feature:login` `iosMain`) and hands them to the SwiftUI sheet (`NativeLoginScreen`), which sends the click event
 `NativeLoginSignIn.createClickEvent` builds and every result to the `LoginViewModel`. Sign in with Apple is Apple's
-own `ASAuthorizationAppleIDButton` starting that shared flow. A message that outlives its sheet (the login result)
-goes to the Compose root's snackbar through `NativeSnackbar`. Other dialog routes stay in Compose for now.
+own `ASAuthorizationAppleIDButton` starting that shared flow. The login entry stays composed until the sheet has slid
+away (`SheetExitAnimationEffect` waiting on `dismissSheet(onDismissed:)`), so a result that arrives as the route pops
+still reaches the ViewModel. A message that outlives its sheet (the login success) shows as a system alert from a window
+of its own (`NativeNotice`), since the Compose root's snackbar would sit under any native sheet still on screen. Other
+dialog routes stay in Compose for now.

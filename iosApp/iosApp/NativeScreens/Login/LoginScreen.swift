@@ -7,6 +7,8 @@ import UIKit
 @Observable
 final class LoginScreenModel {
     private(set) var state: LoginUiState? = nil
+    /// Set once "Not now" or a swipe closes the sheet, so a second one doesn't pop another route.
+    private(set) var isClosing = false
 
     @ObservationIgnored private var signIn: NativeLoginSignIn? = nil
     @ObservationIgnored private let notifiesResult: Bool
@@ -30,10 +32,21 @@ final class LoginScreenModel {
     }
 
     func start(_ provider: LoginProvider) {
-        // The ViewModel marks the provider as loading as soon as it gets the click, so a second tap is dropped.
-        guard state?.loadingProvider != provider, let event = signIn?.createClickEvent(provider: provider) else {
+        // The ViewModel marks the provider as loading as soon as it gets the click, so a second tap is dropped. Read
+        // from the ViewModel itself: the watched copy arrives a moment later, and a quick second tap would pass it.
+        let current = connection.viewModel?.state.value as? LoginUiState
+        guard !isClosing,
+              current?.loadingProvider != provider,
+              let event = signIn?.createClickEvent(provider: provider)
+        else {
             return
         }
+        send(event)
+    }
+
+    func close(with event: LoginUiEvent) {
+        guard !isClosing else { return }
+        isClosing = true
         send(event)
     }
 
@@ -45,12 +58,14 @@ final class LoginScreenModel {
         connection.clear()
     }
 
-    /// The sheet closes as soon as the user signs in, so the result shows in the Compose root's snackbar.
+    /// The sheet closes as soon as the user signs in, so the success shows over whatever stays on screen, native sheets
+    /// included. A failure keeps the sheet open, which already shows the error.
     private func handle(_ action: LoginUiAction) {
         guard notifiesResult,
               let notify = action as? LoginUiActionNotifyLoginResult,
-              let result = LoginResultKind(notify.message) else { return }
-        NativeSnackbar.shared.show(text: LoginText(localization: .current()).resultMessage(result))
+              LoginResultKind(notify.message) == .success else { return }
+        let strings = LoginText(localization: .current())
+        NativeNotice.show(title: strings.text("result_success"), buttonTitle: strings.text("ok"))
     }
 }
 
@@ -63,7 +78,7 @@ final class SwiftUILoginScreen: SwiftUISheetScreen, NativeLoginScreen {
         self.model = model
         super.init(
             rootView: LoginView(model: model),
-            onUserDismiss: { model.send(LoginUiEventDismissClick.shared) },
+            onUserDismiss: { model.close(with: LoginUiEventDismissClick.shared) },
             onDispose: model.clear
         )
     }

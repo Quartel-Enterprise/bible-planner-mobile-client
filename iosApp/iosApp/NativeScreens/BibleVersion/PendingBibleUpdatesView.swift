@@ -5,7 +5,8 @@ import SwiftUI
 /// Keeps the pending Bible updates ViewModel for the sheet's lifetime and follows the versions it offers to update.
 @Observable
 final class PendingBibleUpdatesScreenModel {
-    private(set) var items: [PendingBibleUpdateItem] = []
+    /// Nil until the updates load; the ViewModel closes the prompt when they come back empty.
+    private(set) var items: [PendingBibleUpdateItem]? = nil
     /// Set by the update and cancel buttons and a swipe down: the ViewModel pops the sheet once it's done, so a second
     /// close (one tap after the other, or a swipe while updating) would pop the screen below.
     private(set) var isClosing = false
@@ -16,7 +17,7 @@ final class PendingBibleUpdatesScreenModel {
 
     init() {
         connection.watch { viewModel in
-            // A List in a generic reaches Swift as an NSArray.
+            // A List in a generic reaches Swift as an NSArray; the watcher only sends the loaded list.
             [viewModel.pendingUpdatesWatcher.observe { [weak self] items in
                 self?.items = (items as? [PendingBibleUpdateItem]) ?? []
             }]
@@ -53,16 +54,17 @@ struct PendingBibleUpdatesView: View {
 
     var body: some View {
         let strings = BibleVersionText(localization: localization)
-        let selectedCount = model.items.filter(\.isSelected).count
+        let items = model.items ?? []
+        let selectedCount = items.filter(\.isSelected).count
         NavigationStack {
             List {
                 Section {
-                    if model.items.isEmpty {
+                    if model.items == nil {
                         // The updates load right after the sheet opens.
                         ProgressView()
                             .frame(maxWidth: .infinity)
                     }
-                    ForEach(model.items, id: \.id) { item in
+                    ForEach(items, id: \.id) { item in
                         PendingBibleUpdateRow(item: item, strings: strings) {
                             model.send(PendingBibleUpdatesUiEventOnToggleVersion(id: item.id))
                         }
@@ -71,7 +73,7 @@ struct PendingBibleUpdatesView: View {
                     Text(strings.text("updates_description"))
                 }
             }
-            .navigationTitle(strings.text(model.items.count > 1 ? "updates_available" : "update_available"))
+            .navigationTitle(strings.text(items.count > 1 ? "updates_available" : "update_available"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

@@ -10,7 +10,7 @@
 "google_unavailable_confirm" = "Add account";
 "google_unavailable_dismiss" = "Cancel";
 "result_success" = "Signed in successfully";
-"result_error" = "Couldn't sign in. Please try again.";
+"ok" = "OK";
 "terms_part_1" = "By continuing, you agree to our ";
 "terms_part_2" = " and\n";
 "terms_of_service" = "Terms of Service";

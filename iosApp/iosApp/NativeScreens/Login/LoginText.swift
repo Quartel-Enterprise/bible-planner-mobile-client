@@ -59,13 +59,6 @@ struct LoginText: Equatable, LocalizedStringTable {
         }
     }
 
-    func resultMessage(_ result: LoginResultKind) -> String {
-        switch result {
-        case .success: text("result_success")
-        case .error: text("result_error")
-        }
-    }
-
     func warningMessage(_ reason: LoginWarningReasonKind) -> String {
         switch reason {
         case .purchase: text("warning_message_purchase")

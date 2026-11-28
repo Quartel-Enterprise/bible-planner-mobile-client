@@ -14,6 +14,8 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
     private let onUserDismiss: () -> Void
     private weak var host: UIViewController?
     private var isWanted = false
+    /// Waiting for the sheet to finish sliding away, or to be gone already.
+    private var dismissCallbacks: [() -> Void] = []
 
     convenience init(
         rootView: some View,
@@ -48,7 +50,14 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
         dismissWhenReady()
     }
 
+    /// Dismisses it and calls `onDismissed` once it is off screen, at once when it isn't shown.
+    func dismiss(onDismissed: @escaping () -> Void) {
+        dismissCallbacks.append(onDismissed)
+        dismiss()
+    }
+
     func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+        finishDismissal()
         // Compose already asked it to go (its route popped, or a Compose route above it): popping again would
         // remove another route.
         guard isWanted else { return }
@@ -84,14 +93,24 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
     /// Retries hold the presenter strongly: Compose may drop the screen while the sheet still slides in, and a sheet
     /// nobody dismisses would stay on screen over a cleared ViewModel.
     private func dismissWhenReady() {
-        guard !isWanted, let presenting = viewController.presentingViewController else { return }
+        // Shown again before it went away, or already gone: nothing is left to wait for.
+        guard !isWanted, let presenting = viewController.presentingViewController else {
+            finishDismissal()
+            return
+        }
         // An interactive swipe also reports isBeingDismissed, and the user may still cancel it.
         guard !viewController.isBeingPresented, !viewController.isBeingDismissed else {
             retry { self.dismissWhenReady() }
             return
         }
         // From the presenting controller, so a sheet stacked on this one goes away with it.
-        presenting.dismiss(animated: true)
+        presenting.dismiss(animated: true) { self.finishDismissal() }
+    }
+
+    private func finishDismissal() {
+        let callbacks = dismissCallbacks
+        dismissCallbacks = []
+        callbacks.forEach { $0() }
     }
 
     private func retry(_ action: @escaping () -> Void) {
@@ -125,6 +144,11 @@ class SwiftUISheetScreen: NativeSheetScreen {
 
     func dismissSheet() {
         presenter.dismiss()
+    }
+
+    /// For Kotlin to keep the route's entry until the sheet has slid away.
+    func dismissSheet(onDismissed: @escaping () -> Void) {
+        presenter.dismiss(onDismissed: onDismissed)
     }
 
     func dispose() {

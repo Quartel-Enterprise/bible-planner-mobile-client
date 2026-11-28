@@ -10,7 +10,7 @@
 "google_unavailable_confirm" = "Adicionar conta";
 "google_unavailable_dismiss" = "Cancelar";
 "result_success" = "Login realizado com sucesso";
-"result_error" = "Não foi possível fazer login. Tente novamente.";
+"ok" = "OK";
 "terms_part_1" = "Ao continuar, você concorda com nossos ";
 "terms_part_2" = " e\n";
 "terms_of_service" = "Termos de Serviço";

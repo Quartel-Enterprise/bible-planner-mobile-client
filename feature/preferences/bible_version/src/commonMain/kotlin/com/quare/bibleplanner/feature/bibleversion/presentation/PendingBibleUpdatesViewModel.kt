@@ -16,6 +16,7 @@ import com.quare.bibleplanner.ui.utils.presentation.TrackedViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -27,12 +28,13 @@ class PendingBibleUpdatesViewModel internal constructor(
     getPendingBibleUpdates: GetPendingBibleUpdatesUseCase,
     trackEvent: TrackEvent,
 ) : TrackedViewModel<PendingBibleUpdatesUiEvent>(trackEvent) {
-    val pendingUpdates: StateFlow<List<PendingBibleUpdateItem>>
-        field = MutableStateFlow<List<PendingBibleUpdateItem>>(emptyList())
+    // Why: null until the updates load, so a UI tells loading apart from a list that came back empty.
+    val pendingUpdates: StateFlow<List<PendingBibleUpdateItem>?>
+        field = MutableStateFlow<List<PendingBibleUpdateItem>?>(null)
 
     // Why: SwiftUI can't collect a Flow; it observes the screen through this, built only when it asks for it.
     val pendingUpdatesWatcher: FlowWatcher<List<PendingBibleUpdateItem>> by lazy {
-        FlowWatcher(pendingUpdates, viewModelScope)
+        FlowWatcher(pendingUpdates.filterNotNull(), viewModelScope)
     }
 
     // Why: updating can outlast any UI tap guard, and a second run would download again and close twice.
@@ -40,13 +42,18 @@ class PendingBibleUpdatesViewModel internal constructor(
 
     init {
         viewModelScope.launch {
-            pendingUpdates.value = getPendingBibleUpdates().map { bible ->
+            val items = getPendingBibleUpdates().map { bible ->
                 PendingBibleUpdateItem(
                     id = bible.version.id,
                     name = bible.version.name,
                     size = bible.version.size,
                     isSelected = true,
                 )
+            }
+            pendingUpdates.value = items
+            // Why: the updates went away since the prompt was opened, and an empty prompt would have nothing to offer.
+            if (items.isEmpty()) {
+                navigator.navigateBack()
             }
         }
     }
@@ -61,11 +68,11 @@ class PendingBibleUpdatesViewModel internal constructor(
 
     private fun toggleVersion(id: String) {
         pendingUpdates.update { items ->
-            items.map { item ->
+            items?.map { item ->
                 if (item.id == id) item.copy(isSelected = !item.isSelected) else item
             }
         }
-        val isSelected = pendingUpdates.value.first { it.id == id }.isSelected
+        val isSelected = pendingUpdates.value?.firstOrNull { it.id == id }?.isSelected ?: return
         trackEvent(
             name = AnalyticsEventNames.BIBLE_VERSION_UPDATE_PROMPT_VERSION_TOGGLED,
             params = mapOf(
@@ -78,7 +85,7 @@ class PendingBibleUpdatesViewModel internal constructor(
     private fun updateSelectedVersions() {
         if (updateJob?.isActive == true) return
         updateJob = viewModelScope.launch {
-            val selectedUpdates = pendingUpdates.value.filter { it.isSelected }
+            val selectedUpdates = pendingUpdates.value.orEmpty().filter { it.isSelected }
             selectedUpdates.forEach { item ->
                 updateBibleVersion(item.id)
             }
