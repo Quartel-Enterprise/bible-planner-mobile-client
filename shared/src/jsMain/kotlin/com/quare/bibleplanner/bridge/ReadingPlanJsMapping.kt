@@ -13,7 +13,6 @@ import com.quare.bibleplanner.feature.readingplan.domain.model.PlanStatus
 import com.quare.bibleplanner.feature.readingplan.presentation.content.ReadingPlanListItem
 import com.quare.bibleplanner.feature.readingplan.presentation.content.buildReadingPlanWeekItems
 import com.quare.bibleplanner.feature.readingplan.presentation.model.DayPlanPresentationModel
-import com.quare.bibleplanner.feature.readingplan.presentation.model.ReadingPlanUiAction
 import com.quare.bibleplanner.feature.readingplan.presentation.model.ReadingPlanUiState
 import com.quare.bibleplanner.feature.readingplan.presentation.model.WeekGroup
 import com.quare.bibleplanner.feature.readingplan.presentation.model.WeekPlanPresentationModel
@@ -167,18 +166,6 @@ private fun PlanMotivationMessage.toMotivationKey(): String = when (this) {
     Milestone.FirstBookCompleted -> "milestone_first_book_completed"
     is Milestone.OnlyOneBookLeft -> "milestone_only_one_left"
     is Milestone.BookCompleted -> "milestone_book_completed"
-}
-
-internal fun ReadingPlanUiAction.toJs(): JsReadingPlanAction = when (this) {
-    ReadingPlanUiAction.ShowNoProgressToDelete -> JsReadingPlanAction(
-        key = "no_progress_to_delete",
-        url = null,
-    )
-
-    is ReadingPlanUiAction.OpenLink -> JsReadingPlanAction(
-        key = "open_link",
-        url = url,
-    )
 }
 
 internal fun ReadingPlanType.toJsKey(): String = when (this) {

@@ -100,27 +100,17 @@ class JsPlanDay internal constructor(
     val passages: Array<JsPassage>,
 )
 
-// Why: key is "no_progress_to_delete" or "open_link", and url is the link to open.
-class JsReadingPlanAction internal constructor(
-    val key: String,
-    val url: String?,
-)
-
 /*
  * Why: the JS analogue of NativeViewModels.createReadingPlan(): React reaches the reading plan's ViewModel through
- * this presenter, which maps its state and actions to exported types and clears its ViewModelHolder on dispose().
- * Only the events the web screen sends have a method; the ones that open another screen come with web navigation.
+ * this presenter, which maps its state to exported types and clears its ViewModelHolder on dispose(). Only the events
+ * the web screen sends have a method; the ones that open another screen, and the actions they lead to, come with web
+ * navigation.
  */
 class ReadingPlanPresenter {
     private val holder = ViewModelHolder(ReadingPlanViewModel::class) { KoinPlatform.getKoin().get() }
 
     fun observeState(onChange: (JsReadingPlanState) -> Unit): JsWatch {
         val watch = holder.viewModel.stateWatcher.observe { state -> onChange(state.toJs()) }
-        return JsWatch(watch::cancel)
-    }
-
-    fun observeActions(onAction: (JsReadingPlanAction) -> Unit): JsWatch {
-        val watch = holder.viewModel.actionWatcher.observe { action -> onAction(action.toJs()) }
         return JsWatch(watch::cancel)
     }
 

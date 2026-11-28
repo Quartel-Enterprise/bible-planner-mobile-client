@@ -24,7 +24,7 @@ function WeekItem({ week, group, flashTargetGlobalIndex, bookNames, events }: We
   const { readingPlan: strings } = useMessages()
   const isCurrent = group === 'current'
   return (
-    <li id={weekElementId(week.number)} className="scroll-mt-20 rounded-xl border bg-card text-card-foreground">
+    <li id={weekElementId(week.number)} className="scroll-mt-[calc(var(--header-height,4rem)+1rem)] rounded-xl border bg-card text-card-foreground">
       <Collapsible
         open={week.isExpanded}
         onOpenChange={() => {

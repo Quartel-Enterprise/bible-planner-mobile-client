@@ -7,9 +7,6 @@ import { cn } from '@/lib/utils'
 import { formatPlanDate, readingLabel } from './format'
 import type { BookNames, PlanDay, ReadingPlanEvents } from './model'
 
-/** How long a day the hero's "skip to today" jumped to stays highlighted, as on the other UIs. */
-export const FLASH_DURATION_MS = 1200
-
 interface Props {
   weekNumber: number
   day: PlanDay
@@ -53,17 +50,10 @@ export function DayRow({ weekNumber, day, isFlashing, bookNames, events }: Props
   const labelId = useId()
   const checkboxRef = useRef<HTMLButtonElement>(null)
 
-  // Why: the jump moved the reader's eyes, so it moves keyboard focus too, then tells the ViewModel the flash ended.
+  // Why: the jump moved the reader's eyes, so it moves keyboard focus too. ReadingPlanContent ends the flash.
   useEffect(() => {
-    if (!isFlashing) return
-    checkboxRef.current?.focus({ preventScroll: true })
-    const timeout = window.setTimeout(() => {
-      events.handleFlashCompleted()
-    }, FLASH_DURATION_MS)
-    return () => {
-      window.clearTimeout(timeout)
-    }
-  }, [isFlashing, events])
+    if (isFlashing) checkboxRef.current?.focus({ preventScroll: true })
+  }, [isFlashing])
 
   return (
     <li

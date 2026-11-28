@@ -33,6 +33,26 @@ function useScrollToWeek(state: ReadingPlanState | null, events: ReadingPlanEven
   }, [weekNumber, isAutomatic, isLoaded, events])
 }
 
+/** How long a day the hero's "skip to today" jumped to stays highlighted, as on the other UIs. */
+export const FLASH_DURATION_MS = 1200
+
+/*
+ * Why: the screen, not the flashed row, times the flash: the row unmounts when its week collapses or the plan
+ * switches, and the ViewModel would then keep the flash target set forever.
+ */
+function useFlashTimeout(state: ReadingPlanState | null, events: ReadingPlanEvents) {
+  const flashTarget = state?.loaded?.flashTargetGlobalIndex ?? 0
+  useEffect(() => {
+    if (flashTarget === 0) return
+    const timeout = window.setTimeout(() => {
+      events.handleFlashCompleted()
+    }, FLASH_DURATION_MS)
+    return () => {
+      window.clearTimeout(timeout)
+    }
+  }, [flashTarget, events])
+}
+
 function LoadingState() {
   const strings = useMessages()
   return (
@@ -55,11 +75,12 @@ interface Props {
  */
 export function ReadingPlanContent({ state, bookNames, events }: Props) {
   useScrollToWeek(state, events)
+  useFlashTimeout(state, events)
   if (!state) return <LoadingState />
   const loaded = state.loaded
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start">
-      <div className="flex flex-col gap-4 lg:sticky lg:top-20">
+      <div className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-height,4rem)+1.5rem)]">
         <PlanOrderSwitch
           plan={state.plan}
           onPlanChange={(plan) => {

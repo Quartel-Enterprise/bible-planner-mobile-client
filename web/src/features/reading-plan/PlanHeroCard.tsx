@@ -105,11 +105,12 @@ function BehindHero({ status, day, bookNames, events }: Props & { day: PlanDayRe
   const { readingPlan: strings } = useMessages()
   const locale = useLocale()
   const today = status.todayDay
+  const date = shortPlanDate(day.plannedReadDate, locale)
   return (
     <>
       <Kicker icon={<History aria-hidden />}>{strings.heroKicker.behind}</Kicker>
       <h2 className="text-2xl font-bold">{readingLabel(day.passages, bookNames)}</h2>
-      <p className="text-sm">{strings.heroBehindDay(day.globalIndex, shortPlanDate(day.plannedReadDate, locale) ?? '')}</p>
+      <p className="text-sm">{date ? strings.heroBehindDay(day.globalIndex, date) : strings.dayNumber(day.globalIndex)}</p>
       <p className="text-sm text-muted-foreground">{strings.daysBehindReassure(status.daysBehind)}</p>
       <MarkReadButton day={day} events={events} />
       {today && (

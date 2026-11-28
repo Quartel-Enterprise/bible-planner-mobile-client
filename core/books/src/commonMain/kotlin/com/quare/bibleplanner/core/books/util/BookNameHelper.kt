@@ -69,6 +69,9 @@ import bibleplanner.core.books.generated.resources.book_tit
 import bibleplanner.core.books.generated.resources.book_zec
 import bibleplanner.core.books.generated.resources.book_zep
 import com.quare.bibleplanner.core.model.book.BookId
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -146,6 +149,9 @@ fun BookId.toBookNameResource(): StringResource = when (this) {
 fun BookId.getBookName(): String = stringResource(toBookNameResource())
 
 // Why: the React screens read every book name at once from these shared resources instead of keeping a copy.
-suspend fun getBookNames(): Map<BookId, String> = BookId.entries.associateWith { bookId ->
-    getString(bookId.toBookNameResource())
+suspend fun getBookNames(): Map<BookId, String> = coroutineScope {
+    BookId.entries
+        .map { bookId -> async { bookId to getString(bookId.toBookNameResource()) } }
+        .awaitAll()
+        .toMap()
 }

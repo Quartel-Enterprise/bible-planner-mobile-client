@@ -2,8 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { I18nProvider } from '@/i18n/I18nProvider'
-import { FLASH_DURATION_MS } from './DayRow'
-import { ReadingPlanContent } from './ReadingPlanContent'
+import { FLASH_DURATION_MS, ReadingPlanContent } from './ReadingPlanContent'
 import { weekElementId } from './format'
 import type { ReadingPlanState } from './model'
 import {
@@ -138,6 +137,19 @@ describe('ReadingPlanContent', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Skip to today · Day 4 (Exodus 1)' }))
 
       expect(events.handleSkipToTodayClick).toHaveBeenCalledOnce()
+    })
+
+    it('leaves the date out of a day behind that has none', () => {
+      renderContent(
+        aState({
+          loaded: aLoaded({
+            status: aStatus({ mode: 'behind', nextDay: aDayRef({ globalIndex: 6, plannedReadDate: null }) }),
+          }),
+        }),
+      )
+
+      expect(screen.getByText('Day 6', { selector: 'p' })).toBeTruthy()
+      expect(screen.queryByText(/Day 6 ·/)).toBeNull()
     })
 
     it('celebrates a finished plan', () => {
@@ -381,6 +393,38 @@ describe('ReadingPlanContent', () => {
       })
 
       expect(events.handleFlashCompleted).toHaveBeenCalledOnce()
+    })
+
+    it('ends the flash when the flashed day leaves the screen before it ends', () => {
+      vi.useFakeTimers()
+      const events = fakeEvents()
+      const flashing = (isExpanded: boolean) =>
+        aState({
+          loaded: aLoaded({
+            flashTargetGlobalIndex: 9,
+            sections: [aSection({ weeks: [aWeek({ isExpanded, days: [aDay({ globalIndex: 9 })] })] })],
+          }),
+        })
+      const { rerender } = renderContent(flashing(true), events)
+
+      rerender(<ReadingPlanContent state={flashing(false)} bookNames={bookNames} events={events} />)
+      expect(screen.queryByRole('checkbox')).toBeNull()
+      act(() => {
+        vi.advanceTimersByTime(FLASH_DURATION_MS)
+      })
+
+      expect(events.handleFlashCompleted).toHaveBeenCalledOnce()
+    })
+
+    it('does not time a flash while nothing flashes', () => {
+      vi.useFakeTimers()
+      const { events } = renderContent(aState())
+
+      act(() => {
+        vi.advanceTimersByTime(FLASH_DURATION_MS * 2)
+      })
+
+      expect(events.handleFlashCompleted).not.toHaveBeenCalled()
     })
   })
 

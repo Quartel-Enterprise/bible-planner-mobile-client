@@ -6,7 +6,7 @@ import com.quare.bibleplanner.core.books.domain.usecase.ObserveBooksScreenPrefer
 import com.quare.bibleplanner.core.books.domain.usecase.ToggleBookFavoriteUseCase
 import com.quare.bibleplanner.core.books.presentation.mapper.BookGroupMapper
 import com.quare.bibleplanner.core.books.presentation.model.BookTestament
-import com.quare.bibleplanner.core.books.util.toBookNameResource
+import com.quare.bibleplanner.core.books.util.getBookNames
 import com.quare.bibleplanner.core.loginnudge.domain.usecase.RequestLoginNudgeIfNeeded
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.book.BookDataModel
@@ -38,7 +38,6 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -84,7 +83,7 @@ class BooksViewModel internal constructor(
 
             if (bookNames.isEmpty() && allBooks.isNotEmpty()) {
                 viewModelScope.launch {
-                    bookNames = allBooks.associate { it.id to getString(it.id.toBookNameResource()) }
+                    bookNames = getBookNames()
                     updateState()
                 }
             } else {
