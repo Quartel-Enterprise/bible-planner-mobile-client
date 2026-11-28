@@ -1,0 +1,31 @@
+/* Strings of the SwiftUI day screen (a reading plan day). Plurals are in Day.stringsdict. */
+
+"day_title" = "Dia %ld";
+"week_title" = "Semana %ld";
+"back" = "Voltar";
+"ask_ai" = "Pergunte à IA";
+"mark_day_read" = "Marcar como lido";
+"mark_day_unread" = "Marcar como não lido";
+"passages_section" = "Passagens";
+"verses_range" = "Versículos %1$ld–%2$ld";
+"status_read" = "Lido";
+"status_unread" = "Não lido";
+"mark_passage_read" = "Marcar %@ como lido";
+"mark_passage_unread" = "Marcar %@ como não lido";
+"open_chapter_hint" = "Abre o capítulo";
+"study_title" = "Estudo do dia";
+"study_subtitle" = "Visão geral das passagens deste dia";
+"planned_read_date" = "Data de leitura programada";
+"completed_date" = "Data de conclusão";
+"no_date_set" = "Nenhuma data definida";
+"edit_completed_date" = "Editar data de conclusão";
+"select_time" = "Selecionar hora";
+"notes" = "Notas";
+"notes_placeholder" = "Escreva suas notas pessoais sobre as passagens do dia…";
+"clear_notes" = "Limpar notas";
+"nothing_to_delete" = "Não há nada para deletar ainda";
+"failed_to_toggle_chapter" = "Falha ao alternar o status de leitura do capítulo";
+"ok" = "OK";
+"cancel" = "Cancelar";
+"next" = "Próximo";
+"done" = "Concluir";

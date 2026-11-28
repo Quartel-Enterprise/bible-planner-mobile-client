@@ -91,3 +91,61 @@ internal fun dayUiState(locale: String): DayUiState.Loaded = DayUiState.Loaded(
     completedPassagesCount = chapters.size,
     totalPassagesCount = chapters.size,
 )
+
+internal fun loadedDayUiState(
+    weekNumber: Int = WEEK_NUMBER,
+    dayNumber: Int = DAY_IN_WEEK,
+    passages: List<PassageModel> = listOf(passage()),
+    chapterReadStatus: Map<Pair<Int, Int>, Boolean> = emptyMap(),
+): DayUiState.Loaded = DayUiState.Loaded(
+    day = DayModel(
+        number = dayNumber,
+        passages = passages,
+        isRead = false,
+        totalVerses = TOTAL_VERSES,
+        readVerses = 0,
+        readTimestamp = null,
+        plannedReadDate = readDate,
+        notes = null,
+        isToday = false,
+    ),
+    weekNumber = weekNumber,
+    dayRoute = DayNavRoute(
+        dayNumber = dayNumber,
+        weekNumber = weekNumber,
+        readingPlanType = "CHRONOLOGICAL",
+    ),
+    datePickerUiState = datePickerUiState(),
+    formattedReadDate = null,
+    chapterReadStatus = chapterReadStatus,
+    completedPassagesCount = 0,
+    totalPassagesCount = passages.sumOf { passage -> passage.chapters.size.coerceAtLeast(1) },
+)
+
+internal fun chapterPassage(
+    bookId: BookId,
+    chapterNumbers: List<Int>,
+    isRead: Boolean = false,
+): PassageModel = PassageModel(
+    bookId = bookId,
+    chapters = chapterNumbers.map { number ->
+        ChapterModel(
+            number = number,
+            startVerse = null,
+            endVerse = null,
+            bookId = bookId,
+        )
+    },
+    isRead = isRead,
+    chapterRanges = "${chapterNumbers.first()}-${chapterNumbers.last()}",
+)
+
+internal fun wholeBookPassage(
+    bookId: BookId,
+    isRead: Boolean = false,
+): PassageModel = PassageModel(
+    bookId = bookId,
+    chapters = emptyList(),
+    isRead = isRead,
+    chapterRanges = null,
+)

@@ -35,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.quare.bibleplanner.core.plan.domain.getGlobalDayIndex
 import com.quare.bibleplanner.core.utils.SharedTransitionAnimationUtils
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiState
 import com.quare.bibleplanner.ui.utils.transition.TransitionScopes
@@ -55,10 +54,6 @@ internal fun DayHeaderTitle(
         modifier = modifier,
         horizontalAlignment = horizontalAlignment,
     ) {
-        val dayIndex = getGlobalDayIndex(
-            weekNumber = state.weekNumber,
-            dayNumber = state.day.number,
-        )
         // Why: the title is split into texts for the transitions, but TalkBack still reads it as one.
         Row(
             modifier = Modifier.semantics(mergeDescendants = true) {},
@@ -73,7 +68,7 @@ internal fun DayHeaderTitle(
             )
             Text(text = " — ")
             Text(
-                text = stringResource(R.string.day_day_title, dayIndex),
+                text = stringResource(R.string.day_day_title, state.dayIndex),
                 modifier = Modifier.sharedElementWithRelayoutOf(
                     transitionScopes = transitionScopes,
                     key = SharedTransitionAnimationUtils.buildDayNumberId(

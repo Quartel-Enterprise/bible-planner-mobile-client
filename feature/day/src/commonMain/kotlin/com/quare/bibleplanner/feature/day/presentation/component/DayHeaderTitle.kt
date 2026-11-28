@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import bibleplanner.feature.day.generated.resources.Res
 import bibleplanner.feature.day.generated.resources.day_title_part
 import bibleplanner.feature.day.generated.resources.week_title_part
-import com.quare.bibleplanner.core.plan.domain.getGlobalDayIndex
 import com.quare.bibleplanner.core.utils.SharedTransitionAnimationUtils
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiState
 import com.quare.bibleplanner.ui.component.spacer.VerticalSpacer
@@ -57,10 +56,7 @@ internal fun DayHeaderTitle(
             Text(
                 text = stringResource(
                     Res.string.day_title_part,
-                    getGlobalDayIndex(
-                        weekNumber = state.weekNumber,
-                        dayNumber = state.day.number,
-                    ),
+                    state.dayIndex,
                 ),
                 modifier = Modifier.sharedElementWithRelayout(
                     sharedTransitionScope = sharedTransitionScope,
