@@ -112,7 +112,8 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   `scripts/check_ios_translations.py` checks that every table has the same keys and format specifiers in `en`,
   `pt-BR` and `es`. Book names, book group titles and testament titles stay in the shared Compose resources until
   step 4: Swift loads them through `NativeBookNames` (`:shared` `iosMain`), group titles keyed by
-  `NativeBookNames.getGroupKey`, since a sealed interface reaches Swift as a protocol.
+  `NativeBookNames.getGroupKey` (a constant per group, `BookGroup.key`), since a sealed interface reaches Swift as a
+  protocol.
 - The Plans tab (`ReadingPlan`) and the Books tab (`Books`) are drawn this way. Both follow the in-app language with
   `followingAppLanguage` (`AppLanguageObserver.swift`). SwiftUI's `Menu` and `Picker` don't report opening or
   closing, so the SwiftUI screens never send a ViewModel's menu open and dismiss events, and their analytics events

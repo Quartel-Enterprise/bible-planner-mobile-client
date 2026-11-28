@@ -6,6 +6,7 @@ import bibleplanner.core.books.generated.resources.new_testament
 import bibleplanner.core.books.generated.resources.old_testament
 import bibleplanner.core.books.generated.resources.pentateuch
 import bibleplanner.core.books.generated.resources.revelation
+import com.quare.bibleplanner.core.books.presentation.mapper.BookGroupMapper
 import kotlinx.coroutines.test.runTest
 import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
@@ -54,5 +55,19 @@ internal class BookTitlesTest {
 
         // Then
         assertEquals(expectedTitles, testamentTitles)
+    }
+
+    @Test
+    fun `GIVEN every group WHEN getting its key THEN each group has its own constant key`() {
+        // Given
+        val groups = BookGroupMapper().canonicalGroupOrder
+
+        // When
+        val keys = groups.map { it.key }
+
+        // Then
+        assertEquals(groups.size, keys.toSet().size)
+        assertEquals("pentateuch", BookGroup.Pentateuch.key)
+        assertEquals("pauline_epistles", BookGroup.PaulineEpistles.key)
     }
 }

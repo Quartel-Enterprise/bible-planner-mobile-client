@@ -8,9 +8,9 @@ struct ReadingPlanWeekRow: View {
     let strings: ReadingPlanText
     let onEvent: (ReadingPlanUiEvent) -> Void
     let rowID: String
-    /// Called as the week's label or one of its days scrolls in or out, so the week counts as on screen while any
-    /// of its rows is, like the whole week card of the shared screen.
-    let onRowVisibilityChange: (Bool) -> Void
+    /// Called as the week's label ("label") or one of its days ("day_<global index>") scrolls in or out, so the week
+    /// counts as on screen while any of its rows is, like the whole week card of the shared screen.
+    let onRowVisibilityChange: (_ row: String, _ isVisible: Bool) -> Void
 
     var body: some View {
         DisclosureGroup(isExpanded: expansion) {
@@ -22,14 +22,14 @@ struct ReadingPlanWeekRow: View {
                     strings: strings,
                     onEvent: onEvent
                 )
-                .onAppear { onRowVisibilityChange(true) }
-                .onDisappear { onRowVisibilityChange(false) }
+                .onAppear { onRowVisibilityChange("day_\(dayPlan.globalDayIndex)", true) }
+                .onDisappear { onRowVisibilityChange("day_\(dayPlan.globalDayIndex)", false) }
             }
         } label: {
             label
                 .id(rowID)
-                .onAppear { onRowVisibilityChange(true) }
-                .onDisappear { onRowVisibilityChange(false) }
+                .onAppear { onRowVisibilityChange("label", true) }
+                .onDisappear { onRowVisibilityChange("label", false) }
         }
     }
 

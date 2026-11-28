@@ -29,11 +29,16 @@ struct BooksView: View {
         .environment(\.locale, localization.locale)
         .task(id: localization.languageTag) {
             // Runs on the main actor, which Kotlin suspend functions called from Swift require.
-            if let titles = try? await NativeBookNames.shared.loadGroupTitles() {
-                groupTitles = titles
+            // On a failure the headers stay empty instead of the screen failing.
+            do {
+                groupTitles = try await NativeBookNames.shared.loadGroupTitles()
+            } catch {
+                dlog("Failed to load the book group titles: \(error)", tag: "BOOKS")
             }
-            if let titles = try? await NativeBookNames.shared.loadTestamentTitles() {
-                testamentTitles = titles
+            do {
+                testamentTitles = try await NativeBookNames.shared.loadTestamentTitles()
+            } catch {
+                dlog("Failed to load the testament titles: \(error)", tag: "BOOKS")
             }
         }
         .followingAppLanguage($localization)
@@ -56,7 +61,8 @@ private struct BooksContent: View {
     @State private var contentWidth: CGFloat = 0
 
     var body: some View {
-        if let success = state as? BooksUiStateSuccess {
+        // Success with no books at all means the books aren't loaded yet (the database is still being seeded).
+        if let success = state as? BooksUiStateSuccess, !success.books.isEmpty {
             ScrollViewReader { proxy in
                 layout(state: success)
                     .overlay {
@@ -69,8 +75,11 @@ private struct BooksContent: View {
                         }
                     }
                     .onChange(of: scrollToTopRequest) {
-                        withAnimation {
-                            proxy.scrollTo(RowID.top, anchor: .top)
+                        // Next turn of the main queue, so the list already has the rows the same state swapped in.
+                        DispatchQueue.main.async {
+                            withAnimation {
+                                proxy.scrollTo(RowID.top, anchor: .top)
+                            }
                         }
                     }
             }

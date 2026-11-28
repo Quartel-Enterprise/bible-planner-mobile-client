@@ -14,7 +14,6 @@ import bibleplanner.core.books.generated.resources.pentateuch
 import bibleplanner.core.books.generated.resources.revelation
 import bibleplanner.core.books.generated.resources.wisdom_books
 import com.quare.bibleplanner.core.books.presentation.mapper.BookGroupMapper
-import com.quare.bibleplanner.core.model.book.BookId
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 
@@ -40,14 +39,25 @@ val BookTestament.titleRes: StringResource
     }
 
 // Why: the SwiftUI screens read the group titles from these shared resources too, in the language Compose uses.
-suspend fun getBookGroupTitles(): Map<BookGroup, String> {
-    val bookGroupMapper = BookGroupMapper()
-    return BookId.entries
-        .map(bookGroupMapper::fromBookId)
-        .distinct()
-        .associateWith { group -> getString(group.titleRes) }
-}
+suspend fun getBookGroupTitles(): Map<BookGroup, String> = BookGroupMapper()
+    .canonicalGroupOrder
+    .associateWith { group -> getString(group.titleRes) }
 
 suspend fun getBookTestamentTitles(): Map<BookTestament, String> = BookTestament.entries.associateWith { testament ->
     getString(testament.titleRes)
 }
+
+// Why: SwiftUI keys the group titles by this, since a sealed interface reaches Swift as a protocol with no stable name.
+val BookGroup.key: String
+    get() = when (this) {
+        BookGroup.Pentateuch -> "pentateuch"
+        BookGroup.HistoricalBooks -> "historical_books"
+        BookGroup.WisdomBooks -> "wisdom_books"
+        BookGroup.MajorProphets -> "major_prophets"
+        BookGroup.MinorProphets -> "minor_prophets"
+        BookGroup.Gospels -> "gospels"
+        BookGroup.Acts -> "acts"
+        BookGroup.PaulineEpistles -> "pauline_epistles"
+        BookGroup.GeneralEpistles -> "general_epistles"
+        BookGroup.Revelation -> "revelation"
+    }
