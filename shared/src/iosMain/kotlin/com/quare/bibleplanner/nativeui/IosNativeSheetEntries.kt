@@ -29,6 +29,7 @@ import com.quare.bibleplanner.core.model.route.StudySuggestionNavRoute
 import com.quare.bibleplanner.core.model.route.StudyUnlockNavRoute
 import com.quare.bibleplanner.core.model.route.SubscriptionDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.ThemeNavRoute
+import com.quare.bibleplanner.core.model.route.VerseNoteNavRoute
 import com.quare.bibleplanner.core.model.route.getSheetPane
 import org.koin.compose.koinInject
 
@@ -104,6 +105,8 @@ internal class IosNativeSheetEntries(
 
         // Why: the shared UI draws it as a dialog; Swift shows it as a system alert.
         is AddNotesFreeWarningNavRoute -> { _ -> screenFactory.createAddNotesFreeWarningScreen(key) }
+
+        is VerseNoteNavRoute -> { _ -> screenFactory.createVerseNoteScreen(key) }
 
         else -> null
     }

@@ -9,6 +9,7 @@ import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.RenameDeviceNavRoute
 import com.quare.bibleplanner.core.model.route.StudyUnlockNavRoute
+import com.quare.bibleplanner.core.model.route.VerseNoteNavRoute
 
 /*
  * Why: implemented in Swift, one function per screen drawn in SwiftUI, so Kotlin decides where each one shows and
@@ -83,4 +84,8 @@ interface NativeScreenFactory {
     fun createDeleteAccountScreen(): NativeSheetScreen
 
     fun createDeleteProgressScreen(): NativeSheetScreen
+
+    fun createAnnotationsScreen(): NativeScreen
+
+    fun createVerseNoteScreen(route: VerseNoteNavRoute): NativeSheetScreen
 }

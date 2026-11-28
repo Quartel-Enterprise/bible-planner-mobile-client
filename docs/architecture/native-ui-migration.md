@@ -152,6 +152,14 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   sheet instead of a Compose one: `SheetExitAnimationEffect` asks it to slide the sheet away (`dismissSheet`) or back
   (`presentSheet`), and a swipe down sends `OnDismiss`. The speed options and the slider's mapping of a fraction to a
   verse live in `ChapterListeningPlayerViewModel` (`speedOptions`, `OnSeek(fraction)`), so both apps share them.
+- The annotations screen (`Annotations`) is a root route too. Its search is the system search field, its type
+  filter a segmented control, and its book and period filters SwiftUI `Menu`s, which send only the option picked: the
+  menu, row menu and search clear events the Compose dropdowns and field send never come from iOS, and their analytics
+  events say so. A row opens its chapter on a tap and its actions (open in chapter, add or edit note, share, remove)
+  from its menu, a long press or a swipe; the removal still asks first. The custom period is a sheet with a start and an
+  end date picker that sends the same UTC midnights as Material's range picker (`DayPickerDates`). The removal notice
+  goes to the root's snackbar through `NativeSnackbar`, since the Compose root draws it over a root route. A passage's
+  verses read like everywhere else ("1-3, 5") through `NativeVerseReferences`.
 
 ### Making a screen reachable from React
 
@@ -320,3 +328,9 @@ to a JPEG file, which `NativePhotoPicker` turns into the `PlatformFile` the shar
 stays in Compose, since `CropPhotoUiState` holds a Compose `ImageBitmap`. Relative times and dates read
 `RelativeTime` and `DateRepresentation` through `RelativeDateText` (`Dates.strings`), and a Kotlin `Instant`
 through `NativeDates`.
+
+The verse note editor (`VerseNote`) is a page sheet matched by type in `IosNativeSheetEntries`, opened from the
+annotations screen or the reader's selection panel. The editor keeps the saved note until the user types and then
+only what they type, as `VerseNoteViewModel` does for a note that loads late. A swipe down closes it without saving,
+like the shared sheet's close button, and the delete confirmation is a system alert. The free notes limit stays where
+it is: the screen that opens the editor sends the Compose warning route instead when the limit is reached.
