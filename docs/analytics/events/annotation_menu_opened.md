@@ -18,3 +18,7 @@ The user taps the ⋮ button of a row.
 |---|---|---|---|
 
 None.
+
+## Notes
+
+- The iOS app draws this menu with SwiftUI's native `Menu`, which doesn't report opening or closing, so iOS app versions from the SwiftUI annotations screen on never send it.
