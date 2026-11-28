@@ -111,9 +111,19 @@ class ReadListeningViewModel internal constructor(
     )
 
     // Why: SwiftUI can't collect a Flow; it observes listening through these, built only when it asks for them.
-    val stateWatcher: FlowWatcher<ReadListeningUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
+    val stateWatcher: FlowWatcher<ReadListeningUiState> by lazy {
+        FlowWatcher(
+            flow = uiState,
+            scope = viewModelScope,
+        )
+    }
 
-    val actionWatcher: FlowWatcher<ReadListeningUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
+    val actionWatcher: FlowWatcher<ReadListeningUiAction> by lazy {
+        FlowWatcher(
+            flow = uiAction,
+            scope = viewModelScope,
+        )
+    }
 
     init {
         controller.attachReader()

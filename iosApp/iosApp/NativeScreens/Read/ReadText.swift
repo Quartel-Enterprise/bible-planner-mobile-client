@@ -42,16 +42,21 @@ struct ReadTextStyle: Equatable {
     /// The closest system design, while the reader font loads or when it can't be registered.
     let design: Font.Design
     let faces: ReaderFaces
+    /// The space SwiftUI adds between lines to reach `lineHeight`; measured once here, since every verse row reads it
+    /// on each render and measuring builds a `UIFont`.
+    let lineSpacing: CGFloat
+
+    init(fontSize: CGFloat, design: Font.Design, faces: ReaderFaces) {
+        self.fontSize = fontSize
+        self.design = design
+        self.faces = faces
+        let font = faces.textPostScriptName.flatMap { UIFont(name: $0, size: fontSize) }
+            ?? UIFont.systemFont(ofSize: fontSize)
+        lineSpacing = max(0, fontSize * Self.lineHeightRatio - font.lineHeight)
+    }
 
     var lineHeight: CGFloat {
         fontSize * Self.lineHeightRatio
-    }
-
-    /// The space SwiftUI adds between lines to reach `lineHeight`.
-    var lineSpacing: CGFloat {
-        let font = faces.textPostScriptName.flatMap { UIFont(name: $0, size: fontSize) }
-            ?? UIFont.systemFont(ofSize: fontSize)
-        return max(0, lineHeight - font.lineHeight)
     }
 
     /// The reader font; fixed size, since `fontSize` already follows Dynamic Type.

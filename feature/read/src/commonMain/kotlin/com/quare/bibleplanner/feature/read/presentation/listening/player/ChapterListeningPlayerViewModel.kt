@@ -65,7 +65,12 @@ class ChapterListeningPlayerViewModel internal constructor(
     )
 
     // Why: SwiftUI can't collect a Flow; it observes the player through this, built only when it asks for it.
-    val stateWatcher: FlowWatcher<ChapterListeningPlayerUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
+    val stateWatcher: FlowWatcher<ChapterListeningPlayerUiState> by lazy {
+        FlowWatcher(
+            flow = uiState,
+            scope = viewModelScope,
+        )
+    }
 
     init {
         observe(
