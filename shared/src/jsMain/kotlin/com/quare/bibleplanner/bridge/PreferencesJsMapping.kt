@@ -6,7 +6,7 @@ import com.quare.bibleplanner.core.provider.platform.Platform
 import com.quare.bibleplanner.core.utils.locale.Language
 import com.quare.bibleplanner.core.utils.locale.toLocaleTag
 import com.quare.bibleplanner.feature.applanguage.presentation.model.AppLanguageUiState
-import com.quare.bibleplanner.feature.contactsupport.domain.model.AccountStatusModel
+import com.quare.bibleplanner.feature.contactsupport.domain.model.SupportAccountStatusModel
 import com.quare.bibleplanner.feature.contactsupport.domain.model.SupportContact
 import com.quare.bibleplanner.feature.contactsupport.presentation.model.ContactSupportUiState
 import com.quare.bibleplanner.feature.themeselection.presentation.model.ThemeSelectionUiState
@@ -71,6 +71,6 @@ internal fun ContactSupportUiState.toJs(): JsContactSupportState = JsContactSupp
         Platform.Web -> "web"
     },
     language = selectedLanguage.valueOrNull()?.toLocaleTag(),
-    accountEmail = (accountStatusModel as? AccountStatusModel.LoggedIn)?.user?.email,
+    accountEmail = (accountStatusModel as? SupportAccountStatusModel.LoggedIn)?.user?.email,
     subscription = subscriptionStatus.toSubscriptionKey(),
 )
