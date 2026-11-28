@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.edit
 import com.quare.bibleplanner.core.utils.locale.Language
+import com.quare.bibleplanner.core.utils.locale.toLocaleTag
 
 @Composable
 actual fun rememberApplyLanguage(): (Language) -> Unit {
@@ -39,12 +40,6 @@ private fun Context.findActivity(): ComponentActivity? {
         ctx = ctx.baseContext
     }
     return null
-}
-
-private fun Language.toLocaleTag(): String = when (this) {
-    Language.ENGLISH -> "en"
-    Language.PORTUGUESE_BRAZIL -> "pt-BR"
-    Language.SPANISH -> "es"
 }
 
 internal const val PREFS_NAME = "app_prefs"

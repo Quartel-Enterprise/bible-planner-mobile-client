@@ -2,13 +2,17 @@
 @import 'tw-animate-css';
 
 /*
- * The shadcn/ui tokens, filled with the app's Material color scheme (ui/theme's Color.kt) so the web keeps the
- * brand. Dark mode follows the system through prefers-color-scheme, like the apps' default theme.
+ * The shadcn/ui tokens, filled with the app's Material color schemes (ui/theme's Color.kt) so the web keeps the brand:
+ * background, foreground and primary from the same roles, card and popover from surfaceContainerLow and
+ * surfaceContainer, secondary and accent from secondaryContainer, muted from surfaceVariant, border and input from
+ * outlineVariant. <html data-theme> is the light or dark scheme (the theme preference, or the system's when it follows
+ * the system), and <html data-contrast> the medium or high contrast scheme, standard without it; see
+ * src/app/appearance.ts.
  */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --radius: 0.75rem;
   --background: #faf8ff;
   --foreground: #1a1b21;
@@ -30,27 +34,110 @@
   --ring: #4c5c92;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #121318;
-    --foreground: #e3e1e9;
-    --card: #1a1b21;
-    --card-foreground: #e3e1e9;
-    --popover: #1e1f25;
-    --popover-foreground: #e3e1e9;
-    --primary: #b6c4ff;
-    --primary-foreground: #1d2d61;
-    --secondary: #414659;
-    --secondary-foreground: #dee1f9;
-    --muted: #45464f;
-    --muted-foreground: #c6c6d0;
-    --accent: #414659;
-    --accent-foreground: #dee1f9;
-    --destructive: #ffb4ab;
-    --border: #45464f;
-    --input: #45464f;
-    --ring: #b6c4ff;
-  }
+:root[data-contrast='medium'] {
+  --background: #faf8ff;
+  --foreground: #1a1b21;
+  --card: #f4f3fa;
+  --card-foreground: #101116;
+  --popover: #e9e7ef;
+  --popover-foreground: #101116;
+  --primary: #233367;
+  --primary-foreground: #ffffff;
+  --secondary: #686c81;
+  --secondary-foreground: #ffffff;
+  --muted: #e2e1ec;
+  --muted-foreground: #34363e;
+  --accent: #686c81;
+  --accent-foreground: #ffffff;
+  --destructive: #740006;
+  --border: #6c6c76;
+  --input: #6c6c76;
+  --ring: #233367;
+}
+
+:root[data-contrast='high'] {
+  --background: #faf8ff;
+  --foreground: #1a1b21;
+  --card: #f1f0f7;
+  --card-foreground: #000000;
+  --popover: #e3e1e9;
+  --popover-foreground: #000000;
+  --primary: #18295c;
+  --primary-foreground: #ffffff;
+  --secondary: #44485c;
+  --secondary-foreground: #ffffff;
+  --muted: #e2e1ec;
+  --muted-foreground: #000000;
+  --accent: #44485c;
+  --accent-foreground: #ffffff;
+  --destructive: #600004;
+  --border: #474951;
+  --input: #474951;
+  --ring: #18295c;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --background: #121318;
+  --foreground: #e3e1e9;
+  --card: #1a1b21;
+  --card-foreground: #e3e1e9;
+  --popover: #1e1f25;
+  --popover-foreground: #e3e1e9;
+  --primary: #b6c4ff;
+  --primary-foreground: #1d2d61;
+  --secondary: #414659;
+  --secondary-foreground: #dee1f9;
+  --muted: #45464f;
+  --muted-foreground: #c6c6d0;
+  --accent: #414659;
+  --accent-foreground: #dee1f9;
+  --destructive: #ffb4ab;
+  --border: #45464f;
+  --input: #45464f;
+  --ring: #b6c4ff;
+}
+
+:root[data-theme='dark'][data-contrast='medium'] {
+  --background: #121318;
+  --foreground: #e3e1e9;
+  --card: #1c1d23;
+  --card-foreground: #ffffff;
+  --popover: #27282d;
+  --popover-foreground: #ffffff;
+  --primary: #d3dbff;
+  --primary-foreground: #102255;
+  --secondary: #8c90a5;
+  --secondary-foreground: #000000;
+  --muted: #45464f;
+  --muted-foreground: #dcdbe6;
+  --accent: #8c90a5;
+  --accent-foreground: #000000;
+  --destructive: #ffd2cc;
+  --border: #8f9099;
+  --input: #8f9099;
+  --ring: #d3dbff;
+}
+
+:root[data-theme='dark'][data-contrast='high'] {
+  --background: #121318;
+  --foreground: #e3e1e9;
+  --card: #1e1f25;
+  --card-foreground: #ffffff;
+  --popover: #2f3036;
+  --popover-foreground: #ffffff;
+  --primary: #eeefff;
+  --primary-foreground: #000000;
+  --secondary: #bec1d9;
+  --secondary-foreground: #060a1b;
+  --muted: #45464f;
+  --muted-foreground: #ffffff;
+  --accent: #bec1d9;
+  --accent-foreground: #060a1b;
+  --destructive: #ffece9;
+  --border: #c2c2cc;
+  --input: #c2c2cc;
+  --ring: #eeefff;
 }
 
 @theme inline {
