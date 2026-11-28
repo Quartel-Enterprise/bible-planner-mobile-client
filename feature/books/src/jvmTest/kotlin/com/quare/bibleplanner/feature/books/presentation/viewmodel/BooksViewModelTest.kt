@@ -14,6 +14,8 @@ import com.quare.bibleplanner.core.model.book.BookId
 import com.quare.bibleplanner.core.model.route.BookDetailsNavRoute
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
+import com.quare.bibleplanner.core.provider.language.domain.usecase.GetAppLanguageFlow
+import com.quare.bibleplanner.core.utils.locale.Language
 import com.quare.bibleplanner.feature.books.presentation.mapper.BookCategorizationMapper
 import com.quare.bibleplanner.feature.books.presentation.model.BookFilterType
 import com.quare.bibleplanner.feature.books.presentation.model.BookLayoutFormat
@@ -26,6 +28,7 @@ import com.quare.bibleplanner.feature.books.presentation.model.BooksUiState
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -56,6 +59,7 @@ internal class BooksViewModelTest {
     private lateinit var commands: List<NavigationCommand>
     private lateinit var trackedEvents: List<Pair<String, Map<String, Any>>>
     private var loginNudgeRequests = 0
+    private val appLanguage = MutableStateFlow(Language.ENGLISH)
 
     private val genesis = BookDataModel(
         id = BookId.GEN,
@@ -879,6 +883,27 @@ internal class BooksViewModelTest {
             assertEquals(listOf<BooksUiAction>(BooksUiAction.ScrollToTop), watchedActions)
         }
 
+    @Test
+    fun `GIVEN the books in English WHEN the app language changes THEN renames and searches in the new language`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            Locale.setDefault(Locale.forLanguageTag("pt-BR"))
+
+            // When
+            appLanguage.value = Language.PORTUGUESE_BRAZIL
+            // Why: the names load from the resources off the test dispatcher, so this waits for the renamed state.
+            viewModel.uiState.first { state ->
+                (state as? BooksUiState.Success)?.books?.any { it.name == PORTUGUESE_GENESIS } == true
+            }
+            sendEvent(BooksUiEvent.OnSearchQueryChange("gênesis"))
+
+            // Then
+            val state = successState()
+            assertEquals(PORTUGUESE_GENESIS, state.books.first { it.id == BookId.GEN }.name)
+            assertEquals(listOf(BookId.GEN), state.filteredBooks.map { it.id })
+        }
+
     private fun successState(): BooksUiState.Success = assertIs<BooksUiState.Success>(viewModel.uiState.value)
 
     private fun chapter(isRead: Boolean): BookChapterModel = BookChapterModel(
@@ -919,6 +944,7 @@ internal class BooksViewModelTest {
             loadBookNames = loadBookNames,
             trackEvent = { name, params -> recordedEvents += name to params },
             observeBooksScreenPreferences = ObserveBooksScreenPreferencesUseCase(repository),
+            getAppLanguageFlow = GetAppLanguageFlow { appLanguage },
         )
     }
 
@@ -935,5 +961,9 @@ internal class BooksViewModelTest {
             backgroundScope.launch { viewModel.uiAction.collect { collected += it } }
         }
         runCurrent()
+    }
+
+    private companion object {
+        const val PORTUGUESE_GENESIS = "Gênesis"
     }
 }

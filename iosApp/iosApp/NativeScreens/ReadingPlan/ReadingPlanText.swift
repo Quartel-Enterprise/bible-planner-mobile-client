@@ -2,23 +2,12 @@ import Shared
 import SwiftUI
 
 /// Maps the reading plan's state to text and SF Symbols in the in-app language.
-struct ReadingPlanText: Equatable {
+struct ReadingPlanText: Equatable, LocalizedStringTable {
     static let table = "ReadingPlan"
 
     let localization: NativeLocalization
     /// Book names by `BookId` name, loaded from the shared Compose resources through `NativeBookNames`.
     let bookNames: [String: String]
-
-    var locale: Locale { localization.locale }
-
-    func text(_ key: String) -> String {
-        localization.text(key, table: Self.table)
-    }
-
-    /// Formats a string or a `.stringsdict` plural; integers go in as `Int` for the `%ld` specifiers.
-    func format(_ key: String, _ arguments: CVarArg...) -> String {
-        String(format: text(key), locale: locale, arguments: arguments)
-    }
 
     /// The passages of a day, such as "Genesis 1-3, Psalms 1".
     func readingLabel(_ passages: [PassageModel]) -> String {

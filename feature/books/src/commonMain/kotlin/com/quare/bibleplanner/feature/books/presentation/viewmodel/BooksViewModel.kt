@@ -15,6 +15,7 @@ import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
+import com.quare.bibleplanner.core.provider.language.domain.usecase.GetAppLanguageFlow
 import com.quare.bibleplanner.feature.books.presentation.mapper.BookCategorizationMapper
 import com.quare.bibleplanner.feature.books.presentation.model.BookFilterOption
 import com.quare.bibleplanner.feature.books.presentation.model.BookFilterType
@@ -35,6 +36,8 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Duration
@@ -47,9 +50,10 @@ class BooksViewModel internal constructor(
     private val bookCategorizationMapper: BookCategorizationMapper,
     private val requestLoginNudgeIfNeeded: RequestLoginNudgeIfNeeded,
     private val navigator: Navigator,
-    loadBookNames: LoadBookNames,
+    private val loadBookNames: LoadBookNames,
     trackEvent: TrackEvent,
     observeBooksScreenPreferences: ObserveBooksScreenPreferencesUseCase,
+    getAppLanguageFlow: GetAppLanguageFlow,
 ) : TrackedViewModel<BooksUiEvent>(trackEvent) {
     val uiState: StateFlow<BooksUiState>
         field = MutableStateFlow<BooksUiState>(BooksUiState.Loading)
@@ -87,15 +91,23 @@ class BooksViewModel internal constructor(
                  * Why: a later emission while the names load would start another read of all 66; the one running
                  * draws the latest books when it ends.
                  */
-                if (bookNamesJob?.isActive != true) {
-                    bookNamesJob = viewModelScope.launch {
-                        bookNames = loadBookNames()
-                        updateState()
-                    }
-                }
+                if (bookNamesJob?.isActive != true) reloadBookNames()
             } else {
                 updateState()
             }
+        }
+        // Why: the names feed search and sort too, so an in-app language switch reloads them instead of mixing languages.
+        observe(getAppLanguageFlow().distinctUntilChanged().drop(1)) {
+            // Why: a read still running is in the old language, so it gives way to one in the new language.
+            bookNamesJob?.cancel()
+            reloadBookNames()
+        }
+    }
+
+    private fun reloadBookNames() {
+        bookNamesJob = viewModelScope.launch {
+            bookNames = loadBookNames()
+            updateState()
         }
     }
 

@@ -22,3 +22,4 @@ None.
 ## Notes
 
 - Closing the menu (via tap-outside or back) is tracked separately: [books_filter_menu_dismissed](books_filter_menu_dismissed.md).
+- The iOS app draws this menu with SwiftUI's native `Menu`, which doesn't report opening or closing, so iOS app versions from the SwiftUI Books tab on never send it.

@@ -1,7 +1,7 @@
 package com.quare.bibleplanner.bridge
 
-import com.quare.bibleplanner.core.books.presentation.model.BookGroup
 import com.quare.bibleplanner.core.books.presentation.model.BookTestament
+import com.quare.bibleplanner.core.books.presentation.model.key
 import com.quare.bibleplanner.feature.books.presentation.model.BookFilterOption
 import com.quare.bibleplanner.feature.books.presentation.model.BookFilterType
 import com.quare.bibleplanner.feature.books.presentation.model.BookGroupPresentationModel
@@ -34,7 +34,7 @@ private fun BooksUiState.Success.toJsState(): JsBooksState = JsBooksState(
 )
 
 private fun BookGroupPresentationModel.toJs(): JsBookGroup = JsBookGroup(
-    key = group.toJsKey(),
+    key = group.key,
     testament = group.testament.toJsKey(),
     books = books.toJs(),
 )
@@ -55,19 +55,6 @@ private fun BookFilterOption.toJs(): JsBookFilter = JsBookFilter(
     type = type.toJsKey(),
     isSelected = isSelected,
 )
-
-internal fun BookGroup.toJsKey(): String = when (this) {
-    BookGroup.Pentateuch -> "pentateuch"
-    BookGroup.HistoricalBooks -> "historical_books"
-    BookGroup.WisdomBooks -> "wisdom_books"
-    BookGroup.MajorProphets -> "major_prophets"
-    BookGroup.MinorProphets -> "minor_prophets"
-    BookGroup.Gospels -> "gospels"
-    BookGroup.Acts -> "acts"
-    BookGroup.PaulineEpistles -> "pauline_epistles"
-    BookGroup.GeneralEpistles -> "general_epistles"
-    BookGroup.Revelation -> "revelation"
-}
 
 internal fun BookTestament.toJsKey(): String = when (this) {
     BookTestament.OldTestament -> "old"

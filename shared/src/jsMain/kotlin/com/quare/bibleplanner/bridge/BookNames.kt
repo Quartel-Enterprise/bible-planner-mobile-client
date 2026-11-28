@@ -2,16 +2,14 @@
 
 package com.quare.bibleplanner.bridge
 
-import com.quare.bibleplanner.core.books.presentation.mapper.BookGroupMapper
-import com.quare.bibleplanner.core.books.presentation.model.BookTestament
-import com.quare.bibleplanner.core.books.presentation.model.titleRes
+import com.quare.bibleplanner.core.books.presentation.model.getBookGroupTitles
+import com.quare.bibleplanner.core.books.presentation.model.getBookTestamentTitles
+import com.quare.bibleplanner.core.books.presentation.model.key
 import com.quare.bibleplanner.core.books.util.getBookNames
-import com.quare.bibleplanner.core.model.book.BookId
 import com.quare.bibleplanner.core.utils.suspendRunCatching
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
 
 /*
  * Why: book names stay in the shared Compose resources until step 4 of the native UI migration gives them one native
@@ -61,22 +59,19 @@ fun loadBookNames(onLoaded: (Array<JsBookName>) -> Unit): JsWatch = loadOnce(
 fun loadBookTitles(onLoaded: (JsBookTitles) -> Unit): JsWatch = loadOnce(
     what = "book titles",
     read = {
-        val bookGroupMapper = BookGroupMapper()
         JsBookTitles(
-            groups = BookId.entries
-                .map(bookGroupMapper::fromBookId)
-                .distinct()
-                .map { group ->
+            groups = getBookGroupTitles()
+                .map { (group, title) ->
                     JsBookTitle(
-                        key = group.toJsKey(),
-                        title = getString(group.titleRes),
+                        key = group.key,
+                        title = title,
                     )
                 }.toTypedArray(),
-            testaments = BookTestament.entries
-                .map { testament ->
+            testaments = getBookTestamentTitles()
+                .map { (testament, title) ->
                     JsBookTitle(
                         key = testament.toJsKey(),
-                        title = getString(testament.titleRes),
+                        title = title,
                     )
                 }.toTypedArray(),
         )
