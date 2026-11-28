@@ -16,8 +16,11 @@ struct AnnotationsView: View {
             .environment(\.locale, localization.locale)
             .task {
                 // Runs on the main actor, which Kotlin suspend functions called from Swift require.
-                if let names = try? await NativeBookNames.shared.load() {
-                    bookNames = names
+                // On a failure the references show without their book instead of the screen failing.
+                do {
+                    bookNames = try await NativeBookNames.shared.load()
+                } catch {
+                    dlog("Failed to load the book names: \(error)", tag: "ANNOTATIONS")
                 }
             }
     }
@@ -30,6 +33,11 @@ private struct AnnotationsContent: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     /// The removal the user already answered, so the alert doesn't come back before the ViewModel closes it.
     @State private var answeredRemovalKey: String?
+    /// The removal alert's last title, kept while the alert animates away after its removal is answered.
+    @State private var removalTitle = ""
+    /// Whether the search field is active, set at once by SwiftUI and kept in step with the ViewModel's `isSearchOpen`,
+    /// which only comes back with the next state.
+    @State private var isSearchPresented = false
 
     var body: some View {
         Group {
@@ -62,6 +70,12 @@ private struct AnnotationsContent: View {
         .onChange(of: model.state?.pendingRemoval == nil) { _, isClosed in
             if isClosed { answeredRemovalKey = nil }
         }
+        .onChange(of: currentRemovalTitle, initial: true) { _, title in
+            if !title.isEmpty { removalTitle = title }
+        }
+        .onChange(of: model.state?.isSearchOpen == true, initial: true) { _, isOpen in
+            isSearchPresented = isOpen
+        }
         .sheet(isPresented: rangePickerBinding) {
             if let content = model.content {
                 AnnotationsRangePicker(
@@ -90,7 +104,7 @@ private struct AnnotationsContent: View {
                         )
                     }
                 }
-                ForEach(Array(content.groups.enumerated()), id: \.offset) { _, group in
+                ForEach(content.groups, id: \.sectionKey) { group in
                     Section(strings.groupTitle(group.label)) {
                         ForEach(group.items, id: \.key) { item in
                             AnnotationRow(
@@ -157,7 +171,7 @@ private struct AnnotationsContent: View {
         return item
     }
 
-    private var removalTitle: String {
+    private var currentRemovalTitle: String {
         guard let item = pendingRemoval else { return "" }
         return strings.format("remove_title", strings.reference(item.passage))
     }
@@ -166,8 +180,12 @@ private struct AnnotationsContent: View {
         Binding(
             get: { pendingRemoval != nil },
             set: { isShowing in
-                // The alert's buttons answer it themselves; this only keeps it closed until the ViewModel catches up.
-                if !isShowing, let item = pendingRemoval { answeredRemovalKey = item.key }
+                // The alert's buttons answer it before it closes, which already hides it here; anything else that
+                // closes it cancels the removal, so the ViewModel doesn't keep it pending.
+                if !isShowing, let item = pendingRemoval {
+                    answeredRemovalKey = item.key
+                    model.send(AnnotationsUiEventOnRemoveCancel.shared)
+                }
             }
         )
     }
@@ -186,12 +204,13 @@ private struct AnnotationsContent: View {
 
     private var searchPresentedBinding: Binding<Bool> {
         Binding(
-            get: { model.state?.isSearchOpen == true },
+            get: { isSearchPresented },
             set: { isPresented in
-                let isOpen = model.state?.isSearchOpen == true
-                if isPresented, !isOpen {
+                guard isPresented != isSearchPresented else { return }
+                isSearchPresented = isPresented
+                if isPresented {
                     model.send(AnnotationsUiEventOnSearchClick.shared)
-                } else if !isPresented, isOpen {
+                } else {
                     model.send(AnnotationsUiEventOnSearchCloseClick.shared)
                 }
             }
@@ -249,5 +268,19 @@ private struct OtherVersionRows: View {
                 .buttonStyle(.bordered)
             }
         }
+    }
+}
+
+private extension AnnotationGroupUiModel {
+    /// The group's period, which stays the same while its items change, so its section keeps its identity.
+    var sectionKey: String {
+        if label is AnnotationGroupLabelToday {
+            return "today"
+        }
+        if label is AnnotationGroupLabelYesterday {
+            return "yesterday"
+        }
+        guard let month = label as? AnnotationGroupLabelMonthOfYear else { return "" }
+        return "month-\(month.month.ordinal)-\(month.year?.intValue ?? 0)"
     }
 }

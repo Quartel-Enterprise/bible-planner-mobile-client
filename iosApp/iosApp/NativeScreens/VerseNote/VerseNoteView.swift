@@ -123,8 +123,11 @@ struct VerseNoteView: View {
         .environment(\.locale, localization.locale)
         .task {
             // Runs on the main actor, which Kotlin suspend functions called from Swift require.
-            if let names = try? await NativeBookNames.shared.load() {
-                bookNames = names
+            // On a failure the reference shows without its book instead of the sheet failing.
+            do {
+                bookNames = try await NativeBookNames.shared.load()
+            } catch {
+                dlog("Failed to load the book names: \(error)", tag: "VERSE_NOTE")
             }
         }
     }

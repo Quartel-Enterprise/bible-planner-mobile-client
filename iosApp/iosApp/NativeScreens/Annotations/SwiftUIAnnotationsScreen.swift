@@ -14,8 +14,8 @@ final class AnnotationsScreenModel {
         try NativeViewModels.shared.createAnnotations()
     }
 
-    /// Queries sent to the ViewModel whose state hasn't come back yet.
-    @ObservationIgnored private var pendingQueryEchoes: [String] = []
+    /// Queries sent to the ViewModel, so a state that arrives late never overwrites newer keystrokes.
+    @ObservationIgnored private var queryEchoes = PendingEchoes()
 
     init() {
         connection.watch { viewModel in
@@ -37,7 +37,7 @@ final class AnnotationsScreenModel {
     func editSearch(_ query: String) {
         guard query != searchText else { return }
         searchText = query
-        pendingQueryEchoes.append(query)
+        queryEchoes.append(query)
         send(AnnotationsUiEventOnSearchQueryChange(query: query))
     }
 
@@ -50,15 +50,11 @@ final class AnnotationsScreenModel {
         syncSearchQuery(state.searchQuery)
     }
 
-    /// The field keeps what the user types, so a state that arrives late never overwrites newer keystrokes. Queries
-    /// the ViewModel echoes back are skipped; any other value (cleared with the filters or by closing the search)
-    /// replaces the field's text.
+    /// The field keeps what the user types: queries the ViewModel echoes back are skipped, and any other value (cleared
+    /// with the filters or by closing the search) replaces the field's text.
     private func syncSearchQuery(_ stateQuery: String) {
-        if let echoIndex = pendingQueryEchoes.firstIndex(of: stateQuery) {
-            pendingQueryEchoes.removeFirst(echoIndex + 1)
-        } else if stateQuery != searchText {
-            pendingQueryEchoes.removeAll()
-            searchText = stateQuery
+        if let replacement = queryEchoes.replacement(for: stateQuery, fieldText: searchText) {
+            searchText = replacement
         }
     }
 
