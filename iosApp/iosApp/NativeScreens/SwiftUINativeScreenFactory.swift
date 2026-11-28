@@ -10,7 +10,7 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
         SwiftUIBooksScreen()
     }
 
-    func createDayScreen(route: DayNavRoute) -> any NativeDayScreen {
+    func createDayScreen(route: DayNavRoute) -> any NativeWideLayoutScreen {
         SwiftUIDayScreen(route: route)
     }
 
@@ -110,11 +110,11 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
         VerseNoteScreens.verseNote(route: route)
     }
 
-    func createChapterStudyScreen(route: ChapterStudyNavRoute) -> any NativeStudyScreen {
-        SwiftUIChapterStudyScreen(route: route)
+    func createChapterStudyScreen(route: ChapterStudyNavRoute) -> any NativeWideLayoutScreen {
+        StudyScreens.chapterStudy(route: route)
     }
 
-    func createDayStudyScreen(route: DayStudyNavRoute) -> any NativeStudyScreen {
-        SwiftUIDayStudyScreen(route: route)
+    func createDayStudyScreen(route: DayStudyNavRoute) -> any NativeWideLayoutScreen {
+        StudyScreens.dayStudy(route: route)
     }
 }

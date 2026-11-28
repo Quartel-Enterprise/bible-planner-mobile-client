@@ -214,21 +214,21 @@ struct StudySectionLabel: View {
     }
 }
 
-/// Text that shows its first lines and a "Show more" button when it has more.
+/// Text that shows its first lines and a "Show more" button when it has more. The caller keeps whether it's expanded,
+/// so the text stays open when its tab or section is drawn again.
 struct StudyExpandableText: View {
     private let collapsedLineLimit = 3
 
     let text: String
     let strings: StudyText
-    var font: Font = .body
+    @Binding var isExpanded: Bool
 
-    @State private var isExpanded = false
     @State private var isTruncated = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(text)
-                .font(font)
+                .font(.body)
                 .lineLimit(isExpanded ? nil : collapsedLineLimit)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(truncationReader)
@@ -236,7 +236,7 @@ struct StudyExpandableText: View {
                 Button(strings.text(isExpanded ? "show_less" : "show_more")) {
                     withAnimation { isExpanded.toggle() }
                 }
-                .font(font.weight(.medium))
+                .font(.body.weight(.medium))
                 .buttonStyle(.borderless)
             }
         }
@@ -246,7 +246,7 @@ struct StudyExpandableText: View {
     private var truncationReader: some View {
         ViewThatFits(in: .vertical) {
             Text(text)
-                .font(font)
+                .font(.body)
                 .fixedSize(horizontal: false, vertical: true)
                 .hidden()
                 .onAppear { isTruncated = false }
@@ -256,17 +256,12 @@ struct StudyExpandableText: View {
     }
 }
 
-/// A card that shows a title and reveals its body on a tap.
+/// A card that shows a title and reveals its body on a tap. The caller keeps whether it's expanded, so the card stays
+/// open when its tab is drawn again.
 struct StudyDisclosureCard: View {
     let title: String
     let detail: String
-    @State private var isExpanded: Bool
-
-    init(title: String, detail: String, isInitiallyExpanded: Bool) {
-        self.title = title
-        self.detail = detail
-        _isExpanded = State(initialValue: isInitiallyExpanded)
-    }
+    @Binding var isExpanded: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {

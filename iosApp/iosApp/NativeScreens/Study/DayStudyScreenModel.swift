@@ -1,7 +1,5 @@
 import Observation
 import Shared
-import SwiftUI
-import UIKit
 
 /// Keeps the day study's ViewModel for the screen's lifetime and follows its state and actions.
 @Observable
@@ -48,32 +46,5 @@ final class DayStudyScreenModel {
         } else if let wait = action as? DayStudyRouteUiActionShowWaitForGenerations {
             NativeSnackbar.shared.show(text: strings.waitForGenerations(count: wait.count), isDismissible: false)
         }
-    }
-}
-
-/// Hosts the SwiftUI day study in place of the shared entry; Compose disposes it when the entry leaves the back stack.
-final class SwiftUIDayStudyScreen: NativeStudyScreen {
-    let viewController: UIViewController
-    private let navigationController: UINavigationController
-    private let model: DayStudyScreenModel
-
-    init(route: DayStudyNavRoute) {
-        let model = DayStudyScreenModel(route: route)
-        self.model = model
-        let hostingController = UIHostingController(rootView: DayStudyView(model: model))
-        // A SwiftUI NavigationStack inside the Compose interop view gets a zero leading layout margin,
-        // which pins the title to the screen edge; a UIKit navigation controller does not.
-        navigationController = UINavigationController(rootViewController: hostingController)
-        viewController = navigationController
-    }
-
-    /// Beside the day the study shows its own header and back leaves both panes, so the bar goes away.
-    func onWideLayoutChange(isWide: Bool) {
-        navigationController.setNavigationBarHidden(isWide, animated: false)
-        model.setWideLayout(isWide)
-    }
-
-    func dispose() {
-        model.clear()
     }
 }

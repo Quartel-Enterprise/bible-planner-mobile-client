@@ -47,8 +47,9 @@ private struct DayStudyContent: View {
             }
     }
 
+    /// Not while a retry or a tap is already opening the study, which would open it twice.
     private var shouldOpenGeneratedStudy: Bool {
-        state.openStudy == nil && state.generation == nil && state.generationError == nil &&
+        state.openStudy == nil && state.generation == nil && state.generationError == nil && !state.isOpeningStudy &&
             DayStudyCardModeKind(card?.mode) == .view
     }
 
@@ -69,7 +70,7 @@ private struct DayStudyContent: View {
                 onAskAiClick: { onEvent(DayStudyRouteUiEventOnAskAiClick.shared) }
             )
         } else if let error = state.generationError {
-            StudyErrorView(strings: strings, isOffline: error.name == "OFFLINE") {
+            StudyErrorView(strings: strings, isOffline: error == .offline) {
                 onEvent(DayStudyRouteUiEventOnRetryClick.shared)
             }
         } else if let card {
@@ -98,6 +99,9 @@ private struct DayStudyTabsView: View {
     let onAskAiClick: () -> Void
 
     @State private var selectedTab: DayStudyTabKind = .summary
+    /// The chapters, questions and texts open on each tab, kept here so they stay open when their tab shows again, as
+    /// the shared pager keeps its pages. The first chapter starts open.
+    @State private var expandedKeys: Set<String> = [DayStudyTabsView.chapterSummaryKey(0)]
 
     var body: some View {
         VStack(spacing: 0) {
@@ -132,7 +136,7 @@ private struct DayStudyTabsView: View {
                 .frame(maxWidth: studyContentMaxWidth)
                 .frame(maxWidth: .infinity)
             }
-            // Each tab starts at its top.
+            // Each tab starts at its top; what is open on it lives in `expandedKeys`, which this doesn't reset.
             .id(selectedTab)
         }
         .frame(maxWidth: .infinity)
@@ -159,13 +163,13 @@ private struct DayStudyTabsView: View {
 
     private var summary: some View {
         VStack(alignment: .leading, spacing: 8) {
-            StudyExpandableText(text: study.overview, strings: strings)
+            StudyExpandableText(text: study.overview, strings: strings, isExpanded: isExpanded("overview"))
             StudySectionLabel(text: strings.text("day_summary_by_chapter"))
             ForEach(Array(study.chapterSummaries.enumerated()), id: \.offset) { index, chapterSummary in
                 StudyDisclosureCard(
                     title: chapterSummary.title,
                     detail: chapterSummary.body,
-                    isInitiallyExpanded: index == 0
+                    isExpanded: isExpanded(Self.chapterSummaryKey(index))
                 )
             }
             takeaways
@@ -198,7 +202,7 @@ private struct DayStudyTabsView: View {
     private var context: some View {
         VStack(alignment: .leading, spacing: 12) {
             tabTitle(strings.text("day_context_title"), systemImage: "scroll")
-            StudyExpandableText(text: study.context.body, strings: strings)
+            StudyExpandableText(text: study.context.body, strings: strings, isExpanded: isExpanded("context"))
             if !study.context.facts.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(Array(study.context.facts.enumerated()), id: \.offset) { _, fact in
@@ -226,12 +230,33 @@ private struct DayStudyTabsView: View {
         VStack(alignment: .leading, spacing: 8) {
             tabTitle(strings.text("day_questions_title"), systemImage: "questionmark.circle")
                 .padding(.bottom, 4)
-            ForEach(Array(study.commonQuestions.enumerated()), id: \.offset) { _, question in
-                StudyDisclosureCard(title: question.question, detail: question.answer, isInitiallyExpanded: false)
+            ForEach(Array(study.commonQuestions.enumerated()), id: \.offset) { index, question in
+                StudyDisclosureCard(
+                    title: question.question,
+                    detail: question.answer,
+                    isExpanded: isExpanded("question-\(index)")
+                )
             }
             askAboutReadingCard
                 .padding(.top, 12)
         }
+    }
+
+    private static func chapterSummaryKey(_ index: Int) -> String {
+        "chapter-\(index)"
+    }
+
+    private func isExpanded(_ key: String) -> Binding<Bool> {
+        Binding(
+            get: { expandedKeys.contains(key) },
+            set: { isExpanded in
+                if isExpanded {
+                    expandedKeys.insert(key)
+                } else {
+                    expandedKeys.remove(key)
+                }
+            }
+        )
     }
 
     private func tabTitle(_ title: String, systemImage: String) -> some View {

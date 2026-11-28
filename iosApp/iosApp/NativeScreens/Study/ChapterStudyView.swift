@@ -77,12 +77,14 @@ private struct ChapterStudyLoadedView: View {
     let strings: StudyText
     let onEvent: (any ChapterStudyUiEvent) -> Void
 
+    @State private var isSummaryExpanded = false
+
     var body: some View {
         let study = loaded.study
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
                 StudySectionLabel(text: strings.text("chapter_section_summary"), isFirst: true)
-                StudyExpandableText(text: study.summary, strings: strings)
+                StudyExpandableText(text: study.summary, strings: strings, isExpanded: $isSummaryExpanded)
                 StudySectionLabel(text: strings.text("chapter_section_context"))
                 Text(study.context)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -108,7 +110,7 @@ private struct ChapterStudyLoadedView: View {
                     StudySectionLabel(
                         text: strings.format(
                             "chapter_section_key_verse",
-                            "\(state.chapterNumber):" + StudyText.verseRangeLabel(
+                            "\(state.chapterNumber):" + NativeVerseReferences.shared.getVerseRangeLabel(
                                 startVerse: keyVerse.startVerse,
                                 endVerse: keyVerse.endVerse
                             )
@@ -165,7 +167,12 @@ private struct ChapterStudyLoadedView: View {
             onEvent(ChapterStudyUiEventOnOutlineSectionClick(section: section))
         } label: {
             HStack(spacing: 12) {
-                Text(StudyText.verseRangeLabel(startVerse: section.startVerse, endVerse: section.endVerse))
+                Text(
+                    NativeVerseReferences.shared.getVerseRangeLabel(
+                        startVerse: section.startVerse,
+                        endVerse: section.endVerse
+                    )
+                )
                     .font(.caption.bold())
                     .foregroundStyle(Color.accentColor)
                     .frame(minWidth: 38, alignment: .leading)

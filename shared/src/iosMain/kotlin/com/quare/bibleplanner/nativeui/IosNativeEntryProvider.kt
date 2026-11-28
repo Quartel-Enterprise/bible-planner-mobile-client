@@ -54,7 +54,7 @@ internal class IosNativeEntryProvider(
             key = key,
             metadata = getDayStudyMainPane(),
         ) {
-            NativeDayContent(route = key)
+            NativeWideLayoutContent(key = DAY_KEY) { screenFactory.createDayScreen(key) }
         }
 
         is PaywallNavRoute -> NavEntry(key) {
@@ -93,7 +93,7 @@ internal class IosNativeEntryProvider(
             key = key,
             metadata = getChapterStudyPane(),
         ) {
-            NativeStudyContent(key = CHAPTER_STUDY_KEY) { screenFactory.createChapterStudyScreen(key) }
+            NativeWideLayoutContent(key = CHAPTER_STUDY_KEY) { screenFactory.createChapterStudyScreen(key) }
         }
 
         // Why: the study panel scene puts the day study beside the day by this metadata on wide screens.
@@ -101,25 +101,22 @@ internal class IosNativeEntryProvider(
             key = key,
             metadata = getDayStudyDetailPane(),
         ) {
-            NativeStudyContent(key = DAY_STUDY_KEY) { screenFactory.createDayStudyScreen(key) }
+            NativeWideLayoutContent(key = DAY_STUDY_KEY) { screenFactory.createDayStudyScreen(key) }
         }
 
         else -> sheetEntries.entryFor(key)
     }
 
     @Composable
-    private fun NativeStudyContent(
+    private fun NativeWideLayoutContent(
         key: String,
-        createScreen: () -> NativeStudyScreen,
+        createScreen: () -> NativeWideLayoutScreen,
     ) {
         val screen = rememberNativeScreen(
             key = key,
             createScreen = createScreen,
         )
-        val isWide = LocalIsWideLayout.current
-        LaunchedEffect(screen, isWide) {
-            screen.onWideLayoutChange(isWide)
-        }
+        WideLayoutEffect(screen)
         NativeScreenContent(
             screen = screen,
             modifier = Modifier.fillMaxSize(),
@@ -127,16 +124,11 @@ internal class IosNativeEntryProvider(
     }
 
     @Composable
-    private fun NativeDayContent(route: DayNavRoute) {
-        val screen = rememberNativeScreen(key = DAY_KEY) { screenFactory.createDayScreen(route) }
+    private fun WideLayoutEffect(screen: NativeWideLayoutScreen) {
         val isWide = LocalIsWideLayout.current
         LaunchedEffect(screen, isWide) {
             screen.onWideLayoutChange(isWide)
         }
-        NativeScreenContent(
-            screen = screen,
-            modifier = Modifier.fillMaxSize(),
-        )
     }
 
     @Composable
@@ -152,10 +144,7 @@ internal class IosNativeEntryProvider(
             )
         }
         val host = hostedScreen.host
-        val isWide = LocalIsWideLayout.current
-        LaunchedEffect(hostedScreen, isWide) {
-            hostedScreen.screen.onWideLayoutChange(isWide)
-        }
+        WideLayoutEffect(hostedScreen.screen)
         val density = LocalDensity.current
         // Why: reads the host's state inside the lambda, so the reservation follows the bar instead of its first height.
         ReserveBottomOverlayHeightEffect {

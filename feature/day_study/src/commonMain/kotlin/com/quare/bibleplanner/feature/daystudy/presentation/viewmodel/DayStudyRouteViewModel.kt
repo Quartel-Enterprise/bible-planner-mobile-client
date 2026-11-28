@@ -256,6 +256,8 @@ class DayStudyRouteViewModel internal constructor(
     }
 
     private fun onCardClick() {
+        // Why: a retry or an earlier tap is already opening the study, and a second run would start it twice.
+        if (uiState.value.isOpeningStudy) return
         val card = uiState.value.card.valueOrNull() ?: return
         trackEvent(
             name = AnalyticsEventNames.DAY_STUDY_CARD_CLICKED,

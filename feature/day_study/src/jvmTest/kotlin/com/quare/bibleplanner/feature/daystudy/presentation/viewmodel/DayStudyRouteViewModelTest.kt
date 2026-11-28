@@ -58,6 +58,7 @@ import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyRouteU
 import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyRouteUiEvent
 import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyRouteUiState
 import com.quare.bibleplanner.ui.testing.viewmodel.ViewModelTestStore
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -571,6 +572,35 @@ internal class DayStudyRouteViewModelTest {
             assertNull(viewModel.uiState.value.generationError)
             assertEquals(1, coordinator.startedJobs.size)
             assertEquals(emptyMap(), trackedParams(AnalyticsEventNames.DAY_STUDY_RETRY_CLICKED))
+        }
+
+    @Test
+    fun `GIVEN a retry still opening the study WHEN tapping the card THEN starts a single generation`() =
+        viewModelStore.runTest {
+            // Given
+            val isConnected = MutableStateFlow(false)
+            prepareScenario(
+                usedCount = 3,
+                isUnlocked = true,
+                isConnected = isConnected,
+            )
+            awaitPassages()
+            viewModel.onEvent(DayStudyRouteUiEvent.OnCardClick)
+            runCurrent()
+            isConnected.value = true
+            val statusGate = CompletableDeferred<Unit>()
+            repository.statusGate = statusGate
+            viewModel.onEvent(DayStudyRouteUiEvent.OnRetryClick)
+            runCurrent()
+
+            // When
+            viewModel.onEvent(DayStudyRouteUiEvent.OnCardClick)
+            runCurrent()
+            statusGate.complete(Unit)
+            runCurrent()
+
+            // Then
+            assertEquals(1, coordinator.startedJobs.size)
         }
 
     @Test

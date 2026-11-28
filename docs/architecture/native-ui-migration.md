@@ -124,8 +124,9 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   need no `project.pbxproj` change.
 - The Day screen (`Day`) is the first root route drawn this way. `IosNativeEntryProvider` builds its entry with
   the `getDayStudyMainPane()` metadata, keeps the screen with `rememberNativeScreen`, and hands it the shared root's
-  `LocalIsWideLayout` through `NativeDayScreen.onWideLayoutChange`: the study panel opens beside the day by the
-  root's width, which the SwiftUI screen can't measure from inside its pane. The day study card keeps its Compose
+  `LocalIsWideLayout` through `NativeWideLayoutScreen.onWideLayoutChange`: the study panel opens beside the day by the
+  root's width, which the SwiftUI screen can't measure from inside its pane. The reader and the studies get the width
+  through the same interface. The day study card keeps its Compose
   version, so the SwiftUI day opens the day study route from a row instead, and the analytics events only that card
   sends say so. `DayUiState.Loaded` offers `passageRows` and `dayIndex`, since Swift doesn't see `:core:plan` and a
   `Map` keyed by `Pair` reaches it with boxed keys.
@@ -163,11 +164,12 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
 - The chapter study (`Study/ChapterStudyView`) and the day study (`Study/DayStudyView`) are root routes too, built
   with the `getChapterStudyPane()` and `getDayStudyDetailPane()` metadata so the study panel scene still puts them
   beside the reader and the day on wide screens. Their entries hand the screen the root's `LocalIsWideLayout` through
-  `NativeStudyScreen.onWideLayoutChange`: beside the other pane the screen hides its navigation bar (the day study shows
+  `NativeWideLayoutScreen.onWideLayoutChange`: beside the other pane the screen hides its navigation bar (the day study shows
   its own header instead), and the chapter study sends `ChapterStudyUiEvent.OnWidthClassChanged` so an outline tap
   keeps the study open. Both read their `Loadable`s through `NativeLoadable` and their text from `Study.strings`. The
   study's sections are SwiftUI views over the shared models (the AI writes plain text, not markdown): the day study's
-  tabs are a segmented control instead of a swipeable pager, its chapters and questions expand on a tap, and the
+  tabs are a segmented control instead of a swipeable pager (each tab starts at its top, but what was expanded on it
+  stays expanded, as the pager keeps its pages), its chapters and questions expand on a tap, and the
   chapter study's Chat button floats at the bottom like the Compose FAB. The day study's notices (free limit reached,
   wait for other studies) go to the root's snackbar through `NativeSnackbar`, which also shows them beside the day,
   where the Compose pane had no snackbar host. A study generated before opens by itself, as the shared pane does.

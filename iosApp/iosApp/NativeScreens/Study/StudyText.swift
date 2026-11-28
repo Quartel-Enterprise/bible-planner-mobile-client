@@ -51,13 +51,6 @@ struct StudyText: Equatable, LocalizedStringTable {
         )
     }
 
-    /// A verse range alone, such as "15" or "1-3", like the shared `toVerseNumbersLabel` for one run of verses.
-    static func verseRangeLabel(startVerse: Int32, endVerse: Int32) -> String {
-        if endVerse < startVerse { return "" }
-        if endVerse == startVerse { return "\(startVerse)" }
-        return "\(startVerse)-\(endVerse)"
-    }
-
     /// The verses of a range as Kotlin sees them; empty for a range that ends before it starts, as a Kotlin range is.
     private static func verseNumbers(startVerse: Int32, endVerse: Int32) -> [KotlinInt] {
         guard startVerse <= endVerse else { return [] }

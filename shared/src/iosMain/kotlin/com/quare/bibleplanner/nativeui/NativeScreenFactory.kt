@@ -20,7 +20,7 @@ interface NativeScreenFactory {
 
     fun createBooksScreen(): NativeScreen
 
-    fun createDayScreen(route: DayNavRoute): NativeDayScreen
+    fun createDayScreen(route: DayNavRoute): NativeWideLayoutScreen
 
     fun createReadScreen(
         route: ReadNavRoute,
@@ -73,7 +73,7 @@ interface NativeScreenFactory {
 
     fun createVerseNoteScreen(route: VerseNoteNavRoute): NativeSheetScreen
 
-    fun createChapterStudyScreen(route: ChapterStudyNavRoute): NativeStudyScreen
+    fun createChapterStudyScreen(route: ChapterStudyNavRoute): NativeWideLayoutScreen
 
-    fun createDayStudyScreen(route: DayStudyNavRoute): NativeStudyScreen
+    fun createDayStudyScreen(route: DayStudyNavRoute): NativeWideLayoutScreen
 }
