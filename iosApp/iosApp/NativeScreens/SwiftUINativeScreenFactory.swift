@@ -5,4 +5,8 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
     func createReadingPlanScreen() -> any NativeScreen {
         SwiftUIReadingPlanScreen()
     }
+
+    func createDayScreen(route: DayNavRoute) -> any NativeDayScreen {
+        SwiftUIDayScreen(route: route)
+    }
 }

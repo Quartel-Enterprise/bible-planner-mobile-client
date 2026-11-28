@@ -28,3 +28,4 @@ The user taps the AI study card, in any of its modes, on either of the two surfa
 - `generate` taps by anonymous users route to the login warning (covered by [screen_view](screen_view.md) with `reason=day_study`) without starting a generation.
 - `source` was added when the detail pane started logging this event; before that, the detail pane's taps were not logged at all, so rows with no `source` are all `day_screen`.
 - Funnel: `day_study_card_clicked` → [day_study_generation_started](day_study_generation_started.md) → [day_study_generation_completed](day_study_generation_completed.md) / [day_study_generation_failed](day_study_generation_failed.md) → [day_study_opened](day_study_opened.md).
+- The iOS app's SwiftUI Day screen opens the day study route from a row instead of drawing the study card, so iOS app versions from the SwiftUI Day screen on never send `source=day_screen`; their taps on the route's card send `source=day_study_detail`.

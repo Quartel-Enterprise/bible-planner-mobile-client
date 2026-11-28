@@ -116,6 +116,13 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   (`PlanModeKind`) to map it to text and an SF Symbol with an exhaustive `switch`.
 - The `iosApp` folder is a synchronized group in the Xcode project, so new Swift files and `.lproj` tables
   need no `project.pbxproj` change.
+- The Day screen (`Day`) is the first root route drawn this way. `IosNativeEntryProvider` builds its entry with
+  the `getDayStudyMainPane()` metadata, keeps the screen with `rememberNativeScreen`, and hands it the shared root's
+  `LocalIsWideLayout` through `NativeDayScreen.onWideLayoutChange`: the study panel opens beside the day by the
+  root's width, which the SwiftUI screen can't measure from inside its pane. The day study card keeps its Compose
+  version, so the SwiftUI day opens the day study route from a row instead, and the analytics events only that card
+  sends say so. `DayUiState.Loaded` offers `passageRows` and `dayIndex`, since Swift doesn't see `:core:plan` and a
+  `Map` keyed by `Pair` reaches it with boxed keys.
 
 ### Making a screen reachable from React
 

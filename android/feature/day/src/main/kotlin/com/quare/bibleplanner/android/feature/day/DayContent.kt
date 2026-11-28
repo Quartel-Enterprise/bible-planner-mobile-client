@@ -193,8 +193,7 @@ private fun DayNarrowContent(
         }
         centeredItem(key = "passages") {
             DayPassagesCard(
-                passages = day.passages,
-                chapterReadStatus = state.chapterReadStatus,
+                rows = state.passageRows,
                 onEvent = onEvent,
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
@@ -294,8 +293,7 @@ private fun DayWideContent(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 DayPassagesCard(
-                    passages = day.passages,
-                    chapterReadStatus = state.chapterReadStatus,
+                    rows = state.passageRows,
                     onEvent = onEvent,
                 )
                 DayReadStatusButton(

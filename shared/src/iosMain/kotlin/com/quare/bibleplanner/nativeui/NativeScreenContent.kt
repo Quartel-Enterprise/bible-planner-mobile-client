@@ -18,9 +18,29 @@ internal fun NativeScreenContent(
     createScreen: () -> NativeScreen,
     modifier: Modifier = Modifier,
 ) {
-    val owner = viewModel(key = key) { NativeScreenOwner(createScreen()) }
+    NativeScreenContent(
+        screen = rememberNativeScreen(
+            key = key,
+            createScreen = createScreen,
+        ),
+        modifier = modifier,
+    )
+}
+
+// Why: an entry that also talks to its screen (the day's wide layout) keeps it from here and hosts it below.
+@Composable
+internal fun <S : NativeScreen> rememberNativeScreen(
+    key: String,
+    createScreen: () -> S,
+): S = viewModel(key = key) { NativeScreenOwner(createScreen()) }.screen
+
+@Composable
+internal fun NativeScreenContent(
+    screen: NativeScreen,
+    modifier: Modifier = Modifier,
+) {
     UIKitViewController(
-        factory = { owner.screen.viewController },
+        factory = { screen.viewController },
         modifier = modifier,
         properties = UIKitInteropProperties(
             // Why: the SwiftUI list owns every touch; cooperative mode would delay taps to let Compose scroll.
@@ -31,8 +51,8 @@ internal fun NativeScreenContent(
     )
 }
 
-private class NativeScreenOwner(
-    val screen: NativeScreen,
+private class NativeScreenOwner<S : NativeScreen>(
+    val screen: S,
 ) : ViewModel() {
     override fun onCleared() {
         screen.dispose()
