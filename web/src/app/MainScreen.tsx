@@ -4,19 +4,21 @@ import { useState } from 'react'
 import { usePresenter, useWatch } from '@/bridge/usePresenter'
 import { MainTabList } from '@/app/MainTabList'
 import { BooksScreen } from '@/features/books/BooksScreen'
+import { ProfileScreen } from '@/features/profile/ProfileScreen'
 import { ReadingPlanScreen } from '@/features/reading-plan/ReadingPlanScreen'
 import { useMessages } from '@/i18n/I18nProvider'
 import { useHeaderHeightVariable } from '@/lib/useHeaderHeightVariable'
 
 /*
- * Why: the main screen's tabs come from its shared ViewModel. The tabs the web already draws switch with plain state,
- * and the profile tab is listed without a way to open it. The hidden tab's screen unmounts and disposes its presenter,
- * so a search or filter resets on the way back; the other UIs keep a tab's ViewModel. The main screen itself stays
- * mounted under the screens the back stack pushes over it, so a day opened from the Plans tab returns to it as it was.
+ * Why: the main screen's tabs come from its shared ViewModel, and switch with plain state. The hidden tab's screen
+ * unmounts and disposes its presenter, so a search or filter resets on the way back; the other UIs keep a tab's
+ * ViewModel. The main screen itself stays mounted under the screens the back stack pushes over it, so a day opened from
+ * the Plans tab, or a sheet opened from the Profile tab, returns to it as it was.
  */
 const screens = {
   plans: ReadingPlanScreen,
   books: BooksScreen,
+  profile: ProfileScreen,
 } as const
 
 type ScreenKey = keyof typeof screens

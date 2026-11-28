@@ -183,7 +183,6 @@ internal fun ProgressSection(
 ) {
     var draggedValue by remember { mutableStateOf<Float?>(null) }
     val animatedValue by animateFloatAsState(targetValue = player.progress)
-    val maxIndex = (player.verseCount - 1).coerceAtLeast(0)
     Column(modifier = Modifier.fillMaxWidth()) {
         Slider(
             value = draggedValue ?: animatedValue,
@@ -191,7 +190,7 @@ internal fun ProgressSection(
             onValueChange = { value -> draggedValue = value },
             onValueChangeFinished = {
                 draggedValue?.let { value ->
-                    onEvent(ChapterListeningPlayerUiEvent.OnSeek((value * maxIndex).toInt().coerceIn(0, maxIndex)))
+                    onEvent(ChapterListeningPlayerUiEvent.OnSeek(value))
                 }
                 draggedValue = null
             },

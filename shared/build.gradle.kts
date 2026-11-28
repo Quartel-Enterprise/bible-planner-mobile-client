@@ -36,6 +36,7 @@ kotlin {
             export(projects.feature.readingPlan)
             export(projects.feature.books)
             export(projects.feature.read)
+            export(projects.core.chapterListening)
             export(projects.core.verseAnnotations)
             export(projects.feature.main)
             export(projects.core.profile)
@@ -102,6 +103,11 @@ kotlin {
                 implementation(projects.feature.deleteNotes)
                 // Why: the reader's header keeps its Bible version abbreviation in a Loadable, which ReadJsMapping unwraps.
                 implementation(libs.quare.loadable)
+                // Why: the Profile tab and the contact support sheet it opens, which commonMain reaches the same way.
+                implementation(projects.feature.profile)
+                implementation(projects.feature.contactSupport)
+                // Why: the signed in user the contact support state carries.
+                implementation(projects.core.user)
             }
         }
 
@@ -118,6 +124,7 @@ kotlin {
             api(projects.feature.readingPlan)
             api(projects.feature.books)
             api(projects.feature.read)
+            api(projects.core.chapterListening)
             api(projects.core.verseAnnotations)
             api(projects.feature.main)
             api(projects.core.profile)

@@ -1,6 +1,7 @@
 package com.quare.bibleplanner.nativeui
 
 import com.quare.bibleplanner.core.model.route.DayNavRoute
+import com.quare.bibleplanner.core.model.route.ReadNavRoute
 
 /*
  * Why: implemented in Swift, one function per screen drawn in SwiftUI, so Kotlin decides where each one shows and
@@ -12,6 +13,13 @@ interface NativeScreenFactory {
     fun createBooksScreen(): NativeScreen
 
     fun createDayScreen(route: DayNavRoute): NativeDayScreen
+
+    fun createReadScreen(
+        route: ReadNavRoute,
+        host: NativeReadHost,
+    ): NativeReadScreen
+
+    fun createListeningPlayerScreen(): NativeListeningPlayerScreen
 
     fun createProfileScreen(): NativeScreen
 

@@ -3,9 +3,13 @@ import { useCallback } from 'react'
 
 import { LoadingState } from '@/components/LoadingState'
 import { usePresenter, useWatch } from '@/bridge/usePresenter'
+import { AppPreferencesProvider } from '@/app/AppPreferencesProvider'
 import { MainScreen } from '@/app/MainScreen'
+import { ContactSupportDialog } from '@/features/contact-support/ContactSupportDialog'
 import { DayScreen } from '@/features/day/DayScreen'
 import { DeleteNotesDialog } from '@/features/delete-notes/DeleteNotesDialog'
+import { AppLanguageDialog } from '@/features/preferences/AppLanguageDialog'
+import { ThemeSelectionDialog } from '@/features/preferences/ThemeSelectionDialog'
 import { ReadScreen } from '@/features/read/ReadScreen'
 import { NavigationHost, type ScreenControls } from '@/navigation/NavigationHost'
 import { UnsupportedRouteScreen } from '@/navigation/UnsupportedRouteScreen'
@@ -20,12 +24,15 @@ function renderScreen(route: JsRoute, controls: ScreenControls) {
 
 function renderDialog(route: JsRoute) {
   if (route.kind === 'delete_notes' && route.deleteNotes) return <DeleteNotesDialog route={route.deleteNotes} />
+  if (route.kind === 'theme') return <ThemeSelectionDialog />
+  if (route.kind === 'app_language') return <AppLanguageDialog />
+  if (route.kind === 'contact_support') return <ContactSupportDialog />
   return null
 }
 
 /**
  * The app: the screens of the shared back stack, which the presenters' ViewModels push and pop as on the other
- * platforms, with the browser's back and forward buttons moving through them.
+ * platforms, with the browser's back and forward buttons moving through them, in the stored theme and language.
  */
 export function App() {
   const navigation = usePresenter(() => new NavigationPresenter())
@@ -36,12 +43,14 @@ export function App() {
     navigation?.navigateBack()
   }, [navigation])
   return (
-    <div className="min-h-svh bg-background text-foreground">
-      {navigation && stack ? (
-        <NavigationHost stack={stack} renderScreen={renderScreen} renderDialog={renderDialog} onBack={onBack} />
-      ) : (
-        <LoadingState />
-      )}
-    </div>
+    <AppPreferencesProvider>
+      <div className="min-h-svh bg-background text-foreground">
+        {navigation && stack ? (
+          <NavigationHost stack={stack} renderScreen={renderScreen} renderDialog={renderDialog} onBack={onBack} />
+        ) : (
+          <LoadingState />
+        )}
+      </div>
+    </AppPreferencesProvider>
   )
 }

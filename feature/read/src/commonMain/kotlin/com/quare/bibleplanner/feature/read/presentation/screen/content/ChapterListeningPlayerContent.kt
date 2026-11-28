@@ -83,6 +83,7 @@ internal fun ChapterListeningPlayerContent(
         )
         SpeedCard(
             speed = uiState.speed,
+            speedOptions = uiState.speedOptions,
             onEvent = onEvent,
         )
         SleepTimerCard(

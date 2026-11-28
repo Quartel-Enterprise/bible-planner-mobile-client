@@ -129,6 +129,26 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   version, so the SwiftUI day opens the day study route from a row instead, and the analytics events only that card
   sends say so. `DayUiState.Loaded` offers `passageRows` and `dayIndex`, since Swift doesn't see `:core:plan` and a
   `Map` keyed by `Pair` reaches it with boxed keys.
+- The reader (`Read`) is a root route too, built with the `getReaderPane()` metadata so the verse selection and
+  study panel scenes still find it: tapping a verse selects it, and the shared selection panel (highlight, note,
+  share, copy) opens over the SwiftUI text. `createReadScreen` also gets a `NativeReadHost`, through which the
+  screen tells the Compose entry around it what only SwiftUI knows: its bottom bar's height (zero in vertical
+  reading), which the entry reserves with `ReserveBottomOverlayHeightEffect` so snackbars stay above the bar, and
+  the day completion banner, which keeps its Compose version over the reader (the same `RootDayCompletionBanner`
+  slot the shared reader gets) and sends its dismissal back through `NativeReadScreen`. `ReadHeaderUiModel.loadedVersionAbbreviation` unwraps the `Loadable` the framework doesn't
+  export. The reader fonts ship only in the Compose resources, so `NativeReaderFonts.load` hands Swift each font
+  file's bytes (`ReaderFont.fontResource` maps the setting to its file) and `ReaderFontRegistry` registers them with
+  Core Text; the closest system design stands in only while a font loads or when its file fails to.
+- Listening is drawn in SwiftUI too. The reader watches its own `ReadListeningViewModel` beside `ReadViewModel`
+  (`stateWatcher`, and `actionWatcher` for the sleep timer's notice), so the same remote config gate
+  (`ReadListeningUiState.isAvailable`) shows the listen buttons, the mini player, the word being read and the finish
+  offer. `:core:chapter_listening` is exported, since its status and sleep timer enums reach Swift through the
+  state. `ListeningPlayerUiModel` exposes its times as clock text and the word being read as plain offsets
+  (`spokenWordSpan`), because a `Duration` and an `IntRange` don't reach Swift usable. The player route's entry
+  keeps the sheet scene's `getSheetPane()` metadata, but its `NativeListeningPlayerScreen` presents a native page
+  sheet instead of a Compose one: `SheetExitAnimationEffect` asks it to slide the sheet away (`dismissSheet`) or back
+  (`presentSheet`), and a swipe down sends `OnDismiss`. The speed options and the slider's mapping of a fraction to a
+  verse live in `ChapterListeningPlayerViewModel` (`speedOptions`, `OnSeek(fraction)`), so both apps share them.
 
 ### Making a screen reachable from React
 
@@ -157,7 +177,7 @@ which React watches with `useAction`; an action that carries a value hands it to
 ### The React web app
 
 `web/` holds the React app: Vite, React and TypeScript (strict), Tailwind with the shadcn/ui tokens filled with the
-app's color scheme (light and dark follow `prefers-color-scheme`), shadcn/ui components in `src/components/ui`
+app's color schemes (light and dark, each in standard, medium and high contrast), shadcn/ui components in `src/components/ui`
 (`components.json`, so `npx shadcn add` works), ESLint and Vitest. It depends on the library
 `./gradlew :shared:jsBrowserProductionLibraryDistribution` builds in `shared/build/dist/js/productionLibrary`, as
 the local package `bibleplanner-shared` (`file:`), with its TypeScript definitions.
@@ -181,20 +201,27 @@ reuses a cleared ViewModel; `useWatch` mirrors a flow into React state (`null` u
 its watch on unmount. The hooks are tested with a fake presenter; the Kotlin side is exercised by the app.
 
 User-facing strings live in `src/i18n/messages.ts`, typed so every locale (en, pt-BR, es) has each one, with the
-translations the other UIs already use. `useMessages()` reads them; the locale is the first of the browser's
-languages the app has, and sets `<html lang>`. `RootErrorBoundary` shows a translated error with a retry instead of
+translations the other UIs already use. `useMessages()` reads them; the locale is the app language setting, and until
+it loads the first of the browser's languages the app has, and sets `<html lang>`. The theme and language sheets only
+store the user's choice, as on the other platforms, where the app root applies it: on the web `AppPreferencesProvider`
+watches `AppPreferencesPresenter` (the theme, the contrast and the app language's locale tag), gives the screens their
+locale, and sets `<html data-theme>` (the light or dark scheme, the system's for the system theme) and
+`<html data-contrast>`, which pick the tokens in `index.css`; an inline script in `index.html` paints the first frame
+in the system's scheme. Book names and titles come from the shared Compose resources, which keep following the
+browser's language until step 4. `RootErrorBoundary` shows a translated error with a retry instead of
 a blank page when a presenter throws (Koin failing to build its ViewModel, say).
 
 The app draws the shared back stack (`src/navigation`). `NavigationPresenter` is the web's host of `AppBackStack`, the
 JS analogue of `RootAppNavDisplay`: it has the stack follow the `Navigator`'s commands (one per page, so `App` keeps
 exactly one), tracks the destination on top, and reports the entries as `JsRoute`s: an `id` (a number each route keeps
 while it is on the stack, since a plain `object` route has no readable `toString()` on JS), a `kind` (`"main"`, `"day"`,
-`"delete_notes"`, `"read"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's arguments in the
-field named after its kind (`JsDayRoute`), which the screen's presenter takes back (`new DayPresenter(route.day)`), so TypeScript
+`"delete_notes"`, `"theme"`, `"app_language"`, `"contact_support"`, `"read"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's arguments in the field named
+after its kind (`JsDayRoute`), which the screen's presenter takes back (`new DayPresenter(route.day)`), so TypeScript
 never builds a route itself. The presenters' ViewModels push and pop through the `Navigator` exactly as on the other
 platforms; the web never reports a wide layout, so the study opens as a screen of its own, as on a phone.
 `NavigationHost` keeps every entry mounted, as each keeps its ViewModel elsewhere, shows the top screen with the dialog
-routes above it (`delete_notes`, an alert dialog), and gives a screen that comes back on top its scroll position and
+routes above it (`delete_notes`, an alert dialog, and the routes the other UIs draw as sheets, a `SheetDialog` with a
+Done button that only sends the dismiss event), and gives a screen that comes back on top its scroll position and
 focus. Radix portals dialogs and menus out of the hidden entry, so each entry tells its screen whether it is on top
 (`useIsTopScreen`), and a screen's own overlays close while it is covered (`useScreenOverlay` for a menu; the day's date
 editor dismisses its picker). A route the web doesn't draw yet shows `UnsupportedRouteScreen`, "not available on the web
@@ -205,12 +232,17 @@ can't follow is undone). The URL never changes, so a reload starts from the main
 
 The main route shows the main screen's tabs in its header and the selected tab below them: the Plans tab
 (`src/features/reading-plan`, over `ReadingPlanPresenter`) and the Books tab (`src/features/books`, over
-`BooksPresenter`) switch with plain state, which unmounts the hidden tab (so its presenter is disposed), and the profile
-tab stays a plain item. A day of the plan opens the Day screen (`src/features/day`, over `DayPresenter`), and a book its
+`BooksPresenter`) and the Profile tab (`src/features/profile`, over `ProfilePresenter`) switch with plain state, which
+unmounts the hidden tab (so its presenter is disposed). A day of the plan opens the Day screen (`src/features/day`, over `DayPresenter`), and a book its
 details route, which shows the placeholder until it is drawn. The Day screen follows the SwiftUI one: its notes field
 keeps what the user types and skips the state's echoes of it (`useNotesField`), the completed date is one form with the
 browser's date and time inputs that sends the ViewModel's two steps together, and the daily study, the chat and the
-reader open through the back stack. A passage opens the reader (`src/features/read`, over `ReadPresenter`): the chapter's
+reader open through the back stack. The Profile tab follows the SwiftUI one: every row sends its `UiEvent`, so the
+theme, app language and contact support sheets (`src/features/preferences`, `src/features/contact-support`) open
+through the back stack and the routes the web doesn't draw yet (login, the paywall, the account...) show the
+placeholder. The rows the shared state shows or hides per platform (checking for updates, the privacy options, dynamic
+colors in the theme sheet) follow it on JS, and links the ViewModels hand over open in a new tab (`openExternalLink`),
+a `mailto:` one in the email app. A passage opens the reader (`src/features/read`, over `ReadPresenter`): the chapter's
 text at the appearance settings' size and font (loaded from the shared Compose resources' font folder), its highlights
 and note icons, the read button and the chapters around in a bottom bar, the AI study card, and vertical reading,
 which asks for the chapters before and after as the page reaches its ends and keeps the text in place when one is
