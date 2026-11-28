@@ -73,6 +73,7 @@ internal fun chapterListeningPlayerUiState(
         chapterNumber = 2,
     ),
     speed = 1f,
+    speedOptions = listOf(0.75f, 1f, 1.25f, 1.5f, 2f),
     sleepTimer = ListeningSleepTimerUiModel(
         selectedOption = ListeningSleepTimerOption.OFF,
         remaining = null,

@@ -12,6 +12,7 @@ import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningSessio
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningSleepTimerModel
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningSleepTimerOption
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningStatusModel
+import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningVerseModel
 import com.quare.bibleplanner.core.chapterlistening.domain.usecase.GetListeningTimeUseCase
 import com.quare.bibleplanner.core.model.NavigationCommand
 import com.quare.bibleplanner.core.model.Navigator
@@ -32,6 +33,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -42,7 +44,9 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -60,6 +64,8 @@ internal class ChapterListeningPlayerViewModelTest {
         bookId = BookId.GEN,
         chapterNumber = 3,
     )
+
+    private val speedOptions = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)
 
     private lateinit var viewModel: ChapterListeningPlayerViewModel
     private lateinit var controller: FakeChapterListeningController
@@ -191,7 +197,7 @@ internal class ChapterListeningPlayerViewModelTest {
             ChapterListeningPlayerUiEvent.OnNextVerseClick,
             ChapterListeningPlayerUiEvent.OnPreviousChapterClick,
             ChapterListeningPlayerUiEvent.OnNextChapterClick,
-            ChapterListeningPlayerUiEvent.OnSeek(1),
+            ChapterListeningPlayerUiEvent.OnSeek(1f),
             ChapterListeningPlayerUiEvent.OnSpeedClick(1.25f),
             ChapterListeningPlayerUiEvent.OnSleepTimerClick(ListeningSleepTimerOption.END_OF_CHAPTER),
             ChapterListeningPlayerUiEvent.OnAutoNextToggle(false),
@@ -316,10 +322,146 @@ internal class ChapterListeningPlayerViewModelTest {
         assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
     }
 
+    @Test
+    fun `GIVEN a chapter of eleven verses WHEN seeking to the start THEN skips to the first verse`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(session = listeningSession(chapter = genesisOne).withVerseCount(11))
+
+            // When
+            viewModel.onEvent(ChapterListeningPlayerUiEvent.OnSeek(0f))
+
+            // Then
+            assertEquals(listOf("skipToVerse:0"), controller.calls)
+        }
+
+    @Test
+    fun `GIVEN a chapter of eleven verses WHEN seeking to the end THEN skips to the last verse`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(session = listeningSession(chapter = genesisOne).withVerseCount(11))
+
+            // When
+            viewModel.onEvent(ChapterListeningPlayerUiEvent.OnSeek(1f))
+
+            // Then
+            assertEquals(listOf("skipToVerse:10"), controller.calls)
+        }
+
+    @Test
+    fun `GIVEN a chapter of eleven verses WHEN seeking past the end THEN skips to the last verse`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(session = listeningSession(chapter = genesisOne).withVerseCount(11))
+
+            // When
+            viewModel.onEvent(ChapterListeningPlayerUiEvent.OnSeek(1.5f))
+
+            // Then
+            assertEquals(listOf("skipToVerse:10"), controller.calls)
+        }
+
+    @Test
+    fun `GIVEN a chapter of eleven verses WHEN seeking before the start THEN skips to the first verse`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(session = listeningSession(chapter = genesisOne).withVerseCount(11))
+
+            // When
+            viewModel.onEvent(ChapterListeningPlayerUiEvent.OnSeek(-0.5f))
+
+            // Then
+            assertEquals(listOf("skipToVerse:0"), controller.calls)
+        }
+
+    @Test
+    fun `GIVEN a chapter of eleven verses WHEN seeking to a middle fraction THEN skips to the verse it truncates to`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(session = listeningSession(chapter = genesisOne).withVerseCount(11))
+
+            // When
+            viewModel.onEvent(ChapterListeningPlayerUiEvent.OnSeek(0.37f))
+
+            // Then
+            assertEquals(listOf("skipToVerse:3"), controller.calls)
+        }
+
+    @Test
+    fun `GIVEN nothing playing WHEN seeking THEN skips nowhere`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario(session = null)
+
+        // When
+        viewModel.onEvent(ChapterListeningPlayerUiEvent.OnSeek(0.5f))
+
+        // Then
+        assertTrue(controller.calls.isEmpty())
+    }
+
+    @Test
+    fun `GIVEN a chapter whose verses are not loaded yet WHEN seeking THEN skips nowhere`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario(session = listeningSession(chapter = genesisOne).withVerseCount(0))
+
+        // When
+        viewModel.onEvent(ChapterListeningPlayerUiEvent.OnSeek(0.5f))
+
+        // Then
+        assertTrue(controller.calls.isEmpty())
+    }
+
+    @Test
+    fun `GIVEN a single verse chapter WHEN seeking near the end THEN skips to its only verse`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(session = listeningSession(chapter = genesisOne).withVerseCount(1))
+
+            // When
+            viewModel.onEvent(ChapterListeningPlayerUiEvent.OnSeek(0.9f))
+
+            // Then
+            assertEquals(listOf("skipToVerse:0"), controller.calls)
+        }
+
+    @Test
+    fun `GIVEN the controller not collected yet WHEN opening the player THEN already offers every speed`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(
+                session = listeningSession(chapter = genesisTwo),
+                isMainDispatcherPaused = true,
+            )
+
+            // When
+            val state = viewModel.uiState.value
+
+            // Then
+            assertNull(state.previousChapter)
+            assertEquals(speedOptions, state.speedOptions)
+        }
+
+    @Test
+    fun `GIVEN the player open WHEN the speed changes THEN still offers every speed`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario(session = listeningSession(chapter = genesisOne))
+
+        // When
+        controller.state.update { it.copy(settings = it.settings.copy(speed = 2f)) }
+
+        // Then
+        assertEquals(2f, viewModel.uiState.value.speed)
+        assertEquals(speedOptions, viewModel.uiState.value.speedOptions)
+    }
+
     private fun TestScope.prepareScenario(
         session: ListeningSessionModel?,
         access: ChapterListeningAccessModel = ChapterListeningAccessModel.Open,
+        isMainDispatcherPaused: Boolean = false,
     ) {
+        if (isMainDispatcherPaused) {
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        }
         controller = FakeChapterListeningController(
             session = session,
             readingOrder = listOf(genesisOne, genesisTwo, genesisThree),
@@ -361,3 +503,15 @@ internal class ChapterListeningPlayerViewModelTest {
         )[ChapterListeningPlayerViewModel::class]
     }
 }
+
+private fun ListeningSessionModel.withVerseCount(count: Int): ListeningSessionModel = copy(
+    verses = List(count) { index ->
+        ListeningVerseModel(
+            number = index + 1,
+            text = "verse ${index + 1}",
+            start = Duration.ZERO,
+            end = Duration.ZERO,
+            words = emptyList(),
+        )
+    },
+)

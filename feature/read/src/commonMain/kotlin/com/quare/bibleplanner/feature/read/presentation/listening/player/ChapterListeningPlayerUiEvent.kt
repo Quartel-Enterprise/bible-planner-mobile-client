@@ -39,8 +39,9 @@ sealed interface ChapterListeningPlayerUiEvent : UiEvent {
         override val analytics: EventAnalytics = chapterSkipAnalytics
     }
 
+    // Why: a fraction of the chapter, as a slider gives it; the ViewModel maps it to a verse of the chapter playing.
     data class OnSeek(
-        val verseIndex: Int,
+        val fraction: Float,
     ) : ChapterListeningPlayerUiEvent {
         override val analytics: EventAnalytics = createControlAnalytics(ListeningControl.SEEK)
     }

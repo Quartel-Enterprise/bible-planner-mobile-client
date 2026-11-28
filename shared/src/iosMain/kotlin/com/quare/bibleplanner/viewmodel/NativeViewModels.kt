@@ -3,11 +3,17 @@ package com.quare.bibleplanner.viewmodel
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.presentation.bridge.ViewModelHolder
+import com.quare.bibleplanner.feature.applanguage.presentation.AppLanguageViewModel
 import com.quare.bibleplanner.feature.books.presentation.viewmodel.BooksViewModel
+import com.quare.bibleplanner.feature.contactsupport.presentation.viewmodel.ContactSupportViewModel
 import com.quare.bibleplanner.feature.day.presentation.viewmodel.DayViewModel
 import com.quare.bibleplanner.feature.main.presentation.viewmodel.MainScreenViewModel
+import com.quare.bibleplanner.feature.profile.presentation.viewmodel.ProfileViewModel
 import com.quare.bibleplanner.feature.read.presentation.ReadViewModel
+import com.quare.bibleplanner.feature.read.presentation.listening.ReadListeningViewModel
+import com.quare.bibleplanner.feature.read.presentation.listening.player.ChapterListeningPlayerViewModel
 import com.quare.bibleplanner.feature.readingplan.presentation.viewmodel.ReadingPlanViewModel
+import com.quare.bibleplanner.feature.themeselection.presentation.ThemeSelectionViewModel
 import org.koin.core.parameter.parametersOf
 import org.koin.mp.KoinPlatform
 
@@ -33,6 +39,18 @@ object NativeViewModels {
     }
 
     @Throws(Exception::class)
+    fun createReadListening(route: ReadNavRoute): ViewModelHolder<ReadListeningViewModel> =
+        ViewModelHolder(ReadListeningViewModel::class) {
+            KoinPlatform.getKoin().get { parametersOf(route) }
+        }
+
+    @Throws(Exception::class)
+    fun createListeningPlayer(): ViewModelHolder<ChapterListeningPlayerViewModel> =
+        ViewModelHolder(ChapterListeningPlayerViewModel::class) {
+            KoinPlatform.getKoin().get()
+        }
+
+    @Throws(Exception::class)
     fun createMain(): ViewModelHolder<MainScreenViewModel> = ViewModelHolder(MainScreenViewModel::class) {
         KoinPlatform.getKoin().get()
     }
@@ -41,4 +59,26 @@ object NativeViewModels {
     fun createDay(route: DayNavRoute): ViewModelHolder<DayViewModel> = ViewModelHolder(DayViewModel::class) {
         KoinPlatform.getKoin().get { parametersOf(route) }
     }
+
+    @Throws(Exception::class)
+    fun createProfile(): ViewModelHolder<ProfileViewModel> = ViewModelHolder(ProfileViewModel::class) {
+        KoinPlatform.getKoin().get()
+    }
+
+    @Throws(Exception::class)
+    fun createThemeSelection(): ViewModelHolder<ThemeSelectionViewModel> =
+        ViewModelHolder(ThemeSelectionViewModel::class) {
+            KoinPlatform.getKoin().get()
+        }
+
+    @Throws(Exception::class)
+    fun createAppLanguage(): ViewModelHolder<AppLanguageViewModel> = ViewModelHolder(AppLanguageViewModel::class) {
+        KoinPlatform.getKoin().get()
+    }
+
+    @Throws(Exception::class)
+    fun createContactSupport(): ViewModelHolder<ContactSupportViewModel> =
+        ViewModelHolder(ContactSupportViewModel::class) {
+            KoinPlatform.getKoin().get()
+        }
 }
