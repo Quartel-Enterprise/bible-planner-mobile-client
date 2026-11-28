@@ -6,6 +6,7 @@ import com.quare.bibleplanner.core.model.loginwarning.LoginWarningReason
 import com.quare.bibleplanner.core.model.route.CongratsNavRoute
 import com.quare.bibleplanner.core.model.route.LoginWarningNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallNavRoute
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
@@ -55,6 +56,11 @@ class PaywallViewModel internal constructor(
 
     val uiAction: SharedFlow<PaywallUiAction>
         field = MutableSharedFlow<PaywallUiAction>()
+
+    // Why: SwiftUI can't collect a Flow; it observes the screen through these, built only when it asks for them.
+    val stateWatcher: FlowWatcher<PaywallUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
+
+    val actionWatcher: FlowWatcher<PaywallUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     private val storeName: String = when {
         platform.isDesktop() -> DESKTOP_STORE_NAME

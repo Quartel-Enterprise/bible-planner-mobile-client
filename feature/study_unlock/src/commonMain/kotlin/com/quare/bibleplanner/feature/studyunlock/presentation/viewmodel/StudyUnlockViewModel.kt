@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.PaywallNavRoute
 import com.quare.bibleplanner.core.model.route.StudyUnlockNavRoute
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.ads.domain.model.RewardedAdAvailability
 import com.quare.bibleplanner.core.provider.ads.domain.model.RewardedAdFailureReason
 import com.quare.bibleplanner.core.provider.ads.domain.model.RewardedAdResult
@@ -37,6 +38,9 @@ class StudyUnlockViewModel internal constructor(
                 videoState = StudyUnlockVideoState.LOADING,
             ),
         )
+
+    // Why: SwiftUI can't collect a Flow; it observes the screen through this, built only when it asks for it.
+    val stateWatcher: FlowWatcher<StudyUnlockUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
 
     private val surfaceParams: Map<String, Any> = mapOf(AnalyticsParams.SURFACE to route.surface.key)
 

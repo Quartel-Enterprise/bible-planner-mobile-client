@@ -19,6 +19,7 @@ import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.core.model.route.AnnotationsNavRoute
 import com.quare.bibleplanner.core.model.route.ChapterListeningPlayerNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
+import com.quare.bibleplanner.core.model.route.PaywallNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.ReleaseNotesNavRoute
 import com.quare.bibleplanner.core.model.route.getDayStudyMainPane
@@ -50,6 +51,14 @@ internal class IosNativeEntryProvider(
             metadata = getDayStudyMainPane(),
         ) {
             NativeDayContent(route = key)
+        }
+
+        is PaywallNavRoute -> NavEntry(key) {
+            NativeScreenContent(
+                key = PAYWALL_KEY,
+                createScreen = { screenFactory.createPaywallScreen(key) },
+                modifier = Modifier.fillMaxSize(),
+            )
         }
 
         // Why: the verse selection and study panel scenes find the reader by this metadata.
@@ -163,6 +172,7 @@ internal class IosNativeEntryProvider(
     private companion object {
         const val LISTENING_PLAYER_KEY = "native_listening_player_screen"
         const val DAY_KEY = "native_day_screen"
+        const val PAYWALL_KEY = "native_paywall_screen"
         const val READ_KEY = "native_read_screen"
         const val BANNER_HORIZONTAL_PADDING = 12
         const val BANNER_BOTTOM_SPACING = 12

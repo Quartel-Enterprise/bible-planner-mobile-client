@@ -1,8 +1,12 @@
 package com.quare.bibleplanner.nativeui
 
+import com.quare.bibleplanner.core.model.route.AddNotesFreeWarningNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
+import com.quare.bibleplanner.core.model.route.PaywallNavRoute
+import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.RenameDeviceNavRoute
+import com.quare.bibleplanner.core.model.route.StudyUnlockNavRoute
 import com.quare.bibleplanner.core.model.route.VerseNoteNavRoute
 
 /*
@@ -30,6 +34,22 @@ interface NativeScreenFactory {
     fun createAppLanguageScreen(): NativeSheetScreen
 
     fun createContactSupportScreen(): NativeSheetScreen
+
+    fun createPaywallScreen(route: PaywallNavRoute): NativeScreen
+
+    fun createPaywallTeaserScreen(route: PaywallTeaserNavRoute): NativeSheetScreen
+
+    fun createStudyUnlockScreen(route: StudyUnlockNavRoute): NativeSheetScreen
+
+    fun createAddNotesFreeWarningScreen(route: AddNotesFreeWarningNavRoute): NativeSheetScreen
+
+    fun createCongratsScreen(): NativeSheetScreen
+
+    fun createSubscriptionDetailsScreen(close: () -> Unit): NativeSheetScreen
+
+    fun createDonationScreen(): NativeSheetScreen
+
+    fun createPixQrScreen(): NativeSheetScreen
 
     fun createAccountDetailsScreen(): NativeSheetScreen
 
