@@ -19,6 +19,8 @@ import com.quare.bibleplanner.feature.logout.presentation.viewmodel.LogoutViewMo
 import com.quare.bibleplanner.feature.main.presentation.viewmodel.MainScreenViewModel
 import com.quare.bibleplanner.feature.profile.presentation.viewmodel.ProfileViewModel
 import com.quare.bibleplanner.feature.read.presentation.ReadViewModel
+import com.quare.bibleplanner.feature.read.presentation.listening.ReadListeningViewModel
+import com.quare.bibleplanner.feature.read.presentation.listening.player.ChapterListeningPlayerViewModel
 import com.quare.bibleplanner.feature.readingplan.presentation.viewmodel.ReadingPlanViewModel
 import com.quare.bibleplanner.feature.themeselection.presentation.ThemeSelectionViewModel
 import org.koin.core.parameter.parametersOf
@@ -44,6 +46,18 @@ object NativeViewModels {
     fun createRead(route: ReadNavRoute): ViewModelHolder<ReadViewModel> = ViewModelHolder(ReadViewModel::class) {
         KoinPlatform.getKoin().get { parametersOf(route) }
     }
+
+    @Throws(Exception::class)
+    fun createReadListening(route: ReadNavRoute): ViewModelHolder<ReadListeningViewModel> =
+        ViewModelHolder(ReadListeningViewModel::class) {
+            KoinPlatform.getKoin().get { parametersOf(route) }
+        }
+
+    @Throws(Exception::class)
+    fun createListeningPlayer(): ViewModelHolder<ChapterListeningPlayerViewModel> =
+        ViewModelHolder(ChapterListeningPlayerViewModel::class) {
+            KoinPlatform.getKoin().get()
+        }
 
     @Throws(Exception::class)
     fun createMain(): ViewModelHolder<MainScreenViewModel> = ViewModelHolder(MainScreenViewModel::class) {
