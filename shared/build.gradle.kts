@@ -101,6 +101,11 @@ kotlin {
             dependencies {
                 // Why: the delete notes dialog the React day opens; commonMain reaches it only through :core:navigation.
                 implementation(projects.feature.deleteNotes)
+                // Why: the Profile tab and the contact support sheet it opens, which commonMain reaches the same way.
+                implementation(projects.feature.profile)
+                implementation(projects.feature.contactSupport)
+                // Why: the signed in user the contact support state carries.
+                implementation(projects.core.user)
                 // Why: the release notes' relative dates and the study suggestion's Loadable settings, which the
                 // presenters unwrap into plain values.
                 implementation(projects.core.date)

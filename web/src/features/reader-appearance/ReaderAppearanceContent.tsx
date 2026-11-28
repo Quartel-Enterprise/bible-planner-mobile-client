@@ -151,12 +151,12 @@ export function ReaderAppearanceContent({
   appearance: ReaderAppearance | null
   events: ReaderAppearanceEvents
 }) {
-  const { readerAppearance: strings, sheet } = useMessages()
+  const { readerAppearance: strings, preferences } = useMessages()
   const once = useOnce()
   return (
     <SheetDialog
       title={strings.title}
-      doneLabel={sheet.done}
+      doneLabel={preferences.done}
       onDismiss={() => {
         once(() => {
           events.handleDismiss()

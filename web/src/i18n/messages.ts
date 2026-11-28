@@ -148,6 +148,119 @@ export interface UnsupportedRouteMessages {
   back: string
 }
 
+/** The theme, contrast and color scheme keys the presenters give ("dark", "medium", "high_contrast"). */
+export type ThemeKey = 'light' | 'dark' | 'system'
+export type ContrastKey = 'standard' | 'medium' | 'high'
+export type ColorSchemeKey = 'dynamic_colors' | 'standard_contrast' | 'medium_contrast' | 'high_contrast'
+
+/** The profile's snackbars, by the key ProfilePresenter gives. */
+export type ProfileMessageKey =
+  | 'no_progress_to_delete'
+  | 'login_requires_internet'
+  | 'logout_requires_internet'
+  | 'delete_account_requires_internet'
+  | 'up_to_date'
+  | 'update_check_failed'
+
+/** The Profile tab, from the SwiftUI screen's Profile.strings and Profile.stringsdict. */
+export interface ProfileMessages {
+  title: string
+  preferences: string
+  themeOption: string
+  appLanguageOption: string
+  bibleVersionOption: string
+  startDate: string
+  studySuggestionOption: string
+  studySuggestion: { dialog: string; banner: string; disabled: string }
+  supportSection: string
+  contactSupportOption: string
+  rateAppOption: string
+  appSection: string
+  checkForUpdatesOption: string
+  checkForUpdatesChecking: string
+  checkForUpdatesSubtitle: (version: string) => string
+  releaseNotesOption: string
+  releaseNotesSubtitle: string
+  socialSection: string
+  instagram: string
+  accountDataSection: string
+  deleteProgressOption: string
+  deleteProgressSubtitle: string
+  deleteAccountOption: string
+  deleteAccountSubtitle: string
+  logout: string
+  privacyPolicy: string
+  termsOfService: string
+  privacyOptions: string
+  appVersion: (version: string) => string
+  proAndSupport: string
+  proSection: string
+  becomePro: string
+  becomeProSubtitle: string
+  youArePro: string
+  proDescription: string
+  donateOption: string
+  donateSubtitle: string
+  themes: Record<ThemeKey, string>
+  colorSchemes: Record<ColorSchemeKey, string>
+  todayDate: (date: string) => string
+  loggedOutTitle: string
+  loggedOutSubtitle: string
+  noName: string
+  editProfile: string
+  photo: string
+  accountErrorTitle: string
+  accountErrorSubtitle: string
+  signIn: string
+  annotationsOption: string
+  annotationsSummaryEmpty: string
+  highlightCount: Plural
+  savedCount: Plural
+  noteCount: Plural
+  otherVersionCount: (count: number, version: string) => string
+  messages: Record<ProfileMessageKey, string>
+  ok: string
+}
+
+/** The theme and app language sheets, from the SwiftUI sheets' Preferences.strings. */
+export interface PreferencesMessages {
+  themeTitle: string
+  appearance: string
+  themes: Record<ThemeKey, string>
+  dynamicColors: string
+  dynamicColorsInfo: string
+  contrast: string
+  contrasts: Record<ContrastKey, string>
+  themeSyncDescription: string
+  languageTitle: string
+  languageSyncDescription: string
+  syncTitle: string
+  done: string
+}
+
+/** The platforms the support email names, by the key ContactSupportPresenter gives. */
+export type PlatformKey = 'android' | 'ios' | 'desktop' | 'web'
+
+/** The contact support sheet, from the SwiftUI sheet's ContactSupport.strings. */
+export interface ContactSupportMessages {
+  title: string
+  description: string
+  emailTo: string
+  diagnosticsHeader: string
+  appVersionLabel: string
+  platformLabel: string
+  languageLabel: string
+  accountLabel: string
+  subscriptionLabel: string
+  accountNotConnected: string
+  subscriptions: { free: string; pro: string }
+  platforms: Record<PlatformKey, string>
+  openEmail: string
+  copyEmail: string
+  emailCopied: string
+  done: string
+}
+
 /** Every user-facing string of the React app. A missing translation is a type error. */
 export interface Messages {
   appName: string
@@ -166,7 +279,11 @@ export interface Messages {
   day: DayMessages
   deleteNotes: DeleteNotesMessages
   unsupportedRoute: UnsupportedRouteMessages
-  sheet: SheetMessages
+  profile: ProfileMessages
+  preferences: PreferencesMessages
+  contactSupport: ContactSupportMessages
+  /** Each language in the UI's language, as the app language sheet lists them. */
+  languageNames: Record<Locale, string>
   releaseNotes: ReleaseNotesMessages
   bibleVersion: BibleVersionMessages
   editPlanStartDate: EditPlanStartDateMessages
@@ -187,7 +304,9 @@ function plural(locale: Locale, one: (count: number) => string, other: (count: n
  * strings.xml (the view options, completed, progress, count and empty state from the SwiftUI screen's Books.strings),
  * day from the SwiftUI screen's Day.strings and Day.stringsdict, and deleteNotes from android/feature/delete_notes'
  * strings.xml. The unsupported route's title extends feature/release_notes' release_notes_tag_upcoming ("Not available
- * yet"), and its message and back come from the web and Day.strings.
+ * yet"), and its message and back come from the web and Day.strings. profile comes from the SwiftUI screen's
+ * Profile.strings and Profile.stringsdict, preferences and languageNames from the SwiftUI sheets' Preferences.strings,
+ * and contactSupport from ContactSupport.strings.
  */
 export const messages: Record<Locale, Messages> = {
   en: {
@@ -360,7 +479,124 @@ export const messages: Record<Locale, Messages> = {
       message: 'For now, this screen is only in the app.',
       back: 'Back',
     },
-    sheet: { done: 'Done' },
+    profile: {
+      title: 'Profile',
+      preferences: 'Preferences',
+      themeOption: 'Theme',
+      appLanguageOption: 'Language',
+      bibleVersionOption: 'Bible version',
+      startDate: 'Plan start date',
+      studySuggestionOption: 'Study suggestion',
+      studySuggestion: { dialog: 'Enabled · prominent notice', banner: 'Enabled · discreet banner', disabled: 'Disabled' },
+      supportSection: 'Support & comments',
+      contactSupportOption: 'Contact support',
+      rateAppOption: 'Rate the app',
+      appSection: 'App',
+      checkForUpdatesOption: 'Check for updates',
+      checkForUpdatesChecking: 'Checking…',
+      checkForUpdatesSubtitle: (version) => `Version ${version}`,
+      releaseNotesOption: 'Release Notes',
+      releaseNotesSubtitle: 'See what changed',
+      socialSection: 'Social',
+      instagram: 'Instagram',
+      accountDataSection: 'Account and data',
+      deleteProgressOption: 'Delete all progress',
+      deleteProgressSubtitle: 'Your account and subscription are kept',
+      deleteAccountOption: 'Delete account',
+      deleteAccountSubtitle: 'Permanently removes your account and all data',
+      logout: 'Sign out',
+      privacyPolicy: 'Privacy Policy',
+      termsOfService: 'Terms of Service',
+      privacyOptions: 'Privacy options',
+      appVersion: (version) => `Version ${version}`,
+      proAndSupport: 'Pro & Support',
+      proSection: 'Pro',
+      becomePro: 'Become Pro',
+      becomeProSubtitle: 'Unlock exclusive features & support our mission.',
+      youArePro: 'You\'re Pro',
+      proDescription: 'Thank you for your support!',
+      donateOption: 'Donate',
+      donateSubtitle: 'Support our work and help us keep the development.',
+      themes: { light: 'Light', dark: 'Dark', system: 'System Default' },
+      colorSchemes: {
+        dynamic_colors: 'Dynamic colors',
+        standard_contrast: 'Standard Contrast',
+        medium_contrast: 'Medium Contrast',
+        high_contrast: 'High Contrast',
+      },
+      todayDate: (date) => `Today, ${date}`,
+      loggedOutTitle: 'You\'re not logged in',
+      loggedOutSubtitle: 'Log in for a better experience.',
+      noName: 'User',
+      editProfile: 'Edit profile',
+      photo: 'Profile photo',
+      accountErrorTitle: 'Error',
+      accountErrorSubtitle: 'There was an error while logging in.',
+      signIn: 'Sign in',
+      annotationsOption: 'Annotations',
+      annotationsSummaryEmpty: 'Highlights, saved verses and notes',
+      highlightCount: plural(
+        'en',
+        (count) => `${String(count)} highlight`,
+        (count) => `${String(count)} highlights`,
+      ),
+      savedCount: plural(
+        'en',
+        (count) => `${String(count)} saved`,
+        (count) => `${String(count)} saved`,
+      ),
+      noteCount: plural(
+        'en',
+        (count) => `${String(count)} note`,
+        (count) => `${String(count)} notes`,
+      ),
+      otherVersionCount: (count, version) =>
+        new Intl.PluralRules('en').select(count) === 'one'
+          ? `${String(count)} mark in ${version}`
+          : `${String(count)} marks in ${version}`,
+      messages: {
+        no_progress_to_delete: 'No progress to delete',
+        login_requires_internet: 'You need an internet connection to sign in',
+        logout_requires_internet: 'You need an internet connection to sign out safely',
+        delete_account_requires_internet: 'Connect to the internet to delete your account',
+        up_to_date: 'You\'re already on the latest version',
+        update_check_failed: 'Couldn\'t check for updates. Check your connection and try again.',
+      },
+      ok: 'OK',
+    },
+    preferences: {
+      themeTitle: 'Theme',
+      appearance: 'Appearance',
+      themes: { light: 'Light', dark: 'Dark', system: 'System' },
+      dynamicColors: 'Dynamic colors',
+      dynamicColorsInfo: 'Information',
+      contrast: 'Contrast',
+      contrasts: { standard: 'Standard', medium: 'Medium', high: 'High' },
+      themeSyncDescription: 'Saves your theme to your account and applies it to all your devices',
+      languageTitle: 'App Language',
+      languageSyncDescription: 'Keep your language the same on all your devices',
+      syncTitle: 'Sync across devices',
+      done: 'Done',
+    },
+    contactSupport: {
+      title: 'Contact support',
+      description: 'We\'ll open your email app with a ready message. Just describe the issue and send — support is 100% human, handled by real people.',
+      emailTo: 'To',
+      diagnosticsHeader: 'Will be included in the email',
+      appVersionLabel: 'App version',
+      platformLabel: 'Platform',
+      languageLabel: 'Language',
+      accountLabel: 'Account',
+      subscriptionLabel: 'Subscription',
+      accountNotConnected: 'Not connected',
+      subscriptions: { free: 'Free', pro: 'Pro' },
+      platforms: { android: 'Android', ios: 'iOS', desktop: 'Desktop', web: 'Web' },
+      openEmail: 'Open email',
+      copyEmail: 'Copy email address',
+      emailCopied: 'Email copied to clipboard',
+      done: 'Done',
+    },
+    languageNames: { en: 'English', 'pt-BR': 'Portuguese (Brazil)', es: 'Spanish' },
     releaseNotes: {
       title: 'Release Notes',
       back: 'Back',
@@ -411,7 +647,6 @@ export const messages: Record<Locale, Messages> = {
       loadError:
         'We were unable to download the Bible versions to your device. Please check your internet connection and try again.',
       tryAgain: 'Try Again',
-      languages: { ENGLISH: 'English', PORTUGUESE_BRAZIL: 'Portuguese (Brazil)', SPANISH: 'Spanish' },
     },
     editPlanStartDate: { title: 'Plan start date', ok: 'OK', cancel: 'Cancel' },
     studySuggestion: {
@@ -438,7 +673,6 @@ export const messages: Record<Locale, Messages> = {
         disabled: "You won't see the suggestion anymore when you finish the day",
         mode_blocked: 'Enable the suggestion to choose how it appears',
       },
-      syncTitle: 'Sync across devices',
       syncDescription: 'Saves your study suggestion setting to your account and applies it to all your devices',
       ok: 'OK',
     },
@@ -635,7 +869,124 @@ export const messages: Record<Locale, Messages> = {
       message: 'Por enquanto, esta tela só está no app.',
       back: 'Voltar',
     },
-    sheet: { done: 'OK' },
+    profile: {
+      title: 'Perfil',
+      preferences: 'Preferências',
+      themeOption: 'Tema',
+      appLanguageOption: 'Idioma',
+      bibleVersionOption: 'Versão da Bíblia',
+      startDate: 'Data de início do plano',
+      studySuggestionOption: 'Sugestão de estudo',
+      studySuggestion: { dialog: 'Ativada · aviso em destaque', banner: 'Ativada · banner discreto', disabled: 'Desativada' },
+      supportSection: 'Suporte e comentários',
+      contactSupportOption: 'Contatar suporte',
+      rateAppOption: 'Avaliar o app',
+      appSection: 'App',
+      checkForUpdatesOption: 'Buscar atualizações',
+      checkForUpdatesChecking: 'Buscando…',
+      checkForUpdatesSubtitle: (version) => `Versão ${version}`,
+      releaseNotesOption: 'Notas de Atualização',
+      releaseNotesSubtitle: 'Veja o que mudou',
+      socialSection: 'Social',
+      instagram: 'Instagram',
+      accountDataSection: 'Conta e dados',
+      deleteProgressOption: 'Apagar todo o progresso',
+      deleteProgressSubtitle: 'Sua conta e assinatura são mantidas',
+      deleteAccountOption: 'Excluir conta',
+      deleteAccountSubtitle: 'Remove permanentemente sua conta e todos os dados',
+      logout: 'Sair',
+      privacyPolicy: 'Política de Privacidade',
+      termsOfService: 'Termos de Serviço',
+      privacyOptions: 'Opções de privacidade',
+      appVersion: (version) => `Versão ${version}`,
+      proAndSupport: 'Pro e Suporte',
+      proSection: 'Pro',
+      becomePro: 'Seja Pro',
+      becomeProSubtitle: 'Desbloqueie recursos exclusivos e apoie nossa missão.',
+      youArePro: 'Você é Pro',
+      proDescription: 'Obrigado pelo seu apoio!',
+      donateOption: 'Doar',
+      donateSubtitle: 'Apoie nosso trabalho e nos ajude a manter o desenvolvimento.',
+      themes: { light: 'Claro', dark: 'Escuro', system: 'Padrão do sistema' },
+      colorSchemes: {
+        dynamic_colors: 'Cores dinâmicas',
+        standard_contrast: 'Contraste padrão',
+        medium_contrast: 'Contraste médio',
+        high_contrast: 'Alto contraste',
+      },
+      todayDate: (date) => `Hoje, ${date}`,
+      loggedOutTitle: 'Você não está logado',
+      loggedOutSubtitle: 'Faça login para ter uma melhor experiência.',
+      noName: 'Usuário',
+      editProfile: 'Editar perfil',
+      photo: 'Foto do perfil',
+      accountErrorTitle: 'Erro',
+      accountErrorSubtitle: 'Ocorreu um erro ao entrar na sua conta.',
+      signIn: 'Entrar',
+      annotationsOption: 'Marcações',
+      annotationsSummaryEmpty: 'Destaques, versículos salvos e anotações',
+      highlightCount: plural(
+        'pt-BR',
+        (count) => `${String(count)} destaque`,
+        (count) => `${String(count)} destaques`,
+      ),
+      savedCount: plural(
+        'pt-BR',
+        (count) => `${String(count)} salvo`,
+        (count) => `${String(count)} salvos`,
+      ),
+      noteCount: plural(
+        'pt-BR',
+        (count) => `${String(count)} anotação`,
+        (count) => `${String(count)} anotações`,
+      ),
+      otherVersionCount: (count, version) =>
+        new Intl.PluralRules('pt-BR').select(count) === 'one'
+          ? `${String(count)} marcação em ${version}`
+          : `${String(count)} marcações em ${version}`,
+      messages: {
+        no_progress_to_delete: 'Não há progresso para excluir',
+        login_requires_internet: 'Você precisa de internet para entrar',
+        logout_requires_internet: 'Você precisa de internet para sair com segurança',
+        delete_account_requires_internet: 'Conecte-se à internet para excluir sua conta',
+        up_to_date: 'Você já está na versão mais recente',
+        update_check_failed: 'Não foi possível buscar atualizações. Verifique sua conexão e tente de novo.',
+      },
+      ok: 'OK',
+    },
+    preferences: {
+      themeTitle: 'Tema',
+      appearance: 'Aparência',
+      themes: { light: 'Claro', dark: 'Escuro', system: 'Sistema' },
+      dynamicColors: 'Cores dinâmicas',
+      dynamicColorsInfo: 'Informação',
+      contrast: 'Contraste',
+      contrasts: { standard: 'Padrão', medium: 'Médio', high: 'Alto' },
+      themeSyncDescription: 'Salva seu tema na conta e aplica em todos os aparelhos',
+      languageTitle: 'Idioma do Aplicativo',
+      languageSyncDescription: 'Mantenha seu idioma igual em todos os seus dispositivos',
+      syncTitle: 'Sincronizar entre dispositivos',
+      done: 'OK',
+    },
+    contactSupport: {
+      title: 'Contatar suporte',
+      description: 'Vamos abrir seu app de e-mail com uma mensagem pronta. É só descrever o problema e enviar — o atendimento é 100% humanizado, feito por pessoas de verdade.',
+      emailTo: 'Para',
+      diagnosticsHeader: 'Será incluído no e-mail',
+      appVersionLabel: 'Versão do app',
+      platformLabel: 'Plataforma',
+      languageLabel: 'Idioma',
+      accountLabel: 'Conta',
+      subscriptionLabel: 'Assinatura',
+      accountNotConnected: 'Não conectada',
+      subscriptions: { free: 'Gratuita', pro: 'Pro' },
+      platforms: { android: 'Android', ios: 'iOS', desktop: 'Desktop', web: 'Web' },
+      openEmail: 'Abrir e-mail',
+      copyEmail: 'Copiar endereço de e-mail',
+      emailCopied: 'E-mail copiado para a área de transferência',
+      done: 'OK',
+    },
+    languageNames: { en: 'Inglês', 'pt-BR': 'Português (Brasil)', es: 'Espanhol' },
     releaseNotes: {
       title: 'Notas de Atualização',
       back: 'Voltar',
@@ -686,7 +1037,6 @@ export const messages: Record<Locale, Messages> = {
       loadError:
         'Não foi possível baixar as versões da Bíblia para o seu dispositivo. Verifique sua conexão com a internet e tente novamente.',
       tryAgain: 'Tentar Novamente',
-      languages: { ENGLISH: 'Inglês', PORTUGUESE_BRAZIL: 'Português (Brasil)', SPANISH: 'Espanhol' },
     },
     editPlanStartDate: { title: 'Data de início do plano', ok: 'OK', cancel: 'Cancelar' },
     studySuggestion: {
@@ -713,7 +1063,6 @@ export const messages: Record<Locale, Messages> = {
         disabled: 'Você não verá mais a sugestão ao concluir o dia',
         mode_blocked: 'Ative a sugestão para escolher como ela aparece',
       },
-      syncTitle: 'Sincronizar entre dispositivos',
       syncDescription: 'Salva sua sugestão de estudo na conta e aplica em todos os aparelhos',
       ok: 'OK',
     },
@@ -910,7 +1259,124 @@ export const messages: Record<Locale, Messages> = {
       message: 'Por ahora, esta pantalla solo está en la app.',
       back: 'Volver',
     },
-    sheet: { done: 'OK' },
+    profile: {
+      title: 'Perfil',
+      preferences: 'Preferencias',
+      themeOption: 'Tema',
+      appLanguageOption: 'Idioma',
+      bibleVersionOption: 'Versión de la Biblia',
+      startDate: 'Fecha de inicio del plan',
+      studySuggestionOption: 'Sugerencia de estudio',
+      studySuggestion: { dialog: 'Activada · aviso destacado', banner: 'Activada · banner discreto', disabled: 'Desactivada' },
+      supportSection: 'Soporte y comentarios',
+      contactSupportOption: 'Contactar soporte',
+      rateAppOption: 'Valorar la app',
+      appSection: 'App',
+      checkForUpdatesOption: 'Buscar actualizaciones',
+      checkForUpdatesChecking: 'Buscando…',
+      checkForUpdatesSubtitle: (version) => `Versión ${version}`,
+      releaseNotesOption: 'Notas de la Versión',
+      releaseNotesSubtitle: 'Mira qué cambió',
+      socialSection: 'Social',
+      instagram: 'Instagram',
+      accountDataSection: 'Cuenta y datos',
+      deleteProgressOption: 'Eliminar todo el progreso',
+      deleteProgressSubtitle: 'Tu cuenta y suscripción se mantienen',
+      deleteAccountOption: 'Eliminar cuenta',
+      deleteAccountSubtitle: 'Elimina permanentemente tu cuenta y todos los datos',
+      logout: 'Cerrar sesión',
+      privacyPolicy: 'Política de Privacidad',
+      termsOfService: 'Términos de Servicio',
+      privacyOptions: 'Opciones de privacidad',
+      appVersion: (version) => `Versión ${version}`,
+      proAndSupport: 'Pro y Soporte',
+      proSection: 'Pro',
+      becomePro: 'Hazte Pro',
+      becomeProSubtitle: 'Desbloquea funciones exclusivas y apoya nuestra misión.',
+      youArePro: 'Eres Pro',
+      proDescription: '¡Gracias por tu apoyo!',
+      donateOption: 'Donar',
+      donateSubtitle: 'Apoya nuestro trabajo y ayúdanos a mantener el desarrollo.',
+      themes: { light: 'Claro', dark: 'Oscuro', system: 'Predeterminado del sistema' },
+      colorSchemes: {
+        dynamic_colors: 'Colores dinámicos',
+        standard_contrast: 'Contraste estándar',
+        medium_contrast: 'Contraste medio',
+        high_contrast: 'Contraste alto',
+      },
+      todayDate: (date) => `Hoy, ${date}`,
+      loggedOutTitle: 'No has iniciado sesión',
+      loggedOutSubtitle: 'Inicia sesión para disfrutar de una mejor experiencia.',
+      noName: 'Usuario',
+      editProfile: 'Editar perfil',
+      photo: 'Foto de perfil',
+      accountErrorTitle: 'Error',
+      accountErrorSubtitle: 'Se produjo un error al iniciar sesión.',
+      signIn: 'Iniciar sesión',
+      annotationsOption: 'Anotaciones',
+      annotationsSummaryEmpty: 'Destacados, versículos guardados y notas',
+      highlightCount: plural(
+        'es',
+        (count) => `${String(count)} destacado`,
+        (count) => `${String(count)} destacados`,
+      ),
+      savedCount: plural(
+        'es',
+        (count) => `${String(count)} guardado`,
+        (count) => `${String(count)} guardados`,
+      ),
+      noteCount: plural(
+        'es',
+        (count) => `${String(count)} nota`,
+        (count) => `${String(count)} notas`,
+      ),
+      otherVersionCount: (count, version) =>
+        new Intl.PluralRules('es').select(count) === 'one'
+          ? `${String(count)} marca en ${version}`
+          : `${String(count)} marcas en ${version}`,
+      messages: {
+        no_progress_to_delete: 'No hay progreso para eliminar',
+        login_requires_internet: 'Necesitas conexión a internet para iniciar sesión',
+        logout_requires_internet: 'Necesitas conexión a internet para cerrar sesión de forma segura',
+        delete_account_requires_internet: 'Conéctate a internet para eliminar tu cuenta',
+        up_to_date: 'Ya tienes la versión más reciente',
+        update_check_failed: 'No se pudo buscar actualizaciones. Revisa tu conexión e inténtalo de nuevo.',
+      },
+      ok: 'OK',
+    },
+    preferences: {
+      themeTitle: 'Tema',
+      appearance: 'Apariencia',
+      themes: { light: 'Claro', dark: 'Oscuro', system: 'Sistema' },
+      dynamicColors: 'Colores dinámicos',
+      dynamicColorsInfo: 'Información',
+      contrast: 'Contraste',
+      contrasts: { standard: 'Estándar', medium: 'Medio', high: 'Alto' },
+      themeSyncDescription: 'Guarda tu tema en tu cuenta y lo aplica en todos tus dispositivos',
+      languageTitle: 'Idioma de la Aplicación',
+      languageSyncDescription: 'Mantén tu idioma igual en todos tus dispositivos',
+      syncTitle: 'Sincronizar entre dispositivos',
+      done: 'OK',
+    },
+    contactSupport: {
+      title: 'Contactar soporte',
+      description: 'Abriremos tu app de correo con un mensaje listo. Solo describe el problema y envíalo — la atención es 100% humana, realizada por personas reales.',
+      emailTo: 'Para',
+      diagnosticsHeader: 'Se incluirá en el correo',
+      appVersionLabel: 'Versión de la app',
+      platformLabel: 'Plataforma',
+      languageLabel: 'Idioma',
+      accountLabel: 'Cuenta',
+      subscriptionLabel: 'Suscripción',
+      accountNotConnected: 'No conectada',
+      subscriptions: { free: 'Gratuita', pro: 'Pro' },
+      platforms: { android: 'Android', ios: 'iOS', desktop: 'Escritorio', web: 'Web' },
+      openEmail: 'Abrir correo',
+      copyEmail: 'Copiar dirección de correo',
+      emailCopied: 'Correo copiado al portapapeles',
+      done: 'OK',
+    },
+    languageNames: { en: 'Inglés', 'pt-BR': 'Portugués (Brasil)', es: 'Español' },
     releaseNotes: {
       title: 'Notas de la Versión',
       back: 'Volver',
@@ -961,7 +1427,6 @@ export const messages: Record<Locale, Messages> = {
       loadError:
         'No pudimos descargar las versiones de la Biblia a su dispositivo. Verifique su conexión a Internet e intente nuevamente.',
       tryAgain: 'Intentar Nuevamente',
-      languages: { ENGLISH: 'Inglés', PORTUGUESE_BRAZIL: 'Portugués (Brasil)', SPANISH: 'Español' },
     },
     editPlanStartDate: { title: 'Fecha de inicio del plan', ok: 'Aceptar', cancel: 'Cancelar' },
     studySuggestion: {
@@ -988,7 +1453,6 @@ export const messages: Record<Locale, Messages> = {
         disabled: 'Ya no verás la sugerencia al concluir el día',
         mode_blocked: 'Activa la sugerencia para elegir cómo aparece',
       },
-      syncTitle: 'Sincronizar entre dispositivos',
       syncDescription: 'Guarda tu sugerencia de estudio en tu cuenta y la aplica en todos tus dispositivos',
       ok: 'Aceptar',
     },
@@ -1030,9 +1494,9 @@ export function resolveLocale(languages: readonly string[]): Locale {
   return 'en'
 }
 
-/** The Done button of the web's sheets, from the SwiftUI sheets' Preferences.strings. */
-export interface SheetMessages {
-  done: string
+/** Whether a tag a presenter gives ("pt-BR") is one of the app's locales. */
+export function isLocale(tag: string | null | undefined): tag is Locale {
+  return tag != null && (locales as readonly string[]).includes(tag)
 }
 
 /** The release notes, from android/feature/release_notes' strings.xml, with android/designsystem's relative dates. */
@@ -1059,7 +1523,7 @@ export interface ReleaseNotesMessages {
 
 export type ReleaseNotesTabKey = 'latest' | 'upcoming' | 'past_versions'
 
-/** The Bible version sheet, from android/feature/bible_version's strings.xml and android/designsystem's languages. */
+/** The Bible version sheet, from android/feature/bible_version's strings.xml; its language titles are languageNames. */
 export interface BibleVersionMessages {
   title: string
   description: string
@@ -1079,8 +1543,6 @@ export interface BibleVersionMessages {
   megabytes: (whole: number, tenth: number) => string
   loadError: string
   tryAgain: string
-  /** By the Language name BibleVersionPresenter gives. */
-  languages: Record<'ENGLISH' | 'PORTUGUESE_BRAZIL' | 'SPANISH', string>
 }
 
 /** The plan start date editor: its title is the Profile row's (profile_start_date), the buttons its strings.xml's. */
@@ -1090,7 +1552,7 @@ export interface EditPlanStartDateMessages {
   cancel: string
 }
 
-/** The study suggestion sheet, from android/feature/study_suggestion's strings.xml and the design system's sync row. */
+/** The study suggestion sheet, from android/feature/study_suggestion's strings.xml; its sync row's title is preferences'. */
 export interface StudySuggestionMessages {
   title: string
   scopeNote: string
@@ -1103,7 +1565,6 @@ export interface StudySuggestionMessages {
   modes: Record<'dialog' | 'banner', { title: string; description: string }>
   /** By the message key StudySuggestionPresenter gives. */
   messages: Record<'enabled' | 'disabled' | 'mode_blocked', string>
-  syncTitle: string
   syncDescription: string
   ok: string
 }

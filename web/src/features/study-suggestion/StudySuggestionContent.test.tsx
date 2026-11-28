@@ -11,7 +11,8 @@ function fakeEvents() {
   return {
     handleToggle: vi.fn<(isNewValueOn: boolean) => void>(),
     handleModeClick: vi.fn<(mode: string) => void>(),
-    handleSyncToggle: vi.fn<(isNewValueOn: boolean) => void>(),
+    handleSyncToggle: vi.fn<(isOn: boolean) => void>(),
+    handleSyncBlockedClick: vi.fn<() => void>(),
     handleDismiss: vi.fn<() => void>(),
   } satisfies StudySuggestionEvents
 }
@@ -67,7 +68,7 @@ describe('StudySuggestionContent', () => {
     expect(events.handleModeClick.mock.calls).toEqual([['dialog'], ['banner']])
   })
 
-  it('sends the sync switch logged out too, unchecked, so the ViewModel can ask to log in', () => {
+  it('keeps the sync switch off logged out and asks the ViewModel why on a click', () => {
     const events = fakeEvents()
     render(<StudySuggestionContent state={aState({ isSyncEnabled: true, isLoggedIn: false })} events={events} />)
 
@@ -75,7 +76,8 @@ describe('StudySuggestionContent', () => {
     expect(sync.getAttribute('aria-checked')).toBe('false')
     fireEvent.click(sync)
 
-    expect(events.handleSyncToggle.mock.calls).toEqual([[true]])
+    expect(events.handleSyncBlockedClick).toHaveBeenCalledOnce()
+    expect(events.handleSyncToggle).not.toHaveBeenCalled()
   })
 
   it('dismisses once from Done', () => {

@@ -59,11 +59,13 @@ class StudySuggestionPresenter {
         send(event)
     }
 
-    fun handleSyncToggle(isNewValueOn: Boolean) {
-        send(
-            holder.viewModel.uiState.value
-                .toSyncToggleEvent(isNewValueOn),
-        )
+    fun handleSyncToggle(isOn: Boolean) {
+        send(StudySuggestionUiEvent.SyncToggleClicked(isOn))
+    }
+
+    // Why: logged out, the switch stays tappable, so the tap can explain that syncing needs an account.
+    fun handleSyncBlockedClick() {
+        send(StudySuggestionUiEvent.SyncToggleBlockedClicked)
     }
 
     fun handleDismiss() {

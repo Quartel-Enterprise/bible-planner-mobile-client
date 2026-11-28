@@ -28,12 +28,5 @@ internal fun StudySuggestionUiState.toModeClickEvent(modeKey: String): StudySugg
     return if (loaded.isEnabled) StudySuggestionUiEvent.OnModeClick(mode) else StudySuggestionUiEvent.OnBlockedModeClick
 }
 
-// Why: logged out, the switch stays tappable, so the tap can explain that syncing needs an account.
-internal fun StudySuggestionUiState.toSyncToggleEvent(isNewValueOn: Boolean): StudySuggestionUiEvent = if (isLoggedIn) {
-    StudySuggestionUiEvent.SyncToggleClicked(isNewValueOn)
-} else {
-    StudySuggestionUiEvent.SyncToggleBlockedClicked
-}
-
 private val StudySuggestionMode.key: String
     get() = name.lowercase()

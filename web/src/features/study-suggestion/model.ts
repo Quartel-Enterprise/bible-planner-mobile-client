@@ -1,3 +1,5 @@
+import type { SyncEvents } from '@/features/preferences/model'
+
 /*
  * The shapes of the shared library's study suggestion types that the sheet reads (JsStudySuggestionState and the rest
  * of StudySuggestionPresenter.kt), so the components take plain objects in tests and the real classes in the app.
@@ -20,11 +22,10 @@ export interface StudySuggestionState {
 
 /*
  * The events the sheet sends: StudySuggestionPresenter's handle methods, or a test's fake. The presenter decides what a
- * mode tap means while the suggestion is off, and what the sync switch does logged out.
+ * mode tap means while the suggestion is off.
  */
-export interface StudySuggestionEvents {
+export interface StudySuggestionEvents extends SyncEvents {
   handleToggle(isNewValueOn: boolean): void
   handleModeClick(mode: string): void
-  handleSyncToggle(isNewValueOn: boolean): void
   handleDismiss(): void
 }

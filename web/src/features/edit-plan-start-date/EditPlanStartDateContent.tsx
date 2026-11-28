@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { useMessages } from '@/i18n/I18nProvider'
 import { parsePlanDate } from '@/lib/format'
 import { useOnce } from '@/lib/useOnce'
+import { useIsTopScreen } from '@/navigation/screenVisibility'
 
 /** The shape of the shared library's JsEditPlanStartDate. */
 export interface EditPlanStartDate {
@@ -79,6 +80,8 @@ export function EditPlanStartDateContent({
 }) {
   const strings = useMessages().editPlanStartDate
   const once = useOnce()
+  // Why: it stays mounted while a screen pushed over it covers it, so it closes until that screen pops.
+  const isTop = useIsTopScreen()
   const dismiss = () => {
     once(() => {
       events.handleDismiss()
@@ -86,7 +89,7 @@ export function EditPlanStartDateContent({
   }
   return (
     <Dialog
-      open={state !== null}
+      open={state !== null && isTop}
       onOpenChange={(open) => {
         if (!open) dismiss()
       }}

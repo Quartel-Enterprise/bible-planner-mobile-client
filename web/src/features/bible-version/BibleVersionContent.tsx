@@ -135,7 +135,7 @@ function VersionRow({ version, events }: { version: BibleVersion; events: BibleV
 }
 
 function VersionGroups({ state, events }: { state: BibleVersionsState; events: BibleVersionEvents }) {
-  const { bibleVersion: strings } = useMessages()
+  const { bibleVersion: strings, languageNames } = useMessages()
   const selectedId = state.groups.flatMap((group) => group.versions).find((version) => version.isSelected)?.id ?? ''
   return (
     <RadioGroup
@@ -148,7 +148,7 @@ function VersionGroups({ state, events }: { state: BibleVersionsState; events: B
     >
       {state.groups.map((group) => (
         <section key={group.language} className="flex flex-col gap-2">
-          <h3 className="text-sm font-medium text-muted-foreground">{languageName(group.language, strings)}</h3>
+          <h3 className="text-sm font-medium text-muted-foreground">{languageName(group.language, languageNames)}</h3>
           <div className="divide-y overflow-hidden rounded-xl border bg-card text-card-foreground">
             {group.versions.map((version) => (
               <VersionRow key={version.id} version={version} events={events} />
@@ -191,12 +191,12 @@ export function BibleVersionContent({
   state: BibleVersionsState | null
   events: BibleVersionEvents
 }) {
-  const { bibleVersion: strings, sheet } = useMessages()
+  const { bibleVersion: strings, preferences } = useMessages()
   const once = useOnce()
   return (
     <SheetDialog
       title={strings.title}
-      doneLabel={sheet.done}
+      doneLabel={preferences.done}
       onDismiss={() => {
         once(() => {
           events.handleDismiss()

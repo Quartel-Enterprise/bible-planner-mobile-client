@@ -16,4 +16,16 @@ internal class LanguageTest {
         assertEquals(languages.map { it == Language.PORTUGUESE_BRAZIL }, flags)
         assertEquals(1, flags.count { it })
     }
+
+    @Test
+    fun `GIVEN every language WHEN converting to a locale tag THEN each gets its BCP 47 tag`() {
+        // Given
+        val languages = Language.entries
+
+        // When
+        val tags = languages.map { it.toLocaleTag() }
+
+        // Then
+        assertEquals(listOf("en", "pt-BR", "es"), tags)
+    }
 }

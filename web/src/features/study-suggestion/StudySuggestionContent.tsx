@@ -5,6 +5,7 @@ import { LoadingState } from '@/components/LoadingState'
 import { SheetDialog } from '@/components/SheetDialog'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Switch } from '@/components/ui/switch'
+import { SyncToggle } from '@/features/preferences/SyncToggle'
 import { useMessages } from '@/i18n/I18nProvider'
 import type { StudySuggestionMessages } from '@/i18n/messages'
 import { useOnce } from '@/lib/useOnce'
@@ -17,18 +18,16 @@ function SwitchRow({
   description,
   checked,
   onCheckedChange,
-  className,
 }: {
   title: string
   description: string
   checked: boolean
   onCheckedChange: (checked: boolean) => void
-  className?: string
 }) {
   const switchId = useId()
   const descriptionId = useId()
   return (
-    <div className={cn('flex items-center justify-between gap-4', className)}>
+    <div className="flex items-center justify-between gap-4">
       <div className="flex flex-col gap-0.5">
         <label htmlFor={switchId} className="font-medium">
           {title}
@@ -153,12 +152,12 @@ export function StudySuggestionContent({
   events: StudySuggestionEvents
   children?: ReactNode
 }) {
-  const { studySuggestion: strings, sheet } = useMessages()
+  const { studySuggestion: strings, preferences } = useMessages()
   const once = useOnce()
   return (
     <SheetDialog
       title={strings.title}
-      doneLabel={sheet.done}
+      doneLabel={preferences.done}
       onDismiss={() => {
         once(() => {
           events.handleDismiss()
@@ -172,15 +171,14 @@ export function StudySuggestionContent({
       <p className="text-sm text-muted-foreground">{strings.description}</p>
       {state ? <SettingsBody state={state} events={events} /> : <LoadingState />}
       {state && (
-        <SwitchRow
-          className={cn('border-t pt-4', !state.isLoggedIn && 'opacity-60')}
-          title={strings.syncTitle}
-          description={strings.syncDescription}
-          checked={state.isSyncEnabled && state.isLoggedIn}
-          onCheckedChange={(checked) => {
-            events.handleSyncToggle(checked)
-          }}
-        />
+        <div className="border-t pt-4">
+          <SyncToggle
+            isOn={state.isSyncEnabled}
+            isLoggedIn={state.isLoggedIn}
+            description={strings.syncDescription}
+            events={events}
+          />
+        </div>
       )}
       {children}
     </SheetDialog>

@@ -37,8 +37,8 @@ describe('statusText', () => {
 
 describe('languageName', () => {
   it('names the known languages and shows an unknown one as itself', () => {
-    expect(languageName('PORTUGUESE_BRAZIL', en)).toBe('Portuguese (Brazil)')
-    expect(languageName('FRENCH', en)).toBe('FRENCH')
+    expect(languageName('PORTUGUESE_BRAZIL', messages.en.languageNames)).toBe('Portuguese (Brazil)')
+    expect(languageName('FRENCH', messages.en.languageNames)).toBe('FRENCH')
   })
 })
 

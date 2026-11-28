@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { applyDocumentLocale } from './locale'
-import { locales, messages, resolveLocale } from './messages'
+import { isLocale, locales, messages, resolveLocale } from './messages'
 
 describe('resolveLocale', () => {
   it('picks the first language the app has', () => {
@@ -52,10 +52,19 @@ describe('messages', () => {
   })
 })
 
+describe('isLocale', () => {
+  it('accepts only the exact tags the app has', () => {
+    expect(isLocale('pt-BR')).toBe(true)
+    expect(isLocale('pt')).toBe(false)
+    expect(isLocale(null)).toBe(false)
+  })
+})
+
 describe('applyDocumentLocale', () => {
-  it('sets the document language', () => {
+  it('sets the document language and the title in it', () => {
     applyDocumentLocale('pt-BR')
 
     expect(document.documentElement.lang).toBe('pt-BR')
+    expect(document.title).toBe(messages['pt-BR'].appName)
   })
 })

@@ -177,7 +177,7 @@ which React watches with `useAction`; an action that carries a value hands it to
 ### The React web app
 
 `web/` holds the React app: Vite, React and TypeScript (strict), Tailwind with the shadcn/ui tokens filled with the
-app's color scheme (light and dark follow `prefers-color-scheme`), shadcn/ui components in `src/components/ui`
+app's color schemes (light and dark, each in standard, medium and high contrast), shadcn/ui components in `src/components/ui`
 (`components.json`, so `npx shadcn add` works), ESLint and Vitest. It depends on the library
 `./gradlew :shared:jsBrowserProductionLibraryDistribution` builds in `shared/build/dist/js/productionLibrary`, as
 the local package `bibleplanner-shared` (`file:`), with its TypeScript definitions.
@@ -201,20 +201,27 @@ reuses a cleared ViewModel; `useWatch` mirrors a flow into React state (`null` u
 its watch on unmount. The hooks are tested with a fake presenter; the Kotlin side is exercised by the app.
 
 User-facing strings live in `src/i18n/messages.ts`, typed so every locale (en, pt-BR, es) has each one, with the
-translations the other UIs already use. `useMessages()` reads them; the locale is the first of the browser's
-languages the app has, and sets `<html lang>`. `RootErrorBoundary` shows a translated error with a retry instead of
+translations the other UIs already use. `useMessages()` reads them; the locale is the app language setting, and until
+it loads the first of the browser's languages the app has, and sets `<html lang>`. The theme and language sheets only
+store the user's choice, as on the other platforms, where the app root applies it: on the web `AppPreferencesProvider`
+watches `AppPreferencesPresenter` (the theme, the contrast and the app language's locale tag), gives the screens their
+locale, and sets `<html data-theme>` (the light or dark scheme, the system's for the system theme) and
+`<html data-contrast>`, which pick the tokens in `index.css`; an inline script in `index.html` paints the first frame
+in the system's scheme. Book names and titles come from the shared Compose resources, which keep following the
+browser's language until step 4. `RootErrorBoundary` shows a translated error with a retry instead of
 a blank page when a presenter throws (Koin failing to build its ViewModel, say).
 
 The app draws the shared back stack (`src/navigation`). `NavigationPresenter` is the web's host of `AppBackStack`, the
 JS analogue of `RootAppNavDisplay`: it has the stack follow the `Navigator`'s commands (one per page, so `App` keeps
 exactly one), tracks the destination on top, and reports the entries as `JsRoute`s: an `id` (a number each route keeps
 while it is on the stack, since a plain `object` route has no readable `toString()` on JS), a `kind` (`"main"`, `"day"`,
-`"delete_notes"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's arguments in the field named
+`"delete_notes"`, `"theme"`, `"app_language"`, `"contact_support"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's arguments in the field named
 after its kind (`JsDayRoute`), which the screen's presenter takes back (`new DayPresenter(route.day)`), so TypeScript
 never builds a route itself. The presenters' ViewModels push and pop through the `Navigator` exactly as on the other
 platforms; the web never reports a wide layout, so the study opens as a screen of its own, as on a phone.
 `NavigationHost` keeps every entry mounted, as each keeps its ViewModel elsewhere, shows the top screen with the dialog
-routes above it (`delete_notes`, an alert dialog), and gives a screen that comes back on top its scroll position and
+routes above it (`delete_notes`, an alert dialog, and the routes the other UIs draw as sheets, a `SheetDialog` with a
+Done button that only sends the dismiss event), and gives a screen that comes back on top its scroll position and
 focus. Radix portals dialogs and menus out of the hidden entry, so each entry tells its screen whether it is on top
 (`useIsTopScreen`), and a screen's own overlays close while it is covered (`useScreenOverlay` for a menu; the day's date
 editor dismisses its picker). A route the web doesn't draw yet shows `UnsupportedRouteScreen`, "not available on the web
@@ -225,12 +232,17 @@ can't follow is undone). The URL never changes, so a reload starts from the main
 
 The main route shows the main screen's tabs in its header and the selected tab below them: the Plans tab
 (`src/features/reading-plan`, over `ReadingPlanPresenter`) and the Books tab (`src/features/books`, over
-`BooksPresenter`) switch with plain state, which unmounts the hidden tab (so its presenter is disposed), and the profile
-tab stays a plain item. A day of the plan opens the Day screen (`src/features/day`, over `DayPresenter`), and a book its
+`BooksPresenter`) and the Profile tab (`src/features/profile`, over `ProfilePresenter`) switch with plain state, which
+unmounts the hidden tab (so its presenter is disposed). A day of the plan opens the Day screen (`src/features/day`, over `DayPresenter`), and a book its
 details route, which shows the placeholder until it is drawn. The Day screen follows the SwiftUI one: its notes field
 keeps what the user types and skips the state's echoes of it (`useNotesField`), the completed date is one form with the
 browser's date and time inputs that sends the ViewModel's two steps together, and the daily study, the chat and the
-reader open through the back stack. The other screens come feature by feature.
+reader open through the back stack. The Profile tab follows the SwiftUI one: every row sends its `UiEvent`, so the
+theme, app language and contact support sheets (`src/features/preferences`, `src/features/contact-support`) open
+through the back stack and the routes the web doesn't draw yet (login, the paywall, the account...) show the
+placeholder. The rows the shared state shows or hides per platform (checking for updates, the privacy options, dynamic
+colors in the theme sheet) follow it on JS, and links the ViewModels hand over open in a new tab (`openExternalLink`),
+a `mailto:` one in the email app. The other screens come feature by feature.
 A screen's components take the presenter's values through local interfaces (`model.ts`) and its `handle...` methods
 through an events interface, so their tests pass plain objects and a fake. Book names
 come from the shared Compose resources through `loadBookNames()` and `useBookNames`, and book group and testament
@@ -238,14 +250,15 @@ titles through `loadBookTitles()` and `useBookTitles`, read once per page and ne
 [getting started](../getting-started.md#build-and-run-the-react-web-app) to run it and [CI](../ci.md#react-web-app)
 for its checks.
 
-The preference routes are drawn too. The release notes (`src/features/release-notes`, over `ReleaseNotesPresenter`) are
-a screen whose GitHub links open in a new tab. The routes the other UIs show as a sheet are dialog routes in
+The preference routes are drawn too, and the Profile tab's rows open them (the Bible version, plan start date, study
+suggestion and release notes rows; the reader's appearance opens from the reader). The release notes
+(`src/features/release-notes`, over `ReleaseNotesPresenter`) are a screen whose GitHub links open in a new tab. The routes the other UIs show as a sheet are dialog routes in
 `NavigationHost`, each in a `SheetDialog` with a Done button that only sends the ViewModel's dismiss event: the Bible
 versions (`src/features/bible-version`), whose downloads run in the page through the web graph's
 `InProcessBibleVersionDownloader`, the study suggestion (`src/features/study-suggestion`), with its snackbar inside the
-dialog, and the reader's appearance (`src/features/reader-appearance`), which offers only what the one-column web reader
+dialog and the theme sheet's sync switch (`SyncToggle`), and the reader's appearance (`src/features/reader-appearance`), which offers only what the one-column web reader
 draws (no reading ruler or focused verse). The plan start date (`src/features/edit-plan-start-date`) is a dialog with the
-browser's date input. Each sheet sends its first dismissal only (`useOnce`), since a second would pop the entry below.
+browser's date input, closed like the sheets while a screen pushed over it covers it (`useIsTopScreen`). Each sheet sends its first dismissal only (`useOnce`), since a second would pop the entry below.
 
 ### SwiftUI sheets
 

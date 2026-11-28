@@ -12,16 +12,21 @@ export function openExternalLink(url: string) {
 }
 
 /*
- * Copies text the ViewModel hands over; a browser that refuses (no permission) logs it. On an insecure page
- * navigator.clipboard is undefined, and a throw here would end the presenter's watch for the rest of the sheet.
+ * Copies text the ViewModel hands over, resolving to whether the browser copied it, so a screen says "copied" only then.
+ * A browser that refuses (no permission) logs it. On an insecure page navigator.clipboard is undefined, and a throw
+ * here would end the presenter's watch for the rest of the sheet.
  */
-export function copyText(text: string) {
+export async function copyText(text: string): Promise<boolean> {
   const clipboard = navigator.clipboard as Clipboard | undefined
   if (!clipboard) {
     console.error('Copying to the clipboard failed', new Error('The clipboard is not available on this page'))
-    return
+    return false
   }
-  clipboard.writeText(text).catch((error: unknown) => {
+  try {
+    await clipboard.writeText(text)
+    return true
+  } catch (error: unknown) {
     console.error('Copying to the clipboard failed', error)
-  })
+    return false
+  }
 }
