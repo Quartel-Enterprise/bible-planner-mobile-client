@@ -110,8 +110,14 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   in the app's `<lang>.lproj` tables (`ReadingPlan.strings`, plurals in `.stringsdict`), read through
   `NativeLocalization`, which follows the in-app language the app language screen sets at run time.
   `scripts/check_ios_translations.py` checks that every table has the same keys and format specifiers in `en`,
-  `pt-BR` and `es`. Book names stay in the shared Compose resources until step 4: Swift loads them through
-  `NativeBookNames` (`:shared` `iosMain`).
+  `pt-BR` and `es`. Book names, book group titles and testament titles stay in the shared Compose resources until
+  step 4: Swift loads them through `NativeBookNames` (`:shared` `iosMain`), group titles keyed by
+  `NativeBookNames.getGroupKey` (a constant per group, `BookGroup.key`), since a sealed interface reaches Swift as a
+  protocol.
+- The Plans tab (`ReadingPlan`) and the Books tab (`Books`) are drawn this way. Both follow the in-app language with
+  `followingAppLanguage` (`AppLanguageObserver.swift`). SwiftUI's `Menu` and `Picker` don't report opening or
+  closing, so the SwiftUI screens never send a ViewModel's menu open and dismiss events, and their analytics events
+  say so.
 - Kotlin enums reach Swift as classes, so the screen mirrors each one by `name` in a Swift enum
   (`PlanModeKind`) to map it to text and an SF Symbol with an exhaustive `switch`.
 - The `iosApp` folder is a synchronized group in the Xcode project, so new Swift files and `.lproj` tables

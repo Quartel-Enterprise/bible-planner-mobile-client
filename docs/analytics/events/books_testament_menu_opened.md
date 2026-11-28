@@ -22,3 +22,4 @@ None.
 ## Notes
 
 - Closing the menu (via tap-outside or back) is tracked separately: [books_testament_menu_dismissed](books_testament_menu_dismissed.md).
+- The iOS app draws the testament choice as a SwiftUI `Picker` (segments, or a menu when they don't fit), which doesn't report opening or closing, so iOS app versions from the SwiftUI Books tab on never send it.

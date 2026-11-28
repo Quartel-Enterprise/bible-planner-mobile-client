@@ -22,3 +22,4 @@ None.
 ## Notes
 
 - Fires from a generic dismiss callback, so treat volume trends directionally, not as a strict funnel step.
+- The iOS app draws the testament choice as a SwiftUI `Picker` (segments, or a menu when they don't fit), which doesn't report opening or closing, so iOS app versions from the SwiftUI Books tab on never send it.
