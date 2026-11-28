@@ -55,6 +55,47 @@ final class SwiftUIListeningPlayerScreen: NativeListeningPlayerScreen {
     }
 
     func presentSheet() {
+        presenter.presentSheet()
+    }
+
+    func dismissSheet(onDismissed: @escaping () -> Void) {
+        presenter.dismissSheet(onDismissed)
+    }
+
+    func dispose() {
+        presenter.dismissSheet {}
+        model.clear()
+    }
+}
+
+/// Presents the player as a page sheet once its point-sized view is on screen, and tells the ViewModel when the
+/// person swipes it away.
+private final class ListeningPlayerPresenter: UIViewController, UIAdaptivePresentationControllerDelegate {
+    private let model: ListeningPlayerScreenModel
+    private var sheet: UIViewController?
+    /// Whether the sheet should show: false from a dismissal on, until the shared sheet scene brings it back.
+    private var wantsSheet = true
+    /// The callers waiting for the sheet to finish sliding away; each one is called exactly once.
+    private var dismissCallbacks: [() -> Void] = []
+
+    init(model: ListeningPlayerScreenModel) {
+        self.model = model
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not supported")
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if wantsSheet {
+            presentSheet()
+        }
+    }
+
+    func presentSheet() {
         wantsSheet = true
         // A sheet still sliding away comes back once it is gone, in `finishDismissal`.
         guard sheet == nil, viewIfLoaded?.window != nil else { return }
