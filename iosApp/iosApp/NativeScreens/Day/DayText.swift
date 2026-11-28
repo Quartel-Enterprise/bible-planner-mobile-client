@@ -25,19 +25,12 @@ enum DayPickerKind: String {
 }
 
 /// Maps the day's state to text in the in-app language.
-struct DayText: Equatable {
+struct DayText: Equatable, LocalizedStringTable {
+    static let table = "Day"
+
     let localization: NativeLocalization
     /// Book names by `BookId` name, loaded from the shared Compose resources through `NativeBookNames`.
     let bookNames: [String: String]
-
-    func text(_ key: String) -> String {
-        localization.text(key, table: "Day")
-    }
-
-    /// Formats a string or a `.stringsdict` plural; integers go in as `Int` for the `%ld` specifiers.
-    func format(_ key: String, _ arguments: CVarArg...) -> String {
-        String(format: text(key), locale: localization.locale, arguments: arguments)
-    }
 
     func alertText(_ alert: DayAlert) -> String {
         switch alert {
