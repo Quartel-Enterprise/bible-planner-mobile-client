@@ -76,15 +76,17 @@ private struct VerseSelectionNarrowPanel: View {
         GeometryReader { proxy in
             let bottomInset = proxy.safeAreaInsets.bottom
             let panelHeight = handleAreaHeight + contentHeight + bottomInset
+            // Compose caps the view at 90% of the screen, so a tall panel shows less than its full height.
+            let visibleHeight = min(panelHeight, proxy.size.height + bottomInset)
             VStack(spacing: 0) {
                 grabber
                     .frame(height: handleAreaHeight)
                     .frame(maxWidth: .infinity)
                     .contentShape(Rectangle())
-                    .gesture(dragGesture(panelHeight: panelHeight))
+                    .gesture(dragGesture(panelHeight: visibleHeight))
                 ScrollView {
                     VerseSelectionPanelContent(state: state, strings: strings, onEvent: onEvent, onClose: {
-                        close(panelHeight: panelHeight)
+                        close(panelHeight: visibleHeight)
                     })
                     .onGeometryChange(for: CGFloat.self) { geometry in
                         geometry.size.height

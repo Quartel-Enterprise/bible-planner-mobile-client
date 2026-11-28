@@ -115,8 +115,6 @@ kotlin {
             api(projects.feature.accountDetails)
             api(projects.feature.editProfile)
             api(projects.core.date)
-            // Why: the SwiftUI verse selection panel keeps the shared entry's instant scene transitions.
-            implementation(libs.navigation3.ui)
         }
 
         // Why: the bridge package exports the presenters React uses, see docs/architecture/native-ui-migration.md.

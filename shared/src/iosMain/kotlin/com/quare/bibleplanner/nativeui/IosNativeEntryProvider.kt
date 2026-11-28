@@ -1,9 +1,5 @@
 package com.quare.bibleplanner.nativeui
 
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
@@ -20,11 +16,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.unit.coerceIn
+import androidx.compose.ui.unit.coerceAtLeast
+import androidx.compose.ui.unit.coerceAtMost
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.ui.NavDisplay
 import com.quare.bibleplanner.core.model.route.ChapterListeningPlayerNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallNavRoute
@@ -34,10 +30,10 @@ import com.quare.bibleplanner.core.model.route.VerseSelectionNavRoute
 import com.quare.bibleplanner.core.model.route.getDayStudyMainPane
 import com.quare.bibleplanner.core.model.route.getReaderPane
 import com.quare.bibleplanner.core.model.route.getSheetPane
-import com.quare.bibleplanner.core.model.route.getVerseSelectionPane
 import com.quare.bibleplanner.core.navigation.NativeEntryProvider
 import com.quare.bibleplanner.core.navigation.slot.RootDayCompletionBanner
 import com.quare.bibleplanner.feature.releasenotes.presentation.nativescreen.ReleaseNotesNativeRoot
+import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.verseSelectionEntryMetadata
 import com.quare.bibleplanner.ui.utils.LocalIsWideLayout
 import com.quare.bibleplanner.ui.utils.ReserveBottomOverlayHeightEffect
 import com.quare.bibleplanner.ui.utils.sheet.SheetExitAnimationEffect
@@ -48,7 +44,6 @@ internal class IosNativeEntryProvider(
     private val screenFactory: NativeScreenFactory,
 ) : NativeEntryProvider {
     private val sheetEntries = IosNativeSheetEntries(screenFactory)
-    private val instantTransition: ContentTransform = EnterTransition.None togetherWith ExitTransition.None
 
     override fun entryFor(key: NavKey): NavEntry<NavKey>? = when (key) {
         is ReleaseNotesNavRoute -> NavEntry(key) {
@@ -87,16 +82,10 @@ internal class IosNativeEntryProvider(
             NativeListeningPlayerContent()
         }
 
-        /*
-         * Why: the verse selection scene puts the panel beside or over the reader by this metadata. NavDisplay keys
-         * transitions on scene class, so the swap stays instant and the SwiftUI panel slides in by itself.
-         */
+        // Why: the shared entry's metadata, so the scene still places the panel and the swap stays instant.
         VerseSelectionNavRoute -> NavEntry<NavKey>(
             key = key,
-            metadata = getVerseSelectionPane() +
-                NavDisplay.transitionSpec { instantTransition } +
-                NavDisplay.popTransitionSpec { instantTransition } +
-                NavDisplay.predictivePopTransitionSpec { instantTransition },
+            metadata = verseSelectionEntryMetadata,
         ) {
             NativeVerseSelectionContent()
         }
@@ -204,12 +193,14 @@ internal class IosNativeEntryProvider(
             val panelModifier = if (isWide) {
                 Modifier.fillMaxSize()
             } else {
-                // Why: at least a point until SwiftUI reports its height, so the hosted view is laid out to measure.
+                /*
+                 * Why: at least a point until SwiftUI reports its height, so the hosted view is laid out to measure.
+                 * The floor goes last: coerceIn would throw when tiny constraints put the cap under it.
+                 */
                 Modifier.fillMaxWidth().height(
-                    hostedScreen.host.panelHeightPoints.dp.coerceIn(
-                        minimumValue = MIN_PANEL_HEIGHT.dp,
-                        maximumValue = maxHeight * NARROW_PANEL_MAX_HEIGHT_FRACTION,
-                    ),
+                    hostedScreen.host.panelHeightPoints.dp
+                        .coerceAtMost(maxHeight * NARROW_PANEL_MAX_HEIGHT_FRACTION)
+                        .coerceAtLeast(MIN_PANEL_HEIGHT.dp),
                 )
             }
             NativeScreenContent(

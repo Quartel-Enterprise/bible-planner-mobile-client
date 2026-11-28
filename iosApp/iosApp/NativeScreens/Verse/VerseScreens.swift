@@ -55,8 +55,8 @@ enum VerseScreens {
             viewModel.actionWatcher.observe { action in
                 // The image actions come from the composer, which stays in Compose with its own ViewModel.
                 guard let shareText = action as? ShareVerseUiActionShareText else { return }
-                // The watcher delivers on the main thread, where UIKit must be used.
-                MainActor.assumeIsolated { presentShareSheet(text: shareText.content.shareText) }
+                // The shared share sheet the Compose version opens, over the topmost controller (this sheet).
+                ShareUtils_iosKt.shareContent(message: shareText.content.shareText, imageBytes: nil)
             }
         }
         return SwiftUISheetScreen(
@@ -65,19 +65,5 @@ enum VerseScreens {
             onUserDismiss: { model.send(ShareVerseUiEventOnDismiss.shared) },
             onDispose: model.clear
         )
-    }
-
-    /// The system share sheet over the topmost controller, which is the share sheet itself.
-    @MainActor
-    private static func presentShareSheet(text: String) {
-        guard let presenter = topViewController() else { return }
-        let activityController = UIActivityViewController(activityItems: [text], applicationActivities: nil)
-        // On iPad the share sheet is a popover, and UIKit raises an exception when it has no anchor.
-        if let popover = activityController.popoverPresentationController {
-            popover.sourceView = presenter.view
-            popover.sourceRect = CGRect(x: presenter.view.bounds.midX, y: presenter.view.bounds.midY, width: 0, height: 0)
-            popover.permittedArrowDirections = []
-        }
-        presenter.present(activityController, animated: true)
     }
 }

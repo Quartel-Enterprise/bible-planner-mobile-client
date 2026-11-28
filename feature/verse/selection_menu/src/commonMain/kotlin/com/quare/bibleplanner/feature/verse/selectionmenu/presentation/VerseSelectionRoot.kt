@@ -21,15 +21,15 @@ private val instantTransition: ContentTransform = EnterTransition.None togetherW
 /*
  * Why: NavDisplay keys transitions on scene class, so reader -> reader+panel would run the
  * default 700ms cross-fade, and the reader (movable content) vanishes meanwhile. The swap
- * is instant and the sheet animates itself.
+ * is instant and the sheet animates itself. Public so the iOS SwiftUI entry keeps the same metadata.
  */
+val verseSelectionEntryMetadata: Map<String, Any> = getVerseSelectionPane() +
+    NavDisplay.transitionSpec { instantTransition } +
+    NavDisplay.popTransitionSpec { instantTransition } +
+    NavDisplay.predictivePopTransitionSpec { instantTransition }
+
 fun EntryProviderScope<NavKey>.verseSelection() {
-    entry<VerseSelectionNavRoute>(
-        metadata = getVerseSelectionPane() +
-            NavDisplay.transitionSpec { instantTransition } +
-            NavDisplay.popTransitionSpec { instantTransition } +
-            NavDisplay.predictivePopTransitionSpec { instantTransition },
-    ) {
+    entry<VerseSelectionNavRoute>(metadata = verseSelectionEntryMetadata) {
         val viewModel = koinViewModel<VerseSelectionViewModel>()
         val uiState by viewModel.uiState.collectAsState()
         VerseSelectionUiActionCollector(uiActionFlow = viewModel.uiAction)

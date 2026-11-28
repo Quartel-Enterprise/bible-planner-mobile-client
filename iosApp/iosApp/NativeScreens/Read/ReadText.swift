@@ -186,7 +186,7 @@ enum ReadHighlight {
     }
 
     /// Compose's `Color.hsl`, which a custom highlight stores its color as.
-    static func hsl(hue: Double, saturation: Double, lightness: Double, opacity: Double) -> Color {
+    private static func hsl(hue: Double, saturation: Double, lightness: Double, opacity: Double) -> Color {
         let chroma = (1 - abs(2 * lightness - 1)) * saturation
         let sector = (hue.truncatingRemainder(dividingBy: 360) + 360).truncatingRemainder(dividingBy: 360) / 60
         let second = chroma * (1 - abs(sector.truncatingRemainder(dividingBy: 2) - 1))

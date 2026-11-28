@@ -12,13 +12,15 @@ struct ShareVerseView: View {
         let strings = VerseText(localization: localization)
         let state = model.state
         let isReady = state?.isReady ?? false
+        // The state is there from the first frame with an empty reference until the passage loads.
+        let reference = state?.reference ?? ""
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(strings.text("share_verse_title"))
                         .font(.title2.bold())
                         .accessibilityAddTraits(.isHeader)
-                    Text(state?.reference ?? " ")
+                    Text(reference.isEmpty ? " " : reference)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.accentColor)
                 }
