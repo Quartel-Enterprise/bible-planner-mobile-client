@@ -75,6 +75,7 @@ kotlin {
             export(projects.core.devices)
             export(projects.feature.verse.annotations)
             export(projects.feature.verse.addNote)
+            export(projects.feature.chat)
         }
     }
 
@@ -125,6 +126,8 @@ kotlin {
             // Why: the SwiftUI annotations screen and verse note sheet reach their ViewModels through the framework.
             api(projects.feature.verse.annotations)
             api(projects.feature.verse.addNote)
+            // Why: the SwiftUI chat reaches its ViewModel and the send failure model through the framework.
+            api(projects.feature.chat)
         }
 
         // Why: the bridge package exports the presenters React uses, see docs/architecture/native-ui-migration.md.

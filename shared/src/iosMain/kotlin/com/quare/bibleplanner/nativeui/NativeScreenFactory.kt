@@ -1,6 +1,7 @@
 package com.quare.bibleplanner.nativeui
 
 import com.quare.bibleplanner.core.model.route.AddNotesFreeWarningNavRoute
+import com.quare.bibleplanner.core.model.route.ChatNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.LoginNavRoute
 import com.quare.bibleplanner.core.model.route.LoginWarningNavRoute
@@ -88,4 +89,6 @@ interface NativeScreenFactory {
     fun createAnnotationsScreen(): NativeScreen
 
     fun createVerseNoteScreen(route: VerseNoteNavRoute): NativeSheetScreen
+
+    fun createChatScreen(route: ChatNavRoute): NativeScreen
 }

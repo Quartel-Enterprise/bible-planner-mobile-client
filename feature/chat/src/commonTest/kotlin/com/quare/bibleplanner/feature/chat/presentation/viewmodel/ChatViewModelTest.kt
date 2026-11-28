@@ -37,6 +37,7 @@ import com.quare.bibleplanner.feature.chat.presentation.mapper.ChatMessageUiMapp
 import com.quare.bibleplanner.feature.chat.presentation.model.ChatInputMode
 import com.quare.bibleplanner.feature.chat.presentation.model.ChatUiAction
 import com.quare.bibleplanner.feature.chat.presentation.model.ChatUiEvent
+import com.quare.bibleplanner.feature.chat.presentation.model.ChatUiState
 import com.quare.bibleplanner.ui.testing.viewmodel.ViewModelTestStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -531,6 +532,43 @@ internal class ChatViewModelTest {
         assertTrue(actions.contains(ChatUiAction.ScrollToBottom))
         collection.cancel()
     }
+
+    @Test
+    fun `GIVEN a native UI watches the state WHEN typing THEN receives the typed input`() = runTest(testDispatcher) {
+        // Given
+        val viewModel = createViewModel()
+        val states = mutableListOf<ChatUiState>()
+        viewModel.stateWatcher.observe { states += it }
+
+        // When
+        viewModel.onEvent(ChatUiEvent.OnInputChanged("Por que Caim matou Abel?"))
+
+        // Then
+        assertEquals(
+            expected = "Por que Caim matou Abel?",
+            actual = states.last().input,
+        )
+        assertEquals(
+            expected = viewModel.uiState.value,
+            actual = states.last(),
+        )
+    }
+
+    @Test
+    fun `GIVEN a native UI watches the actions WHEN sending a question THEN receives the scroll to the bottom`() =
+        runTest(testDispatcher) {
+            // Given
+            val viewModel = createViewModel()
+            val watchedActions = mutableListOf<ChatUiAction>()
+            viewModel.actionWatcher.observe { watchedActions += it }
+            viewModel.onEvent(ChatUiEvent.OnInputChanged("Por que Caim matou Abel?"))
+
+            // When
+            viewModel.onEvent(ChatUiEvent.OnSendClick)
+
+            // Then
+            assertTrue(watchedActions.contains(ChatUiAction.ScrollToBottom))
+        }
 
     @Test
     fun `GIVEN an open thread WHEN a streamed answer appears and its tokens arrive THEN it scrolls once`() =

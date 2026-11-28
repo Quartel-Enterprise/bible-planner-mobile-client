@@ -18,6 +18,7 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.core.model.route.AnnotationsNavRoute
 import com.quare.bibleplanner.core.model.route.ChapterListeningPlayerNavRoute
+import com.quare.bibleplanner.core.model.route.ChatNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
@@ -80,6 +81,14 @@ internal class IosNativeEntryProvider(
             NativeScreenContent(
                 key = ANNOTATIONS_KEY,
                 createScreen = screenFactory::createAnnotationsScreen,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
+        is ChatNavRoute -> NavEntry(key) {
+            NativeScreenContent(
+                key = CHAT_KEY,
+                createScreen = { screenFactory.createChatScreen(key) },
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -177,6 +186,7 @@ internal class IosNativeEntryProvider(
         const val BANNER_HORIZONTAL_PADDING = 12
         const val BANNER_BOTTOM_SPACING = 12
         const val ANNOTATIONS_KEY = "native_annotations_screen"
+        const val CHAT_KEY = "native_chat_screen"
     }
 }
 
