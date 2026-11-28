@@ -173,29 +173,20 @@ struct ReadStatusButton: View {
     let onToggle: () -> Void
 
     var body: some View {
-        styled(
-            Button(action: onToggle) {
-                Label(
-                    strings.text(isRead ? "status_read" : "mark_as_read"),
-                    systemImage: isRead ? "checkmark.circle.fill" : "circle"
-                )
-                .contentTransition(.symbolEffect(.replace))
-                .frame(maxWidth: .infinity)
-            }
-        )
+        Button(action: onToggle) {
+            Label(
+                strings.text(isRead ? "status_read" : "mark_as_read"),
+                systemImage: isRead ? "checkmark.circle.fill" : "circle"
+            )
+            .contentTransition(.symbolEffect(.replace))
+            .frame(maxWidth: .infinity)
+        }
+        // Prominent while it is the next step; a read chapter's button steps back.
+        .borderedButtonStyle(isProminent: !isRead)
         .controlSize(.large)
         .buttonBorderShape(.capsule)
         .accessibilityHint(isRead ? strings.text("mark_as_unread_hint") : "")
         .sensoryFeedback(.success, trigger: isRead) { wasRead, isReadNow in !wasRead && isReadNow }
-    }
-
-    @ViewBuilder
-    private func styled(_ button: some View) -> some View {
-        if isRead {
-            button.buttonStyle(.bordered)
-        } else {
-            button.buttonStyle(.borderedProminent)
-        }
     }
 }
 

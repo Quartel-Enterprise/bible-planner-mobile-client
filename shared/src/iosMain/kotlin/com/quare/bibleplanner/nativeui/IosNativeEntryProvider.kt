@@ -24,7 +24,7 @@ import com.quare.bibleplanner.core.model.route.getDayStudyMainPane
 import com.quare.bibleplanner.core.model.route.getReaderPane
 import com.quare.bibleplanner.core.model.route.getSheetPane
 import com.quare.bibleplanner.core.navigation.NativeEntryProvider
-import com.quare.bibleplanner.feature.dayreadingcomplete.presentation.DayReadingCompleteBanner
+import com.quare.bibleplanner.core.navigation.slot.RootDayCompletionBanner
 import com.quare.bibleplanner.feature.releasenotes.presentation.nativescreen.ReleaseNotesNativeRoot
 import com.quare.bibleplanner.ui.utils.LocalIsWideLayout
 import com.quare.bibleplanner.ui.utils.ReserveBottomOverlayHeightEffect
@@ -111,7 +111,7 @@ internal class IosNativeEntryProvider(
                 val navigationBarPadding = WindowInsets.navigationBars
                     .asPaddingValues()
                     .calculateBottomPadding()
-                DayReadingCompleteBanner(
+                RootDayCompletionBanner.Content(
                     day = day,
                     onDismissRequest = hostedScreen.screen::onDayCompletionBannerDismissed,
                     modifier = Modifier

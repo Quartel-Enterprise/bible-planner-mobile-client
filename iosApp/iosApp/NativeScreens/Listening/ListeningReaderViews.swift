@@ -10,26 +10,16 @@ struct ListenToggleButton: View {
     let action: () -> Void
 
     var body: some View {
-        styled(
-            Button(action: action) {
-                Image(systemName: isPlaying ? "waveform" : "headphones")
-                    .symbolEffect(.variableColor.iterative, isActive: isPlaying)
-                    .font(.body.weight(.semibold))
-                    .frame(minWidth: 28, minHeight: 28)
-            }
-        )
+        Button(action: action) {
+            Image(systemName: isPlaying ? "waveform" : "headphones")
+                .symbolEffect(.variableColor.iterative, isActive: isPlaying)
+                .font(.body.weight(.semibold))
+                .frame(minWidth: 28, minHeight: 28)
+        }
+        .borderedButtonStyle(isProminent: isActive)
         .buttonBorderShape(.circle)
         .controlSize(.large)
         .accessibilityLabel(strings.text(isActive ? "open_player" : "listen"))
-    }
-
-    @ViewBuilder
-    private func styled(_ button: some View) -> some View {
-        if isActive {
-            button.buttonStyle(.borderedProminent)
-        } else {
-            button.buttonStyle(.bordered)
-        }
     }
 }
 
@@ -41,6 +31,9 @@ struct ListenShortcutPill: View {
     let strings: ListeningText
     let onEvent: (any ReadListeningUiEvent) -> Void
 
+    /// The chapter's length at the chosen speed, estimated once per chapter text and speed rather than on each render.
+    @State private var minutes: Int32?
+
     var body: some View {
         let location = ChapterLocationModel(
             bookId: chapter.chapter.bookId,
@@ -48,22 +41,25 @@ struct ListenShortcutPill: View {
         )
         let player = listening.player.flatMap { $0.chapter == location ? $0 : nil }
         let todayPosition = listening.todayChapters.firstIndex(of: location)
-        styled(
-            Button {
-                onEvent(ReadListeningUiEventOnListenClick(chapter: location, source: .shortcut))
-            } label: {
-                Label(
-                    label(location: location, player: player, todayPosition: todayPosition),
-                    systemImage: symbol(player: player, todayPosition: todayPosition)
-                )
-                .font(.subheadline.weight(.semibold))
-                .lineLimit(1)
-            },
-            isActive: player != nil
-        )
+        Button {
+            onEvent(ReadListeningUiEventOnListenClick(chapter: location, source: .shortcut))
+        } label: {
+            Label(
+                label(location: location, player: player, todayPosition: todayPosition),
+                systemImage: symbol(player: player, todayPosition: todayPosition)
+            )
+            .font(.subheadline.weight(.semibold))
+            .lineLimit(1)
+        }
+        .borderedButtonStyle(isProminent: player != nil)
         .buttonBorderShape(.capsule)
         .frame(maxWidth: .infinity)
         .padding(.bottom, 12)
+        .task(
+            id: ListeningEstimateKey(chapter: chapter.chapter, verseCount: chapter.verses.count, speed: listening.speed)
+        ) {
+            minutes = listening.getListeningMinutes(verseTexts: chapter.verses.map(\.text))
+        }
     }
 
     private func label(location: ChapterLocationModel, player: ListeningPlayerUiModel?, todayPosition: Int?) -> String {
@@ -71,7 +67,8 @@ struct ListenShortcutPill: View {
             if let todayPosition {
                 return strings.format("listen_today", todayPosition + 1, listening.todayChapters.count)
             }
-            let minutes = listening.getListeningMinutes(verseTexts: chapter.verses.map(\.text))
+            // The estimate lands right after the first render, which names the action alone meanwhile.
+            guard let minutes else { return strings.text("listen") }
             return strings.format("listen_chapter", Int(minutes))
         }
         switch ListeningStatusKind(player.status) {
@@ -90,14 +87,22 @@ struct ListenShortcutPill: View {
         }
         return ListeningStatusKind(player.status) == .playing ? "waveform" : "pause.circle"
     }
+}
 
-    @ViewBuilder
-    private func styled(_ button: some View, isActive: Bool) -> some View {
-        if isActive {
-            button.buttonStyle(.borderedProminent)
-        } else {
-            button.buttonStyle(.bordered)
-        }
+/// What the listen shortcut's estimate depends on: the chapter's text, by version and verse count, and the speed.
+private struct ListeningEstimateKey: Equatable {
+    let versionId: String
+    let bookId: String
+    let chapterNumber: Int32
+    let verseCount: Int
+    let speed: Float
+
+    init(chapter: ChapterRef, verseCount: Int, speed: Float) {
+        versionId = chapter.bibleVersionId
+        bookId = chapter.bookId.name
+        chapterNumber = chapter.chapterNumber
+        self.verseCount = verseCount
+        self.speed = speed
     }
 }
 

@@ -134,8 +134,8 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   share, copy) opens over the SwiftUI text. `createReadScreen` also gets a `NativeReadHost`, through which the
   screen tells the Compose entry around it what only SwiftUI knows: its bottom bar's height (zero in vertical
   reading), which the entry reserves with `ReserveBottomOverlayHeightEffect` so snackbars stay above the bar, and
-  the day completion banner, which keeps its Compose version over the reader and sends its dismissal back through
-  `NativeReadScreen`. `ReadHeaderUiModel.loadedVersionAbbreviation` unwraps the `Loadable` the framework doesn't
+  the day completion banner, which keeps its Compose version over the reader (the same `RootDayCompletionBanner`
+  slot the shared reader gets) and sends its dismissal back through `NativeReadScreen`. `ReadHeaderUiModel.loadedVersionAbbreviation` unwraps the `Loadable` the framework doesn't
   export. The reader fonts ship only in the Compose resources, so `NativeReaderFonts.load` hands Swift each font
   file's bytes (`ReaderFont.fontResource` maps the setting to its file) and `ReaderFontRegistry` registers them with
   Core Text; the closest system design stands in only while a font loads or when its file fails to.

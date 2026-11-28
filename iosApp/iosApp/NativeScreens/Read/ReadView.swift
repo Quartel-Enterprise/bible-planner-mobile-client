@@ -14,9 +14,14 @@ struct ReadView: View {
         let strings = ReadText(localization: localization, bookNames: bookNames)
         Group {
             if let state = model.state {
+                // Flattened here, where only a new reader state rebuilds them: neither scrolling nor listening does.
+                let rows = (state.content as? ReadContentUiStateSuccess).map {
+                    ReadRow.rows(state: state, chapters: $0.chapters)
+                } ?? []
                 ReadContent(
                     model: model,
                     state: state,
+                    rows: rows,
                     strings: strings,
                     listeningStrings: ListeningText(localization: localization, bookNames: bookNames)
                 )
@@ -35,27 +40,27 @@ struct ReadView: View {
     }
 }
 
+/*
+ * Listening changes with every word read, so this view never reads `model.listening` in its body: the views that
+ * draw listening (the bottom stack, the overlay, the rows, the follower) each read it themselves, and only they
+ * update while a chapter plays.
+ */
 private struct ReadContent: View {
     /// The widest the text gets, so lines stay easy to follow on an iPad.
     private static let readingColumnMaxWidth: CGFloat = 680
-    /// Where following puts the verse being read: under the top of the text, so the verses before it give context.
-    private static let followAnchor = UnitPoint(x: 0.5, y: 0.3)
-    private static let noticeDuration: Duration = .seconds(4)
 
     let model: ReadScreenModel
     let state: ReadUiState
+    let rows: [ReadRow]
     let strings: ReadText
     let listeningStrings: ListeningText
 
     /// The appearance settings' text size scaled by Dynamic Type, as a percentage.
     @ScaledMetric(relativeTo: .body) private var typeScale: CGFloat = 100
     @State private var topItem: ReadItemID?
-    @State private var bottomBarHeight: CGFloat = 0
     @State private var flash = ReadVerseFlash()
     @State private var faces = ReaderFaces()
     @State private var follow = ReadListeningFollow()
-    /// The `sleepTimerEndedCount` whose notice shows, until it times out.
-    @State private var shownSleepNotice: Int?
 
     var body: some View {
         let style = ReadTextStyle(
@@ -63,15 +68,9 @@ private struct ReadContent: View {
             design: ReaderFontKind(name: state.settings.font.name).design,
             faces: faces
         )
-        let rows = (state.content as? ReadContentUiStateSuccess).map {
-            ReadRow.rows(state: state, chapters: $0.chapters)
-        }
-        // Vertical reading has no single chapter to act on, and each chapter ends with its own read button.
-        let showsBottomBar = !state.settings.isVerticalReadingEnabled
-        let miniPlayer = model.listening?.player
-        text(style: style, rows: rows ?? [])
+        text(style: style)
             .overlay(alignment: .bottom) {
-                listeningOverlay(rows: rows ?? [])
+                ReadListeningOverlay(model: model, state: state, rows: rows, strings: listeningStrings, follow: $follow)
                     .frame(maxWidth: Self.readingColumnMaxWidth)
                     .padding(.horizontal, 14)
                     .padding(.bottom, 12)
@@ -80,23 +79,15 @@ private struct ReadContent: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: 0) {
-                    if let miniPlayer {
-                        ListeningMiniPlayer(player: miniPlayer, strings: listeningStrings, onEvent: model.sendListening)
-                    }
-                    if showsBottomBar {
-                        ReadBottomBar(header: state.header, strings: strings, onEvent: model.send) {
-                            if isListenAvailable, !model.isWide {
-                                bottomBarListenButton
-                            }
-                        }
-                    }
-                }
-                .onGeometryChange(for: CGFloat.self) { proxy in
-                    proxy.size.height + proxy.safeAreaInsets.bottom
-                } action: { height in
-                    bottomBarHeight = height
-                }
+                ReadBottomStack(
+                    model: model,
+                    header: state.header,
+                    // Vertical reading has no single chapter to act on, and each chapter ends with its own button.
+                    showsBottomBar: !state.settings.isVerticalReadingEnabled,
+                    strings: strings,
+                    listeningStrings: listeningStrings,
+                    onPlayerStopped: { follow.isFollowing = true }
+                )
             }
             .overlay {
                 if state.settings.isRulerEnabled {
@@ -110,21 +101,8 @@ private struct ReadContent: View {
                     .ignoresSafeArea(edges: .bottom)
                 }
             }
-            // Nothing at the bottom reserves nothing, so the shared snackbars don't float over an empty band.
-            .onChange(of: showsBottomBar || miniPlayer != nil ? bottomBarHeight : 0, initial: true) { _, height in
-                model.reportBottomBarHeight(height)
-            }
             .onChange(of: visibleChapter, initial: true) { _, chapter in
                 model.reportVisibleChapter(chapter)
-            }
-            .onChange(of: miniPlayer == nil) { _, isStopped in
-                // A new listening session starts by following the verse being read again.
-                if isStopped {
-                    follow.isFollowing = true
-                }
-            }
-            .onChange(of: model.sleepTimerEndedCount) { _, count in
-                showSleepNotice(count)
             }
             .task(id: state.settings.font.name) {
                 await loadFaces(fontName: state.settings.font.name)
@@ -134,9 +112,9 @@ private struct ReadContent: View {
     // MARK: Text
 
     @ViewBuilder
-    private func text(style: ReadTextStyle, rows: [ReadRow]) -> some View {
+    private func text(style: ReadTextStyle) -> some View {
         if let success = state.content as? ReadContentUiStateSuccess {
-            chapters(success.chapters, rows: rows, style: style)
+            chapters(success.chapters, style: style)
         } else if let error = state.content as? any ReadContentUiStateError {
             ReadErrorView(header: state.header, error: error, strings: strings, onEvent: model.send)
         } else {
@@ -145,9 +123,8 @@ private struct ReadContent: View {
         }
     }
 
-    private func chapters(_ chapters: [ReadChapterUiModel], rows: [ReadRow], style: ReadTextStyle) -> some View {
+    private func chapters(_ chapters: [ReadChapterUiModel], style: ReadTextStyle) -> some View {
         let horizontalPadding: CGFloat = state.settings.isRulerEnabled ? 32 : 20
-        let verseID = listeningVerseID
         return ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
@@ -165,28 +142,25 @@ private struct ReadContent: View {
             // A low threshold, so a verse taller than the screen still counts as in view.
             .onScrollTargetVisibilityChange(idType: ReadItemID.self, threshold: 0.05) { ids in
                 follow.visibleIDs = Set(ids)
+                // The list may report what it shows only after it settled, so a pending check runs again on it.
+                if follow.isCheckPending, !follow.isUserScrolling {
+                    follow.isCheckPending = false
+                    follow.checkInView(model.listeningVerseID(in: state))
+                }
             }
             .onScrollPhaseChange { oldPhase, newPhase in
                 follow.isUserScrolling = newPhase.isScrolling && newPhase != .animating
                 // Only the reader's own scroll stops following, once it settles with the verse out of view.
-                if newPhase == .idle, oldPhase == .interacting || oldPhase == .decelerating, let verseID {
-                    follow.isFollowing = follow.visibleIDs.contains(verseID)
+                if newPhase == .idle, oldPhase == .interacting || oldPhase == .decelerating {
+                    follow.checkInView(model.listeningVerseID(in: state))
+                    follow.isCheckPending = true
                 }
             }
-            .onChange(of: verseID) { _, verseID in
-                guard let verseID, follow.isFollowing, !follow.isUserScrolling else { return }
-                withAnimation(.easeInOut(duration: 0.45)) {
-                    proxy.scrollTo(verseID, anchor: Self.followAnchor)
-                }
-            }
-            .onChange(of: follow.backToVerseRequest) {
-                guard let verseID else { return }
-                withAnimation(.easeInOut(duration: 0.45)) {
-                    proxy.scrollTo(verseID, anchor: Self.followAnchor)
-                }
+            .background {
+                ReadListeningFollower(model: model, state: state, follow: $follow, proxy: proxy)
             }
             .onChange(of: ReadFocusRequest(state: state, hasChapters: !chapters.isEmpty), initial: true) { _, request in
-                position(for: request, rows: rows)
+                position(for: request)
             }
         }
     }
@@ -199,24 +173,15 @@ private struct ReadContent: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 32)
         case let .header(chapter):
-            VStack(spacing: 0) {
-                ReadChapterHeader(
-                    chapter: chapter,
-                    faces: style.faces,
-                    spokenTarget: listeningMark(for: chapter).span?.targetKind,
-                    strings: strings
-                )
+            ReadListeningHeaderRow(
+                model: model,
+                chapter: chapter,
+                faces: style.faces,
                 // Vertical reading has no bottom bar, so each chapter offers its own listen button.
-                if isListenAvailable, state.settings.isVerticalReadingEnabled, !model.isWide,
-                   let listening = model.listening {
-                    ListenShortcutPill(
-                        chapter: chapter,
-                        listening: listening,
-                        strings: listeningStrings,
-                        onEvent: model.sendListening
-                    )
-                }
-            }
+                isShortcutShown: state.settings.isVerticalReadingEnabled,
+                strings: strings,
+                listeningStrings: listeningStrings
+            )
             .onAppear {
                 // Vertical reading loads the chapter before once the text's start shows; paged reading ignores it.
                 if chapter === chapters.first, state.settings.isVerticalReadingEnabled {
@@ -224,22 +189,14 @@ private struct ReadContent: View {
                 }
             }
         case let .verse(chapter, verse):
-            let mark = listeningMark(for: chapter)
-            let isListening = mark.verseNumber == verse.number
-            ReadVerseRow(
+            ReadListeningVerseRow(
+                model: model,
+                chapter: chapter,
                 verse: verse,
                 style: style,
                 isNoteMarkShown: state.settings.isNoteIconEnabled,
                 flashOpacity: flash.opacity(chapter: ReadChapterKey(chapter), verseNumber: verse.number),
-                isListening: isListening,
-                spokenWord: isListening ? mark.span : nil,
-                strings: strings,
-                onTap: {
-                    model.send(ReadUiEventOnVerseClick(chapter: chapter.chapter, verseNumber: verse.number))
-                },
-                onNoteTap: { noteMark in
-                    model.send(ReadUiEventOnNoteIconClick(chapter: chapter.chapter, noteMark: noteMark))
-                }
+                strings: strings
             )
         case let .study(chapter):
             ReadChapterStudyCard(
@@ -276,7 +233,7 @@ private struct ReadContent: View {
 
     /// Opens on the route's chapter, then brings a verse to focus (a note or study link's target) to the top and
     /// flashes it.
-    private func position(for request: ReadFocusRequest, rows: [ReadRow]) {
+    private func position(for request: ReadFocusRequest) {
         guard request.hasChapters else { return }
         if topItem == nil {
             // An explicit position keeps the text in place while vertical reading adds the chapter before above it.
@@ -306,127 +263,6 @@ private struct ReadContent: View {
             text = await registry.postScriptName(for: fontName)
         }
         faces = ReaderFaces(textPostScriptName: text, displayPostScriptName: display)
-    }
-
-    // MARK: Listening
-
-    /// The listen buttons show only when remote config offers listening, and once there is text to listen to.
-    private var isListenAvailable: Bool {
-        model.listening?.isAvailable == true && state.content is ReadContentUiStateSuccess
-    }
-
-    private func player(for chapter: ReadChapterKey) -> ListeningPlayerUiModel? {
-        guard let player = model.listening?.player else { return nil }
-        return ReadChapterKey(bookId: player.chapter.bookId, chapterNumber: player.chapter.chapterNumber) == chapter
-            ? player
-            : nil
-    }
-
-    private func listen(to chapter: ReadChapterKey, source: ListeningEntrySource) {
-        model.sendListening(
-            ReadListeningUiEventOnListenClick(
-                chapter: ChapterLocationModel(bookId: chapter.bookId, chapterNumber: chapter.chapterNumber),
-                source: source
-            )
-        )
-    }
-
-    /// The verse being read in `chapter` and the word within it, while that chapter plays. The word's offsets belong
-    /// to the narrated version's text, so a reader showing another version marks only the verse.
-    private func listeningMark(for chapter: ReadChapterUiModel) -> ReadListeningMark {
-        guard let player = player(for: ReadChapterKey(chapter)),
-              ListeningStatusKind(player.status) != .finished
-        else { return ReadListeningMark() }
-        let isSameVersion = player.bibleVersionId.caseInsensitiveCompare(chapter.chapter.bibleVersionId) == .orderedSame
-        return ReadListeningMark(
-            verseNumber: player.verseNumber?.int32Value,
-            span: isSameVersion ? player.spokenWordSpan : nil
-        )
-    }
-
-    /// The row of the verse being read, while it plays in a chapter on screen.
-    private var listeningVerseID: ReadItemID? {
-        guard let player = model.listening?.player,
-              ListeningStatusKind(player.status) != .finished,
-              let verseNumber = player.verseNumber?.int32Value,
-              let success = state.content as? ReadContentUiStateSuccess
-        else { return nil }
-        let chapter = ReadChapterKey(bookId: player.chapter.bookId, chapterNumber: player.chapter.chapterNumber)
-        guard success.chapters.contains(where: { ReadChapterKey($0) == chapter }) else { return nil }
-        return .verse(chapter, verseNumber)
-    }
-
-    @ViewBuilder
-    private func listeningOverlay(rows: [ReadRow]) -> some View {
-        VStack(spacing: 10) {
-            if shownSleepNotice != nil {
-                ListeningNotice(text: listeningStrings.text("sleep_timer_ended"))
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-            }
-            if let offer = model.listening?.finishOffer {
-                ListeningFinishOfferCard(
-                    offer: offer,
-                    strings: listeningStrings,
-                    onMarkRead: {
-                        model.send(
-                            ReadUiEventOnListeningMarkReadClick(
-                                bookId: offer.chapter.bookId,
-                                chapterNumber: offer.chapter.chapterNumber
-                            )
-                        )
-                    },
-                    onDismiss: { model.sendListening(ReadListeningUiEventOnFinishOfferDismissClick.shared) }
-                )
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-            } else if !follow.isFollowing, let verseID = listeningVerseID,
-                      case let .verse(chapter, verseNumber) = verseID {
-                ListeningBackToVerseChip(
-                    verseLabel: "\(chapter.chapterNumber):\(verseNumber)",
-                    isVerseAbove: isRow(verseID, above: follow.visibleIDs, in: rows),
-                    strings: listeningStrings,
-                    action: {
-                        follow.isFollowing = true
-                        follow.backToVerseRequest += 1
-                        model.sendListening(ReadListeningUiEventOnBackToVerseClick.shared)
-                    }
-                )
-                .transition(.opacity)
-            }
-        }
-        .animation(.snappy, value: model.listening?.finishOffer != nil)
-        .animation(.snappy, value: shownSleepNotice)
-        .animation(.snappy, value: follow.isFollowing)
-    }
-
-    /// Whether `id`'s row comes before the rows on screen.
-    private func isRow(_ id: ReadItemID, above visibleIDs: Set<ReadItemID>, in rows: [ReadRow]) -> Bool {
-        guard let index = rows.firstIndex(where: { $0.id == id }),
-              let firstVisible = rows.firstIndex(where: { visibleIDs.contains($0.id) })
-        else { return false }
-        return index < firstVisible
-    }
-
-    private func showSleepNotice(_ count: Int) {
-        let text = listeningStrings.text("sleep_timer_ended")
-        AccessibilityNotification.Announcement(text).post()
-        shownSleepNotice = count
-        Task { @MainActor in
-            try? await Task.sleep(for: Self.noticeDuration)
-            if shownSleepNotice == count {
-                shownSleepNotice = nil
-            }
-        }
-    }
-
-    private var bottomBarListenButton: some View {
-        let chapter = ReadChapterKey(bookId: state.header.bookId, chapterNumber: state.header.chapterNumber)
-        let player = player(for: chapter)
-        return ListenToggleButton(
-            isActive: player != nil,
-            isPlaying: player.map { ListeningStatusKind($0.status) == .playing } ?? false,
-            strings: listeningStrings,
-            action: { listen(to: chapter, source: .bottomBar) }
-        )
     }
 
     // MARK: Title
@@ -470,8 +306,8 @@ private struct ReadContent: View {
         }
         ToolbarItemGroup(placement: .topBarTrailing) {
             // Laid out wide, the listen button moves up here, for the chapter at the top of the text.
-            if isListenAvailable, model.isWide {
-                toolbarListenButton
+            if model.isWide {
+                ReadToolbarListenButton(model: model, chapter: visibleChapter, strings: listeningStrings)
             }
             Button {
                 model.send(ReadUiEventOnAppearanceClick.shared)
@@ -496,21 +332,6 @@ private struct ReadContent: View {
         }
     }
 
-    private var toolbarListenButton: some View {
-        let chapter = visibleChapter
-        let player = player(for: chapter)
-        let isPlaying = player.map { ListeningStatusKind($0.status) == .playing } ?? false
-        return Button {
-            listen(to: chapter, source: .header)
-        } label: {
-            Label(
-                listeningStrings.text(player == nil ? "listen" : "open_player"),
-                systemImage: isPlaying ? "waveform" : (player == nil ? "headphones" : "headphones.circle.fill")
-            )
-            .symbolEffect(.variableColor.iterative, isActive: isPlaying)
-        }
-    }
-
     @ViewBuilder
     private var studyButton: some View {
         if state.isOpeningChapterStudy {
@@ -530,21 +351,6 @@ private struct ReadContent: View {
             }
         }
     }
-}
-
-/// Where the reader stands with the verse being read: it follows that verse until the reader scrolls it out of view.
-private struct ReadListeningFollow {
-    var isFollowing = true
-    var isUserScrolling = false
-    var visibleIDs: Set<ReadItemID> = []
-    /// Goes up by one on each tap on the back-to-verse chip, which the list answers by scrolling to the verse.
-    var backToVerseRequest = 0
-}
-
-/// The verse being read in a chapter, and the word within it.
-struct ReadListeningMark {
-    var verseNumber: Int32?
-    var span: ListeningWordSpanUiModel?
 }
 
 /// What makes the reader position its text again: the chapters arriving, or a new verse to focus.
