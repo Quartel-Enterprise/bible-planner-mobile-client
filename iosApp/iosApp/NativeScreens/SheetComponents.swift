@@ -2,7 +2,6 @@ import SwiftUI
 
 /// The top of a sheet that asks for a decision: a tinted symbol, a title and a short explanation.
 struct SheetIconHeader: View {
-    private let tileSize: CGFloat = 64
     private let messageMaxWidth: CGFloat = 340
 
     let systemImage: String
@@ -11,12 +10,7 @@ struct SheetIconHeader: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            Image(systemName: systemImage)
-                .font(.system(size: 30, weight: .semibold))
-                .foregroundStyle(Color.accentColor)
-                .frame(width: tileSize, height: tileSize)
-                .background(Color.accentColor.opacity(0.15), in: RoundedRectangle(cornerRadius: 18))
-                .accessibilityHidden(true)
+            AccentIconTile(systemImage: systemImage)
             Text(title)
                 .font(.title2.bold())
                 .multilineTextAlignment(.center)
@@ -28,6 +22,22 @@ struct SheetIconHeader: View {
                 .frame(maxWidth: messageMaxWidth)
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// A symbol in the accent color on a tinted tile, the mark at the top of a sheet or of the paywall.
+struct AccentIconTile: View {
+    private let tileSize: CGFloat = 64
+
+    let systemImage: String
+
+    var body: some View {
+        Image(systemName: systemImage)
+            .font(.system(size: 30, weight: .semibold))
+            .foregroundStyle(Color.accentColor)
+            .frame(width: tileSize, height: tileSize)
+            .background(Color.accentColor.opacity(0.15), in: RoundedRectangle(cornerRadius: 18))
+            .accessibilityHidden(true)
     }
 }
 
