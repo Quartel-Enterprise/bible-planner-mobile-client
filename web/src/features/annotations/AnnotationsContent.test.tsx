@@ -316,6 +316,22 @@ describe('AnnotationsContent', () => {
       expect(events.handleRemoveCancel).toHaveBeenCalledOnce()
     })
 
+    it('leaves the page clickable once the removal opened from the item menu is cancelled', () => {
+      const { events, rerender } = renderContent(aState())
+
+      const menu = openMenu('More options, John 3:16-17')
+      // Why: a modal menu would block the page through body, which the dialog it opens can then leave blocked.
+      expect(document.body.style.pointerEvents).toBe('')
+      fireEvent.click(within(menu).getByRole('menuitem', { name: 'Remove' }))
+      rerender(aState({ pendingRemoval: highlighted }))
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+      rerender(aState())
+
+      expect(events.handleRemoveCancel).toHaveBeenCalledOnce()
+      expect(screen.queryByRole('alertdialog')).toBeNull()
+      expect(document.body.style.pointerEvents).toBe('')
+    })
+
     it('cancels when a screen covers this one', () => {
       const { events } = renderContent(aState({ pendingRemoval: noted }), fakeEvents(), false)
 

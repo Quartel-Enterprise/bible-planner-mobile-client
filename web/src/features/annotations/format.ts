@@ -1,5 +1,6 @@
 import type { AnnotationsMessages, HighlightPresetKey, Locale } from '@/i18n/messages'
 import { bookName, formatPlanDate, labelOf, parsePlanDate } from '@/lib/format'
+import { customBackground, customSwatch, isHighlightPreset, presetBackground, presetSwatch } from '@/lib/highlightColors'
 import type { AnnotationGroup, AnnotationItem, AnnotationsContent, BookNames, HighlightColor } from './model'
 
 /** A passage's reference as the other UIs write it ("John 3:16-17"). */
@@ -62,36 +63,8 @@ export function periodLabel(
   return labelOf(strings.periods, period)
 }
 
-const presetSwatches: Record<HighlightPresetKey, string> = {
-  teal: '#26C6DA',
-  green: '#66BB6A',
-  yellow: '#E0CC30',
-  pink: '#EC6FA8',
-  orange: '#FF9E5E',
-  purple: '#B388F5',
-}
-
-const presetBackgroundAlphas: Record<HighlightPresetKey, number> = {
-  teal: 0.3,
-  green: 0.3,
-  yellow: 0.35,
-  pink: 0.3,
-  orange: 0.32,
-  purple: 0.32,
-}
-
-const CUSTOM_SATURATION = 80
-const CUSTOM_BACKGROUND_ALPHA = 0.35
-
 function presetOf(color: HighlightColor): HighlightPresetKey | null {
-  return color.preset != null && color.preset in presetSwatches ? (color.preset as HighlightPresetKey) : null
-}
-
-function withAlpha(hex: string, alpha: number): string {
-  const red = parseInt(hex.slice(1, 3), 16)
-  const green = parseInt(hex.slice(3, 5), 16)
-  const blue = parseInt(hex.slice(5, 7), 16)
-  return `rgb(${String(red)} ${String(green)} ${String(blue)} / ${String(alpha)})`
+  return isHighlightPreset(color.preset) ? color.preset : null
 }
 
 /*
@@ -100,20 +73,16 @@ function withAlpha(hex: string, alpha: number): string {
  */
 export function swatchColor(color: HighlightColor): string {
   const preset = presetOf(color)
-  if (preset) return presetSwatches[preset]
-  if (color.hue != null && color.lightness != null) {
-    return `hsl(${String(color.hue)} ${String(CUSTOM_SATURATION)}% ${String(color.lightness)}%)`
-  }
+  if (preset) return presetSwatch(preset)
+  if (color.hue != null && color.lightness != null) return customSwatch(color.hue, color.lightness)
   return 'rgb(128 128 128)'
 }
 
 /** The translucent color a highlighted passage's tile is filled with. */
 export function highlightBackground(color: HighlightColor): string {
   const preset = presetOf(color)
-  if (preset) return withAlpha(presetSwatches[preset], presetBackgroundAlphas[preset])
-  if (color.hue != null && color.lightness != null) {
-    return `hsl(${String(color.hue)} ${String(CUSTOM_SATURATION)}% ${String(color.lightness)}% / ${String(CUSTOM_BACKGROUND_ALPHA)})`
-  }
+  if (preset) return presetBackground(preset)
+  if (color.hue != null && color.lightness != null) return customBackground(color.hue, color.lightness)
   return 'rgb(128 128 128 / 0.3)'
 }
 

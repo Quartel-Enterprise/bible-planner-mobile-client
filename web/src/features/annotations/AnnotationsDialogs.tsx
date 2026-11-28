@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useState } from 'react'
 
 import {
   AlertDialog,
@@ -22,25 +22,9 @@ import {
 import { Input } from '@/components/ui/input'
 import { useMessages } from '@/i18n/I18nProvider'
 import { useOnce } from '@/lib/useOnce'
-import { useIsTopScreen } from '@/navigation/screenVisibility'
+import { useDismissWhenCovered } from '@/navigation/screenVisibility'
 import { isSelectableDate } from './format'
 import type { AnnotationsContent, AnnotationsEvents } from './model'
-
-/*
- * Why: a dialog the ViewModel opens over the screen, which Radix portals out of it: a screen pushed over this one
- * dismisses it, as on the other UIs leaving the screen does.
- */
-function useDismissWhenCovered(isOpen: boolean, dismiss: () => void): boolean {
-  const isTop = useIsTopScreen()
-  const dismissRef = useRef(dismiss)
-  useEffect(() => {
-    dismissRef.current = dismiss
-  })
-  useEffect(() => {
-    if (!isTop && isOpen) dismissRef.current()
-  }, [isTop, isOpen])
-  return isOpen && isTop
-}
 
 /*
  * Why: the other UIs pick the range on Material's date range picker; the browser's date inputs take its two ends here,
@@ -128,6 +112,14 @@ export function CustomRangeDialog({
     events.handleCustomRangeDismiss()
   }
   const isShown = useDismissWhenCovered(isOpen, dismiss)
+  // Why: the form stays mounted through the dialog's exit animation, and a new key on each opening starts it again from
+  // the applied range.
+  const [openingCount, setOpeningCount] = useState(0)
+  const [wasShown, setWasShown] = useState(isShown)
+  if (wasShown !== isShown) {
+    setWasShown(isShown)
+    if (isShown) setOpeningCount((count) => count + 1)
+  }
   return (
     <Dialog
       open={isShown}
@@ -142,7 +134,7 @@ export function CustomRangeDialog({
             {strings.rangeStart}, {strings.rangeEnd}
           </DialogDescription>
         </DialogHeader>
-        {isShown && <CustomRangeForm content={content} events={events} />}
+        <CustomRangeForm key={openingCount} content={content} events={events} />
       </DialogContent>
     </Dialog>
   )

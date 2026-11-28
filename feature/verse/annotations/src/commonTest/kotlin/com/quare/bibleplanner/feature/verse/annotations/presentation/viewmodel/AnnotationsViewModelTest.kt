@@ -586,7 +586,7 @@ internal class AnnotationsViewModelTest {
     @Test
     fun `GIVEN an item WHEN tapping it THEN opens its chapter with its read state`() = runTest(testDispatcher) {
         // Given
-        prepareLoadedScenario(isChapterRead = true)
+        prepareLoadedScenario(chapterReadAnswer = CompletableDeferred(true))
 
         // When
         viewModel.onEvent(AnnotationsUiEvent.OnItemClick(item(highlightedPassage)))
@@ -738,7 +738,7 @@ internal class AnnotationsViewModelTest {
     fun `GIVEN the verse notes limit is reached WHEN adding a note to an unnoted passage THEN opens the warning`() =
         runTest(testDispatcher) {
             // Given
-            prepareLoadedScenario(isAddVerseNoteBlocked = true)
+            prepareLoadedScenario(addVerseNoteBlockedAnswer = CompletableDeferred(true))
 
             // When
             viewModel.onEvent(AnnotationsUiEvent.OnNoteClick(item(highlightedPassage)))
@@ -768,7 +768,7 @@ internal class AnnotationsViewModelTest {
     fun `GIVEN the verse notes limit is reached WHEN opening an existing note THEN still opens the editor`() =
         runTest(testDispatcher) {
             // Given
-            prepareLoadedScenario(isAddVerseNoteBlocked = true)
+            prepareLoadedScenario(addVerseNoteBlockedAnswer = CompletableDeferred(true))
 
             // When
             viewModel.onEvent(AnnotationsUiEvent.OnNoteClick(item(notedPassage)))
@@ -1001,10 +1001,8 @@ internal class AnnotationsViewModelTest {
         ?: error("No item for $passage")
 
     private suspend fun TestScope.prepareLoadedScenario(
-        isChapterRead: Boolean = false,
-        isAddVerseNoteBlocked: Boolean = false,
-        chapterReadAnswer: CompletableDeferred<Boolean> = CompletableDeferred(isChapterRead),
-        addVerseNoteBlockedAnswer: CompletableDeferred<Boolean> = CompletableDeferred(isAddVerseNoteBlocked),
+        chapterReadAnswer: CompletableDeferred<Boolean> = CompletableDeferred(false),
+        addVerseNoteBlockedAnswer: CompletableDeferred<Boolean> = CompletableDeferred(false),
     ) {
         prepareScenario(
             chapterReadAnswer = chapterReadAnswer,

@@ -242,23 +242,19 @@ class AnnotationsPresenter {
     }
 
     fun handleOpenInChapterClick(itemKey: String) {
-        val item = findItem(itemKey) ?: return
-        send(AnnotationsUiEvent.OnOpenInChapterClick(item))
+        sendMenuOption(itemKey, AnnotationsUiEvent::OnOpenInChapterClick)
     }
 
     fun handleNoteClick(itemKey: String) {
-        val item = findItem(itemKey) ?: return
-        send(AnnotationsUiEvent.OnNoteClick(item))
+        sendMenuOption(itemKey, AnnotationsUiEvent::OnNoteClick)
     }
 
     fun handleShareClick(itemKey: String) {
-        val item = findItem(itemKey) ?: return
-        send(AnnotationsUiEvent.OnShareClick(item))
+        sendMenuOption(itemKey, AnnotationsUiEvent::OnShareClick)
     }
 
     fun handleRemoveClick(itemKey: String) {
-        val item = findItem(itemKey) ?: return
-        send(AnnotationsUiEvent.OnRemoveClick(item))
+        sendMenuOption(itemKey, AnnotationsUiEvent::OnRemoveClick)
     }
 
     // Why: removes the passage the dialog asks about, so the screen never names a passage the state no longer has.
@@ -285,6 +281,18 @@ class AnnotationsPresenter {
 
     fun dispose() {
         holder.clear()
+    }
+
+    /*
+     * Why: the web doesn't report the close that follows a picked option, as that option closes the menu in the
+     * ViewModel. An item that left the list meanwhile sends no option, so the menu is dismissed instead of left open.
+     */
+    private fun sendMenuOption(
+        itemKey: String,
+        option: (AnnotationItemUiModel) -> AnnotationsUiEvent,
+    ) {
+        val item = findItem(itemKey)
+        send(if (item == null) AnnotationsUiEvent.OnItemMenuDismiss else option(item))
     }
 
     private fun findItem(itemKey: String): AnnotationItemUiModel? = loadedContent
