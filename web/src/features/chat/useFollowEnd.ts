@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 
+import { scrollBehavior } from '@/lib/utils'
+
 /** How far from the end still counts as the end, so a rounding gap doesn't release the thread. */
 const END_TOLERANCE_PX = 24
 
@@ -10,7 +12,7 @@ export function isAtEnd(element: Pick<HTMLElement, 'scrollTop' | 'scrollHeight' 
 
 function scrollToEnd(element: HTMLElement, smooth: boolean) {
   if (smooth && typeof element.scrollTo === 'function') {
-    element.scrollTo({ top: element.scrollHeight, behavior: 'smooth' })
+    element.scrollTo({ top: element.scrollHeight, behavior: scrollBehavior() })
   } else {
     element.scrollTop = element.scrollHeight
   }
@@ -29,7 +31,7 @@ interface Options {
 /*
  * Why: the thread follows its end while an answer streams, until the user scrolls it (a wheel, a touch, a key or the
  * scroll bar): reaching the end again takes hold again, so an answer being written never pulls the thread from under
- * someone reading above, as Android's ChatScrollEffect and the SwiftUI chat do. A thread starts at its end, as does
+ * someone reading above, as Android's ChatScrollEffect does. A thread starts at its end, as does
  * another conversation once it opens. Returns what ChatUiAction.ScrollToBottom runs, which scrolls only while the
  * thread follows its end.
  */

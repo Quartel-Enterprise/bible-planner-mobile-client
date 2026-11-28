@@ -94,7 +94,7 @@ class JsRelativeTime internal constructor(
 )
 
 /*
- * Why: the JS analogue of NativeViewModels.createChat: React reaches the ChatViewModel through this presenter, which
+ * Why: React reaches the ChatViewModel through this presenter (the chat has no SwiftUI screen yet), which
  * maps its state to exported types and clears its ViewModelHolder on dispose(), which saves a draft still waiting for
  * its debounce. The ViewModel navigates through the shared back stack (the paywall, the login warning), which
  * NavigationPresenter draws, and React's back button pops the stack like the Compose entry's.

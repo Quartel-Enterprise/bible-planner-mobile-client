@@ -204,6 +204,17 @@ describe('ChatContent', () => {
       expect(events.handleHistoryDismiss).toHaveBeenCalledOnce()
     })
 
+    it('cancels a rename in the sheet on Escape, keeping the sheet open', () => {
+      const { events } = renderContent(
+        aState({ history: aHistory({ isOpen: true, renamingId: 'c1', renameDraft: 'Cain and Abel' }) }),
+      )
+
+      fireEvent.keyDown(screen.getByRole('textbox', { name: 'Rename' }), { key: 'Escape' })
+
+      expect(events.handleRenameCancel).toHaveBeenCalledOnce()
+      expect(events.handleHistoryDismiss).not.toHaveBeenCalled()
+    })
+
     it('starts a new conversation from the header', () => {
       const { events } = renderContent(aState())
 

@@ -2129,9 +2129,9 @@ export interface ReaderAppearanceMessages {
 }
 
 /*
- * The AI study chat, from feature/chat's strings.xml (collapse, expand, close and the month with its year from the
- * SwiftUI chat's Chat.strings, clearSearch from annotations'), and the relative times of ui/utils' strings.xml. Older
- * conversations are dated with the release notes' relative dates.
+ * The AI study chat, from feature/chat's strings.xml (collapse, expand, close and the month with its year are the web's
+ * own, since feature/chat has none; clearSearch is annotations'), and the relative times of ui/utils' strings.xml.
+ * Older conversations are dated with the release notes' relative dates.
  */
 export interface ChatMessages {
   title: string

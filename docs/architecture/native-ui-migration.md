@@ -251,7 +251,7 @@ The main route shows the main screen's tabs in its header and the selected tab b
 `BooksPresenter`) and the Profile tab (`src/features/profile`, over `ProfilePresenter`) switch with plain state, which
 unmounts the hidden tab (so its presenter is disposed). A day of the plan opens the Day screen (`src/features/day`, over `DayPresenter`), and a book its
 details route, which shows the placeholder until it is drawn. The Day screen follows the SwiftUI one: its notes field
-keeps what the user types and skips the state's echoes of it (`useNotesField`), the completed date is one form with the
+keeps what the user types and skips the state's echoes of it (`useEchoedText`), the completed date is one form with the
 browser's date and time inputs that sends the ViewModel's two steps together, and the daily study, the chat and the
 reader open through the back stack. The Profile tab follows the SwiftUI one: every row sends its `UiEvent`, so the
 theme, app language and contact support sheets (`src/features/preferences`, `src/features/contact-support`) open

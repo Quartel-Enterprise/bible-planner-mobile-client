@@ -99,6 +99,16 @@ function ChatHistorySheet({ history, events }: { history: ChatHistory; events: C
     >
       <DialogContent
         aria-describedby={undefined}
+        onEscapeKeyDown={(event) => {
+          /*
+           * Why: Radix hears Escape on the document before the field does, so the rename and the search, which Escape
+           * cancels and clears, would close the sheet around them too.
+           */
+          const target = event.target
+          if (target instanceof HTMLInputElement && (history.renamingId != null || target.value !== '')) {
+            event.preventDefault()
+          }
+        }}
         className="inset-y-0 right-0 left-auto flex h-full w-80 max-w-[calc(100%-3rem)] translate-none flex-col gap-0 rounded-none p-0 sm:max-w-80"
       >
         {/* Why: names the dialog; the pane's heading is the visible title. */}

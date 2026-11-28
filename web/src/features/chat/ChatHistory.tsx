@@ -36,9 +36,8 @@ function RenameField({ history, events }: { history: ChatHistory; events: ChatHi
         }}
         onKeyDown={(event) => {
           if (event.key !== 'Escape') return
-          // Why: Escape cancels the rename only, not the history sheet around it.
+          // Why: the history sheet around it stays open, as ChatHistorySheet's onEscapeKeyDown keeps it.
           event.preventDefault()
-          event.stopPropagation()
           events.handleRenameCancel()
         }}
       />
@@ -71,9 +70,9 @@ interface RowProps {
  * rename and delete actions under it, and delete asks first, as the Compose row does.
  */
 function ChatHistoryRow({ conversation, history, events }: RowProps) {
-  const strings = useMessages().chat
+  const { chat: strings, releaseNotes } = useMessages()
   const locale = useLocale()
-  const dates = useMessages().releaseNotes.relativeDate
+  const dates = releaseNotes.relativeDate
   const { id } = conversation
   const isRenaming = history.renamingId === id
   const isDeleting = history.deletingId === id
