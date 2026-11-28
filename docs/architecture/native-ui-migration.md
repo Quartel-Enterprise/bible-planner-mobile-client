@@ -157,9 +157,11 @@ app's color scheme (light and dark follow `prefers-color-scheme`), shadcn/ui com
 (`components.json`, so `npx shadcn add` works), ESLint and Vitest. It depends on the library
 `./gradlew :shared:jsBrowserProductionLibraryDistribution` builds in `shared/build/dist/js/productionLibrary`, as
 the local package `bibleplanner-shared` (`file:`), with its TypeScript definitions.
-Two things in `vite.config.ts` let Vite bundle it: a plugin that points the Room worker URL
+Three things in `vite.config.ts` let Vite bundle it: a plugin that points the Room worker URL
 (`bibleplanner-sqlite-worker/worker.js`, a local npm package webpack resolves for `webApp`) at
-`core/provider/room/web-worker/worker.js`, and an alias of Ktor's Node-only `ws` import to the browser's `WebSocket`.
+`core/provider/room/web-worker/worker.js`, a plugin that serves the library's `composeResources` folder in dev and
+copies it into the build (the library fetches the reading plans' JSON files and its strings from
+`./composeResources/...`), and an alias of Ktor's Node-only `ws` import to the browser's `WebSocket`.
 The app installs `@js-joda/core` and `@sqlite.org/sqlite-wasm` itself, at the versions the library and the worker
 use, since npm doesn't install the dependencies of a linked build folder.
 
@@ -179,7 +181,11 @@ translations the other UIs already use. `useMessages()` reads them; the locale i
 languages the app has, and sets `<html lang>`. `RootErrorBoundary` shows a translated error with a retry instead of
 a blank page when a presenter throws (Koin failing to build its ViewModel, say).
 
-For now the app is a placeholder that lists the main screen's tabs, as plain items until the web has navigation;
-the screens come feature by feature. See
+The app shows the main screen's tabs in its header, as plain items until the web has navigation, and the Plans tab
+(`src/features/reading-plan`, over `ReadingPlanPresenter`) below them; the other screens come feature by feature.
+A screen's components take the presenter's values through local interfaces (`model.ts`) and its `handle...` methods
+through an events interface, so their tests pass plain objects and a fake. Until the web has navigation, the events
+that open another screen (a day, the reader, the overflow menu's screens) have no presenter method. Book names come
+from the shared Compose resources through `loadBookNames()` and `useBookNames`, never copied into `messages.ts`. See
 [getting started](../getting-started.md#build-and-run-the-react-web-app) to run it and [CI](../ci.md#react-web-app)
 for its checks.

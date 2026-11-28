@@ -1,3 +1,4 @@
+import fs from 'node:fs'
 import path from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
@@ -39,8 +40,67 @@ function sqliteWorker(): Plugin {
   }
 }
 
+const composeResourcesFolder = 'composeResources'
+const composeResourcesDirectory = path.join(sharedLibraryDirectory, composeResourcesFolder)
+
+const composeResourceTypes: Record<string, string> = {
+  '.cvr': 'text/plain; charset=utf-8',
+  '.json': 'application/json',
+  '.xml': 'application/xml',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.ttf': 'font/ttf',
+  '.otf': 'font/otf',
+}
+
+/*
+ * Why: the shared library reads its Compose resources (the reading plans' JSON files, the strings such as the book
+ * names) with fetch("./composeResources/..."), which webpack copies for the Compose web app. The library build puts
+ * them next to it, so this serves that folder in dev and copies it into the build.
+ */
+function composeResources(): Plugin {
+  return {
+    name: 'bibleplanner-compose-resources',
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const url = request.url?.split('?')[0]
+        if (url?.startsWith(`/${composeResourcesFolder}/`) !== true) {
+          next()
+          return
+        }
+        let file: string
+        try {
+          file = path.resolve(sharedLibraryDirectory, `.${decodeURIComponent(url)}`)
+        } catch {
+          next()
+          return
+        }
+        // Why: a ../ in the URL must not reach files outside the resources folder, and a folder can't be streamed.
+        if (
+          !file.startsWith(composeResourcesDirectory + path.sep) ||
+          fs.statSync(file, { throwIfNoEntry: false })?.isFile() !== true
+        ) {
+          next()
+          return
+        }
+        response.setHeader('Content-Type', composeResourceTypes[path.extname(file)] ?? 'application/octet-stream')
+        fs.createReadStream(file)
+          .on('error', (error) => {
+            next(error)
+          })
+          .pipe(response)
+      })
+    },
+    writeBundle(options) {
+      if (options.dir === undefined || !fs.existsSync(composeResourcesDirectory)) return
+      fs.cpSync(composeResourcesDirectory, path.join(options.dir, composeResourcesFolder), { recursive: true })
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), sqliteWorker()],
+  plugins: [react(), tailwindcss(), sqliteWorker(), composeResources()],
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),
