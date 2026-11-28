@@ -14,6 +14,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.model)
+            api(projects.core.presentation)
             implementation(projects.core.provider.billing)
 
             // UI

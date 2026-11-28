@@ -1,27 +1,39 @@
 package com.quare.bibleplanner.viewmodel
 
+import com.quare.bibleplanner.core.model.route.AddNotesFreeWarningNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
+import com.quare.bibleplanner.core.model.route.PaywallNavRoute
+import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.RenameDeviceNavRoute
+import com.quare.bibleplanner.core.model.route.StudyUnlockNavRoute
 import com.quare.bibleplanner.core.presentation.bridge.ViewModelHolder
 import com.quare.bibleplanner.feature.accountdetails.presentation.viewmodel.AccountDetailsViewModel
 import com.quare.bibleplanner.feature.accountdetails.presentation.viewmodel.RenameDeviceViewModel
+import com.quare.bibleplanner.feature.addnotesfreewarning.presentation.viewmodel.AddNotesFreeWarningViewModel
 import com.quare.bibleplanner.feature.applanguage.presentation.AppLanguageViewModel
 import com.quare.bibleplanner.feature.books.presentation.viewmodel.BooksViewModel
+import com.quare.bibleplanner.feature.congrats.presentation.viewmodel.CongratsViewModel
 import com.quare.bibleplanner.feature.contactsupport.presentation.viewmodel.ContactSupportViewModel
 import com.quare.bibleplanner.feature.day.presentation.viewmodel.DayViewModel
 import com.quare.bibleplanner.feature.deleteaccount.presentation.viewmodel.DeleteAccountViewModel
 import com.quare.bibleplanner.feature.deleteprogress.presentation.viewmodel.DeleteAllProgressViewModel
+import com.quare.bibleplanner.feature.donation.pixqr.presentation.PixQrViewModel
+import com.quare.bibleplanner.feature.donation.presentation.DonationViewModel
 import com.quare.bibleplanner.feature.editprofile.presentation.viewmodel.EditNameViewModel
 import com.quare.bibleplanner.feature.editprofile.presentation.viewmodel.EditProfileViewModel
 import com.quare.bibleplanner.feature.editprofile.presentation.viewmodel.ProfilePhotoViewModel
 import com.quare.bibleplanner.feature.logout.presentation.viewmodel.LogoutViewModel
 import com.quare.bibleplanner.feature.main.presentation.viewmodel.MainScreenViewModel
+import com.quare.bibleplanner.feature.paywall.presentation.viewmodel.PaywallViewModel
+import com.quare.bibleplanner.feature.paywallteaser.presentation.viewmodel.PaywallTeaserViewModel
 import com.quare.bibleplanner.feature.profile.presentation.viewmodel.ProfileViewModel
 import com.quare.bibleplanner.feature.read.presentation.ReadViewModel
 import com.quare.bibleplanner.feature.read.presentation.listening.ReadListeningViewModel
 import com.quare.bibleplanner.feature.read.presentation.listening.player.ChapterListeningPlayerViewModel
 import com.quare.bibleplanner.feature.readingplan.presentation.viewmodel.ReadingPlanViewModel
+import com.quare.bibleplanner.feature.studyunlock.presentation.viewmodel.StudyUnlockViewModel
+import com.quare.bibleplanner.feature.subscriptiondetails.presentation.viewmodel.SubscriptionDetailsViewModel
 import com.quare.bibleplanner.feature.themeselection.presentation.ThemeSelectionViewModel
 import org.koin.core.parameter.parametersOf
 import org.koin.mp.KoinPlatform
@@ -90,6 +102,51 @@ object NativeViewModels {
         ViewModelHolder(ContactSupportViewModel::class) {
             KoinPlatform.getKoin().get()
         }
+
+    @Throws(Exception::class)
+    fun createPaywall(route: PaywallNavRoute): ViewModelHolder<PaywallViewModel> =
+        ViewModelHolder(PaywallViewModel::class) {
+            KoinPlatform.getKoin().get { parametersOf(route) }
+        }
+
+    @Throws(Exception::class)
+    fun createPaywallTeaser(route: PaywallTeaserNavRoute): ViewModelHolder<PaywallTeaserViewModel> =
+        ViewModelHolder(PaywallTeaserViewModel::class) {
+            KoinPlatform.getKoin().get { parametersOf(route) }
+        }
+
+    @Throws(Exception::class)
+    fun createCongrats(): ViewModelHolder<CongratsViewModel> = ViewModelHolder(CongratsViewModel::class) {
+        KoinPlatform.getKoin().get()
+    }
+
+    @Throws(Exception::class)
+    fun createStudyUnlock(route: StudyUnlockNavRoute): ViewModelHolder<StudyUnlockViewModel> =
+        ViewModelHolder(StudyUnlockViewModel::class) {
+            KoinPlatform.getKoin().get { parametersOf(route) }
+        }
+
+    @Throws(Exception::class)
+    fun createAddNotesFreeWarning(route: AddNotesFreeWarningNavRoute): ViewModelHolder<AddNotesFreeWarningViewModel> =
+        ViewModelHolder(AddNotesFreeWarningViewModel::class) {
+            KoinPlatform.getKoin().get { parametersOf(route) }
+        }
+
+    @Throws(Exception::class)
+    fun createSubscriptionDetails(): ViewModelHolder<SubscriptionDetailsViewModel> =
+        ViewModelHolder(SubscriptionDetailsViewModel::class) {
+            KoinPlatform.getKoin().get()
+        }
+
+    @Throws(Exception::class)
+    fun createDonation(): ViewModelHolder<DonationViewModel> = ViewModelHolder(DonationViewModel::class) {
+        KoinPlatform.getKoin().get()
+    }
+
+    @Throws(Exception::class)
+    fun createPixQr(): ViewModelHolder<PixQrViewModel> = ViewModelHolder(PixQrViewModel::class) {
+        KoinPlatform.getKoin().get()
+    }
 
     @Throws(Exception::class)
     fun createAccountDetails(): ViewModelHolder<AccountDetailsViewModel> =

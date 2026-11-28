@@ -1,0 +1,102 @@
+/* Strings of the SwiftUI Pro screens: the paywall and the sheets around it. Plurals are in Pro.stringsdict. */
+
+/* Paywall */
+"back" = "Volver";
+"title_become" = "Hazte";
+"title_pro" = "Pro";
+"subtitle" = "Profundiza tu estudio sin límites.";
+"choose_your_plan" = "Elige tu plan";
+"what_you_unlock" = "Lo que desbloqueas";
+"feature_ai_day_study" = "Estudio del día ilimitado con IA";
+"feature_ai_day_study_subtext" = "Visión general, contexto histórico y preguntas guiadas para cada lectura.";
+"feature_ai_chapter_study" = "Estudio de capítulo ilimitado con IA";
+"feature_ai_chapter_study_subtext" = "Estudia cualquier capítulo de la Biblia con IA, cuantas veces quieras.";
+"feature_ai_chat" = "Chat con IA ilimitado";
+"feature_ai_chat_subtext" = "Pregunta lo que quieras sobre la Biblia y sigue la conversación.";
+"feature_chapter_listening" = "Escucha ilimitada de capítulos";
+"feature_chapter_listening_subtext" = "Escucha los capítulos narrados con voces naturales, sin límite diario.";
+"feature_ad_free" = "Sin anuncios";
+"feature_ad_free_subtext" = "Lee y estudia sin interrupciones.";
+"feature_unlimited_notes" = "Crear Notas Ilimitadas";
+"feature_unlimited_notes_subtext" = "Plan gratuito limitado a %ld notas.";
+"feature_highlight_colors" = "Paleta de resaltados completa";
+"feature_highlight_colors_subtext" = "Desbloquea todos los colores y crea los tuyos.";
+"feature_share_image_style" = "Tarjetas de versículo a tu manera";
+"feature_share_image_style_subtext" = "Elige cualquier color, usa tus propias fotos y comparte sin la marca de Bible Planner.";
+"plan_monthly" = "Mensual";
+"plan_monthly_description" = "Flexible, cancela cuando quieras";
+"plan_annual" = "Anual";
+"plan_annual_description" = "Cobrado anualmente";
+"month" = "mes";
+"year" = "año";
+"per_month" = "por mes";
+"per_year" = "por año";
+"save_percent" = "AHORRA %ld%%";
+"subscribe" = "Suscribirse";
+"already_subscribed" = "¿Ya estás suscrito?";
+"restore_purchase" = "Restaura tu compra.";
+"footer_payment_info" = "Pago seguro a través de %@. Cancela en cualquier momento.";
+"error_message" = "No se pudieron cargar las opciones de suscripción. Por favor, inténtalo de nuevo más tarde.";
+"error_unknown" = "Algo salió mal. Por favor, inténtalo de nuevo.";
+"error_purchase_cancelled" = "La compra fue cancelada.";
+"error_network" = "Error de red. Por favor, inténtalo de nuevo.";
+"error_payment_pending" = "El pago está pendiente de aprobación.";
+"error_browser_checkout_not_confirmed" = "La compra aún no fue confirmada. Termina el pago en tu navegador — el Pro se activa automáticamente.";
+"error_restore_purchase" = "No se encontró ninguna suscripción en la %@.";
+"ok" = "OK";
+
+/* Paywall teaser */
+"teaser_subscribe" = "Suscribirse a Pro";
+"teaser_highlight_custom_color_title" = "Los colores personalizados son Pro";
+"teaser_highlight_custom_color_body" = "La paleta predeterminada sigue siendo gratis. Con Pro puedes crear tus propios colores para diferenciar temas, promesas y oraciones.";
+"teaser_highlight_custom_color_dismiss" = "Usar la paleta predeterminada";
+"teaser_chapter_study_limit_title" = "Tus estudios gratis se acabaron";
+"teaser_chapter_study_limit_body" = "Ya usaste tus estudios de capítulo gratis. Con Pro puedes estudiar cualquier capítulo con IA, cuantas veces quieras — además del estudio del día y el chat sin límites.";
+"teaser_chapter_listening_limit_title" = "Ya usaste la escucha gratis de hoy";
+"teaser_chapter_listening_limit_body" = "Cada día puedes desbloquear capítulos para escuchar con un video corto. Con Pro escuchas cualquier capítulo, todos los que quieras — y sigue al siguiente solo.";
+"teaser_chapter_listening_limit_body_free" = "La escucha gratis vuelve mañana. Con Pro escuchas cualquier capítulo, todos los que quieras — y sigue al siguiente solo.";
+"teaser_chapter_listening_pro_only_title" = "Escucha con Pro";
+"teaser_chapter_listening_pro_only_body" = "Con Pro puedes escuchar cualquier capítulo narrado por voces naturales, todos los que quieras, y seguir con el siguiente solo.";
+"teaser_share_image_style_title" = "Haz la tarjeta a tu manera con Pro";
+"teaser_share_image_style_body" = "Las fuentes y los fondos predefinidos siguen gratis. Con Pro eliges cualquier color, usas tus propias fotos y compartes sin la marca de Bible Planner.";
+"teaser_share_image_style_dismiss" = "Usar los estilos gratis";
+"not_now" = "Ahora no";
+
+/* Congrats */
+"congrats_title" = "Pro Desbloqueado";
+"congrats_message" = "Disfruta de acceso total a todas las funciones y contenido exclusivo. ¡Gracias por actualizar!";
+"congrats_button" = "Empezar a Explorar";
+
+/* Study unlock; the videos left today are in Pro.stringsdict */
+"study_unlock_title" = "Desbloquear este estudio";
+"study_unlock_body" = "Ya usaste tus estudios gratis. Suscríbete a Pro para tener estudios con IA sin límites, o mira un video corto para desbloquear este.";
+"study_unlock_listening_title" = "Escuchar este capítulo";
+"study_unlock_listening_body" = "Suscríbete a Pro para escuchar todos los capítulos que quieras, o mira un video corto para desbloquear este hoy.";
+"study_unlock_watch_video" = "Ver un video corto";
+"study_unlock_video_loading" = "Cargando el video…";
+"study_unlock_video_unavailable" = "No hay videos disponibles ahora";
+"study_unlock_video_unavailable_free" = "No hay video ahora, así que el primer capítulo de hoy es gratis";
+"study_unlock_listen_free" = "Escuchar gratis hoy";
+
+/* Free notes limit */
+"add_notes_title" = "Actualizar a Pro";
+"add_notes_day_message" = "Los usuarios gratuitos pueden agregar notas hasta %ld días. Suscríbete a Pro para agregar notas ilimitadas.";
+"add_notes_verse_message" = "Los usuarios gratuitos pueden agregar hasta %ld notas en versículos. Suscríbete a Pro para agregar notas ilimitadas.";
+"add_notes_see_plans" = "Ver Planes";
+"cancel" = "Cancelar";
+
+/* Subscription details */
+"subscription_title" = "Estado de la Suscripción";
+"subscription_active" = "Activo";
+"subscription_plan_pro" = "Plan Pro";
+"subscription_plan_pro_monthly" = "Pro / Plan Mensual";
+"subscription_plan_pro_annual" = "Pro / Plan Anual";
+"subscription_purchase_title" = "Detalles de la Compra";
+"subscription_purchase_date" = "Fecha de Compra";
+"subscription_renews" = "Renueva el";
+"subscription_expires" = "Expira el";
+"subscription_origin" = "Origen";
+"subscription_store_google_play" = "Google Play";
+"subscription_store_app_store" = "App Store";
+"subscription_store_web" = "Sitio web";
+"close" = "Cerrar";

@@ -1,25 +1,31 @@
 import { NavigationPresenter, type JsRoute } from 'bibleplanner-shared'
 import { useCallback } from 'react'
 
-import { LoadingState } from '@/components/LoadingState'
-import { usePresenter, useWatch } from '@/bridge/usePresenter'
 import { AppPreferencesProvider } from '@/app/AppPreferencesProvider'
 import { MainScreen } from '@/app/MainScreen'
+import { usePresenter, useWatch } from '@/bridge/usePresenter'
+import { LoadingState } from '@/components/LoadingState'
+import { AnnotationsScreen } from '@/features/annotations/AnnotationsScreen'
+import { BibleVersionDialog } from '@/features/bible-version/BibleVersionDialog'
 import { ContactSupportDialog } from '@/features/contact-support/ContactSupportDialog'
 import { DayScreen } from '@/features/day/DayScreen'
 import { DeleteNotesDialog } from '@/features/delete-notes/DeleteNotesDialog'
+import { EditPlanStartDateDialog } from '@/features/edit-plan-start-date/EditPlanStartDateDialog'
 import { AppLanguageDialog } from '@/features/preferences/AppLanguageDialog'
 import { ThemeSelectionDialog } from '@/features/preferences/ThemeSelectionDialog'
 import { ReadScreen } from '@/features/read/ReadScreen'
+import { ReaderAppearanceDialog } from '@/features/reader-appearance/ReaderAppearanceDialog'
+import { ReleaseNotesScreen } from '@/features/release-notes/ReleaseNotesScreen'
+import { StudySuggestionDialog } from '@/features/study-suggestion/StudySuggestionDialog'
 import { NavigationHost, type ScreenControls } from '@/navigation/NavigationHost'
 import { UnsupportedRouteScreen } from '@/navigation/UnsupportedRouteScreen'
 import { useHistorySync } from '@/navigation/useHistorySync'
-import { AnnotationsScreen } from '@/features/annotations/AnnotationsScreen'
 
 function renderScreen(route: JsRoute, controls: ScreenControls) {
   if (route.kind === 'main') return <MainScreen />
   if (route.kind === 'day' && route.day) return <DayScreen route={route.day} />
   if (route.kind === 'read' && route.read) return <ReadScreen route={route.read} />
+  if (route.kind === 'release_notes') return <ReleaseNotesScreen />
   if (route.kind === 'annotations') return <AnnotationsScreen />
   return <UnsupportedRouteScreen onBack={controls.onBack} />
 }
@@ -29,6 +35,10 @@ function renderDialog(route: JsRoute) {
   if (route.kind === 'theme') return <ThemeSelectionDialog />
   if (route.kind === 'app_language') return <AppLanguageDialog />
   if (route.kind === 'contact_support') return <ContactSupportDialog />
+  if (route.kind === 'bible_version') return <BibleVersionDialog />
+  if (route.kind === 'edit_plan_start_date') return <EditPlanStartDateDialog />
+  if (route.kind === 'study_suggestion') return <StudySuggestionDialog />
+  if (route.kind === 'reader_appearance') return <ReaderAppearanceDialog />
   return null
 }
 

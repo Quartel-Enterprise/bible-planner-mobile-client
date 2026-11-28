@@ -129,6 +129,9 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   version, so the SwiftUI day opens the day study route from a row instead, and the analytics events only that card
   sends say so. `DayUiState.Loaded` offers `passageRows` and `dayIndex`, since Swift doesn't see `:core:plan` and a
   `Map` keyed by `Pair` reaches it with boxed keys.
+- The paywall (`Pro/PaywallView`) is a root route drawn the same way, with `NativeScreenContent`; a failed purchase
+  shows an alert in place of the Compose snackbar. The sheets and dialogs around it (paywall teaser, study unlock,
+  free notes limit, congrats, subscription details, donation, PIX QR code) are drawn as [SwiftUI sheets](#swiftui-sheets).
 - The reader (`Read`) is a root route too, built with the `getReaderPane()` metadata so the verse selection and
   study panel scenes still find it: tapping a verse selects it, and the shared selection panel (highlight, note,
   share, copy) opens over the SwiftUI text. `createReadScreen` also gets a `NativeReadHost`, through which the
@@ -215,7 +218,9 @@ The app draws the shared back stack (`src/navigation`). `NavigationPresenter` is
 JS analogue of `RootAppNavDisplay`: it has the stack follow the `Navigator`'s commands (one per page, so `App` keeps
 exactly one), tracks the destination on top, and reports the entries as `JsRoute`s: an `id` (a number each route keeps
 while it is on the stack, since a plain `object` route has no readable `toString()` on JS), a `kind` (`"main"`, `"day"`,
-`"delete_notes"`, `"theme"`, `"app_language"`, `"contact_support"`, `"read"`, `"annotations"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's arguments in the field named
+`"delete_notes"`, `"theme"`, `"app_language"`, `"contact_support"`, `"read"`, `"release_notes"`, `"bible_version"`,
+`"edit_plan_start_date"`, `"study_suggestion"`, `"reader_appearance"`, `"annotations"`, or `"unsupported"` for a route
+the web doesn't draw yet) and the route's arguments in the field named
 after its kind (`JsDayRoute`), which the screen's presenter takes back (`new DayPresenter(route.day)`), so TypeScript
 never builds a route itself. The presenters' ViewModels push and pop through the `Navigator` exactly as on the other
 platforms; the web never reports a wide layout, so the study opens as a screen of its own, as on a phone.
@@ -262,6 +267,18 @@ titles through `loadBookTitles()` and `useBookTitles`, read once per page and ne
 [getting started](../getting-started.md#build-and-run-the-react-web-app) to run it and [CI](../ci.md#react-web-app)
 for its checks.
 
+The preference routes are drawn too, and the Profile tab's rows open them (the Bible version, plan start date, study
+suggestion and release notes rows), as do the reader's header buttons (its appearance and Bible version). The release
+notes (`src/features/release-notes`, over `ReleaseNotesPresenter`) are a screen whose GitHub links open in a new tab. The
+routes the other UIs show as a sheet are dialog routes in `NavigationHost`, each in a `SheetDialog` with a Done button
+that only sends the ViewModel's dismiss event: the Bible versions (`src/features/bible-version`), whose downloads run
+in the page through the web graph's `InProcessBibleVersionDownloader`, the study suggestion
+(`src/features/study-suggestion`), with its snackbar inside the dialog and the theme sheet's sync switch
+(`SyncToggle`), and the reader's appearance (`src/features/reader-appearance`), which offers only what the one-column
+web reader draws (no reading ruler or focused verse). The plan start date (`src/features/edit-plan-start-date`) is a
+dialog with the browser's date input, closed like the sheets while a screen pushed over it covers it
+(`useIsTopScreen`). Each sheet sends its first dismissal only (`useOnce`), since a second would pop the entry below.
+
 ### SwiftUI sheets
 
 A route the shared UI draws as a sheet (`getSheetPane()`) is drawn on iOS as a UIKit page sheet instead:
@@ -270,6 +287,14 @@ entry draws nothing in Compose. `NativeSheetContent` asks the Swift `NativeSheet
 Compose route is above it on the shared back stack (a Compose sheet or dialog opened from it would show behind the
 UIKit sheet otherwise), and to dismiss itself when the route is popped. A swipe down sends the screen's dismiss
 `UiEvent`, so the ViewModel pops the route as it does for the Compose sheet's close button.
+
+The paywall's dialog routes take this path too, as a sheet, or as a system alert (the free notes limit, through
+`NativeSheetPresenter(viewController:onUserDismiss:)`, which presents a controller as it is). `NativeScreenModel` keeps
+the ViewModel of a screen that only has a state, actions and events. Subscription details' ViewModel only reads the
+subscription, so Kotlin hands its screen a `close` that pops the route, as the Compose entry does. The PIX QR code
+comes from the shared Compose resources through `PixQrCode`, which `NativePixQrImage` hands to Swift as `Data`; the
+PIX sheet shares through the same `PixQrCode.share` as Compose, since the iOS `shareContent` presents from the topmost
+presented controller.
 
 The account screens (`Account`) take the same path for their dialog routes too: `SwiftUISheetScreen` takes a
 `NativePresentationStyle`, and `.dialog` presents a clear full-screen layer instead of a page sheet, which shows the

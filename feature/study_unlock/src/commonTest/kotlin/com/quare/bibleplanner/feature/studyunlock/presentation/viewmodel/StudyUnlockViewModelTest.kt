@@ -267,6 +267,48 @@ internal class StudyUnlockViewModelTest {
         assertTrue(trackedEvents.none { (name, _) -> name == "unlock_without_video_clicked" })
     }
 
+    @Test
+    fun `GIVEN a loading video WHEN a native UI watches the state THEN receives the current state`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(availability = RewardedAdAvailability.LOADING)
+            val states = mutableListOf<StudyUnlockUiState>()
+
+            // When
+            viewModel.stateWatcher.observe { states += it }
+
+            // Then
+            assertEquals(
+                expected = listOf(
+                    StudyUnlockUiState(
+                        surface = StudyUnlockSurface.CHAPTER_STUDY,
+                        rewardedRemainingToday = 2,
+                        canUnlockWithoutVideo = false,
+                        videoState = StudyUnlockVideoState.LOADING,
+                    ),
+                ),
+                actual = states,
+            )
+        }
+
+    @Test
+    fun `GIVEN a native UI watches the state WHEN the video becomes ready THEN receives the ready state`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(availability = RewardedAdAvailability.LOADING)
+            val states = mutableListOf<StudyUnlockUiState>()
+            viewModel.stateWatcher.observe { states += it }
+
+            // When
+            rewardedAdService.availabilityFlow.value = RewardedAdAvailability.READY
+
+            // Then
+            assertEquals(
+                expected = listOf(StudyUnlockVideoState.LOADING, StudyUnlockVideoState.READY),
+                actual = states.map { it.videoState },
+            )
+        }
+
     private fun TestScope.prepareScenario(
         availability: RewardedAdAvailability,
         showResult: RewardedAdResult = RewardedAdResult.Earned,

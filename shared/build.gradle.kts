@@ -51,6 +51,14 @@ kotlin {
             export(projects.core.provider.platform)
             export(projects.core.preferences.studySuggestion)
             export(projects.core.utils)
+            export(projects.feature.paywall)
+            export(projects.feature.paywallTeaser)
+            export(projects.feature.subscriptionDetails)
+            export(projects.feature.donation)
+            export(projects.feature.donation.pixQr)
+            export(projects.feature.studyUnlock)
+            export(projects.feature.addNotesFreeWarning)
+            export(projects.feature.congrats)
             export(projects.feature.accountDetails)
             export(projects.feature.editProfile)
             export(projects.feature.logout)
@@ -120,6 +128,8 @@ kotlin {
                 implementation(projects.feature.contactSupport)
                 // Why: the signed in user the contact support state carries.
                 implementation(projects.core.user)
+                // Why: the release notes' relative dates, and the study suggestion's settings, also a Loadable (above).
+                implementation(projects.core.date)
                 // Why: the annotations route the Profile tab opens, which commonMain reaches only through :core:navigation.
                 implementation(projects.feature.verse.annotations)
             }
@@ -153,6 +163,14 @@ kotlin {
             api(projects.feature.preferences.appLanguage)
             api(projects.feature.profile)
             api(projects.feature.contactSupport)
+            api(projects.feature.paywall)
+            api(projects.feature.paywallTeaser)
+            api(projects.feature.subscriptionDetails)
+            api(projects.feature.donation)
+            api(projects.feature.donation.pixQr)
+            api(projects.feature.studyUnlock)
+            api(projects.feature.addNotesFreeWarning)
+            api(projects.feature.congrats)
 
             // Core
             api(projects.core.books)

@@ -5,9 +5,18 @@ import { ScreenVisibilityContext } from './screenVisibility'
 
 /*
  * The kinds drawn as a dialog over the screen below them instead of in its place: the alert dialogs, and the routes the
- * other UIs draw as a sheet.
+ * other UIs draw as a sheet or a picker dialog.
  */
-const dialogKinds: ReadonlySet<string> = new Set(['delete_notes', 'theme', 'app_language', 'contact_support'])
+const dialogKinds: ReadonlySet<string> = new Set([
+  'delete_notes',
+  'theme',
+  'app_language',
+  'contact_support',
+  'bible_version',
+  'edit_plan_start_date',
+  'study_suggestion',
+  'reader_appearance',
+])
 
 function isDialogRoute(route: Route): boolean {
   return dialogKinds.has(route.kind)

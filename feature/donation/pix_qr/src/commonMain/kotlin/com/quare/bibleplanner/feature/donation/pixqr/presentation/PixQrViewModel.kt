@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import bibleplanner.feature.donation.pix_qr.generated.resources.Res
 import bibleplanner.feature.donation.pix_qr.generated.resources.pix_qr_share_message
 import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.core.provider.platform.domain.usecase.GetAppStoreLinkUseCase
 import com.quare.bibleplanner.ui.utils.presentation.TrackedViewModel
@@ -19,6 +20,9 @@ class PixQrViewModel(
 ) : TrackedViewModel<PixQrUiEvent>(trackEvent) {
     val uiAction: SharedFlow<PixQrUiAction>
         field = MutableSharedFlow<PixQrUiAction>()
+
+    // Why: SwiftUI can't collect a Flow; it observes the screen through this, built only when it asks for it.
+    val actionWatcher: FlowWatcher<PixQrUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     override fun handleEvent(event: PixQrUiEvent) {
         when (event) {
