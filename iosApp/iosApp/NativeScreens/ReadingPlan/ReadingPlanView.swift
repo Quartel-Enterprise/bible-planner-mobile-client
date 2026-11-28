@@ -1,4 +1,3 @@
-import Combine
 import Shared
 import SwiftUI
 
@@ -20,15 +19,7 @@ struct ReadingPlanView: View {
                     bookNames = names
                 }
             }
-            .onReceive(
-                NotificationCenter.default
-                    .publisher(for: UserDefaults.didChangeNotification)
-                    .receive(on: DispatchQueue.main)
-            ) { _ in
-                // Any defaults write posts this; only a new AppleLanguages, set by the app language screen, matters.
-                guard NativeLocalization.currentLanguageTag() != localization.languageTag else { return }
-                localization = NativeLocalization.current()
-            }
+            .followingAppLanguage($localization)
     }
 
     private var noProgressAlertBinding: Binding<Bool> {
@@ -39,9 +30,8 @@ struct ReadingPlanView: View {
     }
 }
 
+/// The ids `scrollTo` targets; visibility tracking has its own, finer ids in `ReadingPlanRowVisibility`.
 private enum RowID {
-    static let hero = "hero"
-
     static func week(_ weekNumber: Int32) -> String {
         "week_\(weekNumber)"
     }
@@ -56,9 +46,7 @@ private struct ReadingPlanContent: View {
     let onEvent: (ReadingPlanUiEvent) -> Void
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    /// How many on-screen rows each id has: a week's label and its days share the week's id, and a row moving to
-    /// another section can appear there before its old copy disappears, so a plain set would drop it.
-    @State private var visibleRowCounts: [String: Int] = [:]
+    @StateObject private var rowVisibility = ReadingPlanRowVisibility()
 
     private var isSplit: Bool {
         horizontalSizeClass == .regular
@@ -71,7 +59,10 @@ private struct ReadingPlanContent: View {
                     .onChange(of: state.scrollToWeekNumber, initial: true) { _, weekNumber in
                         scrollToWeek(weekNumber, state: state, proxy: proxy)
                     }
-                    .onChange(of: isActiveRowVisible(state)) { _, isVisible in
+                    .onChange(of: activeRow(state), initial: true) { _, activeRow in
+                        rowVisibility.update(activeRow: activeRow)
+                    }
+                    .onChange(of: rowVisibility.isActiveRowVisible) { _, isVisible in
                         if isVisible != state.isActiveRowVisible {
                             onEvent(ReadingPlanUiEventOnActiveRowVisibilityChange(isActiveRowVisible: isVisible))
                         }
@@ -111,8 +102,8 @@ private struct ReadingPlanContent: View {
         if let loaded = state as? ReadingPlanUiStateLoaded {
             Section {
                 ReadingPlanHeroCard(status: loaded.planStatus, strings: strings, onEvent: onEvent)
-                    .onAppear { setRowVisible(RowID.hero, true) }
-                    .onDisappear { setRowVisible(RowID.hero, false) }
+                    .onAppear { rowVisibility.setRowVisible(ReadingPlanRowVisibility.heroRowID, true) }
+                    .onDisappear { rowVisibility.setRowVisible(ReadingPlanRowVisibility.heroRowID, false) }
             }
             .listRowBackground(Color.accentColor.opacity(0.12))
             Section(strings.text("progress_title")) {
@@ -169,8 +160,13 @@ private struct ReadingPlanContent: View {
                             strings: strings,
                             onEvent: onEvent,
                             rowID: RowID.week(week.weekPlan.number),
-                            onRowVisibilityChange: { isVisible in
-                                setRowVisible(RowID.week(week.weekPlan.number), isVisible)
+                            onRowVisibilityChange: { row, isVisible in
+                                let rowID = ReadingPlanRowVisibility.weekRowID(
+                                    section: section.id,
+                                    weekNumber: week.weekPlan.number,
+                                    row: row
+                                )
+                                rowVisibility.setRowVisible(rowID, isVisible)
                             }
                         )
                     }
@@ -248,21 +244,13 @@ private struct ReadingPlanContent: View {
 
     // MARK: Scrolling
 
-    private func isActiveRowVisible(_ state: any ReadingPlanUiState) -> Bool {
-        guard let loaded = state as? ReadingPlanUiStateLoaded else { return true }
-        // Split, the hero sits in its own list that never scrolls away, so only the weeks list decides.
-        if !isSplit, isRowVisible(RowID.hero) { return true }
-        guard let activeWeekNumber = loaded.planStatus.nextDay?.weekNumber else { return false }
-        return isRowVisible(RowID.week(activeWeekNumber))
-    }
-
-    private func isRowVisible(_ rowID: String) -> Bool {
-        (visibleRowCounts[rowID] ?? 0) > 0
-    }
-
-    private func setRowVisible(_ rowID: String, _ isVisible: Bool) {
-        let count = (visibleRowCounts[rowID] ?? 0) + (isVisible ? 1 : -1)
-        visibleRowCounts[rowID] = count > 0 ? count : nil
+    private func activeRow(_ state: any ReadingPlanUiState) -> ReadingPlanRowVisibility.ActiveRow {
+        let loaded = state as? ReadingPlanUiStateLoaded
+        return ReadingPlanRowVisibility.ActiveRow(
+            isLoaded: loaded != nil,
+            activeWeekNumber: loaded?.planStatus.nextDay?.weekNumber,
+            countsHero: !isSplit
+        )
     }
 
     private func scrollToWeek(_ weekNumber: Int32, state: any ReadingPlanUiState, proxy: ScrollViewProxy) {

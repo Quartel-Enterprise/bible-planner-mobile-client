@@ -26,7 +26,8 @@ APP_DIR = Path('iosApp/iosApp')
 FORMAT_SPECIFIER = re.compile(r'%(?:\d+\$)?[-+ #0]*\d*(?:\.\d+)?(?:ll|l|h|hh|q|z|t|j)?[@dDuUxXoOfeEgGcCsSp]')
 # Keys may be quoted or bare identifiers, as in `InfoPlist.strings` (`CFBundleDisplayName = "...";`)
 STRINGS_ENTRY = re.compile(r'(?:"((?:[^"\\]|\\.)*)"|([A-Za-z0-9_.-]+))\s*=\s*"((?:[^"\\]|\\.)*)"\s*;')
-COMMENTS = re.compile(r'/\*.*?\*/|//[^\n]*', re.DOTALL)
+# A quoted string comes first in the alternation, so `//` or `/*` inside a value (a URL) is kept, not read as a comment
+QUOTED_OR_COMMENT = re.compile(r'("(?:[^"\\]|\\.)*")|/\*.*?\*/|//[^\n]*', re.DOTALL)
 
 
 def specifiers(text):
@@ -35,7 +36,7 @@ def specifiers(text):
 
 def read_strings(path):
     """Map each key of a `.strings` file to the sorted format specifiers of its value."""
-    content = COMMENTS.sub('', path.read_text(encoding='utf-8'))
+    content = QUOTED_OR_COMMENT.sub(lambda match: match.group(1) or '', path.read_text(encoding='utf-8'))
     entries = {}
     for line in content.splitlines():
         line = line.strip()

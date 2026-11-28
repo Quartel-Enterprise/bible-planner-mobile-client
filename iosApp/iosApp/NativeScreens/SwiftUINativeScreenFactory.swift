@@ -5,4 +5,8 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
     func createReadingPlanScreen() -> any NativeScreen {
         SwiftUIReadingPlanScreen()
     }
+
+    func createBooksScreen() -> any NativeScreen {
+        SwiftUIBooksScreen()
+    }
 }

@@ -16,6 +16,7 @@ import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
+import com.quare.bibleplanner.core.provider.language.domain.usecase.GetAppLanguageFlow
 import com.quare.bibleplanner.feature.books.presentation.mapper.BookCategorizationMapper
 import com.quare.bibleplanner.feature.books.presentation.model.BookFilterOption
 import com.quare.bibleplanner.feature.books.presentation.model.BookFilterType
@@ -36,6 +37,8 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Duration
@@ -50,6 +53,7 @@ class BooksViewModel internal constructor(
     private val navigator: Navigator,
     trackEvent: TrackEvent,
     observeBooksScreenPreferences: ObserveBooksScreenPreferencesUseCase,
+    getAppLanguageFlow: GetAppLanguageFlow,
 ) : TrackedViewModel<BooksUiEvent>(trackEvent) {
     val uiState: StateFlow<BooksUiState>
         field = MutableStateFlow<BooksUiState>(BooksUiState.Loading)
@@ -82,14 +86,20 @@ class BooksViewModel internal constructor(
             }
 
             if (bookNames.isEmpty() && allBooks.isNotEmpty()) {
-                viewModelScope.launch {
-                    bookNames = getBookNames()
-                    updateState()
-                }
+                viewModelScope.launch { reloadBookNames() }
             } else {
                 updateState()
             }
         }
+        // Why: the names feed search and sort too, so an in-app language switch reloads them instead of mixing languages.
+        observe(getAppLanguageFlow().distinctUntilChanged().drop(1)) {
+            reloadBookNames()
+        }
+    }
+
+    private suspend fun reloadBookNames() {
+        bookNames = getBookNames()
+        updateState()
     }
 
     private var activeFilterTypes: Set<BookFilterType> = emptySet()
