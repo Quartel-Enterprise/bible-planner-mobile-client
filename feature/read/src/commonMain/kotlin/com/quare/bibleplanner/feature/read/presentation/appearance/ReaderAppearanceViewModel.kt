@@ -64,7 +64,7 @@ class ReaderAppearanceViewModel internal constructor(
         ),
     )
 
-    // Why: SwiftUI can't collect a Flow; it observes the sheet through this, built only when it asks for it.
+    // Why: SwiftUI and the web can't collect a Flow; they observe the sheet through this, built only when asked for.
     val stateWatcher: FlowWatcher<ReaderAppearanceUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
 
     override fun handleEvent(event: ReaderAppearanceUiEvent) {

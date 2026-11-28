@@ -10,6 +10,7 @@ import com.quare.bibleplanner.feature.studysuggestion.presentation.factory.Study
 import com.quare.bibleplanner.feature.studysuggestion.presentation.model.StudySuggestionMessage
 import com.quare.bibleplanner.feature.studysuggestion.presentation.model.StudySuggestionUiAction
 import com.quare.bibleplanner.feature.studysuggestion.presentation.model.StudySuggestionUiEvent
+import com.quare.bibleplanner.feature.studysuggestion.presentation.model.StudySuggestionUiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -203,6 +204,49 @@ internal class StudySuggestionViewModelTest {
             actual = commands.last(),
         )
     }
+
+    @Test
+    fun `GIVEN stored settings WHEN watching the state THEN delivers them as loaded`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario()
+        val watchedStates = mutableListOf<StudySuggestionUiState>()
+
+        // When
+        viewModel.stateWatcher.observe { watchedStates += it }
+        runCurrent()
+
+        // Then
+        assertEquals(
+            expected = Loadable.Loaded(
+                StudySuggestionSettingsModel(
+                    isEnabled = true,
+                    mode = StudySuggestionMode.DIALOG,
+                ),
+            ),
+            actual = watchedStates.last().settings,
+        )
+    }
+
+    @Test
+    fun `GIVEN the actions are watched WHEN turning the suggestion on THEN delivers the confirmation`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            val watchedActions = mutableListOf<StudySuggestionUiAction>()
+            viewModel.actionWatcher.observe { watchedActions += it }
+
+            // When
+            viewModel.onEvent(StudySuggestionUiEvent.OnToggleClick(isNewValueOn = true))
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = listOf<StudySuggestionUiAction>(
+                    StudySuggestionUiAction.ShowSnackbar(StudySuggestionMessage.ENABLED),
+                ),
+                actual = watchedActions,
+            )
+        }
 
     private fun TestScope.prepareScenario(
         settings: StudySuggestionSettingsModel = StudySuggestionSettingsModel(

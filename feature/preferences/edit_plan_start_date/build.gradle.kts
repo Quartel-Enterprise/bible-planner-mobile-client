@@ -14,6 +14,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             // Core
+            api(projects.core.presentation)
             implementation(projects.core.plan)
             implementation(projects.core.model)
             implementation(projects.core.provider.analytics)
