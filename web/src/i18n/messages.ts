@@ -291,6 +291,57 @@ export interface ContactSupportMessages {
   done: string
 }
 
+/** The annotation types, periods and highlight color presets, by the keys AnnotationsPresenter gives. */
+export type AnnotationTypeKey = 'all' | 'highlights' | 'saved' | 'notes'
+export type AnnotationPeriodKey = 'any' | 'today' | 'last_7_days' | 'last_30_days' | 'custom'
+export type HighlightPresetKey = 'teal' | 'green' | 'yellow' | 'pink' | 'orange' | 'purple'
+
+/** The annotations route, from android/feature/annotations' strings.xml. */
+export interface AnnotationsMessages {
+  title: string
+  back: string
+  search: string
+  searchPlaceholder: string
+  clearSearch: string
+  itemCount: Plural
+  types: Record<AnnotationTypeKey, string>
+  filterBook: string
+  allBooks: string
+  filterDate: string
+  periods: Record<AnnotationPeriodKey, string>
+  highlightColorSection: string
+  colorFilter: (color: string) => string
+  colors: Record<HighlightPresetKey | 'custom', string>
+  clearFilters: string
+  rangeStart: string
+  rangeEnd: string
+  apply: string
+  cancel: string
+  today: string
+  yesterday: string
+  openInChapter: string
+  addNote: string
+  editNote: string
+  share: string
+  remove: string
+  moreOptions: string
+  emptyTitle: string
+  emptyBody: string
+  noResultsTitle: string
+  noResultsQuery: (query: string) => string
+  noResultsQueryHint: string
+  noResultsFiltersHint: string
+  noResultsClear: string
+  removeTitle: (passage: string) => string
+  removeBody: string
+  removed: string
+  ok: string
+  otherVersionsEmptyTitle: string
+  otherVersionsEmptyBody: string
+  useVersion: (version: string) => string
+  otherVersionCount: (count: number, version: string) => string
+}
+
 /** Every user-facing string of the React app. A missing translation is a type error. */
 export interface Messages {
   appName: string
@@ -320,6 +371,7 @@ export interface Messages {
   editPlanStartDate: EditPlanStartDateMessages
   studySuggestion: StudySuggestionMessages
   readerAppearance: ReaderAppearanceMessages
+  annotations: AnnotationsMessages
 }
 
 function plural(locale: Locale, one: (count: number) => string, other: (count: number) => string): Plural {
@@ -337,7 +389,9 @@ function plural(locale: Locale, one: (count: number) => string, other: (count: n
  * strings.xml. The unsupported route's title extends feature/release_notes' release_notes_tag_upcoming ("Not available
  * yet"), and its message and back come from the web and Day.strings. profile comes from the SwiftUI screen's
  * Profile.strings and Profile.stringsdict, preferences and languageNames from the SwiftUI sheets' Preferences.strings,
- * contactSupport from ContactSupport.strings, and read from feature/read's strings.xml.
+ * contactSupport from ContactSupport.strings, and read from feature/read's strings.xml. annotations comes from
+ * android/feature/annotations' strings.xml, today and yesterday from android/designsystem's, and the custom range's
+ * start and end labels from Material 3's date range picker.
  */
 export const messages: Record<Locale, Messages> = {
   en: {
@@ -758,6 +812,65 @@ export const messages: Record<Locale, Messages> = {
       verticalReading: 'Vertical reading',
       verticalReadingDescription: 'Keep going into the next or previous chapter without leaving the screen',
     },
+    annotations: {
+      title: 'Annotations',
+      back: 'Back',
+      search: 'Search',
+      searchPlaceholder: 'Search verse, book or note',
+      clearSearch: 'Clear search',
+      itemCount: plural('en', (n) => `${String(n)} item`, (n) => `${String(n)} items`),
+      types: { all: 'All', highlights: 'Highlights', saved: 'Saved', notes: 'Notes' },
+      filterBook: 'Book',
+      allBooks: 'All books',
+      filterDate: 'Date',
+      periods: {
+        any: 'Any date',
+        today: 'Today',
+        last_7_days: 'Last 7 days',
+        last_30_days: 'Last 30 days',
+        custom: 'Custom',
+      },
+      highlightColorSection: 'Highlight color',
+      colorFilter: (color) => `Filter by ${color}`,
+      colors: {
+        teal: 'Teal',
+        green: 'Green',
+        yellow: 'Yellow',
+        pink: 'Pink',
+        orange: 'Orange',
+        purple: 'Purple',
+        custom: 'custom color',
+      },
+      clearFilters: 'Clear',
+      rangeStart: 'Start date',
+      rangeEnd: 'End date',
+      apply: 'Apply',
+      cancel: 'Cancel',
+      today: 'Today',
+      yesterday: 'Yesterday',
+      openInChapter: 'Open in chapter',
+      addNote: 'Add note',
+      editNote: 'Edit note',
+      share: 'Share',
+      remove: 'Remove',
+      moreOptions: 'More options',
+      emptyTitle: 'Nothing marked yet',
+      emptyBody: 'While reading, tap a verse to highlight, save or add a note. Everything shows up here.',
+      noResultsTitle: 'No items match these filters',
+      noResultsQuery: (query) => `No results for “${query}”`,
+      noResultsQueryHint: 'We search the reference, the verse text and the notes.',
+      noResultsFiltersHint: 'Try widening the period or changing the type.',
+      noResultsClear: 'Clear filters',
+      removeTitle: (passage) => `Remove ${passage}?`,
+      removeBody: 'Everything you marked on this passage will be removed. The text stays available in the reader.',
+      removed: 'Removed from your annotations',
+      ok: 'OK',
+      otherVersionsEmptyTitle: 'Nothing marked in this version',
+      otherVersionsEmptyBody: 'Your marks stay with the Bible version you made them in.',
+      useVersion: (version) => `Use ${version}`,
+      otherVersionCount: (count, version) =>
+        plural('en', (n) => `${String(n)} mark in ${version}`, (n) => `${String(n)} marks in ${version}`)(count),
+    },
   },
   'pt-BR': {
     appName: 'Planner Bíblico',
@@ -1177,6 +1290,67 @@ export const messages: Record<Locale, Messages> = {
       verticalReading: 'Leitura vertical',
       verticalReadingDescription: 'Continue no capítulo seguinte ou no anterior sem sair da tela',
     },
+    annotations: {
+      title: 'Marcações',
+      back: 'Voltar',
+      search: 'Buscar',
+      searchPlaceholder: 'Buscar versículo, livro ou anotação',
+      clearSearch: 'Limpar busca',
+      itemCount: plural('pt-BR', (n) => `${String(n)} item`, (n) => `${String(n)} itens`),
+      types: { all: 'Todos', highlights: 'Destaques', saved: 'Salvos', notes: 'Anotações' },
+      filterBook: 'Livro',
+      allBooks: 'Todos os livros',
+      filterDate: 'Data',
+      periods: {
+        any: 'Qualquer data',
+        today: 'Hoje',
+        last_7_days: 'Últimos 7 dias',
+        last_30_days: 'Últimos 30 dias',
+        custom: 'Personalizado',
+      },
+      highlightColorSection: 'Cor do destaque',
+      colorFilter: (color) => `Filtrar por ${color}`,
+      colors: {
+        teal: 'turquesa',
+        green: 'verde',
+        yellow: 'amarelo',
+        pink: 'rosa',
+        orange: 'laranja',
+        purple: 'roxo',
+        custom: 'cor personalizada',
+      },
+      clearFilters: 'Limpar',
+      rangeStart: 'Data de início',
+      rangeEnd: 'Data de término',
+      apply: 'Aplicar',
+      cancel: 'Cancelar',
+      today: 'Hoje',
+      yesterday: 'Ontem',
+      openInChapter: 'Abrir no capítulo',
+      addNote: 'Adicionar anotação',
+      editNote: 'Editar anotação',
+      share: 'Compartilhar',
+      remove: 'Remover',
+      moreOptions: 'Mais opções',
+      emptyTitle: 'Nada marcado ainda',
+      emptyBody: 'Durante a leitura, toque em um versículo para destacar, salvar ou anotar. Tudo aparece aqui.',
+      noResultsTitle: 'Nenhum item com esses filtros',
+      noResultsQuery: (query) => `Nenhum resultado para “${query}”`,
+      noResultsQueryHint: 'Buscamos na referência, no texto do versículo e nas anotações.',
+      noResultsFiltersHint: 'Tente ampliar o período ou trocar o tipo.',
+      noResultsClear: 'Limpar filtros',
+      removeTitle: (passage) => `Remover ${passage}?`,
+      removeBody: 'Tudo o que você marcou nesta passagem será removido. O texto continua disponível na leitura.',
+      removed: 'Removido das suas marcações',
+      ok: 'OK',
+      otherVersionsEmptyTitle: 'Nada marcado nesta versão',
+      otherVersionsEmptyBody: 'Suas marcações ficam na versão da Bíblia em que foram feitas.',
+      useVersion: (version) => `Usar ${version}`,
+      otherVersionCount: (count, version) =>
+        plural('pt-BR', (n) => `${String(n)} marcação em ${version}`, (n) => `${String(n)} marcações em ${version}`)(
+          count,
+        ),
+    },
   },
   es: {
     appName: 'Planner Bíblico',
@@ -1595,6 +1769,65 @@ export const messages: Record<Locale, Messages> = {
       noteIconDescription: 'Marca los versículos con notas; tócalo para abrir la nota',
       verticalReading: 'Lectura vertical',
       verticalReadingDescription: 'Sigue en el capítulo siguiente o en el anterior sin salir de la pantalla',
+    },
+    annotations: {
+      title: 'Anotaciones',
+      back: 'Volver',
+      search: 'Buscar',
+      searchPlaceholder: 'Buscar versículo, libro o nota',
+      clearSearch: 'Borrar búsqueda',
+      itemCount: plural('es', (n) => `${String(n)} elemento`, (n) => `${String(n)} elementos`),
+      types: { all: 'Todos', highlights: 'Destacados', saved: 'Guardados', notes: 'Notas' },
+      filterBook: 'Libro',
+      allBooks: 'Todos los libros',
+      filterDate: 'Fecha',
+      periods: {
+        any: 'Cualquier fecha',
+        today: 'Hoy',
+        last_7_days: 'Últimos 7 días',
+        last_30_days: 'Últimos 30 días',
+        custom: 'Personalizado',
+      },
+      highlightColorSection: 'Color del destacado',
+      colorFilter: (color) => `Filtrar por ${color}`,
+      colors: {
+        teal: 'turquesa',
+        green: 'verde',
+        yellow: 'amarillo',
+        pink: 'rosa',
+        orange: 'naranja',
+        purple: 'morado',
+        custom: 'color personalizado',
+      },
+      clearFilters: 'Borrar',
+      rangeStart: 'Fecha de inicio',
+      rangeEnd: 'Fecha de finalización',
+      apply: 'Aplicar',
+      cancel: 'Cancelar',
+      today: 'Hoy',
+      yesterday: 'Ayer',
+      openInChapter: 'Abrir en el capítulo',
+      addNote: 'Añadir nota',
+      editNote: 'Editar nota',
+      share: 'Compartir',
+      remove: 'Quitar',
+      moreOptions: 'Más opciones',
+      emptyTitle: 'Nada marcado todavía',
+      emptyBody: 'Mientras lees, toca un versículo para destacarlo, guardarlo o anotarlo. Todo aparece aquí.',
+      noResultsTitle: 'Ningún elemento coincide con estos filtros',
+      noResultsQuery: (query) => `Sin resultados para “${query}”`,
+      noResultsQueryHint: 'Buscamos en la referencia, el texto del versículo y las notas.',
+      noResultsFiltersHint: 'Prueba a ampliar el período o cambiar el tipo.',
+      noResultsClear: 'Borrar filtros',
+      removeTitle: (passage) => `¿Quitar ${passage}?`,
+      removeBody: 'Todo lo que marcaste en este pasaje se quitará. El texto sigue disponible en la lectura.',
+      removed: 'Quitado de tus anotaciones',
+      ok: 'OK',
+      otherVersionsEmptyTitle: 'Nada marcado en esta versión',
+      otherVersionsEmptyBody: 'Tus marcas quedan en la versión de la Biblia en la que las hiciste.',
+      useVersion: (version) => `Usar ${version}`,
+      otherVersionCount: (count, version) =>
+        plural('es', (n) => `${String(n)} marca en ${version}`, (n) => `${String(n)} marcas en ${version}`)(count),
     },
   },
 }

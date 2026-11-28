@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useId, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { useIsTopScreen } from '@/navigation/screenVisibility'
+import { useDismissWhenCovered } from '@/navigation/screenVisibility'
 import { useMessages } from '@/i18n/I18nProvider'
 import { parsePlanDate } from '@/lib/format'
 import { parseTimeInput, timeInputValue } from './format'
@@ -99,13 +99,9 @@ function ReadDateForm({ datePicker, events }: Props) {
  */
 export function ReadDateDialog({ datePicker, events }: Props) {
   const { day: strings } = useMessages()
-  const isTop = useIsTopScreen()
-  const isPickerVisible = datePicker.visiblePicker != null
-  const isOpen = isPickerVisible && isTop
-  // Why: Radix portals the dialog out of the hidden screen, so a screen pushed over the day dismisses the picker.
-  useEffect(() => {
-    if (!isTop && isPickerVisible) events.handleDismissPicker()
-  }, [isTop, isPickerVisible, events])
+  const isOpen = useDismissWhenCovered(datePicker.visiblePicker != null, () => {
+    events.handleDismissPicker()
+  })
   return (
     <Dialog
       open={isOpen}

@@ -33,6 +33,7 @@ import com.quare.bibleplanner.feature.verse.annotations.presentation.model.Annot
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationsUiEvent
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationsUiState
 import com.quare.bibleplanner.ui.utils.presentation.TrackedViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -74,6 +75,8 @@ class AnnotationsViewModel internal constructor(
             isSearchOpen = false,
         ),
     )
+
+    private var pendingNavigation: Job? = null
 
     val uiAction: SharedFlow<AnnotationsUiAction>
         field = MutableSharedFlow<AnnotationsUiAction>()
@@ -255,6 +258,8 @@ class AnnotationsViewModel internal constructor(
         startUtcMillis: Long,
         endUtcMillis: Long?,
     ) {
+        // Why: a second tap on Apply, or one that lands after the picker closed, would apply and track again.
+        if (!overlay.value.isCustomRangePickerOpen) return
         val start = startUtcMillis.toUtcDate()
         val end = endUtcMillis?.toUtcDate() ?: start
         filters.update {
@@ -286,7 +291,7 @@ class AnnotationsViewModel internal constructor(
     private fun openInChapter(item: AnnotationItemUiModel) {
         closeItemMenu()
         val chapter = item.passage.chapter
-        viewModelScope.launch {
+        launchNavigation {
             navigator.navigate(
                 ReadNavRoute(
                     bookId = chapter.bookId.name,
@@ -305,7 +310,7 @@ class AnnotationsViewModel internal constructor(
     private fun openNote(item: AnnotationItemUiModel) {
         closeItemMenu()
         val passage = item.passage
-        viewModelScope.launch {
+        launchNavigation {
             if (passage.note == null && shouldBlockAddVerseNote()) {
                 blockAddVerseNote()
             } else {
@@ -320,6 +325,15 @@ class AnnotationsViewModel internal constructor(
                 )
             }
         }
+    }
+
+    /*
+     * Why: a double tap on a row or a menu option would push the chapter or the note twice, since each tap waits on a
+     * suspending check first; taps while one is still on its way are ignored.
+     */
+    private fun launchNavigation(navigate: suspend () -> Unit) {
+        if (pendingNavigation?.isActive == true) return
+        pendingNavigation = viewModelScope.launch { navigate() }
     }
 
     private suspend fun blockAddVerseNote() {

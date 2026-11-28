@@ -135,6 +135,8 @@ kotlin {
                 implementation(projects.core.user)
                 // Why: the release notes' relative dates, and the study suggestion's settings, also a Loadable (above).
                 implementation(projects.core.date)
+                // Why: the annotations route the Profile tab opens, which commonMain reaches only through :core:navigation.
+                implementation(projects.feature.verse.annotations)
             }
         }
 
