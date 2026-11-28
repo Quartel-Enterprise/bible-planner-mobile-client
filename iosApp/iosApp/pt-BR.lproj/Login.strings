@@ -1,0 +1,30 @@
+/* Strings of the SwiftUI login sheet, the login warning and the login sync nudge. */
+
+"continue_with_google" = "Continuar com Google";
+"not_now" = "Agora não";
+"error_try_again_later" = "Algo deu errado. Por favor, tente novamente mais tarde.";
+"error_connection" = "Tempo de conexão esgotado. Verifique sua internet e tente novamente.";
+"error_email_required" = "Você precisa compartilhar seu e-mail para entrar. Tente novamente e escolha compartilhá-lo.";
+"google_unavailable_title" = "Não foi possível entrar com o Google";
+"google_unavailable_message" = "Este dispositivo não forneceu uma conta Google. Adicione uma, se ainda não tiver, ou tente novamente mais tarde — você também pode entrar com outra opção.";
+"google_unavailable_confirm" = "Adicionar conta";
+"google_unavailable_dismiss" = "Cancelar";
+"result_success" = "Login realizado com sucesso";
+"ok" = "OK";
+"terms_part_1" = "Ao continuar, você concorda com nossos ";
+"terms_part_2" = " e\n";
+"terms_of_service" = "Termos de Serviço";
+"privacy_policy" = "Política de Privacidade";
+"terms_part_3" = ".";
+"warning_title" = "Login necessário";
+"warning_message_theme" = "Faça login primeiro para manter seu tema sincronizado em todos os seus dispositivos.";
+"warning_message_language" = "Faça login primeiro para manter seu idioma sincronizado em todos os seus dispositivos.";
+"warning_message_purchase" = "Faça login primeiro para que sua assinatura Pro fique vinculada à sua conta em todos os seus dispositivos.";
+"warning_message_day_study" = "Faça login primeiro para que suas análises grátis de IA fiquem vinculadas à sua conta em todos os seus dispositivos.";
+"warning_message_ai_chat" = "Faça login primeiro para que suas conversas com a IA fiquem salvas na sua conta em todos os seus dispositivos.";
+"warning_message_chapter_listening" = "Faça login para ouvir os capítulos narrados com vozes naturais.";
+"warning_message_study_suggestion" = "Faça login primeiro para manter sua sugestão de estudo sincronizada em todos os seus dispositivos.";
+"log_in" = "Fazer login";
+"sync_nudge_title" = "Salve seu progresso";
+"sync_nudge_message" = "Você não está conectado, então esta alteração fica salva apenas neste dispositivo. Faça login para fazer backup e mantê-la sincronizada em todos os seus dispositivos.";
+"sync_nudge_dont_show_again" = "Não mostrar novamente";
