@@ -189,8 +189,8 @@ The app draws the shared back stack (`src/navigation`). `NavigationPresenter` is
 JS analogue of `RootAppNavDisplay`: it has the stack follow the `Navigator`'s commands (one per page, so `App` keeps
 exactly one), tracks the destination on top, and reports the entries as `JsRoute`s: an `id` (a number each route keeps
 while it is on the stack, since a plain `object` route has no readable `toString()` on JS), a `kind` (`"main"`, `"day"`,
-`"delete_notes"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's arguments in the field named
-after its kind (`JsDayRoute`), which the screen's presenter takes back (`new DayPresenter(route.day)`), so TypeScript
+`"delete_notes"`, `"read"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's arguments in the
+field named after its kind (`JsDayRoute`), which the screen's presenter takes back (`new DayPresenter(route.day)`), so TypeScript
 never builds a route itself. The presenters' ViewModels push and pop through the `Navigator` exactly as on the other
 platforms; the web never reports a wide layout, so the study opens as a screen of its own, as on a phone.
 `NavigationHost` keeps every entry mounted, as each keeps its ViewModel elsewhere, shows the top screen with the dialog

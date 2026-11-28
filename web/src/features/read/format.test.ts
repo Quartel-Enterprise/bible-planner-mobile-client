@@ -28,8 +28,10 @@ describe('sizes and progress', () => {
     expect(megabytesText(5.27 * 1024 * 1024, 'pt-BR')).toBe('5,2 MB')
   })
 
-  it('writes the progress as a whole percentage', () => {
-    expect(percentText(0.426, 'en')).toBe('43%')
+  it('writes the progress as a percentage with up to two decimals', () => {
+    expect(percentText(0.42, 'en')).toBe('42%')
+    expect(percentText(0.42567, 'en')).toBe('42.57%')
+    expect(percentText(0.9996, 'en')).toBe('99.96%')
   })
 })
 

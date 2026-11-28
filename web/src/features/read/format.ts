@@ -45,9 +45,9 @@ export function megabytesText(bytes: number, locale: Locale): string {
   return `${number} MB`
 }
 
-/** A download's progress, a 0 to 1 share, as a whole percentage. */
+/** A download's progress, a 0 to 1 share, as a percentage with up to two decimals, as the apps write it. */
 export function percentText(progress: number, locale: Locale): string {
-  return new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(progress)
+  return new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 2 }).format(progress)
 }
 
 /** What the missing chapter's download shows under its bar, null when it isn't in progress. */

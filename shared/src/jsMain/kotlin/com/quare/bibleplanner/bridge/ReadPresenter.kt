@@ -128,8 +128,10 @@ class ReadPresenter(
         send(ReadUiEvent.OnArrowBackClick)
     }
 
+    // Why: the error says what its retry does, as on the other platforms' error content.
     fun handleRetryClick() {
-        send(ReadUiEvent.OnRetryClick)
+        val error = state.content as? ReadContentUiState.Error.Unknown ?: return
+        send(error.errorUiEvent)
     }
 
     fun handleReadToggle() {

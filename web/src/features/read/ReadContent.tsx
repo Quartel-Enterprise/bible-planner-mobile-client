@@ -214,7 +214,7 @@ export function ReadContent({ state, bookNames, events }: Props) {
   const routeIndex = chapters.findIndex(
     (chapter) => chapter.bookId === state.bookId && chapter.chapterNumber === state.chapterNumber,
   )
-  const observedKey = useVisibleChapterKey(rootRef, chapters)
+  const observedKey = useVisibleChapterKey(rootRef, chaptersKey)
   const observedIndex = observedKey === null ? -1 : chapters.findIndex((chapter) => chapterKey(chapter) === observedKey)
   const visibleIndex = observedIndex >= 0 ? observedIndex : routeIndex
   const visibleChapter = (visibleIndex >= 0 ? chapters[visibleIndex] : undefined) ?? state

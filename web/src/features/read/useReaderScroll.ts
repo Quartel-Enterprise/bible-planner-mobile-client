@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 
-import { chapterKey, verseElementId } from './format'
-import type { ReadChapter, ReadVerseFocus } from './model'
+import { verseElementId } from './format'
+import type { ReadVerseFocus } from './model'
 
 /*
  * The reader's scrolling: which chapter is at the top of the text, the ends of vertical reading, and the verses a link
@@ -14,14 +14,11 @@ function hasIntersectionObserver(): boolean {
 
 /**
  * The key (see chapterKey) of the chapter at the top of the text: the last one whose section has reached the band
- * below the header. null until the observer reports, when the route's chapter stands in.
+ * below the header. keys joins the shown chapters' keys, so the sections are observed again when they change. null
+ * until the observer reports, when the route's chapter stands in.
  */
-export function useVisibleChapterKey(
-  rootRef: RefObject<HTMLElement | null>,
-  chapters: readonly ReadChapter[],
-): string | null {
+export function useVisibleChapterKey(rootRef: RefObject<HTMLElement | null>, keys: string): string | null {
   const [visibleKey, setVisibleKey] = useState<string | null>(null)
-  const keys = chapters.map(chapterKey).join('|')
   useEffect(() => {
     const root = rootRef.current
     if (!root || !hasIntersectionObserver() || keys === '') return
@@ -83,19 +80,26 @@ export function useEdgeReached(
  * chapter is, and once another chapter becomes the first, the page scrolls by how far that one moved.
  */
 export function usePrependAnchor(rootRef: RefObject<HTMLElement | null>, firstKey: string | null): () => void {
-  const anchor = useRef<{ key: string; top: number } | null>(null)
+  /*
+   * Why: the top is noted in page coordinates, which scrolling doesn't change, so the correction is only the height
+   * added above and a scroll the user made while the chapter loaded is kept instead of undone.
+   */
+  const anchor = useRef<{ key: string; pageTop: number } | null>(null)
   useLayoutEffect(() => {
     const noted = anchor.current
     anchor.current = null
     if (!noted || noted.key === firstKey) return
     const element = rootRef.current?.querySelector(`[data-chapter-key="${noted.key}"]`)
-    if (!element) return
-    const moved = element.getBoundingClientRect().top - noted.top
+    // Why: a covered screen is display: none, so it has no layout, and scrolling would move the screen on top.
+    if (!element || element.getClientRects().length === 0) return
+    const moved = element.getBoundingClientRect().top + window.scrollY - noted.pageTop
     if (moved !== 0) window.scrollBy(0, moved)
   }, [rootRef, firstKey])
   return () => {
     const element = firstKey ? rootRef.current?.querySelector(`[data-chapter-key="${firstKey}"]`) : null
-    if (firstKey && element) anchor.current = { key: firstKey, top: element.getBoundingClientRect().top }
+    if (firstKey && element) {
+      anchor.current = { key: firstKey, pageTop: element.getBoundingClientRect().top + window.scrollY }
+    }
   }
 }
 
