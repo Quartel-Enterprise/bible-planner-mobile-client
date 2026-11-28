@@ -129,6 +129,16 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   version, so the SwiftUI day opens the day study route from a row instead, and the analytics events only that card
   sends say so. `DayUiState.Loaded` offers `passageRows` and `dayIndex`, since Swift doesn't see `:core:plan` and a
   `Map` keyed by `Pair` reaches it with boxed keys.
+- The paywall (`Pro/PaywallView`) is a root route drawn the same way, with `NativeScreenContent`. The routes the
+  shared UI draws as a sheet or a dialog go through `IosNativeSheetEntries` instead: the entry keeps the sheet's
+  metadata and draws nothing in Compose, and `NativeSheetContent` presents a `NativeSheetScreen` over the Compose
+  root with UIKit (a system sheet, or a system alert for the free notes limit) while no Compose route is above it.
+  A swipe down reaches the ViewModel as its dismiss event. The paywall teaser, study unlock, congrats, subscription
+  details, donation and PIX QR code screens are drawn this way. `NativeScreenModel` keeps the ViewModel of a screen
+  that only has a state, actions and events. Subscription details' ViewModel only reads the subscription, so Kotlin
+  hands its screen a `close` that pops the route, as the Compose entry does. The PIX QR code comes from the shared
+  Compose resources through `NativePixQrImage`, and the PIX sheet shares it from itself, since the window's root is
+  already presenting the sheet. A failed purchase shows an alert in place of the Compose snackbar.
 
 ### Making a screen reachable from React
 

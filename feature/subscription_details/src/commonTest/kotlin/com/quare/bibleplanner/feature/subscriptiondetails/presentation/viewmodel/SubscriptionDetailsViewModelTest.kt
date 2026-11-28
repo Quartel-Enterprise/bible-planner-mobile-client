@@ -7,6 +7,7 @@ import com.quare.bibleplanner.core.provider.billing.domain.usecase.GetSubscripti
 import com.quare.bibleplanner.feature.subscriptiondetails.presentation.model.SubscriptionDetailsUiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -108,8 +109,85 @@ internal class SubscriptionDetailsViewModelTest {
             assertEquals(SubscriptionDetailsUiState.Error, state)
         }
 
-    private fun TestScope.prepareScenario(getSubscriptionStatusFlow: GetSubscriptionStatusFlowUseCase?) {
+    @Test
+    fun `GIVEN a native UI watches the state WHEN a pro status arrives THEN gets loading then the details`() =
+        runTest(testDispatcher) {
+            // Given
+            val purchaseDate = LocalDateTime(
+                year = 2026,
+                month = 3,
+                day = 5,
+                hour = 8,
+                minute = 0,
+            )
+            val expirationDate = LocalDateTime(
+                year = 2026,
+                month = 4,
+                day = 5,
+                hour = 8,
+                minute = 0,
+            )
+            val subscriptionStatus = MutableSharedFlow<SubscriptionStatus>(replay = 1)
+            prepareScenario(
+                getSubscriptionStatusFlow = { subscriptionStatus },
+                collectUiState = false,
+            )
+            val states = mutableListOf<SubscriptionDetailsUiState>()
+            viewModel.stateWatcher.observe { states += it }
+
+            // When
+            subscriptionStatus.emit(
+                SubscriptionStatus.Pro(
+                    planType = ProPlanType.MONTHLY,
+                    purchaseDate = purchaseDate,
+                    expirationDate = expirationDate,
+                    willRenew = true,
+                    store = PurchaseStore.PLAY_STORE,
+                ),
+            )
+
+            // Then
+            assertEquals(
+                listOf(
+                    SubscriptionDetailsUiState.Loading,
+                    SubscriptionDetailsUiState.Loaded(
+                        planType = ProPlanType.MONTHLY,
+                        purchaseDate = purchaseDate,
+                        expirationDate = expirationDate,
+                        willRenew = true,
+                        store = PurchaseStore.PLAY_STORE,
+                    ),
+                ),
+                states,
+            )
+        }
+
+    @Test
+    fun `GIVEN a native UI watches the state WHEN a free status arrives THEN gets loading then the error`() =
+        runTest(testDispatcher) {
+            // Given
+            val subscriptionStatus = MutableSharedFlow<SubscriptionStatus>(replay = 1)
+            prepareScenario(
+                getSubscriptionStatusFlow = { subscriptionStatus },
+                collectUiState = false,
+            )
+            val states = mutableListOf<SubscriptionDetailsUiState>()
+            viewModel.stateWatcher.observe { states += it }
+
+            // When
+            subscriptionStatus.emit(SubscriptionStatus.Free)
+
+            // Then
+            assertEquals(listOf(SubscriptionDetailsUiState.Loading, SubscriptionDetailsUiState.Error), states)
+        }
+
+    private fun TestScope.prepareScenario(
+        getSubscriptionStatusFlow: GetSubscriptionStatusFlowUseCase?,
+        collectUiState: Boolean = true,
+    ) {
         viewModel = SubscriptionDetailsViewModel(getSubscriptionStatusFlow)
-        backgroundScope.launch { viewModel.uiState.collect {} }
+        if (collectUiState) {
+            backgroundScope.launch { viewModel.uiState.collect {} }
+        }
     }
 }

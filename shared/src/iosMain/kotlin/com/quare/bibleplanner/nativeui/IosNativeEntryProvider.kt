@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.core.model.route.DayNavRoute
+import com.quare.bibleplanner.core.model.route.PaywallNavRoute
 import com.quare.bibleplanner.core.model.route.ReleaseNotesNavRoute
 import com.quare.bibleplanner.core.model.route.getDayStudyMainPane
 import com.quare.bibleplanner.core.navigation.NativeEntryProvider
@@ -17,6 +18,8 @@ import com.quare.bibleplanner.ui.utils.LocalIsWideLayout
 internal class IosNativeEntryProvider(
     private val screenFactory: NativeScreenFactory,
 ) : NativeEntryProvider {
+    private val sheetEntries = IosNativeSheetEntries(screenFactory)
+
     override fun entryFor(key: NavKey): NavEntry<NavKey>? = when (key) {
         is ReleaseNotesNavRoute -> NavEntry(key) {
             val uriHandler = LocalUriHandler.current
@@ -31,7 +34,15 @@ internal class IosNativeEntryProvider(
             NativeDayContent(route = key)
         }
 
-        else -> null
+        is PaywallNavRoute -> NavEntry(key) {
+            NativeScreenContent(
+                key = PAYWALL_KEY,
+                createScreen = { screenFactory.createPaywallScreen(key) },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
+        else -> sheetEntries.entryFor(key)
     }
 
     @Composable
@@ -49,5 +60,6 @@ internal class IosNativeEntryProvider(
 
     private companion object {
         const val DAY_KEY = "native_day_screen"
+        const val PAYWALL_KEY = "native_paywall_screen"
     }
 }

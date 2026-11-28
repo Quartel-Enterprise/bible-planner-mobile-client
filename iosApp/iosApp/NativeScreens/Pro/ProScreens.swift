@@ -1,0 +1,95 @@
+import Shared
+import UIKit
+
+/// Builds the paywall and the sheets around it, each with the model that keeps its ViewModel.
+enum ProScreens {
+    static func paywall(route: PaywallNavRoute) -> any NativeScreen {
+        SwiftUIPaywallScreen(route: route)
+    }
+
+    static func paywallTeaser(route: PaywallTeaserNavRoute) -> any NativeSheetScreen {
+        let model = NativeScreenModel<PaywallTeaserViewModel, Never, any PaywallTeaserUiEvent>(
+            { try NativeViewModels.shared.createPaywallTeaser(route: route) },
+            deliver: { viewModel, event in viewModel.onEvent(event: event) }
+        )
+        return SwiftUISheetScreen(
+            rootView: PaywallTeaserView(reason: TeaserReasonKind(route.reason), onEvent: model.send),
+            onUserDismiss: { model.send(PaywallTeaserUiEventOnDismiss.shared) },
+            onDispose: model.clear
+        )
+    }
+
+    static func congrats() -> any NativeSheetScreen {
+        let model = NativeScreenModel<CongratsViewModel, Never, any CongratsUiEvent>(
+            { try NativeViewModels.shared.createCongrats() },
+            deliver: { viewModel, event in viewModel.onEvent(event: event) }
+        )
+        return SwiftUISheetScreen(
+            rootView: CongratsView(onEvent: model.send),
+            onUserDismiss: { model.send(CongratsUiEventOnDismiss.shared) },
+            onDispose: model.clear
+        )
+    }
+
+    static func studyUnlock(route: StudyUnlockNavRoute) -> any NativeSheetScreen {
+        let model = NativeScreenModel<StudyUnlockViewModel, StudyUnlockUiState, any StudyUnlockUiEvent>(
+            { try NativeViewModels.shared.createStudyUnlock(route: route) },
+            deliver: { viewModel, event in viewModel.onEvent(event: event) }
+        )
+        model.followState { viewModel, onEach in viewModel.stateWatcher.observe(onEach: onEach) }
+        return SwiftUISheetScreen(
+            rootView: StudyUnlockView(model: model),
+            onUserDismiss: { model.send(StudyUnlockUiEventOnDismiss.shared) },
+            onDispose: model.clear
+        )
+    }
+
+    /// The shared UI draws this one as a dialog, so it is a system alert here.
+    static func addNotesFreeWarning(route: AddNotesFreeWarningNavRoute) -> any NativeSheetScreen {
+        let model = NativeScreenModel<AddNotesFreeWarningViewModel, Never, any AddNotesFreeWarningUiEvent>(
+            { try NativeViewModels.shared.createAddNotesFreeWarning(route: route) },
+            deliver: { viewModel, event in viewModel.onEvent(event: event) }
+        )
+        let strings = ProText(localization: NativeLocalization.current())
+        let alert = UIAlertController(
+            title: strings.text("add_notes_title"),
+            message: strings.addNotesMessage(route),
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: strings.text("cancel"), style: .cancel) { _ in
+            model.send(AddNotesFreeWarningUiEventOnCancel.shared)
+        })
+        let seePlans = UIAlertAction(title: strings.text("add_notes_see_plans"), style: .default) { _ in
+            model.send(AddNotesFreeWarningUiEventOnSubscribeToPro.shared)
+        }
+        alert.addAction(seePlans)
+        alert.preferredAction = seePlans
+        // An alert can't be swiped away: it only closes through its buttons, which reach the ViewModel.
+        return SwiftUISheetScreen(
+            presenter: NativeSheetPresenter(viewController: alert, onUserDismiss: {}),
+            onDispose: model.clear
+        )
+    }
+
+    static func subscriptionDetails(close: @escaping () -> Void) -> any NativeSheetScreen {
+        let closeOnce = CloseOnce(close)
+        let model = NativeScreenModel<SubscriptionDetailsViewModel, any SubscriptionDetailsUiState, Never>(
+            { try NativeViewModels.shared.createSubscriptionDetails() },
+            deliver: { _, _ in }
+        )
+        model.followState { viewModel, onEach in
+            viewModel.stateWatcher.observe { state in
+                onEach(state)
+                // Without an active subscription there is nothing to show, so the sheet closes, as on Compose.
+                if state is SubscriptionDetailsUiStateError {
+                    closeOnce()
+                }
+            }
+        }
+        return SwiftUISheetScreen(
+            rootView: SubscriptionDetailsView(model: model, onClose: closeOnce.callAsFunction),
+            onUserDismiss: closeOnce.callAsFunction,
+            onDispose: model.clear
+        )
+    }
+}

@@ -42,6 +42,15 @@ kotlin {
             export(projects.core.books)
             export(projects.feature.day)
             export(projects.feature.releaseNotes)
+            export(projects.feature.paywall)
+            export(projects.feature.paywallTeaser)
+            export(projects.feature.subscriptionDetails)
+            export(projects.feature.donation)
+            export(projects.feature.donation.pixQr)
+            export(projects.feature.studyUnlock)
+            export(projects.feature.addNotesFreeWarning)
+            export(projects.feature.congrats)
+            export(projects.core.provider.billing)
         }
     }
 
@@ -115,6 +124,14 @@ kotlin {
             api(projects.feature.preferences.editPlanStartDate)
             api(projects.feature.preferences.bibleVersion)
             api(projects.feature.preferences.appLanguage)
+            api(projects.feature.paywall)
+            api(projects.feature.paywallTeaser)
+            api(projects.feature.subscriptionDetails)
+            api(projects.feature.donation)
+            api(projects.feature.donation.pixQr)
+            api(projects.feature.studyUnlock)
+            api(projects.feature.addNotesFreeWarning)
+            api(projects.feature.congrats)
 
             // Core
             api(projects.core.books)
