@@ -6,6 +6,7 @@ import com.quare.bibleplanner.core.model.route.ContactSupportNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteNotesRoute
 import com.quare.bibleplanner.core.model.route.MainNavRoute
+import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.ThemeNavRoute
 
 /*
@@ -30,6 +31,7 @@ private fun NavKey.toJsRoute(id: String): JsRoute = JsRoute(
         MainNavRoute -> "main"
         is DayNavRoute -> "day"
         is DeleteNotesRoute -> "delete_notes"
+        is ReadNavRoute -> "read"
         ThemeNavRoute -> "theme"
         AppLanguageNavRoute -> "app_language"
         ContactSupportNavRoute -> "contact_support"
@@ -37,4 +39,5 @@ private fun NavKey.toJsRoute(id: String): JsRoute = JsRoute(
     },
     day = (this as? DayNavRoute)?.let(::JsDayRoute),
     deleteNotes = (this as? DeleteNotesRoute)?.let(::JsDeleteNotesRoute),
+    read = (this as? ReadNavRoute)?.let(::JsReadRoute),
 )

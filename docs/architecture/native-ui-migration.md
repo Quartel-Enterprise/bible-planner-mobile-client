@@ -215,7 +215,7 @@ The app draws the shared back stack (`src/navigation`). `NavigationPresenter` is
 JS analogue of `RootAppNavDisplay`: it has the stack follow the `Navigator`'s commands (one per page, so `App` keeps
 exactly one), tracks the destination on top, and reports the entries as `JsRoute`s: an `id` (a number each route keeps
 while it is on the stack, since a plain `object` route has no readable `toString()` on JS), a `kind` (`"main"`, `"day"`,
-`"delete_notes"`, `"theme"`, `"app_language"`, `"contact_support"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's arguments in the field named
+`"delete_notes"`, `"theme"`, `"app_language"`, `"contact_support"`, `"read"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's arguments in the field named
 after its kind (`JsDayRoute`), which the screen's presenter takes back (`new DayPresenter(route.day)`), so TypeScript
 never builds a route itself. The presenters' ViewModels push and pop through the `Navigator` exactly as on the other
 platforms; the web never reports a wide layout, so the study opens as a screen of its own, as on a phone.
@@ -242,7 +242,13 @@ theme, app language and contact support sheets (`src/features/preferences`, `src
 through the back stack and the routes the web doesn't draw yet (login, the paywall, the account...) show the
 placeholder. The rows the shared state shows or hides per platform (checking for updates, the privacy options, dynamic
 colors in the theme sheet) follow it on JS, and links the ViewModels hand over open in a new tab (`openExternalLink`),
-a `mailto:` one in the email app. The other screens come feature by feature.
+a `mailto:` one in the email app. A passage opens the reader (`src/features/read`, over `ReadPresenter`): the chapter's
+text at the appearance settings' size and font (loaded from the shared Compose resources' font folder), its highlights
+and note icons, the read button and the chapters around in a bottom bar, the AI study card, and vertical reading,
+which asks for the chapters before and after as the page reaches its ends and keeps the text in place when one is
+added above. It doesn't select verses yet, since the shared selection panel isn't drawn on the web, and leaves out
+listening, whose audio player has no web implementation (`UnsupportedChapterAudioPlayer`), the ruler and focused
+verse aids, and the day completion banner, whose content comes from the banner's own ViewModel. The other screens come feature by feature.
 A screen's components take the presenter's values through local interfaces (`model.ts`) and its `handle...` methods
 through an events interface, so their tests pass plain objects and a fake. Book names
 come from the shared Compose resources through `loadBookNames()` and `useBookNames`, and book group and testament
