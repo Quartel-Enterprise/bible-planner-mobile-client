@@ -42,6 +42,16 @@ describe('copyText', () => {
     expect(writeText).toHaveBeenCalledWith('support@example.com')
   })
 
+  it('logs instead of throwing where the page has no clipboard', () => {
+    vi.stubGlobal('navigator', {})
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    expect(() => {
+      copyText('support@example.com')
+    }).not.toThrow()
+    expect(log).toHaveBeenCalledOnce()
+  })
+
   it('logs a refused copy instead of throwing', async () => {
     const error = new Error('denied')
     vi.stubGlobal('navigator', { clipboard: { writeText: () => Promise.reject(error) } })

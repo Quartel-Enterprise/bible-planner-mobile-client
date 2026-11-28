@@ -47,7 +47,10 @@ class AppPreferencesPresenter {
         }
 
     fun observePreferences(onChange: (JsAppPreferences) -> Unit): JsWatch {
-        val watch = FlowWatcher(preferences, scope).observe(onChange)
+        val watch = FlowWatcher(
+            flow = preferences,
+            scope = scope,
+        ).observe(onChange)
         return JsWatch(watch::cancel)
     }
 

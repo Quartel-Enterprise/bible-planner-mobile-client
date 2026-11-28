@@ -9,6 +9,7 @@ import com.quare.bibleplanner.feature.profile.presentation.model.ProfileUiAction
 import com.quare.bibleplanner.feature.profile.presentation.model.ProfileUiState
 import software.quare.loadable.Loadable
 import software.quare.loadable.loadedOrNull
+import software.quare.loadable.valueOrNull
 
 /*
  * Why: the mapping of ProfilePresenter lives in a file that isn't @JsExport, so its helpers stay out of the library's
@@ -56,8 +57,6 @@ internal fun Loadable<SubscriptionStatus?>.toSubscriptionKey(): String {
         is SubscriptionStatus.Pro -> "pro"
     }
 }
-
-internal fun <T> Loadable<T>.valueOrNull(): T? = loadedOrNull()?.value
 
 private fun AccountStatusModel.toJs(): JsProfileAccount = when (this) {
     AccountStatusModel.Loading -> createAccountWithoutUser("loading")

@@ -49,7 +49,8 @@ describe('languageSubtitle', () => {
 describe('bibleVersionSubtitle', () => {
   it('names the version, with its download progress while it downloads', () => {
     expect(bibleVersionSubtitle(aProfile({ bibleDownloadProgress: null }), 'en')).toBe('King James Version')
-    expect(bibleVersionSubtitle(aProfile({ bibleDownloadProgress: 0.456 }), 'en')).toBe('King James Version (46%)')
+    expect(bibleVersionSubtitle(aProfile({ bibleDownloadProgress: 0.456 }), 'en')).toBe('King James Version (45%)')
+    expect(bibleVersionSubtitle(aProfile({ bibleDownloadProgress: 0.996 }), 'en')).toBe('King James Version (99%)')
   })
 
   it('has nothing without a version', () => {
@@ -126,6 +127,7 @@ describe('account', () => {
     expect(initials('ana maria souza')).toBe('AM')
     expect(initials('  Ana ')).toBe('A')
     expect(initials(null)).toBe('')
+    expect(initials('😀 Ana')).toBe('😀A')
   })
 })
 

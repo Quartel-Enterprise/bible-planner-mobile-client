@@ -35,7 +35,9 @@ export function bibleVersionSubtitle(state: ProfileState, locale: Locale): strin
   if (!name) return null
   const progress = state.bibleDownloadProgress
   if (progress == null) return name
-  const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(progress)
+  // Why: truncated like the other UIs, so an unfinished download never reads 100%; the epsilon keeps 0.29 at 29.
+  const wholePercent = Math.floor(progress * 100 + 1e-9) / 100
+  const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(wholePercent)
   return `${name} (${percent})`
 }
 
@@ -87,7 +89,8 @@ export function initials(name: string | null | undefined): string {
     .split(/\s+/)
     .filter((word) => word.length > 0)
     .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
+    // Why: by code point, so a name that starts with an emoji doesn't show half of a surrogate pair.
+    .map((word) => (Array.from(word)[0] ?? '').toUpperCase())
     .join('')
 }
 

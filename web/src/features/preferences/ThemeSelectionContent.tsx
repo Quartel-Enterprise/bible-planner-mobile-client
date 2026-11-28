@@ -22,7 +22,7 @@ const themeIcons: Record<ThemeKey, ReactNode> = {
 const contrastKeys: readonly ContrastKey[] = ['standard', 'medium', 'high']
 
 function isThemeKey(key: string): key is ThemeKey {
-  return key in themeIcons
+  return Object.hasOwn(themeIcons, key)
 }
 
 function DynamicColorsRow({ isOn, events }: { isOn: boolean; events: ThemeSelectionEvents }) {
