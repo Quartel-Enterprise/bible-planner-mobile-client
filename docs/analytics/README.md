@@ -599,7 +599,7 @@ low-signal-sounding names):
   `CropPhotoUiEvent.OnPhotoDecodeFailed`) — the screen telling its ViewModel that a picked photo's pixels didn't
   decode, so it can fall back; not a user action.
 - A UI reporting that it has nothing to draw (`SubscriptionDetailsUiEvent.OnNothingToShow`, sent by the iOS
-  sheet when there is no active subscription so it closes) — not a user action.
+  sheet and the Android dialog when there is no active subscription so they close) — not a user action.
 - VM lifecycle hooks not triggered by the user (`DayStudyUiEvent.OnStart`) and incoming
   messages/snackbar bridges (`DayUiEvent.OnDayStudyMessage`).
 - Navigation bridges that relay a child ViewModel's action rather than a tap

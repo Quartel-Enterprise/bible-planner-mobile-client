@@ -2,7 +2,6 @@ package com.quare.bibleplanner.nativeui
 
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
-import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.AccountDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.AddNotesFreeWarningNavRoute
 import com.quare.bibleplanner.core.model.route.AppLanguageNavRoute
@@ -38,7 +37,6 @@ import com.quare.bibleplanner.core.model.route.SubscriptionDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.ThemeNavRoute
 import com.quare.bibleplanner.core.model.route.VerseNoteNavRoute
 import com.quare.bibleplanner.core.model.route.getSheetPane
-import org.koin.compose.koinInject
 
 // Why: the sheet and dialog routes drawn in SwiftUI, apart from IosNativeEntryProvider so each new one is a line here.
 internal class IosNativeSheetEntries(
@@ -79,10 +77,9 @@ internal class IosNativeSheetEntries(
             key = key,
             metadata = getSheetPane(),
         ) {
-            val navigator = koinInject<Navigator>()
             NativeSheetContent(
                 route = key,
-                createScreen = { createScreen(navigator) },
+                createScreen = createScreen,
                 isNativeSheet = ::isNativeSheet,
             )
         }
@@ -91,40 +88,34 @@ internal class IosNativeSheetEntries(
     private fun isNativeSheet(key: NavKey): Boolean = key is LoginNavRoute || findScreenFactoryOrNull(key) != null
 
     // Why: a route that carries values can't be a key of the map, which matches routes by equality.
-    private fun findScreenFactoryOrNull(key: NavKey): ((Navigator) -> NativeSheetScreen)? {
-        val screenFactoryForRoute = sheets[key]
-        return if (screenFactoryForRoute != null) {
-            { _ -> screenFactoryForRoute() }
-        } else {
-            findRouteScreenFactoryOrNull(key)
-        }
-    }
+    private fun findScreenFactoryOrNull(key: NavKey): (() -> NativeSheetScreen)? =
+        sheets[key] ?: findRouteScreenFactoryOrNull(key)
 
-    private fun findRouteScreenFactoryOrNull(key: NavKey): ((Navigator) -> NativeSheetScreen)? = when (key) {
-        is RenameDeviceNavRoute -> { _ -> screenFactory.createRenameDeviceScreen(key) }
+    private fun findRouteScreenFactoryOrNull(key: NavKey): (() -> NativeSheetScreen)? = when (key) {
+        is RenameDeviceNavRoute -> { -> screenFactory.createRenameDeviceScreen(key) }
 
-        is LoginWarningNavRoute -> { _ -> screenFactory.createLoginWarningScreen(key) }
+        is LoginWarningNavRoute -> { -> screenFactory.createLoginWarningScreen(key) }
 
-        is PaywallTeaserNavRoute -> { _ -> screenFactory.createPaywallTeaserScreen(key) }
+        is PaywallTeaserNavRoute -> { -> screenFactory.createPaywallTeaserScreen(key) }
 
-        is StudyUnlockNavRoute -> { _ -> screenFactory.createStudyUnlockScreen(key) }
+        is StudyUnlockNavRoute -> { -> screenFactory.createStudyUnlockScreen(key) }
 
         // Why: the shared UI draws it as a dialog; Swift shows it as a system alert.
-        is AddNotesFreeWarningNavRoute -> { _ -> screenFactory.createAddNotesFreeWarningScreen(key) }
+        is AddNotesFreeWarningNavRoute -> { -> screenFactory.createAddNotesFreeWarningScreen(key) }
 
         // Why: the shared UI draws it as a dialog; Swift shows it as a system alert.
-        is DeleteHighlightColorNavRoute -> { _ -> screenFactory.createDeleteHighlightColorScreen(key) }
+        is DeleteHighlightColorNavRoute -> { -> screenFactory.createDeleteHighlightColorScreen(key) }
 
-        is ShareVerseNavRoute -> { _ -> screenFactory.createShareVerseScreen(key) }
+        is ShareVerseNavRoute -> { -> screenFactory.createShareVerseScreen(key) }
 
         // Why: the composer draws and renders its card in SwiftUI, so it stacks on the first step's sheet.
-        is ShareVerseImageNavRoute -> { _ -> screenFactory.createShareVerseImageScreen(key) }
+        is ShareVerseImageNavRoute -> { -> screenFactory.createShareVerseImageScreen(key) }
 
-        is DayReadingCompleteNavRoute -> { _ -> screenFactory.createDayReadingCompleteScreen(key) }
+        is DayReadingCompleteNavRoute -> { -> screenFactory.createDayReadingCompleteScreen(key) }
 
-        is InAppUpdateNavRoute -> { _ -> screenFactory.createInAppUpdateScreen(key) }
+        is InAppUpdateNavRoute -> { -> screenFactory.createInAppUpdateScreen(key) }
 
-        is VerseNoteNavRoute -> { _ -> screenFactory.createVerseNoteScreen(key) }
+        is VerseNoteNavRoute -> { -> screenFactory.createVerseNoteScreen(key) }
 
         else -> null
     }

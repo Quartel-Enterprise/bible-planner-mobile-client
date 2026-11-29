@@ -9,11 +9,10 @@ import androidx.navigation3.scene.DialogSceneStrategy
 import com.quare.bibleplanner.android.designsystem.dialog.HideSceneDialogScrimEffect
 import com.quare.bibleplanner.android.designsystem.dialog.rememberAlertDialogResolution
 import com.quare.bibleplanner.android.designsystem.theme.ExpressiveTheme
-import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.SubscriptionDetailsNavRoute
+import com.quare.bibleplanner.feature.subscriptiondetails.presentation.model.SubscriptionDetailsUiEvent
 import com.quare.bibleplanner.feature.subscriptiondetails.presentation.model.SubscriptionDetailsUiState
 import com.quare.bibleplanner.feature.subscriptiondetails.presentation.viewmodel.SubscriptionDetailsViewModel
-import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 internal fun SubscriptionDetailsNavRoute.toNavEntry(): NavEntry<NavKey> = NavEntry(
@@ -21,7 +20,6 @@ internal fun SubscriptionDetailsNavRoute.toNavEntry(): NavEntry<NavKey> = NavEnt
     metadata = DialogSceneStrategy.dialog(),
 ) {
     val viewModel = koinViewModel<SubscriptionDetailsViewModel>()
-    val navigator = koinInject<Navigator>()
     val uiState by viewModel.uiState.collectAsState()
     // Why: the pop lands asynchronously, so Close and the Error pop must not both pop, or the profile goes too.
     val closeGuard = rememberAlertDialogResolution()
@@ -34,12 +32,14 @@ internal fun SubscriptionDetailsNavRoute.toNavEntry(): NavEntry<NavKey> = NavEnt
          * Why: without an active subscription there is nothing to show, and an empty dialog window would block the
          * screen.
          */
-        SubscriptionDetailsUiState.Error -> LaunchedEffect(Unit) { closeGuard.resolve(navigator::navigateBack) }
+        SubscriptionDetailsUiState.Error -> LaunchedEffect(Unit) {
+            closeGuard.resolve { viewModel.onEvent(SubscriptionDetailsUiEvent.OnNothingToShow) }
+        }
 
         is SubscriptionDetailsUiState.Loaded -> ExpressiveTheme {
             SubscriptionDetailsContent(
                 state = state,
-                onClose = { closeGuard.resolve(navigator::navigateBack) },
+                onClose = { closeGuard.resolve { viewModel.onEvent(SubscriptionDetailsUiEvent.Dismiss) } },
             )
         }
     }

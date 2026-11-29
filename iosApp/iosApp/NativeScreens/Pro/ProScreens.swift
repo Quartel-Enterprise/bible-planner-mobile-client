@@ -87,11 +87,9 @@ enum ProScreens {
             deliver: { viewModel, event in viewModel.onEvent(event: event) }
         )
         // Once only, whichever way it closes: a second event would pop the route below too.
-        var isClosed = false
+        let routeExit = RouteExit()
         let close: (any SubscriptionDetailsUiEvent) -> Void = { event in
-            guard !isClosed else { return }
-            isClosed = true
-            model.send(event)
+            routeExit.leave { model.send(event) }
         }
         model.followState { viewModel, onEach in
             viewModel.stateWatcher.observe { state in
