@@ -16,6 +16,9 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            // Why: the stateWatcher the SwiftUI chapter study observes, see native-ui-migration.md.
+            api(projects.core.presentation)
+
             // Core
             implementation(projects.core.chapterStudy)
             implementation(projects.core.books)

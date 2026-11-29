@@ -10,7 +10,7 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
         SwiftUIBooksScreen()
     }
 
-    func createDayScreen(route: DayNavRoute) -> any NativeDayScreen {
+    func createDayScreen(route: DayNavRoute) -> any NativeWideLayoutScreen {
         SwiftUIDayScreen(route: route)
     }
 
@@ -168,6 +168,14 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
 
     func createVerseNoteScreen(route: VerseNoteNavRoute) -> any NativeSheetScreen {
         VerseNoteScreens.verseNote(route: route)
+    }
+
+    func createChapterStudyScreen(route: ChapterStudyNavRoute) -> any NativeWideLayoutScreen {
+        StudyScreens.chapterStudy(route: route)
+    }
+
+    func createDayStudyScreen(route: DayStudyNavRoute) -> any NativeWideLayoutScreen {
+        StudyScreens.dayStudy(route: route)
     }
 
     func createChatScreen(route: ChatNavRoute, host: NativeBottomOverlayHost) -> any NativeScreen {

@@ -377,6 +377,7 @@ export interface Messages {
   pendingBibleUpdates: PendingBibleUpdatesMessages
   deleteVersion: DeleteVersionMessages
   donation: DonationMessages
+  chat: ChatMessages
   login: LoginMessages
   loginWarning: LoginWarningMessages
   loginSyncNudge: LoginSyncNudgeMessages
@@ -1147,6 +1148,69 @@ export const messages: Record<Locale, Messages> = {
       pixQrInstruction: 'Scan this QR code with your banking app',
       share: 'Share',
       close: 'Close',
+    },
+    chat: {
+      title: 'Assistant',
+      back: 'Back',
+      newShort: 'New',
+      newConversation: 'New conversation',
+      conversations: 'Conversations',
+      conversationOptions: 'Conversation options',
+      contextLoaded: (label) => `Chatting with the context of ${label} loaded`,
+      contextEmpty: 'Ask about any reading in your plan or about the Bible',
+      contextChip: (label) => `Context of ${label}`,
+      welcomeWithContext: (label) =>
+        `Hi! I can help you understand today's reading (${label}). Ask anything or tap a suggestion.`,
+      welcomeGeneric:
+        'Hi! I\'m your study assistant. I can help with what you have read in your plan or with any other question about the Bible. What would you like to talk about?',
+      thinking: 'Thinking…',
+      suggestionsLabel: 'SUGGESTIONS',
+      suggestionBar: (count) => (count === 1 ? 'Suggestion' : `Suggestions (${String(count)})`),
+      collapse: 'Collapse',
+      expand: 'Expand',
+      inputPlaceholderWithContext: (label) => `Ask about ${label}…`,
+      inputPlaceholderGeneric: 'Ask about your readings…',
+      send: 'Send',
+      offlineTitle: 'No connection',
+      offlineMessage: 'The answer could not be obtained. Check your internet and try again.',
+      retry: 'Try again',
+      rateLimitTitle: 'Hold on a moment',
+      rateLimitMessage:
+        'You sent many questions in a row. This helps keep the service stable — you will be able to continue shortly.',
+      rateLimitCountdown: (seconds) => `Available in ${String(seconds)}s`,
+      cooldownInput: (seconds) => `Wait ${String(seconds)}s to send again`,
+      lockedInput: 'Subscribe to keep asking',
+      freeQuestionsLeft: plural(
+        'en',
+        (n) => `${String(n)} free question left`,
+        (n) => `${String(n)} free questions left`,
+      ),
+      searchConversations: 'Search conversations',
+      clearSearch: 'Clear search',
+      close: 'Close',
+      noConversationsFound: 'No conversations found',
+      noConversationsTitle: 'No conversations yet',
+      noConversationsBody: 'Your conversations with the assistant show up here. Start by asking about today\'s reading.',
+      rename: 'Rename',
+      confirmRename: 'Confirm',
+      delete: 'Delete',
+      deleteConfirmation: 'Delete this conversation?',
+      cancel: 'Cancel',
+      today: 'Today',
+      yesterday: 'Yesterday',
+      lastSevenDays: 'Last 7 days',
+      monthYear: (month, year) => `${month} ${String(year)}`,
+      activeNow: 'Active now',
+      minutesAgo: plural(
+        'en',
+        (n) => `${String(n)} min ago`,
+        (n) => `${String(n)} min ago`,
+      ),
+      hoursAgo: plural(
+        'en',
+        (n) => `${String(n)} hour ago`,
+        (n) => `${String(n)} hours ago`,
+      ),
     },
     account: {
       ok: 'OK',
@@ -2005,6 +2069,69 @@ export const messages: Record<Locale, Messages> = {
       share: 'Compartilhar',
       close: 'Fechar',
     },
+    chat: {
+      title: 'Assistente',
+      back: 'Voltar',
+      newShort: 'Nova',
+      newConversation: 'Nova conversa',
+      conversations: 'Conversas',
+      conversationOptions: 'Opções da conversa',
+      contextLoaded: (label) => `Conversa com o contexto de ${label} carregado`,
+      contextEmpty: 'Pergunte sobre qualquer leitura do seu plano ou sobre a Bíblia',
+      contextChip: (label) => `Contexto de ${label}`,
+      welcomeWithContext: (label) =>
+        `Olá! Posso ajudar você a entender a leitura de hoje (${label}). Pergunte o que quiser ou toque em uma sugestão.`,
+      welcomeGeneric:
+        'Olá! Sou seu assistente de estudos. Posso ajudar com base no que você já leu no seu plano ou com qualquer outra dúvida sobre a Bíblia. Sobre o que quer conversar?',
+      thinking: 'Pensando…',
+      suggestionsLabel: 'SUGESTÕES',
+      suggestionBar: (count) => (count === 1 ? 'Sugestão' : `Sugestões (${String(count)})`),
+      collapse: 'Colapsar',
+      expand: 'Expandir',
+      inputPlaceholderWithContext: (label) => `Pergunte sobre ${label}…`,
+      inputPlaceholderGeneric: 'Pergunte sobre suas leituras…',
+      send: 'Enviar',
+      offlineTitle: 'Sem conexão',
+      offlineMessage: 'Não foi possível obter a resposta. Verifique sua internet e tente novamente.',
+      retry: 'Tentar novamente',
+      rateLimitTitle: 'Aguarde um momento',
+      rateLimitMessage:
+        'Você enviou muitas perguntas em sequência. Isso ajuda a manter o serviço estável — em instantes você poderá continuar.',
+      rateLimitCountdown: (seconds) => `Disponível em ${String(seconds)}s`,
+      cooldownInput: (seconds) => `Aguarde ${String(seconds)}s para enviar novamente`,
+      lockedInput: 'Assine para continuar perguntando',
+      freeQuestionsLeft: plural(
+        'pt-BR',
+        (n) => `${String(n)} pergunta grátis restante`,
+        (n) => `${String(n)} perguntas grátis restantes`,
+      ),
+      searchConversations: 'Buscar conversas',
+      clearSearch: 'Limpar busca',
+      close: 'Fechar',
+      noConversationsFound: 'Nenhuma conversa encontrada',
+      noConversationsTitle: 'Nenhuma conversa ainda',
+      noConversationsBody: 'Suas conversas com o assistente aparecem aqui. Comece perguntando sobre a leitura de hoje.',
+      rename: 'Renomear',
+      confirmRename: 'Confirmar',
+      delete: 'Excluir',
+      deleteConfirmation: 'Excluir esta conversa?',
+      cancel: 'Cancelar',
+      today: 'Hoje',
+      yesterday: 'Ontem',
+      lastSevenDays: 'Últimos 7 dias',
+      monthYear: (month, year) => `${month} de ${String(year)}`,
+      activeNow: 'Ativo agora',
+      minutesAgo: plural(
+        'pt-BR',
+        (n) => `há ${String(n)} min`,
+        (n) => `há ${String(n)} min`,
+      ),
+      hoursAgo: plural(
+        'pt-BR',
+        (n) => `há ${String(n)} hora`,
+        (n) => `há ${String(n)} horas`,
+      ),
+    },
     account: {
       ok: 'OK',
       done: 'Concluir',
@@ -2861,6 +2988,69 @@ export const messages: Record<Locale, Messages> = {
       share: 'Compartir',
       close: 'Cerrar',
     },
+    chat: {
+      title: 'Asistente',
+      back: 'Volver',
+      newShort: 'Nueva',
+      newConversation: 'Nueva conversación',
+      conversations: 'Conversaciones',
+      conversationOptions: 'Opciones de la conversación',
+      contextLoaded: (label) => `Conversación con el contexto de ${label} cargado`,
+      contextEmpty: 'Pregunta sobre cualquier lectura de tu plan o sobre la Biblia',
+      contextChip: (label) => `Contexto de ${label}`,
+      welcomeWithContext: (label) =>
+        `¡Hola! Puedo ayudarte a entender la lectura de hoy (${label}). Pregunta lo que quieras o toca una sugerencia.`,
+      welcomeGeneric:
+        '¡Hola! Soy tu asistente de estudios. Puedo ayudarte con lo que ya leíste en tu plan o con cualquier otra duda sobre la Biblia. ¿De qué quieres conversar?',
+      thinking: 'Pensando…',
+      suggestionsLabel: 'SUGERENCIAS',
+      suggestionBar: (count) => (count === 1 ? 'Sugerencia' : `Sugerencias (${String(count)})`),
+      collapse: 'Colapsar',
+      expand: 'Expandir',
+      inputPlaceholderWithContext: (label) => `Pregunta sobre ${label}…`,
+      inputPlaceholderGeneric: 'Pregunta sobre tus lecturas…',
+      send: 'Enviar',
+      offlineTitle: 'Sin conexión',
+      offlineMessage: 'No fue posible obtener la respuesta. Revisa tu internet e inténtalo de nuevo.',
+      retry: 'Intentar de nuevo',
+      rateLimitTitle: 'Espera un momento',
+      rateLimitMessage:
+        'Enviaste muchas preguntas seguidas. Esto ayuda a mantener el servicio estable — en instantes podrás continuar.',
+      rateLimitCountdown: (seconds) => `Disponible en ${String(seconds)}s`,
+      cooldownInput: (seconds) => `Espera ${String(seconds)}s para enviar de nuevo`,
+      lockedInput: 'Suscríbete para seguir preguntando',
+      freeQuestionsLeft: plural(
+        'es',
+        (n) => `${String(n)} pregunta gratis restante`,
+        (n) => `${String(n)} preguntas gratis restantes`,
+      ),
+      searchConversations: 'Buscar conversaciones',
+      clearSearch: 'Borrar búsqueda',
+      close: 'Cerrar',
+      noConversationsFound: 'No se encontraron conversaciones',
+      noConversationsTitle: 'Aún no hay conversaciones',
+      noConversationsBody: 'Tus conversaciones con el asistente aparecen aquí. Empieza preguntando sobre la lectura de hoy.',
+      rename: 'Renombrar',
+      confirmRename: 'Confirmar',
+      delete: 'Eliminar',
+      deleteConfirmation: '¿Eliminar esta conversación?',
+      cancel: 'Cancelar',
+      today: 'Hoy',
+      yesterday: 'Ayer',
+      lastSevenDays: 'Últimos 7 días',
+      monthYear: (month, year) => `${month} de ${String(year)}`,
+      activeNow: 'Activo ahora',
+      minutesAgo: plural(
+        'es',
+        (n) => `Hace ${String(n)} min`,
+        (n) => `Hace ${String(n)} min`,
+      ),
+      hoursAgo: plural(
+        'es',
+        (n) => `Hace ${String(n)} hora`,
+        (n) => `Hace ${String(n)} horas`,
+      ),
+    },
     account: {
       ok: 'Aceptar',
       done: 'Listo',
@@ -3160,6 +3350,62 @@ export interface DonationMessages {
   pixQrInstruction: string
   share: string
   close: string
+}
+
+/*
+ * The AI study chat, from feature/chat's strings.xml (collapse, expand, close and the month with its year are the web's
+ * own, since feature/chat has none; clearSearch is annotations'), and the relative times of ui/utils' strings.xml.
+ * Older conversations are dated with the release notes' relative dates.
+ */
+export interface ChatMessages {
+  title: string
+  back: string
+  /** The wide header's new conversation button. */
+  newShort: string
+  newConversation: string
+  conversations: string
+  conversationOptions: string
+  contextLoaded: (label: string) => string
+  contextEmpty: string
+  contextChip: (label: string) => string
+  welcomeWithContext: (label: string) => string
+  welcomeGeneric: string
+  thinking: string
+  suggestionsLabel: string
+  suggestionBar: (count: number) => string
+  collapse: string
+  expand: string
+  inputPlaceholderWithContext: (label: string) => string
+  inputPlaceholderGeneric: string
+  send: string
+  offlineTitle: string
+  offlineMessage: string
+  retry: string
+  rateLimitTitle: string
+  rateLimitMessage: string
+  rateLimitCountdown: (seconds: number) => string
+  cooldownInput: (seconds: number) => string
+  lockedInput: string
+  freeQuestionsLeft: Plural
+  searchConversations: string
+  clearSearch: string
+  close: string
+  noConversationsFound: string
+  noConversationsTitle: string
+  noConversationsBody: string
+  rename: string
+  confirmRename: string
+  delete: string
+  deleteConfirmation: string
+  cancel: string
+  today: string
+  yesterday: string
+  lastSevenDays: string
+  /** A month of another year ("September 2025"). */
+  monthYear: (month: string, year: number) => string
+  activeNow: string
+  minutesAgo: Plural
+  hoursAgo: Plural
 }
 
 /** A LoginProvider key, as LoginPresenter gives it. */
