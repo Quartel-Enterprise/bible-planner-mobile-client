@@ -28,58 +28,6 @@ struct NativeAlertContent {
     }
 }
 
-/// A shared dialog route drawn as a system alert: Compose presents and dismisses it like a native sheet.
-///
-/// UIKit closes an alert as soon as one of its buttons is tapped, before the ViewModel pops the route, so a route that
-/// stays on with new content (the notification permission's settings step) gets a new alert through `show(_:)`.
-final class NativeAlertScreen: NativeSheetScreen {
-    private var presenter: NativeSheetPresenter
-    private weak var host: UIViewController?
-    private var popRoute: () -> Void = {}
-    private var isShown = false
-    private let onDispose: () -> Void
-
-    var viewController: UIViewController {
-        presenter.viewController
-    }
-
-    init(content: NativeAlertContent, onDispose: @escaping () -> Void) {
-        presenter = Self.makePresenter(content)
-        self.onDispose = onDispose
-    }
-
-    /// Replaces the alert: the one on screen goes away and the new one shows while Compose shows the route.
-    func show(_ content: NativeAlertContent) {
-        presenter.dismiss()
-        presenter = Self.makePresenter(content)
-        if isShown, let host {
-            presenter.present(from: host, popRoute: popRoute)
-        }
-    }
-
-    func present(host: UIViewController, popRoute: @escaping () -> Void) {
-        self.host = host
-        self.popRoute = popRoute
-        isShown = true
-        presenter.present(from: host, popRoute: popRoute)
-    }
-
-    func dismissSheet() {
-        isShown = false
-        presenter.dismiss()
-    }
-
-    func dispose() {
-        dismissSheet()
-        onDispose()
-    }
-
-    /// An alert has no swipe to dismiss: each of its buttons sends its own event instead.
-    private static func makePresenter(_ content: NativeAlertContent) -> NativeSheetPresenter {
-        NativeSheetPresenter(viewController: content.makeController())
-    }
-}
-
 /// A message that outlives the screen sending it, such as the login result once its sheet closes: a system alert over
 /// everything, native sheets included, which would cover the Compose root's snackbar.
 ///
@@ -113,5 +61,33 @@ enum NativeNotice {
         Self.window = window
         window.makeKeyAndVisible()
         window.rootViewController?.present(content.makeController(), animated: true)
+    }
+}
+
+/// A message a closing screen leaves behind: the Compose root's snackbar, or a `NativeNotice` while a native sheet or
+/// dialog other than the screen's own stays over the root, since the snackbar would sit under it.
+enum NativeMessage {
+    /// `screen` is the controller of the screen sending it, which is on its way out and doesn't count.
+    static func show(_ text: String, isDismissible: Bool, buttonTitle: String, besides screen: UIViewController?) {
+        if isNativeSheetOpen(besides: screen) {
+            NativeNotice.show(title: text, buttonTitle: buttonTitle)
+        } else {
+            NativeSnackbar.shared.show(text: text, isDismissible: isDismissible)
+        }
+    }
+
+    private static func isNativeSheetOpen(besides screen: UIViewController?) -> Bool {
+        let appWindow = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .first { $0.windowLevel == .normal && !$0.isHidden }
+        var presented = appWindow?.rootViewController?.presentedViewController
+        while let controller = presented {
+            if controller !== screen, !controller.isBeingDismissed {
+                return true
+            }
+            presented = controller.presentedViewController
+        }
+        return false
     }
 }

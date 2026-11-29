@@ -17,6 +17,8 @@ final class EditPhotoSourceScreenModel {
     /// A picker is up or still sliding away: UIKit drops an alert presented over it, so a message waits for it.
     @ObservationIgnored private var isPickerOnScreen = false
     @ObservationIgnored private var pendingMessage: EditProfileMessageKind? = nil
+    /// The dialog's or sheet's own controller, which a message sent as it closes doesn't count as covering the root.
+    @ObservationIgnored weak var screenController: UIViewController?
     @ObservationIgnored private let routeExit = RouteExit()
     @ObservationIgnored private let staysOpen: Bool
 
@@ -135,7 +137,7 @@ final class EditPhotoSourceScreenModel {
         // The expanded photo stays open over the root, which would hide the root's snackbar.
         if message.isShownAfterClosing, !staysOpen {
             let strings = AccountText(localization: NativeLocalization.current())
-            NativeSnackbar.shared.show(text: strings.editProfileMessage(message), isDismissible: true)
+            AccountMessage.show(strings.editProfileMessage(message), isDismissible: true, besides: screenController)
         } else if isPickerOnScreen {
             pendingMessage = message
         } else {

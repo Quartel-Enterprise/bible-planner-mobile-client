@@ -5,13 +5,15 @@ import SwiftUI
 /// Keeps the rename device ViewModel for the dialog's lifetime and follows its actions.
 final class RenameDeviceScreenModel {
     let currentName: String
+    /// The dialog's own controller, which a message sent as it closes doesn't count as covering the root.
+    weak var screenController: UIViewController?
     private let connection: ViewModelConnection<RenameDeviceViewModel>
 
     init(route: RenameDeviceNavRoute) {
         currentName = route.currentName
         connection = ViewModelConnection { try NativeViewModels.shared.createRenameDevice(route: route) }
         connection.watch { viewModel in
-            [viewModel.actionWatcher.observe { action in RenameDeviceScreenModel.handle(action) }]
+            [viewModel.actionWatcher.observe { [weak self] action in self?.handle(action) }]
         }
     }
 
@@ -23,11 +25,12 @@ final class RenameDeviceScreenModel {
         connection.clear()
     }
 
-    /// The rename fails after the dialog closed, so the error shows on the root's snackbar.
-    private static func handle(_ action: any RenameDeviceUiAction) {
+    /// The rename fails after the dialog closed, so the error shows on the root's snackbar, or over the account
+    /// details sheet still open below it.
+    private func handle(_ action: any RenameDeviceUiAction) {
         guard action is RenameDeviceUiActionShowError else { return }
         let strings = AccountText(localization: NativeLocalization.current())
-        NativeSnackbar.shared.show(text: strings.text("rename_device_error"), isDismissible: true)
+        AccountMessage.show(strings.text("rename_device_error"), isDismissible: true, besides: screenController)
     }
 }
 

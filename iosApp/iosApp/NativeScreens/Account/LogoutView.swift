@@ -8,6 +8,8 @@ final class LogoutScreenModel {
     private(set) var state: (any LogoutUiState)? = nil
     private var alertAnswer = AlertAnswer()
 
+    /// The dialog's or sheet's own controller, which a message sent as it closes doesn't count as covering the root.
+    @ObservationIgnored weak var screenController: UIViewController?
     @ObservationIgnored private let connection = ViewModelConnection<LogoutViewModel> {
         try NativeViewModels.shared.createLogout()
     }
@@ -54,7 +56,7 @@ final class LogoutScreenModel {
     private func handle(_ action: any LogoutUiAction) {
         let strings = AccountText(localization: NativeLocalization.current())
         if action is LogoutUiActionNotifySuccess {
-            NativeSnackbar.shared.show(text: strings.text("logout_success_message"), isDismissible: false)
+            AccountMessage.show(strings.text("logout_success_message"), isDismissible: false, besides: screenController)
         } else if action is LogoutUiActionShowError {
             // A failure within one frame never shows its loading state, so the state alone can't reopen the alert.
             alertAnswer.reopen()

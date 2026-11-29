@@ -8,6 +8,8 @@ final class EditNameScreenModel {
     /// The name to start from, once the profile has loaded: empty when the account has none.
     private(set) var initialName: String? = nil
 
+    /// The dialog's or sheet's own controller, which a message sent as it closes doesn't count as covering the root.
+    @ObservationIgnored weak var screenController: UIViewController?
     @ObservationIgnored private let routeExit = RouteExit()
     @ObservationIgnored private let connection = ViewModelConnection<EditNameViewModel> {
         try NativeViewModels.shared.createEditName()
@@ -17,10 +19,14 @@ final class EditNameScreenModel {
         connection.watch { viewModel in
             [
                 viewModel.stateWatcher.observe { [weak self] state in self?.receive(state) },
-                viewModel.actionWatcher.observe { action in
+                viewModel.actionWatcher.observe { [weak self] action in
                     guard action is EditNameUiActionNotifyNameUpdated else { return }
                     let strings = AccountText(localization: NativeLocalization.current())
-                    NativeSnackbar.shared.show(text: strings.text("edit_profile_name_updated"), isDismissible: true)
+                    AccountMessage.show(
+                        strings.text("edit_profile_name_updated"),
+                        isDismissible: true,
+                        besides: self?.screenController
+                    )
                 },
             ]
         }

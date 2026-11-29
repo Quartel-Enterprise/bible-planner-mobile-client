@@ -54,7 +54,8 @@ final class CropPhotoScreenModel {
             return
         }
         let strings = AccountText(localization: NativeLocalization.current())
-        NativeSnackbar.shared.show(text: strings.editProfileMessage(message), isDismissible: true)
+        // The crop is an entry of its own, not a sheet: any sheet still over the root (edit profile) covers it.
+        AccountMessage.show(strings.editProfileMessage(message), isDismissible: true, besides: nil)
     }
 }
 

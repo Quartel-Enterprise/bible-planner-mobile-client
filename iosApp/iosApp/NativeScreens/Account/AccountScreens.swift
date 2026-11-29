@@ -17,11 +17,13 @@ enum AccountScreens {
 
     static func renameDevice(route: RenameDeviceNavRoute) -> any NativeSheetScreen {
         let model = RenameDeviceScreenModel(route: route)
-        return SwiftUISheetScreen(
+        let screen = SwiftUISheetScreen(
             rootView: RenameDeviceView(model: model),
             style: .dialog,
             onDispose: model.clear
         )
+        model.screenController = screen.viewController
+        return screen
     }
 
     static func editProfile() -> any NativeSheetScreen {
@@ -36,21 +38,25 @@ enum AccountScreens {
 
     static func editName() -> any NativeSheetScreen {
         let model = EditNameScreenModel()
-        return SwiftUISheetScreen(
+        let screen = SwiftUISheetScreen(
             rootView: EditNameView(model: model),
             style: .dialog,
             onDispose: model.clear
         )
+        model.screenController = screen.viewController
+        return screen
     }
 
     static func editPhotoSource() -> any NativeSheetScreen {
         let model = EditPhotoSourceScreenModel()
-        return SwiftUISheetScreen(
+        let screen = SwiftUISheetScreen(
             rootView: EditPhotoSourceView(model: model),
             style: .sheet(detents: [.medium()]),
             onUserDismiss: model.close,
             onDispose: model.clear
         )
+        model.screenController = screen.viewController
+        return screen
     }
 
     /// The shared UI draws it as a full screen dialog; it stays open under the crop screen and after a change, and
@@ -70,16 +76,18 @@ enum AccountScreens {
 
     static func logout() -> any NativeSheetScreen {
         let model = LogoutScreenModel()
-        return SwiftUISheetScreen(
+        let screen = SwiftUISheetScreen(
             rootView: LogoutView(model: model),
             style: .dialog,
             onDispose: model.clear
         )
+        model.screenController = screen.viewController
+        return screen
     }
 
     static func deleteAccount() -> any NativeSheetScreen {
         let model = DeleteAccountScreenModel()
-        return SwiftUISheetScreen(
+        let screen = SwiftUISheetScreen(
             rootView: DeleteAccountView(model: model),
             style: .sheet(detents: [.large()]),
             canUserDismiss: { model.isIdle },
@@ -88,6 +96,8 @@ enum AccountScreens {
             },
             onDispose: model.clear
         )
+        model.screenController = screen.viewController
+        return screen
     }
 
     static func deleteProgress() -> any NativeSheetScreen {
@@ -97,5 +107,13 @@ enum AccountScreens {
             style: .dialog,
             onDispose: model.clear
         )
+    }
+}
+
+/// A message an account screen sends as it closes, shown where the user can see it (see `NativeMessage`).
+enum AccountMessage {
+    static func show(_ text: String, isDismissible: Bool, besides screen: UIViewController?) {
+        let strings = AccountText(localization: NativeLocalization.current())
+        NativeMessage.show(text, isDismissible: isDismissible, buttonTitle: strings.text("ok"), besides: screen)
     }
 }
