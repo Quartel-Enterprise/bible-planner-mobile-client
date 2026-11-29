@@ -465,9 +465,10 @@ private fun SwatchButton(
         modifier = Modifier
             .size(swatchSize)
             .clip(CircleShape)
+            // Why: a 0.dp border is Dp.Hairline, which still draws a 1px ring, so an unselected swatch's is clear.
             .border(
-                width = if (isSelected) 2.dp else 0.dp,
-                color = MaterialTheme.colorScheme.primary,
+                width = 2.dp,
+                color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
                 shape = CircleShape,
             ).clickable(onClick = onClick)
             .semantics {
