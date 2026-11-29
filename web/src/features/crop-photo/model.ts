@@ -6,8 +6,8 @@
 export interface CropPhotoState {
   /** "loading", "loaded" or "failed". */
   readonly status: string
-  /** The encoded photo while it is loaded. */
-  readonly imageBytes: Int8Array | null | undefined
+  /** The object URL of the photo the browser decoded, while it is loaded. */
+  readonly imageUrl: string | null | undefined
   /** The photo's upright size. */
   readonly imageWidth: number
   readonly imageHeight: number

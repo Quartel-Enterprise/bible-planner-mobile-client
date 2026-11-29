@@ -64,8 +64,9 @@ class BackStackController(
         }
     }
 
+    // Why: a one-shot route (a crop that uploads) never comes back with Forward, so it stays out of the forward stack.
     fun navigateBack(isWide: Boolean) {
-        val removed = backStack.popBackEntries(isWide = isWide)
+        val removed = backStack.popBackEntries(isWide = isWide).filterNot { route -> route is OneShotRoute }
         if (removed.isNotEmpty()) {
             forwardStack.add(removed)
         }

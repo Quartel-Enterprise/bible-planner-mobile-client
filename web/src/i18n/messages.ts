@@ -1271,6 +1271,7 @@ export const messages: Record<Locale, Messages> = {
         flipVertical: 'Vertical',
         rotate: 'Rotate',
         close: 'Close',
+        zoom: 'Zoom',
       },
       logout: {
         title: 'Sign out',
@@ -2206,6 +2207,7 @@ export const messages: Record<Locale, Messages> = {
         flipVertical: 'Vertical',
         rotate: 'Girar',
         close: 'Fechar',
+        zoom: 'Zoom',
       },
       logout: {
         title: 'Sair da conta',
@@ -3140,6 +3142,7 @@ export const messages: Record<Locale, Messages> = {
         flipVertical: 'Vertical',
         rotate: 'Girar',
         close: 'Cerrar',
+        zoom: 'Zoom',
       },
       logout: {
         title: 'Cerrar sesión',
@@ -3666,6 +3669,8 @@ export interface AccountMessages {
     flipVertical: string
     rotate: string
     close: string
+    /** The zoom slider's label, the web's own: the Compose slider has none. */
+    zoom: string
   }
   logout: {
     title: string

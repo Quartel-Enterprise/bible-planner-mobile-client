@@ -5,7 +5,7 @@ import type { CropPhotoEvents, CropPhotoState } from './model'
 export function aCropState(overrides: Partial<CropPhotoState> = {}): CropPhotoState {
   return {
     status: 'loaded',
-    imageBytes: new Int8Array([1, 2, 3]),
+    imageUrl: 'blob:photo',
     imageWidth: 400,
     imageHeight: 200,
     zoom: 1,

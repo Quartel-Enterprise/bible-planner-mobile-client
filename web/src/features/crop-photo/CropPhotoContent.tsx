@@ -3,7 +3,6 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type 
 
 import { Button } from '@/components/ui/button'
 import { useMessages } from '@/i18n/I18nProvider'
-import { toUint8Array } from '@/lib/bytes'
 import { useOnce } from '@/lib/useOnce'
 import { circleDiameter, photoTransform, transformBetween, wheelZoomChange, type Point } from './cropGeometry'
 import type { CropPhotoEvents, CropPhotoState } from './model'
@@ -17,25 +16,6 @@ const keyPans: Readonly<Record<string, readonly [number, number]>> = {
   ArrowRight: [KEY_PAN_STEP, 0],
   ArrowUp: [0, -KEY_PAN_STEP],
   ArrowDown: [0, KEY_PAN_STEP],
-}
-
-/*
- * Why: shows the photo's bytes through an object URL set on the image itself, released when they change or the screen
- * goes away, so StrictMode's second mount makes a new URL instead of keeping a released one.
- */
-function usePhotoSource(bytes: Int8Array | null | undefined) {
-  const imageRef = useRef<HTMLImageElement>(null)
-  useEffect(() => {
-    const image = imageRef.current
-    if (!image || !bytes) return
-    const url = URL.createObjectURL(new Blob([toUint8Array(bytes)]))
-    image.src = url
-    return () => {
-      image.removeAttribute('src')
-      URL.revokeObjectURL(url)
-    }
-  }, [bytes])
-  return imageRef
 }
 
 interface AreaSize {
@@ -105,7 +85,6 @@ export function CropPhotoContent({ state, events }: Props) {
   const { account: strings } = useMessages()
   const { ref: areaRef, size } = useAreaSize()
   const diameter = circleDiameter(size.width, size.height)
-  const imageRef = usePhotoSource(state?.status === 'loaded' ? state.imageBytes : null)
   const pointers = useRef(new Map<number, Point>())
   const reportDecodeFailure = useOnce()
   const isLoaded = state?.status === 'loaded' && state.imageWidth > 0 && state.imageHeight > 0
@@ -192,10 +171,11 @@ export function CropPhotoContent({ state, events }: Props) {
         onKeyDown={onKeyDown}
       >
         <img
-          ref={imageRef}
+          // Why: the object URL Kotlin's browser reader decoded the photo from, so the bytes aren't copied again.
+          src={(isLoaded && state.imageUrl) || undefined}
           alt=""
           draggable={false}
-          hidden={!isLoaded || coverScale <= 0}
+          hidden={!isLoaded || !state.imageUrl || coverScale <= 0}
           className="pointer-events-none absolute top-1/2 left-1/2 max-w-none"
           style={
             isLoaded
@@ -226,7 +206,7 @@ export function CropPhotoContent({ state, events }: Props) {
           <ImageIcon aria-hidden className="size-5 text-white/70" />
           <input
             type="range"
-            aria-label={strings.crop.hint}
+            aria-label={strings.crop.zoom}
             min={state?.minZoom ?? 1}
             max={state?.maxZoom ?? 1}
             step={ZOOM_STEP}

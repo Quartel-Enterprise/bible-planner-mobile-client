@@ -12,8 +12,6 @@ beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, 'setPointerCapture', { value: vi.fn(), configurable: true })
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(AREA_WIDTH)
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(AREA_HEIGHT)
-  vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:photo')
-  vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined)
 })
 
 afterEach(() => {
@@ -49,7 +47,7 @@ describe('CropPhotoContent', () => {
 
   it('draws no photo while it loads, and nothing moves it', () => {
     const events = fakeCropEvents()
-    render(<CropPhotoContent state={aCropState({ status: 'loading', imageBytes: null })} events={events} />)
+    render(<CropPhotoContent state={aCropState({ status: 'loading', imageUrl: null })} events={events} />)
 
     fireEvent.pointerDown(area(), { pointerId: 1, clientX: 100, clientY: 100 })
     fireEvent.pointerMove(area(), { pointerId: 1, clientX: 130, clientY: 90 })
@@ -97,7 +95,7 @@ describe('CropPhotoContent', () => {
     const events = fakeCropEvents()
     render(<CropPhotoContent state={aCropState()} events={events} />)
 
-    const slider = screen.getByRole<HTMLInputElement>('slider', { name: 'Drag and zoom to frame' })
+    const slider = screen.getByRole<HTMLInputElement>('slider', { name: 'Zoom' })
     expect(slider.min).toBe('1')
     expect(slider.max).toBe('3')
     fireEvent.change(slider, { target: { value: '2.5' } })

@@ -3,7 +3,11 @@
  * pixels, the units the ViewModel keeps the pan offsets and the circle in.
  */
 
-/** The circle's share of the area's width, and its largest diameter, as in the Compose crop screen. */
+/*
+ * The circle's share of the area's width, and its largest diameter: CIRCLE_WIDTH_RATIO and maxCircleDiameter in the
+ * Compose CropPhotoScreen.kt, private layout values there, so the web keeps its own. The cover scale, which the crop
+ * itself depends on, comes from the shared getCircleCoverScale through CropPhotoPresenter.getCoverScale.
+ */
 const CIRCLE_WIDTH_RATIO = 0.9
 const MAX_CIRCLE_DIAMETER = 360
 

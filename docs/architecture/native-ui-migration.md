@@ -408,10 +408,13 @@ object URL, placed with CSS from the ViewModel's zoom, pan offsets and orientati
 drag, two-finger pinch, the wheel and a trackpad pinch (a ctrl+wheel), the arrow keys, the zoom slider and the
 orientation chips sending the same `CropPhotoUiEvent`s, so the analytics stay the same; an image the browser can't
 draw sends `OnPhotoDecodeFailed`. The shared photo reader and cropper read and draw pixels with Skia, which the JS
-library never loads, so `startBiblePlanner()` loads `browserImageModule` over the web graph: the browser decodes the
-photo (`BrowserReadEncodedImage`, whose natural size is the upright one) and keeps it for the canvas crop
-(`BrowserAvatarImageCropper`, the square `computeCropRect` finds, as a JPEG); the Compose web app keeps the shared
-ones. The crop's message (photo updated, unreadable) goes to the app's snackbar as the route closes.
+library never loads, so `CropPhotoPresenter` hands its ViewModel its own browser reader and cropper (through Koin
+parameters, which the crop's definition prefers): the browser decodes the photo (`BrowserReadEncodedImage`, whose
+natural size is the upright one) into the screen's `BrowserDecodedPhotos`, which keeps it for the canvas crop
+(`BrowserAvatarImageCropper`, the square `computeCropRect` finds, as a JPEG) and its object URL, which the screen
+shows; the rest of the graph keeps the shared ones. The crop's message (photo updated, unreadable) goes to the app's
+snackbar as the route closes, kept by the presenter until React listens. The crop route is a `OneShotRoute`, which
+`BackStackController` keeps out of the forward stack, so the browser's Forward never reopens a finished crop.
 
 The share routes are dialog routes too (`src/features/share-verse`, over `ShareVersePresenter`), each with its own
 `ShareVerseViewModel` as in Compose. The share sheet (`ShareVerseNavRoute`) shares the text through the Web Share API, or
