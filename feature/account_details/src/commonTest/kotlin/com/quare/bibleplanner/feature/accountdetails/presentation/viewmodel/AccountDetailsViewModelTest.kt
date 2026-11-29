@@ -225,6 +225,21 @@ internal class AccountDetailsViewModelTest {
         assertEquals(listOf(AnalyticsEventNames.ACCOUNT_DETAILS_DISMISSED), trackedEvents)
     }
 
+    @Test
+    fun `GIVEN a sheet that gave way to logout WHEN it reports a close THEN ignores it`() = runTest(testDispatcher) {
+        // Given
+        val commands = collectCommands()
+        viewModel.onEvent(AccountDetailsUiEvent.OnLogoutClick)
+
+        // When
+        viewModel.onEvent(AccountDetailsUiEvent.OnClose)
+        runCurrent()
+
+        // Then
+        assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateReplacingTop(LogoutNavRoute)), commands)
+        assertTrue(trackedEvents.isEmpty())
+    }
+
     private fun TestScope.collectStates(): List<AccountDetailsUiState> {
         val states = mutableListOf<AccountDetailsUiState>()
         backgroundScope.launch { viewModel.uiState.collect { states += it } }

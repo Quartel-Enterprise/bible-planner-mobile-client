@@ -21,6 +21,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 class EditProfileViewModelTest {
     private val navigator = Navigator()
@@ -77,6 +78,16 @@ class EditProfileViewModelTest {
         // Then
         assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
         assertEquals(listOf(AnalyticsEventNames.EDIT_PROFILE_DISMISSED), trackedEvents)
+    }
+
+    @Test
+    fun `GIVEN a sheet that gave way to the name dialog WHEN it reports a close THEN ignores it`() = runTest {
+        // When
+        val commands = commandsAfter(EditProfileUiEvent.OnChangeNameClick, EditProfileUiEvent.OnClose)
+
+        // Then
+        assertEquals(emptyList<NavigationCommand>(), commands)
+        assertFalse(AnalyticsEventNames.EDIT_PROFILE_DISMISSED in trackedEvents)
     }
 
     private suspend fun TestScope.commandsAfter(vararg events: EditProfileUiEvent): List<NavigationCommand> {

@@ -85,7 +85,7 @@ private fun ReadNavigationSuggestionModel.toJs(): JsReadChapterLink = JsReadChap
 )
 
 private fun ReadChapterUiModel.toJs(
-    mapVerse: (VerseUiModel) -> JsReadVerse = { verse -> verse.toJs() },
+    mapVerse: (VerseUiModel) -> JsReadVerse = VerseUiModel::toJs,
 ): JsReadChapter = JsReadChapter(
     bookId = chapter.bookId.name,
     chapterNumber = chapter.chapterNumber,
