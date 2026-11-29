@@ -9,20 +9,24 @@ import platform.UIKit.UIImage
 import platform.UIKit.UIViewController
 import platform.UIKit.popoverPresentationController
 
-@OptIn(ExperimentalForeignApi::class)
 actual fun shareContent(
     message: String,
     imageBytes: ByteArray?,
 ) {
-    val items = mutableListOf<Any>(message)
+    val image = imageBytes?.let { UIImage.imageWithData(it.toNSData()) }
+    presentShareSheet(listOfNotNull(message, image))
+}
 
-    if (imageBytes != null) {
-        val image = UIImage.imageWithData(imageBytes.toNSData())
-        if (image != null) {
-            items.add(image)
-        }
-    }
+// Why: a SwiftUI screen that already decoded its image (the PIX QR code) shares it without reading and decoding again.
+fun shareContent(
+    message: String,
+    image: UIImage,
+) {
+    presentShareSheet(listOf(message, image))
+}
 
+@OptIn(ExperimentalForeignApi::class)
+private fun presentShareSheet(items: List<Any>) {
     val presenter = findTopViewController() ?: return
     val activityController = UIActivityViewController(items, null)
 

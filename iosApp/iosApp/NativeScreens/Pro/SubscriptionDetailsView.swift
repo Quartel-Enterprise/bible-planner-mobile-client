@@ -3,7 +3,11 @@ import SwiftUI
 
 /// The active subscription: its plan, when it was bought, when it renews or ends, and the store it came from.
 struct SubscriptionDetailsView: View {
-    let model: NativeScreenModel<SubscriptionDetailsViewModel, any SubscriptionDetailsUiState, Never>
+    let model: NativeScreenModel<
+        SubscriptionDetailsViewModel,
+        any SubscriptionDetailsUiState,
+        any SubscriptionDetailsUiEvent
+    >
     let onClose: () -> Void
     /// Read once: the sheet covers the screen, so the app language screen can't open while it shows.
     @State private var localization = NativeLocalization.current()

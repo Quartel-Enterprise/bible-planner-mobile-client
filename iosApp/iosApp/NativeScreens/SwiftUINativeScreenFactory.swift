@@ -90,8 +90,8 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
         ProScreens.congrats()
     }
 
-    func createSubscriptionDetailsScreen(close: @escaping () -> Void) -> any NativeSheetScreen {
-        ProScreens.subscriptionDetails(close: close)
+    func createSubscriptionDetailsScreen() -> any NativeSheetScreen {
+        ProScreens.subscriptionDetails()
     }
 
     func createDonationScreen() -> any NativeSheetScreen {

@@ -77,24 +77,39 @@ enum ProScreens {
         )
     }
 
-    static func subscriptionDetails(close: @escaping () -> Void) -> any NativeSheetScreen {
-        let closeOnce = CloseOnce(close)
-        let model = NativeScreenModel<SubscriptionDetailsViewModel, any SubscriptionDetailsUiState, Never>(
+    static func subscriptionDetails() -> any NativeSheetScreen {
+        let model = NativeScreenModel<
+            SubscriptionDetailsViewModel,
+            any SubscriptionDetailsUiState,
+            any SubscriptionDetailsUiEvent
+        >(
             { try NativeViewModels.shared.createSubscriptionDetails() },
-            deliver: { _, _ in }
+            deliver: { viewModel, event in viewModel.onEvent(event: event) }
         )
+        // Once only, whichever way it closes: a second event would pop the route below too.
+        var isClosed = false
+        let close: (any SubscriptionDetailsUiEvent) -> Void = { event in
+            guard !isClosed else { return }
+            isClosed = true
+            model.send(event)
+        }
         model.followState { viewModel, onEach in
             viewModel.stateWatcher.observe { state in
                 onEach(state)
                 // Without an active subscription there is nothing to show (Compose draws no dialog), so it closes.
                 if state is SubscriptionDetailsUiStateError {
-                    closeOnce()
+                    close(SubscriptionDetailsUiEventOnNothingToShow.shared)
                 }
             }
         }
         return SwiftUISheetScreen(
-            rootView: SubscriptionDetailsView(model: model, onClose: closeOnce.callAsFunction),
-            onUserDismiss: closeOnce.callAsFunction,
+            rootView: SubscriptionDetailsView(
+                model: model,
+                onClose: { close(SubscriptionDetailsUiEventDismiss.shared) }
+            ),
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
+                close(SubscriptionDetailsUiEventDismiss.shared)
+            },
             onDispose: model.clear
         )
     }

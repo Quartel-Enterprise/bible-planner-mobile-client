@@ -1,0 +1,24 @@
+# subscription_details_dismissed
+
+**Tier:** P2 | **Domain:** Monetization
+
+Captures the user closing the subscription details dialog, which a Pro user opens from the profile to check their plan.
+
+## When it fires
+
+User closes the subscription details dialog (its close button, a tap outside it, system back, or a swipe down on the
+iOS sheet).
+
+## Trigger source
+
+`feature/subscription_details/src/commonMain/kotlin/com/quare/bibleplanner/feature/subscriptiondetails/presentation/viewmodel/SubscriptionDetailsViewModel.kt` — `SubscriptionDetailsUiEvent.Dismiss`
+
+## Parameters
+
+None.
+
+## Notes
+
+- Destination impression for the dialog itself is covered by [screen_view](screen_view.md) (`subscription_details`, `dialog`).
+- The iOS sheet closing itself because there is no active subscription sends `SubscriptionDetailsUiEvent.OnNothingToShow`
+  instead, which is not tracked.

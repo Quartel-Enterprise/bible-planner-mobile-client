@@ -58,6 +58,7 @@ internal class IosNativeSheetEntries(
         CongratsNavRoute to screenFactory::createCongratsScreen,
         DonationNavRoute to screenFactory::createDonationScreen,
         PixQrNavRoute to screenFactory::createPixQrScreen,
+        SubscriptionDetailsNavRoute to screenFactory::createSubscriptionDetailsScreen,
         ReaderAppearanceNavRoute to screenFactory::createReaderAppearanceScreen,
         // Why: the shared UI draws these as dialogs; Swift shows them as alerts or small sheets over the screens below.
         NotificationPermissionNavRoute to screenFactory::createNotificationPermissionScreen,
@@ -100,11 +101,6 @@ internal class IosNativeSheetEntries(
     }
 
     private fun findRouteScreenFactoryOrNull(key: NavKey): ((Navigator) -> NativeSheetScreen)? = when (key) {
-        // Why: its ViewModel only reads the subscription, so the screen closes itself like the Compose entry does.
-        SubscriptionDetailsNavRoute -> { navigator ->
-            screenFactory.createSubscriptionDetailsScreen(close = navigator::navigateBack)
-        }
-
         is RenameDeviceNavRoute -> { _ -> screenFactory.createRenameDeviceScreen(key) }
 
         is LoginWarningNavRoute -> { _ -> screenFactory.createLoginWarningScreen(key) }
