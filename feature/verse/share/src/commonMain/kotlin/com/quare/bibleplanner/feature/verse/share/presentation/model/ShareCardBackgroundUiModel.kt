@@ -1,6 +1,6 @@
 package com.quare.bibleplanner.feature.verse.share.presentation.model
 
-import androidx.compose.ui.graphics.ImageBitmap
+import com.quare.bibleplanner.core.image.EncodedImage
 
 sealed interface ShareCardBackgroundUiModel {
     val analyticsKey: String
@@ -17,8 +17,9 @@ sealed interface ShareCardBackgroundUiModel {
         override val analyticsKey: String = "custom"
     }
 
+    // Why: the photo's encoded bytes, so each UI decodes it into its own image type.
     data class Photo(
-        val image: ImageBitmap,
+        val image: EncodedImage,
     ) : ShareCardBackgroundUiModel {
         override val analyticsKey: String = "photo"
     }

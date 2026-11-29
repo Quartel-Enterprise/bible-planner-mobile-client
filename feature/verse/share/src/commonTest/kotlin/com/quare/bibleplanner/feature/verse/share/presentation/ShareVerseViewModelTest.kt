@@ -1,9 +1,8 @@
 package com.quare.bibleplanner.feature.verse.share.presentation
 
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.ImageBitmapConfig
-import androidx.compose.ui.graphics.colorspace.ColorSpace
 import com.quare.bibleplanner.core.books.domain.model.VersesShareContentModel
+import com.quare.bibleplanner.core.image.EncodedImage
+import com.quare.bibleplanner.core.image.ImageTooLargeException
 import com.quare.bibleplanner.core.model.NavigationCommand
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.book.BookId
@@ -39,7 +38,11 @@ import kotlin.test.assertTrue
 internal class ShareVerseViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
     private val verseNumbers = listOf(1, 2)
-    private val pickedPhoto: ImageBitmap = FakeImageBitmap()
+    private val pickedPhoto = EncodedImage(
+        bytes = byteArrayOf(1, 2, 3),
+        width = 1,
+        height = 1,
+    )
     private val shareImageStylePaywall: NavigationCommand =
         NavigationCommand.Navigate(PaywallTeaserNavRoute(PaywallTeaserReason.SHARE_IMAGE_STYLE))
     private lateinit var viewModel: ShareVerseViewModel
@@ -48,7 +51,8 @@ internal class ShareVerseViewModelTest {
     private lateinit var commands: List<NavigationCommand>
     private lateinit var trackedEvents: MutableList<Pair<String, Map<String, Any>>>
     private lateinit var isProUser: MutableSharedFlow<Boolean>
-    private lateinit var decodedFiles: MutableList<PlatformFile>
+    private lateinit var readFiles: MutableList<PlatformFile>
+    private lateinit var readSizeLimits: MutableList<Long>
 
     @BeforeTest
     fun setUp() {
@@ -75,6 +79,43 @@ internal class ShareVerseViewModelTest {
         )
         assertTrue(viewModel.uiState.value.isReady)
     }
+
+    @Test
+    fun `GIVEN a passage WHEN it loads THEN the state holds the message a text share sends`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+
+            // When
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = "Gênesis 3:1-2 ARC\n1 Primeiro 2 Segundo",
+                actual = viewModel.uiState.value.shareText,
+            )
+        }
+
+    @Test
+    fun `GIVEN a passage WHEN downloading the card THEN saves it under the file name the ViewModel exposes`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+
+            // When
+            viewModel.onEvent(ShareVerseUiEvent.OnDownloadImageReady(byteArrayOf(4, 5, 6)))
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = "bible_planner_gen_3_1-2.png",
+                actual = viewModel.imageFileName,
+            )
+            assertEquals(
+                expected = viewModel.imageFileName,
+                actual = actions.filterIsInstance<ShareVerseUiAction.SaveImage>().single().fileName,
+            )
+        }
 
     @Test
     fun `GIVEN a loaded passage WHEN sharing as text THEN emits the formatted message`() = runTest(testDispatcher) {
@@ -532,7 +573,7 @@ internal class ShareVerseViewModelTest {
             // Given
             prepareScenario(
                 isPro = true,
-                decodeResult = Result.success(pickedPhoto),
+                readResult = Result.success(pickedPhoto),
             )
             viewModel.onEvent(ShareVerseUiEvent.OnCustomColorClick)
             val file = PlatformFile("photo.jpg")
@@ -549,7 +590,7 @@ internal class ShareVerseViewModelTest {
             assertFalse(viewModel.uiState.value.isColorPickerOpen)
             assertEquals(
                 expected = listOf(file),
-                actual = decodedFiles,
+                actual = readFiles,
             )
         }
 
@@ -558,7 +599,7 @@ internal class ShareVerseViewModelTest {
         // Given
         prepareScenario(
             isPro = true,
-            decodeResult = Result.success(pickedPhoto),
+            readResult = Result.success(pickedPhoto),
         )
 
         // When
@@ -578,7 +619,7 @@ internal class ShareVerseViewModelTest {
             // Given
             prepareScenario(
                 isPro = true,
-                decodeResult = Result.success(pickedPhoto),
+                readResult = Result.success(pickedPhoto),
             )
             val stateBefore = viewModel.uiState.value
 
@@ -591,7 +632,7 @@ internal class ShareVerseViewModelTest {
                 expected = stateBefore,
                 actual = viewModel.uiState.value,
             )
-            assertTrue(decodedFiles.isEmpty())
+            assertTrue(readFiles.isEmpty())
             assertTrue(actions.isEmpty())
             assertTrue(trackedEvents.isEmpty())
         }
@@ -602,7 +643,7 @@ internal class ShareVerseViewModelTest {
             // Given
             prepareScenario(
                 isPro = true,
-                decodeResult = Result.failure(IllegalStateException("corrupt")),
+                readResult = Result.failure(IllegalStateException("corrupt")),
             )
             viewModel.onEvent(ShareVerseUiEvent.OnBackgroundClick(ShareCardBackground.MIDNIGHT))
             trackedEvents.clear()
@@ -623,6 +664,98 @@ internal class ShareVerseViewModelTest {
                 actual = viewModel.uiState.value.background,
             )
             assertTrue(trackedEvents.none { it.first == "verse_share_style_changed" })
+        }
+
+    @Test
+    fun `GIVEN a Pro user WHEN a photo is picked THEN reads it within the profile photo size limit`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(
+                isPro = true,
+                readResult = Result.success(pickedPhoto),
+            )
+
+            // When
+            viewModel.onEvent(ShareVerseUiEvent.OnPhotoPicked(PlatformFile("photo.jpg")))
+            runCurrent()
+
+            // Then
+            // A larger file fails to read and shows the load failure, as any unreadable photo does
+            assertEquals(
+                expected = listOf(15L * 1024 * 1024),
+                actual = readSizeLimits,
+            )
+        }
+
+    @Test
+    fun `GIVEN a photo over the size limit WHEN it is picked THEN shows the load failure and keeps the background`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(
+                isPro = true,
+                readResult = Result.failure(ImageTooLargeException()),
+            )
+
+            // When
+            viewModel.onEvent(ShareVerseUiEvent.OnPhotoPicked(PlatformFile("huge.png")))
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = listOf<ShareVerseUiAction>(ShareVerseUiAction.NotifyPhotoLoadFailed),
+                actual = actions,
+            )
+            assertEquals(
+                expected = ShareCardBackgroundUiModel.Preset(ShareCardBackground.VIOLET),
+                actual = viewModel.uiState.value.background,
+            )
+        }
+
+    @Test
+    fun `GIVEN a photo background WHEN the UI fails to decode it THEN falls back to the default and warns`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(
+                isPro = true,
+                readResult = Result.success(pickedPhoto),
+            )
+            viewModel.onEvent(ShareVerseUiEvent.OnPhotoPicked(PlatformFile("photo.jpg")))
+            runCurrent()
+            trackedEvents.clear()
+
+            // When
+            viewModel.onEvent(ShareVerseUiEvent.OnPhotoDecodeFailed)
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = ShareCardBackgroundUiModel.Preset(ShareCardBackground.VIOLET),
+                actual = viewModel.uiState.value.background,
+            )
+            assertEquals(
+                expected = listOf<ShareVerseUiAction>(ShareVerseUiAction.NotifyPhotoLoadFailed),
+                actual = actions,
+            )
+            assertTrue(trackedEvents.isEmpty())
+        }
+
+    @Test
+    fun `GIVEN a preset background WHEN a late decode failure arrives THEN keeps the background without warning`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(isPro = true)
+            viewModel.onEvent(ShareVerseUiEvent.OnBackgroundClick(ShareCardBackground.MIDNIGHT))
+
+            // When
+            viewModel.onEvent(ShareVerseUiEvent.OnPhotoDecodeFailed)
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = ShareCardBackgroundUiModel.Preset(ShareCardBackground.MIDNIGHT),
+                actual = viewModel.uiState.value.background,
+            )
+            assertTrue(actions.isEmpty())
         }
 
     @Test
@@ -748,7 +881,7 @@ internal class ShareVerseViewModelTest {
             // Given
             prepareScenario(
                 isPro = false,
-                decodeResult = Result.success(pickedPhoto),
+                readResult = Result.success(pickedPhoto),
             )
 
             // When
@@ -756,7 +889,7 @@ internal class ShareVerseViewModelTest {
             runCurrent()
 
             // Then
-            assertTrue(decodedFiles.isEmpty())
+            assertTrue(readFiles.isEmpty())
             assertEquals(
                 expected = ShareCardBackgroundUiModel.Preset(ShareCardBackground.VIOLET),
                 actual = viewModel.uiState.value.background,
@@ -822,7 +955,7 @@ internal class ShareVerseViewModelTest {
             // Given
             prepareScenario(
                 isPro = true,
-                decodeResult = Result.success(pickedPhoto),
+                readResult = Result.success(pickedPhoto),
             )
             viewModel.onEvent(ShareVerseUiEvent.OnPhotoPicked(PlatformFile("photo.jpg")))
             viewModel.onEvent(ShareVerseUiEvent.OnWatermarkToggleClick)
@@ -903,12 +1036,13 @@ internal class ShareVerseViewModelTest {
     private fun TestScope.prepareScenario(
         isPro: Boolean? = false,
         readingStreak: GetReadingStreak = GetReadingStreak { 0 },
-        decodeResult: Result<ImageBitmap> = Result.failure(IllegalStateException("unused")),
+        readResult: Result<EncodedImage> = Result.failure(IllegalStateException("unused")),
         verseNumbers: List<Int> = this@ShareVerseViewModelTest.verseNumbers,
     ) {
         trackedEvents = mutableListOf()
         isProUser = MutableSharedFlow<Boolean>(replay = 1).apply { isPro?.let(::tryEmit) }
-        decodedFiles = mutableListOf()
+        readFiles = mutableListOf()
+        readSizeLimits = mutableListOf()
         viewModel = ShareVerseViewModel(
             route = ShareVerseNavRoute(
                 bookId = BookId.GEN.name,
@@ -923,9 +1057,10 @@ internal class ShareVerseViewModelTest {
                 )
             },
             getReadingStreak = readingStreak,
-            decodeImageBitmap = { file ->
-                decodedFiles += file
-                decodeResult
+            readEncodedImage = { file, maxSizeBytes ->
+                readFiles += file
+                readSizeLimits += maxSizeBytes
+                readResult
             },
             platform = Platform.Android,
             navigator = navigator,
@@ -939,24 +1074,4 @@ internal class ShareVerseViewModelTest {
             backgroundScope.launch { navigator.commands.collect { collected += it } }
         }
     }
-}
-
-private class FakeImageBitmap : ImageBitmap {
-    override val width: Int = 1
-    override val height: Int = 1
-    override val colorSpace: ColorSpace get() = error("unused")
-    override val hasAlpha: Boolean get() = error("unused")
-    override val config: ImageBitmapConfig get() = error("unused")
-
-    override fun readPixels(
-        buffer: IntArray,
-        startX: Int,
-        startY: Int,
-        width: Int,
-        height: Int,
-        bufferOffset: Int,
-        stride: Int,
-    ) = error("unused")
-
-    override fun prepareToDraw() = error("unused")
 }

@@ -170,7 +170,7 @@ fun RootAppNavDisplay(modifier: Modifier = Modifier) {
                 }
             }
         }
-        DayStudyBackgroundGenerationOverlay()
+        DayStudyBackgroundOverlay(isWide = isWide)
         SnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier
@@ -183,6 +183,17 @@ fun RootAppNavDisplay(modifier: Modifier = Modifier) {
                 .bottomPadding(heightPx = bottomInsetPx),
         )
         PendingBibleUpdatesPromptOverlay()
+    }
+}
+
+@Composable
+private fun DayStudyBackgroundOverlay(isWide: Boolean) {
+    val koin = getKoin()
+    val nativeOverlay = remember(koin) { koin.getOrNull<NativeDayStudyBackgroundOverlay>() }
+    if (nativeOverlay != null) {
+        nativeOverlay.Content(isWide = isWide)
+    } else {
+        DayStudyBackgroundGenerationOverlay(isWide = isWide)
     }
 }
 

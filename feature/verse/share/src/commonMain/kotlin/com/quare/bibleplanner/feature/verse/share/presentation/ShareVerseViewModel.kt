@@ -3,7 +3,8 @@ package com.quare.bibleplanner.feature.verse.share.presentation
 import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.books.domain.model.VersesShareContentModel
 import com.quare.bibleplanner.core.books.domain.usecase.GetVersesShareContent
-import com.quare.bibleplanner.core.image.DecodeImageBitmap
+import com.quare.bibleplanner.core.image.MAX_AVATAR_SOURCE_BYTES
+import com.quare.bibleplanner.core.image.ReadEncodedImage
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.book.BookId
 import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
@@ -40,7 +41,7 @@ import kotlinx.coroutines.launch
 class ShareVerseViewModel internal constructor(
     private val getVersesShareContent: GetVersesShareContent,
     private val getReadingStreak: GetReadingStreak,
-    private val decodeImageBitmap: DecodeImageBitmap,
+    private val readEncodedImage: ReadEncodedImage,
     val platform: Platform,
     private val navigator: Navigator,
     route: ShareVerseNavRoute,
@@ -55,12 +56,24 @@ class ShareVerseViewModel internal constructor(
     private val isProUserFlow = observeIsProUser()
     private val defaultBackground = ShareCardBackgroundUiModel.Preset(ShareCardBackground.VIOLET)
 
+    /*
+     * Why: the name a saved card takes ("bible_planner_gen_3_1-2.png"). The web shares the card from the click itself,
+     * before the ViewModel answers, so it reads the name up front for the shared file and its download fallback.
+     */
+    val imageFileName: String = listOf(
+        FILE_NAME_PREFIX,
+        bookId.name.lowercase(),
+        chapterNumber,
+        listOf(verseNumbers.min(), verseNumbers.max()).distinct().joinToString(separator = "-"),
+    ).joinToString(separator = "_") + ".png"
+
     val uiState: StateFlow<ShareVerseUiState>
         field = MutableStateFlow(
             ShareVerseUiState(
                 quote = "",
                 reference = "",
                 versionAbbreviation = "",
+                shareText = "",
                 background = defaultBackground,
                 customColor = ShareCardCustomColor(
                     hue = DEFAULT_CUSTOM_HUE,
@@ -118,6 +131,8 @@ class ShareVerseViewModel internal constructor(
 
             is ShareVerseUiEvent.OnPhotoPicked -> event.file?.let(::applyPhoto)
 
+            ShareVerseUiEvent.OnPhotoDecodeFailed -> onPhotoDecodeFailed()
+
             ShareVerseUiEvent.OnStreakToggleClick -> toggleStreak()
 
             ShareVerseUiEvent.OnWatermarkToggleClick -> toggleWatermark()
@@ -143,6 +158,7 @@ class ShareVerseViewModel internal constructor(
                     quote = content.text,
                     reference = content.reference,
                     versionAbbreviation = content.versionAbbreviation,
+                    shareText = content.shareText,
                     isReady = true,
                 )
             }
@@ -267,9 +283,20 @@ class ShareVerseViewModel internal constructor(
     private fun applyPhoto(file: PlatformFile) {
         viewModelScope.launch {
             if (!isProUserFlow.first()) return@launch
-            decodeImageBitmap(file)
-                .onSuccess { image -> changeBackground(ShareCardBackgroundUiModel.Photo(image)) }
+            readEncodedImage(
+                file = file,
+                maxSizeBytes = MAX_PHOTO_SOURCE_BYTES,
+            ).onSuccess { image -> changeBackground(ShareCardBackgroundUiModel.Photo(image)) }
                 .onFailure { uiAction.emit(ShareVerseUiAction.NotifyPhotoLoadFailed) }
+        }
+    }
+
+    // Why: the header read but the pixels didn't, so the card falls back to the free default instead of a blank photo.
+    private fun onPhotoDecodeFailed() {
+        if (uiState.value.background !is ShareCardBackgroundUiModel.Photo) return
+        uiState.update { it.copy(background = defaultBackground) }
+        viewModelScope.launch {
+            uiAction.emit(ShareVerseUiAction.NotifyPhotoLoadFailed)
         }
     }
 
@@ -324,17 +351,11 @@ class ShareVerseViewModel internal constructor(
             name = AnalyticsEventNames.VERSE_SHARE_IMAGE_DOWNLOADED,
             params = mapOf(AnalyticsParams.VERSE_COUNT to verseNumbers.size),
         )
-        val fileName = listOf(
-            FILE_NAME_PREFIX,
-            bookId.name.lowercase(),
-            chapterNumber,
-            listOf(verseNumbers.min(), verseNumbers.max()).distinct().joinToString(separator = "-"),
-        ).joinToString(separator = "_")
         viewModelScope.launch {
             uiAction.emit(
                 ShareVerseUiAction.SaveImage(
                     imageBytes = imageBytes,
-                    fileName = "$fileName.png",
+                    fileName = imageFileName,
                 ),
             )
         }
@@ -367,5 +388,8 @@ class ShareVerseViewModel internal constructor(
         const val FILE_NAME_PREFIX = "bible_planner"
         const val DEFAULT_CUSTOM_HUE = 265
         const val DEFAULT_CUSTOM_LIGHTNESS = 42
+
+        // Why: the picked photo's bytes stay in the state while the composer is open, so it gets the profile photo's cap.
+        const val MAX_PHOTO_SOURCE_BYTES = MAX_AVATAR_SOURCE_BYTES.toLong()
     }
 }

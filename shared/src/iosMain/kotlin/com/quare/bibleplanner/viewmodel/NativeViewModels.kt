@@ -32,7 +32,9 @@ import com.quare.bibleplanner.feature.congrats.presentation.viewmodel.CongratsVi
 import com.quare.bibleplanner.feature.contactsupport.presentation.viewmodel.ContactSupportViewModel
 import com.quare.bibleplanner.feature.day.presentation.viewmodel.DayViewModel
 import com.quare.bibleplanner.feature.dayreadingcomplete.presentation.viewmodel.DayReadingCompleteViewModel
+import com.quare.bibleplanner.feature.daystudy.presentation.viewmodel.DayStudyBackgroundGenerationViewModel
 import com.quare.bibleplanner.feature.daystudy.presentation.viewmodel.DayStudyRouteViewModel
+import com.quare.bibleplanner.feature.daystudy.presentation.viewmodel.DayStudyViewModel
 import com.quare.bibleplanner.feature.deleteaccount.presentation.viewmodel.DeleteAccountViewModel
 import com.quare.bibleplanner.feature.deleteprogress.presentation.viewmodel.DeleteAllProgressViewModel
 import com.quare.bibleplanner.feature.donation.pixqr.presentation.PixQrViewModel
@@ -332,6 +334,17 @@ object NativeViewModels {
     fun createDayStudy(route: DayStudyNavRoute): ViewModelHolder<DayStudyRouteViewModel> =
         ViewModelHolder(DayStudyRouteViewModel::class) {
             KoinPlatform.getKoin().get { parametersOf(route) }
+        }
+
+    @Throws(Exception::class)
+    fun createDayStudyCard(): ViewModelHolder<DayStudyViewModel> = ViewModelHolder(DayStudyViewModel::class) {
+        KoinPlatform.getKoin().get()
+    }
+
+    @Throws(Exception::class)
+    fun createDayStudyBackgroundGeneration(): ViewModelHolder<DayStudyBackgroundGenerationViewModel> =
+        ViewModelHolder(DayStudyBackgroundGenerationViewModel::class) {
+            KoinPlatform.getKoin().get()
         }
 
     @Throws(Exception::class)

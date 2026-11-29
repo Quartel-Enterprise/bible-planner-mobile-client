@@ -8,7 +8,7 @@ import com.quare.bibleplanner.core.provider.analytics.domain.model.EventAnalytic
 import com.quare.bibleplanner.core.provider.analytics.domain.model.toPlanTypeAnalyticsValue
 import com.quare.bibleplanner.ui.utils.presentation.UiEvent
 
-internal sealed interface DayStudyBackgroundGenerationUiEvent : UiEvent {
+sealed interface DayStudyBackgroundGenerationUiEvent : UiEvent {
     data class OnOpenClick(
         val job: DayStudyGenerationJob,
     ) : DayStudyBackgroundGenerationUiEvent {

@@ -79,6 +79,7 @@ private struct DayStudyContent: View {
                 systemImage: isLocked ? "lock.fill" : "sparkles",
                 title: strings.text("day_title"),
                 badge: strings.dayBadge(card),
+                isBadgeLoading: strings.isDayBadgeLoading(card),
                 subtitle: strings.daySubtitle(card),
                 buttonSystemImage: isLocked ? "lock.open.fill" : "sparkles",
                 buttonTitle: strings.dayButton(card),

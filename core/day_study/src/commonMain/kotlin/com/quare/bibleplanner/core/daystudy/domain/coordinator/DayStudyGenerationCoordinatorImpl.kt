@@ -64,6 +64,12 @@ class DayStudyGenerationCoordinatorImpl(
         field = MutableStateFlow<Set<String>>(emptySet())
 
     private val unservedRewardKeys = MutableStateFlow<Set<String>>(emptySet())
+
+    /*
+     * Why: the day's card and the day study route hold the same day at once, and the route is cleared after the pop
+     * that returns to the day, so a day stays active until every holder lets it go. Only the main thread calls these.
+     */
+    private val activeHolderCounts: MutableMap<String, Int> = linkedMapOf()
     private val connectivityPollInterval: Duration = 3.seconds
     private val generationStartMarks: MutableMap<String, TimeMark> = mutableMapOf()
     private val phaseEntriesByKey: MutableMap<String, MutableMap<DayStudyPhaseModel, Long>> = mutableMapOf()
@@ -229,11 +235,18 @@ class DayStudyGenerationCoordinatorImpl(
     }
 
     override fun setActive(key: String) {
+        activeHolderCounts[key] = (activeHolderCounts[key] ?: 0) + 1
         activeKey.value = key
     }
 
     override fun clearActive(key: String) {
-        activeKey.update { current -> current.takeIf { it != key } }
+        val remainingHolders = (activeHolderCounts[key] ?: 0) - 1
+        if (remainingHolders > 0) {
+            activeHolderCounts[key] = remainingHolders
+            return
+        }
+        activeHolderCounts.remove(key)
+        activeKey.update { current -> current.takeIf { it != key } ?: activeHolderCounts.keys.lastOrNull() }
     }
 
     override fun requestOpen(key: String) {

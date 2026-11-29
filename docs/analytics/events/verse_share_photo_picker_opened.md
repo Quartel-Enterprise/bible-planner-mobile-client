@@ -23,3 +23,4 @@ No parameters.
 
 - A picked photo is reported by [verse_share_style_changed](verse_share_style_changed.md) with `background=photo`; cancelling the picker reports nothing.
 - A free user gets [verse_share_pro_option_locked_clicked](verse_share_pro_option_locked_clicked.md) with `option=photo` instead.
+- The React web app leaves out the photo swatch, since the shared ViewModel decodes the photo into a Compose `ImageBitmap` the JS library can't make, so it never fires this event.

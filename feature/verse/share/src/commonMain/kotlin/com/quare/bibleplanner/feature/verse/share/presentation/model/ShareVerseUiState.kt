@@ -6,6 +6,8 @@ data class ShareVerseUiState(
     val quote: String,
     val reference: String,
     val versionAbbreviation: String,
+    // Why: the web shares the text from the click itself, so it needs the message before the ViewModel's action.
+    val shareText: String,
     val background: ShareCardBackgroundUiModel,
     val customColor: ShareCardCustomColor,
     val isColorPickerOpen: Boolean,

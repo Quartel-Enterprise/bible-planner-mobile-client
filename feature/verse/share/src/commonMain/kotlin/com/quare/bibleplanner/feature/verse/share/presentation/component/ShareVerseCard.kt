@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
@@ -64,6 +65,7 @@ private val streakIconSize = 14.dp
 @Composable
 internal fun ShareVerseCard(
     uiState: ShareVerseUiState,
+    photo: ImageBitmap?,
     modifier: Modifier = Modifier,
 ) {
     val background = uiState.background
@@ -74,12 +76,14 @@ internal fun ShareVerseCard(
             .clip(RoundedCornerShape(22.dp)),
     ) {
         if (background is ShareCardBackgroundUiModel.Photo) {
-            Image(
-                modifier = Modifier.fillMaxSize(),
-                bitmap = background.image,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-            )
+            photo?.let { bitmap ->
+                Image(
+                    modifier = Modifier.fillMaxSize(),
+                    bitmap = bitmap,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                )
+            }
             Box(
                 modifier = Modifier
                     .fillMaxSize()
