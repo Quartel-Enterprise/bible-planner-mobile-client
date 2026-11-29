@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
 const NOT_RUN = Symbol('not run')
 
@@ -18,4 +18,23 @@ export function useOnce(resetKey?: unknown): (action: () => void) => void {
     },
     [resetKey],
   )
+}
+
+/**
+ * useOnce, also telling whether its action ran, so a dialog can disable the buttons that would close it again while its
+ * ViewModel works before popping it.
+ */
+export function useOnceFlag(): [hasRun: boolean, run: (action: () => void) => void] {
+  const once = useOnce()
+  const [hasRun, setHasRun] = useState(false)
+  const run = useCallback(
+    (action: () => void) => {
+      once(() => {
+        setHasRun(true)
+        action()
+      })
+    },
+    [once],
+  )
+  return [hasRun, run]
 }

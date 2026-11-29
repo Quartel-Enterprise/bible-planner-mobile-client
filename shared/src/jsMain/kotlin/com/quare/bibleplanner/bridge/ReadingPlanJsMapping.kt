@@ -94,7 +94,7 @@ private fun DayPlanPresentationModel.toJs(): JsPlanDay = JsPlanDay(
     isAccented = isAccented,
     shouldShowYear = shouldShowYear,
     plannedReadDate = day.plannedReadDate?.toString(),
-    passages = day.passages.toJs(),
+    passages = day.passages.toJsPassages(),
 )
 
 private fun PlanStatus.toJs(): JsPlanStatus = JsPlanStatus(
@@ -119,11 +119,11 @@ private fun PlanDayRef.toJs(): JsPlanDayRef = JsPlanDayRef(
     weekNumber = weekNumber,
     dayNumber = dayNumber,
     globalIndex = globalIndex,
-    passages = passages.toJs(),
+    passages = passages.toJsPassages(),
     plannedReadDate = plannedReadDate?.toString(),
 )
 
-private fun List<PassageModel>.toJs(): Array<JsPassage> = map { passage ->
+internal fun List<PassageModel>.toJsPassages(): Array<JsPassage> = map { passage ->
     JsPassage(
         bookId = passage.bookId.name,
         chapterRanges = passage.chapterRanges,

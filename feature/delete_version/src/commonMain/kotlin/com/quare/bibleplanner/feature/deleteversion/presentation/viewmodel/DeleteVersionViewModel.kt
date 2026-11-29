@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.books.domain.BibleVersionDownloaderFacade
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.DeleteVersionNavRoute
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
@@ -25,27 +26,33 @@ class DeleteVersionViewModel internal constructor(
     val uiState: StateFlow<DeleteVersionUiState>
         field = MutableStateFlow<DeleteVersionUiState>(DeleteVersionUiState.Idle)
 
+    // Why: the web can't collect a Flow; it observes the dialog through this, built only when it asks for it.
+    val stateWatcher: FlowWatcher<DeleteVersionUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
+
     private val versionId = route.versionId
 
     override fun handleEvent(event: DeleteVersionUiEvent) {
         when (event) {
-            DeleteVersionUiEvent.OnConfirmDelete -> {
-                viewModelScope.launch {
-                    uiState.update { DeleteVersionUiState.Loading }
-                    suspendRunCatching { bibleVersionDownloaderFacade.deleteDownload(versionId) }
-                        .onSuccess {
-                            trackEvent(
-                                name = AnalyticsEventNames.BIBLE_VERSION_DELETED,
-                                params = mapOf(AnalyticsParams.VERSION_ID to versionId),
-                            )
-                            dismiss()
-                        }.onFailure {
-                            uiState.update { DeleteVersionUiState.Idle }
-                        }
-                }
-            }
-
+            DeleteVersionUiEvent.OnConfirmDelete -> confirmDelete()
             DeleteVersionUiEvent.OnCancel -> dismiss()
+        }
+    }
+
+    private fun confirmDelete() {
+        // Why: a second confirm while deleting would delete again and pop the screen below on its second dismiss.
+        if (uiState.value == DeleteVersionUiState.Loading) return
+        uiState.update { DeleteVersionUiState.Loading }
+        viewModelScope.launch {
+            suspendRunCatching { bibleVersionDownloaderFacade.deleteDownload(versionId) }
+                .onSuccess {
+                    trackEvent(
+                        name = AnalyticsEventNames.BIBLE_VERSION_DELETED,
+                        params = mapOf(AnalyticsParams.VERSION_ID to versionId),
+                    )
+                    dismiss()
+                }.onFailure {
+                    uiState.update { DeleteVersionUiState.Idle }
+                }
         }
     }
 

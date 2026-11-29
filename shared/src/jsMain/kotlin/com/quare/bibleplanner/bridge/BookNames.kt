@@ -85,7 +85,8 @@ fun loadBookTitles(onLoaded: (JsBookTitles) -> Unit): JsWatch = loadOnce(
     onLoaded = onLoaded,
 )
 
-private fun <T> loadOnce(
+// Why: internal, so a presenter reading one resource (a synopsis, the PIX QR code) shares this read and fallback.
+internal fun <T> loadOnce(
     what: String,
     read: suspend () -> T,
     fallback: () -> T,

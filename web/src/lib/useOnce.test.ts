@@ -1,7 +1,7 @@
-import { renderHook } from '@testing-library/react'
+import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { useOnce } from './useOnce'
+import { useOnce, useOnceFlag } from './useOnce'
 
 describe('useOnce', () => {
   it('runs only the first action, across renders', () => {
@@ -41,5 +41,25 @@ describe('useOnce', () => {
     result.current(action)
 
     expect(action).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('useOnceFlag', () => {
+  it('runs only the first action and tells it ran', () => {
+    const first = vi.fn<() => void>()
+    const second = vi.fn<() => void>()
+    const { result } = renderHook(() => useOnceFlag())
+    expect(result.current[0]).toBe(false)
+
+    act(() => {
+      result.current[1](first)
+    })
+    act(() => {
+      result.current[1](second)
+    })
+
+    expect(result.current[0]).toBe(true)
+    expect(first).toHaveBeenCalledOnce()
+    expect(second).not.toHaveBeenCalled()
   })
 })
