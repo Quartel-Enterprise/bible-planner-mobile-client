@@ -173,6 +173,17 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   end date picker that sends the same UTC midnights as Material's range picker (`DayPickerDates`). The removal notice
   goes to the root's snackbar through `NativeSnackbar`, since the Compose root draws it over a root route. A passage's
   verses read like everywhere else ("1-3, 5") through `NativeVerseReferences`.
+- The AI chat (`Chat`) is a root route too. The screen sends the same `ChatUiEvent`s as Compose, so sending, retrying,
+  the suggestions, the paywall from the locked composer and the login warning for a signed-out send all go through
+  `ChatViewModel`, and its back button pops the route once through `NativeNavigator`, as the Compose entry does.
+  `createChatScreen` gets a `NativeBottomOverlayHost`, to which the screen reports its composer's height, so the entry
+  keeps the root's snackbars above it with `ReserveBottomOverlayHeightEffect`, as the Compose screen does. The thread
+  follows its end while an answer streams until the user drags it (`onScrollPhaseChange`), and scrolls on
+  `ChatUiAction.ScrollToBottom` only while it follows, as Android's `ChatScrollEffect` does. The history is a sheet on
+  every width, with the system search field; rename is a system alert with a text field and delete a confirmation alert,
+  opened from a row's swipe actions or context menu, so the row actions toggle (`OnConversationActionsToggle`), which
+  only expands the Compose row, never comes from iOS. History section months come from the system calendar
+  (`RelativeDateText.monthName`).
 
 ### Making a screen reachable from React
 
@@ -241,12 +252,13 @@ exactly one), tracks the destination on top, and reports the entries as `JsRoute
 while it is on the stack, since a plain `object` route has no readable `toString()` on JS), a `kind` (`"main"`, `"day"`,
 `"delete_notes"`, `"theme"`, `"app_language"`, `"contact_support"`, `"read"`, `"release_notes"`, `"bible_version"`,
 `"edit_plan_start_date"`, `"study_suggestion"`, `"reader_appearance"`, `"annotations"`, `"verse_selection"`,
-`"verse_note"`, `"delete_highlight_color"`, `"add_notes_free_warning"`, `"account_details"`, `"rename_device"`,
-`"edit_profile"`, `"edit_name"`, `"edit_photo_source"`, `"expanded_photo"`, `"logout"`, `"delete_account"`,
-`"delete_all_progress"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's arguments in the
-field named
-after its kind (`JsDayRoute`), which the screen's presenter takes back (`new DayPresenter(route.day)`), so TypeScript
-never builds a route itself. The presenters' ViewModels push and pop through the `Navigator` exactly as on the other
+`"verse_note"`, `"delete_highlight_color"`, `"add_notes_free_warning"`, `"login"`, `"login_warning"`,
+`"login_sync_nudge"`, `"paywall"`, `"paywall_teaser"`, `"congrats"`, `"subscription_details"`, `"account_details"`,
+`"rename_device"`, `"edit_profile"`, `"edit_name"`, `"edit_photo_source"`, `"expanded_photo"`, `"logout"`,
+`"delete_account"`, `"delete_all_progress"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's
+arguments in the field named after its kind (`JsDayRoute`), which the screen's presenter takes back
+(`new DayPresenter(route.day)`), so TypeScript never builds a route itself. The presenters' ViewModels push and pop
+through the `Navigator` exactly as on the other
 platforms; the web never reports a wide layout, so the study opens as a screen of its own, as on a phone.
 `NavigationHost` keeps every entry mounted, as each keeps its ViewModel elsewhere, shows the top screen with the dialog
 routes above it (`delete_notes`, an alert dialog, and the routes the other UIs draw as sheets, a `SheetDialog` with a
@@ -268,9 +280,9 @@ keeps what the user types and skips the state's echoes of it (`useNotesField`), 
 browser's date and time inputs that sends the ViewModel's two steps together, and the daily study, the chat and the
 reader open through the back stack. The Profile tab follows the SwiftUI one: every row sends its `UiEvent`, so the
 theme, app language and contact support sheets (`src/features/preferences`, `src/features/contact-support`) open
-through the back stack and the routes the web doesn't draw yet (login, the paywall...) show the
-placeholder. The rows the shared state shows or hides per platform (checking for updates, the privacy options, dynamic
-colors in the theme sheet) follow it on JS, and links the ViewModels hand over open in a new tab (`openExternalLink`),
+through the back stack, as do login, the paywall, the subscription details and the account routes (below), and the
+routes the web doesn't draw yet show the placeholder. The rows the shared state shows or hides per platform (checking
+for updates, the privacy options, dynamic colors in the theme sheet) follow it on JS, and links the ViewModels hand over open in a new tab (`openExternalLink`),
 a `mailto:` one in the email app. A passage opens the reader (`src/features/read`, over `ReadPresenter`): the chapter's
 text at the appearance settings' size and font (loaded from the shared Compose resources' font folder), its highlights
 and note icons, the read button and the chapters around in a bottom bar, the AI study card, and vertical reading,
@@ -315,12 +327,28 @@ so it is kept through StrictMode's remount (`usePresenter` with `isLasting`). A 
 removal from its context menu (a right click, a long press on touch, the menu key) or the Delete key, in place of the
 other UIs' long press; the picker mixes the color with two range inputs. Copying starts the clipboard write in the click (`beginCopy`), as Safari
 requires, finishes it with the text the ViewModel sends, and says so in the app's snackbar (`RootSnackbar`, the web's take on the root snackbar) once the browser's copy
-succeeds; sharing and the custom color paywall show the placeholder until they are drawn. The verse note
+succeeds; sharing shows the placeholder until it is drawn. The verse note
 (`src/features/verse-note`) is a dialog with the passage, its text and a textarea that keeps what the user types
 (`useNotesField`), and asks before deleting a stored note; the custom color removal (`src/features/delete-highlight-color`)
-and the free notes warning (`src/features/add-notes-free-warning`) are alert dialogs (`AlertDialogRoute`, shared with
-the day's notes removal), the removal's notice going to the
-app's snackbar since its dialog pops right after.
+is an alert dialog with its two answers (`AlertDialogRoute`), its notice going to the app's snackbar since its dialog
+pops right after, and the free notes warning (`src/features/add-notes-free-warning`) a `RouteAlertDialog` like the
+day's notes removal.
+
+The login and paywall routes are drawn too. The login sheet (`src/features/login`, over `LoginPresenter`) is a
+`SheetDialog` with a button per provider, the last try's error, the terms and Not now. The web graph's sign-in starter
+(`WebSignInStarter`) sends the page to the provider's OAuth page through Supabase and back to the site, as the Compose
+web app does, so the click event's compose-auth `NativeSignInState` is a fresh one the presenter makes, and no native
+sign-in result ever reaches the page: the Google account dialog and the result snackbar the other UIs show never
+appear on the web. The login warning (`src/features/login-warning`) and the login sync nudge
+(`src/features/login-sync-nudge`, with its don't show again checkbox) are alert dialogs, drawn like the delete notes one
+with `RouteAlertDialog`. The paywall (`src/features/paywall`, over `PaywallPresenter`) is a screen: the plans as a radio
+group, what Pro unlocks, and the subscribe button with the restore link, at the window's bottom on a phone and beside
+what Pro unlocks on a wide window, with a snackbar for a failed purchase or restore. The web graph's billing is the
+desktop app's (RevenueCat's REST API, with the checkout in a new tab), so the paywall names Stripe as where the payment
+goes. The paywall teaser and the purchase's congratulations (`src/features/paywall-teaser`, `src/features/congrats`) are
+`PromptDialog`s, short centered sheets whose buttons are the way out, and the subscription details
+(`src/features/subscription-details`) a dialog whose Close pops the route through the `Navigator`, since its ViewModel
+only reads the subscription.
 
 The account routes the Profile tab opens are dialog routes too. Account details (`src/features/account-details`, over
 `AccountDetailsPresenter`) and edit profile (`src/features/edit-profile`) are `SheetDialog`s; the shared sheets close

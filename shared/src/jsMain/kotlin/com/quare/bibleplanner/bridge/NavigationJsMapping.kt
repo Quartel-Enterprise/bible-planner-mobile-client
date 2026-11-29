@@ -6,6 +6,7 @@ import com.quare.bibleplanner.core.model.route.AddNotesFreeWarningNavRoute
 import com.quare.bibleplanner.core.model.route.AnnotationsNavRoute
 import com.quare.bibleplanner.core.model.route.AppLanguageNavRoute
 import com.quare.bibleplanner.core.model.route.BibleVersionSelectorRoute
+import com.quare.bibleplanner.core.model.route.CongratsNavRoute
 import com.quare.bibleplanner.core.model.route.ContactSupportNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteAccountNavRoute
@@ -17,13 +18,19 @@ import com.quare.bibleplanner.core.model.route.EditPhotoSourceNavRoute
 import com.quare.bibleplanner.core.model.route.EditPlanStartDateNavRoute
 import com.quare.bibleplanner.core.model.route.EditProfileNavRoute
 import com.quare.bibleplanner.core.model.route.ExpandedPhotoNavRoute
+import com.quare.bibleplanner.core.model.route.LoginNavRoute
+import com.quare.bibleplanner.core.model.route.LoginSyncNudgeNavRoute
+import com.quare.bibleplanner.core.model.route.LoginWarningNavRoute
 import com.quare.bibleplanner.core.model.route.LogoutNavRoute
 import com.quare.bibleplanner.core.model.route.MainNavRoute
+import com.quare.bibleplanner.core.model.route.PaywallNavRoute
+import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.ReaderAppearanceNavRoute
 import com.quare.bibleplanner.core.model.route.ReleaseNotesNavRoute
 import com.quare.bibleplanner.core.model.route.RenameDeviceNavRoute
 import com.quare.bibleplanner.core.model.route.StudySuggestionNavRoute
+import com.quare.bibleplanner.core.model.route.SubscriptionDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.ThemeNavRoute
 import com.quare.bibleplanner.core.model.route.VerseNoteNavRoute
 import com.quare.bibleplanner.core.model.route.VerseSelectionNavRoute
@@ -64,6 +71,13 @@ private fun NavKey.toJsRoute(id: String): JsRoute = JsRoute(
         is VerseNoteNavRoute -> "verse_note"
         is DeleteHighlightColorNavRoute -> "delete_highlight_color"
         is AddNotesFreeWarningNavRoute -> "add_notes_free_warning"
+        is LoginNavRoute -> "login"
+        is LoginWarningNavRoute -> "login_warning"
+        LoginSyncNudgeNavRoute -> "login_sync_nudge"
+        is PaywallNavRoute -> "paywall"
+        is PaywallTeaserNavRoute -> "paywall_teaser"
+        CongratsNavRoute -> "congrats"
+        SubscriptionDetailsNavRoute -> "subscription_details"
         AccountDetailsNavRoute -> "account_details"
         is RenameDeviceNavRoute -> "rename_device"
         EditProfileNavRoute -> "edit_profile"
@@ -81,5 +95,8 @@ private fun NavKey.toJsRoute(id: String): JsRoute = JsRoute(
     verseNote = (this as? VerseNoteNavRoute)?.let(::JsVerseNoteRoute),
     deleteHighlightColor = (this as? DeleteHighlightColorNavRoute)?.let(::JsDeleteHighlightColorRoute),
     addNotesFreeWarning = (this as? AddNotesFreeWarningNavRoute)?.let(::JsAddNotesFreeWarningRoute),
+    loginWarning = (this as? LoginWarningNavRoute)?.let(::JsLoginWarningRoute),
+    paywall = (this as? PaywallNavRoute)?.let(::JsPaywallRoute),
+    paywallTeaser = (this as? PaywallTeaserNavRoute)?.let(::JsPaywallTeaserRoute),
     renameDevice = (this as? RenameDeviceNavRoute)?.let(::JsRenameDeviceRoute),
 )

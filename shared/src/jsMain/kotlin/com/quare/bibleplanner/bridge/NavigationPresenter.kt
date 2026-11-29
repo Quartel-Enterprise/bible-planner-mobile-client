@@ -6,6 +6,9 @@ import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.navigation.AppBackStack
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteNotesRoute
+import com.quare.bibleplanner.core.model.route.LoginWarningNavRoute
+import com.quare.bibleplanner.core.model.route.PaywallNavRoute
+import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackDestination
 import kotlinx.coroutines.MainScope
@@ -20,7 +23,8 @@ import org.koin.mp.KoinPlatform
  * apart (stable while the route stays on the stack), and kind is "main", "day", "delete_notes", "theme",
  * "app_language", "contact_support", "read", "release_notes", "bible_version", "edit_plan_start_date",
  * "study_suggestion", "reader_appearance", "annotations", "verse_selection", "verse_note", "delete_highlight_color",
- * "add_notes_free_warning", "account_details", "rename_device", "edit_profile", "edit_name", "edit_photo_source",
+ * "add_notes_free_warning", "login", "login_warning", "login_sync_nudge", "paywall", "paywall_teaser", "congrats",
+ * "subscription_details", "account_details", "rename_device", "edit_profile", "edit_name", "edit_photo_source",
  * "expanded_photo", "logout", "delete_account", "delete_all_progress", or "unsupported" for a route the web doesn't
  * draw yet. The route's arguments come in the field named after its kind, null for the other kinds.
  */
@@ -33,6 +37,9 @@ class JsRoute internal constructor(
     val verseNote: JsVerseNoteRoute?,
     val deleteHighlightColor: JsDeleteHighlightColorRoute?,
     val addNotesFreeWarning: JsAddNotesFreeWarningRoute?,
+    val loginWarning: JsLoginWarningRoute?,
+    val paywall: JsPaywallRoute?,
+    val paywallTeaser: JsPaywallTeaserRoute?,
     val renameDevice: JsRenameDeviceRoute?,
 )
 
@@ -55,6 +62,19 @@ class JsDeleteNotesRoute internal constructor(
     val dayNumber: Int get() = route.day
 }
 
+// Why: the presenters of these routes take them back; their arguments only pick what the ViewModel shows.
+class JsLoginWarningRoute internal constructor(
+    internal val route: LoginWarningNavRoute,
+)
+
+class JsPaywallRoute internal constructor(
+    internal val route: PaywallNavRoute,
+)
+
+class JsPaywallTeaserRoute internal constructor(
+    internal val route: PaywallTeaserNavRoute,
+)
+
 /*
  * Why: the web's host of the shared back stack, the JS analogue of RootAppNavDisplay: it has AppBackStack follow the
  * Navigator's commands, so the presenters' ViewModels navigate as they do on the other platforms, and reports the
@@ -67,6 +87,8 @@ class NavigationPresenter {
     private val scope = MainScope()
 
     init {
+        // Why: a page coming back from a web sign-in starts where the login sheet left it, before any command lands.
+        backStack.restore(SignInReturnStack.take())
         val navigator = koin.get<Navigator>()
         val trackDestination = koin.get<TrackDestination>()
         scope.launch { backStack.follow(navigator.commands) }

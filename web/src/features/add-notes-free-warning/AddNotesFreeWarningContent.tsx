@@ -1,4 +1,4 @@
-import { AlertDialogRoute } from '@/components/AlertDialogRoute'
+import { RouteAlertDialog } from '@/components/RouteAlertDialog'
 import { useMessages } from '@/i18n/I18nProvider'
 
 /** What the warning shows and sends: AddNotesFreeWarningPresenter, or a test's fake. */
@@ -21,21 +21,17 @@ export function AddNotesFreeWarningContent({ warning }: { warning: AddNotesFreeW
       ? strings.verseMessage(warning.maxFreeNotesAmount)
       : strings.dayMessage(warning.maxFreeNotesAmount)
   return (
-    <AlertDialogRoute
+    <RouteAlertDialog
       title={strings.title}
-      message={message}
+      description={message}
       cancelLabel={strings.cancel}
+      confirmLabel={strings.seePlans}
       onCancel={() => {
         warning.handleCancel()
       }}
-      actions={[
-        {
-          label: strings.seePlans,
-          onClick: () => {
-            warning.handleSubscribeClick()
-          },
-        },
-      ]}
+      onConfirm={() => {
+        warning.handleSubscribeClick()
+      }}
     />
   )
 }

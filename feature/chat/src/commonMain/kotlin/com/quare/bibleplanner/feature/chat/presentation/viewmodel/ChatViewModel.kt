@@ -8,6 +8,7 @@ import com.quare.bibleplanner.core.model.route.ChatNavRoute
 import com.quare.bibleplanner.core.model.route.LoginWarningNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallEntrySource
 import com.quare.bibleplanner.core.model.route.PaywallNavRoute
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
@@ -98,6 +99,10 @@ class ChatViewModel internal constructor(
 
     val uiAction: SharedFlow<ChatUiAction>
         field = MutableSharedFlow<ChatUiAction>()
+
+    val stateWatcher: FlowWatcher<ChatUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
+
+    val actionWatcher: FlowWatcher<ChatUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     private val cooldownTick: Duration = 1.seconds
 
