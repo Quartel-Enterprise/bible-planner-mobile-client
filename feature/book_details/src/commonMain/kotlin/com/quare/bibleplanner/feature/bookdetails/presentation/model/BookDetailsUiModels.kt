@@ -17,6 +17,8 @@ sealed interface BookDetailsUiState {
         val progress: Float,
         val readChaptersCount: Int,
         val totalChaptersCount: Int,
+        // Why: every UI shows the same whole percentage, rounded down, so it is computed once here.
+        val readPercentage: Int,
         val areAllChaptersRead: Boolean,
         val isFavorite: Boolean,
         val bookGroup: BookGroup,

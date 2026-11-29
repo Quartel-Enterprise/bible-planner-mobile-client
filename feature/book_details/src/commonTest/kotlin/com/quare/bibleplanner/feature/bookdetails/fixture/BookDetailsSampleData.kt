@@ -26,6 +26,7 @@ internal fun bookDetailsUiState(): BookDetailsUiState.Success = BookDetailsUiSta
     progress = READ_CHAPTERS.toFloat() / BOOK_CHAPTERS,
     readChaptersCount = READ_CHAPTERS,
     totalChaptersCount = BOOK_CHAPTERS,
+    readPercentage = READ_CHAPTERS * 100 / BOOK_CHAPTERS,
     areAllChaptersRead = false,
     isFavorite = true,
     bookGroup = BookGroup.WisdomBooks,
