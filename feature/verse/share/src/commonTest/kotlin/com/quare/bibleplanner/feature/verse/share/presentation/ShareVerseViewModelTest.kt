@@ -1,9 +1,7 @@
 package com.quare.bibleplanner.feature.verse.share.presentation
 
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.ImageBitmapConfig
-import androidx.compose.ui.graphics.colorspace.ColorSpace
 import com.quare.bibleplanner.core.books.domain.model.VersesShareContentModel
+import com.quare.bibleplanner.core.image.EncodedImage
 import com.quare.bibleplanner.core.model.NavigationCommand
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.book.BookId
@@ -39,7 +37,11 @@ import kotlin.test.assertTrue
 internal class ShareVerseViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
     private val verseNumbers = listOf(1, 2)
-    private val pickedPhoto: ImageBitmap = FakeImageBitmap()
+    private val pickedPhoto = EncodedImage(
+        bytes = byteArrayOf(1, 2, 3),
+        width = 1,
+        height = 1,
+    )
     private val shareImageStylePaywall: NavigationCommand =
         NavigationCommand.Navigate(PaywallTeaserNavRoute(PaywallTeaserReason.SHARE_IMAGE_STYLE))
     private lateinit var viewModel: ShareVerseViewModel
@@ -903,7 +905,7 @@ internal class ShareVerseViewModelTest {
     private fun TestScope.prepareScenario(
         isPro: Boolean? = false,
         readingStreak: GetReadingStreak = GetReadingStreak { 0 },
-        decodeResult: Result<ImageBitmap> = Result.failure(IllegalStateException("unused")),
+        decodeResult: Result<EncodedImage> = Result.failure(IllegalStateException("unused")),
         verseNumbers: List<Int> = this@ShareVerseViewModelTest.verseNumbers,
     ) {
         trackedEvents = mutableListOf()
@@ -923,7 +925,7 @@ internal class ShareVerseViewModelTest {
                 )
             },
             getReadingStreak = readingStreak,
-            decodeImageBitmap = { file ->
+            readEncodedImage = { file ->
                 decodedFiles += file
                 decodeResult
             },
@@ -939,24 +941,4 @@ internal class ShareVerseViewModelTest {
             backgroundScope.launch { navigator.commands.collect { collected += it } }
         }
     }
-}
-
-private class FakeImageBitmap : ImageBitmap {
-    override val width: Int = 1
-    override val height: Int = 1
-    override val colorSpace: ColorSpace get() = error("unused")
-    override val hasAlpha: Boolean get() = error("unused")
-    override val config: ImageBitmapConfig get() = error("unused")
-
-    override fun readPixels(
-        buffer: IntArray,
-        startX: Int,
-        startY: Int,
-        width: Int,
-        height: Int,
-        bufferOffset: Int,
-        stride: Int,
-    ) = error("unused")
-
-    override fun prepareToDraw() = error("unused")
 }

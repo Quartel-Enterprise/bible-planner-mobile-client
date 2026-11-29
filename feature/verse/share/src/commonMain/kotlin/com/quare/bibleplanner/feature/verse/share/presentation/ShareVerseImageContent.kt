@@ -65,6 +65,7 @@ import bibleplanner.feature.verse.share.generated.resources.share_remove_waterma
 import bibleplanner.feature.verse.share.generated.resources.share_show_watermark
 import bibleplanner.feature.verse.share.generated.resources.share_typography
 import com.quare.bibleplanner.core.image.encodeToPng
+import com.quare.bibleplanner.core.image.rememberImageBitmap
 import com.quare.bibleplanner.core.provider.platform.Platform
 import com.quare.bibleplanner.feature.verse.share.presentation.component.ShareVerseCard
 import com.quare.bibleplanner.feature.verse.share.presentation.mapper.toPalette
@@ -365,12 +366,14 @@ private fun BackgroundSection(
 @Composable
 private fun PhotoSwatchContent(background: ShareCardBackgroundUiModel) {
     if (background is ShareCardBackgroundUiModel.Photo) {
-        Image(
-            modifier = Modifier.fillMaxSize(),
-            bitmap = background.image,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-        )
+        rememberImageBitmap(background.image)?.let { bitmap ->
+            Image(
+                modifier = Modifier.fillMaxSize(),
+                bitmap = bitmap,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+            )
+        }
     } else {
         val outlineColor = MaterialTheme.colorScheme.outline
         Box(

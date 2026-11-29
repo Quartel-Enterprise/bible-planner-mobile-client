@@ -36,6 +36,7 @@ import bibleplanner.feature.verse.share.generated.resources.Res
 import bibleplanner.feature.verse.share.generated.resources.app_name
 import bibleplanner.feature.verse.share.generated.resources.bible_planner_logo
 import bibleplanner.feature.verse.share.generated.resources.share_streak_days
+import com.quare.bibleplanner.core.image.rememberImageBitmap
 import com.quare.bibleplanner.feature.verse.share.presentation.mapper.toPalette
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardBackgroundUiModel
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardPalette
@@ -74,12 +75,14 @@ internal fun ShareVerseCard(
             .clip(RoundedCornerShape(22.dp)),
     ) {
         if (background is ShareCardBackgroundUiModel.Photo) {
-            Image(
-                modifier = Modifier.fillMaxSize(),
-                bitmap = background.image,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-            )
+            rememberImageBitmap(background.image)?.let { bitmap ->
+                Image(
+                    modifier = Modifier.fillMaxSize(),
+                    bitmap = bitmap,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                )
+            }
             Box(
                 modifier = Modifier
                     .fillMaxSize()

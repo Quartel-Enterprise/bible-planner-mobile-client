@@ -2,10 +2,10 @@ package com.quare.bibleplanner.feature.editprofile.presentation
 
 import com.quare.bibleplanner.core.image.AvatarImageCropper
 import com.quare.bibleplanner.core.image.CropParams
+import com.quare.bibleplanner.core.image.EncodedImage
 import com.quare.bibleplanner.core.model.NavigationCommand
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.CropPhotoNavRoute
-import com.quare.bibleplanner.feature.editprofile.fake.FakeImageBitmap
 import com.quare.bibleplanner.feature.editprofile.presentation.model.CropPhotoUiAction
 import com.quare.bibleplanner.feature.editprofile.presentation.model.CropPhotoUiEvent
 import com.quare.bibleplanner.feature.editprofile.presentation.model.EditProfileMessage
@@ -59,7 +59,7 @@ internal class CropPhotoViewModelConfirmTest {
     }
 
     @Test
-    fun `GIVEN a loaded photo WHEN confirming the crop THEN crops the file bytes with the photo size`() =
+    fun `GIVEN a loaded photo WHEN confirming the crop THEN crops the loaded photo bytes with the photo size`() =
         runTest(testDispatcher) {
             // Given
             prepareScenario(cropper = { _, _ -> byteArrayOf(9) })
@@ -131,9 +131,10 @@ internal class CropPhotoViewModelConfirmTest {
             setProfilePhoto = { bytes -> savedPhotos += bytes },
             navigator = navigator,
             encodeDispatcher = testDispatcher,
-            decodeImageBitmap = {
+            readEncodedImage = {
                 Result.success(
-                    FakeImageBitmap(
+                    EncodedImage(
+                        bytes = photoBytes,
                         width = 200,
                         height = 100,
                     ),

@@ -65,6 +65,7 @@ import bibleplanner.feature.edit_profile.generated.resources.edit_profile_crop_r
 import bibleplanner.feature.edit_profile.generated.resources.edit_profile_crop_title
 import com.mohamedrejeb.calf.ui.slider.AdaptiveSlider
 import com.quare.bibleplanner.core.image.getCircleCoverScale
+import com.quare.bibleplanner.core.image.rememberImageBitmap
 import com.quare.bibleplanner.feature.editprofile.presentation.model.CropPhotoUiEvent
 import com.quare.bibleplanner.feature.editprofile.presentation.model.CropPhotoUiState
 import com.quare.bibleplanner.feature.editprofile.presentation.model.ImageResult
@@ -97,7 +98,8 @@ internal fun CropPhotoScreen(
     uiState: CropPhotoUiState,
     onEvent: (CropPhotoUiEvent) -> Unit,
 ) {
-    val bitmap = (uiState.image as? ImageResult.Loaded)?.bitmap ?: return
+    val image = (uiState.image as? ImageResult.Loaded)?.image ?: return
+    val bitmap = rememberImageBitmap(image)
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -143,26 +145,28 @@ internal fun CropPhotoScreen(
             }
 
             val baseScale = getCircleCoverScale(
-                imageWidth = bitmap.width,
-                imageHeight = bitmap.height,
+                imageWidth = image.width,
+                imageHeight = image.height,
                 circleDiameter = circleDiameterPx,
             )
-            Image(
-                bitmap = bitmap,
-                contentDescription = null,
-                contentScale = ContentScale.FillBounds,
-                modifier = Modifier
-                    .requiredSize(
-                        width = with(density) { (bitmap.width * baseScale).toDp() },
-                        height = with(density) { (bitmap.height * baseScale).toDp() },
-                    ).graphicsLayer(
-                        scaleX = uiState.zoom * uiState.orientation.horizontalScale,
-                        scaleY = uiState.zoom * uiState.orientation.verticalScale,
-                        rotationZ = uiState.orientation.rotationDegrees.toFloat(),
-                        translationX = uiState.offsetX,
-                        translationY = uiState.offsetY,
-                    ),
-            )
+            if (bitmap != null) {
+                Image(
+                    bitmap = bitmap,
+                    contentDescription = null,
+                    contentScale = ContentScale.FillBounds,
+                    modifier = Modifier
+                        .requiredSize(
+                            width = with(density) { (image.width * baseScale).toDp() },
+                            height = with(density) { (image.height * baseScale).toDp() },
+                        ).graphicsLayer(
+                            scaleX = uiState.zoom * uiState.orientation.horizontalScale,
+                            scaleY = uiState.zoom * uiState.orientation.verticalScale,
+                            rotationZ = uiState.orientation.rotationDegrees.toFloat(),
+                            translationX = uiState.offsetX,
+                            translationY = uiState.offsetY,
+                        ),
+                )
+            }
             Canvas(
                 modifier = Modifier
                     .fillMaxSize()

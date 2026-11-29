@@ -3,7 +3,7 @@ package com.quare.bibleplanner.feature.verse.share.presentation
 import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.books.domain.model.VersesShareContentModel
 import com.quare.bibleplanner.core.books.domain.usecase.GetVersesShareContent
-import com.quare.bibleplanner.core.image.DecodeImageBitmap
+import com.quare.bibleplanner.core.image.ReadEncodedImage
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.book.BookId
 import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
@@ -40,7 +40,7 @@ import kotlinx.coroutines.launch
 class ShareVerseViewModel internal constructor(
     private val getVersesShareContent: GetVersesShareContent,
     private val getReadingStreak: GetReadingStreak,
-    private val decodeImageBitmap: DecodeImageBitmap,
+    private val readEncodedImage: ReadEncodedImage,
     val platform: Platform,
     private val navigator: Navigator,
     route: ShareVerseNavRoute,
@@ -267,7 +267,7 @@ class ShareVerseViewModel internal constructor(
     private fun applyPhoto(file: PlatformFile) {
         viewModelScope.launch {
             if (!isProUserFlow.first()) return@launch
-            decodeImageBitmap(file)
+            readEncodedImage(file)
                 .onSuccess { image -> changeBackground(ShareCardBackgroundUiModel.Photo(image)) }
                 .onFailure { uiAction.emit(ShareVerseUiAction.NotifyPhotoLoadFailed) }
         }

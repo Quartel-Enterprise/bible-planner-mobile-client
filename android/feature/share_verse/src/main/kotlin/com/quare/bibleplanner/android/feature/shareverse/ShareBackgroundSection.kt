@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.core.image.rememberImageBitmap
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardBackground
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardBackgroundUiModel
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardCustomColor
@@ -120,12 +121,14 @@ internal fun ShareBackgroundSection(
 @Composable
 private fun PhotoSwatchImage(background: ShareCardBackgroundUiModel) {
     if (background is ShareCardBackgroundUiModel.Photo) {
-        Image(
-            modifier = Modifier.fillMaxSize(),
-            bitmap = background.image,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-        )
+        rememberImageBitmap(background.image)?.let { bitmap ->
+            Image(
+                modifier = Modifier.fillMaxSize(),
+                bitmap = bitmap,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+            )
+        }
     } else {
         val outlineColor = MaterialTheme.colorScheme.outline
         Box(

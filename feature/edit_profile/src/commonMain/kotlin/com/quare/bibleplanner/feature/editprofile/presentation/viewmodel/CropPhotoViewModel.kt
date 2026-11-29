@@ -3,8 +3,9 @@ package com.quare.bibleplanner.feature.editprofile.presentation.viewmodel
 import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.image.AvatarImageCropper
 import com.quare.bibleplanner.core.image.CropParams
-import com.quare.bibleplanner.core.image.DecodeImageBitmap
+import com.quare.bibleplanner.core.image.EncodedImage
 import com.quare.bibleplanner.core.image.PhotoOrientation
+import com.quare.bibleplanner.core.image.ReadEncodedImage
 import com.quare.bibleplanner.core.image.getMaxPanOffset
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.CropPhotoNavRoute
@@ -17,7 +18,6 @@ import com.quare.bibleplanner.feature.editprofile.presentation.model.CropPhotoUi
 import com.quare.bibleplanner.feature.editprofile.presentation.model.EditProfileMessage
 import com.quare.bibleplanner.feature.editprofile.presentation.model.ImageResult
 import com.quare.bibleplanner.ui.utils.presentation.TrackedViewModel
-import io.github.vinceglb.filekit.readBytes
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -29,12 +29,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class CropPhotoViewModel internal constructor(
-    private val route: CropPhotoNavRoute,
     private val cropImage: AvatarImageCropper,
     private val setProfilePhoto: SetProfilePhoto,
     private val navigator: Navigator,
     private val encodeDispatcher: CoroutineDispatcher = Dispatchers.Default,
-    decodeImageBitmap: DecodeImageBitmap,
+    route: CropPhotoNavRoute,
+    readEncodedImage: ReadEncodedImage,
     trackEvent: TrackEvent,
 ) : TrackedViewModel<CropPhotoUiEvent>(trackEvent) {
     val uiAction: SharedFlow<CropPhotoUiAction>
@@ -56,8 +56,9 @@ class CropPhotoViewModel internal constructor(
             ),
         )
 
-    private var imageWidth = 0
-    private var imageHeight = 0
+    private val loadedImage: EncodedImage?
+        get() = (uiState.value.image as? ImageResult.Loaded)?.image
+
     private var circleDiameter = 1f
 
     // Why: cancel, confirm and an unreadable image all pop this screen, and popping twice closes the screen below.
@@ -65,11 +66,9 @@ class CropPhotoViewModel internal constructor(
 
     init {
         viewModelScope.launch {
-            decodeImageBitmap(route.file)
-                .onSuccess { bitmap ->
-                    imageWidth = bitmap.width
-                    imageHeight = bitmap.height
-                    uiState.update { it.copy(image = ImageResult.Loaded(bitmap)).clamp() }
+            readEncodedImage(route.file)
+                .onSuccess { image ->
+                    uiState.update { it.copy(image = ImageResult.Loaded(image)).clamp() }
                 }.onFailure {
                     uiState.update { it.copy(image = ImageResult.Failed) }
                     finishWith(EditProfileMessage.PHOTO_UNREADABLE)
@@ -121,16 +120,17 @@ class CropPhotoViewModel internal constructor(
     }
 
     private fun confirmCrop() {
-        if (imageWidth <= 0 || imageHeight <= 0 || isFinishing) return
+        val image = loadedImage?.takeIf { it.width > 0 && it.height > 0 } ?: return
+        if (isFinishing) return
         isFinishing = true
         viewModelScope.launch {
             val encoded = suspendRunCatching {
                 withContext(encodeDispatcher) {
                     cropImage(
-                        source = route.file.readBytes(),
+                        source = image.bytes,
                         params = CropParams(
-                            imageWidth = imageWidth,
-                            imageHeight = imageHeight,
+                            imageWidth = image.width,
+                            imageHeight = image.height,
                             circleDiameter = circleDiameter,
                             zoom = uiState.value.zoom,
                             offsetX = uiState.value.offsetX,
@@ -156,10 +156,11 @@ class CropPhotoViewModel internal constructor(
     }
 
     private fun CropPhotoUiState.clamp(): CropPhotoUiState {
-        if (imageWidth <= 0 || imageHeight <= 0) return this
+        val image = (image as? ImageResult.Loaded)?.image ?: return this
+        if (image.width <= 0 || image.height <= 0) return this
         val (maxX, maxY) = getMaxPanOffset(
-            imageWidth = imageWidth,
-            imageHeight = imageHeight,
+            imageWidth = image.width,
+            imageHeight = image.height,
             circleDiameter = circleDiameter,
             zoom = zoom,
             orientation = orientation,

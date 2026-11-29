@@ -51,7 +51,6 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -61,7 +60,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.core.image.EncodedImage
 import com.quare.bibleplanner.core.image.getCircleCoverScale
+import com.quare.bibleplanner.core.image.rememberImageBitmap
 import com.quare.bibleplanner.feature.editprofile.presentation.model.CropPhotoUiEvent
 import com.quare.bibleplanner.feature.editprofile.presentation.model.CropPhotoUiState
 import com.quare.bibleplanner.feature.editprofile.presentation.model.ImageResult
@@ -98,9 +99,9 @@ internal fun CropPhotoContent(
     ) {
         // Why: the header comes first so a slow decode still shows a way out.
         CropHeader(onCancel = { onEvent(CropPhotoUiEvent.OnCancelClick) })
-        val bitmap = (uiState.image as? ImageResult.Loaded)?.bitmap ?: return@Column
+        val image = (uiState.image as? ImageResult.Loaded)?.image ?: return@Column
         CropAreaBox(
-            bitmap = bitmap,
+            image = image,
             uiState = uiState,
             onEvent = onEvent,
         )
@@ -145,11 +146,12 @@ private fun CropHeader(onCancel: () -> Unit) {
 
 @Composable
 private fun ColumnScope.CropAreaBox(
-    bitmap: ImageBitmap,
+    image: EncodedImage,
     uiState: CropPhotoUiState,
     onEvent: (CropPhotoUiEvent) -> Unit,
 ) {
     val currentOnEvent by rememberUpdatedState(onEvent)
+    val bitmap = rememberImageBitmap(image)
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
@@ -186,26 +188,28 @@ private fun ColumnScope.CropAreaBox(
             )
         }
         val baseScale = getCircleCoverScale(
-            imageWidth = bitmap.width,
-            imageHeight = bitmap.height,
+            imageWidth = image.width,
+            imageHeight = image.height,
             circleDiameter = circleDiameterPx,
         )
-        Image(
-            bitmap = bitmap,
-            contentDescription = null,
-            contentScale = ContentScale.FillBounds,
-            modifier = Modifier
-                .requiredSize(
-                    width = with(density) { (bitmap.width * baseScale).toDp() },
-                    height = with(density) { (bitmap.height * baseScale).toDp() },
-                ).graphicsLayer(
-                    scaleX = uiState.zoom * uiState.orientation.horizontalScale,
-                    scaleY = uiState.zoom * uiState.orientation.verticalScale,
-                    rotationZ = uiState.orientation.rotationDegrees.toFloat(),
-                    translationX = uiState.offsetX,
-                    translationY = uiState.offsetY,
-                ),
-        )
+        if (bitmap != null) {
+            Image(
+                bitmap = bitmap,
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                modifier = Modifier
+                    .requiredSize(
+                        width = with(density) { (image.width * baseScale).toDp() },
+                        height = with(density) { (image.height * baseScale).toDp() },
+                    ).graphicsLayer(
+                        scaleX = uiState.zoom * uiState.orientation.horizontalScale,
+                        scaleY = uiState.zoom * uiState.orientation.verticalScale,
+                        rotationZ = uiState.orientation.rotationDegrees.toFloat(),
+                        translationX = uiState.offsetX,
+                        translationY = uiState.offsetY,
+                    ),
+            )
+        }
         Canvas(
             modifier = Modifier
                 .fillMaxSize()

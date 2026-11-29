@@ -20,7 +20,11 @@ The migration is incremental: each step is a series of small pull requests, and 
 platform after each one.
 
 1. **Shared foundation.** ViewModels, `UiState`, `UiEvent` and `UiAction` become plain Kotlin with no Compose type
-   (no `StringResource`, `Color` or `ImageVector`: each UI maps an enum to its own text and icon).
+   (no `StringResource`, `Color` or `ImageVector`: each UI maps an enum to its own text and icon). A picture the
+   state carries, such as a picked photo, is an `EncodedImage` (`:core:image`): its encoded bytes and upright size,
+   read by `ReadEncodedImage`. Each UI decodes it into its own image type, Compose with `rememberImageBitmap`, which
+   caps it at 2048 px off the main thread, and pixel work such as the avatar crop goes through `AvatarImageCropper`,
+   which takes and returns bytes.
    `:core:presentation` holds the bridge Swift and JS use to reach them (`FlowWatcher`, `Watch`, `ViewModelHolder`,
    see Blitz Split's [state management](https://github.com/Quartel-Enterprise/blitz-split-client/blob/main/docs/architecture/state-management.md#the-bridge)).
    Navigation becomes a shared back stack the ViewModels drive, which each UI draws. `:shared` becomes the
@@ -323,7 +327,8 @@ account deleted, name updated, a failed rename) goes to the app's snackbar (`Roo
 since a modal dialog hides everything outside it, a dialog that stays open (account details, the expanded photo)
 hosts that snackbar inside itself while it is open. The photo sheet and the expanded photo share
 `ProfilePhotoPresenter` and offer only what the web can finish, the provider's photo and removing the photo: picking a
-new one opens the shared crop route, whose state holds a Compose `ImageBitmap`, so they say it is only in the app.
+new one opens the shared crop route, which the web doesn't draw yet (and whose web `AvatarImageCropper` can't crop),
+so they say it is only in the app.
 
 ### SwiftUI sheets
 
@@ -369,7 +374,8 @@ through `NativeNavigator` (`:shared` `iosMain`). A message emitted as the route 
 name updated) goes to the root's snackbar through `NativeSnackbar`, with the text Swift resolved; one the route
 stays open for shows as an alert in it. The photo sheet opens the system photo picker or camera and writes the photo
 to a JPEG file, which `NativePhotoPicker` turns into the `PlatformFile` the shared crop route reads: the crop screen
-stays in Compose, since `CropPhotoUiState` holds a Compose `ImageBitmap`. Relative times and dates read
+keeps its Compose version for now, though `CropPhotoUiState` holds the photo as an `EncodedImage` a SwiftUI version
+can draw. Relative times and dates read
 `RelativeTime` and `DateRepresentation` through `RelativeDateText` (`Dates.strings`), and a Kotlin `Instant`
 through `NativeDates`.
 
@@ -377,8 +383,8 @@ The verse selection panel's routes take this path too: the delete highlight colo
 color dot is left out, since an alert has no room for one), whose deletion message goes to the root's snackbar
 through `NativeSnackbar`, and the share route (`ShareVerseNavRoute`, as text or as an image) is a page sheet that
 shares the text through the system share sheet. The image composer it opens (`ShareVerseImageNavRoute`) keeps its
-Compose version: its card is a Compose drawing captured to a PNG, and `ShareVerseUiState` holds the photo background
-as a Compose `ImageBitmap`, so the share sheet steps aside while the composer shows and comes back when it closes.
+Compose version: its card is a Compose drawing captured to a PNG (the photo background is an `EncodedImage` a SwiftUI
+version can draw), so the share sheet steps aside while the composer shows and comes back when it closes.
 The reader appearance, day reading complete and update prompt sheets are page sheets this way too; the day reading
 complete and update prompt routes carry values, so `IosNativeSheetEntries` matches them by type, like
 `RenameDeviceNavRoute`. The focused verse option shows only on wide layouts, so `NativeSheetContent` hands the root's
