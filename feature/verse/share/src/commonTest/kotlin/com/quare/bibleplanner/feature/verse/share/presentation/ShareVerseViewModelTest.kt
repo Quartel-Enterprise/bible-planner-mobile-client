@@ -50,7 +50,7 @@ internal class ShareVerseViewModelTest {
     private lateinit var commands: List<NavigationCommand>
     private lateinit var trackedEvents: MutableList<Pair<String, Map<String, Any>>>
     private lateinit var isProUser: MutableSharedFlow<Boolean>
-    private lateinit var decodedFiles: MutableList<PlatformFile>
+    private lateinit var readFiles: MutableList<PlatformFile>
 
     @BeforeTest
     fun setUp() {
@@ -534,7 +534,7 @@ internal class ShareVerseViewModelTest {
             // Given
             prepareScenario(
                 isPro = true,
-                decodeResult = Result.success(pickedPhoto),
+                readResult = Result.success(pickedPhoto),
             )
             viewModel.onEvent(ShareVerseUiEvent.OnCustomColorClick)
             val file = PlatformFile("photo.jpg")
@@ -551,7 +551,7 @@ internal class ShareVerseViewModelTest {
             assertFalse(viewModel.uiState.value.isColorPickerOpen)
             assertEquals(
                 expected = listOf(file),
-                actual = decodedFiles,
+                actual = readFiles,
             )
         }
 
@@ -560,7 +560,7 @@ internal class ShareVerseViewModelTest {
         // Given
         prepareScenario(
             isPro = true,
-            decodeResult = Result.success(pickedPhoto),
+            readResult = Result.success(pickedPhoto),
         )
 
         // When
@@ -580,7 +580,7 @@ internal class ShareVerseViewModelTest {
             // Given
             prepareScenario(
                 isPro = true,
-                decodeResult = Result.success(pickedPhoto),
+                readResult = Result.success(pickedPhoto),
             )
             val stateBefore = viewModel.uiState.value
 
@@ -593,7 +593,7 @@ internal class ShareVerseViewModelTest {
                 expected = stateBefore,
                 actual = viewModel.uiState.value,
             )
-            assertTrue(decodedFiles.isEmpty())
+            assertTrue(readFiles.isEmpty())
             assertTrue(actions.isEmpty())
             assertTrue(trackedEvents.isEmpty())
         }
@@ -604,7 +604,7 @@ internal class ShareVerseViewModelTest {
             // Given
             prepareScenario(
                 isPro = true,
-                decodeResult = Result.failure(IllegalStateException("corrupt")),
+                readResult = Result.failure(IllegalStateException("corrupt")),
             )
             viewModel.onEvent(ShareVerseUiEvent.OnBackgroundClick(ShareCardBackground.MIDNIGHT))
             trackedEvents.clear()
@@ -750,7 +750,7 @@ internal class ShareVerseViewModelTest {
             // Given
             prepareScenario(
                 isPro = false,
-                decodeResult = Result.success(pickedPhoto),
+                readResult = Result.success(pickedPhoto),
             )
 
             // When
@@ -758,7 +758,7 @@ internal class ShareVerseViewModelTest {
             runCurrent()
 
             // Then
-            assertTrue(decodedFiles.isEmpty())
+            assertTrue(readFiles.isEmpty())
             assertEquals(
                 expected = ShareCardBackgroundUiModel.Preset(ShareCardBackground.VIOLET),
                 actual = viewModel.uiState.value.background,
@@ -824,7 +824,7 @@ internal class ShareVerseViewModelTest {
             // Given
             prepareScenario(
                 isPro = true,
-                decodeResult = Result.success(pickedPhoto),
+                readResult = Result.success(pickedPhoto),
             )
             viewModel.onEvent(ShareVerseUiEvent.OnPhotoPicked(PlatformFile("photo.jpg")))
             viewModel.onEvent(ShareVerseUiEvent.OnWatermarkToggleClick)
@@ -905,12 +905,12 @@ internal class ShareVerseViewModelTest {
     private fun TestScope.prepareScenario(
         isPro: Boolean? = false,
         readingStreak: GetReadingStreak = GetReadingStreak { 0 },
-        decodeResult: Result<EncodedImage> = Result.failure(IllegalStateException("unused")),
+        readResult: Result<EncodedImage> = Result.failure(IllegalStateException("unused")),
         verseNumbers: List<Int> = this@ShareVerseViewModelTest.verseNumbers,
     ) {
         trackedEvents = mutableListOf()
         isProUser = MutableSharedFlow<Boolean>(replay = 1).apply { isPro?.let(::tryEmit) }
-        decodedFiles = mutableListOf()
+        readFiles = mutableListOf()
         viewModel = ShareVerseViewModel(
             route = ShareVerseNavRoute(
                 bookId = BookId.GEN.name,
@@ -926,8 +926,8 @@ internal class ShareVerseViewModelTest {
             },
             getReadingStreak = readingStreak,
             readEncodedImage = { file ->
-                decodedFiles += file
-                decodeResult
+                readFiles += file
+                readResult
             },
             platform = Platform.Android,
             navigator = navigator,

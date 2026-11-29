@@ -120,7 +120,7 @@ class CropPhotoViewModel internal constructor(
     }
 
     private fun confirmCrop() {
-        val image = loadedImage?.takeIf { it.width > 0 && it.height > 0 } ?: return
+        val image = loadedImage ?: return
         if (isFinishing) return
         isFinishing = true
         viewModelScope.launch {
@@ -157,7 +157,6 @@ class CropPhotoViewModel internal constructor(
 
     private fun CropPhotoUiState.clamp(): CropPhotoUiState {
         val image = (image as? ImageResult.Loaded)?.image ?: return this
-        if (image.width <= 0 || image.height <= 0) return this
         val (maxX, maxY) = getMaxPanOffset(
             imageWidth = image.width,
             imageHeight = image.height,

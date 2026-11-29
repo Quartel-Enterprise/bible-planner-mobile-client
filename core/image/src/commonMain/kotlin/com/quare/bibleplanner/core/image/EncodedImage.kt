@@ -9,6 +9,10 @@ class EncodedImage(
     val width: Int,
     val height: Int,
 ) {
+    init {
+        require(width > 0 && height > 0) { "An image has a positive size, got ${width}x$height" }
+    }
+
     override fun equals(other: Any?): Boolean = other is EncodedImage &&
         width == other.width &&
         height == other.height &&
