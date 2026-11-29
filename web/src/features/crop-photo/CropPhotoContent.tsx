@@ -68,11 +68,19 @@ function useAreaSize() {
   return { ref, size }
 }
 
-function OrientationChip({ icon: Icon, label, onClick }: { icon: LucideIcon; label: string; onClick: () => void }) {
+interface OrientationChipProps {
+  icon: LucideIcon
+  label: string
+  isDisabled: boolean
+  onClick: () => void
+}
+
+function OrientationChip({ icon: Icon, label, isDisabled, onClick }: OrientationChipProps) {
   return (
     <button
       type="button"
-      className="flex h-9.5 items-center gap-1.5 rounded-full bg-white/12 px-3.5 text-[13px] text-white outline-none hover:bg-white/20 focus-visible:ring-[3px] focus-visible:ring-white/60"
+      disabled={isDisabled}
+      className="flex h-9.5 items-center gap-1.5 rounded-full bg-white/12 px-3.5 text-[13px] text-white outline-none hover:bg-white/20 focus-visible:ring-[3px] focus-visible:ring-white/60 disabled:opacity-50"
       onClick={onClick}
     >
       <Icon aria-hidden className="size-5" />
@@ -100,9 +108,13 @@ export function CropPhotoContent({ state, events }: Props) {
   const imageRef = usePhotoSource(state?.status === 'loaded' ? state.imageBytes : null)
   const pointers = useRef(new Map<number, Point>())
   const reportDecodeFailure = useOnce()
+  const isLoaded = state?.status === 'loaded' && state.imageWidth > 0 && state.imageHeight > 0
   const eventsRef = useRef(events)
+  // Why: as the Compose screen, which draws no crop area until the photo loads, nothing moves a photo not shown yet.
+  const isLoadedRef = useRef(isLoaded)
   useEffect(() => {
     eventsRef.current = events
+    isLoadedRef.current = isLoaded
   })
 
   useEffect(() => {
@@ -116,6 +128,7 @@ export function CropPhotoContent({ state, events }: Props) {
     if (!area) return
     const onWheel = (event: WheelEvent) => {
       event.preventDefault()
+      if (!isLoadedRef.current) return
       eventsRef.current.handleTransform(0, 0, wheelZoomChange(event.deltaY, event.deltaMode, event.ctrlKey))
     }
     area.addEventListener('wheel', onWheel, { passive: false })
@@ -125,6 +138,8 @@ export function CropPhotoContent({ state, events }: Props) {
   }, [areaRef])
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    // Why: only the main mouse button drags; a right click opens the context menu instead.
+    if (!isLoaded || (event.pointerType === 'mouse' && event.button !== 0)) return
     event.currentTarget.setPointerCapture(event.pointerId)
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
   }
@@ -140,12 +155,11 @@ export function CropPhotoContent({ state, events }: Props) {
   }
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const pan = keyPans[event.key]
-    if (!pan) return
+    if (!pan || !isLoaded) return
     event.preventDefault()
     events.handleTransform(pan[0], pan[1], 1)
   }
 
-  const isLoaded = state?.status === 'loaded' && state.imageWidth > 0 && state.imageHeight > 0
   const coverScale = isLoaded && diameter > 0 ? events.getCoverScale(state.imageWidth, state.imageHeight, diameter) : 0
   return (
     <div className="fixed inset-0 flex flex-col bg-[#0B0B0F] text-white">
@@ -232,6 +246,7 @@ export function CropPhotoContent({ state, events }: Props) {
         <OrientationChip
           icon={FlipHorizontal2}
           label={strings.crop.flipHorizontal}
+          isDisabled={!isLoaded}
           onClick={() => {
             events.handleFlipHorizontalClick()
           }}
@@ -239,6 +254,7 @@ export function CropPhotoContent({ state, events }: Props) {
         <OrientationChip
           icon={FlipVertical2}
           label={strings.crop.flipVertical}
+          isDisabled={!isLoaded}
           onClick={() => {
             events.handleFlipVerticalClick()
           }}
@@ -246,6 +262,7 @@ export function CropPhotoContent({ state, events }: Props) {
         <OrientationChip
           icon={RotateCw}
           label={strings.crop.rotate}
+          isDisabled={!isLoaded}
           onClick={() => {
             events.handleRotateClick()
           }}
@@ -269,7 +286,7 @@ export function CropPhotoContent({ state, events }: Props) {
             events.handleConfirmClick()
           }}
         >
-          {strings.crop.confirm}
+          {strings.done}
         </Button>
       </div>
     </div>

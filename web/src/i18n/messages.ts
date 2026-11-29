@@ -1193,7 +1193,6 @@ export const messages: Record<Locale, Messages> = {
       crop: {
         title: 'Adjust photo',
         hint: 'Drag and zoom to frame',
-        confirm: 'Done',
         cancel: 'Cancel',
         flipHorizontal: 'Horizontal',
         flipVertical: 'Vertical',
@@ -2057,7 +2056,6 @@ export const messages: Record<Locale, Messages> = {
       crop: {
         title: 'Ajustar foto',
         hint: 'Arraste e use o zoom para enquadrar',
-        confirm: 'Concluir',
         cancel: 'Cancelar',
         flipHorizontal: 'Horizontal',
         flipVertical: 'Vertical',
@@ -2920,7 +2918,6 @@ export const messages: Record<Locale, Messages> = {
       crop: {
         title: 'Ajustar foto',
         hint: 'Arrastra y usa el zoom para encuadrar',
-        confirm: 'Listo',
         cancel: 'Cancelar',
         flipHorizontal: 'Horizontal',
         flipVertical: 'Vertical',
@@ -3389,7 +3386,6 @@ export interface AccountMessages {
   crop: {
     title: string
     hint: string
-    confirm: string
     cancel: string
     flipHorizontal: string
     flipVertical: string

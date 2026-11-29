@@ -17,8 +17,10 @@ import kotlinx.browser.document
 import kotlinx.browser.window
 import kotlinx.coroutines.await
 import org.w3c.dom.CanvasRenderingContext2D
+import org.w3c.dom.HIGH
 import org.w3c.dom.HTMLCanvasElement
 import org.w3c.dom.HTMLImageElement
+import org.w3c.dom.ImageSmoothingQuality
 import org.w3c.dom.url.URL
 import org.w3c.files.Blob
 import kotlin.js.Promise
@@ -63,14 +65,22 @@ internal class BrowserDecodedPhotos {
 internal class BrowserReadEncodedImage(
     private val photos: BrowserDecodedPhotos,
 ) : ReadEncodedImage {
+    /*
+     * Why: reading the file can reject with a DOMException (a file moved or no longer readable), which isn't a Kotlin
+     * Exception, so suspendRunCatching would let it escape and leave the crop screen loading for good.
+     */
     override suspend fun invoke(
         file: PlatformFile,
         maxSizeBytes: Long,
     ): Result<EncodedImage> = suspendRunCatching {
-        read(
-            file = file,
-            maxSizeBytes = maxSizeBytes,
-        )
+        try {
+            read(
+                file = file,
+                maxSizeBytes = maxSizeBytes,
+            )
+        } catch (error: Throwable) {
+            throw error as? Exception ?: UnsupportedImageFormatException()
+        }
     }
 
     private suspend fun read(
@@ -150,6 +160,8 @@ internal class BrowserAvatarImageCropper(
         canvas.height = AVATAR_OUTPUT_SIZE_PX
         val context = canvas.getContext("2d") as? CanvasRenderingContext2D ?: throw UnsupportedImageFormatException()
         context.imageSmoothingEnabled = true
+        // Why: the default "low" smoothing aliases a photo of thousands of pixels drawn down to the avatar's size.
+        context.imageSmoothingQuality = ImageSmoothingQuality.HIGH
         val outputScale = AVATAR_OUTPUT_SIZE_PX / side
         context.scale(
             outputScale,
