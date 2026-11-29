@@ -22,9 +22,11 @@ platform after each one.
 1. **Shared foundation.** ViewModels, `UiState`, `UiEvent` and `UiAction` become plain Kotlin with no Compose type
    (no `StringResource`, `Color` or `ImageVector`: each UI maps an enum to its own text and icon). A picture the
    state carries, such as a picked photo, is an `EncodedImage` (`:core:image`): its encoded bytes and upright size,
-   read by `ReadEncodedImage`. Each UI decodes it into its own image type, Compose with `rememberImageBitmap`, which
-   caps it at 2048 px off the main thread, and pixel work such as the avatar crop goes through `AvatarImageCropper`,
-   which takes and returns bytes.
+   read by `ReadEncodedImage`, which refuses files over a size limit. Each UI decodes it into its own image type, once
+   per screen: Compose with `rememberDecodedImage` (decoding, ready or failed), which caps it at 2048 px off the main
+   thread. The ViewModel only read the header, so a screen whose decode fails sends the ViewModel an
+   `On…DecodeFailed` event to fall back. Pixel work such as the avatar crop goes through `AvatarImageCropper`, which
+   takes and returns bytes.
    `:core:presentation` holds the bridge Swift and JS use to reach them (`FlowWatcher`, `Watch`, `ViewModelHolder`,
    see Blitz Split's [state management](https://github.com/Quartel-Enterprise/blitz-split-client/blob/main/docs/architecture/state-management.md#the-bridge)).
    Navigation becomes a shared back stack the ViewModels drive, which each UI draws. `:shared` becomes the

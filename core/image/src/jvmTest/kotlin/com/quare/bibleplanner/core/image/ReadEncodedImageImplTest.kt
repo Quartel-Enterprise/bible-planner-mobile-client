@@ -12,6 +12,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -40,7 +41,10 @@ internal class ReadEncodedImageImplTest {
         )
 
         // When
-        val image = readEncodedImage(PlatformFile(imageFile)).getOrThrow()
+        val image = readEncodedImage(
+            file = PlatformFile(imageFile),
+            maxSizeBytes = Long.MAX_VALUE,
+        ).getOrThrow()
 
         // Then
         assertContentEquals(imageFile.readBytes(), image.bytes)
@@ -58,7 +62,10 @@ internal class ReadEncodedImageImplTest {
             )
 
             // When
-            val image = readEncodedImage(PlatformFile(imageFile)).getOrThrow()
+            val image = readEncodedImage(
+                file = PlatformFile(imageFile),
+                maxSizeBytes = Long.MAX_VALUE,
+            ).getOrThrow()
 
             // Then
             // Only the Compose decode is capped; the crop works from the original photo
@@ -72,7 +79,10 @@ internal class ReadEncodedImageImplTest {
         imageFile.writeText("not an image")
 
         // When
-        val result = readEncodedImage(PlatformFile(imageFile))
+        val result = readEncodedImage(
+            file = PlatformFile(imageFile),
+            maxSizeBytes = Long.MAX_VALUE,
+        )
 
         // Then
         assertTrue(result.isFailure)
@@ -108,6 +118,42 @@ internal class ReadEncodedImageImplTest {
         // Then
         assertEquals(30, bitmap.width)
         assertEquals(20, bitmap.height)
+    }
+
+    @Test
+    fun `GIVEN an image over the size limit WHEN reading it THEN fails as too large`() = runTest(testDispatcher) {
+        // Given
+        writePng(
+            width = 30,
+            height = 20,
+        )
+
+        // When
+        val result = readEncodedImage(
+            file = PlatformFile(imageFile),
+            maxSizeBytes = imageFile.length() - 1,
+        )
+
+        // Then
+        assertIs<ImageTooLargeException>(result.exceptionOrNull())
+    }
+
+    @Test
+    fun `GIVEN an image exactly at the size limit WHEN reading it THEN reads it`() = runTest(testDispatcher) {
+        // Given
+        writePng(
+            width = 30,
+            height = 20,
+        )
+
+        // When
+        val result = readEncodedImage(
+            file = PlatformFile(imageFile),
+            maxSizeBytes = imageFile.length(),
+        )
+
+        // Then
+        assertTrue(result.isSuccess)
     }
 
     private fun writePng(

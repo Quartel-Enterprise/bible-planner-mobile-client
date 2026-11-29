@@ -2,6 +2,7 @@ package com.quare.bibleplanner.feature.verse.share.presentation
 
 import com.quare.bibleplanner.core.books.domain.model.VersesShareContentModel
 import com.quare.bibleplanner.core.image.EncodedImage
+import com.quare.bibleplanner.core.image.ImageTooLargeException
 import com.quare.bibleplanner.core.model.NavigationCommand
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.book.BookId
@@ -51,6 +52,7 @@ internal class ShareVerseViewModelTest {
     private lateinit var trackedEvents: MutableList<Pair<String, Map<String, Any>>>
     private lateinit var isProUser: MutableSharedFlow<Boolean>
     private lateinit var readFiles: MutableList<PlatformFile>
+    private lateinit var readSizeLimits: MutableList<Long>
 
     @BeforeTest
     fun setUp() {
@@ -628,6 +630,98 @@ internal class ShareVerseViewModelTest {
         }
 
     @Test
+    fun `GIVEN a Pro user WHEN a photo is picked THEN reads it within the profile photo size limit`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(
+                isPro = true,
+                readResult = Result.success(pickedPhoto),
+            )
+
+            // When
+            viewModel.onEvent(ShareVerseUiEvent.OnPhotoPicked(PlatformFile("photo.jpg")))
+            runCurrent()
+
+            // Then
+            // A larger file fails to read and shows the load failure, as any unreadable photo does
+            assertEquals(
+                expected = listOf(15L * 1024 * 1024),
+                actual = readSizeLimits,
+            )
+        }
+
+    @Test
+    fun `GIVEN a photo over the size limit WHEN it is picked THEN shows the load failure and keeps the background`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(
+                isPro = true,
+                readResult = Result.failure(ImageTooLargeException()),
+            )
+
+            // When
+            viewModel.onEvent(ShareVerseUiEvent.OnPhotoPicked(PlatformFile("huge.png")))
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = listOf<ShareVerseUiAction>(ShareVerseUiAction.NotifyPhotoLoadFailed),
+                actual = actions,
+            )
+            assertEquals(
+                expected = ShareCardBackgroundUiModel.Preset(ShareCardBackground.VIOLET),
+                actual = viewModel.uiState.value.background,
+            )
+        }
+
+    @Test
+    fun `GIVEN a photo background WHEN the UI fails to decode it THEN falls back to the default and warns`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(
+                isPro = true,
+                readResult = Result.success(pickedPhoto),
+            )
+            viewModel.onEvent(ShareVerseUiEvent.OnPhotoPicked(PlatformFile("photo.jpg")))
+            runCurrent()
+            trackedEvents.clear()
+
+            // When
+            viewModel.onEvent(ShareVerseUiEvent.OnPhotoDecodeFailed)
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = ShareCardBackgroundUiModel.Preset(ShareCardBackground.VIOLET),
+                actual = viewModel.uiState.value.background,
+            )
+            assertEquals(
+                expected = listOf<ShareVerseUiAction>(ShareVerseUiAction.NotifyPhotoLoadFailed),
+                actual = actions,
+            )
+            assertTrue(trackedEvents.isEmpty())
+        }
+
+    @Test
+    fun `GIVEN a preset background WHEN a late decode failure arrives THEN keeps the background without warning`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(isPro = true)
+            viewModel.onEvent(ShareVerseUiEvent.OnBackgroundClick(ShareCardBackground.MIDNIGHT))
+
+            // When
+            viewModel.onEvent(ShareVerseUiEvent.OnPhotoDecodeFailed)
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = ShareCardBackgroundUiModel.Preset(ShareCardBackground.MIDNIGHT),
+                actual = viewModel.uiState.value.background,
+            )
+            assertTrue(actions.isEmpty())
+        }
+
+    @Test
     fun `GIVEN a free user on the composer WHEN subscribing to Pro THEN the state reports Pro`() =
         runTest(testDispatcher) {
             // Given
@@ -911,6 +1005,7 @@ internal class ShareVerseViewModelTest {
         trackedEvents = mutableListOf()
         isProUser = MutableSharedFlow<Boolean>(replay = 1).apply { isPro?.let(::tryEmit) }
         readFiles = mutableListOf()
+        readSizeLimits = mutableListOf()
         viewModel = ShareVerseViewModel(
             route = ShareVerseNavRoute(
                 bookId = BookId.GEN.name,
@@ -925,8 +1020,9 @@ internal class ShareVerseViewModelTest {
                 )
             },
             getReadingStreak = readingStreak,
-            readEncodedImage = { file ->
+            readEncodedImage = { file, maxSizeBytes ->
                 readFiles += file
+                readSizeLimits += maxSizeBytes
                 readResult
             },
             platform = Platform.Android,

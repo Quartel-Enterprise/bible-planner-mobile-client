@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.image.AvatarImageCropper
 import com.quare.bibleplanner.core.image.CropParams
 import com.quare.bibleplanner.core.image.EncodedImage
+import com.quare.bibleplanner.core.image.MAX_AVATAR_SOURCE_BYTES
 import com.quare.bibleplanner.core.image.PhotoOrientation
 import com.quare.bibleplanner.core.image.ReadEncodedImage
 import com.quare.bibleplanner.core.image.getMaxPanOffset
@@ -66,13 +67,12 @@ class CropPhotoViewModel internal constructor(
 
     init {
         viewModelScope.launch {
-            readEncodedImage(route.file)
-                .onSuccess { image ->
-                    uiState.update { it.copy(image = ImageResult.Loaded(image)).clamp() }
-                }.onFailure {
-                    uiState.update { it.copy(image = ImageResult.Failed) }
-                    finishWith(EditProfileMessage.PHOTO_UNREADABLE)
-                }
+            readEncodedImage(
+                file = route.file,
+                maxSizeBytes = MAX_AVATAR_SOURCE_BYTES.toLong(),
+            ).onSuccess { image ->
+                uiState.update { it.copy(image = ImageResult.Loaded(image)).clamp() }
+            }.onFailure { failUnreadable() }
         }
     }
 
@@ -86,6 +86,7 @@ class CropPhotoViewModel internal constructor(
             CropPhotoUiEvent.OnRotateClick -> updateOrientation(PhotoOrientation::rotateQuarterTurn)
             CropPhotoUiEvent.OnCancelClick -> cancel()
             CropPhotoUiEvent.OnConfirmClick -> confirmCrop()
+            CropPhotoUiEvent.OnPhotoDecodeFailed -> onPhotoDecodeFailed()
         }
     }
 
@@ -111,6 +112,18 @@ class CropPhotoViewModel internal constructor(
 
     private fun setZoom(zoom: Float) {
         uiState.update { it.copy(zoom = zoom.coerceIn(MIN_ZOOM, MAX_ZOOM)).clamp() }
+    }
+
+    // Why: the ViewModel only read the header, so pixels that don't decode close the screen as an unreadable file does.
+    private fun onPhotoDecodeFailed() {
+        if (isFinishing) return
+        isFinishing = true
+        viewModelScope.launch { failUnreadable() }
+    }
+
+    private suspend fun failUnreadable() {
+        uiState.update { it.copy(image = ImageResult.Failed) }
+        finishWith(EditProfileMessage.PHOTO_UNREADABLE)
     }
 
     private fun cancel() {

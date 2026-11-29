@@ -131,7 +131,7 @@ internal class CropPhotoViewModelConfirmTest {
             setProfilePhoto = { bytes -> savedPhotos += bytes },
             navigator = navigator,
             encodeDispatcher = testDispatcher,
-            readEncodedImage = {
+            readEncodedImage = { _, _ ->
                 Result.success(
                     EncodedImage(
                         bytes = photoBytes,

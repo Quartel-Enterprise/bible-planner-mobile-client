@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
@@ -37,7 +38,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.quare.bibleplanner.core.image.rememberImageBitmap
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardBackground
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardBackgroundUiModel
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardCustomColor
@@ -56,6 +56,7 @@ private val customSwatchBrush = Brush.sweepGradient(hueColorStops)
 @Composable
 internal fun ShareBackgroundSection(
     uiState: ShareVerseUiState,
+    photo: ImageBitmap?,
     onEvent: (ShareVerseUiEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -106,7 +107,10 @@ internal fun ShareBackgroundSection(
                 contentDescription = stringResource(R.string.share_verse_photo_background),
                 onClick = { onEvent(ShareVerseUiEvent.OnPhotoBackgroundClick) },
             ) {
-                PhotoSwatchImage(background = background)
+                PhotoSwatchImage(
+                    background = background,
+                    photo = photo,
+                )
             }
         }
         if (uiState.isColorPickerOpen) {
@@ -119,9 +123,12 @@ internal fun ShareBackgroundSection(
 }
 
 @Composable
-private fun PhotoSwatchImage(background: ShareCardBackgroundUiModel) {
+private fun PhotoSwatchImage(
+    background: ShareCardBackgroundUiModel,
+    photo: ImageBitmap?,
+) {
     if (background is ShareCardBackgroundUiModel.Photo) {
-        rememberImageBitmap(background.image)?.let { bitmap ->
+        photo?.let { bitmap ->
             Image(
                 modifier = Modifier.fillMaxSize(),
                 bitmap = bitmap,

@@ -64,8 +64,9 @@ import bibleplanner.feature.edit_profile.generated.resources.edit_profile_crop_h
 import bibleplanner.feature.edit_profile.generated.resources.edit_profile_crop_rotate
 import bibleplanner.feature.edit_profile.generated.resources.edit_profile_crop_title
 import com.mohamedrejeb.calf.ui.slider.AdaptiveSlider
+import com.quare.bibleplanner.core.image.DecodedImage
 import com.quare.bibleplanner.core.image.getCircleCoverScale
-import com.quare.bibleplanner.core.image.rememberImageBitmap
+import com.quare.bibleplanner.core.image.rememberDecodedImage
 import com.quare.bibleplanner.feature.editprofile.presentation.model.CropPhotoUiEvent
 import com.quare.bibleplanner.feature.editprofile.presentation.model.CropPhotoUiState
 import com.quare.bibleplanner.feature.editprofile.presentation.model.ImageResult
@@ -99,7 +100,8 @@ internal fun CropPhotoScreen(
     onEvent: (CropPhotoUiEvent) -> Unit,
 ) {
     val image = (uiState.image as? ImageResult.Loaded)?.image ?: return
-    val bitmap = rememberImageBitmap(image)
+    val decoded = rememberDecodedImage(image) { onEvent(CropPhotoUiEvent.OnPhotoDecodeFailed) }
+    val bitmap = (decoded as? DecodedImage.Ready)?.bitmap
     Column(
         modifier = Modifier
             .fillMaxSize()

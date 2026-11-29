@@ -60,9 +60,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.core.image.DecodedImage
 import com.quare.bibleplanner.core.image.EncodedImage
 import com.quare.bibleplanner.core.image.getCircleCoverScale
-import com.quare.bibleplanner.core.image.rememberImageBitmap
+import com.quare.bibleplanner.core.image.rememberDecodedImage
 import com.quare.bibleplanner.feature.editprofile.presentation.model.CropPhotoUiEvent
 import com.quare.bibleplanner.feature.editprofile.presentation.model.CropPhotoUiState
 import com.quare.bibleplanner.feature.editprofile.presentation.model.ImageResult
@@ -151,7 +152,8 @@ private fun ColumnScope.CropAreaBox(
     onEvent: (CropPhotoUiEvent) -> Unit,
 ) {
     val currentOnEvent by rememberUpdatedState(onEvent)
-    val bitmap = rememberImageBitmap(image)
+    val decoded = rememberDecodedImage(image) { currentOnEvent(CropPhotoUiEvent.OnPhotoDecodeFailed) }
+    val bitmap = (decoded as? DecodedImage.Ready)?.bitmap
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()

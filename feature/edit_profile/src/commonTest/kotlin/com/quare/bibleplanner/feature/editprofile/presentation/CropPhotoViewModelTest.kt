@@ -7,6 +7,7 @@ import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.CropPhotoNavRoute
 import com.quare.bibleplanner.feature.editprofile.presentation.model.CropPhotoUiAction
 import com.quare.bibleplanner.feature.editprofile.presentation.model.CropPhotoUiEvent
+import com.quare.bibleplanner.feature.editprofile.presentation.model.EditProfileMessage
 import com.quare.bibleplanner.feature.editprofile.presentation.model.ImageResult
 import com.quare.bibleplanner.feature.editprofile.presentation.viewmodel.CropPhotoViewModel
 import io.github.vinceglb.filekit.PlatformFile
@@ -131,7 +132,7 @@ class CropPhotoViewModelTest {
     fun `GIVEN an unreadable image that already closed the screen WHEN cancelling THEN does not navigate back again`() =
         runTest {
             // Given
-            val viewModel = viewModel(read = { Result.failure(IllegalStateException("boom")) })
+            val viewModel = viewModel(read = { _, _ -> Result.failure(IllegalStateException("boom")) })
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
                 navigator.commands.collect(commands::add)
             }
@@ -149,7 +150,7 @@ class CropPhotoViewModelTest {
     fun `GIVEN an image that cannot be decoded WHEN loading it THEN navigates back and warns`() = runTest {
         // Given
         // A decoder that returns null (unreadable image)
-        val viewModel = viewModel(read = { Result.failure(IllegalStateException("boom")) })
+        val viewModel = viewModel(read = { _, _ -> Result.failure(IllegalStateException("boom")) })
         val actions = mutableListOf<CropPhotoUiAction>()
         val job = launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiAction.collect { actions.add(it) }
@@ -170,7 +171,7 @@ class CropPhotoViewModelTest {
     @Test
     fun `GIVEN a decodable image WHEN loading it THEN shows the photo`() = runTest {
         // Given
-        val viewModel = viewModel(read = { Result.success(landscapePhoto) })
+        val viewModel = viewModel(read = { _, _ -> Result.success(landscapePhoto) })
 
         // When
         advanceUntilIdle()
@@ -182,7 +183,7 @@ class CropPhotoViewModelTest {
     @Test
     fun `GIVEN a measured viewport WHEN panning beyond the photo edges THEN keeps the pan inside them`() = runTest {
         // Given
-        val viewModel = viewModel(read = { Result.success(landscapePhoto) })
+        val viewModel = viewModel(read = { _, _ -> Result.success(landscapePhoto) })
         advanceUntilIdle()
         viewModel.onEvent(
             CropPhotoUiEvent.OnViewportMeasured(
@@ -210,7 +211,7 @@ class CropPhotoViewModelTest {
     @Test
     fun `GIVEN a measured viewport WHEN pinching to zoom in THEN lets the photo pan further`() = runTest {
         // Given
-        val viewModel = viewModel(read = { Result.success(landscapePhoto) })
+        val viewModel = viewModel(read = { _, _ -> Result.success(landscapePhoto) })
         advanceUntilIdle()
         viewModel.onEvent(
             CropPhotoUiEvent.OnViewportMeasured(
@@ -248,6 +249,72 @@ class CropPhotoViewModelTest {
         assertTrue(viewModel.uiState.value.orientation.isFlippedVertically)
     }
 
+    @Test
+    fun `GIVEN the crop screen WHEN reading the photo THEN reads it within the profile photo size limit`() = runTest {
+        // Given
+        val sizeLimits = mutableListOf<Long>()
+
+        // When
+        viewModel(
+            read = { _, maxSizeBytes ->
+                sizeLimits += maxSizeBytes
+                Result.success(landscapePhoto)
+            },
+        )
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(listOf(15L * 1024 * 1024), sizeLimits)
+    }
+
+    @Test
+    fun `GIVEN a loaded photo WHEN the UI fails to decode it THEN navigates back once and warns it is unreadable`() =
+        runTest {
+            // Given
+            val viewModel = viewModel(read = { _, _ -> Result.success(landscapePhoto) })
+            val actions = mutableListOf<CropPhotoUiAction>()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiAction.collect(actions::add) }
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                navigator.commands.collect(commands::add)
+            }
+            advanceUntilIdle()
+
+            // When
+            viewModel.onEvent(CropPhotoUiEvent.OnPhotoDecodeFailed)
+            viewModel.onEvent(CropPhotoUiEvent.OnPhotoDecodeFailed)
+            advanceUntilIdle()
+
+            // Then
+            assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+            assertEquals(
+                listOf<CropPhotoUiAction>(CropPhotoUiAction.ShowSnackbar(EditProfileMessage.PHOTO_UNREADABLE)),
+                actions,
+            )
+            assertEquals(ImageResult.Failed, viewModel.uiState.value.image)
+        }
+
+    @Test
+    fun `GIVEN a cancelled crop screen WHEN a decode failure arrives THEN neither navigates back nor warns`() =
+        runTest {
+            // Given
+            val viewModel = viewModel(read = { _, _ -> Result.success(landscapePhoto) })
+            val actions = mutableListOf<CropPhotoUiAction>()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiAction.collect(actions::add) }
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                navigator.commands.collect(commands::add)
+            }
+            advanceUntilIdle()
+            viewModel.onEvent(CropPhotoUiEvent.OnCancelClick)
+
+            // When
+            viewModel.onEvent(CropPhotoUiEvent.OnPhotoDecodeFailed)
+            advanceUntilIdle()
+
+            // Then
+            assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+            assertTrue(actions.isEmpty())
+        }
+
     private suspend fun TestScope.actionsAfter(event: CropPhotoUiEvent): List<CropPhotoUiAction> {
         val viewModel = viewModel()
         val actions = mutableListOf<CropPhotoUiAction>()
@@ -261,13 +328,14 @@ class CropPhotoViewModelTest {
         return actions.toList()
     }
 
-    private fun viewModel(read: ReadEncodedImage = ReadEncodedImage { awaitCancellation() }): CropPhotoViewModel =
-        CropPhotoViewModel(
-            route = CropPhotoNavRoute(PlatformFile("unused.jpg")),
-            readEncodedImage = read,
-            cropImage = { _, _ -> byteArrayOf(9) },
-            setProfilePhoto = { savedPhotos.add(it) },
-            navigator = navigator,
-            trackEvent = { _, _ -> },
-        )
+    private fun viewModel(
+        read: ReadEncodedImage = ReadEncodedImage { _, _ -> awaitCancellation() },
+    ): CropPhotoViewModel = CropPhotoViewModel(
+        route = CropPhotoNavRoute(PlatformFile("unused.jpg")),
+        readEncodedImage = read,
+        cropImage = { _, _ -> byteArrayOf(9) },
+        setProfilePhoto = { savedPhotos.add(it) },
+        navigator = navigator,
+        trackEvent = { _, _ -> },
+    )
 }

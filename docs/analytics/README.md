@@ -593,6 +593,9 @@ low-signal-sounding names):
   signals fired during a gesture, not a discrete action.
 - Animation/scroll-completion callbacks (`OnScrollToWeekCompleted`, `OnScrollToTopCompleted`,
   `OnFlashCompleted`) — fired when a programmatic animation finishes, not user-initiated.
+- Decode failure reports from the UI (`ShareVerseUiEvent.OnPhotoDecodeFailed`,
+  `CropPhotoUiEvent.OnPhotoDecodeFailed`) — the screen telling its ViewModel that a picked photo's pixels didn't
+  decode, so it can fall back; not a user action.
 - VM lifecycle hooks not triggered by the user (`DayStudyUiEvent.OnStart`) and incoming
   messages/snackbar bridges (`DayUiEvent.OnDayStudyMessage`).
 - Navigation bridges that relay a child ViewModel's action rather than a tap

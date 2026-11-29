@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
@@ -36,7 +37,6 @@ import bibleplanner.feature.verse.share.generated.resources.Res
 import bibleplanner.feature.verse.share.generated.resources.app_name
 import bibleplanner.feature.verse.share.generated.resources.bible_planner_logo
 import bibleplanner.feature.verse.share.generated.resources.share_streak_days
-import com.quare.bibleplanner.core.image.rememberImageBitmap
 import com.quare.bibleplanner.feature.verse.share.presentation.mapper.toPalette
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardBackgroundUiModel
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardPalette
@@ -65,6 +65,7 @@ private val streakIconSize = 14.dp
 @Composable
 internal fun ShareVerseCard(
     uiState: ShareVerseUiState,
+    photo: ImageBitmap?,
     modifier: Modifier = Modifier,
 ) {
     val background = uiState.background
@@ -75,7 +76,7 @@ internal fun ShareVerseCard(
             .clip(RoundedCornerShape(22.dp)),
     ) {
         if (background is ShareCardBackgroundUiModel.Photo) {
-            rememberImageBitmap(background.image)?.let { bitmap ->
+            photo?.let { bitmap ->
                 Image(
                     modifier = Modifier.fillMaxSize(),
                     bitmap = bitmap,
