@@ -2,13 +2,9 @@ package com.quare.bibleplanner.nativeui
 
 import com.quare.bibleplanner.ui.theme.font.ReaderFont
 import com.quare.bibleplanner.ui.theme.font.fontResource
-import kotlinx.cinterop.ExperimentalForeignApi
-import kotlinx.cinterop.addressOf
-import kotlinx.cinterop.usePinned
 import org.jetbrains.compose.resources.getFontResourceBytes
 import org.jetbrains.compose.resources.getSystemResourceEnvironment
 import platform.Foundation.NSData
-import platform.Foundation.create
 
 /*
  * Why: the reader fonts ship once, in the shared Compose resources, so the SwiftUI reader registers the same files
@@ -26,17 +22,5 @@ object NativeReaderFonts {
             environment = getSystemResourceEnvironment(),
             resource = resource,
         ).toNSData()
-    }
-
-    @OptIn(ExperimentalForeignApi::class)
-    private fun ByteArray.toNSData(): NSData = if (isEmpty()) {
-        NSData()
-    } else {
-        usePinned { pinned ->
-            NSData.create(
-                bytes = pinned.addressOf(0),
-                length = size.toULong(),
-            )
-        }
     }
 }

@@ -7,6 +7,7 @@ import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.CropPhotoNavRoute
 import com.quare.bibleplanner.feature.editprofile.presentation.model.CropPhotoUiAction
 import com.quare.bibleplanner.feature.editprofile.presentation.model.CropPhotoUiEvent
+import com.quare.bibleplanner.feature.editprofile.presentation.model.CropPhotoUiState
 import com.quare.bibleplanner.feature.editprofile.presentation.model.EditProfileMessage
 import com.quare.bibleplanner.feature.editprofile.presentation.model.ImageResult
 import com.quare.bibleplanner.feature.editprofile.presentation.viewmodel.CropPhotoViewModel
@@ -313,6 +314,43 @@ class CropPhotoViewModelTest {
             // Then
             assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
             assertTrue(actions.isEmpty())
+        }
+
+    @Test
+    fun `GIVEN a readable photo WHEN a native UI watches the state THEN receives the loaded photo`() = runTest {
+        // Given
+        val viewModel = viewModel(read = { _, _ -> Result.success(landscapePhoto) })
+        val states = mutableListOf<CropPhotoUiState>()
+
+        // When
+        viewModel.stateWatcher.observe { states += it }
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(
+            expected = ImageResult.Loaded(landscapePhoto),
+            actual = states.last().image,
+        )
+    }
+
+    @Test
+    fun `GIVEN an unreadable photo WHEN a native UI watches the actions THEN receives the unreadable message`() =
+        runTest {
+            // Given
+            val viewModel = viewModel(read = { _, _ -> Result.failure(IllegalStateException("unreadable")) })
+            val actions = mutableListOf<CropPhotoUiAction>()
+
+            // When
+            viewModel.actionWatcher.observe { actions += it }
+            advanceUntilIdle()
+
+            // Then
+            assertEquals(
+                expected = listOf<CropPhotoUiAction>(
+                    CropPhotoUiAction.ShowSnackbar(EditProfileMessage.PHOTO_UNREADABLE),
+                ),
+                actual = actions,
+            )
         }
 
     private suspend fun TestScope.actionsAfter(event: CropPhotoUiEvent): List<CropPhotoUiAction> {
