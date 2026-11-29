@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
@@ -55,6 +56,7 @@ private val customSwatchBrush = Brush.sweepGradient(hueColorStops)
 @Composable
 internal fun ShareBackgroundSection(
     uiState: ShareVerseUiState,
+    photo: ImageBitmap?,
     onEvent: (ShareVerseUiEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -105,7 +107,10 @@ internal fun ShareBackgroundSection(
                 contentDescription = stringResource(R.string.share_verse_photo_background),
                 onClick = { onEvent(ShareVerseUiEvent.OnPhotoBackgroundClick) },
             ) {
-                PhotoSwatchImage(background = background)
+                PhotoSwatchImage(
+                    background = background,
+                    photo = photo,
+                )
             }
         }
         if (uiState.isColorPickerOpen) {
@@ -118,14 +123,19 @@ internal fun ShareBackgroundSection(
 }
 
 @Composable
-private fun PhotoSwatchImage(background: ShareCardBackgroundUiModel) {
+private fun PhotoSwatchImage(
+    background: ShareCardBackgroundUiModel,
+    photo: ImageBitmap?,
+) {
     if (background is ShareCardBackgroundUiModel.Photo) {
-        Image(
-            modifier = Modifier.fillMaxSize(),
-            bitmap = background.image,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-        )
+        photo?.let { bitmap ->
+            Image(
+                modifier = Modifier.fillMaxSize(),
+                bitmap = bitmap,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+            )
+        }
     } else {
         val outlineColor = MaterialTheme.colorScheme.outline
         Box(
