@@ -45,8 +45,8 @@ class JsDevice internal constructor(
 )
 
 /*
- * Why: kind is "just_now", "minutes_ago", "hours_ago" (count says how many) or "older", whose day is in date as the
- * release notes' dates are.
+ * Why: the shared RelativeTime, for a device's last activity and a chat conversation's. kind is "just_now",
+ * "minutes_ago", "hours_ago" (count says how many) or "older", whose day is in date as the release notes' dates are.
  */
 class JsRelativeTime internal constructor(
     val kind: String,

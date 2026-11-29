@@ -74,6 +74,7 @@ private val emptyHistory = ChatHistoryUiState(
 )
 
 internal fun chatUiState(locale: String): ChatUiState = ChatUiState(
+    activeConversationId = "conversation",
     contextLabel = contextLabelByLocale.getValue(locale),
     messages = listOf(
         ChatMessageUiModel(

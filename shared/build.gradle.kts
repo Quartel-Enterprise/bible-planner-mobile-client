@@ -161,6 +161,8 @@ kotlin {
                 implementation(projects.core.date)
                 // Why: the annotations route the Profile tab opens, which commonMain reaches only through :core:navigation.
                 implementation(projects.feature.verse.annotations)
+                // Why: the AI chat route, which commonMain reaches only through :core:navigation.
+                implementation(projects.feature.chat)
                 // Why: the login warning and the login sync nudge, which commonMain reaches only through :core:navigation.
                 implementation(projects.feature.loginWarning)
                 implementation(projects.feature.loginSyncNudge)

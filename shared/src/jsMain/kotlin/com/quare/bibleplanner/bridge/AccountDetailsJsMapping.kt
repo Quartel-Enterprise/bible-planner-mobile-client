@@ -52,7 +52,8 @@ private fun DeviceUiModel.toJs(): JsDevice = JsDevice(
     isSigningOut = isSigningOut,
 )
 
-private fun RelativeTime.toJs(): JsRelativeTime = when (this) {
+// Why: internal, since the chat history dates its conversations the same way.
+internal fun RelativeTime.toJs(): JsRelativeTime = when (this) {
     RelativeTime.JustNow -> JsRelativeTime(
         kind = "just_now",
         count = null,
