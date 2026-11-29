@@ -1,10 +1,7 @@
 package com.quare.bibleplanner.nativeui
 
 import com.quare.bibleplanner.core.profile.domain.model.AvatarSource
-import com.quare.bibleplanner.core.profile.domain.model.photoBytes
 import com.quare.bibleplanner.core.profile.domain.model.photoUrl
-import com.quare.bibleplanner.core.utils.toNSData
-import platform.Foundation.NSData
 import software.quare.loadable.Loadable
 import software.quare.loadable.valueOrNull
 
@@ -18,9 +15,7 @@ object NativeLoadable {
     fun isLoading(loadable: Loadable<*>): Boolean = loadable is Loadable.Loading
 }
 
-// Why: a photo picked but not uploaded yet is a Kotlin ByteArray, which Swift needs as Data to draw it.
+// Why: AvatarSource.Remote's url is reached through an extension Swift would only see by a generated name.
 object NativeAvatar {
     fun getPhotoUrl(avatar: AvatarSource): String? = avatar.photoUrl
-
-    fun getPhotoData(avatar: AvatarSource): NSData? = avatar.photoBytes?.takeIf { it.isNotEmpty() }?.toNSData()
 }
