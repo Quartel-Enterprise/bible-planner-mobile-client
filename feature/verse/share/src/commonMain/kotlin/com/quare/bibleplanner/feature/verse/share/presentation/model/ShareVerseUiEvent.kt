@@ -83,6 +83,11 @@ sealed interface ShareVerseUiEvent : UiEvent {
         )
     }
 
+    // Why: the UI reporting that the photo's pixels didn't decode, not a user action.
+    data object OnPhotoDecodeFailed : ShareVerseUiEvent {
+        override val analytics: EventAnalytics = EventAnalytics.NotTracked
+    }
+
     data object OnStreakToggleClick : ShareVerseUiEvent {
         override val analytics: EventAnalytics = EventAnalytics.Track.Manual(
             AnalyticsEventNames.VERSE_SHARE_STREAK_TOGGLED,

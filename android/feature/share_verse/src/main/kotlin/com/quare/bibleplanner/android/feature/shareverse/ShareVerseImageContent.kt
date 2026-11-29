@@ -35,6 +35,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
@@ -42,7 +43,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.sheet.AppModalBottomSheet
+import com.quare.bibleplanner.core.image.DecodedImage
 import com.quare.bibleplanner.core.image.encodeToPng
+import com.quare.bibleplanner.core.image.rememberDecodedImage
+import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardBackgroundUiModel
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareVerseUiEvent
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareVerseUiState
 import com.quare.bibleplanner.ui.theme.font.ShareCardFont
@@ -75,10 +79,12 @@ internal fun ShareVerseImageContent(
     ) {
         // Why: the sheet is its own window, so the layer must come from the context of the window that draws the card.
         val graphicsLayer = rememberGraphicsLayer()
+        val photo = rememberPhotoBackground(uiState.background, onEvent)
         ShareActionGuardEffect(guard = actionGuard)
         if (isWideLayout) {
             ShareImageWideLayout(
                 uiState = uiState,
+                photo = photo,
                 graphicsLayer = graphicsLayer,
                 actionGuard = actionGuard,
                 onEvent = onEvent,
@@ -86,6 +92,7 @@ internal fun ShareVerseImageContent(
         } else {
             ShareImageNarrowLayout(
                 uiState = uiState,
+                photo = photo,
                 graphicsLayer = graphicsLayer,
                 actionGuard = actionGuard,
                 onEvent = onEvent,
@@ -97,6 +104,7 @@ internal fun ShareVerseImageContent(
 @Composable
 private fun ShareImageNarrowLayout(
     uiState: ShareVerseUiState,
+    photo: DecodedImage?,
     graphicsLayer: GraphicsLayer,
     actionGuard: ShareActionGuard,
     onEvent: (ShareVerseUiEvent) -> Unit,
@@ -109,6 +117,7 @@ private fun ShareImageNarrowLayout(
         CapturedShareCard(
             modifier = Modifier.width(cardWidth),
             uiState = uiState,
+            photo = photo?.bitmapOrNull,
             graphicsLayer = graphicsLayer,
         )
         CardTogglesRow(
@@ -121,11 +130,12 @@ private fun ShareImageNarrowLayout(
         )
         ShareBackgroundSection(
             uiState = uiState,
+            photo = photo?.bitmapOrNull,
             onEvent = onEvent,
         )
         ShareActionsRow(
             modifier = Modifier.fillMaxWidth(),
-            isReady = uiState.isReady,
+            isReady = isCaptureReady(uiState, photo),
             graphicsLayer = graphicsLayer,
             actionGuard = actionGuard,
             onEvent = onEvent,
@@ -137,6 +147,7 @@ private fun ShareImageNarrowLayout(
 @Composable
 private fun ShareImageWideLayout(
     uiState: ShareVerseUiState,
+    photo: DecodedImage?,
     graphicsLayer: GraphicsLayer,
     actionGuard: ShareActionGuard,
     onEvent: (ShareVerseUiEvent) -> Unit,
@@ -152,6 +163,7 @@ private fun ShareImageWideLayout(
             CapturedShareCard(
                 modifier = Modifier.width(cardWidth),
                 uiState = uiState,
+                photo = photo?.bitmapOrNull,
                 graphicsLayer = graphicsLayer,
             )
         }
@@ -178,13 +190,14 @@ private fun ShareImageWideLayout(
             ShareBackgroundSection(
                 modifier = Modifier.padding(top = 16.dp),
                 uiState = uiState,
+                photo = photo?.bitmapOrNull,
                 onEvent = onEvent,
             )
             ShareActionsRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 18.dp),
-                isReady = uiState.isReady,
+                isReady = isCaptureReady(uiState, photo),
                 graphicsLayer = graphicsLayer,
                 actionGuard = actionGuard,
                 onEvent = onEvent,
@@ -196,6 +209,7 @@ private fun ShareImageWideLayout(
 @Composable
 private fun CapturedShareCard(
     uiState: ShareVerseUiState,
+    photo: ImageBitmap?,
     graphicsLayer: GraphicsLayer,
     modifier: Modifier = Modifier,
 ) {
@@ -205,6 +219,7 @@ private fun CapturedShareCard(
             drawLayer(graphicsLayer)
         },
         uiState = uiState,
+        photo = photo,
     )
 }
 
@@ -383,3 +398,18 @@ private suspend fun GraphicsLayer.createPng(): Result<ByteArray> = runCatching {
     val imageBitmap = toImageBitmap()
     withContext(Dispatchers.Default) { imageBitmap.encodeToPng() }
 }.onFailure { exception -> if (exception is CancellationException) throw exception }
+
+// Why: one decode per screen, shared by the card and its swatch; a photo that fails to decode is reported back.
+@Composable
+private fun rememberPhotoBackground(
+    background: ShareCardBackgroundUiModel,
+    onEvent: (ShareVerseUiEvent) -> Unit,
+): DecodedImage? = (background as? ShareCardBackgroundUiModel.Photo)?.let { photo ->
+    rememberDecodedImage(photo.image) { onEvent(ShareVerseUiEvent.OnPhotoDecodeFailed) }
+}
+
+// Why: capturing the card before its photo decodes would share it without the photo.
+private fun isCaptureReady(
+    uiState: ShareVerseUiState,
+    photo: DecodedImage?,
+): Boolean = uiState.isReady && (photo == null || photo is DecodedImage.Ready)

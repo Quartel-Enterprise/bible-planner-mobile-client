@@ -149,6 +149,15 @@ describe('NavigationHost', () => {
     }
   })
 
+  it('draws the share sheet and the image composer it opens over the screen below them', () => {
+    renderHost([aRoute('main'), aRoute('share_verse'), aRoute('share_verse_image')])
+
+    expect(visibleHeadings()).toEqual(['main'])
+    for (const kind of ['share_verse', 'share_verse_image']) {
+      expect(screen.getByRole('dialog', { name: kind })).toBeTruthy()
+    }
+  })
+
   it('keeps a screen as it was while another covers it', () => {
     const { rerender } = renderHost([aRoute('main')])
     fireEvent.click(screen.getByRole('button', { name: 'Open from main' }))

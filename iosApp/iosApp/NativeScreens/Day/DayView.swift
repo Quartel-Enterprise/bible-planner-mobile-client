@@ -42,6 +42,11 @@ private struct DayContent: View {
     let model: DayScreenModel
     let strings: DayText
 
+    /// The study card's text, in the same in-app language as the day's.
+    private var studyStrings: StudyText {
+        StudyText(localization: strings.localization, bookNames: [:])
+    }
+
     @FocusState private var isNotesFocused: Bool
 
     var body: some View {
@@ -69,11 +74,11 @@ private struct DayContent: View {
     private func list(loaded: DayUiStateLoaded) -> some View {
         List {
             summarySection(loaded: loaded)
-            passagesSection(loaded: loaded)
             if !model.isWide {
                 // On wide screens the study opens in the panel beside this one instead.
-                studySection
+                DayStudyCardSection(model: model.studyCard, strings: studyStrings)
             }
+            passagesSection(loaded: loaded)
             if loaded.day.isRead {
                 completedDateSection(loaded: loaded)
             }
@@ -140,32 +145,6 @@ private struct DayContent: View {
                 )
                 .contentTransition(.symbolEffect(.replace))
             }
-        }
-    }
-
-    private var studySection: some View {
-        Section {
-            Button {
-                model.send(DayUiEventOnDayStudyNavigate.shared)
-            } label: {
-                HStack {
-                    Label {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(strings.text("study_title"))
-                                .foregroundStyle(.primary)
-                            Text(strings.text("study_subtitle"))
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
-                    } icon: {
-                        Image(systemName: "text.book.closed")
-                    }
-                    Spacer(minLength: 8)
-                    DisclosureChevron()
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
         }
     }
 

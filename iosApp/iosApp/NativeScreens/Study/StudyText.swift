@@ -130,6 +130,13 @@ struct StudyText: Equatable, LocalizedStringTable {
         return StudyBadgeText(text: format("quota_free", remainingFree), isAccent: false)
     }
 
+    /// Whether the badge waits for the free studies left: a study to generate for a reader without Pro, while the
+    /// quota loads, as the shared card shows a placeholder badge then.
+    func isDayBadgeLoading(_ card: DayStudyCardUiModel) -> Bool {
+        DayStudyCardModeKind(card.mode) == .generate && !card.isPro &&
+            NativeLoadable.shared.isLoading(loadable: card.quota)
+    }
+
     var dayPhases: [String] {
         [
             text("day_phase_reading"),
@@ -147,8 +154,34 @@ struct StudyText: Equatable, LocalizedStringTable {
         }
     }
 
+    /// The phase a day study is in, such as "Summarizing each chapter"; the last one past the end.
+    func dayPhase(index: Int) -> String {
+        let phases = dayPhases
+        return phases[min(max(index, 0), phases.count - 1)]
+    }
+
     func waitForGenerations(count: Int32) -> String {
         format("day_wait_for_generations", Int(count))
+    }
+
+    // MARK: Background generation
+
+    /// The header over several studies generating in the background: how many, and how many are ready.
+    func backgroundHeader(total: Int, done: Int) -> String {
+        if done >= total { return format("bg_header_done", total) }
+        if done > 0 { return format("bg_header_mixed", total, done) }
+        return format("bg_header_generating", total)
+    }
+
+    /// A job's title: the day's passages among several, or what happens to them for one.
+    func backgroundTitle(label: String, isMulti: Bool, isDone: Bool) -> String {
+        if isMulti { return label }
+        return format(isDone ? "bg_done_title" : "bg_generating_title", label)
+    }
+
+    func backgroundSubtitle(phaseIndex: Int, isMulti: Bool, isDone: Bool) -> String {
+        guard isDone else { return dayPhase(index: phaseIndex) }
+        return text(isMulti ? "bg_multi_done_subtitle" : "bg_done_subtitle")
     }
 
     /// The card's quota, which the shared model keeps in a `Loadable` the framework doesn't export.

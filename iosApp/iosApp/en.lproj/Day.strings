@@ -13,8 +13,6 @@
 "mark_passage_read" = "Mark %@ as read";
 "mark_passage_unread" = "Mark %@ as unread";
 "open_chapter_hint" = "Opens the chapter";
-"study_title" = "Daily study";
-"study_subtitle" = "Overview of this day's passages";
 "planned_read_date" = "Planned Read Date";
 "completed_date" = "Completed Date";
 "no_date_set" = "No date set";

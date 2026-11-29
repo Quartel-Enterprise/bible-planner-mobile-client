@@ -20,7 +20,13 @@ The migration is incremental: each step is a series of small pull requests, and 
 platform after each one.
 
 1. **Shared foundation.** ViewModels, `UiState`, `UiEvent` and `UiAction` become plain Kotlin with no Compose type
-   (no `StringResource`, `Color` or `ImageVector`: each UI maps an enum to its own text and icon).
+   (no `StringResource`, `Color` or `ImageVector`: each UI maps an enum to its own text and icon). A picture the
+   state carries, such as a picked photo, is an `EncodedImage` (`:core:image`): its encoded bytes and upright size,
+   read by `ReadEncodedImage`, which refuses files over a size limit. Each UI decodes it into its own image type, once
+   per screen: Compose with `rememberDecodedImage` (decoding, ready or failed), which caps it at 2048 px off the main
+   thread. The ViewModel only read the header, so a screen whose decode fails sends the ViewModel an
+   `On…DecodeFailed` event to fall back. Pixel work such as the avatar crop goes through `AvatarImageCropper`, which
+   takes and returns bytes.
    `:core:presentation` holds the bridge Swift and JS use to reach them (`FlowWatcher`, `Watch`, `ViewModelHolder`,
    see Blitz Split's [state management](https://github.com/Quartel-Enterprise/blitz-split-client/blob/main/docs/architecture/state-management.md#the-bridge)).
    Navigation becomes a shared back stack the ViewModels drive, which each UI draws. `:shared` becomes the
@@ -127,9 +133,15 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   `LocalIsWideLayout` through `NativeWideLayoutScreen.onWideLayoutChange`: the study panel opens beside the day by the
   root's width, which the SwiftUI screen can't measure from inside its pane. The reader and the studies get the width
   through the same interface, a `NativeScreen` that is also `NativeWideLayoutAware`, the one interface a sheet that
-  needs the width (the reader appearance) implements too, and `WideLayoutEffect` sends it. The day study card keeps its Compose
-  version, so the SwiftUI day opens the day study route from a row instead, and the analytics events only that card
-  sends say so. `DayUiState.Loaded` offers `passageRows` and `dayIndex`, since Swift doesn't see `:core:plan` and a
+  needs the width (the reader appearance) implements too, and `WideLayoutEffect` sends it. Each of these screens also gets the
+  width as it is built (`createDayScreen(route, isWide)` and the studies' factory functions), since `WideLayoutEffect`
+  only reaches it after the first frame: a study beside the other pane never shows its bar, and a wide day never shows
+  the study card. The day study card (`Day/DayStudyCardSection`) is drawn in SwiftUI too, on narrow screens only as in
+  Compose: `DayStudyCardModel` keeps `DayStudyViewModel`, builds it the first time the card shows and sends it
+  `OnStart` whenever the day's passages change, with the label from `NativeBookNames.loadReadingLabel`; the card's
+  actions reach `DayViewModel` as the same `DayUiEvent`s the Compose card sends (the study route, the paywall, the
+  login warning, and the offline and wait notices, which the day shows as an alert). While the quota loads, the badge
+  of a study to generate shows a redacted placeholder, here and in the day study's hero. `DayUiState.Loaded` offers `passageRows` and `dayIndex`, since Swift doesn't see `:core:plan` and a
   `Map` keyed by `Pair` reaches it with boxed keys.
 - The paywall (`Pro/PaywallView`) is a root route drawn the same way, with `NativeScreenContent`; a failed purchase
   shows an alert in place of the Compose snackbar. The sheets and dialogs around it (paywall teaser, study unlock,
@@ -187,6 +199,14 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   chapter study's Chat button floats at the bottom like the Compose FAB. The day study's notices (free limit reached,
   wait for other studies) go to the root's snackbar through `NativeSnackbar`, which also shows them beside the day,
   where the Compose pane had no snackbar host. A study generated before opens by itself, as the shared pane does.
+- The card that follows the day studies generating in the background (`Study/DayStudyBackgroundGenerationView`)
+  is drawn in SwiftUI over the shared root. `RootAppNavDisplay` draws whatever `NativeDayStudyBackgroundOverlay`
+  (`:core:navigation`) is bound in place of the shared overlay, handing it the root's wide layout, and iOS binds
+  `IosDayStudyBackgroundOverlay`, which places the card where the shared one goes (`DayStudyBackgroundCardLayout`:
+  bottom right on wide windows, above the tab bar on narrow ones) and hides the main FAB while it shows. A job's phase
+  reaches Swift as `DayStudyBackgroundGenerationUiState.phaseIndexOf`. A view hosted over the whole root would take every tap, so the card reports through
+  `NativeOverlayCardHost` whether it shows and how tall it is, and Compose hosts its view at that height only while
+  either says so: the card slides up once it knows its height, and slides away before it reports zero.
 - The AI chat (`Chat`) is a root route too. The screen sends the same `ChatUiEvent`s as Compose, so sending, retrying,
   the suggestions, the paywall from the locked composer and the login warning for a signed-out send all go through
   `ChatViewModel`, and its back button pops the route once through `NativeNavigator`, as the Compose entry does.
@@ -269,10 +289,10 @@ while it is on the stack, since a plain `object` route has no readable `toString
 `"verse_note"`, `"delete_highlight_color"`, `"add_notes_free_warning"`, `"chat"`, `"login"`, `"login_warning"`,
 `"login_sync_nudge"`, `"paywall"`, `"paywall_teaser"`, `"congrats"`, `"subscription_details"`, `"account_details"`,
 `"rename_device"`, `"edit_profile"`, `"edit_name"`, `"edit_photo_source"`, `"expanded_photo"`, `"logout"`,
-`"delete_account"`, `"delete_all_progress"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's
-arguments in the field named after its kind (`JsDayRoute`), which the screen's presenter takes back
-(`new DayPresenter(route.day)`), so TypeScript never builds a route itself. The presenters' ViewModels push and pop
-through the `Navigator` exactly as on the other
+`"delete_account"`, `"delete_all_progress"`, `"share_verse"`, `"share_verse_image"`, or `"unsupported"` for a route the
+web doesn't draw yet) and the route's arguments in the field named after its kind (`JsDayRoute`), which the screen's
+presenter takes back (`new DayPresenter(route.day)`), so TypeScript never builds a route itself. The presenters'
+ViewModels push and pop through the `Navigator` exactly as on the other
 platforms; the web never reports a wide layout, so the study opens as a screen of its own, as on a phone.
 `NavigationHost` keeps every entry mounted, as each keeps its ViewModel elsewhere, shows the top screen with the dialog
 routes above it (`delete_notes`, an alert dialog, and the routes the other UIs draw as sheets, a `SheetDialog` with a
@@ -309,8 +329,8 @@ The Profile tab's annotations row opens the annotations route (`src/features/ann
 `AnnotationsPresenter`): the search field stays visible as in the other UIs' wide layout, so the web never sends the
 search's open and close events; the book, period and item menus report opening and dismissal like Android's dropdowns,
 but not the close that follows a pick (`useReportedMenu`); the custom range is one form with two browser date inputs;
-and a passage opens the reader at its verses through the back stack, its note editor and the free notes warning as
-dialog routes, while sharing shows the placeholder until it is drawn. The day's ask the AI button (and the chapter and day studies, once drawn) open the AI
+and a passage opens the reader at its verses through the back stack, and its share sheet (below), note editor and
+free notes warning as dialog routes. The day's ask the AI button (and the chapter and day studies, once drawn) open the AI
 chat (`src/features/chat`, over `ChatPresenter`), which sends the same `ChatUiEvent`s as Compose, so sending, retrying,
 the suggestions, the paywall from the locked composer and the login warning for a signed-out send go through
 `ChatViewModel` (the routes the web doesn't draw yet show the placeholder), and its back button pops the stack like the
@@ -386,7 +406,22 @@ account deleted, name updated, a failed rename) goes to the app's snackbar (`Roo
 since a modal dialog hides everything outside it, a dialog that stays open (account details, the expanded photo)
 hosts that snackbar inside itself while it is open. The photo sheet and the expanded photo share
 `ProfilePhotoPresenter` and offer only what the web can finish, the provider's photo and removing the photo: picking a
-new one opens the shared crop route, whose state holds a Compose `ImageBitmap`, so they say it is only in the app.
+new one opens the shared crop route, which the web doesn't draw yet (and whose web `AvatarImageCropper` can't crop),
+so they say it is only in the app.
+
+The share routes are dialog routes too (`src/features/share-verse`, over `ShareVersePresenter`), each with its own
+`ShareVerseViewModel` as in Compose. The share sheet (`ShareVerseNavRoute`) shares the text through the Web Share API, or
+copies it where the browser has none, and opens the image composer (`ShareVerseImageNavRoute`). The composer's card is a
+Compose drawing captured to a PNG on the other platforms, so the web draws it on a canvas from the state's plain values
+(`shareCard.ts`: the preset colors the presenter maps from `ShareCardBackground`, the custom color's gradient as
+`ShareCardPaletteMapper` computes it, the share card fonts from the shared font folder, the logo from the feature's
+Compose resources), and one drawing serves the preview and the image. The PNG goes back to the ViewModel through
+`handleShareImageReady` and `handleDownloadImageReady`, which send the same `UiEvent`s as Compose, so the analytics stay
+the same, and the ViewModel's action shares it (with its files where the browser shares files, otherwise downloaded) or
+downloads it under the ViewModel's file name. Notices (copied, image saved) go to the app's snackbar, drawn inside the
+open sheet. The photo background is left out: `ShareVerseViewModel` decodes the picked photo into a Compose
+`ImageBitmap`, which the JS library can't do without Skia, so the web never sends `OnPhotoBackgroundClick` or
+`OnPhotoPicked`.
 
 ### SwiftUI sheets
 
@@ -432,7 +467,8 @@ through `NativeNavigator` (`:shared` `iosMain`). A message emitted as the route 
 name updated) goes to the root's snackbar through `NativeSnackbar`, with the text Swift resolved; one the route
 stays open for shows as an alert in it. The photo sheet opens the system photo picker or camera and writes the photo
 to a JPEG file, which `NativePhotoPicker` turns into the `PlatformFile` the shared crop route reads: the crop screen
-stays in Compose, since `CropPhotoUiState` holds a Compose `ImageBitmap`. Relative times and dates read
+keeps its Compose version for now, though `CropPhotoUiState` holds the photo as an `EncodedImage` a SwiftUI version
+can draw. Relative times and dates read
 `RelativeTime` and `DateRepresentation` through `RelativeDateText` (`Dates.strings`), and a Kotlin `Instant`
 through `NativeDates`.
 
@@ -440,8 +476,8 @@ The verse selection panel's routes take this path too: the delete highlight colo
 color dot is left out, since an alert has no room for one), whose deletion message goes to the root's snackbar
 through `NativeSnackbar`, and the share route (`ShareVerseNavRoute`, as text or as an image) is a page sheet that
 shares the text through the system share sheet. The image composer it opens (`ShareVerseImageNavRoute`) keeps its
-Compose version: its card is a Compose drawing captured to a PNG, and `ShareVerseUiState` holds the photo background
-as a Compose `ImageBitmap`, so the share sheet steps aside while the composer shows and comes back when it closes.
+Compose version: its card is a Compose drawing captured to a PNG (the photo background is an `EncodedImage` a SwiftUI
+version can draw), so the share sheet steps aside while the composer shows and comes back when it closes.
 The reader appearance, day reading complete and update prompt sheets are page sheets this way too; the day reading
 complete and update prompt routes carry values, so `IosNativeSheetEntries` matches them by type, like
 `RenameDeviceNavRoute`. The focused verse option shows only on wide layouts, so `NativeSheetContent` hands the root's

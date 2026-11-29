@@ -28,6 +28,11 @@ sealed interface CropPhotoUiEvent : UiEvent {
         override val analytics: EventAnalytics = EventAnalytics.NotTracked
     }
 
+    // Why: the UI reporting that the photo's pixels didn't decode, not a user action.
+    data object OnPhotoDecodeFailed : CropPhotoUiEvent {
+        override val analytics: EventAnalytics = EventAnalytics.NotTracked
+    }
+
     data object OnFlipHorizontalClick : CropPhotoUiEvent {
         override val analytics: EventAnalytics = EventAnalytics.Track.Automatic(
             name = AnalyticsEventNames.PROFILE_PHOTO_CROP_TRANSFORMED,

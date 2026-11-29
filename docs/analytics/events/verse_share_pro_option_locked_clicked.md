@@ -21,3 +21,4 @@ A user without Pro taps the multicoloured swatch, the photo swatch or Remove mar
 ## Notes
 
 - Always immediately followed by a navigation to the paywall teaser (`PaywallTeaserNavRoute` with reason `share_image_style`), whose subscribe button opens the paywall with source `share_image` — see [paywall_teaser_subscribe_clicked](paywall_teaser_subscribe_clicked.md).
+- The React web app leaves out the photo swatch (see [verse_share_photo_picker_opened](verse_share_photo_picker_opened.md)), so it never sends `option=photo`.
