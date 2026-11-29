@@ -285,13 +285,14 @@ JS analogue of `RootAppNavDisplay`: it has the stack follow the `Navigator`'s co
 exactly one), tracks the destination on top, and reports the entries as `JsRoute`s: an `id` (a number each route keeps
 while it is on the stack, since a plain `object` route has no readable `toString()` on JS), a `kind` (`"main"`, `"day"`,
 `"delete_notes"`, `"theme"`, `"app_language"`, `"contact_support"`, `"read"`, `"release_notes"`, `"bible_version"`,
-`"edit_plan_start_date"`, `"study_suggestion"`, `"reader_appearance"`, `"annotations"`, `"chat"`, `"login"`,
-`"login_warning"`, `"login_sync_nudge"`, `"paywall"`, `"paywall_teaser"`, `"congrats"`, `"subscription_details"`,
-`"account_details"`, `"rename_device"`, `"edit_profile"`, `"edit_name"`, `"edit_photo_source"`, `"expanded_photo"`,
-`"crop_photo"`, `"logout"`, `"delete_account"`, `"delete_all_progress"`, `"share_verse"`, `"share_verse_image"`, or `"unsupported"` for
-a route the web doesn't draw yet) and the route's arguments in the field named after its kind (`JsDayRoute`), which
-the screen's presenter takes back (`new DayPresenter(route.day)`), so TypeScript never builds a route itself. The
-presenters' ViewModels push and pop through the `Navigator` exactly as on the other
+`"edit_plan_start_date"`, `"study_suggestion"`, `"reader_appearance"`, `"annotations"`, `"chapter_study"`,
+`"day_study"`, `"chat"`, `"login"`, `"login_warning"`, `"login_sync_nudge"`, `"paywall"`, `"paywall_teaser"`,
+`"congrats"`, `"subscription_details"`, `"account_details"`, `"rename_device"`, `"edit_profile"`, `"edit_name"`,
+`"edit_photo_source"`, `"expanded_photo"`, `"crop_photo"`, `"logout"`, `"delete_account"`, `"delete_all_progress"`,
+`"share_verse"`, `"share_verse_image"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's
+arguments in the field named after its kind (`JsDayRoute`), which the screen's presenter takes back
+(`new DayPresenter(route.day)`), so TypeScript never builds a route itself. The presenters' ViewModels push and pop
+through the `Navigator` exactly as on the other
 platforms; the web never reports a wide layout, so the study opens as a screen of its own, as on a phone.
 `NavigationHost` keeps every entry mounted, as each keeps its ViewModel elsewhere, shows the top screen with the dialog
 routes above it (`delete_notes`, an alert dialog, and the routes the other UIs draw as sheets, a `SheetDialog` with a
@@ -358,6 +359,18 @@ in the page through the web graph's `InProcessBibleVersionDownloader`, the study
 web reader draws (no reading ruler or focused verse). The plan start date (`src/features/edit-plan-start-date`) is a
 dialog with the browser's date input, closed like the sheets while a screen pushed over it covers it
 (`useIsTopScreen`). Each sheet sends its first dismissal only (`useOnce`), since a second would pop the entry below.
+
+The chapter and day studies are screens too (route kinds `"chapter_study"` and `"day_study"`), opened from the reader's
+study button and card and from the day's study row. `ChapterStudyPresenter` and `DayStudyPresenter` word both heroes in
+one `JsStudyHero` (badge, subtitle and button keys, the same choices as the Compose heroes), so `src/features/study`
+draws the hero with its free quota or Pro badge and lock, the generation's phases, and the offline or generic error with
+its retry for both. The chapter study (`src/features/chapter-study`) shows the summary, context, outline (back to the
+reader at those verses, as on a phone), people and places, key verse with sharing, cross references (the reader at
+them), reflection questions and the AI disclaimer, with a chat button in its header; the day study
+(`src/features/day-study`) shows its summary, context and questions tabs, with the ask the AI entry, and its notices in a
+snackbar. A day study generated earlier opens on its own: `JsDayStudyState.shouldAutoOpen` carries the condition of the
+Compose pane's effect, and the screen sends the same card click. Sharing, the chat and the study unlock still show the
+placeholder, but every click sends its `UiEvent`, so analytics stay the same.
 
 The login and paywall routes are drawn too. The login sheet (`src/features/login`, over `LoginPresenter`) is a
 `SheetDialog` with a button per provider, the last try's error, the terms and Not now. The web graph's sign-in starter
