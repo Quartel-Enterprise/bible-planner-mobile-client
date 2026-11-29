@@ -128,9 +128,13 @@ private fun DayStudyPane(
     val generationError = state.generationError
     val cardState = state.card
     val mode = cardState.valueOrNull()?.mode
-    // Why: a study that already exists opens at once, so the panel never asks to view what it could show.
-    LaunchedEffect(mode, openStudy != null, generation != null, generationError) {
-        if (openStudy == null && generation == null && generationError == null && mode == DayStudyCardMode.VIEW) {
+    /*
+     * Why: a study that already exists opens at once, so the panel never asks to view what it could show; only once,
+     * since a second click while it opens would open it twice.
+     */
+    LaunchedEffect(mode, openStudy != null, generation != null, generationError, state.isOpeningStudy) {
+        val isIdle = openStudy == null && generation == null && generationError == null && !state.isOpeningStudy
+        if (isIdle && mode == DayStudyCardMode.VIEW) {
             onEvent(DayStudyRouteUiEvent.OnCardClick)
         }
     }

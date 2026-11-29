@@ -44,8 +44,10 @@ internal fun DayStudyPane(
     modifier: Modifier = Modifier,
 ) {
     val mode = cardState.valueOrNull()?.mode
-    LaunchedEffect(mode, openStudy != null, generation != null, generationError) {
-        if (openStudy == null && generation == null && generationError == null && mode == DayStudyCardMode.VIEW) {
+    // Why: a study that already exists opens at once, but only once: a second click while it opens would open it twice.
+    LaunchedEffect(mode, openStudy != null, generation != null, generationError, isOpeningStudy) {
+        val isIdle = openStudy == null && generation == null && generationError == null && !isOpeningStudy
+        if (isIdle && mode == DayStudyCardMode.VIEW) {
             onCardClick()
         }
     }
