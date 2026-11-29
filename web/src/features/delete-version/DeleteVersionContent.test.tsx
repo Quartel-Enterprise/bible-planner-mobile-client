@@ -20,17 +20,27 @@ describe('DeleteVersionContent', () => {
     expect(screen.queryByRole('status')).toBeNull()
   })
 
-  it('confirms once, ignoring a second click and a cancel until the deletion ends', () => {
+  it('confirms the deletion', () => {
     const events = fakeEvents()
     render(<DeleteVersionContent isDeleting={false} events={events} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
-    fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' })
 
     expect(events.handleConfirm).toHaveBeenCalledOnce()
     expect(events.handleCancel).not.toHaveBeenCalled()
+  })
+
+  it('takes no other answer while the deletion runs', () => {
+    const events = fakeEvents()
+    render(<DeleteVersionContent isDeleting events={events} />)
+
     expect(screen.getByRole('status').textContent).toBe('Loading')
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Delete' }).disabled).toBe(true)
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Cancel' }).disabled).toBe(true)
+    fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' })
+
+    expect(events.handleCancel).not.toHaveBeenCalled()
+    expect(events.handleConfirm).not.toHaveBeenCalled()
   })
 
   it('lets the user try again once a failed deletion ends', () => {
@@ -39,11 +49,24 @@ describe('DeleteVersionContent', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
 
     rerender(<DeleteVersionContent isDeleting events={events} />)
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Delete' }).disabled).toBe(true)
     rerender(<DeleteVersionContent isDeleting={false} events={events} />)
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
 
     expect(events.handleConfirm).toHaveBeenCalledTimes(2)
+  })
+
+  it('stays usable when a deletion fails before its deleting state is ever seen', () => {
+    const events = fakeEvents()
+    render(<DeleteVersionContent isDeleting={false} events={events} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Delete' }).disabled).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' })
+    expect(events.handleConfirm).toHaveBeenCalledTimes(2)
+    expect(events.handleCancel).toHaveBeenCalledOnce()
   })
 
   it('cancels from its button or Escape, once', () => {

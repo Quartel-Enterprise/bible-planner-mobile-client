@@ -30,7 +30,8 @@ class JsDonationAddress internal constructor(
 /*
  * Why: the ways to support the project, a dialog route the Profile tab opens. React reaches its ViewModel through this
  * presenter, which maps its state to exported types and clears its ViewModelHolder on dispose(). The ViewModel hands
- * over what to copy and the link to open, and opens the PIX QR code through the shared back stack.
+ * over the link to open and opens the PIX QR code through the shared back stack. The web copies an address itself,
+ * within the click, as the clipboard wants a user gesture, so it doesn't watch the ViewModel's copy action.
  */
 class DonationPresenter {
     private val holder = ViewModelHolder(DonationViewModel::class) { KoinPlatform.getKoin().get() }
@@ -38,10 +39,6 @@ class DonationPresenter {
     fun observeState(onChange: (JsDonationState) -> Unit): JsWatch {
         val watch = holder.viewModel.stateWatcher.observe { state -> onChange(state.toJs()) }
         return JsWatch(watch::cancel)
-    }
-
-    fun observeCopy(onCopy: (String) -> Unit): JsWatch = observeAction { action ->
-        if (action is DonationUiAction.Copy) onCopy(action.text)
     }
 
     fun observeOpenUrl(onOpenUrl: (String) -> Unit): JsWatch = observeAction { action ->

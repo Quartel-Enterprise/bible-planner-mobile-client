@@ -15,7 +15,7 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { LoadingState } from '@/components/LoadingState'
 import { SheetDialog } from '@/components/SheetDialog'
@@ -61,10 +61,21 @@ function MethodHeader({ section }: { section: DonationSectionKey }) {
   )
 }
 
-function CopyRow({ type, state, events }: { type: DonationTypeKey; state: DonationState; events: DonationEvents }) {
+/** Copies an address, resolving to whether the browser copied it; copyText, or a test's fake. */
+export type CopyText = (text: string) => Promise<boolean>
+
+interface CopyProps {
+  state: DonationState
+  events: DonationEvents
+  /** The type the browser last copied, so a row says "copied" only after a real copy. */
+  copiedType: string | null
+  onCopy: (type: DonationTypeKey, address: string) => void
+}
+
+function CopyRow({ type, state, copiedType, onCopy }: CopyProps & { type: DonationTypeKey }) {
   const { donation: strings } = useMessages()
   const address = state.addresses.find((entry) => entry.type === type)?.address ?? ''
-  const isCopied = state.copiedType === type
+  const isCopied = state.copiedType === type && copiedType === type
   const Icon = typeIcons[type]
   return (
     <button
@@ -72,7 +83,7 @@ function CopyRow({ type, state, events }: { type: DonationTypeKey; state: Donati
       title={strings.copyHint}
       className={cn(rowClassName, isCopied && 'bg-primary/10')}
       onClick={() => {
-        events.handleCopy(type)
+        onCopy(type, address)
       }}
     >
       {Icon ? <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" /> : <span className="size-5" />}
@@ -129,9 +140,10 @@ function ExpandableSection({
   )
 }
 
-function Section({ section, state, events }: { section: string; state: DonationState; events: DonationEvents }) {
+function Section({ section, ...props }: CopyProps & { section: string }) {
   const { donation: strings } = useMessages()
-  const copyRow = (type: DonationTypeKey) => <CopyRow type={type} state={state} events={events} />
+  const { state, events } = props
+  const copyRow = (type: DonationTypeKey) => <CopyRow type={type} {...props} />
   switch (section) {
     case 'bitcoin':
       return (
@@ -206,9 +218,32 @@ function Section({ section, state, events }: { section: string; state: DonationS
  * Why: the ways to support the project, a dialog route. It stays open until its ViewModel pops it, so Done, "Maybe
  * later", Escape and a click outside only send the dismiss event, once, since a second would pop the screen below.
  */
-export function DonationContent({ state, events }: { state: DonationState | null; events: DonationEvents }) {
+export function DonationContent({
+  state,
+  events,
+  copy,
+}: {
+  state: DonationState | null
+  events: DonationEvents
+  copy: CopyText
+}) {
   const { donation: strings } = useMessages()
   const once = useOnce()
+  const [copiedType, setCopiedType] = useState<string | null>(null)
+  /*
+   * Why: the ViewModel marks a type copied (and tracks it) as soon as it is clicked, but the browser may refuse the
+   * copy. The web copies within the click itself, as the clipboard wants a user gesture, and a row says "copied" only
+   * once the copy succeeded. A click on the row already copied only clears the mark, as in the ViewModel.
+   */
+  const handleCopy = (type: DonationTypeKey, address: string) => {
+    const isClearing = state?.copiedType === type
+    events.handleCopy(type)
+    setCopiedType(null)
+    if (isClearing) return
+    void copy(address).then((isCopied) => {
+      if (isCopied) setCopiedType(type)
+    })
+  }
   const dismiss = () => {
     once(() => {
       events.handleDismiss()
@@ -221,7 +256,16 @@ export function DonationContent({ state, events }: { state: DonationState | null
         <p className="text-sm text-muted-foreground">{strings.description}</p>
       </div>
       {state ? (
-        state.sections.map((section) => <Section key={section} section={section} state={state} events={events} />)
+        state.sections.map((section) => (
+          <Section
+            key={section}
+            section={section}
+            state={state}
+            events={events}
+            copiedType={copiedType}
+            onCopy={handleCopy}
+          />
+        ))
       ) : (
         <LoadingState />
       )}

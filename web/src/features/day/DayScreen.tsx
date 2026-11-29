@@ -1,11 +1,12 @@
 import { DayPresenter, loadBookNames, type JsDayLoaded, type JsDayMessage, type JsDayRoute } from 'bibleplanner-shared'
-import { useCallback, useRef, useState } from 'react'
+import { useRef } from 'react'
 
 import { LoadingState } from '@/components/LoadingState'
-import { Snackbar, type SnackbarMessage } from '@/components/Snackbar'
+import { Snackbar } from '@/components/Snackbar'
 import { useAction, usePresenter, useWatch } from '@/bridge/usePresenter'
 import { useBookNames } from '@/bridge/useBookNames'
 import { useMessages } from '@/i18n/I18nProvider'
+import { useSnackbarMessage } from '@/lib/useSnackbarMessage'
 import { DayContent } from './DayContent'
 import { messageText } from './format'
 
@@ -18,19 +19,14 @@ export function DayScreen({ route }: { route: JsDayRoute }) {
   )
   const bookNames = useBookNames(loadBookNames)
   const notesRef = useRef<HTMLTextAreaElement>(null)
-  const [message, setMessage] = useState<SnackbarMessage | null>(null)
-  const lastMessageId = useRef(0)
-  const dismissMessage = useCallback(() => {
-    setMessage(null)
-  }, [])
+  const [message, showMessage, dismissMessage] = useSnackbarMessage()
   useAction<DayPresenter, JsDayMessage>(
     presenter,
     (p, onMessage) => p.observeMessage(onMessage),
     (dayMessage) => {
       const text = messageText(dayMessage, strings.day)
       if (text === null) return
-      lastMessageId.current += 1
-      setMessage({ id: lastMessageId.current, text })
+      showMessage(text)
     },
   )
   useAction(

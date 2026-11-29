@@ -1,5 +1,5 @@
 import { CircleCheck, Crown, LockOpen, Sparkles, X, Zap } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
@@ -14,10 +14,40 @@ import type { DayReadingCompleteEvents, DayReadingCompleteState, StudyCta } from
 interface Props {
   /** null while the day loads. */
   state: DayReadingCompleteState | null
-  bookNames: BookNames
+  /** null while the names load, so the study isn't titled with raw BookIds. */
+  bookNames: BookNames | null
+  /** How many offline notices the ViewModel has reported; a new one lets the study button be clicked again. */
+  offlineNoticeCount: number
   events: DayReadingCompleteEvents
   /** What shows over the sheet, such as its snackbar. */
   children?: ReactNode
+}
+
+const noBookNames: BookNames = new Map()
+
+/*
+ * Why: a study button click opens the paywall, the rewarded unlock or the login warning over the sheet, or replaces it
+ * with the study once the connectivity check passes. While one click is handled a second would push the paywall twice,
+ * and a dismissal would pop the sheet before the study replaces the reader below it. So one click is handled at a time,
+ * and the sheet takes no dismissal meanwhile; the guard clears when the ViewModel reports it is offline, or when the
+ * sheet is the top screen again after what the click opened over it is closed.
+ */
+function useCtaGuard(
+  isTop: boolean,
+  offlineNoticeCount: number,
+): [isHandling: boolean, run: (action: () => void) => void] {
+  const [isHandling, setHandling] = useState(false)
+  const [seen, setSeen] = useState({ isTop, offlineNoticeCount })
+  if (seen.isTop !== isTop || seen.offlineNoticeCount !== offlineNoticeCount) {
+    setSeen({ isTop, offlineNoticeCount })
+    if (isTop) setHandling(false)
+  }
+  const run = (action: () => void) => {
+    if (isHandling) return
+    setHandling(true)
+    action()
+  }
+  return [isHandling, run]
 }
 
 function CtaIcon({ cta }: { cta: StudyCta }) {
@@ -28,12 +58,14 @@ function CtaIcon({ cta }: { cta: StudyCta }) {
 function Loaded({
   state,
   label,
-  events,
+  isCtaEnabled,
+  onCtaClick,
   onNeverShow,
 }: {
   state: DayReadingCompleteState
   label: string
-  events: DayReadingCompleteEvents
+  isCtaEnabled: boolean
+  onCtaClick: () => void
   onNeverShow: () => void
 }) {
   const { dayReadingComplete: strings, loading } = useMessages()
@@ -60,9 +92,8 @@ function Loaded({
           <Button
             size="lg"
             className="mt-2 w-full"
-            onClick={() => {
-              events.handleCtaClick(label)
-            }}
+            disabled={!isCtaEnabled}
+            onClick={onCtaClick}
           >
             <CtaIcon cta={cta} />
             {/* Why: by the timing alone, as the other UIs word the button, even when the planned day is unknown. */}
@@ -93,16 +124,20 @@ function Loaded({
  * (closed, turned off for good, or replaced by the study), so closing only sends events, and the first of the two that
  * pop it is the only one sent, since a second would pop the reader below.
  */
-export function DayReadingCompleteContent({ state, bookNames, events, children }: Props) {
+export function DayReadingCompleteContent({ state, bookNames, offlineNoticeCount, events, children }: Props) {
   const { dayReadingComplete: strings, loading } = useMessages()
   const isTop = useIsTopScreen()
   const once = useOnce()
+  const [isCtaHandling, runCta] = useCtaGuard(isTop, offlineNoticeCount)
+  const label = state ? readingLabel(state.passages, bookNames ?? noBookNames) : ''
   const dismiss = () => {
+    if (isCtaHandling) return
     once(() => {
       events.handleDismiss()
     })
   }
   const neverShow = () => {
+    if (isCtaHandling) return
     once(() => {
       events.handleNeverShowAgain()
     })
@@ -129,7 +164,18 @@ export function DayReadingCompleteContent({ state, bookNames, events, children }
           <X aria-hidden />
         </Button>
         {state ? (
-          <Loaded state={state} label={readingLabel(state.passages, bookNames)} events={events} onNeverShow={neverShow} />
+          <Loaded
+            state={state}
+            label={label}
+            isCtaEnabled={bookNames !== null && !isCtaHandling}
+            onCtaClick={() => {
+              if (bookNames === null) return
+              runCta(() => {
+                events.handleCtaClick(label)
+              })
+            }}
+            onNeverShow={neverShow}
+          />
         ) : (
           <>
             <DialogTitle className="sr-only">{loading}</DialogTitle>

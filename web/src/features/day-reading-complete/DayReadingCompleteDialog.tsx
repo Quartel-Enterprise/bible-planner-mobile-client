@@ -4,13 +4,15 @@ import {
   type JsDayReadingCompleteRoute,
   type JsDayReadingCompleteState,
 } from 'bibleplanner-shared'
-import { useCallback, useRef, useState } from 'react'
+import { useState } from 'react'
 
 import { useBookNames } from '@/bridge/useBookNames'
+import { useLoaded } from '@/bridge/useLoaded'
 import { useAction, usePresenter, useWatch } from '@/bridge/usePresenter'
 import { useRootSnackbar } from '@/components/RootSnackbar'
-import { Snackbar, type SnackbarMessage } from '@/components/Snackbar'
+import { Snackbar } from '@/components/Snackbar'
 import { useMessages } from '@/i18n/I18nProvider'
+import { useSnackbarMessage } from '@/lib/useSnackbarMessage'
 import { DayReadingCompleteContent } from './DayReadingCompleteContent'
 import { messageText } from './format'
 
@@ -26,12 +28,11 @@ export function DayReadingCompleteDialog({ route }: { route: JsDayReadingComplet
     p.observeState(onChange),
   )
   const bookNames = useBookNames(loadBookNames)
+  // Why: the same cached read as useBookNames; null until it delivers (names, or none if the read failed).
+  const haveBookNamesLoaded = useLoaded(loadBookNames) !== null
   const showRootSnackbar = useRootSnackbar()
-  const [message, setMessage] = useState<SnackbarMessage | null>(null)
-  const lastMessageId = useRef(0)
-  const dismissMessage = useCallback(() => {
-    setMessage(null)
-  }, [])
+  const [message, showMessage, dismissMessage] = useSnackbarMessage()
+  const [offlineNoticeCount, setOfflineNoticeCount] = useState(0)
   useAction<DayReadingCompletePresenter, string>(
     presenter,
     (p, onMessage) => p.observeMessage(onMessage),
@@ -42,13 +43,18 @@ export function DayReadingCompleteDialog({ route }: { route: JsDayReadingComplet
         showRootSnackbar(text)
         return
       }
-      lastMessageId.current += 1
-      setMessage({ id: lastMessageId.current, text })
+      showMessage(text)
+      setOfflineNoticeCount((count) => count + 1)
     },
   )
   if (!presenter) return null
   return (
-    <DayReadingCompleteContent state={state ?? null} bookNames={bookNames} events={presenter}>
+    <DayReadingCompleteContent
+      state={state ?? null}
+      bookNames={haveBookNamesLoaded ? bookNames : null}
+      offlineNoticeCount={offlineNoticeCount}
+      events={presenter}
+    >
       <Snackbar message={message} dismissLabel={strings.ok} onDismiss={dismissMessage} />
     </DayReadingCompleteContent>
   )

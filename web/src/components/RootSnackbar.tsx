@@ -1,7 +1,8 @@
-import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import { Snackbar, type SnackbarMessage } from '@/components/Snackbar'
 import { useMessages } from '@/i18n/I18nProvider'
+import { useSnackbarMessage } from '@/lib/useSnackbarMessage'
 
 interface RootSnackbarValue {
   message: SnackbarMessage | null
@@ -25,16 +26,8 @@ const ShowMessageContext = createContext<((text: string) => void) | null>(null)
  */
 export function RootSnackbarProvider({ children }: { children: ReactNode }) {
   const { account: strings } = useMessages()
-  const [message, setMessage] = useState<SnackbarMessage | null>(null)
+  const [message, show, dismiss] = useSnackbarMessage()
   const [hosts, setHosts] = useState<readonly symbol[]>([])
-  const lastId = useRef(0)
-  const show = useCallback((text: string) => {
-    lastId.current += 1
-    setMessage({ id: lastId.current, text })
-  }, [])
-  const dismiss = useCallback(() => {
-    setMessage(null)
-  }, [])
   const addHost = useCallback((host: symbol) => {
     setHosts((current) => [...current, host])
     return () => {

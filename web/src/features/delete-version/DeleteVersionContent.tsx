@@ -1,5 +1,3 @@
-import { useState } from 'react'
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,37 +19,18 @@ export interface DeleteVersionEvents {
 }
 
 /*
- * Why: confirms only once per attempt. A click waits for the ViewModel's deleting state, and only its end without the
- * route popping (the deletion failed) lets the user try again, so a double click never deletes twice and pops twice.
- */
-function useConfirmGuard(isDeleting: boolean): [isBusy: boolean, confirm: (action: () => void) => void] {
-  const [isPending, setPending] = useState(false)
-  const [wasDeleting, setWasDeleting] = useState(isDeleting)
-  if (wasDeleting !== isDeleting) {
-    setWasDeleting(isDeleting)
-    if (!isDeleting) setPending(false)
-  }
-  const isBusy = isPending || isDeleting
-  const confirm = (action: () => void) => {
-    if (isBusy) return
-    setPending(true)
-    action()
-  }
-  return [isBusy, confirm]
-}
-
-/*
  * Why: a dialog route over the Bible version sheet. It stays open until its ViewModel pops it, once the download is
  * deleted or on cancel, so its buttons and Escape only send events; while the deletion runs it says so and takes no
- * other answer, and cancel is sent once, since a second would pop the sheet below.
+ * other answer, and cancel is sent once, since a second would pop the sheet below. A second confirm before the deleting
+ * state arrives is the ViewModel's to ignore, so a deletion that fails before that state is ever seen leaves nothing
+ * locked here.
  */
 export function DeleteVersionContent({ isDeleting, events }: { isDeleting: boolean; events: DeleteVersionEvents }) {
   const { deleteVersion: strings, loading } = useMessages()
   const isTop = useIsTopScreen()
   const cancelOnce = useOnce()
-  const [isBusy, confirm] = useConfirmGuard(isDeleting)
   const cancel = () => {
-    if (isBusy) return
+    if (isDeleting) return
     cancelOnce(() => {
       events.handleCancel()
     })
@@ -68,14 +47,14 @@ export function DeleteVersionContent({ isDeleting, events }: { isDeleting: boole
           <AlertDialogTitle>{strings.title}</AlertDialogTitle>
           <AlertDialogDescription>{strings.message}</AlertDialogDescription>
         </AlertDialogHeader>
-        {isBusy && (
+        {isDeleting && (
           <p role="status" className="text-sm text-muted-foreground">
             {loading}
           </p>
         )}
         <AlertDialogFooter>
           <AlertDialogCancel
-            disabled={isBusy}
+            disabled={isDeleting}
             onClick={(event) => {
               event.preventDefault()
               cancel()
@@ -84,13 +63,11 @@ export function DeleteVersionContent({ isDeleting, events }: { isDeleting: boole
             {strings.cancel}
           </AlertDialogCancel>
           <AlertDialogAction
-            disabled={isBusy}
+            disabled={isDeleting}
             className="bg-destructive text-white hover:bg-destructive/90"
             onClick={(event) => {
               event.preventDefault()
-              confirm(() => {
-                events.handleConfirm()
-              })
+              if (!isDeleting) events.handleConfirm()
             }}
           >
             {strings.confirm}

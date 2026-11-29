@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { I18nProvider } from '@/i18n/I18nProvider'
@@ -35,10 +35,15 @@ function aState(overrides: Partial<DonationState> = {}): DonationState {
   }
 }
 
+const copied = () => Promise.resolve(true)
+
 function renderContent(state: DonationState | null, events = fakeEvents()) {
-  render(<DonationContent state={state} events={events} />)
+  render(<DonationContent state={state} events={events} copy={copied} />)
   return events
 }
+
+const onChain = { name: /^On-chain\s*bc1-address/ }
+const onChainCopied = { name: /^On-chain\s*Address copied/ }
 
 describe('DonationContent', () => {
   it('shows a loading status until the sheet’s state arrives', () => {
@@ -72,15 +77,58 @@ describe('DonationContent', () => {
     expect(events.handleTogglePix).toHaveBeenCalledOnce()
   })
 
-  it('copies an expanded section’s addresses, showing the one copied', () => {
-    const events = renderContent(aState({ isBitcoinExpanded: true, copiedType: 'btc_lightning' }))
+  it('copies an address within the click, saying so once the browser copied it', async () => {
+    const events = fakeEvents()
+    const copy = vi.fn<(text: string) => Promise<boolean>>(() => Promise.resolve(true))
+    const expanded = aState({ isBitcoinExpanded: true })
+    const { rerender } = render(<DonationContent state={expanded} events={events} copy={copy} />)
 
     expect(screen.getByRole('button', { name: /Bitcoin/, expanded: true })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /^On-chain\s*bc1-address/ })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /^Lightning Network\s*Address copied/ })).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: /^On-chain\s*bc1-address/ }))
-
+    fireEvent.click(screen.getByRole('button', onChain))
+    expect(copy).toHaveBeenCalledWith('bc1-address')
     expect(events.handleCopy).toHaveBeenCalledWith('btc_onchain')
+    // Why: the ViewModel marks it copied at once, before the browser has answered.
+    rerender(<DonationContent state={{ ...expanded, copiedType: 'btc_onchain' }} events={events} copy={copy} />)
+    expect(screen.queryByRole('button', onChainCopied)).toBeNull()
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(screen.getByRole('button', onChainCopied)).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^Lightning Network\s*lnurl-address/ })).toBeTruthy()
+  })
+
+  it('doesn’t say copied when the browser refused to copy', async () => {
+    const events = fakeEvents()
+    const refused = () => Promise.resolve(false)
+    const expanded = aState({ isBitcoinExpanded: true })
+    const { rerender } = render(<DonationContent state={expanded} events={events} copy={refused} />)
+
+    fireEvent.click(screen.getByRole('button', onChain))
+    rerender(<DonationContent state={{ ...expanded, copiedType: 'btc_onchain' }} events={events} copy={refused} />)
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(screen.queryByRole('button', onChainCopied)).toBeNull()
+    expect(screen.getByRole('button', onChain)).toBeTruthy()
+  })
+
+  it('only clears the mark when the row already copied is clicked', async () => {
+    const events = fakeEvents()
+    const copy = vi.fn<(text: string) => Promise<boolean>>(() => Promise.resolve(true))
+    const expanded = aState({ isBitcoinExpanded: true })
+    const { rerender } = render(<DonationContent state={expanded} events={events} copy={copy} />)
+    fireEvent.click(screen.getByRole('button', onChain))
+    rerender(<DonationContent state={{ ...expanded, copiedType: 'btc_onchain' }} events={events} copy={copy} />)
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    fireEvent.click(screen.getByRole('button', onChainCopied))
+
+    expect(copy).toHaveBeenCalledOnce()
+    expect(events.handleCopy).toHaveBeenCalledTimes(2)
   })
 
   it('copies the PIX key and opens its QR code', () => {
@@ -114,7 +162,7 @@ describe('DonationContent', () => {
   it('shows its strings in the provider locale', () => {
     render(
       <I18nProvider locale="pt-BR">
-        <DonationContent state={aState()} events={fakeEvents()} />
+        <DonationContent state={aState()} events={fakeEvents()} copy={copied} />
       </I18nProvider>,
     )
 

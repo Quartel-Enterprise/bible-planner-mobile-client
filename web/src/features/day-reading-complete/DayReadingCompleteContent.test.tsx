@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { I18nProvider } from '@/i18n/I18nProvider'
+import { ScreenVisibilityContext } from '@/navigation/screenVisibility'
 import { DayReadingCompleteContent } from './DayReadingCompleteContent'
 import type { DayReadingCompleteEvents, DayReadingCompleteState } from './model'
 
@@ -33,9 +34,34 @@ const bookNames = new Map([
 ])
 
 function renderContent(state: DayReadingCompleteState | null, events = fakeEvents()) {
-  render(<DayReadingCompleteContent state={state} bookNames={bookNames} events={events} />)
+  render(<DayReadingCompleteContent state={state} bookNames={bookNames} offlineNoticeCount={0} events={events} />)
   return events
 }
+
+interface SheetProps {
+  names?: typeof bookNames | null
+  offlineNoticeCount?: number
+  isTop?: boolean
+}
+
+/** The sheet with the props a test changes between renders, so it can rerender it. */
+function sheet(
+  events: DayReadingCompleteEvents,
+  { names = bookNames, offlineNoticeCount = 0, isTop = true }: SheetProps = {},
+) {
+  return (
+    <ScreenVisibilityContext value={isTop}>
+      <DayReadingCompleteContent
+        state={aState()}
+        bookNames={names}
+        offlineNoticeCount={offlineNoticeCount}
+        events={events}
+      />
+    </ScreenVisibilityContext>
+  )
+}
+
+const generate = { name: 'Generate Today’s Study' }
 
 describe('DayReadingCompleteContent', () => {
   it('shows a loading status until the day loads', () => {
@@ -94,10 +120,65 @@ describe('DayReadingCompleteContent', () => {
     expect(events.handleDismiss).not.toHaveBeenCalled()
   })
 
+  it('waits for the book names before offering the study, so its label isn’t made of BookIds', () => {
+    const events = fakeEvents()
+    const { rerender } = render(sheet(events, { names: null }))
+
+    const button = screen.getByRole<HTMLButtonElement>('button', generate)
+    expect(button.disabled).toBe(true)
+    fireEvent.click(button)
+    expect(events.handleCtaClick).not.toHaveBeenCalled()
+
+    rerender(sheet(events))
+    fireEvent.click(screen.getByRole('button', generate))
+    expect(events.handleCtaClick).toHaveBeenCalledWith('Genesis 1-2, Mark 1')
+  })
+
+  it('handles one study click at a time, taking no close meanwhile', () => {
+    const events = fakeEvents()
+    render(sheet(events))
+
+    fireEvent.click(screen.getByRole('button', generate))
+    fireEvent.click(screen.getByRole('button', generate))
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    fireEvent.click(screen.getByRole('button', { name: 'Don’t Show Again' }))
+
+    expect(events.handleCtaClick).toHaveBeenCalledOnce()
+    expect(events.handleDismiss).not.toHaveBeenCalled()
+    expect(events.handleNeverShowAgain).not.toHaveBeenCalled()
+  })
+
+  it('lets the study be clicked again, and the sheet close, once the ViewModel reports it is offline', () => {
+    const events = fakeEvents()
+    const { rerender } = render(sheet(events))
+    fireEvent.click(screen.getByRole('button', generate))
+
+    rerender(sheet(events, { offlineNoticeCount: 1 }))
+    fireEvent.click(screen.getByRole('button', generate))
+    rerender(sheet(events, { offlineNoticeCount: 2 }))
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+
+    expect(events.handleCtaClick).toHaveBeenCalledTimes(2)
+    expect(events.handleDismiss).toHaveBeenCalledOnce()
+  })
+
+  it('lets the study be clicked again once what it opened over the sheet closes', () => {
+    const events = fakeEvents()
+    const { rerender } = render(sheet(events))
+    fireEvent.click(screen.getByRole('button', generate))
+
+    rerender(sheet(events, { isTop: false }))
+    rerender(sheet(events))
+    fireEvent.click(screen.getByRole('button', generate))
+
+    expect(events.handleCtaClick).toHaveBeenCalledTimes(2)
+  })
+
   it('shows its strings in the provider locale', () => {
     render(
       <I18nProvider locale="es">
-        <DayReadingCompleteContent state={aState()} bookNames={bookNames} events={fakeEvents()} />
+        <DayReadingCompleteContent state={aState()} bookNames={bookNames} offlineNoticeCount={0} events={fakeEvents()} />
       </I18nProvider>,
     )
 
