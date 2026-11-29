@@ -5,10 +5,12 @@ import com.quare.bibleplanner.core.model.route.AccountDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.AnnotationsNavRoute
 import com.quare.bibleplanner.core.model.route.AppLanguageNavRoute
 import com.quare.bibleplanner.core.model.route.BibleVersionSelectorRoute
+import com.quare.bibleplanner.core.model.route.ChapterStudyNavRoute
 import com.quare.bibleplanner.core.model.route.ChatNavRoute
 import com.quare.bibleplanner.core.model.route.CongratsNavRoute
 import com.quare.bibleplanner.core.model.route.ContactSupportNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
+import com.quare.bibleplanner.core.model.route.DayStudyNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteAccountNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteAllProgressNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteNotesRoute
@@ -66,6 +68,8 @@ private fun NavKey.toJsRoute(id: String): JsRoute = JsRoute(
         StudySuggestionNavRoute -> "study_suggestion"
         ReaderAppearanceNavRoute -> "reader_appearance"
         AnnotationsNavRoute -> "annotations"
+        is ChapterStudyNavRoute -> "chapter_study"
+        is DayStudyNavRoute -> "day_study"
         is ChatNavRoute -> "chat"
         is LoginNavRoute -> "login"
         is LoginWarningNavRoute -> "login_warning"
@@ -90,6 +94,8 @@ private fun NavKey.toJsRoute(id: String): JsRoute = JsRoute(
     day = (this as? DayNavRoute)?.let(::JsDayRoute),
     deleteNotes = (this as? DeleteNotesRoute)?.let(::JsDeleteNotesRoute),
     read = (this as? ReadNavRoute)?.let(::JsReadRoute),
+    chapterStudy = (this as? ChapterStudyNavRoute)?.let(::JsChapterStudyRoute),
+    dayStudy = (this as? DayStudyNavRoute)?.let(::JsDayStudyRoute),
     chat = (this as? ChatNavRoute)?.let(::JsChatRoute),
     loginWarning = (this as? LoginWarningNavRoute)?.let(::JsLoginWarningRoute),
     paywall = (this as? PaywallNavRoute)?.let(::JsPaywallRoute),
