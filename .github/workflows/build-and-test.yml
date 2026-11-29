@@ -129,6 +129,8 @@ jobs:
       # Release matters: it is the only variant where R8 runs, so a missing keep rule surfaces here
       # instead of on a device. Without the signing secrets it is signed with the debug key, which
       # is all a compile check needs. :androidApp already compiles every production module for
-      # Android; the jvm target and the desktop app are compiled by unit-tests.
-      - name: Assemble the Android release
-        run: ./gradlew :androidApp:assembleRelease
+      # Android; the jvm target and the desktop app are compiled by unit-tests. The app's own unit
+      # tests run here, since only this job has the placeholder google-services.json: they check
+      # that every route has a native Android screen.
+      - name: Assemble the Android release and run its unit tests
+        run: ./gradlew :androidApp:assembleRelease :androidApp:testReleaseUnitTest

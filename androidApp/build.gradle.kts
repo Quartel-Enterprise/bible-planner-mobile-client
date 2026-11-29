@@ -40,6 +40,11 @@ android {
         manifestPlaceholders["admobAppId"] = admobAppId
     }
 
+    testOptions {
+        // Why: the unit tests only build the native entries; any android.* stub they touch returns a default.
+        unitTests.isReturnDefaultValues = true
+    }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -170,4 +175,8 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.components.resources)
     implementation(libs.androidx.activity.compose)
+
+    // Unit tests
+    testImplementation(libs.kotlin.test.junit)
+    testImplementation(libs.kotlin.reflect)
 }
