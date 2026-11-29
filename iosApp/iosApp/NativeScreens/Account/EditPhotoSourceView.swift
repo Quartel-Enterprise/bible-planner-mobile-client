@@ -165,25 +165,48 @@ struct EditPhotoSourceView: View {
                 }
             }
         }
-        .sheet(isPresented: $model.isPhotoPickerShown, onDismiss: model.pickerDidDismiss) {
-            PhotoLibraryPicker(onFinish: model.receiveLibraryPhoto)
-                .ignoresSafeArea()
-        }
-        .fullScreenCover(isPresented: $model.isCameraShown, onDismiss: model.pickerDidDismiss) {
-            CameraPicker(onFinish: model.receiveCameraPhoto)
-                .ignoresSafeArea()
-        }
-        .alert(model.message.map(strings.editProfileMessage) ?? "", isPresented: $model.isMessageShown) {
-            Button(strings.text("ok"), role: .cancel) {}
-        }
-        .environment(\.locale, localization.locale)
-        .followingAppLanguage($localization)
+        .profilePhotoPickers(model: model, strings: strings, localization: $localization)
     }
 
     private func sourceButton(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label(title, systemImage: systemImage)
         }
+    }
+}
+
+extension View {
+    /// The photo library, the camera and the message alert the profile photo screens open from their model, in the
+    /// in-app language they follow.
+    func profilePhotoPickers(
+        model: EditPhotoSourceScreenModel,
+        strings: AccountText,
+        localization: Binding<NativeLocalization>
+    ) -> some View {
+        modifier(ProfilePhotoPickers(model: model, strings: strings, localization: localization))
+    }
+}
+
+private struct ProfilePhotoPickers: ViewModifier {
+    @Bindable var model: EditPhotoSourceScreenModel
+    let strings: AccountText
+    @Binding var localization: NativeLocalization
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: $model.isPhotoPickerShown, onDismiss: model.pickerDidDismiss) {
+                PhotoLibraryPicker(onFinish: model.receiveLibraryPhoto)
+                    .ignoresSafeArea()
+            }
+            .fullScreenCover(isPresented: $model.isCameraShown, onDismiss: model.pickerDidDismiss) {
+                CameraPicker(onFinish: model.receiveCameraPhoto)
+                    .ignoresSafeArea()
+            }
+            .alert(model.message.map(strings.editProfileMessage) ?? "", isPresented: $model.isMessageShown) {
+                Button(strings.text("ok"), role: .cancel) {}
+            }
+            .environment(\.locale, localization.locale)
+            .followingAppLanguage($localization)
     }
 }
 

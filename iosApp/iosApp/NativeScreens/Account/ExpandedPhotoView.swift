@@ -49,19 +49,7 @@ struct ExpandedPhotoView: View {
                 .padding(14)
             }
         }
-        .sheet(isPresented: $model.isPhotoPickerShown, onDismiss: model.pickerDidDismiss) {
-            PhotoLibraryPicker(onFinish: model.receiveLibraryPhoto)
-                .ignoresSafeArea()
-        }
-        .fullScreenCover(isPresented: $model.isCameraShown, onDismiss: model.pickerDidDismiss) {
-            CameraPicker(onFinish: model.receiveCameraPhoto)
-                .ignoresSafeArea()
-        }
-        .alert(model.message.map(strings.editProfileMessage) ?? "", isPresented: $model.isMessageShown) {
-            Button(strings.text("ok"), role: .cancel) {}
-        }
-        .environment(\.locale, localization.locale)
-        .followingAppLanguage($localization)
+        .profilePhotoPickers(model: model, strings: strings, localization: $localization)
     }
 
     private func shortcuts(strings: AccountText) -> some View {
