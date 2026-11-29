@@ -10,6 +10,8 @@ struct StudyHeroView: View {
     let systemImage: String
     let title: String
     let badge: StudyBadgeText?
+    /// Shows a placeholder badge while the badge waits for the free studies left.
+    var isBadgeLoading = false
     let subtitle: String
     let buttonSystemImage: String
     let buttonTitle: String
@@ -26,6 +28,8 @@ struct StudyHeroView: View {
                         .accessibilityAddTraits(.isHeader)
                     if let badge {
                         StudyBadge(badge: badge)
+                    } else if isBadgeLoading {
+                        StudyBadgeSkeleton()
                     }
                 }
                 Text(subtitle)
@@ -85,6 +89,37 @@ struct StudyBadge: View {
                 badge.isAccent ? Color.accentColor.opacity(0.12) : Color(.tertiarySystemFill),
                 in: RoundedRectangle(cornerRadius: 6)
             )
+    }
+}
+
+/// A study's symbol on a small rounded tile: tinted with the accent, or filled with it for a study that is ready.
+struct StudySymbolTile: View {
+    let systemImage: String
+    let size: CGFloat
+    var isFilled = false
+    var isPulsing = false
+
+    var body: some View {
+        Image(systemName: systemImage)
+            .font(.system(size: size * 0.46, weight: .semibold))
+            .foregroundStyle(isFilled ? Color.white : Color.accentColor)
+            .symbolEffect(.pulse, isActive: isPulsing)
+            .frame(width: size, height: size)
+            .background(
+                isFilled ? Color.accentColor : Color.accentColor.opacity(0.15),
+                in: RoundedRectangle(cornerRadius: size * 0.28)
+            )
+            .accessibilityHidden(true)
+    }
+}
+
+/// Holds a badge's place while the free studies left load, like the shared card's shimmering badge.
+struct StudyBadgeSkeleton: View {
+    var body: some View {
+        // Never read: the redaction draws the badge's shape in place of its text.
+        StudyBadge(badge: StudyBadgeText(text: "0 free", isAccent: false))
+            .redacted(reason: .placeholder)
+            .accessibilityHidden(true)
     }
 }
 

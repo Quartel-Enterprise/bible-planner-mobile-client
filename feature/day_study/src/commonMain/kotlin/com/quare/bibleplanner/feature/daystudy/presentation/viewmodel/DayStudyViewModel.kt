@@ -12,6 +12,7 @@ import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallEntrySource
 import com.quare.bibleplanner.core.model.route.StudyUnlockNavRoute
 import com.quare.bibleplanner.core.model.route.StudyUnlockSurface
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.model.toPlanTypeAnalyticsValue
@@ -43,7 +44,7 @@ import software.quare.loadable.isLoading
 import software.quare.loadable.toLoaded
 import software.quare.loadable.valueOrNull
 
-internal class DayStudyViewModel(
+class DayStudyViewModel internal constructor(
     private val getDayStudyQuota: GetDayStudyQuotaUseCase,
     private val isConnected: IsConnected,
     private val generationCoordinator: DayStudyGenerationCoordinator,
@@ -64,6 +65,10 @@ internal class DayStudyViewModel(
 
     val uiAction: SharedFlow<DayStudyUiAction>
         field = MutableSharedFlow<DayStudyUiAction>()
+
+    val stateWatcher: FlowWatcher<DayStudyUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
+
+    val actionWatcher: FlowWatcher<DayStudyUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     private var passages: List<PassageModel> = emptyList()
     private var dayRoute: DayNavRoute? = null

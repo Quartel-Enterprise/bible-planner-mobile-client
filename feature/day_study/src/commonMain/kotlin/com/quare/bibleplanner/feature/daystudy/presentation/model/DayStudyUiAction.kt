@@ -1,6 +1,6 @@
 package com.quare.bibleplanner.feature.daystudy.presentation.model
 
-internal sealed interface DayStudyUiAction {
+sealed interface DayStudyUiAction {
     data object NavigateToStudy : DayStudyUiAction
 
     data object NavigateToPaywall : DayStudyUiAction

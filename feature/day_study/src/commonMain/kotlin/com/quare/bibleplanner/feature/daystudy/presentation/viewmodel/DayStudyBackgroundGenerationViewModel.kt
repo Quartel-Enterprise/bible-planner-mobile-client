@@ -5,6 +5,7 @@ import com.quare.bibleplanner.core.daystudy.domain.coordinator.DayStudyGeneratio
 import com.quare.bibleplanner.core.daystudy.domain.model.DayStudyGenerationJob
 import com.quare.bibleplanner.core.daystudy.domain.model.DayStudyGenerationStatus
 import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyBackgroundGenerationUiEvent
 import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyBackgroundGenerationUiState
@@ -16,7 +17,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 
-internal class DayStudyBackgroundGenerationViewModel(
+class DayStudyBackgroundGenerationViewModel internal constructor(
     private val generationCoordinator: DayStudyGenerationCoordinator,
     private val navigator: Navigator,
     trackEvent: TrackEvent,
@@ -28,6 +29,8 @@ internal class DayStudyBackgroundGenerationViewModel(
                 jobs = emptyList(),
             ),
         )
+
+    val stateWatcher: FlowWatcher<DayStudyBackgroundGenerationUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
 
     init {
         observeVisibleJobs()

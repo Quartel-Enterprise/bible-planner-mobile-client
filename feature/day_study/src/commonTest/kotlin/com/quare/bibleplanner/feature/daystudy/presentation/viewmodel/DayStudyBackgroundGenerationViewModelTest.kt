@@ -7,6 +7,7 @@ import com.quare.bibleplanner.core.model.NavigationCommand
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyBackgroundGenerationUiEvent
+import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyBackgroundGenerationUiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -151,6 +152,29 @@ internal class DayStudyBackgroundGenerationViewModelTest {
         // Then
         assertEquals(listOf("key-a", "key-b"), coordinator.dismissedFromCardKeys)
     }
+
+    @Test
+    fun `GIVEN a native UI watches the state WHEN a job goes to the background THEN receives the shown card`() =
+        runTest(testDispatcher) {
+            // Given
+            val job = generatingJob(dayRoute)
+            val states = mutableListOf<DayStudyBackgroundGenerationUiState>()
+            viewModel.stateWatcher.observe { states += it }
+
+            // When
+            coordinator.jobsFlow.value = listOf(job)
+            advanceUntilIdle()
+
+            // Then
+            assertFalse(states.first().isVisible)
+            assertEquals(
+                DayStudyBackgroundGenerationUiState(
+                    isVisible = true,
+                    jobs = listOf(job),
+                ),
+                states.last(),
+            )
+        }
 
     private fun generatingJob(route: DayNavRoute): DayStudyGenerationJob = DayStudyGenerationJob(
         key = "${route.readingPlanType}|${route.weekNumber}|${route.dayNumber}",

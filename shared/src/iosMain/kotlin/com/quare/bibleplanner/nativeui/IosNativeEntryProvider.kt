@@ -62,7 +62,7 @@ internal class IosNativeEntryProvider(
             key = key,
             metadata = getDayStudyMainPane(),
         ) {
-            NativeWideLayoutContent(key = DAY_KEY) { screenFactory.createDayScreen(key) }
+            NativeWideLayoutContent(key = DAY_KEY) { isWide -> screenFactory.createDayScreen(key, isWide) }
         }
 
         is PaywallNavRoute -> NavEntry(key) {
@@ -117,7 +117,9 @@ internal class IosNativeEntryProvider(
             key = key,
             metadata = getChapterStudyPane(),
         ) {
-            NativeWideLayoutContent(key = CHAPTER_STUDY_KEY) { screenFactory.createChapterStudyScreen(key) }
+            NativeWideLayoutContent(key = CHAPTER_STUDY_KEY) { isWide ->
+                screenFactory.createChapterStudyScreen(key, isWide)
+            }
         }
 
         // Why: the study panel scene puts the day study beside the day by this metadata on wide screens.
@@ -125,7 +127,9 @@ internal class IosNativeEntryProvider(
             key = key,
             metadata = getDayStudyDetailPane(),
         ) {
-            NativeWideLayoutContent(key = DAY_STUDY_KEY) { screenFactory.createDayStudyScreen(key) }
+            NativeWideLayoutContent(key = DAY_STUDY_KEY) { isWide ->
+                screenFactory.createDayStudyScreen(key, isWide)
+            }
         }
 
         is ChatNavRoute -> NavEntry(key) {
@@ -138,12 +142,11 @@ internal class IosNativeEntryProvider(
     @Composable
     private fun NativeWideLayoutContent(
         key: String,
-        createScreen: () -> NativeWideLayoutScreen,
+        createScreen: (isWide: Boolean) -> NativeWideLayoutScreen,
     ) {
-        val screen = rememberNativeScreen(
-            key = key,
-            createScreen = createScreen,
-        )
+        // Why: handed to the screen as it is built, since WideLayoutEffect only reaches it after the first frame.
+        val isWide = LocalIsWideLayout.current
+        val screen = rememberNativeScreen(key = key) { createScreen(isWide) }
         WideLayoutEffect(screen)
         NativeScreenContent(
             screen = screen,

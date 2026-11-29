@@ -40,6 +40,7 @@ import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyCardUi
 import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyGenerationUiModel
 import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyUiAction
 import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyUiEvent
+import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyUiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.emptyFlow
@@ -683,6 +684,50 @@ internal class DayStudyViewModelTest {
         // Then
         assertEquals(listOf(jobKey), coordinator.clearedKeys)
     }
+
+    @Test
+    fun `GIVEN a native UI watches the state WHEN the quota resolves THEN receives the loaded card`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(
+                hasCached = false,
+                status = null,
+            )
+            val states = mutableListOf<DayStudyUiState>()
+            viewModel.stateWatcher.observe { states += it }
+
+            // When
+            start()
+            advanceUntilIdle()
+
+            // Then
+            assertIs<Loadable.Loading>(states.first().card)
+            assertEquals(viewModel.uiState.value, states.last())
+            assertEquals(DayStudyCardMode.GENERATE, card().mode)
+        }
+
+    @Test
+    fun `GIVEN a native UI watches the actions WHEN tapping generate offline THEN receives the offline notice`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(
+                hasCached = false,
+                status = status(usedCount = 0),
+                isConnected = false,
+            )
+            start()
+            val watchedActions = mutableListOf<DayStudyUiAction>()
+            viewModel.actionWatcher.observe { watchedActions += it }
+
+            // When
+            viewModel.onEvent(DayStudyUiEvent.OnCardClick)
+
+            // Then
+            assertEquals(
+                listOf<DayStudyUiAction>(DayStudyUiAction.ShowOffline),
+                watchedActions,
+            )
+        }
 
     private fun start() {
         viewModel.onEvent(

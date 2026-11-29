@@ -127,9 +127,15 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   `LocalIsWideLayout` through `NativeWideLayoutScreen.onWideLayoutChange`: the study panel opens beside the day by the
   root's width, which the SwiftUI screen can't measure from inside its pane. The reader and the studies get the width
   through the same interface, a `NativeScreen` that is also `NativeWideLayoutAware`, the one interface a sheet that
-  needs the width (the reader appearance) implements too, and `WideLayoutEffect` sends it. The day study card keeps its Compose
-  version, so the SwiftUI day opens the day study route from a row instead, and the analytics events only that card
-  sends say so. `DayUiState.Loaded` offers `passageRows` and `dayIndex`, since Swift doesn't see `:core:plan` and a
+  needs the width (the reader appearance) implements too, and `WideLayoutEffect` sends it. Each of these screens also gets the
+  width as it is built (`createDayScreen(route, isWide)` and the studies' factory functions), since `WideLayoutEffect`
+  only reaches it after the first frame: a study beside the other pane never shows its bar, and a wide day never shows
+  the study card. The day study card (`Day/DayStudyCardSection`) is drawn in SwiftUI too, on narrow screens only as in
+  Compose: `DayStudyCardModel` keeps `DayStudyViewModel`, builds it the first time the card shows and sends it
+  `OnStart` whenever the day's passages change, with the label from `NativeBookNames.loadReadingLabel`; the card's
+  actions reach `DayViewModel` as the same `DayUiEvent`s the Compose card sends (the study route, the paywall, the
+  login warning, and the offline and wait notices, which the day shows as an alert). While the quota loads, the badge
+  of a study to generate shows a redacted placeholder, here and in the day study's hero. `DayUiState.Loaded` offers `passageRows` and `dayIndex`, since Swift doesn't see `:core:plan` and a
   `Map` keyed by `Pair` reaches it with boxed keys.
 - The paywall (`Pro/PaywallView`) is a root route drawn the same way, with `NativeScreenContent`; a failed purchase
   shows an alert in place of the Compose snackbar. The sheets and dialogs around it (paywall teaser, study unlock,
@@ -187,6 +193,13 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   chapter study's Chat button floats at the bottom like the Compose FAB. The day study's notices (free limit reached,
   wait for other studies) go to the root's snackbar through `NativeSnackbar`, which also shows them beside the day,
   where the Compose pane had no snackbar host. A study generated before opens by itself, as the shared pane does.
+- The card that follows the day studies generating in the background (`Study/DayStudyBackgroundGenerationView`)
+  is drawn in SwiftUI over the shared root. `RootAppNavDisplay` draws whatever `NativeDayStudyBackgroundOverlay`
+  (`:core:navigation`) is bound in place of the shared overlay, and iOS binds `IosDayStudyBackgroundOverlay`, which
+  places the card where the shared one goes (bottom right on wide windows, above the tab bar on narrow ones) and hides
+  the main FAB while it shows. A view hosted over the whole root would take every tap, so the card reports through
+  `NativeOverlayCardHost` whether it shows and how tall it is, and Compose hosts its view at that height only while
+  either says so: the card slides up once it knows its height, and slides away before it reports zero.
 - The AI chat (`Chat`) is a root route too. The screen sends the same `ChatUiEvent`s as Compose, so sending, retrying,
   the suggestions, the paywall from the locked composer and the login warning for a signed-out send all go through
   `ChatViewModel`, and its back button pops the route once through `NativeNavigator`, as the Compose entry does.

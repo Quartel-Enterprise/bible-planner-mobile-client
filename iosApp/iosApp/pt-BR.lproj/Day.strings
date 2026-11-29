@@ -13,8 +13,6 @@
 "mark_passage_read" = "Marcar %@ como lido";
 "mark_passage_unread" = "Marcar %@ como não lido";
 "open_chapter_hint" = "Abre o capítulo";
-"study_title" = "Estudo do dia";
-"study_subtitle" = "Visão geral das passagens deste dia";
 "planned_read_date" = "Data de leitura programada";
 "completed_date" = "Data de conclusão";
 "no_date_set" = "Nenhuma data definida";
