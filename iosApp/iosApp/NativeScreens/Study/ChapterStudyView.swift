@@ -14,7 +14,7 @@ struct ChapterStudyView: View {
         StudyScreenChrome(
             isLoaded: model.state != nil,
             title: strings.text("chapter_title"),
-            subtitle: model.state.map { strings.chapterReference(bookId: $0.bookId, chapterNumber: $0.chapterNumber) },
+            subtitle: model.state.map { $0.chapterReference(strings) },
             backLabel: strings.text("back"),
             locale: localization.locale
         ) {
@@ -51,7 +51,7 @@ private struct ChapterStudyContent: View {
                 onClick: { onEvent(ChapterStudyUiEventOnGenerateClick.shared) }
             )
         } else if let generating = content as? ChapterStudyContentUiStateGenerating {
-            let chapter = strings.chapterReference(bookId: state.bookId, chapterNumber: state.chapterNumber)
+            let chapter = state.chapterReference(strings)
             StudyGeneratingView(
                 strings: strings,
                 subtitle: strings.format("chapter_generating_subtitle", chapter),
@@ -255,5 +255,13 @@ private struct ChapterStudyLoadedView: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+    }
+}
+
+private extension ChapterStudyUiState {
+    /// The ViewModel resolves the chapter's localized reference, so the title never shows the chapter without its book
+    /// while the book names for the study's other references still load.
+    func chapterReference(_ strings: StudyText) -> String {
+        chapterLabel ?? strings.chapterReference(bookId: bookId, chapterNumber: chapterNumber)
     }
 }
