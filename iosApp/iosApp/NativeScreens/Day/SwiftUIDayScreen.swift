@@ -91,7 +91,7 @@ final class DayScreenModel {
 }
 
 /// Hosts the SwiftUI day in place of the shared Day entry; Compose disposes it when the entry leaves the back stack.
-final class SwiftUIDayScreen: NativeDayScreen {
+final class SwiftUIDayScreen: NativeWideLayoutScreen {
     let viewController: UIViewController
     private let model: DayScreenModel
 

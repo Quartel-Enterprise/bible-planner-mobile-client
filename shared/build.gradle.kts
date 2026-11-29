@@ -80,6 +80,10 @@ kotlin {
             export(projects.feature.inAppUpdate)
             export(projects.feature.verse.annotations)
             export(projects.feature.verse.addNote)
+            export(projects.feature.chapterStudy)
+            export(projects.feature.dayStudy)
+            export(projects.core.chapterStudy)
+            export(projects.core.dayStudy)
             export(projects.feature.chat)
         }
     }
@@ -131,6 +135,11 @@ kotlin {
             // Why: the SwiftUI annotations screen and verse note sheet reach their ViewModels through the framework.
             api(projects.feature.verse.annotations)
             api(projects.feature.verse.addNote)
+            // Why: the SwiftUI chapter and day studies reach their ViewModels and study models through the framework.
+            api(projects.feature.chapterStudy)
+            api(projects.feature.dayStudy)
+            api(projects.core.chapterStudy)
+            api(projects.core.dayStudy)
             // Why: the SwiftUI chat reaches its ViewModel and the send failure model through the framework.
             api(projects.feature.chat)
         }

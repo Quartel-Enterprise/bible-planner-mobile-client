@@ -33,6 +33,7 @@ import com.quare.bibleplanner.feature.chapterstudy.domain.usecase.ChapterStudyUs
 import com.quare.bibleplanner.feature.chapterstudy.presentation.model.ChapterStudyContentUiState
 import com.quare.bibleplanner.feature.chapterstudy.presentation.model.ChapterStudyHeroUiModel
 import com.quare.bibleplanner.feature.chapterstudy.presentation.model.ChapterStudyUiEvent
+import com.quare.bibleplanner.feature.chapterstudy.presentation.model.ChapterStudyUiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -126,6 +127,29 @@ internal class ChapterStudyViewModelTest {
                 expected = listOf("chapter_study_opened" to targetParams + ("is_cached" to true)),
                 actual = trackedEvents,
             )
+        }
+
+    @Test
+    fun `GIVEN a native UI watches the state WHEN the study opens THEN receives the loaded study`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(cachedStudy = study)
+            val states = mutableListOf<ChapterStudyUiState>()
+            viewModel.stateWatcher.observe { states += it }
+
+            // When
+            settle()
+
+            // Then
+            assertEquals(
+                expected = ChapterStudyContentUiState.Loading,
+                actual = states.first().content,
+            )
+            assertEquals(
+                expected = viewModel.uiState.value,
+                actual = states.last(),
+            )
+            assertIs<ChapterStudyContentUiState.Loaded>(states.last().content)
         }
 
     @Test
