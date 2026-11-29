@@ -131,6 +131,7 @@ jobs:
       # is all a compile check needs. :androidApp already compiles every production module for
       # Android; the jvm target and the desktop app are compiled by unit-tests. The app's own unit
       # tests run here, since only this job has the placeholder google-services.json: they check
-      # that every route has a native Android screen.
-      - name: Assemble the Android release and run its unit tests
-        run: ./gradlew :androidApp:assembleRelease :androidApp:testReleaseUnitTest
+      # that every route has a native Android screen. They run on debug, the only variant AGP
+      # creates unit tests for by default (testBuildType).
+      - name: Assemble the Android release and run the app's unit tests
+        run: ./gradlew :androidApp:assembleRelease :androidApp:testDebugUnitTest
