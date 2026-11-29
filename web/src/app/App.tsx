@@ -10,6 +10,7 @@ import { AccountDetailsDialog } from '@/features/account-details/AccountDetailsD
 import { RenameDeviceDialog } from '@/features/account-details/RenameDeviceDialog'
 import { AnnotationsScreen } from '@/features/annotations/AnnotationsScreen'
 import { BibleVersionDialog } from '@/features/bible-version/BibleVersionDialog'
+import { CongratsDialog } from '@/features/congrats/CongratsDialog'
 import { ContactSupportDialog } from '@/features/contact-support/ContactSupportDialog'
 import { DayScreen } from '@/features/day/DayScreen'
 import { DeleteAccountDialog } from '@/features/delete-account/DeleteAccountDialog'
@@ -19,7 +20,12 @@ import { EditPlanStartDateDialog } from '@/features/edit-plan-start-date/EditPla
 import { EditNameDialog } from '@/features/edit-profile/EditNameDialog'
 import { EditProfileDialog } from '@/features/edit-profile/EditProfileDialog'
 import { ExpandedPhotoDialog, PhotoSourceDialog } from '@/features/edit-profile/PhotoSourceDialog'
+import { LoginDialog } from '@/features/login/LoginDialog'
+import { LoginSyncNudgeDialog } from '@/features/login-sync-nudge/LoginSyncNudgeDialog'
+import { LoginWarningDialog } from '@/features/login-warning/LoginWarningDialog'
 import { LogoutDialog } from '@/features/logout/LogoutDialog'
+import { PaywallScreen } from '@/features/paywall/PaywallScreen'
+import { PaywallTeaserDialog } from '@/features/paywall-teaser/PaywallTeaserDialog'
 import { AppLanguageDialog } from '@/features/preferences/AppLanguageDialog'
 import { ThemeSelectionDialog } from '@/features/preferences/ThemeSelectionDialog'
 import { ReadScreen } from '@/features/read/ReadScreen'
@@ -28,6 +34,7 @@ import { ReleaseNotesScreen } from '@/features/release-notes/ReleaseNotesScreen'
 import { ShareVerseDialog } from '@/features/share-verse/ShareVerseDialog'
 import { ShareVerseImageDialog } from '@/features/share-verse/ShareVerseImageDialog'
 import { StudySuggestionDialog } from '@/features/study-suggestion/StudySuggestionDialog'
+import { SubscriptionDetailsDialog } from '@/features/subscription-details/SubscriptionDetailsDialog'
 import { NavigationHost, type ScreenControls } from '@/navigation/NavigationHost'
 import { UnsupportedRouteScreen } from '@/navigation/UnsupportedRouteScreen'
 import { useHistorySync } from '@/navigation/useHistorySync'
@@ -38,6 +45,7 @@ function renderScreen(route: JsRoute, controls: ScreenControls) {
   if (route.kind === 'read' && route.read) return <ReadScreen route={route.read} />
   if (route.kind === 'release_notes') return <ReleaseNotesScreen />
   if (route.kind === 'annotations') return <AnnotationsScreen />
+  if (route.kind === 'paywall' && route.paywall) return <PaywallScreen route={route.paywall} />
   return <UnsupportedRouteScreen onBack={controls.onBack} />
 }
 
@@ -50,6 +58,12 @@ function renderDialog(route: JsRoute) {
   if (route.kind === 'edit_plan_start_date') return <EditPlanStartDateDialog />
   if (route.kind === 'study_suggestion') return <StudySuggestionDialog />
   if (route.kind === 'reader_appearance') return <ReaderAppearanceDialog />
+  if (route.kind === 'login') return <LoginDialog />
+  if (route.kind === 'login_warning' && route.loginWarning) return <LoginWarningDialog route={route.loginWarning} />
+  if (route.kind === 'login_sync_nudge') return <LoginSyncNudgeDialog />
+  if (route.kind === 'paywall_teaser' && route.paywallTeaser) return <PaywallTeaserDialog route={route.paywallTeaser} />
+  if (route.kind === 'congrats') return <CongratsDialog />
+  if (route.kind === 'subscription_details') return <SubscriptionDetailsDialog />
   if (route.kind === 'account_details') return <AccountDetailsDialog />
   if (route.kind === 'rename_device' && route.renameDevice) return <RenameDeviceDialog route={route.renameDevice} />
   if (route.kind === 'edit_profile') return <EditProfileDialog />

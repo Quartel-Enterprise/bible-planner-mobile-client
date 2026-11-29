@@ -114,6 +114,33 @@ internal class PaywallViewModelTest {
     }
 
     @Test
+    fun `GIVEN the web app WHEN opening THEN names Stripe as the store`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario(platform = Platform.Web)
+
+        // When
+        val state = viewModel.uiState.value
+
+        // Then
+        assertEquals("Stripe", assertIs<PaywallUiState.Success>(state).storeName)
+    }
+
+    @Test
+    fun `GIVEN the web app WHEN a restore succeeds THEN tracks the web store`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario(platform = Platform.Web)
+
+        // When
+        viewModel.onEvent(PaywallUiEvent.OnRestorePurchases)
+
+        // Then
+        assertEquals(
+            AnalyticsEventNames.RESTORE_COMPLETED to mapOf<String, Any>(AnalyticsParams.STORE to "web"),
+            trackedEvents.last(),
+        )
+    }
+
+    @Test
     fun `GIVEN failing offerings WHEN opening THEN shows the error state`() = runTest(testDispatcher) {
         // Given
         prepareScenario(offerings = Result.failure(IllegalStateException("boom")))

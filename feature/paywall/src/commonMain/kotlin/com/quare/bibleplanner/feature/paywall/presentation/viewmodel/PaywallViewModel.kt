@@ -62,14 +62,16 @@ class PaywallViewModel internal constructor(
 
     val actionWatcher: FlowWatcher<PaywallUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
+    // Why: the web pays through the same browser checkout (Stripe) as the desktop app, not through a store.
     private val storeName: String = when {
-        platform.isDesktop() -> DESKTOP_STORE_NAME
+        platform.isDesktop() || platform is Platform.Web -> BROWSER_CHECKOUT_STORE_NAME
         platform.isApple() -> APP_STORE_NAME
         else -> PLAY_STORE_NAME
     }
 
     private val store: String = when {
         platform.isDesktop() -> DESKTOP
+        platform is Platform.Web -> WEB
         platform.isApple() -> APP_STORE
         else -> PLAY_STORE
     }
@@ -280,8 +282,9 @@ class PaywallViewModel internal constructor(
         const val APP_STORE = "app_store"
         const val PLAY_STORE = "play_store"
         const val DESKTOP = "desktop"
+        const val WEB = "web"
         const val APP_STORE_NAME = "App Store"
         const val PLAY_STORE_NAME = "Google Play Store"
-        const val DESKTOP_STORE_NAME = "Stripe"
+        const val BROWSER_CHECKOUT_STORE_NAME = "Stripe"
     }
 }

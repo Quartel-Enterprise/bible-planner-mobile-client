@@ -128,19 +128,9 @@ struct AnnotationsText: Equatable, LocalizedStringTable {
             return dates.text("yesterday")
         }
         guard let month = label as? AnnotationGroupLabelMonthOfYear else { return "" }
-        let monthName = monthName(ordinal: Int(month.month.ordinal))
+        let monthName = dates.monthName(ordinal: Int(month.month.ordinal))
         guard let year = month.year else { return monthName }
         return "\(monthName) \(year.intValue)"
-    }
-
-    /// The month's standalone name, capitalized like the shared label ("Março" rather than "março").
-    private func monthName(ordinal: Int) -> String {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.locale = locale
-        let names = calendar.standaloneMonthSymbols
-        guard names.indices.contains(ordinal) else { return "" }
-        let name = names[ordinal]
-        return name.prefix(1).uppercased(with: locale) + name.dropFirst()
     }
 
     func itemCount(_ count: Int32) -> String {
