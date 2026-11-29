@@ -1,6 +1,7 @@
 package com.quare.bibleplanner.feature.editprofile.di
 
 import com.quare.bibleplanner.core.image.AvatarImageCropper
+import com.quare.bibleplanner.core.image.ReadEncodedImage
 import com.quare.bibleplanner.core.image.createAvatarImageCropper
 import com.quare.bibleplanner.feature.editprofile.domain.usecase.RemoveProfilePhoto
 import com.quare.bibleplanner.feature.editprofile.domain.usecase.SetProfilePhoto
@@ -29,11 +30,12 @@ val editProfileModule = module {
     viewModelOf(::EditNameViewModel)
     viewModelOf(::ProfilePhotoViewModel)
     factory<AvatarImageCropper> { createAvatarImageCropper() }
+    // Why: a host may hand its own reader and cropper (the React app's browser ones, which share one decoded photo).
     viewModel { params ->
         CropPhotoViewModel(
             route = params.get(),
-            readEncodedImage = get(),
-            cropImage = get(),
+            readEncodedImage = params.getOrNull<ReadEncodedImage>() ?: get(),
+            cropImage = params.getOrNull<AvatarImageCropper>() ?: get(),
             setProfilePhoto = get(),
             navigator = get(),
             trackEvent = get(),

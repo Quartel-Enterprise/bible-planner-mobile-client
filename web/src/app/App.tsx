@@ -15,6 +15,7 @@ import { BookDetailsScreen } from '@/features/book-details/BookDetailsScreen'
 import { ChapterStudyScreen } from '@/features/chapter-study/ChapterStudyScreen'
 import { ChatScreen } from '@/features/chat/ChatScreen'
 import { CongratsDialog } from '@/features/congrats/CongratsDialog'
+import { CropPhotoScreen } from '@/features/crop-photo/CropPhotoScreen'
 import { ContactSupportDialog } from '@/features/contact-support/ContactSupportDialog'
 import { DayReadingCompleteDialog } from '@/features/day-reading-complete/DayReadingCompleteDialog'
 import { DayScreen } from '@/features/day/DayScreen'
@@ -61,6 +62,7 @@ function renderScreen(route: JsRoute, controls: ScreenControls) {
   if (route.kind === 'day_study' && route.dayStudy) return <DayStudyScreen route={route.dayStudy} onBack={controls.onBack} />
   if (route.kind === 'chat' && route.chat) return <ChatScreen route={route.chat} onBack={controls.onBack} />
   if (route.kind === 'paywall' && route.paywall) return <PaywallScreen route={route.paywall} />
+  if (route.kind === 'crop_photo' && route.cropPhoto) return <CropPhotoScreen route={route.cropPhoto} />
   return <UnsupportedRouteScreen onBack={controls.onBack} />
 }
 

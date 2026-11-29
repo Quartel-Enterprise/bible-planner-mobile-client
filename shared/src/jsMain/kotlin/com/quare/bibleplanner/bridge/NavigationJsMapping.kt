@@ -10,6 +10,7 @@ import com.quare.bibleplanner.core.model.route.ChapterStudyNavRoute
 import com.quare.bibleplanner.core.model.route.ChatNavRoute
 import com.quare.bibleplanner.core.model.route.CongratsNavRoute
 import com.quare.bibleplanner.core.model.route.ContactSupportNavRoute
+import com.quare.bibleplanner.core.model.route.CropPhotoNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.DayReadingCompleteNavRoute
 import com.quare.bibleplanner.core.model.route.DayStudyNavRoute
@@ -96,6 +97,7 @@ private fun NavKey.toJsRoute(id: String): JsRoute = JsRoute(
         EditNameNavRoute -> "edit_name"
         EditPhotoSourceNavRoute -> "edit_photo_source"
         ExpandedPhotoNavRoute -> "expanded_photo"
+        is CropPhotoNavRoute -> "crop_photo"
         LogoutNavRoute -> "logout"
         DeleteAccountNavRoute -> "delete_account"
         DeleteAllProgressNavRoute -> "delete_all_progress"
@@ -118,6 +120,7 @@ private fun NavKey.toJsRoute(id: String): JsRoute = JsRoute(
     renameDevice = (this as? RenameDeviceNavRoute)?.let(::JsRenameDeviceRoute),
     shareVerse = (this as? ShareVerseNavRoute)?.let(::JsShareVerseRoute),
     shareVerseImage = (this as? ShareVerseImageNavRoute)?.toShareVerseRoute()?.let(::JsShareVerseRoute),
+    cropPhoto = (this as? CropPhotoNavRoute)?.let(::JsCropPhotoRoute),
 )
 
 // Why: the image composer builds its ShareVerseViewModel from the share route's arguments, as its Compose entry does.

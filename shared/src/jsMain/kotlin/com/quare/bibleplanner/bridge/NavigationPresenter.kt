@@ -27,9 +27,9 @@ import org.koin.mp.KoinPlatform
  * "study_suggestion", "reader_appearance", "annotations", "chapter_study", "day_study", "book_details",
  * "day_reading_complete", "pending_bible_updates", "delete_version", "donation", "pix_qr", "chat", "login",
  * "login_warning", "login_sync_nudge", "paywall", "paywall_teaser", "congrats", "subscription_details",
- * "account_details", "rename_device", "edit_profile", "edit_name", "edit_photo_source", "expanded_photo", "logout",
- * "delete_account", "delete_all_progress", "share_verse", "share_verse_image", or "unsupported" for a route the web
- * doesn't draw yet. The route's arguments come in the field named after its kind, null for the other kinds.
+ * "account_details", "rename_device", "edit_profile", "edit_name", "edit_photo_source", "expanded_photo", "crop_photo",
+ * "logout", "delete_account", "delete_all_progress", "share_verse", "share_verse_image", or "unsupported" for a route
+ * the web doesn't draw yet. The route's arguments come in the field named after its kind, null for the other kinds.
  */
 class JsRoute internal constructor(
     val id: String,
@@ -49,6 +49,7 @@ class JsRoute internal constructor(
     val renameDevice: JsRenameDeviceRoute?,
     val shareVerse: JsShareVerseRoute?,
     val shareVerseImage: JsShareVerseRoute?,
+    val cropPhoto: JsCropPhotoRoute?,
 )
 
 /*

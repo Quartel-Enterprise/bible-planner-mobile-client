@@ -1,6 +1,7 @@
 import { PixQrPresenter } from 'bibleplanner-shared'
 
 import { usePresenter, useWatch } from '@/bridge/usePresenter'
+import { toUint8Array } from '@/lib/bytes'
 import { PixQrContent } from './PixQrContent'
 import { canShare } from './share'
 
@@ -10,7 +11,7 @@ export function PixQrDialog() {
   // Why: wrapped, so a failed read (null) is told apart from one still loading (useWatch's null).
   const loaded = useWatch(presenter, (p, onLoaded: (loaded: { image: Uint8Array | null }) => void) =>
     p.loadImage((bytes) => {
-      onLoaded({ image: bytes ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength) : null })
+      onLoaded({ image: bytes ? toUint8Array(bytes) : null })
     }),
   )
   const image = loaded ? loaded.image : undefined

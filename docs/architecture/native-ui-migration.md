@@ -290,11 +290,11 @@ while it is on the stack, since a plain `object` route has no readable `toString
 `"day_study"`, `"book_details"`, `"day_reading_complete"`, `"pending_bible_updates"`, `"delete_version"`, `"donation"`,
 `"pix_qr"`, `"chat"`, `"login"`, `"login_warning"`, `"login_sync_nudge"`, `"paywall"`, `"paywall_teaser"`, `"congrats"`,
 `"subscription_details"`, `"account_details"`, `"rename_device"`, `"edit_profile"`, `"edit_name"`,
-`"edit_photo_source"`, `"expanded_photo"`, `"logout"`, `"delete_account"`, `"delete_all_progress"`, `"share_verse"`,
-`"share_verse_image"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's arguments in the field
-named after its kind (`JsDayRoute`), which the screen's presenter takes back (`new DayPresenter(route.day)`), so
-TypeScript never builds a route itself. The presenters' ViewModels push and pop through the `Navigator` exactly as on
-the other
+`"edit_photo_source"`, `"expanded_photo"`, `"crop_photo"`, `"logout"`, `"delete_account"`, `"delete_all_progress"`,
+`"share_verse"`, `"share_verse_image"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's
+arguments in the field named after its kind (`JsDayRoute`), which the screen's presenter takes back
+(`new DayPresenter(route.day)`), so TypeScript never builds a route itself. The presenters' ViewModels push and pop
+through the `Navigator` exactly as on the other
 platforms; the web never reports a wide layout, so the study opens as a screen of its own, as on a phone.
 `NavigationHost` keeps every entry mounted, as each keeps its ViewModel elsewhere, shows the top screen with the dialog
 routes above it (`delete_notes`, an alert dialog, and the routes the other UIs draw as sheets, a `SheetDialog` with a
@@ -415,9 +415,23 @@ actions while it works, and a failure inline while they ask again. A message emi
 account deleted, name updated, a failed rename) goes to the app's snackbar (`RootSnackbar`), which outlives the route;
 since a modal dialog hides everything outside it, a dialog that stays open (account details, the expanded photo)
 hosts that snackbar inside itself while it is open. The photo sheet and the expanded photo share
-`ProfilePhotoPresenter` and offer only what the web can finish, the provider's photo and removing the photo: picking a
-new one opens the shared crop route, which the web doesn't draw yet (and whose web `AvatarImageCropper` can't crop),
-so they say it is only in the app.
+`ProfilePhotoPresenter`, which opens the crop route for a picked photo as their Compose entries do (the sheet gives way
+to it, the expanded photo stays under it): the provider's photo, removing the photo, and the gallery, the browser's file
+chooser for images (`usePhotoPicker`), opened from the click itself since browsers open it only for one, while the
+presenter sends `OnPickFromGalleryClick` for the analytics and leaves the gallery action alone. The camera is never
+offered: `ProfilePhotoViewModel` treats the web like the desktop app. The crop route (`src/features/crop-photo`, over
+`CropPhotoPresenter`) is a screen like the Compose one: the photo, from the state's `EncodedImage` bytes through an
+object URL, placed with CSS from the ViewModel's zoom, pan offsets and orientation (`cropGeometry.ts`), with pointer
+drag, two-finger pinch, the wheel and a trackpad pinch (a ctrl+wheel), the arrow keys, the zoom slider and the
+orientation chips sending the same `CropPhotoUiEvent`s, so the analytics stay the same; an image the browser can't
+draw sends `OnPhotoDecodeFailed`. The shared photo reader and cropper read and draw pixels with Skia, which the JS
+library never loads, so `CropPhotoPresenter` hands its ViewModel its own browser reader and cropper (through Koin
+parameters, which the crop's definition prefers): the browser decodes the photo (`BrowserReadEncodedImage`, whose
+natural size is the upright one) into the screen's `BrowserDecodedPhotos`, which keeps it for the canvas crop
+(`BrowserAvatarImageCropper`, the square `computeCropRect` finds, as a JPEG) and its object URL, which the screen
+shows; the rest of the graph keeps the shared ones. The crop's message (photo updated, unreadable) goes to the app's
+snackbar as the route closes, kept by the presenter until React listens. The crop route is a `OneShotRoute`, which
+`BackStackController` keeps out of the forward stack, so the browser's Forward never reopens a finished crop.
 
 The share routes are dialog routes too (`src/features/share-verse`, over `ShareVersePresenter`), each with its own
 `ShareVerseViewModel` as in Compose. The share sheet (`ShareVerseNavRoute`) shares the text through the Web Share API, or

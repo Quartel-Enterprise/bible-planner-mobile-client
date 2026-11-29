@@ -183,6 +183,8 @@ kotlin {
                 // Why: the account details and edit profile routes, which commonMain reaches only through :core:navigation.
                 implementation(projects.feature.accountDetails)
                 implementation(projects.feature.editProfile)
+                // Why: the browser's photo reader and cropper the crop route uses on JS (image/BrowserPhotos.kt).
+                implementation(projects.core.image)
             }
         }
 
