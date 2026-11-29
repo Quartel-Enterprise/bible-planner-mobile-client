@@ -156,7 +156,7 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   slot the shared reader gets) and sends its dismissal back through `NativeReadScreen`. `ReadHeaderUiModel.loadedVersionAbbreviation` unwraps the `Loadable` the framework doesn't
   export. The reader fonts ship only in the Compose resources, so `NativeReaderFonts.load` hands Swift each font
   file's bytes (`ReaderFont.fontResource` maps the setting to its file) and `ReaderFontRegistry` registers them with
-  Core Text; the closest system design stands in only while a font loads or when its file fails to.
+  Core Text off the main actor; the closest system design stands in only while a font loads or when its file fails to.
 - Listening is drawn in SwiftUI too. The reader watches its own `ReadListeningViewModel` beside `ReadViewModel`
   (`stateWatcher`, and `actionWatcher` for the sleep timer's notice), so the same remote config gate
   (`ReadListeningUiState.isAvailable`) shows the listen buttons, the mini player, the word being read and the finish
@@ -193,7 +193,8 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   beside the reader and the day on wide screens. Their entries hand the screen the root's `LocalIsWideLayout` through
   `NativeWideLayoutScreen.onWideLayoutChange`: beside the other pane the screen hides its navigation bar (the day study shows
   its own header instead), and the chapter study sends `ChapterStudyUiEvent.OnWidthClassChanged` so an outline tap
-  keeps the study open. Both read their `Loadable`s through `NativeLoadable` and their text from `Study.strings`. The
+  keeps the study open. Both read their `Loadable`s through `NativeLoadable` and their text from `Study.strings`;
+  the chapter study's reference ("Genesis 3") comes resolved in `ChapterStudyUiState.chapterLabel`. The
   study's sections are SwiftUI views over the shared models (the AI writes plain text, not markdown): the day study's
   tabs are a segmented control instead of a swipeable pager (each tab starts at its top, but what was expanded on it
   stays expanded, as the pager keeps its pages), its chapters and questions expand on a tap, and the
@@ -439,13 +440,15 @@ A route the shared UI draws as a sheet (`getSheetPane()`) is drawn on iOS as a U
 `IosNativeSheetEntries` keeps the route's sheet metadata, so it stays an overlay over the screens below, and its
 entry draws nothing in Compose. `NativeSheetContent` asks the Swift `NativeSheetScreen` to present itself while no
 Compose route is above it on the shared back stack (a Compose sheet or dialog opened from it would show behind the
-UIKit sheet otherwise), and to dismiss itself when the route is popped. A swipe down sends the screen's dismiss
-`UiEvent`, so the ViewModel pops the route as it does for the Compose sheet's close button.
+UIKit sheet otherwise), and to dismiss itself when the route is popped. It presents once its host is in a window and
+no transition is running (a `transitionCoordinator` completion or a `didMoveToWindow`, never a timer). A swipe down
+sends the screen's dismiss `UiEvent`, so the ViewModel pops the route (and tracks the dismissal) as it does for the
+Compose sheet's close button; a screen with no ViewModel pops its own route instead, through the `popRoute` Kotlin
+hands `present(host:popRoute:)` (`AppBackStack.navigateBackFrom`, which pops only while that route is on top).
 
 The login sheet, the Bible version and pending Bible updates sheets and the study suggestion sheet are drawn this way,
 and so are a few dialog routes, with the same overlay entry: the login warning and the notification permission as
-system alerts (`NativeAlertScreen`, which gets a new `UIAlertController` when the state changes after UIKit closed the
-last one on a tap), and the login sync nudge and the plan start date as small sheets. A route with arguments
+system alerts with the `.dialog` style below, and the login sync nudge and the plan start date as small sheets. A route with arguments
 (`LoginWarningNavRoute`) is matched by type in `IosNativeSheetEntries.findScreenFactoryOrNull`, since each one is a
 new key.
 compose-auth starts a native sign-in only from a state remembered in a composition, so the login entry
@@ -455,16 +458,17 @@ compose-auth starts a native sign-in only from a state remembered in a compositi
 own `ASAuthorizationAppleIDButton` starting that shared flow. The login entry stays composed until the sheet has slid
 away (`SheetExitAnimationEffect` waiting on `dismissSheet(onDismissed:)`), so a result that arrives as the route pops
 still reaches the ViewModel. A message that outlives its sheet (the login success) shows as a system alert from a window
-of its own (`NativeNotice`), since the Compose root's snackbar would sit under any native sheet still on screen. Other
+of its own (`NativeNotice`), since the Compose root's snackbar would sit under any native sheet still on screen;
+`NativeMessage.show` picks `NativeNotice` whenever another controller is presented and `NativeSnackbar` otherwise. Other
 dialog routes stay in Compose for now.
 
 The paywall's dialog routes take this path too, as a sheet, or as a system alert (the free notes limit, through
-`NativeSheetPresenter(viewController:onUserDismiss:)`, which presents a controller as it is). `NativeScreenModel` keeps
-the ViewModel of a screen that only has a state, actions and events. Subscription details' ViewModel only reads the
-subscription, so Kotlin hands its screen a `close` that pops the route, as the Compose entry does. The PIX QR code
-comes from the shared Compose resources through `PixQrCode`, which `NativePixQrImage` hands to Swift as `Data`; the
-PIX sheet shares through the same `PixQrCode.share` as Compose, since the iOS `shareContent` presents from the topmost
-presented controller.
+`NativeSheetPresenter(viewController:)`, which presents a controller as it is). `NativeScreenModel` keeps
+the ViewModel of a screen that only has a state, actions and events. Subscription details closes through
+`SubscriptionDetailsUiEvent.Dismiss` (or `OnNothingToShow` when there is no subscription to describe), like every
+other sheet. The PIX QR code comes from the shared Compose resources through `PixQrCode`, which `NativePixQrImage`
+hands to Swift as `Data`; the PIX sheet (`PixQrImage`) decodes it once and shares that same image through the iOS
+`shareContent(message:image:)`, which presents from the topmost presented controller.
 
 The account screens (`Account`) take the same path for their dialog routes too: `SwiftUISheetScreen` takes a
 `NativePresentationStyle`, and `.dialog` presents a clear full-screen layer instead of a page sheet, which shows the
@@ -474,15 +478,17 @@ account is being deleted. A route that carries values, like `RenameDeviceNavRout
 `IosNativeSheetEntries`. A few shared routes close themselves or open the next route from their UI rather than their
 ViewModel (account details, edit profile, the photo sheet, the name dialog); their SwiftUI versions do the same
 through `NativeNavigator` (`:shared` `iosMain`). A message emitted as the route closes (signed out, account deleted,
-name updated) goes to the root's snackbar through `NativeSnackbar`, with the text Swift resolved; one the route
-stays open for shows as an alert in it. The photo sheet opens the system photo picker or camera and writes the photo
+name updated) goes through `NativeMessage` with the text Swift resolved: the root's snackbar, or a `NativeNotice`
+while another sheet is still open over it, so it is never hidden; one the route stays open for shows as an alert in
+it. The name dialog's cancel sends `EditNameUiEvent.OnCancel`. The photo sheet opens the system photo picker or camera and writes the photo
 to a JPEG file, which `NativePhotoPicker` turns into the `PlatformFile` the shared crop route reads. The crop screen
 (`CropPhotoNavRoute`) is a full-screen SwiftUI entry over `CropPhotoViewModel`: it draws the photo with the
 ViewModel's zoom, pan and orientation in the order of the Compose graphics layer, reports its viewport and each
 gesture step in points (the cropper only needs one unit throughout), and reads the zoom range and the cover scale
 through `NativeCropPhoto`, since the range is generic and `:core:image` isn't exported. The expanded photo
 (`ExpandedPhotoNavRoute`) is a `.dialog` over the blurred screens below, sharing the photo sheet's
-`EditPhotoSourceScreenModel` with `staysOpen`: it pushes the crop route instead of replacing itself, stays open after
+`EditPhotoSourceScreenModel` with the `PhotoScreenStrategy.expandedPhoto` strategy (the photo sheet takes
+`.photoSource`): it pushes the crop route instead of replacing itself, stays open after
 a change, and shows every message as an alert in itself, since the root's snackbar would sit under it; that includes the crop
 screen's closing message, which goes to the expanded photo while its route is on the back stack. Relative times and dates read
 `RelativeTime` and `DateRepresentation` through `RelativeDateText` (`Dates.strings`), and a Kotlin `Instant`
