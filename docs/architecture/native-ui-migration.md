@@ -251,11 +251,12 @@ JS analogue of `RootAppNavDisplay`: it has the stack follow the `Navigator`'s co
 exactly one), tracks the destination on top, and reports the entries as `JsRoute`s: an `id` (a number each route keeps
 while it is on the stack, since a plain `object` route has no readable `toString()` on JS), a `kind` (`"main"`, `"day"`,
 `"delete_notes"`, `"theme"`, `"app_language"`, `"contact_support"`, `"read"`, `"release_notes"`, `"bible_version"`,
-`"edit_plan_start_date"`, `"study_suggestion"`, `"reader_appearance"`, `"annotations"`, `"account_details"`,
+`"edit_plan_start_date"`, `"study_suggestion"`, `"reader_appearance"`, `"annotations"`, `"login"`, `"login_warning"`,
+`"login_sync_nudge"`, `"paywall"`, `"paywall_teaser"`, `"congrats"`, `"subscription_details"`, `"account_details"`,
 `"rename_device"`, `"edit_profile"`, `"edit_name"`, `"edit_photo_source"`, `"expanded_photo"`, `"logout"`,
-`"delete_account"`, `"delete_all_progress"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's arguments in the field named
-after its kind (`JsDayRoute`), which the screen's presenter takes back (`new DayPresenter(route.day)`), so TypeScript
-never builds a route itself. The presenters' ViewModels push and pop through the `Navigator` exactly as on the other
+`"delete_account"`, `"delete_all_progress"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's
+arguments in the field named after its kind (`JsDayRoute`), which the screen's presenter takes back
+(`new DayPresenter(route.day)`), so TypeScript never builds a route itself. The presenters' ViewModels push and pop through the `Navigator` exactly as on the other
 platforms; the web never reports a wide layout, so the study opens as a screen of its own, as on a phone.
 `NavigationHost` keeps every entry mounted, as each keeps its ViewModel elsewhere, shows the top screen with the dialog
 routes above it (`delete_notes`, an alert dialog, and the routes the other UIs draw as sheets, a `SheetDialog` with a
@@ -277,9 +278,9 @@ keeps what the user types and skips the state's echoes of it (`useNotesField`), 
 browser's date and time inputs that sends the ViewModel's two steps together, and the daily study, the chat and the
 reader open through the back stack. The Profile tab follows the SwiftUI one: every row sends its `UiEvent`, so the
 theme, app language and contact support sheets (`src/features/preferences`, `src/features/contact-support`) open
-through the back stack and the routes the web doesn't draw yet (login, the paywall...) show the
-placeholder. The rows the shared state shows or hides per platform (checking for updates, the privacy options, dynamic
-colors in the theme sheet) follow it on JS, and links the ViewModels hand over open in a new tab (`openExternalLink`),
+through the back stack, as do login, the paywall, the subscription details and the account routes (below), and the
+routes the web doesn't draw yet show the placeholder. The rows the shared state shows or hides per platform (checking
+for updates, the privacy options, dynamic colors in the theme sheet) follow it on JS, and links the ViewModels hand over open in a new tab (`openExternalLink`),
 a `mailto:` one in the email app. A passage opens the reader (`src/features/read`, over `ReadPresenter`): the chapter's
 text at the appearance settings' size and font (loaded from the shared Compose resources' font folder), its highlights
 and note icons, the read button and the chapters around in a bottom bar, the AI study card, and vertical reading,
@@ -311,6 +312,22 @@ in the page through the web graph's `InProcessBibleVersionDownloader`, the study
 web reader draws (no reading ruler or focused verse). The plan start date (`src/features/edit-plan-start-date`) is a
 dialog with the browser's date input, closed like the sheets while a screen pushed over it covers it
 (`useIsTopScreen`). Each sheet sends its first dismissal only (`useOnce`), since a second would pop the entry below.
+
+The login and paywall routes are drawn too. The login sheet (`src/features/login`, over `LoginPresenter`) is a
+`SheetDialog` with a button per provider, the last try's error, the terms and Not now. The web graph's sign-in starter
+(`WebSignInStarter`) sends the page to the provider's OAuth page through Supabase and back to the site, as the Compose
+web app does, so the click event's compose-auth `NativeSignInState` is a fresh one the presenter makes, and no native
+sign-in result ever reaches the page: the Google account dialog and the result snackbar the other UIs show never
+appear on the web. The login warning (`src/features/login-warning`) and the login sync nudge
+(`src/features/login-sync-nudge`, with its don't show again checkbox) are alert dialogs, drawn like the delete notes one
+with `RouteAlertDialog`. The paywall (`src/features/paywall`, over `PaywallPresenter`) is a screen: the plans as a radio
+group, what Pro unlocks, and the subscribe button with the restore link, at the window's bottom on a phone and beside
+what Pro unlocks on a wide window, with a snackbar for a failed purchase or restore. The web graph's billing is the
+desktop app's (RevenueCat's REST API, with the checkout in a new tab), so the paywall names Stripe as where the payment
+goes. The paywall teaser and the purchase's congratulations (`src/features/paywall-teaser`, `src/features/congrats`) are
+`PromptDialog`s, short centered sheets whose buttons are the way out, and the subscription details
+(`src/features/subscription-details`) a dialog whose Close pops the route through the `Navigator`, since its ViewModel
+only reads the subscription.
 
 The account routes the Profile tab opens are dialog routes too. Account details (`src/features/account-details`, over
 `AccountDetailsPresenter`) and edit profile (`src/features/edit-profile`) are `SheetDialog`s; the shared sheets close

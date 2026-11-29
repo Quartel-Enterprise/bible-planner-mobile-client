@@ -12,7 +12,7 @@ The social sign-in flow completes successfully — the provider round-trip retur
 
 ## Trigger source
 
-`feature/login/.../LoginViewModel.kt` — `LoginUiEvent.SocialAuthResult` with `NativeSignInResult.Success`, when `IsNewAccount` returns `true`
+`feature/login/.../LoginViewModel.kt` — `LoginUiEvent.SocialAuthResult` with `NativeSignInResult.Success`, when `IsNewAccount` returns `true`. On the web, when the session appears on the page the provider redirects back to, as described in [login](login.md#trigger-source).
 
 ## Parameters
 
