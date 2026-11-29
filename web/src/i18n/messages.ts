@@ -413,6 +413,7 @@ export interface Messages {
   pendingBibleUpdates: PendingBibleUpdatesMessages
   deleteVersion: DeleteVersionMessages
   donation: DonationMessages
+  study: StudyMessages
   chat: ChatMessages
   login: LoginMessages
   loginWarning: LoginWarningMessages
@@ -1188,6 +1189,78 @@ export const messages: Record<Locale, Messages> = {
       pixQrInstruction: 'Scan this QR code with your banking app',
       share: 'Share',
       close: 'Close',
+    },
+    study: {
+      back: 'Back',
+      chapterTitle: 'AI study',
+      chapterHeroTitle: 'Chapter study',
+      chapterHints: {
+        generate: 'Generating uses 1 free analysis',
+        generate_pro: 'Generate an overview of this chapter',
+        view: 'Generate an overview of this chapter',
+      },
+      dayTitle: 'Daily study',
+      dayHints: {
+        generate: 'Generating uses 1 free analysis',
+        generate_pro: "Generate an overview of this day's passages",
+        view: "Overview of this day's passages",
+      },
+      buttons: { generate: 'Generate', view: 'View', unlock: 'Unlock', subscribe: 'Subscribe' },
+      quotaFree: (count) => `${String(count)} free`,
+      proBadge: 'PRO',
+      generated: 'Generated',
+      exhaustedSubtitle: (count) => `You have used your ${String(count)} free analyses`,
+      generatingTitle: 'Preparing your study',
+      chapterGeneratingSubtitle: (chapter) =>
+        `The AI is reading ${chapter}. This can take up to 1 minute — you can close and come back anytime.`,
+      chapterPhases: {
+        reading: (chapter) => `Reading ${chapter}`,
+        summary: 'Summarizing the chapter',
+        context: 'Gathering context and characters',
+        questions: 'Preparing reflection questions',
+      },
+      dayGeneratingSubtitle:
+        "The AI is reading today's passages. This can take up to 1 minute — you can close and come back anytime.",
+      dayPhases: [
+        "Reading today's passages",
+        'Summarizing each chapter',
+        'Gathering the historical context',
+        'Raising common questions',
+      ],
+      errorTitle: 'Generation failed',
+      errorGeneric: 'Could not load the study. Try again.',
+      errorOffline: 'The connection was lost while generating the study. Check your internet and try again.',
+      retry: 'Try again',
+      sections: {
+        summary: 'SUMMARY',
+        context: 'CONTEXT',
+        outline: 'OUTLINE',
+        peopleAndPlaces: 'PEOPLE AND PLACES',
+        keyVerse: (reference) => `KEY VERSE · ${reference}`,
+        crossReferences: 'CROSS REFERENCES',
+        reflection: 'TO REFLECT ON',
+      },
+      keyVerseCaption: (reference, note) => `${reference} · ${note}`,
+      share: 'Share',
+      chat: 'Chat',
+      disclaimer: 'AI-generated content to support understanding. It does not replace reading the full text.',
+      showMore: 'Show more',
+      showLess: 'Show less',
+      tabs: { summary: 'Summary', context: 'Context', questions: 'Questions' },
+      byChapter: 'BY CHAPTER',
+      takeaways: 'In summary',
+      contextTitle: 'Historical context',
+      questionsTitle: 'Common questions',
+      chatEntryTitle: 'Ask about this reading',
+      chatEntryPlaceholder: (passage) => `Ask anything about ${passage}…`,
+      chatEntryHint: "The chat already knows today's context",
+      limitReached: "You've used all your free analyses.",
+      waitForGenerations: plural(
+        'en',
+        () => 'Wait for the current analysis to finish before generating a new one.',
+        (n) => `Wait for the ${String(n)} ongoing analyses to finish before generating a new one.`,
+      ),
+      ok: 'OK',
     },
     chat: {
       title: 'Assistant',
@@ -2159,6 +2232,78 @@ export const messages: Record<Locale, Messages> = {
       share: 'Compartilhar',
       close: 'Fechar',
     },
+    study: {
+      back: 'Voltar',
+      chapterTitle: 'Estudo com IA',
+      chapterHeroTitle: 'Estudo do capítulo',
+      chapterHints: {
+        generate: 'Gerar usa 1 análise grátis',
+        generate_pro: 'Gere uma visão geral deste capítulo',
+        view: 'Gere uma visão geral deste capítulo',
+      },
+      dayTitle: 'Estudo do dia',
+      dayHints: {
+        generate: 'Gerar usa 1 análise grátis',
+        generate_pro: 'Gere uma visão geral das passagens deste dia',
+        view: 'Visão geral das passagens deste dia',
+      },
+      buttons: { generate: 'Gerar', view: 'Ver', unlock: 'Desbloquear', subscribe: 'Assinar' },
+      quotaFree: (count) => `${String(count)} grátis`,
+      proBadge: 'PRO',
+      generated: 'Gerado',
+      exhaustedSubtitle: (count) => `Suas ${String(count)} análises grátis acabaram`,
+      generatingTitle: 'Preparando seu estudo',
+      chapterGeneratingSubtitle: (chapter) =>
+        `A IA está lendo ${chapter}. Isso pode levar até 1 minuto — pode fechar e voltar quando quiser.`,
+      chapterPhases: {
+        reading: (chapter) => `Lendo ${chapter}`,
+        summary: 'Resumindo o capítulo',
+        context: 'Levantando contexto e personagens',
+        questions: 'Preparando perguntas de reflexão',
+      },
+      dayGeneratingSubtitle:
+        'A IA está lendo as passagens de hoje. Isso pode levar até 1 minuto — pode fechar e voltar quando quiser.',
+      dayPhases: [
+        'Lendo as passagens de hoje',
+        'Resumindo cada capítulo',
+        'Reunindo o contexto histórico',
+        'Levantando perguntas comuns',
+      ],
+      errorTitle: 'A geração falhou',
+      errorGeneric: 'Não foi possível carregar o estudo. Tente novamente.',
+      errorOffline: 'A conexão caiu durante a geração do estudo. Verifique sua internet e tente novamente.',
+      retry: 'Tentar novamente',
+      sections: {
+        summary: 'RESUMO',
+        context: 'CONTEXTO',
+        outline: 'ESTRUTURA',
+        peopleAndPlaces: 'PERSONAGENS E LUGARES',
+        keyVerse: (reference) => `VERSÍCULO-CHAVE · ${reference}`,
+        crossReferences: 'REFERÊNCIAS CRUZADAS',
+        reflection: 'PARA REFLETIR',
+      },
+      keyVerseCaption: (reference, note) => `${reference} · ${note}`,
+      share: 'Compartilhar',
+      chat: 'Conversar',
+      disclaimer: 'Conteúdo gerado por IA para apoiar o entendimento. Não substitui a leitura do texto completo.',
+      showMore: 'Ver mais',
+      showLess: 'Ver menos',
+      tabs: { summary: 'Resumo', context: 'Contexto', questions: 'Perguntas' },
+      byChapter: 'POR CAPÍTULO',
+      takeaways: 'Em resumo',
+      contextTitle: 'Contexto histórico',
+      questionsTitle: 'Perguntas comuns',
+      chatEntryTitle: 'Pergunte sobre esta leitura',
+      chatEntryPlaceholder: (passage) => `Pergunte qualquer coisa sobre ${passage}…`,
+      chatEntryHint: 'O chat já conhece o contexto de hoje',
+      limitReached: 'Você já usou todas as suas análises grátis.',
+      waitForGenerations: plural(
+        'pt-BR',
+        () => 'Aguarde a análise em andamento terminar antes de gerar uma nova.',
+        (n) => `Aguarde as ${String(n)} análises em andamento terminarem antes de gerar uma nova.`,
+      ),
+      ok: 'OK',
+    },
     chat: {
       title: 'Assistente',
       back: 'Voltar',
@@ -3128,6 +3273,78 @@ export const messages: Record<Locale, Messages> = {
       share: 'Compartir',
       close: 'Cerrar',
     },
+    study: {
+      back: 'Volver',
+      chapterTitle: 'Estudio con IA',
+      chapterHeroTitle: 'Estudio del capítulo',
+      chapterHints: {
+        generate: 'Generar usa 1 análisis gratis',
+        generate_pro: 'Genera una visión general de este capítulo',
+        view: 'Genera una visión general de este capítulo',
+      },
+      dayTitle: 'Estudio del día',
+      dayHints: {
+        generate: 'Generar usa 1 análisis gratis',
+        generate_pro: 'Genera una visión general de los pasajes de este día',
+        view: 'Resumen de los pasajes de este día',
+      },
+      buttons: { generate: 'Generar', view: 'Ver', unlock: 'Desbloquear', subscribe: 'Suscribirse' },
+      quotaFree: (count) => `${String(count)} gratis`,
+      proBadge: 'PRO',
+      generated: 'Generado',
+      exhaustedSubtitle: (count) => `Has usado tus ${String(count)} análisis gratis`,
+      generatingTitle: 'Preparando tu estudio',
+      chapterGeneratingSubtitle: (chapter) =>
+        `La IA está leyendo ${chapter}. Esto puede tardar hasta 1 minuto — puedes cerrar y volver cuando quieras.`,
+      chapterPhases: {
+        reading: (chapter) => `Leyendo ${chapter}`,
+        summary: 'Resumiendo el capítulo',
+        context: 'Reuniendo contexto y personajes',
+        questions: 'Preparando preguntas de reflexión',
+      },
+      dayGeneratingSubtitle:
+        'La IA está leyendo los pasajes de hoy. Esto puede tardar hasta 1 minuto — puedes cerrar y volver cuando quieras.',
+      dayPhases: [
+        'Leyendo los pasajes de hoy',
+        'Resumiendo cada capítulo',
+        'Reuniendo el contexto histórico',
+        'Planteando preguntas comunes',
+      ],
+      errorTitle: 'La generación falló',
+      errorGeneric: 'No se pudo cargar el estudio. Inténtalo de nuevo.',
+      errorOffline: 'Se perdió la conexión mientras se generaba el estudio. Verifica tu internet e inténtalo de nuevo.',
+      retry: 'Intentar de nuevo',
+      sections: {
+        summary: 'RESUMEN',
+        context: 'CONTEXTO',
+        outline: 'ESTRUCTURA',
+        peopleAndPlaces: 'PERSONAJES Y LUGARES',
+        keyVerse: (reference) => `VERSÍCULO CLAVE · ${reference}`,
+        crossReferences: 'REFERENCIAS CRUZADAS',
+        reflection: 'PARA REFLEXIONAR',
+      },
+      keyVerseCaption: (reference, note) => `${reference} · ${note}`,
+      share: 'Compartir',
+      chat: 'Conversar',
+      disclaimer: 'Contenido generado por IA para apoyar la comprensión. No sustituye la lectura del texto completo.',
+      showMore: 'Ver más',
+      showLess: 'Ver menos',
+      tabs: { summary: 'Resumen', context: 'Contexto', questions: 'Preguntas' },
+      byChapter: 'POR CAPÍTULO',
+      takeaways: 'En resumen',
+      contextTitle: 'Contexto histórico',
+      questionsTitle: 'Preguntas comunes',
+      chatEntryTitle: 'Pregunta sobre esta lectura',
+      chatEntryPlaceholder: (passage) => `Pregunta cualquier cosa sobre ${passage}…`,
+      chatEntryHint: 'El chat ya conoce el contexto de hoy',
+      limitReached: 'Ya usaste todos tus análisis gratis.',
+      waitForGenerations: plural(
+        'es',
+        () => 'Espera a que termine el análisis en curso antes de generar uno nuevo.',
+        (n) => `Espera a que terminen los ${String(n)} análisis en curso antes de generar uno nuevo.`,
+      ),
+      ok: 'Aceptar',
+    },
     chat: {
       title: 'Asistente',
       back: 'Volver',
@@ -3540,6 +3757,64 @@ export interface DonationMessages {
   pixQrInstruction: string
   share: string
   close: string
+}
+
+/** The hero subtitles of one study screen, by the subtitle key the presenters give (the locked one is shared). */
+export type StudyHints = Record<'generate' | 'generate_pro' | 'view', string>
+
+/**
+ * The chapter and day studies, from feature/chapter_study's and feature/day_study's strings.xml, with the shared study
+ * components' strings (ui/component) and the other screens' back and OK.
+ */
+export interface StudyMessages {
+  back: string
+  chapterTitle: string
+  chapterHeroTitle: string
+  chapterHints: StudyHints
+  dayTitle: string
+  dayHints: StudyHints
+  /** By the button key the presenters give. */
+  buttons: Record<'generate' | 'view' | 'unlock' | 'subscribe', string>
+  quotaFree: (count: number) => string
+  proBadge: string
+  generated: string
+  exhaustedSubtitle: (count: number) => string
+  generatingTitle: string
+  chapterGeneratingSubtitle: (chapter: string) => string
+  chapterPhases: { reading: (chapter: string) => string; summary: string; context: string; questions: string }
+  dayGeneratingSubtitle: string
+  /** The day study's generation phases, in order. */
+  dayPhases: readonly string[]
+  errorTitle: string
+  errorGeneric: string
+  errorOffline: string
+  retry: string
+  sections: {
+    summary: string
+    context: string
+    outline: string
+    peopleAndPlaces: string
+    keyVerse: (reference: string) => string
+    crossReferences: string
+    reflection: string
+  }
+  keyVerseCaption: (reference: string, note: string) => string
+  share: string
+  chat: string
+  disclaimer: string
+  showMore: string
+  showLess: string
+  tabs: { summary: string; context: string; questions: string }
+  byChapter: string
+  takeaways: string
+  contextTitle: string
+  questionsTitle: string
+  chatEntryTitle: string
+  chatEntryPlaceholder: (passage: string) => string
+  chatEntryHint: string
+  limitReached: string
+  waitForGenerations: Plural
+  ok: string
 }
 
 /*

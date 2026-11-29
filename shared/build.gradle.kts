@@ -163,6 +163,11 @@ kotlin {
                 implementation(projects.feature.verse.annotations)
                 // Why: the delete Bible version confirmation the React Bible version sheet opens, reached the same way.
                 implementation(projects.feature.deleteVersion)
+                // Why: the chapter and day study routes, which commonMain reaches only through :core:navigation.
+                implementation(projects.feature.chapterStudy)
+                implementation(projects.feature.dayStudy)
+                implementation(projects.core.chapterStudy)
+                implementation(projects.core.dayStudy)
                 // Why: the AI chat route, which commonMain reaches only through :core:navigation.
                 implementation(projects.feature.chat)
                 // Why: the login warning and the login sync nudge, which commonMain reaches only through :core:navigation.
