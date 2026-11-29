@@ -12,8 +12,12 @@ export type ShareOutcome = 'shared' | 'copied' | 'downloaded' | 'cancelled' | 'f
 const SHARED_IMAGE_NAME = 'bible_planner.png'
 const PNG_TYPE = 'image/png'
 
+/*
+ * Why: a cancelled share (AbortError) and a tap while the browser's share sheet is still open (InvalidStateError) both
+ * leave things as they are, instead of copying the text or downloading the image behind that sheet.
+ */
 function isAbort(error: unknown): boolean {
-  return error instanceof DOMException && error.name === 'AbortError'
+  return error instanceof DOMException && (error.name === 'AbortError' || error.name === 'InvalidStateError')
 }
 
 async function tryShare(data: ShareData): Promise<'shared' | 'cancelled' | 'unavailable'> {
