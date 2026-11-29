@@ -128,6 +128,9 @@ kotlin {
             implementation(libs.androidx.sqlite.bundled)
             implementation(libs.quare.loadable)
 
+            // Why: the SwiftUI Profile tab and the contact support sheet reach their ViewModels through the framework.
+            api(projects.feature.profile)
+            api(projects.feature.contactSupport)
             // Why: the SwiftUI account screens reach these modules' types through the Shared framework.
             api(projects.feature.accountDetails)
             api(projects.feature.editProfile)
@@ -212,8 +215,6 @@ kotlin {
             api(projects.feature.preferences.editPlanStartDate)
             api(projects.feature.preferences.bibleVersion)
             api(projects.feature.preferences.appLanguage)
-            api(projects.feature.profile)
-            api(projects.feature.contactSupport)
             api(projects.feature.bookDetails)
             api(projects.feature.dayReadingComplete)
             api(projects.feature.loginWarning)
