@@ -3,24 +3,36 @@ import Shared
 import SwiftUI
 import UIKit
 
-/// Registers the reader fonts with Core Text from the files in the shared Compose resources, once per app run, and
-/// hands back each one's PostScript name.
+/// Registers the reader and share card fonts with Core Text from the files in the shared Compose resources, once per
+/// app run, and hands back each one's PostScript name.
 @MainActor
 final class ReaderFontRegistry {
     static let shared = ReaderFontRegistry()
 
-    /// The PostScript name of each font registered, by `ReaderFont` name; a font that failed to load maps to nil.
+    /// The PostScript name of each font registered, by `ReaderFont` name or prefixed `ShareCardFont` name; a font that
+    /// failed to load maps to nil.
     private var postScriptNames: [String: String?] = [:]
 
     /// The font's PostScript name, or nil for the system font or a file that failed to load.
     func postScriptName(for fontName: String) async -> String? {
-        if let cached = postScriptNames[fontName] {
+        await postScriptName(key: fontName) { try await NativeReaderFonts.shared.load(fontName: fontName) }
+    }
+
+    /// A share card font's PostScript name, by `ShareCardFont` name, or nil for a file that failed to load.
+    func shareCardPostScriptName(for fontName: String) async -> String? {
+        await postScriptName(key: "share_card_\(fontName)") {
+            try await NativeShareCard.shared.loadFont(fontName: fontName)
+        }
+    }
+
+    private func postScriptName(key: String, load: () async throws -> Data?) async -> String? {
+        if let cached = postScriptNames[key] {
             return cached
         }
         // Runs on the main actor, which Kotlin suspend functions called from Swift require.
-        let data = try? await NativeReaderFonts.shared.load(fontName: fontName)
+        let data = try? await load()
         let name = data.flatMap(Self.register)
-        postScriptNames[fontName] = .some(name)
+        postScriptNames[key] = .some(name)
         return name
     }
 

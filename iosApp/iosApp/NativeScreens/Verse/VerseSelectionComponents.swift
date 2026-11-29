@@ -221,7 +221,8 @@ struct CustomHighlightColorPicker: View {
         onEvent(VerseSelectionUiEventOnCustomColorChange(hue: Int32(hue), lightness: Int32(lightness)))
     }
 
-    private static let hueStops: [Color] = [
+    /// The hue track's colors, shared with the share card's custom color.
+    static let hueStops: [Color] = [
         Color(kotlinArgb: Int32(bitPattern: 0xFFFF_5555)),
         Color(kotlinArgb: Int32(bitPattern: 0xFFFF_FF55)),
         Color(kotlinArgb: Int32(bitPattern: 0xFF55_FF55)),
@@ -233,7 +234,7 @@ struct CustomHighlightColorPicker: View {
 }
 
 /// A slider over a gradient track, for a value the track's colors show better than a plain bar does.
-private struct GradientSlider: View {
+struct GradientSlider: View {
     private let thumbSize: CGFloat = 26
     private let trackHeight: CGFloat = 12
 

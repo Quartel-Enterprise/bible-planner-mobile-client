@@ -408,6 +408,11 @@ export interface Messages {
   studySuggestion: StudySuggestionMessages
   readerAppearance: ReaderAppearanceMessages
   annotations: AnnotationsMessages
+  bookDetails: BookDetailsMessages
+  dayReadingComplete: DayReadingCompleteMessages
+  pendingBibleUpdates: PendingBibleUpdatesMessages
+  deleteVersion: DeleteVersionMessages
+  donation: DonationMessages
   study: StudyMessages
   chat: ChatMessages
   login: LoginMessages
@@ -1067,6 +1072,123 @@ export const messages: Record<Locale, Messages> = {
       useVersion: (version) => `Use ${version}`,
       otherVersionCount: (count, version) =>
         plural('en', (n) => `${String(n)} mark in ${version}`, (n) => `${String(n)} marks in ${version}`)(count),
+    },
+    bookDetails: {
+      back: 'Back',
+      favorite: 'Favorite',
+      readingProgress: 'Reading Progress',
+      readCount: (read, total) => `${String(read)} / ${String(total)} read`,
+      synopsis: 'Synopsis',
+      showMore: 'Show More',
+      showLess: 'Show Less',
+      chapters: 'Chapters',
+      markAllAsRead: 'Mark All as Read',
+      markAllAsUnread: 'Mark All as Unread',
+      chapterRead: 'Read',
+      chapterUnread: 'Unread',
+    },
+    dayReadingComplete: {
+      close: 'Close',
+      ok: 'OK',
+      kickerToday: 'TODAY’S READING COMPLETE',
+      kickerOtherDay: (day) => `READING FOR ${day} COMPLETE`,
+      titleOnTime: (reading) => `You finished ${reading}`,
+      titleOverdue: (day) => `You caught up on ${day}`,
+      titleEarly: (day) => `You got ahead to ${day}`,
+      bodyOnTime: plural(
+        'en',
+        () =>
+          'This was the last chapter planned for today. The daily study brings the passage together in one place — it’s different from this chapter’s study.',
+        (n) =>
+          `This was the last chapter planned for today. The daily study brings the ${String(n)} passages together in one place — it’s different from this chapter’s study.`,
+      ),
+      bodyOverdue: (count, day) =>
+        plural(
+          'en',
+          () =>
+            `This was the last chapter planned for ${day}, a reading that was overdue. That day’s study brings the passage together in one place — it’s different from this chapter’s study.`,
+          (n) =>
+            `This was the last chapter planned for ${day}, a reading that was overdue. That day’s study brings the ${String(n)} passages together in one place — it’s different from this chapter’s study.`,
+        )(count),
+      bodyEarly: (count, day) =>
+        plural(
+          'en',
+          () =>
+            `This was the last chapter planned for ${day}, a reading you got ahead on. That day’s study brings the passage together in one place — it’s different from this chapter’s study.`,
+          (n) =>
+            `This was the last chapter planned for ${day}, a reading you got ahead on. That day’s study brings the ${String(n)} passages together in one place — it’s different from this chapter’s study.`,
+        )(count),
+      cardTitleToday: 'Daily study',
+      cardTitleOtherDay: (day) => `Study for ${day}`,
+      cardSubtitle: (reading, count) =>
+        plural(
+          'en',
+          () => `${reading} · summary, context and reflection for the chapter`,
+          (n) => `${reading} · summary, context and reflections for the ${String(n)} chapters`,
+        )(count),
+      ctaGenerateToday: 'Generate Today’s Study',
+      ctaGenerateOtherDay: 'Generate That Day’s Study',
+      ctaViewToday: 'View Today’s Study',
+      ctaViewOtherDay: 'View That Day’s Study',
+      ctaSubscribe: 'Subscribe to Pro',
+      ctaUnlock: 'Unlock',
+      quotaHint: (remaining, limit) =>
+        plural(
+          'en',
+          (n) => `${String(n)} of ${String(limit)} free analysis left · generating uses 1`,
+          (n) => `${String(n)} of ${String(limit)} free analyses left · generating uses 1`,
+        )(remaining),
+      quotaExhausted: plural(
+        'en',
+        (n) => `Your ${String(n)} free analysis is used up`,
+        (n) => `Your ${String(n)} free analyses are used up`,
+      ),
+      neverShow: 'Don’t Show Again',
+      messages: {
+        offline: 'You’re offline right now, so the study can’t be generated.',
+        never_show_confirmation:
+          'You won’t see this suggestion anymore. You can turn it back on in Profile › Preferences.',
+      },
+    },
+    pendingBibleUpdates: {
+      updateAvailable: 'Update available',
+      updatesAvailable: 'Updates available',
+      description: 'New revisions for versions you downloaded. Choose which to update.',
+      update: 'Update',
+      updateCount: (count) => `Update (${String(count)})`,
+      cancel: 'Cancel',
+    },
+    deleteVersion: {
+      title: 'Delete Bible Version',
+      message: 'Are you sure you want to delete this downloaded version?',
+      confirm: 'Delete',
+      cancel: 'Cancel',
+    },
+    donation: {
+      title: 'Support this project',
+      description: 'Your support helps keep the servers running and the word spreading. Every bit helps.',
+      sections: {
+        bitcoin: { title: 'Bitcoin', description: 'On-chain & Lightning' },
+        usdt: { title: 'USDT', description: 'ERC20 / TRC20' },
+        pix: { title: 'Brazilian Pix', description: 'Random Key & QR Code' },
+        github: { title: 'GitHub Sponsors', description: 'Monthly or one-time' },
+      },
+      types: {
+        btc_onchain: 'On-chain',
+        btc_lightning: 'Lightning Network',
+        usdt_erc20: 'ERC20',
+        usdt_trc20: 'TRC20',
+        pix: 'Random Key',
+      },
+      addressCopied: 'Address copied',
+      copyHint: 'Copies the address',
+      pixQrCode: 'QR Code',
+      maybeLater: 'Maybe later',
+      pixQrTitle: 'PIX QR Code',
+      pixQrDescription: 'PIX QR Code',
+      pixQrInstruction: 'Scan this QR code with your banking app',
+      share: 'Share',
+      close: 'Close',
     },
     study: {
       back: 'Back',
@@ -2004,6 +2126,123 @@ export const messages: Record<Locale, Messages> = {
           count,
         ),
     },
+    bookDetails: {
+      back: 'Voltar',
+      favorite: 'Favorito',
+      readingProgress: 'Progresso de Leitura',
+      readCount: (read, total) => `${String(read)} / ${String(total)} lidos`,
+      synopsis: 'Sinopse',
+      showMore: 'Ver Mais',
+      showLess: 'Ver Menos',
+      chapters: 'Capítulos',
+      markAllAsRead: 'Marcar Todos como Lidos',
+      markAllAsUnread: 'Marcar Todos como Não Lidos',
+      chapterRead: 'Lido',
+      chapterUnread: 'Não lido',
+    },
+    dayReadingComplete: {
+      close: 'Fechar',
+      ok: 'OK',
+      kickerToday: 'LEITURA DE HOJE CONCLUÍDA',
+      kickerOtherDay: (day) => `LEITURA DE ${day} CONCLUÍDA`,
+      titleOnTime: (reading) => `Você terminou ${reading}`,
+      titleOverdue: (day) => `Você colocou ${day} em dia`,
+      titleEarly: (day) => `Você se adiantou até ${day}`,
+      bodyOnTime: plural(
+        'pt-BR',
+        () =>
+          'Este era o último capítulo programado para hoje. O estudo do dia reúne a passagem em um só lugar — ele é diferente do estudo deste capítulo.',
+        (n) =>
+          `Este era o último capítulo programado para hoje. O estudo do dia reúne as ${String(n)} passagens em um só lugar — ele é diferente do estudo deste capítulo.`,
+      ),
+      bodyOverdue: (count, day) =>
+        plural(
+          'pt-BR',
+          () =>
+            `Este era o último capítulo programado para ${day}, uma leitura que estava atrasada. O estudo daquele dia reúne a passagem em um só lugar — ele é diferente do estudo deste capítulo.`,
+          (n) =>
+            `Este era o último capítulo programado para ${day}, uma leitura que estava atrasada. O estudo daquele dia reúne as ${String(n)} passagens em um só lugar — ele é diferente do estudo deste capítulo.`,
+        )(count),
+      bodyEarly: (count, day) =>
+        plural(
+          'pt-BR',
+          () =>
+            `Este era o último capítulo programado para ${day}, uma leitura adiantada. O estudo daquele dia reúne a passagem em um só lugar — ele é diferente do estudo deste capítulo.`,
+          (n) =>
+            `Este era o último capítulo programado para ${day}, uma leitura adiantada. O estudo daquele dia reúne as ${String(n)} passagens em um só lugar — ele é diferente do estudo deste capítulo.`,
+        )(count),
+      cardTitleToday: 'Estudo do dia',
+      cardTitleOtherDay: (day) => `Estudo de ${day}`,
+      cardSubtitle: (reading, count) =>
+        plural(
+          'pt-BR',
+          () => `${reading} · resumo, contexto e reflexão do capítulo`,
+          (n) => `${reading} · resumo, contexto e reflexões dos ${String(n)} capítulos`,
+        )(count),
+      ctaGenerateToday: 'Gerar Estudo do Dia',
+      ctaGenerateOtherDay: 'Gerar Estudo Desse Dia',
+      ctaViewToday: 'Ver Estudo do Dia',
+      ctaViewOtherDay: 'Ver Estudo Desse Dia',
+      ctaSubscribe: 'Assinar o Pro',
+      ctaUnlock: 'Desbloquear',
+      quotaHint: (remaining, limit) =>
+        plural(
+          'pt-BR',
+          (n) => `${String(n)} de ${String(limit)} análise grátis restante · gerar usa 1`,
+          (n) => `${String(n)} de ${String(limit)} análises grátis restantes · gerar usa 1`,
+        )(remaining),
+      quotaExhausted: plural(
+        'pt-BR',
+        (n) => `Sua ${String(n)} análise grátis acabou`,
+        (n) => `Suas ${String(n)} análises grátis acabaram`,
+      ),
+      neverShow: 'Não Mostrar Novamente',
+      messages: {
+        offline: 'Você está sem internet no momento, por isso não é possível gerar o estudo.',
+        never_show_confirmation: 'Você não verá mais essa sugestão. Pode reativar em Perfil › Preferências.',
+      },
+    },
+    pendingBibleUpdates: {
+      updateAvailable: 'Atualização disponível',
+      updatesAvailable: 'Atualizações disponíveis',
+      description: 'Novas revisões para versões que você baixou. Escolha quais atualizar.',
+      update: 'Atualizar',
+      updateCount: (count) => `Atualizar (${String(count)})`,
+      cancel: 'Cancelar',
+    },
+    deleteVersion: {
+      title: 'Excluir Versão da Bíblia',
+      message: 'Tem certeza de que deseja excluir esta versão baixada?',
+      confirm: 'Excluir',
+      cancel: 'Cancelar',
+    },
+    donation: {
+      title: 'Apoie este projeto',
+      description:
+        'Seu apoio ajuda a manter os servidores funcionando e a palavra se espalhando. Cada contribuição ajuda.',
+      sections: {
+        bitcoin: { title: 'Bitcoin', description: 'On-chain e Lightning' },
+        usdt: { title: 'USDT', description: 'ERC20 / TRC20' },
+        pix: { title: 'PIX', description: 'Chave Aleatória e QR Code' },
+        github: { title: 'GitHub Sponsors', description: 'Mensal ou pagamento único' },
+      },
+      types: {
+        btc_onchain: 'On-chain',
+        btc_lightning: 'Lightning Network',
+        usdt_erc20: 'ERC20',
+        usdt_trc20: 'TRC20',
+        pix: 'Chave Aleatória',
+      },
+      addressCopied: 'Endereço copiado',
+      copyHint: 'Copia o endereço',
+      pixQrCode: 'QR Code',
+      maybeLater: 'Talvez mais tarde',
+      pixQrTitle: 'QR Code PIX',
+      pixQrDescription: 'QR Code PIX',
+      pixQrInstruction: 'Escaneie este QR Code com seu aplicativo bancário',
+      share: 'Compartilhar',
+      close: 'Fechar',
+    },
     study: {
       back: 'Voltar',
       chapterTitle: 'Estudo com IA',
@@ -2939,6 +3178,123 @@ export const messages: Record<Locale, Messages> = {
       otherVersionCount: (count, version) =>
         plural('es', (n) => `${String(n)} marca en ${version}`, (n) => `${String(n)} marcas en ${version}`)(count),
     },
+    bookDetails: {
+      back: 'Volver',
+      favorite: 'Favorito',
+      readingProgress: 'Progreso de Lectura',
+      readCount: (read, total) => `${String(read)} / ${String(total)} leídos`,
+      synopsis: 'Sinopsis',
+      showMore: 'Ver Más',
+      showLess: 'Ver Menos',
+      chapters: 'Capítulos',
+      markAllAsRead: 'Marcar Todos como Leídos',
+      markAllAsUnread: 'Marcar Todos como No Leídos',
+      chapterRead: 'Leído',
+      chapterUnread: 'No leído',
+    },
+    dayReadingComplete: {
+      close: 'Cerrar',
+      ok: 'OK',
+      kickerToday: 'LECTURA DE HOY COMPLETADA',
+      kickerOtherDay: (day) => `LECTURA DE ${day} COMPLETADA`,
+      titleOnTime: (reading) => `Terminaste ${reading}`,
+      titleOverdue: (day) => `Pusiste al día el ${day}`,
+      titleEarly: (day) => `Te adelantaste hasta el ${day}`,
+      bodyOnTime: plural(
+        'es',
+        () =>
+          'Este era el último capítulo programado para hoy. El estudio del día reúne el pasaje en un solo lugar — es diferente del estudio de este capítulo.',
+        (n) =>
+          `Este era el último capítulo programado para hoy. El estudio del día reúne los ${String(n)} pasajes en un solo lugar — es diferente del estudio de este capítulo.`,
+      ),
+      bodyOverdue: (count, day) =>
+        plural(
+          'es',
+          () =>
+            `Este era el último capítulo programado para el ${day}, una lectura atrasada. El estudio de ese día reúne el pasaje en un solo lugar — es diferente del estudio de este capítulo.`,
+          (n) =>
+            `Este era el último capítulo programado para el ${day}, una lectura atrasada. El estudio de ese día reúne los ${String(n)} pasajes en un solo lugar — es diferente del estudio de este capítulo.`,
+        )(count),
+      bodyEarly: (count, day) =>
+        plural(
+          'es',
+          () =>
+            `Este era el último capítulo programado para el ${day}, una lectura adelantada. El estudio de ese día reúne el pasaje en un solo lugar — es diferente del estudio de este capítulo.`,
+          (n) =>
+            `Este era el último capítulo programado para el ${day}, una lectura adelantada. El estudio de ese día reúne los ${String(n)} pasajes en un solo lugar — es diferente del estudio de este capítulo.`,
+        )(count),
+      cardTitleToday: 'Estudio del día',
+      cardTitleOtherDay: (day) => `Estudio del ${day}`,
+      cardSubtitle: (reading, count) =>
+        plural(
+          'es',
+          () => `${reading} · resumen, contexto y reflexión del capítulo`,
+          (n) => `${reading} · resumen, contexto y reflexiones de los ${String(n)} capítulos`,
+        )(count),
+      ctaGenerateToday: 'Generar Estudio del Día',
+      ctaGenerateOtherDay: 'Generar Estudio de Ese Día',
+      ctaViewToday: 'Ver Estudio del Día',
+      ctaViewOtherDay: 'Ver Estudio de Ese Día',
+      ctaSubscribe: 'Suscribirse a Pro',
+      ctaUnlock: 'Desbloquear',
+      quotaHint: (remaining, limit) =>
+        plural(
+          'es',
+          (n) => `${String(n)} de ${String(limit)} análisis gratis restante · generar usa 1`,
+          (n) => `${String(n)} de ${String(limit)} análisis gratis restantes · generar usa 1`,
+        )(remaining),
+      quotaExhausted: plural(
+        'es',
+        (n) => `Ya usaste tu ${String(n)} análisis gratis`,
+        (n) => `Ya usaste tus ${String(n)} análisis gratis`,
+      ),
+      neverShow: 'No Mostrar de Nuevo',
+      messages: {
+        offline: 'Ahora mismo no tienes conexión, así que no es posible generar el estudio.',
+        never_show_confirmation: 'Ya no verás esta sugerencia. Puedes reactivarla en Perfil › Preferencias.',
+      },
+    },
+    pendingBibleUpdates: {
+      updateAvailable: 'Actualización disponible',
+      updatesAvailable: 'Actualizaciones disponibles',
+      description: 'Nuevas revisiones para versiones que descargaste. Elige cuáles actualizar.',
+      update: 'Actualizar',
+      updateCount: (count) => `Actualizar (${String(count)})`,
+      cancel: 'Cancelar',
+    },
+    deleteVersion: {
+      title: 'Eliminar Versión de la Biblia',
+      message: '¿Estás seguro de que deseas eliminar esta versión descargada?',
+      confirm: 'Eliminar',
+      cancel: 'Cancelar',
+    },
+    donation: {
+      title: 'Apoya este proyecto',
+      description:
+        'Tu apoyo ayuda a mantener los servidores funcionando y a difundir la palabra. Toda contribución ayuda.',
+      sections: {
+        bitcoin: { title: 'Bitcoin', description: 'On-chain y Lightning' },
+        usdt: { title: 'USDT', description: 'ERC20 / TRC20' },
+        pix: { title: 'Pix brasileño', description: 'Clave Aleatoria y Código QR' },
+        github: { title: 'GitHub Sponsors', description: 'Mensual o pago único' },
+      },
+      types: {
+        btc_onchain: 'On-chain',
+        btc_lightning: 'Lightning Network',
+        usdt_erc20: 'ERC20',
+        usdt_trc20: 'TRC20',
+        pix: 'Clave Aleatoria',
+      },
+      addressCopied: 'Dirección copiada',
+      copyHint: 'Copia la dirección',
+      pixQrCode: 'Código QR',
+      maybeLater: 'Quizás más tarde',
+      pixQrTitle: 'Código QR PIX',
+      pixQrDescription: 'Código QR PIX',
+      pixQrInstruction: 'Escanee este código QR con su aplicación bancaria',
+      share: 'Compartir',
+      close: 'Cerrar',
+    },
     study: {
       back: 'Volver',
       chapterTitle: 'Estudio con IA',
@@ -3347,6 +3703,93 @@ export interface ReaderAppearanceMessages {
   noteIconDescription: string
   verticalReading: string
   verticalReadingDescription: string
+}
+
+/** The book details screen, from the SwiftUI screen's BookDetails.strings. */
+export interface BookDetailsMessages {
+  back: string
+  favorite: string
+  readingProgress: string
+  readCount: (read: number, total: number) => string
+  synopsis: string
+  showMore: string
+  showLess: string
+  chapters: string
+  markAllAsRead: string
+  markAllAsUnread: string
+  chapterRead: string
+  chapterUnread: string
+}
+
+/*
+ * The sheet shown when a plan day's reading is complete, from the SwiftUI sheet's DayReadingComplete.strings and
+ * .stringsdict. day is the planned day ("March 3"), reading the day's passages ("Genesis 1-3, Mark 1").
+ */
+export interface DayReadingCompleteMessages {
+  close: string
+  ok: string
+  kickerToday: string
+  kickerOtherDay: (day: string) => string
+  titleOnTime: (reading: string) => string
+  titleOverdue: (day: string) => string
+  titleEarly: (day: string) => string
+  bodyOnTime: Plural
+  bodyOverdue: (count: number, day: string) => string
+  bodyEarly: (count: number, day: string) => string
+  cardTitleToday: string
+  cardTitleOtherDay: (day: string) => string
+  cardSubtitle: (reading: string, count: number) => string
+  ctaGenerateToday: string
+  ctaGenerateOtherDay: string
+  ctaViewToday: string
+  ctaViewOtherDay: string
+  ctaSubscribe: string
+  ctaUnlock: string
+  quotaHint: (remaining: number, limit: number) => string
+  quotaExhausted: Plural
+  neverShow: string
+  /** By the message key DayReadingCompletePresenter gives. */
+  messages: Record<'offline' | 'never_show_confirmation', string>
+}
+
+/** The pending Bible updates prompt, from the SwiftUI sheet's BibleVersion.strings; sizes are bibleVersion's. */
+export interface PendingBibleUpdatesMessages {
+  updateAvailable: string
+  updatesAvailable: string
+  description: string
+  update: string
+  updateCount: (count: number) => string
+  cancel: string
+}
+
+/** The delete Bible version confirmation, from feature/delete_version's strings.xml. */
+export interface DeleteVersionMessages {
+  title: string
+  message: string
+  confirm: string
+  cancel: string
+}
+
+export type DonationSectionKey = 'bitcoin' | 'usdt' | 'pix' | 'github'
+export type DonationTypeKey = 'btc_onchain' | 'btc_lightning' | 'usdt_erc20' | 'usdt_trc20' | 'pix'
+
+/** The donation sheet and its PIX QR code, from the SwiftUI sheets' Donation.strings. */
+export interface DonationMessages {
+  title: string
+  description: string
+  /** By the DonationSection key DonationPresenter gives. */
+  sections: Record<DonationSectionKey, { title: string; description: string }>
+  /** By the DonationType key DonationPresenter gives. */
+  types: Record<DonationTypeKey, string>
+  addressCopied: string
+  copyHint: string
+  pixQrCode: string
+  maybeLater: string
+  pixQrTitle: string
+  pixQrDescription: string
+  pixQrInstruction: string
+  share: string
+  close: string
 }
 
 /** The hero subtitles of one study screen, by the subtitle key the presenters give (the locked one is shared). */

@@ -142,6 +142,8 @@ kotlin {
             api(projects.core.dayStudy)
             // Why: the SwiftUI chat reaches its ViewModel and the send failure model through the framework.
             api(projects.feature.chat)
+            // Why: the SwiftUI crop screen reads the picked photo's size and the cropper's cover scale (NativeCropPhoto).
+            implementation(projects.core.image)
         }
 
         // Why: the bridge package exports the presenters React uses, see docs/architecture/native-ui-migration.md.
@@ -161,6 +163,8 @@ kotlin {
                 implementation(projects.core.date)
                 // Why: the annotations route the Profile tab opens, which commonMain reaches only through :core:navigation.
                 implementation(projects.feature.verse.annotations)
+                // Why: the delete Bible version confirmation the React Bible version sheet opens, reached the same way.
+                implementation(projects.feature.deleteVersion)
                 // Why: the chapter and day study routes, which commonMain reaches only through :core:navigation.
                 implementation(projects.feature.chapterStudy)
                 implementation(projects.feature.dayStudy)

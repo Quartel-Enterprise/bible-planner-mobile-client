@@ -10,16 +10,22 @@ import { AccountDetailsDialog } from '@/features/account-details/AccountDetailsD
 import { RenameDeviceDialog } from '@/features/account-details/RenameDeviceDialog'
 import { AnnotationsScreen } from '@/features/annotations/AnnotationsScreen'
 import { BibleVersionDialog } from '@/features/bible-version/BibleVersionDialog'
+import { PendingBibleUpdatesDialog } from '@/features/bible-version/PendingBibleUpdatesDialog'
+import { BookDetailsScreen } from '@/features/book-details/BookDetailsScreen'
 import { ChapterStudyScreen } from '@/features/chapter-study/ChapterStudyScreen'
 import { ChatScreen } from '@/features/chat/ChatScreen'
 import { CongratsDialog } from '@/features/congrats/CongratsDialog'
 import { CropPhotoScreen } from '@/features/crop-photo/CropPhotoScreen'
 import { ContactSupportDialog } from '@/features/contact-support/ContactSupportDialog'
+import { DayReadingCompleteDialog } from '@/features/day-reading-complete/DayReadingCompleteDialog'
 import { DayScreen } from '@/features/day/DayScreen'
 import { DayStudyScreen } from '@/features/day-study/DayStudyScreen'
 import { DeleteAccountDialog } from '@/features/delete-account/DeleteAccountDialog'
 import { DeleteNotesDialog } from '@/features/delete-notes/DeleteNotesDialog'
 import { DeleteProgressDialog } from '@/features/delete-progress/DeleteProgressDialog'
+import { DeleteVersionDialog } from '@/features/delete-version/DeleteVersionDialog'
+import { DonationDialog } from '@/features/donation/DonationDialog'
+import { PixQrDialog } from '@/features/donation/PixQrDialog'
 import { EditPlanStartDateDialog } from '@/features/edit-plan-start-date/EditPlanStartDateDialog'
 import { EditNameDialog } from '@/features/edit-profile/EditNameDialog'
 import { EditProfileDialog } from '@/features/edit-profile/EditProfileDialog'
@@ -49,6 +55,7 @@ function renderScreen(route: JsRoute, controls: ScreenControls) {
   if (route.kind === 'read' && route.read) return <ReadScreen route={route.read} />
   if (route.kind === 'release_notes') return <ReleaseNotesScreen />
   if (route.kind === 'annotations') return <AnnotationsScreen />
+  if (route.kind === 'book_details' && route.bookDetails) return <BookDetailsScreen route={route.bookDetails} />
   if (route.kind === 'chapter_study' && route.chapterStudy) {
     return <ChapterStudyScreen route={route.chapterStudy} onBack={controls.onBack} />
   }
@@ -68,6 +75,13 @@ function renderDialog(route: JsRoute) {
   if (route.kind === 'edit_plan_start_date') return <EditPlanStartDateDialog />
   if (route.kind === 'study_suggestion') return <StudySuggestionDialog />
   if (route.kind === 'reader_appearance') return <ReaderAppearanceDialog />
+  if (route.kind === 'day_reading_complete' && route.dayReadingComplete) {
+    return <DayReadingCompleteDialog route={route.dayReadingComplete} />
+  }
+  if (route.kind === 'pending_bible_updates') return <PendingBibleUpdatesDialog />
+  if (route.kind === 'delete_version' && route.deleteVersion) return <DeleteVersionDialog route={route.deleteVersion} />
+  if (route.kind === 'donation') return <DonationDialog />
+  if (route.kind === 'pix_qr') return <PixQrDialog />
   if (route.kind === 'login') return <LoginDialog />
   if (route.kind === 'login_warning' && route.loginWarning) return <LoginWarningDialog route={route.loginWarning} />
   if (route.kind === 'login_sync_nudge') return <LoginSyncNudgeDialog />

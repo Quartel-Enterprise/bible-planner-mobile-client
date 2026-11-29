@@ -89,3 +89,17 @@
 "delete_all_progress_deleted" = "Progresso apagado";
 "delete_all_progress_cancel" = "Cancelar";
 "delete_all_progress_confirm" = "Apagar";
+
+/* Expanded photo and crop screen */
+"edit_profile_close" = "Fechar";
+"edit_profile_photo_short_provider" = "Google";
+"edit_profile_photo_short_camera" = "Câmera";
+"edit_profile_photo_short_gallery" = "Galeria";
+"edit_profile_photo_short_remove" = "Remover";
+"edit_profile_crop_title" = "Ajustar foto";
+"edit_profile_crop_hint" = "Arraste e use o zoom para enquadrar";
+"edit_profile_crop_confirm" = "Concluir";
+"edit_profile_crop_flip_horizontal" = "Horizontal";
+"edit_profile_crop_flip_vertical" = "Vertical";
+"edit_profile_crop_rotate" = "Girar";
+"edit_profile_crop_zoom" = "Zoom";

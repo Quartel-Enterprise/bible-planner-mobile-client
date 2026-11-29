@@ -24,8 +24,9 @@ platform after each one.
    state carries, such as a picked photo, is an `EncodedImage` (`:core:image`): its encoded bytes and upright size,
    read by `ReadEncodedImage`, which refuses files over a size limit. Each UI decodes it into its own image type, once
    per screen: Compose with `rememberDecodedImage` (decoding, ready or failed), which caps it at 2048 px off the main
-   thread. The ViewModel only read the header, so a screen whose decode fails sends the ViewModel an
-   `On…DecodeFailed` event to fall back. Pixel work such as the avatar crop goes through `AvatarImageCropper`, which
+   thread; SwiftUI with `UIImage(data:)` over the bytes `NativeBytes` hands it as `Data`, keyed by the byte array so a
+   new state with the same photo doesn't decode it again. The ViewModel only read the header, so a screen whose decode
+   fails sends the ViewModel an `On…DecodeFailed` event to fall back. Pixel work such as the avatar crop goes through `AvatarImageCropper`, which
    takes and returns bytes.
    `:core:presentation` holds the bridge Swift and JS use to reach them (`FlowWatcher`, `Watch`, `ViewModelHolder`,
    see Blitz Split's [state management](https://github.com/Quartel-Enterprise/blitz-split-client/blob/main/docs/architecture/state-management.md#the-bridge)).
@@ -286,8 +287,9 @@ exactly one), tracks the destination on top, and reports the entries as `JsRoute
 while it is on the stack, since a plain `object` route has no readable `toString()` on JS), a `kind` (`"main"`, `"day"`,
 `"delete_notes"`, `"theme"`, `"app_language"`, `"contact_support"`, `"read"`, `"release_notes"`, `"bible_version"`,
 `"edit_plan_start_date"`, `"study_suggestion"`, `"reader_appearance"`, `"annotations"`, `"chapter_study"`,
-`"day_study"`, `"chat"`, `"login"`, `"login_warning"`, `"login_sync_nudge"`, `"paywall"`, `"paywall_teaser"`,
-`"congrats"`, `"subscription_details"`, `"account_details"`, `"rename_device"`, `"edit_profile"`, `"edit_name"`,
+`"day_study"`, `"book_details"`, `"day_reading_complete"`, `"pending_bible_updates"`, `"delete_version"`, `"donation"`,
+`"pix_qr"`, `"chat"`, `"login"`, `"login_warning"`, `"login_sync_nudge"`, `"paywall"`, `"paywall_teaser"`, `"congrats"`,
+`"subscription_details"`, `"account_details"`, `"rename_device"`, `"edit_profile"`, `"edit_name"`,
 `"edit_photo_source"`, `"expanded_photo"`, `"crop_photo"`, `"logout"`, `"delete_account"`, `"delete_all_progress"`,
 `"share_verse"`, `"share_verse_image"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's
 arguments in the field named after its kind (`JsDayRoute`), which the screen's presenter takes back
@@ -309,7 +311,7 @@ The main route shows the main screen's tabs in its header and the selected tab b
 (`src/features/reading-plan`, over `ReadingPlanPresenter`) and the Books tab (`src/features/books`, over
 `BooksPresenter`) and the Profile tab (`src/features/profile`, over `ProfilePresenter`) switch with plain state, which
 unmounts the hidden tab (so its presenter is disposed). A day of the plan opens the Day screen (`src/features/day`, over `DayPresenter`), and a book its
-details route, which shows the placeholder until it is drawn. The Day screen follows the SwiftUI one: its notes field
+details route (`src/features/book-details`, over `BookDetailsPresenter`). The Day screen follows the SwiftUI one: its notes field
 keeps what the user types and skips the state's echoes of it (`useEchoedText`), the completed date is one form with the
 browser's date and time inputs that sends the ViewModel's two steps together, and the daily study, the chat and the
 reader open through the back stack. The Profile tab follows the SwiftUI one: every row sends its `UiEvent`, so the
@@ -359,6 +361,21 @@ in the page through the web graph's `InProcessBibleVersionDownloader`, the study
 web reader draws (no reading ruler or focused verse). The plan start date (`src/features/edit-plan-start-date`) is a
 dialog with the browser's date input, closed like the sheets while a screen pushed over it covers it
 (`useIsTopScreen`). Each sheet sends its first dismissal only (`useOnce`), since a second would pop the entry below.
+
+The book details screen follows the SwiftUI one: its synopsis comes from the shared Compose resources through
+`BookDetailsPresenter.loadSynopsis`, and its name and group title through `loadBookNames()` and `loadBookTitles()`.
+The day reading complete sheet (`src/features/day-reading-complete`), the pending Bible updates prompt, the delete Bible
+version confirmation (`src/features/delete-version`), the donation sheet and its PIX QR code (`src/features/donation`)
+are dialog routes. The day reading complete's reading label is written from the state's passages and the book names,
+as the Plans tab writes a day's; its offline notice shows in the sheet, and its "won't show again" one in the app's
+snackbar (`RootSnackbar`, the web's `AppSnackbarController`), since the sheet closes with it.
+`NavigationPresenter` opens the pending Bible updates prompt when `ShouldShowBibleUpdatePromptUseCase` says so, as
+`PendingBibleUpdatesPromptOverlay` does in the Compose root. The delete confirmation takes no other answer while
+`DeleteVersionViewModel` deletes, and a failed deletion lets the user confirm again. The PIX QR code is the PNG the
+other UIs share, read through `PixQrPresenter.loadImage`; the web shares it with the ViewModel's message through the Web
+Share API, and offers no share button in a browser without it. The study unlock route stays on the placeholder: it
+plays a rewarded video, the web graph's `RewardedAdService` is unsupported (no ad provider), so no shared ViewModel
+offers the unlock on JS and the route is never pushed there.
 
 The chapter and day studies are screens too (route kinds `"chapter_study"` and `"day_study"`), opened from the reader's
 study button and card and from the day's study row. `ChapterStudyPresenter` and `DayStudyPresenter` word both heroes in
@@ -473,18 +490,31 @@ ViewModel (account details, edit profile, the photo sheet, the name dialog); the
 through `NativeNavigator` (`:shared` `iosMain`). A message emitted as the route closes (signed out, account deleted,
 name updated) goes to the root's snackbar through `NativeSnackbar`, with the text Swift resolved; one the route
 stays open for shows as an alert in it. The photo sheet opens the system photo picker or camera and writes the photo
-to a JPEG file, which `NativePhotoPicker` turns into the `PlatformFile` the shared crop route reads: the crop screen
-keeps its Compose version for now, though `CropPhotoUiState` holds the photo as an `EncodedImage` a SwiftUI version
-can draw. Relative times and dates read
+to a JPEG file, which `NativePhotoPicker` turns into the `PlatformFile` the shared crop route reads. The crop screen
+(`CropPhotoNavRoute`) is a full-screen SwiftUI entry over `CropPhotoViewModel`: it draws the photo with the
+ViewModel's zoom, pan and orientation in the order of the Compose graphics layer, reports its viewport and each
+gesture step in points (the cropper only needs one unit throughout), and reads the zoom range and the cover scale
+through `NativeCropPhoto`, since the range is generic and `:core:image` isn't exported. The expanded photo
+(`ExpandedPhotoNavRoute`) is a `.dialog` over the blurred screens below, sharing the photo sheet's
+`EditPhotoSourceScreenModel` with `staysOpen`: it pushes the crop route instead of replacing itself, stays open after
+a change, and shows every message as an alert in itself, since the root's snackbar would sit under it; that includes the crop
+screen's closing message, which goes to the expanded photo while its route is on the back stack. Relative times and dates read
 `RelativeTime` and `DateRepresentation` through `RelativeDateText` (`Dates.strings`), and a Kotlin `Instant`
 through `NativeDates`.
 
 The verse selection panel's routes take this path too: the delete highlight color dialog is a system alert (its
 color dot is left out, since an alert has no room for one), whose deletion message goes to the root's snackbar
 through `NativeSnackbar`, and the share route (`ShareVerseNavRoute`, as text or as an image) is a page sheet that
-shares the text through the system share sheet. The image composer it opens (`ShareVerseImageNavRoute`) keeps its
-Compose version: its card is a Compose drawing captured to a PNG (the photo background is an `EncodedImage` a SwiftUI
-version can draw), so the share sheet steps aside while the composer shows and comes back when it closes.
+shares the text through the system share sheet. The image composer it opens (`ShareVerseImageNavRoute`) is a page
+sheet stacked on it, over its own `ShareVerseViewModel` (`NativeViewModels.createShareVerseImage`). One SwiftUI view,
+`ShareCardView`, draws the preview and, through `ImageRenderer` at the screen's scale, the PNG the ViewModel shares
+or saves, so the image matches what the user approved. The card reads its palette from the shared
+`ShareCardBackgroundUiModel.toColors()` (ARGB values the Compose palette maps too) and its fonts and watermark logo
+from the shared Compose resources through `NativeShareCard`, registered with Core Text by `ReaderFontRegistry`. Each
+share card font ships only its regular face, so the passage's italic is slanted as Compose synthesises it. Sharing
+goes through the same iOS `shareContent` as Compose, and saving through the same FileKit gallery save
+(`ShareImageGallery`, with the ViewModel's file name); the composer shows its messages over itself. It can only
+capture once the logo and fonts are loaded, and the share sheet opens it once until its route is gone.
 The reader appearance, day reading complete and update prompt sheets are page sheets this way too; the day reading
 complete and update prompt routes carry values, so `IosNativeSheetEntries` matches them by type, like
 `RenameDeviceNavRoute`. The focused verse option shows only on wide layouts, so `NativeSheetContent` hands the root's

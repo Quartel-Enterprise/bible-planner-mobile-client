@@ -4,6 +4,7 @@ import com.quare.bibleplanner.core.model.route.AddNotesFreeWarningNavRoute
 import com.quare.bibleplanner.core.model.route.BookDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.ChapterStudyNavRoute
 import com.quare.bibleplanner.core.model.route.ChatNavRoute
+import com.quare.bibleplanner.core.model.route.CropPhotoNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.DayReadingCompleteNavRoute
 import com.quare.bibleplanner.core.model.route.DayStudyNavRoute
@@ -15,6 +16,7 @@ import com.quare.bibleplanner.core.model.route.PaywallNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.RenameDeviceNavRoute
+import com.quare.bibleplanner.core.model.route.ShareVerseImageNavRoute
 import com.quare.bibleplanner.core.model.route.ShareVerseNavRoute
 import com.quare.bibleplanner.core.model.route.StudyUnlockNavRoute
 import com.quare.bibleplanner.core.model.route.VerseNoteNavRoute
@@ -102,6 +104,12 @@ interface NativeScreenFactory {
     fun createDeleteHighlightColorScreen(route: DeleteHighlightColorNavRoute): NativeSheetScreen
 
     fun createShareVerseScreen(route: ShareVerseNavRoute): NativeSheetScreen
+
+    fun createShareVerseImageScreen(route: ShareVerseImageNavRoute): NativeSheetScreen
+
+    fun createCropPhotoScreen(route: CropPhotoNavRoute): NativeScreen
+
+    fun createExpandedPhotoScreen(): NativeSheetScreen
 
     fun createReaderAppearanceScreen(): NativeReaderAppearanceScreen
 

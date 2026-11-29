@@ -146,6 +146,18 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
         VerseScreens.shareVerse(route: route)
     }
 
+    func createShareVerseImageScreen(route: ShareVerseImageNavRoute) -> any NativeSheetScreen {
+        VerseScreens.shareVerseImage(route: route)
+    }
+
+    func createCropPhotoScreen(route: CropPhotoNavRoute) -> any NativeScreen {
+        AccountScreens.cropPhoto(route: route)
+    }
+
+    func createExpandedPhotoScreen() -> any NativeSheetScreen {
+        AccountScreens.expandedPhoto()
+    }
+
     func createReaderAppearanceScreen() -> any NativeReaderAppearanceScreen {
         SwiftUIReaderAppearanceScreen()
     }

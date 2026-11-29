@@ -58,7 +58,8 @@ class CropPhotoViewModel internal constructor(
             ),
         )
 
-    // Why: React can't collect a Flow; it observes the screen through these, built only when it asks for them.
+    // Why: SwiftUI and React can't collect a Flow; the crop screen observes it through these, built only when it asks for
+    // them.
     val stateWatcher: FlowWatcher<CropPhotoUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
 
     val actionWatcher: FlowWatcher<CropPhotoUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
