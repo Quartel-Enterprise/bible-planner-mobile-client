@@ -5,9 +5,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.Dp
 
 /*
- * Why: the native Android main screen draws the tab bar or rail itself around the shared tabs. It provides the
- * full height of its bottom bar (zero beside a rail), and MainTabScaffold then draws only the tab's body, which
- * scrolls under the bar and pads its end by that height. Null, as on iOS and the web, keeps the bar or rail
+ * Why: the native Android main screen draws the tab bar or rail itself around its native tabs. It provides the
+ * full height of its bottom bar (zero beside a rail), and each tab draws only its body, which scrolls under the
+ * bar and pads its end by that height. Null, as on iOS and the web, where MainTabScaffold keeps the bar or rail
  * inside each tab.
  */
 val LocalHostedTabBarHeight = compositionLocalOf<Dp?> { null }
