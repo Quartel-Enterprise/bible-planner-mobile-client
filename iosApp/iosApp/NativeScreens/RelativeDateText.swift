@@ -40,6 +40,17 @@ struct RelativeDateText: Equatable, LocalizedStringTable {
         "\(dateRepresentation(representation)), \(time(date))"
     }
 
+    /// The month's standalone name for a Kotlin `Month`'s ordinal, capitalized like the shared labels ("Março" rather
+    /// than "março").
+    func monthName(ordinal: Int) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = locale
+        let names = calendar.standaloneMonthSymbols
+        guard names.indices.contains(ordinal) else { return "" }
+        let name = names[ordinal]
+        return name.prefix(1).uppercased(with: locale) + name.dropFirst()
+    }
+
     /// The in-app language decides the words, but the user's clock setting decides between 12 and 24 hours, which a
     /// locale built from a language tag alone would ignore.
     private func time(_ date: Date) -> String {

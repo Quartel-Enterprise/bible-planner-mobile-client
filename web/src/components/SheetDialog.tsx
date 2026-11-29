@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 
+import { RouteDialog } from '@/components/RouteDialog'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { useIsTopScreen } from '@/navigation/screenVisibility'
+import { DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 
 interface Props {
   title: string
@@ -18,15 +18,8 @@ interface Props {
  * stack, so closing it only sends the dismiss event, and the content scrolls when it is taller than the window.
  */
 export function SheetDialog({ title, doneLabel, onDismiss, children }: Props) {
-  // Why: a screen the sheet opened (its login warning) covers it; it closes meanwhile and comes back as it was left.
-  const isTop = useIsTopScreen()
   return (
-    <Dialog
-      open={isTop}
-      onOpenChange={(open) => {
-        if (!open) onDismiss()
-      }}
-    >
+    <RouteDialog onDismiss={onDismiss}>
       {/*
        * Why: centered with margins instead of the dialog's translate, which would make it the box a fixed descendant
        * (the study suggestion's snackbar) is placed in, so that one stays at the window's bottom instead of scrolling.
@@ -43,6 +36,6 @@ export function SheetDialog({ title, doneLabel, onDismiss, children }: Props) {
         </DialogHeader>
         <div className="flex flex-col gap-6 p-6">{children}</div>
       </DialogContent>
-    </Dialog>
+    </RouteDialog>
   )
 }

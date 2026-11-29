@@ -1,0 +1,40 @@
+/* Strings of the SwiftUI chat, copied from the Compose chat. Plurals are in Chat.stringsdict; Today and
+   Yesterday come from Dates.strings. */
+
+"title" = "Assistant";
+"back" = "Back";
+"new_conversation" = "New conversation";
+"conversations" = "Conversations";
+"context_loaded" = "Chatting with the context of %@ loaded";
+"context_empty" = "Ask about any reading in your plan or about the Bible";
+"welcome_with_context" = "Hi! I can help you understand today's reading (%@). Ask anything or tap a suggestion.";
+"welcome_generic" = "Hi! I'm your study assistant. I can help with what you have read in your plan or with any other question about the Bible. What would you like to talk about?";
+"thinking" = "Thinking…";
+"suggestions_label" = "SUGGESTIONS";
+"suggestion_bar_single" = "Suggestion";
+"suggestion_bar_many" = "Suggestions (%ld)";
+"collapse" = "Collapse";
+"expand" = "Expand";
+"input_placeholder_with_context" = "Ask about %@…";
+"input_placeholder_generic" = "Ask about your readings…";
+"send" = "Send";
+"offline_title" = "No connection";
+"offline_message" = "The answer could not be obtained. Check your internet and try again.";
+"retry" = "Try again";
+"rate_limit_title" = "Hold on a moment";
+"rate_limit_message" = "You sent many questions in a row. This helps keep the service stable — you will be able to continue shortly.";
+"rate_limit_countdown" = "Available in %lds";
+"cooldown_input" = "Wait %lds to send again";
+"locked_input" = "Subscribe to keep asking";
+"search_conversations" = "Search conversations";
+"close" = "Close";
+"no_conversations_found" = "No conversations found";
+"no_conversations_title" = "No conversations yet";
+"no_conversations_body" = "Your conversations with the assistant show up here. Start by asking about today's reading.";
+"rename" = "Rename";
+"confirm_rename" = "Confirm";
+"delete" = "Delete";
+"delete_confirmation" = "Delete this conversation?";
+"cancel" = "Cancel";
+"bucket_last_seven_days" = "Last 7 days";
+"bucket_month_year" = "%1$@ %2$ld";

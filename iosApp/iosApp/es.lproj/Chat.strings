@@ -1,0 +1,40 @@
+/* Strings of the SwiftUI chat, copied from the Compose chat. Plurals are in Chat.stringsdict; Today and
+   Yesterday come from Dates.strings. */
+
+"title" = "Asistente";
+"back" = "Volver";
+"new_conversation" = "Nueva conversación";
+"conversations" = "Conversaciones";
+"context_loaded" = "Conversación con el contexto de %@ cargado";
+"context_empty" = "Pregunta sobre cualquier lectura de tu plan o sobre la Biblia";
+"welcome_with_context" = "¡Hola! Puedo ayudarte a entender la lectura de hoy (%@). Pregunta lo que quieras o toca una sugerencia.";
+"welcome_generic" = "¡Hola! Soy tu asistente de estudios. Puedo ayudarte con lo que ya leíste en tu plan o con cualquier otra duda sobre la Biblia. ¿De qué quieres conversar?";
+"thinking" = "Pensando…";
+"suggestions_label" = "SUGERENCIAS";
+"suggestion_bar_single" = "Sugerencia";
+"suggestion_bar_many" = "Sugerencias (%ld)";
+"collapse" = "Colapsar";
+"expand" = "Expandir";
+"input_placeholder_with_context" = "Pregunta sobre %@…";
+"input_placeholder_generic" = "Pregunta sobre tus lecturas…";
+"send" = "Enviar";
+"offline_title" = "Sin conexión";
+"offline_message" = "No fue posible obtener la respuesta. Revisa tu internet e inténtalo de nuevo.";
+"retry" = "Intentar de nuevo";
+"rate_limit_title" = "Espera un momento";
+"rate_limit_message" = "Enviaste muchas preguntas seguidas. Esto ayuda a mantener el servicio estable — en instantes podrás continuar.";
+"rate_limit_countdown" = "Disponible en %lds";
+"cooldown_input" = "Espera %lds para enviar de nuevo";
+"locked_input" = "Suscríbete para seguir preguntando";
+"search_conversations" = "Buscar conversaciones";
+"close" = "Cerrar";
+"no_conversations_found" = "No se encontraron conversaciones";
+"no_conversations_title" = "Aún no hay conversaciones";
+"no_conversations_body" = "Tus conversaciones con el asistente aparecen aquí. Empieza preguntando sobre la lectura de hoy.";
+"rename" = "Renombrar";
+"confirm_rename" = "Confirmar";
+"delete" = "Eliminar";
+"delete_confirmation" = "¿Eliminar esta conversación?";
+"cancel" = "Cancelar";
+"bucket_last_seven_days" = "Últimos 7 días";
+"bucket_month_year" = "%1$@ de %2$ld";

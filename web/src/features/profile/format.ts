@@ -1,4 +1,5 @@
 import { formatPlanDate } from '@/lib/format'
+import { hasKey } from '@/lib/keyed'
 import {
   isLocale,
   type ColorSchemeKey,
@@ -11,10 +12,6 @@ import {
 import type { AnnotationsSummary, ProfileAccount, ProfileState } from './model'
 
 const separator = ' · '
-
-function hasKey<K extends string>(record: Record<K, string>, key: string | null | undefined): key is K {
-  return key != null && Object.hasOwn(record, key)
-}
 
 /** The theme, with the color scheme it draws with, as the shared state reports them; null while the theme loads. */
 export function themeSubtitle(state: ProfileState, strings: ProfileMessages): string | null {
