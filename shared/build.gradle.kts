@@ -73,6 +73,11 @@ kotlin {
             export(projects.feature.deleteProgress)
             export(projects.core.date)
             export(projects.core.devices)
+            export(projects.feature.verse.selectionMenu)
+            export(projects.feature.verse.share)
+            export(projects.feature.bookDetails)
+            export(projects.feature.dayReadingComplete)
+            export(projects.feature.inAppUpdate)
             export(projects.feature.verse.annotations)
             export(projects.feature.verse.addNote)
         }
@@ -149,6 +154,9 @@ kotlin {
                 implementation(projects.feature.dayStudy)
                 implementation(projects.core.chapterStudy)
                 implementation(projects.core.dayStudy)
+                // Why: the account details and edit profile routes, which commonMain reaches only through :core:navigation.
+                implementation(projects.feature.accountDetails)
+                implementation(projects.feature.editProfile)
             }
         }
 
@@ -180,6 +188,8 @@ kotlin {
             api(projects.feature.preferences.appLanguage)
             api(projects.feature.profile)
             api(projects.feature.contactSupport)
+            api(projects.feature.bookDetails)
+            api(projects.feature.dayReadingComplete)
             api(projects.feature.loginWarning)
             api(projects.feature.loginSyncNudge)
             api(projects.feature.paywall)
@@ -190,6 +200,8 @@ kotlin {
             api(projects.feature.studyUnlock)
             api(projects.feature.addNotesFreeWarning)
             api(projects.feature.congrats)
+            api(projects.feature.verse.selectionMenu)
+            api(projects.feature.verse.share)
 
             // Core
             api(projects.core.books)

@@ -10,6 +10,7 @@ import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.book.BookId
 import com.quare.bibleplanner.core.model.route.BookDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
@@ -41,6 +42,9 @@ class BookDetailsViewModel internal constructor(
 
     val uiState: StateFlow<BookDetailsUiState>
         field = MutableStateFlow<BookDetailsUiState>(BookDetailsUiState.Loading)
+
+    // Why: SwiftUI can't collect a Flow; it observes the screen through this, built only when it asks for it.
+    val stateWatcher: FlowWatcher<BookDetailsUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
 
     private val successState get() = uiState.value as? BookDetailsUiState.Success
 

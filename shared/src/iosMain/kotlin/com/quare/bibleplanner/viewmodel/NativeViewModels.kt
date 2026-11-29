@@ -1,12 +1,17 @@
 package com.quare.bibleplanner.viewmodel
 
 import com.quare.bibleplanner.core.model.route.AddNotesFreeWarningNavRoute
+import com.quare.bibleplanner.core.model.route.BookDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
+import com.quare.bibleplanner.core.model.route.DayReadingCompleteNavRoute
+import com.quare.bibleplanner.core.model.route.DeleteHighlightColorNavRoute
+import com.quare.bibleplanner.core.model.route.InAppUpdateNavRoute
 import com.quare.bibleplanner.core.model.route.LoginWarningNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.RenameDeviceNavRoute
+import com.quare.bibleplanner.core.model.route.ShareVerseNavRoute
 import com.quare.bibleplanner.core.model.route.StudyUnlockNavRoute
 import com.quare.bibleplanner.core.model.route.VerseNoteNavRoute
 import com.quare.bibleplanner.core.presentation.bridge.ViewModelHolder
@@ -16,10 +21,12 @@ import com.quare.bibleplanner.feature.addnotesfreewarning.presentation.viewmodel
 import com.quare.bibleplanner.feature.applanguage.presentation.AppLanguageViewModel
 import com.quare.bibleplanner.feature.bibleversion.presentation.BibleVersionViewModel
 import com.quare.bibleplanner.feature.bibleversion.presentation.PendingBibleUpdatesViewModel
+import com.quare.bibleplanner.feature.bookdetails.presentation.viewmodel.BookDetailsViewModel
 import com.quare.bibleplanner.feature.books.presentation.viewmodel.BooksViewModel
 import com.quare.bibleplanner.feature.congrats.presentation.viewmodel.CongratsViewModel
 import com.quare.bibleplanner.feature.contactsupport.presentation.viewmodel.ContactSupportViewModel
 import com.quare.bibleplanner.feature.day.presentation.viewmodel.DayViewModel
+import com.quare.bibleplanner.feature.dayreadingcomplete.presentation.viewmodel.DayReadingCompleteViewModel
 import com.quare.bibleplanner.feature.deleteaccount.presentation.viewmodel.DeleteAccountViewModel
 import com.quare.bibleplanner.feature.deleteprogress.presentation.viewmodel.DeleteAllProgressViewModel
 import com.quare.bibleplanner.feature.donation.pixqr.presentation.PixQrViewModel
@@ -28,6 +35,7 @@ import com.quare.bibleplanner.feature.editplanstartdate.presentation.viewmodel.E
 import com.quare.bibleplanner.feature.editprofile.presentation.viewmodel.EditNameViewModel
 import com.quare.bibleplanner.feature.editprofile.presentation.viewmodel.EditProfileViewModel
 import com.quare.bibleplanner.feature.editprofile.presentation.viewmodel.ProfilePhotoViewModel
+import com.quare.bibleplanner.feature.inappupdate.presentation.InAppUpdateViewModel
 import com.quare.bibleplanner.feature.login.presentation.LoginViewModel
 import com.quare.bibleplanner.feature.loginsyncnudge.presentation.viewmodel.LoginSyncNudgeViewModel
 import com.quare.bibleplanner.feature.loginwarning.presentation.viewmodel.LoginWarningViewModel
@@ -38,6 +46,8 @@ import com.quare.bibleplanner.feature.paywall.presentation.viewmodel.PaywallView
 import com.quare.bibleplanner.feature.paywallteaser.presentation.viewmodel.PaywallTeaserViewModel
 import com.quare.bibleplanner.feature.profile.presentation.viewmodel.ProfileViewModel
 import com.quare.bibleplanner.feature.read.presentation.ReadViewModel
+import com.quare.bibleplanner.feature.read.presentation.appearance.ReaderAppearanceViewModel
+import com.quare.bibleplanner.feature.read.presentation.deletecolor.DeleteHighlightColorViewModel
 import com.quare.bibleplanner.feature.read.presentation.listening.ReadListeningViewModel
 import com.quare.bibleplanner.feature.read.presentation.listening.player.ChapterListeningPlayerViewModel
 import com.quare.bibleplanner.feature.readingplan.presentation.viewmodel.ReadingPlanViewModel
@@ -47,6 +57,8 @@ import com.quare.bibleplanner.feature.subscriptiondetails.presentation.viewmodel
 import com.quare.bibleplanner.feature.themeselection.presentation.ThemeSelectionViewModel
 import com.quare.bibleplanner.feature.verse.addnote.presentation.VerseNoteViewModel
 import com.quare.bibleplanner.feature.verse.annotations.presentation.viewmodel.AnnotationsViewModel
+import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.VerseSelectionViewModel
+import com.quare.bibleplanner.feature.verse.share.presentation.ShareVerseViewModel
 import org.koin.core.parameter.parametersOf
 import org.koin.mp.KoinPlatform
 
@@ -205,6 +217,31 @@ object NativeViewModels {
         }
 
     @Throws(Exception::class)
+    fun createVerseSelection(): ViewModelHolder<VerseSelectionViewModel> =
+        ViewModelHolder(VerseSelectionViewModel::class) {
+            KoinPlatform.getKoin().get()
+        }
+
+    @Throws(Exception::class)
+    fun createDeleteHighlightColor(
+        route: DeleteHighlightColorNavRoute,
+    ): ViewModelHolder<DeleteHighlightColorViewModel> = ViewModelHolder(DeleteHighlightColorViewModel::class) {
+        KoinPlatform.getKoin().get { parametersOf(route) }
+    }
+
+    @Throws(Exception::class)
+    fun createShareVerse(route: ShareVerseNavRoute): ViewModelHolder<ShareVerseViewModel> =
+        ViewModelHolder(ShareVerseViewModel::class) {
+            KoinPlatform.getKoin().get { parametersOf(route) }
+        }
+
+    @Throws(Exception::class)
+    fun createReaderAppearance(): ViewModelHolder<ReaderAppearanceViewModel> =
+        ViewModelHolder(ReaderAppearanceViewModel::class) {
+            KoinPlatform.getKoin().get()
+        }
+
+    @Throws(Exception::class)
     fun createAnnotations(): ViewModelHolder<AnnotationsViewModel> = ViewModelHolder(AnnotationsViewModel::class) {
         KoinPlatform.getKoin().get()
     }
@@ -230,6 +267,24 @@ object NativeViewModels {
     fun createLoginSyncNudge(): ViewModelHolder<LoginSyncNudgeViewModel> =
         ViewModelHolder(LoginSyncNudgeViewModel::class) {
             KoinPlatform.getKoin().get()
+        }
+
+    @Throws(Exception::class)
+    fun createBookDetails(route: BookDetailsNavRoute): ViewModelHolder<BookDetailsViewModel> =
+        ViewModelHolder(BookDetailsViewModel::class) {
+            KoinPlatform.getKoin().get { parametersOf(route) }
+        }
+
+    @Throws(Exception::class)
+    fun createDayReadingComplete(route: DayReadingCompleteNavRoute): ViewModelHolder<DayReadingCompleteViewModel> =
+        ViewModelHolder(DayReadingCompleteViewModel::class) {
+            KoinPlatform.getKoin().get { parametersOf(route) }
+        }
+
+    @Throws(Exception::class)
+    fun createInAppUpdate(route: InAppUpdateNavRoute): ViewModelHolder<InAppUpdateViewModel> =
+        ViewModelHolder(InAppUpdateViewModel::class) {
+            KoinPlatform.getKoin().get { parametersOf(route) }
         }
 
     @Throws(Exception::class)

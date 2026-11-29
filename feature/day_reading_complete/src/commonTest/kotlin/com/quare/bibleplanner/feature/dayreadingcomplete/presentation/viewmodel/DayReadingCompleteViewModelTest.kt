@@ -34,6 +34,7 @@ import com.quare.bibleplanner.feature.dayreadingcomplete.domain.usecase.Classify
 import com.quare.bibleplanner.feature.dayreadingcomplete.domain.usecase.ResolveStudyCtaStateUseCase
 import com.quare.bibleplanner.feature.dayreadingcomplete.presentation.factory.DayReadingCompleteCtaResolver
 import com.quare.bibleplanner.feature.dayreadingcomplete.presentation.factory.DayReadingCompleteStateLoader
+import com.quare.bibleplanner.feature.dayreadingcomplete.presentation.model.DayReadingCompleteMessage
 import com.quare.bibleplanner.feature.dayreadingcomplete.presentation.model.DayReadingCompleteUiAction
 import com.quare.bibleplanner.feature.dayreadingcomplete.presentation.model.DayReadingCompleteUiEvent
 import com.quare.bibleplanner.feature.dayreadingcomplete.presentation.model.DayReadingCompleteUiState
@@ -494,6 +495,37 @@ internal class DayReadingCompleteViewModelTest {
                 ),
                 actual = trackedEvents.single { (name, _) -> name == "day_reading_complete_shown" },
             )
+        }
+
+    @Test
+    fun `GIVEN watchers WHEN never show again is tapped THEN reports the state and the confirmation`() =
+        runTest(testDispatcher) {
+            // Given
+            val viewModel = viewModel(
+                isPro = true,
+                freeLimit = 3,
+                usedCount = 0,
+            )
+            val states = mutableListOf<DayReadingCompleteUiState>()
+            val watchedActions = mutableListOf<DayReadingCompleteUiAction>()
+            val stateWatch = viewModel.stateWatcher.observe { states += it }
+            val actionWatch = viewModel.actionWatcher.observe { watchedActions += it }
+            runCurrent()
+
+            // When
+            viewModel.onEvent(DayReadingCompleteUiEvent.OnNeverShowAgainClick)
+            runCurrent()
+
+            // Then
+            assertIs<DayReadingCompleteUiState.Loaded>(states.last())
+            assertEquals(
+                expected = listOf<DayReadingCompleteUiAction>(
+                    DayReadingCompleteUiAction.ShowSnackBar(DayReadingCompleteMessage.NEVER_SHOW_CONFIRMATION),
+                ),
+                actual = watchedActions,
+            )
+            stateWatch.cancel()
+            actionWatch.cancel()
         }
 
     @Test

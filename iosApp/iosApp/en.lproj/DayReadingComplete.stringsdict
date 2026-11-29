@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>body_early</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>This was the last chapter planned for %2$@, a reading you got ahead on. That day’s study brings the passage together in one place — it’s different from this chapter’s study.</string>
+			<key>other</key>
+			<string>This was the last chapter planned for %2$@, a reading you got ahead on. That day’s study brings the %1$ld passages together in one place — it’s different from this chapter’s study.</string>
+		</dict>
+	</dict>
+	<key>body_on_time</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>This was the last chapter planned for today. The daily study brings the passage together in one place — it’s different from this chapter’s study.</string>
+			<key>other</key>
+			<string>This was the last chapter planned for today. The daily study brings the %1$ld passages together in one place — it’s different from this chapter’s study.</string>
+		</dict>
+	</dict>
+	<key>body_overdue</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>This was the last chapter planned for %2$@, a reading that was overdue. That day’s study brings the passage together in one place — it’s different from this chapter’s study.</string>
+			<key>other</key>
+			<string>This was the last chapter planned for %2$@, a reading that was overdue. That day’s study brings the %1$ld passages together in one place — it’s different from this chapter’s study.</string>
+		</dict>
+	</dict>
+	<key>card_subtitle</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>%1$@ · summary, context and reflection for the chapter</string>
+			<key>other</key>
+			<string>%1$@ · summary, context and reflections for the %2$ld chapters</string>
+		</dict>
+	</dict>
+	<key>quota_exhausted</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>Your %1$ld free analysis is used up</string>
+			<key>other</key>
+			<string>Your %1$ld free analyses are used up</string>
+		</dict>
+	</dict>
+	<key>quota_hint</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>%1$ld of %2$ld free analysis left · generating uses 1</string>
+			<key>other</key>
+			<string>%1$ld of %2$ld free analyses left · generating uses 1</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

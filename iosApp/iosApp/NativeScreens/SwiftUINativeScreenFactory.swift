@@ -134,6 +134,34 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
         AccountScreens.deleteProgress()
     }
 
+    func createVerseSelectionScreen(host: NativeVerseSelectionHost) -> any NativeVerseSelectionScreen {
+        VerseScreens.selection(host: host)
+    }
+
+    func createDeleteHighlightColorScreen(route: DeleteHighlightColorNavRoute) -> any NativeSheetScreen {
+        VerseScreens.deleteHighlightColor(route: route)
+    }
+
+    func createShareVerseScreen(route: ShareVerseNavRoute) -> any NativeSheetScreen {
+        VerseScreens.shareVerse(route: route)
+    }
+
+    func createReaderAppearanceScreen() -> any NativeReaderAppearanceScreen {
+        SwiftUIReaderAppearanceScreen()
+    }
+
+    func createBookDetailsScreen(route: BookDetailsNavRoute) -> any NativeScreen {
+        SwiftUIBookDetailsScreen(route: route)
+    }
+
+    func createDayReadingCompleteScreen(route: DayReadingCompleteNavRoute) -> any NativeSheetScreen {
+        DayReadingCompleteScreens.dayReadingComplete(route: route)
+    }
+
+    func createInAppUpdateScreen(route: InAppUpdateNavRoute) -> any NativeSheetScreen {
+        InAppUpdateScreens.inAppUpdate(route: route)
+    }
+
     func createAnnotationsScreen() -> any NativeScreen {
         SwiftUIAnnotationsScreen()
     }

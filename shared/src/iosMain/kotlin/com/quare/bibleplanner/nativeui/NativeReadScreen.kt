@@ -7,8 +7,8 @@ package com.quare.bibleplanner.nativeui
  * NativeScreen's members too, so it can't be a fun interface; the ktlint rule only counts its own.
  */
 @Suppress("ktlint:quare:fun-interface-required")
-interface NativeReadScreen : NativeScreen {
-    fun onWideLayoutChange(isWide: Boolean)
-
+interface NativeReadScreen :
+    NativeScreen,
+    NativeWideLayoutAware {
     fun onDayCompletionBannerDismissed()
 }

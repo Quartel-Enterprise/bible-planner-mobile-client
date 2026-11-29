@@ -26,6 +26,7 @@ internal class DeleteHighlightColorViewModelTest {
     private lateinit var actions: List<DeleteHighlightColorUiAction>
     private lateinit var trackedEvents: List<Pair<String, Map<String, Any>>>
     private lateinit var removals: List<Pair<String, Boolean>>
+    private lateinit var timeline: MutableList<Any>
 
     @BeforeTest
     fun setUp() {
@@ -148,6 +149,26 @@ internal class DeleteHighlightColorViewModelTest {
         )
     }
 
+    @Test
+    fun `GIVEN a native UI watches the actions WHEN confirming THEN hears the deletion before the dialog closes`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(colorKey = customColorKey)
+            viewModel.actionWatcher.observe { timeline += it }
+
+            // When
+            viewModel.onEvent(DeleteHighlightColorUiEvent.OnConfirmClick(shouldKeepHighlights = true))
+
+            // Then
+            assertEquals(
+                expected = listOf(
+                    DeleteHighlightColorUiAction.NotifyDeletion(hasKeptHighlights = true),
+                    NavigationCommand.NavigateBack,
+                ),
+                actual = timeline,
+            )
+        }
+
     private fun TestScope.prepareScenario(colorKey: String) {
         val navigator = Navigator()
         val collectedEvents = mutableListOf<Pair<String, Map<String, Any>>>()
@@ -165,8 +186,14 @@ internal class DeleteHighlightColorViewModelTest {
             route = DeleteHighlightColorNavRoute(colorKey = colorKey),
             trackEvent = { name, params -> collectedEvents += name to params },
         )
+        timeline = mutableListOf()
         commands = mutableListOf<NavigationCommand>().also { collected ->
-            backgroundScope.launch { navigator.commands.collect { collected += it } }
+            backgroundScope.launch {
+                navigator.commands.collect {
+                    collected += it
+                    timeline += it
+                }
+            }
         }
         actions = mutableListOf<DeleteHighlightColorUiAction>().also { collected ->
             backgroundScope.launch { viewModel.uiAction.collect { collected += it } }

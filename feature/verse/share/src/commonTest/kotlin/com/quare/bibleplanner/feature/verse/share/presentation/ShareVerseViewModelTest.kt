@@ -18,6 +18,7 @@ import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardBa
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardCustomColor
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareVerseUiAction
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareVerseUiEvent
+import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareVerseUiState
 import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -857,6 +858,47 @@ internal class ShareVerseViewModelTest {
             actual = viewModel.uiState.value.background,
         )
     }
+
+    @Test
+    fun `GIVEN a passage WHEN a native UI watches the state THEN receives it ready to share`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            val states = mutableListOf<ShareVerseUiState>()
+
+            // When
+            viewModel.stateWatcher.observe { states += it }
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = "Gênesis 3:1-2",
+                actual = states.last().reference,
+            )
+            assertTrue(states.last().isReady)
+        }
+
+    @Test
+    fun `GIVEN a native UI watches the actions WHEN sharing as text THEN receives the passage to share`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            val watchedActions = mutableListOf<ShareVerseUiAction>()
+            viewModel.actionWatcher.observe { watchedActions += it }
+
+            // When
+            viewModel.onEvent(ShareVerseUiEvent.OnShareAsTextClick)
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = "Gênesis 3:1-2",
+                actual = watchedActions
+                    .filterIsInstance<ShareVerseUiAction.ShareText>()
+                    .single()
+                    .content.reference,
+            )
+        }
 
     private fun TestScope.prepareScenario(
         isPro: Boolean? = false,
