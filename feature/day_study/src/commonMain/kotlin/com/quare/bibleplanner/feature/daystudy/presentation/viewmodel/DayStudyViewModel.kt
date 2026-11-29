@@ -66,9 +66,19 @@ class DayStudyViewModel internal constructor(
     val uiAction: SharedFlow<DayStudyUiAction>
         field = MutableSharedFlow<DayStudyUiAction>()
 
-    val stateWatcher: FlowWatcher<DayStudyUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
+    val stateWatcher: FlowWatcher<DayStudyUiState> by lazy {
+        FlowWatcher(
+            flow = uiState,
+            scope = viewModelScope,
+        )
+    }
 
-    val actionWatcher: FlowWatcher<DayStudyUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
+    val actionWatcher: FlowWatcher<DayStudyUiAction> by lazy {
+        FlowWatcher(
+            flow = uiAction,
+            scope = viewModelScope,
+        )
+    }
 
     private var passages: List<PassageModel> = emptyList()
     private var dayRoute: DayNavRoute? = null

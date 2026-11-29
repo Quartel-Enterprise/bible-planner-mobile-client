@@ -62,7 +62,12 @@ internal class IosNativeEntryProvider(
             key = key,
             metadata = getDayStudyMainPane(),
         ) {
-            NativeWideLayoutContent(key = DAY_KEY) { isWide -> screenFactory.createDayScreen(key, isWide) }
+            NativeWideLayoutContent(key = DAY_KEY) { isWide ->
+                screenFactory.createDayScreen(
+                    route = key,
+                    isWide = isWide,
+                )
+            }
         }
 
         is PaywallNavRoute -> NavEntry(key) {
@@ -118,7 +123,10 @@ internal class IosNativeEntryProvider(
             metadata = getChapterStudyPane(),
         ) {
             NativeWideLayoutContent(key = CHAPTER_STUDY_KEY) { isWide ->
-                screenFactory.createChapterStudyScreen(key, isWide)
+                screenFactory.createChapterStudyScreen(
+                    route = key,
+                    isWide = isWide,
+                )
             }
         }
 
@@ -128,7 +136,10 @@ internal class IosNativeEntryProvider(
             metadata = getDayStudyDetailPane(),
         ) {
             NativeWideLayoutContent(key = DAY_STUDY_KEY) { isWide ->
-                screenFactory.createDayStudyScreen(key, isWide)
+                screenFactory.createDayStudyScreen(
+                    route = key,
+                    isWide = isWide,
+                )
             }
         }
 

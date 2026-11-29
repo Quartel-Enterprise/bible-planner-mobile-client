@@ -30,7 +30,12 @@ class DayStudyBackgroundGenerationViewModel internal constructor(
             ),
         )
 
-    val stateWatcher: FlowWatcher<DayStudyBackgroundGenerationUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
+    val stateWatcher: FlowWatcher<DayStudyBackgroundGenerationUiState> by lazy {
+        FlowWatcher(
+            flow = uiState,
+            scope = viewModelScope,
+        )
+    }
 
     init {
         observeVisibleJobs()
