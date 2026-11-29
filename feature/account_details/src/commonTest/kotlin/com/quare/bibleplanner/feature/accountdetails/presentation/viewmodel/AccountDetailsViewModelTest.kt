@@ -237,7 +237,8 @@ internal class AccountDetailsViewModelTest {
 
         // Then
         assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateReplacingTop(LogoutNavRoute)), commands)
-        assertTrue(trackedEvents.isEmpty())
+        // The logout click itself is tracked automatically through its UiEvent; the close must add nothing.
+        assertEquals(listOf(AnalyticsEventNames.LOGOUT_CLICKED), trackedEvents)
     }
 
     private fun TestScope.collectStates(): List<AccountDetailsUiState> {
