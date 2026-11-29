@@ -47,12 +47,20 @@ describe('CropPhotoContent', () => {
     expect(photo().style.transform).toBe('translate(calc(-50% + 8px), calc(-50% + 0px)) rotate(90deg) scale(1.5, -1.5)')
   })
 
-  it('draws no photo while it loads', () => {
-    render(<CropPhotoContent state={aCropState({ status: 'loading', imageBytes: null })} events={fakeCropEvents()} />)
+  it('draws no photo while it loads, and nothing moves it', () => {
+    const events = fakeCropEvents()
+    render(<CropPhotoContent state={aCropState({ status: 'loading', imageBytes: null })} events={events} />)
+
+    fireEvent.pointerDown(area(), { pointerId: 1, clientX: 100, clientY: 100 })
+    fireEvent.pointerMove(area(), { pointerId: 1, clientX: 130, clientY: 90 })
+    fireEvent.keyDown(area(), { key: 'ArrowLeft' })
+    fireEvent.wheel(area(), { deltaY: -100 })
 
     expect(photo().hidden).toBe(true)
     expect(photo().getAttribute('src')).toBeNull()
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Done' }).disabled).toBe(true)
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Rotate' }).disabled).toBe(true)
+    expect(events.handleTransform).not.toHaveBeenCalled()
   })
 
   it('pans with a dragged pointer and the arrow keys, and zooms with the wheel', () => {
