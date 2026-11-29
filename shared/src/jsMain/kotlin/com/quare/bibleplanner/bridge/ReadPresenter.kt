@@ -67,7 +67,8 @@ class JsReadChapter internal constructor(
 
 /*
  * Why: highlight is the HighlightColor key, a preset ("yellow") or a custom hue and lightness ("c:200:60"), null when
- * the verse isn't highlighted. hasNoteIcon is true on the first verse a note covers, where its icon goes.
+ * the verse isn't highlighted. hasNoteIcon is true on the first verse a note covers, where its icon goes. isSelected is
+ * true while the verse is in the selection the verse selection panel acts on.
  */
 class JsReadVerse internal constructor(
     val number: Int,
@@ -75,6 +76,7 @@ class JsReadVerse internal constructor(
     val text: String,
     val highlight: String?,
     val hasNoteIcon: Boolean,
+    val isSelected: Boolean,
 )
 
 /*
@@ -107,8 +109,8 @@ class JsReadVerseFocus internal constructor(
  * Why: the JS analogue of NativeViewModels.createRead(route): React reaches the reader's ViewModel through this
  * presenter, which maps its state to exported types and clears its ViewModelHolder on dispose(). The ViewModel
  * navigates through the shared back stack (the chapters around, the appearance sheet, the Bible versions, the chapter
- * study, a verse note), which NavigationPresenter draws. The web never reports a wide layout, so the chapter study
- * opens as a screen of its own, and it doesn't select verses yet, so verse taps have no method.
+ * study, a verse note, the verse selection panel), which NavigationPresenter draws. The web never reports a wide
+ * layout, so the chapter study opens as a screen of its own.
  */
 class ReadPresenter(
     route: JsReadRoute,
@@ -207,6 +209,22 @@ class ReadPresenter(
             ReadUiEvent.OnNoteIconClick(
                 chapter = chapter.chapter,
                 noteMark = noteMark,
+            ),
+        )
+    }
+
+    // Why: adds the verse to the selection or takes it out; the ViewModel opens the selection panel, or closes it.
+    fun handleVerseClick(
+        bookId: String,
+        chapterNumber: Int,
+        verseNumber: Int,
+    ) {
+        val chapter = findChapter(bookId, chapterNumber) ?: return
+        if (chapter.verses.none { verse -> verse.number == verseNumber }) return
+        send(
+            ReadUiEvent.OnVerseClick(
+                chapter = chapter.chapter,
+                verseNumber = verseNumber,
             ),
         )
     }

@@ -31,6 +31,33 @@ export function usePresenter<P extends Disposable>(create: () => P): P | null {
 }
 
 /**
+ * Like usePresenter, for a presenter whose dispose() changes shared state (the verse selection panel's clears the
+ * selection, so the panel opened on it would draw nothing). StrictMode's unmount and mount in development keeps the
+ * component's refs, so the presenter it made is kept instead of disposed and made again; a real unmount disposes it once
+ * the current task's microtasks run, by when a StrictMode mount would have taken it back.
+ */
+export function useLastingPresenter<P extends Disposable>(create: () => P): P | null {
+  const [presenter, setPresenter] = useState<P | null>(null)
+  const createRef = useRef(create)
+  const keptRef = useRef<{ presenter: P; isMounted: boolean } | null>(null)
+  useEffect(() => {
+    const kept = keptRef.current ?? { presenter: createRef.current(), isMounted: true }
+    kept.isMounted = true
+    keptRef.current = kept
+    setPresenter(kept.presenter)
+    return () => {
+      kept.isMounted = false
+      queueMicrotask(() => {
+        if (kept.isMounted) return
+        kept.presenter.dispose()
+        if (keptRef.current === kept) keptRef.current = null
+      })
+    }
+  }, [])
+  return presenter
+}
+
+/**
  * Mirrors one of a presenter's flows into React state: null until its first value. The watch is cancelled when the
  * presenter changes or the screen goes away.
  */

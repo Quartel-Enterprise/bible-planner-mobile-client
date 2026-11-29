@@ -1,11 +1,13 @@
 package com.quare.bibleplanner.bridge
 
 import androidx.navigation3.runtime.NavKey
+import com.quare.bibleplanner.core.model.route.AddNotesFreeWarningNavRoute
 import com.quare.bibleplanner.core.model.route.AnnotationsNavRoute
 import com.quare.bibleplanner.core.model.route.AppLanguageNavRoute
 import com.quare.bibleplanner.core.model.route.BibleVersionSelectorRoute
 import com.quare.bibleplanner.core.model.route.ContactSupportNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
+import com.quare.bibleplanner.core.model.route.DeleteHighlightColorNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteNotesRoute
 import com.quare.bibleplanner.core.model.route.EditPlanStartDateNavRoute
 import com.quare.bibleplanner.core.model.route.MainNavRoute
@@ -14,6 +16,8 @@ import com.quare.bibleplanner.core.model.route.ReaderAppearanceNavRoute
 import com.quare.bibleplanner.core.model.route.ReleaseNotesNavRoute
 import com.quare.bibleplanner.core.model.route.StudySuggestionNavRoute
 import com.quare.bibleplanner.core.model.route.ThemeNavRoute
+import com.quare.bibleplanner.core.model.route.VerseNoteNavRoute
+import com.quare.bibleplanner.core.model.route.VerseSelectionNavRoute
 
 /*
  * Why: a JsRoute's id tells React's entries apart, so it can't come from toString(): a plain object route
@@ -47,9 +51,16 @@ private fun NavKey.toJsRoute(id: String): JsRoute = JsRoute(
         StudySuggestionNavRoute -> "study_suggestion"
         ReaderAppearanceNavRoute -> "reader_appearance"
         AnnotationsNavRoute -> "annotations"
+        VerseSelectionNavRoute -> "verse_selection"
+        is VerseNoteNavRoute -> "verse_note"
+        is DeleteHighlightColorNavRoute -> "delete_highlight_color"
+        is AddNotesFreeWarningNavRoute -> "add_notes_free_warning"
         else -> "unsupported"
     },
     day = (this as? DayNavRoute)?.let(::JsDayRoute),
     deleteNotes = (this as? DeleteNotesRoute)?.let(::JsDeleteNotesRoute),
     read = (this as? ReadNavRoute)?.let(::JsReadRoute),
+    verseNote = (this as? VerseNoteNavRoute)?.let(::JsVerseNoteRoute),
+    deleteHighlightColor = (this as? DeleteHighlightColorNavRoute)?.let(::JsDeleteHighlightColorRoute),
+    addNotesFreeWarning = (this as? AddNotesFreeWarningNavRoute)?.let(::JsAddNotesFreeWarningRoute),
 )

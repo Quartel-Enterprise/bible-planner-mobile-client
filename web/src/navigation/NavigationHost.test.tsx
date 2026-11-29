@@ -138,6 +138,17 @@ describe('NavigationHost', () => {
     }
   })
 
+  it('draws the verse actions over the reader, which stays the screen on top', () => {
+    const kinds = ['verse_selection', 'verse_note', 'delete_highlight_color', 'add_notes_free_warning']
+    renderHost([aRoute('read'), ...kinds.map((kind) => aRoute(kind))])
+
+    expect(visibleHeadings()).toEqual(['read'])
+    expect(screen.getByText('read is on top')).toBeTruthy()
+    for (const kind of kinds) {
+      expect(screen.getByRole('dialog', { name: kind })).toBeTruthy()
+    }
+  })
+
   it('keeps a screen as it was while another covers it', () => {
     const { rerender } = renderHost([aRoute('main')])
     fireEvent.click(screen.getByRole('button', { name: 'Open from main' }))

@@ -22,3 +22,4 @@ The user taps Copy in the selection panel.
 
 - The clipboard text carries the passage, its reference and the bible version.
 - Nothing is reported when the selected version has no text for the passage, since there is nothing to copy.
+- On the web it fires before the browser copies, so it also counts a copy the browser refuses (no clipboard permission); the "copied" notice shows only once the copy succeeds.

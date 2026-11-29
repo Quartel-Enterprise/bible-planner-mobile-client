@@ -58,6 +58,7 @@ private fun VerseUiModel.toJs(): JsReadVerse = JsReadVerse(
     text = text,
     highlight = highlightColor?.key,
     hasNoteIcon = noteMark?.position?.hasIcon == true,
+    isSelected = isSelected,
 )
 
 private fun ReadContentUiState.Error.ChapterNotFound.toJs(): JsReadMissingChapter = JsReadMissingChapter(

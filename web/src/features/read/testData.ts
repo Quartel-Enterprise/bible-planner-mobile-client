@@ -9,7 +9,15 @@ export const bookNames: ReadonlyMap<string, string> = new Map([
 ])
 
 export function aVerse(overrides: Partial<ReadVerse> = {}): ReadVerse {
-  return { number: 1, heading: null, text: 'In the beginning', highlight: null, hasNoteIcon: false, ...overrides }
+  return {
+    number: 1,
+    heading: null,
+    text: 'In the beginning',
+    highlight: null,
+    hasNoteIcon: false,
+    isSelected: false,
+    ...overrides,
+  }
 }
 
 export function aChapter(overrides: Partial<ReadChapter> = {}): ReadChapter {
@@ -76,5 +84,6 @@ export function fakeEvents() {
     handleReachedStart: vi.fn<() => void>(),
     handleReachedEnd: vi.fn<() => void>(),
     handleVerseFocusShown: vi.fn<() => void>(),
+    handleVerseClick: vi.fn<(bookId: string, chapterNumber: number, verseNumber: number) => void>(),
   } satisfies ReadEvents
 }

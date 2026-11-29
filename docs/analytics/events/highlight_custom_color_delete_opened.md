@@ -6,7 +6,7 @@ The user long-pressed a custom colour, reaching the dialog that offers to keep o
 
 ## When it fires
 
-A long press on a custom swatch in the palette row.
+A long press on a custom swatch in the palette row. On the web, the swatch's context menu option (a right click, a long press on touch or the menu key) or the Delete key on the focused swatch.
 
 ## Trigger source
 

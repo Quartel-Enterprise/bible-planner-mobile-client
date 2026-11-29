@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { act, render, renderHook, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { useAction, usePresenter, useWatch, type Watch } from './usePresenter'
+import { useAction, useLastingPresenter, usePresenter, useWatch, type Watch } from './usePresenter'
 
 /** Stands in for a shared library presenter: a FlowWatcher behind observe, a ViewModelHolder behind dispose. */
 class FakePresenter {
@@ -203,5 +203,39 @@ describe('useAction', () => {
     })
 
     expect(onMessage).toHaveBeenCalledWith('nothing_to_delete')
+  })
+})
+
+describe('useLastingPresenter', () => {
+  function create(created: FakePresenter[]) {
+    return () => {
+      const next = new FakePresenter()
+      created.push(next)
+      return next
+    }
+  }
+
+  it('keeps the one presenter through StrictMode\'s unmount and mount', async () => {
+    const created: FakePresenter[] = []
+    const { result } = renderHook(() => useLastingPresenter(create(created)), { wrapper: StrictMode })
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(created).toHaveLength(1)
+    expect(result.current).toBe(created[0])
+    expect(created[0]?.disposeCount).toBe(0)
+  })
+
+  it('disposes it once after a real unmount', async () => {
+    const created: FakePresenter[] = []
+    const { rerender, unmount } = renderHook(() => useLastingPresenter(create(created)))
+
+    rerender()
+    unmount()
+    await Promise.resolve()
+
+    expect(created).toHaveLength(1)
+    expect(created[0]?.disposeCount).toBe(1)
   })
 })

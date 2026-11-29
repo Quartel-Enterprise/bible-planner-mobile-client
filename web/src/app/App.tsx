@@ -4,6 +4,7 @@ import { useCallback } from 'react'
 import { AppPreferencesProvider } from '@/app/AppPreferencesProvider'
 import { MainScreen } from '@/app/MainScreen'
 import { usePresenter, useWatch } from '@/bridge/usePresenter'
+import { AppSnackbarProvider } from '@/components/AppSnackbar'
 import { LoadingState } from '@/components/LoadingState'
 import { AnnotationsScreen } from '@/features/annotations/AnnotationsScreen'
 import { BibleVersionDialog } from '@/features/bible-version/BibleVersionDialog'
@@ -20,6 +21,10 @@ import { StudySuggestionDialog } from '@/features/study-suggestion/StudySuggesti
 import { NavigationHost, type ScreenControls } from '@/navigation/NavigationHost'
 import { UnsupportedRouteScreen } from '@/navigation/UnsupportedRouteScreen'
 import { useHistorySync } from '@/navigation/useHistorySync'
+import { VerseSelectionPanel } from '@/features/verse-selection/VerseSelectionPanel'
+import { VerseNoteDialog } from '@/features/verse-note/VerseNoteDialog'
+import { DeleteHighlightColorDialog } from '@/features/delete-highlight-color/DeleteHighlightColorDialog'
+import { AddNotesFreeWarningDialog } from '@/features/add-notes-free-warning/AddNotesFreeWarningDialog'
 
 function renderScreen(route: JsRoute, controls: ScreenControls) {
   if (route.kind === 'main') return <MainScreen />
@@ -39,6 +44,14 @@ function renderDialog(route: JsRoute) {
   if (route.kind === 'edit_plan_start_date') return <EditPlanStartDateDialog />
   if (route.kind === 'study_suggestion') return <StudySuggestionDialog />
   if (route.kind === 'reader_appearance') return <ReaderAppearanceDialog />
+  if (route.kind === 'verse_selection') return <VerseSelectionPanel />
+  if (route.kind === 'verse_note' && route.verseNote) return <VerseNoteDialog route={route.verseNote} />
+  if (route.kind === 'delete_highlight_color' && route.deleteHighlightColor) {
+    return <DeleteHighlightColorDialog route={route.deleteHighlightColor} />
+  }
+  if (route.kind === 'add_notes_free_warning' && route.addNotesFreeWarning) {
+    return <AddNotesFreeWarningDialog route={route.addNotesFreeWarning} />
+  }
   return null
 }
 
@@ -56,13 +69,15 @@ export function App() {
   }, [navigation])
   return (
     <AppPreferencesProvider>
-      <div className="min-h-svh bg-background text-foreground">
-        {navigation && stack ? (
-          <NavigationHost stack={stack} renderScreen={renderScreen} renderDialog={renderDialog} onBack={onBack} />
-        ) : (
-          <LoadingState />
-        )}
-      </div>
+      <AppSnackbarProvider>
+        <div className="min-h-svh bg-background text-foreground">
+          {navigation && stack ? (
+            <NavigationHost stack={stack} renderScreen={renderScreen} renderDialog={renderDialog} onBack={onBack} />
+          ) : (
+            <LoadingState />
+          )}
+        </div>
+      </AppSnackbarProvider>
     </AppPreferencesProvider>
   )
 }

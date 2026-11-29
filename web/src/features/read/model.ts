@@ -16,6 +16,8 @@ export interface ReadVerse {
   readonly highlight: string | null | undefined
   /** True on the first verse a note covers. */
   readonly hasNoteIcon: boolean
+  /** True while the verse is in the selection the verse selection panel acts on. */
+  readonly isSelected: boolean
 }
 
 export interface ReadChapter {
@@ -89,6 +91,7 @@ export interface ReadEvents {
   handleReachedStart(): void
   handleReachedEnd(): void
   handleVerseFocusShown(): void
+  handleVerseClick(bookId: string, chapterNumber: number, verseNumber: number): void
 }
 
 export type { BookNames } from '@/lib/format'

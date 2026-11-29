@@ -95,16 +95,38 @@ describe('ReadContent', () => {
       expect(screen.getByText('(Highlighted)')).toBeTruthy()
     })
 
-    it('keeps verses untappable until the web draws the verse selection', () => {
-      const { events } = renderContent(aState())
+    it('selects a verse on a click, Enter or Space, and marks the selected ones', () => {
+      const chapter = aChapter({
+        verses: [aVerse({ number: 1, text: 'First' }), aVerse({ number: 2, text: 'Second', isSelected: true })],
+      })
+      const { events } = renderContent(aState({ chapters: [chapter] }))
 
+      const first = screen.getByRole('button', { name: '1 First', pressed: false })
+      const second = screen.getByRole('button', { name: '2 Second', pressed: true })
+      expect(screen.getByText('Second').className).toContain('decoration-dotted')
+      fireEvent.click(first)
+      fireEvent.keyDown(second, { key: 'Enter' })
+      fireEvent.keyDown(first, { key: ' ' })
+      fireEvent.keyDown(first, { key: 'a' })
+
+      expect(events.handleVerseClick.mock.calls).toEqual([
+        ['GEN', 1, 1],
+        ['GEN', 1, 2],
+        ['GEN', 1, 1],
+      ])
+    })
+
+    it('leaves the selection alone on a click that ends selecting text', () => {
+      const { events } = renderContent(aState())
       const verse = screen.getByText('The earth was without form.')
+      const range = document.createRange()
+      range.selectNodeContents(verse)
+      window.getSelection()?.addRange(range)
+
       fireEvent.click(verse)
 
-      expect(verse.closest('button, [role="button"]')).toBeNull()
-      for (const handler of Object.values(events)) {
-        if (handler !== events.handleVisibleChapterChange) expect(handler).not.toHaveBeenCalled()
-      }
+      expect(events.handleVerseClick).not.toHaveBeenCalled()
+      window.getSelection()?.removeAllRanges()
     })
 
     it('opens a note from its icon, unless the settings hide the icons', () => {
