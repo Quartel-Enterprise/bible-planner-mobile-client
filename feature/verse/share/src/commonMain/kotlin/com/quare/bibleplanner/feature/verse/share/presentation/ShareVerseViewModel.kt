@@ -3,7 +3,8 @@ package com.quare.bibleplanner.feature.verse.share.presentation
 import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.books.domain.model.VersesShareContentModel
 import com.quare.bibleplanner.core.books.domain.usecase.GetVersesShareContent
-import com.quare.bibleplanner.core.image.DecodeImageBitmap
+import com.quare.bibleplanner.core.image.MAX_AVATAR_SOURCE_BYTES
+import com.quare.bibleplanner.core.image.ReadEncodedImage
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.book.BookId
 import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
@@ -40,7 +41,7 @@ import kotlinx.coroutines.launch
 class ShareVerseViewModel internal constructor(
     private val getVersesShareContent: GetVersesShareContent,
     private val getReadingStreak: GetReadingStreak,
-    private val decodeImageBitmap: DecodeImageBitmap,
+    private val readEncodedImage: ReadEncodedImage,
     val platform: Platform,
     private val navigator: Navigator,
     route: ShareVerseNavRoute,
@@ -117,6 +118,8 @@ class ShareVerseViewModel internal constructor(
             ShareVerseUiEvent.OnPhotoBackgroundClick -> openPhotoPicker()
 
             is ShareVerseUiEvent.OnPhotoPicked -> event.file?.let(::applyPhoto)
+
+            ShareVerseUiEvent.OnPhotoDecodeFailed -> onPhotoDecodeFailed()
 
             ShareVerseUiEvent.OnStreakToggleClick -> toggleStreak()
 
@@ -267,9 +270,20 @@ class ShareVerseViewModel internal constructor(
     private fun applyPhoto(file: PlatformFile) {
         viewModelScope.launch {
             if (!isProUserFlow.first()) return@launch
-            decodeImageBitmap(file)
-                .onSuccess { image -> changeBackground(ShareCardBackgroundUiModel.Photo(image)) }
+            readEncodedImage(
+                file = file,
+                maxSizeBytes = MAX_PHOTO_SOURCE_BYTES,
+            ).onSuccess { image -> changeBackground(ShareCardBackgroundUiModel.Photo(image)) }
                 .onFailure { uiAction.emit(ShareVerseUiAction.NotifyPhotoLoadFailed) }
+        }
+    }
+
+    // Why: the header read but the pixels didn't, so the card falls back to the free default instead of a blank photo.
+    private fun onPhotoDecodeFailed() {
+        if (uiState.value.background !is ShareCardBackgroundUiModel.Photo) return
+        uiState.update { it.copy(background = defaultBackground) }
+        viewModelScope.launch {
+            uiAction.emit(ShareVerseUiAction.NotifyPhotoLoadFailed)
         }
     }
 
@@ -367,5 +381,8 @@ class ShareVerseViewModel internal constructor(
         const val FILE_NAME_PREFIX = "bible_planner"
         const val DEFAULT_CUSTOM_HUE = 265
         const val DEFAULT_CUSTOM_LIGHTNESS = 42
+
+        // Why: the picked photo's bytes stay in the state while the composer is open, so it gets the profile photo's cap.
+        const val MAX_PHOTO_SOURCE_BYTES = MAX_AVATAR_SOURCE_BYTES.toLong()
     }
 }

@@ -8,6 +8,12 @@ import android.media.ExifInterface
 private const val QUARTER_TURN = 90f
 private const val HALF_TURN = 180f
 private const val THREE_QUARTER_TURN = 270f
+private val quarterTurnOrientations = setOf(
+    ExifInterface.ORIENTATION_ROTATE_90,
+    ExifInterface.ORIENTATION_ROTATE_270,
+    ExifInterface.ORIENTATION_TRANSPOSE,
+    ExifInterface.ORIENTATION_TRANSVERSE,
+)
 
 /*
  * Why: BitmapFactory ignores the EXIF orientation many camera apps write instead of rotating the
@@ -23,34 +29,36 @@ internal fun ByteArray.decodeUprightBitmap(sampleSize: Int): Bitmap? {
     return upright
 }
 
-private fun ByteArray.getExifMatrix(): Matrix? {
-    val orientation = runCatching {
-        ExifInterface(inputStream()).getAttributeInt(
-            ExifInterface.TAG_ORIENTATION,
-            ExifInterface.ORIENTATION_NORMAL,
-        )
-    }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
-    return when (orientation) {
-        ExifInterface.ORIENTATION_ROTATE_90 -> Matrix().apply { postRotate(QUARTER_TURN) }
+// Why: the size a ViewModel reads from the header must match the upright bitmap the UI decodes here.
+internal fun ByteArray.isExifQuarterTurned(): Boolean = readExifOrientation() in quarterTurnOrientations
 
-        ExifInterface.ORIENTATION_ROTATE_180 -> Matrix().apply { postRotate(HALF_TURN) }
+private fun ByteArray.readExifOrientation(): Int = runCatching {
+    ExifInterface(inputStream()).getAttributeInt(
+        ExifInterface.TAG_ORIENTATION,
+        ExifInterface.ORIENTATION_NORMAL,
+    )
+}.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
 
-        ExifInterface.ORIENTATION_ROTATE_270 -> Matrix().apply { postRotate(THREE_QUARTER_TURN) }
+private fun ByteArray.getExifMatrix(): Matrix? = when (readExifOrientation()) {
+    ExifInterface.ORIENTATION_ROTATE_90 -> Matrix().apply { postRotate(QUARTER_TURN) }
 
-        ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> Matrix().apply { postScale(-1f, 1f) }
+    ExifInterface.ORIENTATION_ROTATE_180 -> Matrix().apply { postRotate(HALF_TURN) }
 
-        ExifInterface.ORIENTATION_FLIP_VERTICAL -> Matrix().apply { postScale(1f, -1f) }
+    ExifInterface.ORIENTATION_ROTATE_270 -> Matrix().apply { postRotate(THREE_QUARTER_TURN) }
 
-        ExifInterface.ORIENTATION_TRANSPOSE -> Matrix().apply {
-            postRotate(QUARTER_TURN)
-            postScale(-1f, 1f)
-        }
+    ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> Matrix().apply { postScale(-1f, 1f) }
 
-        ExifInterface.ORIENTATION_TRANSVERSE -> Matrix().apply {
-            postRotate(THREE_QUARTER_TURN)
-            postScale(-1f, 1f)
-        }
+    ExifInterface.ORIENTATION_FLIP_VERTICAL -> Matrix().apply { postScale(1f, -1f) }
 
-        else -> null
+    ExifInterface.ORIENTATION_TRANSPOSE -> Matrix().apply {
+        postRotate(QUARTER_TURN)
+        postScale(-1f, 1f)
     }
+
+    ExifInterface.ORIENTATION_TRANSVERSE -> Matrix().apply {
+        postRotate(THREE_QUARTER_TURN)
+        postScale(-1f, 1f)
+    }
+
+    else -> null
 }

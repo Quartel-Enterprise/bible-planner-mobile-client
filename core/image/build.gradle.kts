@@ -52,6 +52,7 @@ kotlin {
             implementation(libs.filekit.core)
 
             // Compose
+            implementation(libs.compose.runtime)
             implementation(libs.compose.ui)
         }
 

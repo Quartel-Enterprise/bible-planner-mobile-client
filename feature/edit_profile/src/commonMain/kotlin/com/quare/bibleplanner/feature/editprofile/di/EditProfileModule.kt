@@ -32,7 +32,7 @@ val editProfileModule = module {
     viewModel { params ->
         CropPhotoViewModel(
             route = params.get(),
-            decodeImageBitmap = get(),
+            readEncodedImage = get(),
             cropImage = get(),
             setProfilePhoto = get(),
             navigator = get(),

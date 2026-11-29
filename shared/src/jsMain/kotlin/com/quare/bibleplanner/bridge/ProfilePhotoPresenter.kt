@@ -25,7 +25,7 @@ class JsProfilePhotoState internal constructor(
 /*
  * Why: the photo sheet (closesOnPhotoChange, as the shared sheet closes once the photo changes) and the expanded photo
  * over the profile, which stays open, share ProfilePhotoViewModel as they do in Compose. The web only offers what it
- * can finish: picking a new photo opens the shared crop route, which holds a Compose ImageBitmap the web can't draw.
+ * can finish: picking a new photo opens the shared crop route, which the web doesn't draw or crop yet.
  * Each route closes itself from its UI, so handleDismiss() pops it through the Navigator.
  */
 class ProfilePhotoPresenter(

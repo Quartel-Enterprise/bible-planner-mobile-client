@@ -1,10 +1,8 @@
 package com.quare.bibleplanner.feature.verse.share.presentation.mapper
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.ImageBitmapConfig
-import androidx.compose.ui.graphics.colorspace.ColorSpace
 import androidx.compose.ui.graphics.luminance
+import com.quare.bibleplanner.core.image.EncodedImage
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardBackground
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardBackgroundUiModel
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardCustomColor
@@ -238,7 +236,13 @@ internal class ShareCardPaletteMapperTest {
     @Test
     fun `GIVEN a photo background WHEN mapping it THEN uses white text over a scrim darker at the bottom`() {
         // Given
-        val background = ShareCardBackgroundUiModel.Photo(FakeImageBitmap())
+        val background = ShareCardBackgroundUiModel.Photo(
+            EncodedImage(
+                bytes = byteArrayOf(1),
+                width = 1,
+                height = 1,
+            ),
+        )
 
         // When
         val palette = background.toPalette()
@@ -330,24 +334,4 @@ internal class ShareCardPaletteMapperTest {
         const val DARK_LUMINANCE = 0.2f
         const val COLOR_TOLERANCE = 0.001f
     }
-}
-
-private class FakeImageBitmap : ImageBitmap {
-    override val width: Int = 1
-    override val height: Int = 1
-    override val colorSpace: ColorSpace get() = error("unused")
-    override val hasAlpha: Boolean get() = error("unused")
-    override val config: ImageBitmapConfig get() = error("unused")
-
-    override fun readPixels(
-        buffer: IntArray,
-        startX: Int,
-        startY: Int,
-        width: Int,
-        height: Int,
-        bufferOffset: Int,
-        stride: Int,
-    ) = error("unused")
-
-    override fun prepareToDraw() = error("unused")
 }
