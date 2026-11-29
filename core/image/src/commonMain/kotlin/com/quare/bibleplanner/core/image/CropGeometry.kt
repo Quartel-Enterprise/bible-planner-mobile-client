@@ -6,7 +6,8 @@ fun getCircleCoverScale(
     circleDiameter: Float,
 ): Float = circleDiameter / minOf(imageWidth, imageHeight)
 
-internal fun computeCropRect(params: CropParams): NormalizedCropRect = with(params) {
+// Why: public so a cropper outside this module (the React web app's canvas one in :shared) crops the same square.
+fun computeCropRect(params: CropParams): NormalizedCropRect = with(params) {
     val effectiveScale = getCircleCoverScale(
         imageWidth = orientedWidth,
         imageHeight = orientedHeight,

@@ -12,6 +12,7 @@ import { AnnotationsScreen } from '@/features/annotations/AnnotationsScreen'
 import { BibleVersionDialog } from '@/features/bible-version/BibleVersionDialog'
 import { ChatScreen } from '@/features/chat/ChatScreen'
 import { CongratsDialog } from '@/features/congrats/CongratsDialog'
+import { CropPhotoScreen } from '@/features/crop-photo/CropPhotoScreen'
 import { ContactSupportDialog } from '@/features/contact-support/ContactSupportDialog'
 import { DayScreen } from '@/features/day/DayScreen'
 import { DeleteAccountDialog } from '@/features/delete-account/DeleteAccountDialog'
@@ -48,6 +49,7 @@ function renderScreen(route: JsRoute, controls: ScreenControls) {
   if (route.kind === 'annotations') return <AnnotationsScreen />
   if (route.kind === 'chat' && route.chat) return <ChatScreen route={route.chat} onBack={controls.onBack} />
   if (route.kind === 'paywall' && route.paywall) return <PaywallScreen route={route.paywall} />
+  if (route.kind === 'crop_photo' && route.cropPhoto) return <CropPhotoScreen route={route.cropPhoto} />
   return <UnsupportedRouteScreen onBack={controls.onBack} />
 }
 

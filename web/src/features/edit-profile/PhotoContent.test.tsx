@@ -1,18 +1,17 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { ExpandedPhotoContent } from './ExpandedPhotoContent'
 import { PhotoSourceContent } from './PhotoSourceContent'
 import { aPhotoState, fakePhotoEvents } from './testData'
 
 describe('PhotoSourceContent', () => {
-  it('offers the provider photo and removing the photo, once, and says new photos are app only', () => {
+  it('offers the provider photo and removing the photo, once, and never the camera', () => {
     const events = fakePhotoEvents()
     render(<PhotoSourceContent state={aPhotoState()} events={events} />)
 
-    const dialog = screen.getByRole('dialog', { name: 'Profile photo' })
-    expect(dialog.textContent).toContain('For now, choosing a new photo is only in the app.')
-    expect(screen.queryByRole('button', { name: /gallery/ })).toBeNull()
+    expect(screen.getByRole('dialog', { name: 'Profile photo' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Take a photo' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Use photo from your Google account' }))
     fireEvent.click(screen.getByRole('button', { name: 'Remove current photo' }))
 
@@ -25,6 +24,37 @@ describe('PhotoSourceContent', () => {
 
     expect(screen.queryByRole('button', { name: 'Use photo from your Google account' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Remove current photo' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Choose from gallery' })).toBeTruthy()
+  })
+
+  it('opens the file chooser from the gallery row, tracks it, and hands over the picked photo', () => {
+    const events = fakePhotoEvents()
+    render(<PhotoSourceContent state={aPhotoState()} events={events} />)
+    const input = fileInput()
+    const click = vi.spyOn(input, 'click').mockImplementation(() => undefined)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Choose from gallery' }))
+    const photo = new File(['photo'], 'photo.jpg', { type: 'image/jpeg' })
+    fireEvent.change(input, { target: { files: [photo] } })
+
+    expect(input.accept).toBe('image/*')
+    expect(click).toHaveBeenCalledOnce()
+    expect(events.handlePickFromGalleryClick).toHaveBeenCalledOnce()
+    expect(events.handleImagePicked).toHaveBeenCalledExactlyOnceWith(photo)
+  })
+
+  it('lets the gallery be picked again after a photo, and ignores a chooser closed without one', () => {
+    const events = fakePhotoEvents()
+    render(<PhotoSourceContent state={aPhotoState()} events={events} />)
+    const input = fileInput()
+    vi.spyOn(input, 'click').mockImplementation(() => undefined)
+
+    fireEvent.change(input, { target: { files: [] } })
+    fireEvent.click(screen.getByRole('button', { name: 'Choose from gallery' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Choose from gallery' }))
+
+    expect(events.handleImagePicked).not.toHaveBeenCalled()
+    expect(events.handlePickFromGalleryClick).toHaveBeenCalledTimes(2)
   })
 
   it('closes from Done', () => {
@@ -50,6 +80,23 @@ describe('PhotoSourceContent', () => {
 })
 
 describe('ExpandedPhotoContent', () => {
+  it('offers the gallery, never the camera, and hands over the picked photo', () => {
+    const events = fakePhotoEvents()
+    render(<ExpandedPhotoContent state={aPhotoState()} messageCount={0} events={events} />)
+    const input = fileInput()
+    const click = vi.spyOn(input, 'click').mockImplementation(() => undefined)
+
+    expect(screen.queryByRole('button', { name: 'Camera' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Gallery' }))
+    const photo = new File(['photo'], 'photo.png', { type: 'image/png' })
+    fireEvent.change(input, { target: { files: [photo] } })
+
+    expect(click).toHaveBeenCalledOnce()
+    expect(events.handlePickFromGalleryClick).toHaveBeenCalledOnce()
+    expect(events.handleImagePicked).toHaveBeenCalledExactlyOnceWith(photo)
+    expect(events.handleDismiss).not.toHaveBeenCalled()
+  })
+
   it('shows the photo with its shortcuts, staying open as they are used', () => {
     const events = fakePhotoEvents()
     render(
@@ -117,3 +164,9 @@ describe('ExpandedPhotoContent', () => {
     expect(events.handleDismiss).toHaveBeenCalledOnce()
   })
 })
+
+function fileInput(): HTMLInputElement {
+  const input = document.querySelector<HTMLInputElement>('input[type="file"]')
+  if (!input) throw new Error('No file input')
+  return input
+}

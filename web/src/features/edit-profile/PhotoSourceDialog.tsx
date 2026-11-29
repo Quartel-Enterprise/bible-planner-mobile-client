@@ -9,9 +9,9 @@ import { PhotoSourceContent } from './PhotoSourceContent'
 import { ExpandedPhotoContent } from './ExpandedPhotoContent'
 
 /*
- * Why: the photo sheet (closesOnPhotoChange) and the expanded photo share ProfilePhotoViewModel through its presenter.
- * The sheet's message follows its close, and the expanded photo hosts the snackbar itself, so both hand their messages
- * to the app's snackbar.
+ * Why: the photo sheet (isSheet) and the expanded photo share ProfilePhotoViewModel through its presenter, which also
+ * opens the crop route for a picked photo. The sheet's message follows its close, and each dialog hosts the snackbar
+ * while it stays open, so both hand their messages to the app's snackbar.
  */
 function ProfilePhotoDialog({ isSheet }: { isSheet: boolean }) {
   const { account: strings } = useMessages()

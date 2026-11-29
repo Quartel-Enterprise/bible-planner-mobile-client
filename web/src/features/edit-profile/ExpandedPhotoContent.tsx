@@ -1,4 +1,4 @@
-import { CircleUserRound, Trash2, X, type LucideIcon } from 'lucide-react'
+import { CircleUserRound, Images, Trash2, X, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import { RootSnackbarHost } from '@/components/RootSnackbar'
@@ -10,6 +10,7 @@ import { useOnce } from '@/lib/useOnce'
 import { cn } from '@/lib/utils'
 import { useIsTopScreen } from '@/navigation/screenVisibility'
 import type { ProfilePhotoEvents, ProfilePhotoState } from './model'
+import { usePhotoPicker } from './usePhotoPicker'
 
 interface ShortcutProps {
   icon: LucideIcon
@@ -54,11 +55,12 @@ interface PendingChange {
 }
 
 /*
- * Why: the profile's photo shown large over a blurred page, with the shortcuts the web can finish (the provider's
- * photo, removing it) and a close button, as the shared expanded photo, which fills the window. It stays open as the
- * photo changes, so its message shows inside it; Close, Escape and a click outside pop the route once. A shortcut's
- * change ends with a message, so the shortcuts stay off from a click until the next message or state arrives, and a
- * double click doesn't make the change twice.
+ * Why: the profile's photo shown large over a blurred page, with the shared expanded photo's shortcuts (the provider's
+ * photo, the gallery, removing it; never the camera on the web) and a close button, as the shared one, which fills the
+ * window. It stays open as the photo changes, and under the crop screen a picked photo opens, so its message shows
+ * inside it; Close, Escape and a click outside pop the route once. The provider and remove shortcuts' change ends with
+ * a message, so the shortcuts stay off from such a click until the next message or state arrives, and a double click
+ * doesn't make the change twice. The gallery opens the browser's file chooser from the click itself.
  */
 export function ExpandedPhotoContent({ state, messageCount, events }: Props) {
   const { account: strings } = useMessages()
@@ -70,6 +72,9 @@ export function ExpandedPhotoContent({ state, messageCount, events }: Props) {
     setPending({ state, messageCount })
     action()
   }
+  const picker = usePhotoPicker((file) => {
+    events.handleImagePicked(file)
+  })
   const isTop = useIsTopScreen()
   const dismiss = () => {
     once(() => {
@@ -110,6 +115,15 @@ export function ExpandedPhotoContent({ state, messageCount, events }: Props) {
               }}
             />
           )}
+          <PhotoShortcut
+            icon={Images}
+            label={strings.photo.shortGallery}
+            isDisabled={isChanging}
+            onClick={() => {
+              picker.open()
+              events.handlePickFromGalleryClick()
+            }}
+          />
           {state?.canRemovePhoto && (
             <PhotoShortcut
               icon={Trash2}
@@ -124,7 +138,7 @@ export function ExpandedPhotoContent({ state, messageCount, events }: Props) {
             />
           )}
         </div>
-        <p className="max-w-xs text-center text-sm text-white/80">{strings.photo.photoUnavailable}</p>
+        {picker.input}
         <Button
           variant="ghost"
           size="icon"

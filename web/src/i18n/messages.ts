@@ -1180,7 +1180,8 @@ export const messages: Record<Locale, Messages> = {
         shortProvider: 'Google',
         shortRemove: 'Remove',
         close: 'Close',
-        photoUnavailable: 'For now, choosing a new photo is only in the app.',
+        gallery: 'Choose from gallery',
+        shortGallery: 'Gallery',
         messages: {
           photo_synced: 'Photo synced from your Google account',
           photo_removed: 'Photo removed',
@@ -1188,6 +1189,16 @@ export const messages: Record<Locale, Messages> = {
           photo_unreadable: 'That file could not be read as an image.',
           photo_too_large: 'That image is too large. Pick one under 15 MB.',
         },
+      },
+      crop: {
+        title: 'Adjust photo',
+        hint: 'Drag and zoom to frame',
+        confirm: 'Done',
+        cancel: 'Cancel',
+        flipHorizontal: 'Horizontal',
+        flipVertical: 'Vertical',
+        rotate: 'Rotate',
+        close: 'Close',
       },
       logout: {
         title: 'Sign out',
@@ -2033,7 +2044,8 @@ export const messages: Record<Locale, Messages> = {
         shortProvider: 'Google',
         shortRemove: 'Remover',
         close: 'Fechar',
-        photoUnavailable: 'Por enquanto, escolher uma nova foto só é possível no app.',
+        gallery: 'Escolher da galeria',
+        shortGallery: 'Galeria',
         messages: {
           photo_synced: 'Foto sincronizada da conta Google',
           photo_removed: 'Foto removida',
@@ -2041,6 +2053,16 @@ export const messages: Record<Locale, Messages> = {
           photo_unreadable: 'Não foi possível ler esse arquivo como imagem.',
           photo_too_large: 'Essa imagem é muito grande. Escolha uma com menos de 15 MB.',
         },
+      },
+      crop: {
+        title: 'Ajustar foto',
+        hint: 'Arraste e use o zoom para enquadrar',
+        confirm: 'Concluir',
+        cancel: 'Cancelar',
+        flipHorizontal: 'Horizontal',
+        flipVertical: 'Vertical',
+        rotate: 'Girar',
+        close: 'Fechar',
       },
       logout: {
         title: 'Sair da conta',
@@ -2885,7 +2907,8 @@ export const messages: Record<Locale, Messages> = {
         shortProvider: 'Google',
         shortRemove: 'Quitar',
         close: 'Cerrar',
-        photoUnavailable: 'Por ahora, elegir una foto nueva solo es posible en la app.',
+        gallery: 'Elegir de la galería',
+        shortGallery: 'Galería',
         messages: {
           photo_synced: 'Foto sincronizada de tu cuenta de Google',
           photo_removed: 'Foto quitada',
@@ -2893,6 +2916,16 @@ export const messages: Record<Locale, Messages> = {
           photo_unreadable: 'No se pudo leer ese archivo como imagen.',
           photo_too_large: 'Esa imagen es demasiado grande. Elige una de menos de 15 MB.',
         },
+      },
+      crop: {
+        title: 'Ajustar foto',
+        hint: 'Arrastra y usa el zoom para encuadrar',
+        confirm: 'Listo',
+        cancel: 'Cancelar',
+        flipHorizontal: 'Horizontal',
+        flipVertical: 'Vertical',
+        rotate: 'Girar',
+        close: 'Cerrar',
       },
       logout: {
         title: 'Cerrar sesión',
@@ -3294,8 +3327,7 @@ export type PhotoMessageKey = 'photo_synced' | 'photo_removed' | 'photo_updated'
 
 /*
  * The account routes, from android/feature's account_details, rename_device, edit_profile, logout, delete_account and
- * delete_progress strings.xml, with android/designsystem's relative times. done is edit_profile_crop_confirm, and
- * photoUnavailable is the web's own, worded like the unsupported route's message.
+ * delete_progress strings.xml, with android/designsystem's relative times. done is edit_profile_crop_confirm.
  */
 export interface AccountMessages {
   ok: string
@@ -3349,8 +3381,20 @@ export interface AccountMessages {
     shortProvider: string
     shortRemove: string
     close: string
-    photoUnavailable: string
+    gallery: string
+    shortGallery: string
     messages: Record<PhotoMessageKey, string>
+  }
+  /** The crop screen a picked photo opens. */
+  crop: {
+    title: string
+    hint: string
+    confirm: string
+    cancel: string
+    flipHorizontal: string
+    flipVertical: string
+    rotate: string
+    close: string
   }
   logout: {
     title: string
