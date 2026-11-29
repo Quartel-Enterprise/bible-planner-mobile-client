@@ -2,6 +2,7 @@ package com.quare.bibleplanner.core.model.navigation
 
 import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.core.model.route.ChapterStudyNavRoute
+import com.quare.bibleplanner.core.model.route.DeleteHighlightColorNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.VerseSelectionNavRoute
 import com.quare.bibleplanner.core.model.route.toChapterStudyCompanion
@@ -64,12 +65,20 @@ class BackStackController(
         }
     }
 
+    /*
+     * Why: the verse selection panel and the custom color removal act on state that leaves with them (the selection is
+     * cleared, the color removed), so they stay out of the forward history: going forward would bring back an empty
+     * panel, or ask again to remove a color that is gone.
+     */
     fun navigateBack(isWide: Boolean) {
-        val removed = backStack.popBackEntries(isWide = isWide)
+        val removed = backStack.popBackEntries(isWide = isWide).filterNot { it.isTransient }
         if (removed.isNotEmpty()) {
             forwardStack.add(removed)
         }
     }
+
+    private val NavKey.isTransient: Boolean
+        get() = this == VerseSelectionNavRoute || this is DeleteHighlightColorNavRoute
 
     fun navigateForward() {
         forwardStack.removeLastOrNull()?.asReversed()?.forEach(backStack::add)

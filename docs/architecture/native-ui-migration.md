@@ -308,15 +308,18 @@ The reader's verse actions are dialog routes too. The verse selection panel (`sr
 `VerseSelectionPresenter`) floats over the page's bottom without covering the reader, which keeps taking the clicks that
 grow the selection, as the other UIs' non-modal panel does: it sets `--bottom-overlay-height` while it shows
 (`useBottomOverlayHeightVariable`), which the reader pads its end with and the snackbar stands on, hides while a screen
-pushed over the reader covers it, and closes from its button or Escape. Its presenter's `dispose()` clears the selection,
-so it is kept through StrictMode's remount (`useLastingPresenter`). A custom color applies on a click and asks for its
+pushed over the reader covers it, and closes from its button or Escape, which it listens for on the whole page since
+clicking a verse leaves the focus on the verse. The forward history leaves it out, like the custom color removal
+(`BackStackController`): both act on state that leaves with them. Its presenter's `dispose()` clears the selection,
+so it is kept through StrictMode's remount (`usePresenter` with `isLasting`). A custom color applies on a click and asks for its
 removal from its context menu (a right click, a long press on touch, the menu key) or the Delete key, in place of the
-other UIs' long press; the picker mixes the color with two range inputs. Copying writes the text with `copyText` and
-says so in the app's snackbar (`RootSnackbar`, the web's take on the root snackbar) once the browser's copy
+other UIs' long press; the picker mixes the color with two range inputs. Copying starts the clipboard write in the click (`beginCopy`), as Safari
+requires, finishes it with the text the ViewModel sends, and says so in the app's snackbar (`RootSnackbar`, the web's take on the root snackbar) once the browser's copy
 succeeds; sharing and the custom color paywall show the placeholder until they are drawn. The verse note
 (`src/features/verse-note`) is a dialog with the passage, its text and a textarea that keeps what the user types
 (`useNotesField`), and asks before deleting a stored note; the custom color removal (`src/features/delete-highlight-color`)
-and the free notes warning (`src/features/add-notes-free-warning`) are alert dialogs, the removal's notice going to the
+and the free notes warning (`src/features/add-notes-free-warning`) are alert dialogs (`AlertDialogRoute`, shared with
+the day's notes removal), the removal's notice going to the
 app's snackbar since its dialog pops right after.
 
 The account routes the Profile tab opens are dialog routes too. Account details (`src/features/account-details`, over
