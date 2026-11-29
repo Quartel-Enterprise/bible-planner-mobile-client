@@ -6,16 +6,20 @@ import com.quare.bibleplanner.core.model.route.AddNotesFreeWarningNavRoute
 import com.quare.bibleplanner.core.model.route.AnnotationsNavRoute
 import com.quare.bibleplanner.core.model.route.AppLanguageNavRoute
 import com.quare.bibleplanner.core.model.route.BibleVersionSelectorRoute
+import com.quare.bibleplanner.core.model.route.BookDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.ChapterStudyNavRoute
 import com.quare.bibleplanner.core.model.route.ChatNavRoute
 import com.quare.bibleplanner.core.model.route.CongratsNavRoute
 import com.quare.bibleplanner.core.model.route.ContactSupportNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
+import com.quare.bibleplanner.core.model.route.DayReadingCompleteNavRoute
 import com.quare.bibleplanner.core.model.route.DayStudyNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteAccountNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteAllProgressNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteHighlightColorNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteNotesRoute
+import com.quare.bibleplanner.core.model.route.DeleteVersionNavRoute
+import com.quare.bibleplanner.core.model.route.DonationNavRoute
 import com.quare.bibleplanner.core.model.route.EditNameNavRoute
 import com.quare.bibleplanner.core.model.route.EditPhotoSourceNavRoute
 import com.quare.bibleplanner.core.model.route.EditPlanStartDateNavRoute
@@ -28,6 +32,8 @@ import com.quare.bibleplanner.core.model.route.LogoutNavRoute
 import com.quare.bibleplanner.core.model.route.MainNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
+import com.quare.bibleplanner.core.model.route.PendingBibleUpdatesNavRoute
+import com.quare.bibleplanner.core.model.route.PixQrNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.ReaderAppearanceNavRoute
 import com.quare.bibleplanner.core.model.route.ReleaseNotesNavRoute
@@ -76,6 +82,12 @@ private fun NavKey.toJsRoute(id: String): JsRoute = JsRoute(
         is VerseNoteNavRoute -> "verse_note"
         is DeleteHighlightColorNavRoute -> "delete_highlight_color"
         is AddNotesFreeWarningNavRoute -> "add_notes_free_warning"
+        is BookDetailsNavRoute -> "book_details"
+        is DayReadingCompleteNavRoute -> "day_reading_complete"
+        PendingBibleUpdatesNavRoute -> "pending_bible_updates"
+        is DeleteVersionNavRoute -> "delete_version"
+        DonationNavRoute -> "donation"
+        PixQrNavRoute -> "pix_qr"
         is ChapterStudyNavRoute -> "chapter_study"
         is DayStudyNavRoute -> "day_study"
         is ChatNavRoute -> "chat"
@@ -105,6 +117,9 @@ private fun NavKey.toJsRoute(id: String): JsRoute = JsRoute(
     verseNote = (this as? VerseNoteNavRoute)?.let(::JsVerseNoteRoute),
     deleteHighlightColor = (this as? DeleteHighlightColorNavRoute)?.let(::JsDeleteHighlightColorRoute),
     addNotesFreeWarning = (this as? AddNotesFreeWarningNavRoute)?.let(::JsAddNotesFreeWarningRoute),
+    bookDetails = (this as? BookDetailsNavRoute)?.let(::JsBookDetailsRoute),
+    dayReadingComplete = (this as? DayReadingCompleteNavRoute)?.let(::JsDayReadingCompleteRoute),
+    deleteVersion = (this as? DeleteVersionNavRoute)?.let(::JsDeleteVersionRoute),
     chapterStudy = (this as? ChapterStudyNavRoute)?.let(::JsChapterStudyRoute),
     dayStudy = (this as? DayStudyNavRoute)?.let(::JsDayStudyRoute),
     chat = (this as? ChatNavRoute)?.let(::JsChatRoute),

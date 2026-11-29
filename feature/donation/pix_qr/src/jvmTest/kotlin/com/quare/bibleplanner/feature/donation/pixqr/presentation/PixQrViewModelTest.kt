@@ -62,6 +62,40 @@ internal class PixQrViewModelTest {
     }
 
     @Test
+    fun `GIVEN the pix qr code WHEN loading its share message THEN it is the message sharing sends`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+
+            // When
+            val message = viewModel.loadShareMessage()
+
+            // Then
+            viewModel.onEvent(PixQrUiEvent.Share)
+            val action = assertIs<PixQrUiAction.ShareQrCode>(viewModel.uiAction.first())
+            assertEquals(action.message, message)
+            assertTrue(message.startsWith("🙏 Support Bible Planner with PIX!"))
+            assertTrue(message.endsWith("https://play.google.com/store/apps/details?id=com.quare.bibleplanner&hl=en"))
+        }
+
+    @Test
+    fun `GIVEN the pix qr code WHEN loading its share message THEN tracks nothing and emits no action`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            val watchedActions = mutableListOf<PixQrUiAction>()
+            viewModel.actionWatcher.observe { watchedActions += it }
+
+            // When
+            viewModel.loadShareMessage()
+            runCurrent()
+
+            // Then
+            assertTrue(trackedEvents.isEmpty())
+            assertTrue(watchedActions.isEmpty())
+        }
+
+    @Test
     fun `GIVEN the pix qr code WHEN dismissing it THEN navigates back`() = runTest(testDispatcher) {
         // Given
         prepareScenario()

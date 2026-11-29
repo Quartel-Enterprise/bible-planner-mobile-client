@@ -10,6 +10,7 @@ import com.quare.bibleplanner.core.image.ReadEncodedImage
 import com.quare.bibleplanner.core.image.getMaxPanOffset
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.CropPhotoNavRoute
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.core.utils.suspendRunCatching
 import com.quare.bibleplanner.feature.editprofile.domain.usecase.SetProfilePhoto
@@ -56,6 +57,11 @@ class CropPhotoViewModel internal constructor(
                 ),
             ),
         )
+
+    // Why: SwiftUI can't collect a Flow; the crop screen observes it through these, built only when it asks for them.
+    val stateWatcher: FlowWatcher<CropPhotoUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
+
+    val actionWatcher: FlowWatcher<CropPhotoUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     private val loadedImage: EncodedImage?
         get() = (uiState.value.image as? ImageResult.Loaded)?.image

@@ -15,6 +15,10 @@ object NativeNavigator {
         KoinPlatform.getKoinOrNull()?.getOrNull<Navigator>()?.navigateBack()
     }
 
+    fun navigate(route: NavKey) {
+        KoinPlatform.getKoinOrNull()?.getOrNull<Navigator>()?.navigate(route)
+    }
+
     fun navigateReplacingTop(route: NavKey) {
         KoinPlatform.getKoinOrNull()?.getOrNull<Navigator>()?.navigateReplacingTop(route)
     }

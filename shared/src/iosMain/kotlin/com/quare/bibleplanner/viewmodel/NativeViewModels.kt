@@ -4,6 +4,7 @@ import com.quare.bibleplanner.core.model.route.AddNotesFreeWarningNavRoute
 import com.quare.bibleplanner.core.model.route.BookDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.ChapterStudyNavRoute
 import com.quare.bibleplanner.core.model.route.ChatNavRoute
+import com.quare.bibleplanner.core.model.route.CropPhotoNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.DayReadingCompleteNavRoute
 import com.quare.bibleplanner.core.model.route.DayStudyNavRoute
@@ -14,6 +15,7 @@ import com.quare.bibleplanner.core.model.route.PaywallNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.RenameDeviceNavRoute
+import com.quare.bibleplanner.core.model.route.ShareVerseImageNavRoute
 import com.quare.bibleplanner.core.model.route.ShareVerseNavRoute
 import com.quare.bibleplanner.core.model.route.StudyUnlockNavRoute
 import com.quare.bibleplanner.core.model.route.VerseNoteNavRoute
@@ -40,6 +42,7 @@ import com.quare.bibleplanner.feature.deleteprogress.presentation.viewmodel.Dele
 import com.quare.bibleplanner.feature.donation.pixqr.presentation.PixQrViewModel
 import com.quare.bibleplanner.feature.donation.presentation.DonationViewModel
 import com.quare.bibleplanner.feature.editplanstartdate.presentation.viewmodel.EditPlanStartDateViewModel
+import com.quare.bibleplanner.feature.editprofile.presentation.viewmodel.CropPhotoViewModel
 import com.quare.bibleplanner.feature.editprofile.presentation.viewmodel.EditNameViewModel
 import com.quare.bibleplanner.feature.editprofile.presentation.viewmodel.EditProfileViewModel
 import com.quare.bibleplanner.feature.editprofile.presentation.viewmodel.ProfilePhotoViewModel
@@ -240,6 +243,27 @@ object NativeViewModels {
     @Throws(Exception::class)
     fun createShareVerse(route: ShareVerseNavRoute): ViewModelHolder<ShareVerseViewModel> =
         ViewModelHolder(ShareVerseViewModel::class) {
+            KoinPlatform.getKoin().get { parametersOf(route) }
+        }
+
+    // Why: the image composer runs on its own ShareVerseViewModel, built from the passage as the Compose entry does.
+    @Throws(Exception::class)
+    fun createShareVerseImage(route: ShareVerseImageNavRoute): ViewModelHolder<ShareVerseViewModel> =
+        ViewModelHolder(ShareVerseViewModel::class) {
+            KoinPlatform.getKoin().get {
+                parametersOf(
+                    ShareVerseNavRoute(
+                        bookId = route.bookId,
+                        chapterNumber = route.chapterNumber,
+                        verseNumbers = route.verseNumbers,
+                    ),
+                )
+            }
+        }
+
+    @Throws(Exception::class)
+    fun createCropPhoto(route: CropPhotoNavRoute): ViewModelHolder<CropPhotoViewModel> =
+        ViewModelHolder(CropPhotoViewModel::class) {
             KoinPlatform.getKoin().get { parametersOf(route) }
         }
 
