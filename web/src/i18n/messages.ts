@@ -342,6 +342,38 @@ export interface AnnotationsMessages {
   otherVersionCount: (count: number, version: string) => string
 }
 
+/** The share sheet and the image composer it opens. */
+export interface ShareVerseMessages {
+  title: string
+  asText: string
+  asTextDescription: string
+  asImage: string
+  asImageDescription: string
+  imageTitle: string
+  typography: string
+  background: string
+  share: string
+  appName: string
+  addStreak: string
+  removeStreak: string
+  removeWatermark: string
+  showWatermark: string
+  customColor: string
+  /** The ShareCardBackground names' labels, for screen readers. */
+  backgrounds: Record<string, string>
+  hue: string
+  lightness: string
+  download: string
+  imageSaved: string
+  imageSaveFailed: string
+  photoLoadFailed: string
+  proOnly: string
+  copied: string
+  streakDays: Plural
+  /** The ShareCardFont names' labels, for screen readers. */
+  fonts: Record<string, string>
+}
+
 /** Every user-facing string of the React app. A missing translation is a type error. */
 export interface Messages {
   appName: string
@@ -373,6 +405,7 @@ export interface Messages {
   readerAppearance: ReaderAppearanceMessages
   annotations: AnnotationsMessages
   account: AccountMessages
+  shareVerse: ShareVerseMessages
 }
 
 function plural(locale: Locale, one: (count: number) => string, other: (count: number) => string): Plural {
@@ -392,7 +425,9 @@ function plural(locale: Locale, one: (count: number) => string, other: (count: n
  * Profile.strings and Profile.stringsdict, preferences and languageNames from the SwiftUI sheets' Preferences.strings,
  * contactSupport from ContactSupport.strings, and read from feature/read's strings.xml. annotations comes from
  * android/feature/annotations' strings.xml, today and yesterday from android/designsystem's, and the custom range's
- * start and end labels from Material 3's date range picker.
+ * start and end labels from Material 3's date range picker. shareVerse comes from feature/verse/share's strings.xml, copied
+ * from feature/verse/selection_menu's copied_to_clipboard; the
+ * background and font names and the hue and lightness labels, which the other UIs leave unlabeled, are the web's.
  */
 export const messages: Record<Locale, Messages> = {
   en: {
@@ -980,6 +1015,54 @@ export const messages: Record<Locale, Messages> = {
         error: 'Something went wrong. Please try again.',
       },
     },
+    shareVerse: {
+      title: 'Share',
+      asText: 'As text',
+      asTextDescription: 'Send the passage through the system share sheet',
+      asImage: 'As an image',
+      asImageDescription: 'A card for Stories and WhatsApp status',
+      imageTitle: 'Share as an image',
+      typography: 'Typography',
+      background: 'Background',
+      share: 'Share',
+      appName: 'Bible Planner',
+      addStreak: 'Add streak',
+      removeStreak: 'Remove streak',
+      removeWatermark: 'Remove mark',
+      showWatermark: 'Show mark',
+      customColor: 'Custom color',
+      backgrounds: {
+        VIOLET: 'Violet',
+        MIDNIGHT: 'Midnight',
+        PARCHMENT: 'Parchment',
+        FOREST: 'Forest',
+        WINE: 'Wine',
+        SUNSET: 'Sunset',
+        SKY: 'Sky',
+        GRAPHITE: 'Graphite',
+      },
+      hue: 'Hue',
+      lightness: 'Lightness',
+      download: 'Save image',
+      imageSaved: 'Image saved',
+      imageSaveFailed: 'Couldn\'t save the image',
+      photoLoadFailed: 'Couldn\'t open this photo',
+      proOnly: 'Pro only',
+      copied: 'Copied to the clipboard',
+      streakDays: plural(
+        'en',
+        (count) => `${String(count)} day in a row`,
+        (count) => `${String(count)} days in a row`,
+      ),
+      fonts: {
+        LORA: 'Lora',
+        PLAYFAIR: 'Playfair Display',
+        DM_SERIF: 'DM Serif Display',
+        GARAMOND: 'EB Garamond',
+        CAVEAT: 'Caveat',
+        MONTSERRAT: 'Montserrat',
+      },
+    },
   },
   'pt-BR': {
     appName: 'Planner Bíblico',
@@ -1565,6 +1648,54 @@ export const messages: Record<Locale, Messages> = {
         error: 'Algo deu errado. Tente novamente.',
       },
     },
+    shareVerse: {
+      title: 'Compartilhar',
+      asText: 'Como texto',
+      asTextDescription: 'Enviar o trecho pelo compartilhamento do sistema',
+      asImage: 'Como imagem',
+      asImageDescription: 'Cartão para Stories e status do WhatsApp',
+      imageTitle: 'Compartilhar como imagem',
+      typography: 'Tipografia',
+      background: 'Fundo',
+      share: 'Compartilhar',
+      appName: 'Bible Planner',
+      addStreak: 'Adicionar sequência',
+      removeStreak: 'Remover sequência',
+      removeWatermark: 'Remover marca',
+      showWatermark: 'Mostrar marca',
+      customColor: 'Cor personalizada',
+      backgrounds: {
+        VIOLET: 'Violeta',
+        MIDNIGHT: 'Meia-noite',
+        PARCHMENT: 'Pergaminho',
+        FOREST: 'Floresta',
+        WINE: 'Vinho',
+        SUNSET: 'Pôr do sol',
+        SKY: 'Céu',
+        GRAPHITE: 'Grafite',
+      },
+      hue: 'Matiz',
+      lightness: 'Luminosidade',
+      download: 'Salvar imagem',
+      imageSaved: 'Imagem salva',
+      imageSaveFailed: 'Não foi possível salvar a imagem',
+      photoLoadFailed: 'Não foi possível abrir essa foto',
+      proOnly: 'Só no Pro',
+      copied: 'Copiado para a área de transferência',
+      streakDays: plural(
+        'pt-BR',
+        (count) => `${String(count)} dia seguido`,
+        (count) => `${String(count)} dias seguidos`,
+      ),
+      fonts: {
+        LORA: 'Lora',
+        PLAYFAIR: 'Playfair Display',
+        DM_SERIF: 'DM Serif Display',
+        GARAMOND: 'EB Garamond',
+        CAVEAT: 'Caveat',
+        MONTSERRAT: 'Montserrat',
+      },
+    },
   },
   es: {
     appName: 'Planner Bíblico',
@@ -2146,6 +2277,54 @@ export const messages: Record<Locale, Messages> = {
         cancel: 'Cancelar',
         confirm: 'Eliminar',
         error: 'Algo salió mal. Inténtalo de nuevo.',
+      },
+    },
+    shareVerse: {
+      title: 'Compartir',
+      asText: 'Como texto',
+      asTextDescription: 'Enviar el pasaje por el menú de compartir del sistema',
+      asImage: 'Como imagen',
+      asImageDescription: 'Tarjeta para Stories y estados de WhatsApp',
+      imageTitle: 'Compartir como imagen',
+      typography: 'Tipografía',
+      background: 'Fondo',
+      share: 'Compartir',
+      appName: 'Bible Planner',
+      addStreak: 'Añadir racha',
+      removeStreak: 'Quitar racha',
+      removeWatermark: 'Quitar marca',
+      showWatermark: 'Mostrar marca',
+      customColor: 'Color personalizado',
+      backgrounds: {
+        VIOLET: 'Violeta',
+        MIDNIGHT: 'Medianoche',
+        PARCHMENT: 'Pergamino',
+        FOREST: 'Bosque',
+        WINE: 'Vino',
+        SUNSET: 'Atardecer',
+        SKY: 'Cielo',
+        GRAPHITE: 'Grafito',
+      },
+      hue: 'Tono',
+      lightness: 'Luminosidad',
+      download: 'Guardar imagen',
+      imageSaved: 'Imagen guardada',
+      imageSaveFailed: 'No se pudo guardar la imagen',
+      photoLoadFailed: 'No se pudo abrir esta foto',
+      proOnly: 'Solo en Pro',
+      copied: 'Copiado al portapapeles',
+      streakDays: plural(
+        'es',
+        (count) => `${String(count)} día seguido`,
+        (count) => `${String(count)} días seguidos`,
+      ),
+      fonts: {
+        LORA: 'Lora',
+        PLAYFAIR: 'Playfair Display',
+        DM_SERIF: 'DM Serif Display',
+        GARAMOND: 'EB Garamond',
+        CAVEAT: 'Caveat',
+        MONTSERRAT: 'Montserrat',
       },
     },
   },

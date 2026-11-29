@@ -25,6 +25,8 @@ const dialogKinds: ReadonlySet<string> = new Set([
   'logout',
   'delete_account',
   'delete_all_progress',
+  'share_verse',
+  'share_verse_image',
 ])
 
 function isDialogRoute(route: Route): boolean {

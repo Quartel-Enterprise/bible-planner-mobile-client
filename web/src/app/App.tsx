@@ -25,6 +25,8 @@ import { ThemeSelectionDialog } from '@/features/preferences/ThemeSelectionDialo
 import { ReadScreen } from '@/features/read/ReadScreen'
 import { ReaderAppearanceDialog } from '@/features/reader-appearance/ReaderAppearanceDialog'
 import { ReleaseNotesScreen } from '@/features/release-notes/ReleaseNotesScreen'
+import { ShareVerseDialog } from '@/features/share-verse/ShareVerseDialog'
+import { ShareVerseImageDialog } from '@/features/share-verse/ShareVerseImageDialog'
 import { StudySuggestionDialog } from '@/features/study-suggestion/StudySuggestionDialog'
 import { NavigationHost, type ScreenControls } from '@/navigation/NavigationHost'
 import { UnsupportedRouteScreen } from '@/navigation/UnsupportedRouteScreen'
@@ -57,6 +59,10 @@ function renderDialog(route: JsRoute) {
   if (route.kind === 'logout') return <LogoutDialog />
   if (route.kind === 'delete_account') return <DeleteAccountDialog />
   if (route.kind === 'delete_all_progress') return <DeleteProgressDialog />
+  if (route.kind === 'share_verse' && route.shareVerse) return <ShareVerseDialog route={route.shareVerse} />
+  if (route.kind === 'share_verse_image' && route.shareVerseImage) {
+    return <ShareVerseImageDialog route={route.shareVerseImage} />
+  }
   return null
 }
 
