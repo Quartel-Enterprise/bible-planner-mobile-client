@@ -14,7 +14,9 @@ enum ProScreens {
         )
         return SwiftUISheetScreen(
             rootView: PaywallTeaserView(reason: TeaserReasonKind(route.reason), onEvent: model.send),
-            onUserDismiss: { model.send(PaywallTeaserUiEventOnDismiss.shared) },
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
+                model.send(PaywallTeaserUiEventOnDismiss.shared)
+            },
             onDispose: model.clear
         )
     }
@@ -26,7 +28,9 @@ enum ProScreens {
         )
         return SwiftUISheetScreen(
             rootView: CongratsView(onEvent: model.send),
-            onUserDismiss: { model.send(CongratsUiEventOnDismiss.shared) },
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
+                model.send(CongratsUiEventOnDismiss.shared)
+            },
             onDispose: model.clear
         )
     }
@@ -39,7 +43,9 @@ enum ProScreens {
         model.followState { viewModel, onEach in viewModel.stateWatcher.observe(onEach: onEach) }
         return SwiftUISheetScreen(
             rootView: StudyUnlockView(model: model),
-            onUserDismiss: { model.send(StudyUnlockUiEventOnDismiss.shared) },
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
+                model.send(StudyUnlockUiEventOnDismiss.shared)
+            },
             onDispose: model.clear
         )
     }
@@ -66,7 +72,7 @@ enum ProScreens {
         alert.preferredAction = seePlans
         // An alert can't be swiped away: it only closes through its buttons, which reach the ViewModel.
         return SwiftUISheetScreen(
-            presenter: NativeSheetPresenter(viewController: alert, onUserDismiss: {}),
+            presenter: NativeSheetPresenter(viewController: alert),
             onDispose: model.clear
         )
     }

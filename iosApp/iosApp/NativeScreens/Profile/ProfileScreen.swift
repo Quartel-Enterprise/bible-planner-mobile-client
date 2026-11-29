@@ -88,7 +88,9 @@ enum ProfileScreens {
         let model = ThemeSelectionScreenModel()
         return SwiftUISheetScreen(
             rootView: ThemeSelectionView(model: model),
-            onUserDismiss: { model.send(ThemeSelectionUiEventOnDismiss.shared) },
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
+                model.send(ThemeSelectionUiEventOnDismiss.shared)
+            },
             onDispose: model.clear
         )
     }
@@ -97,7 +99,9 @@ enum ProfileScreens {
         let model = AppLanguageScreenModel()
         return SwiftUISheetScreen(
             rootView: AppLanguageView(model: model),
-            onUserDismiss: { model.send(AppLanguageUiEventOnDismiss.shared) },
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
+                model.send(AppLanguageUiEventOnDismiss.shared)
+            },
             onDispose: model.clear
         )
     }
@@ -106,7 +110,9 @@ enum ProfileScreens {
         let model = ContactSupportScreenModel()
         return SwiftUISheetScreen(
             rootView: ContactSupportView(model: model),
-            onUserDismiss: { model.send(ContactSupportUiEventOnDismiss.shared) },
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
+                model.send(ContactSupportUiEventOnDismiss.shared)
+            },
             onDispose: model.clear
         )
     }

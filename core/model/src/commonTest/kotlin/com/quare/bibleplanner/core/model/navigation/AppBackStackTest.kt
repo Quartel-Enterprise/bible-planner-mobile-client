@@ -63,6 +63,45 @@ internal class AppBackStackTest {
     }
 
     @Test
+    fun `GIVEN the route on top WHEN navigating back from it THEN pops it`() {
+        // Given
+        val appBackStack = AppBackStack()
+        appBackStack.execute(NavigationCommand.Navigate(themeRoute))
+
+        // When
+        appBackStack.navigateBackFrom(themeRoute)
+
+        // Then
+        assertEquals(listOf(mainRoute), appBackStack.entries.value)
+    }
+
+    @Test
+    fun `GIVEN another route on top WHEN navigating back from a route below THEN keeps the stack`() {
+        // Given
+        val appBackStack = AppBackStack()
+        appBackStack.execute(NavigationCommand.Navigate(themeRoute))
+        appBackStack.execute(NavigationCommand.Navigate(logoutRoute))
+
+        // When
+        appBackStack.navigateBackFrom(themeRoute)
+
+        // Then
+        assertEquals(listOf(mainRoute, themeRoute, logoutRoute), appBackStack.entries.value)
+    }
+
+    @Test
+    fun `GIVEN a route already popped WHEN navigating back from it THEN keeps the stack`() {
+        // Given
+        val appBackStack = AppBackStack()
+
+        // When
+        appBackStack.navigateBackFrom(themeRoute)
+
+        // Then
+        assertEquals(listOf(mainRoute), appBackStack.entries.value)
+    }
+
+    @Test
     fun `GIVEN a popped route WHEN navigating forward THEN pushes it again and disables forward`() {
         // Given
         val appBackStack = AppBackStack()

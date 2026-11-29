@@ -35,6 +35,7 @@ struct NativeAlertContent {
 final class NativeAlertScreen: NativeSheetScreen {
     private var presenter: NativeSheetPresenter
     private weak var host: UIViewController?
+    private var popRoute: () -> Void = {}
     private var isShown = false
     private let onDispose: () -> Void
 
@@ -52,14 +53,15 @@ final class NativeAlertScreen: NativeSheetScreen {
         presenter.dismiss()
         presenter = Self.makePresenter(content)
         if isShown, let host {
-            presenter.present(from: host)
+            presenter.present(from: host, popRoute: popRoute)
         }
     }
 
-    func present(host: UIViewController) {
+    func present(host: UIViewController, popRoute: @escaping () -> Void) {
         self.host = host
+        self.popRoute = popRoute
         isShown = true
-        presenter.present(from: host)
+        presenter.present(from: host, popRoute: popRoute)
     }
 
     func dismissSheet() {

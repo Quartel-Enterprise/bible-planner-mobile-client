@@ -40,7 +40,7 @@ enum VerseScreens {
         })
         // An alert can't be swiped away: it only closes through its buttons, which reach the ViewModel.
         return SwiftUISheetScreen(
-            presenter: NativeSheetPresenter(viewController: alert, onUserDismiss: {}),
+            presenter: NativeSheetPresenter(viewController: alert),
             onDispose: model.clear
         )
     }
@@ -68,7 +68,9 @@ enum VerseScreens {
         return SwiftUISheetScreen(
             rootView: ShareVerseView(model: model),
             style: .sheet(detents: [.medium()]),
-            onUserDismiss: { model.send(ShareVerseUiEventOnDismiss.shared) },
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
+                model.send(ShareVerseUiEventOnDismiss.shared)
+            },
             onDispose: model.clear
         )
     }
@@ -81,7 +83,7 @@ enum VerseScreens {
         return SwiftUISheetScreen(
             rootView: ShareVerseImageView(model: model, onClose: { close() }),
             style: .sheet(detents: [.large()]),
-            onUserDismiss: { close() },
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) { close() },
             onDispose: {
                 model.clear()
                 ShareImageComposerGate.close()

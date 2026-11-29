@@ -30,6 +30,10 @@ final class DeleteAccountScreenModel {
         connection.viewModel?.onEvent(event: event)
     }
 
+    var hasViewModel: Bool {
+        connection.hasViewModel
+    }
+
     func clear() {
         connection.clear()
     }

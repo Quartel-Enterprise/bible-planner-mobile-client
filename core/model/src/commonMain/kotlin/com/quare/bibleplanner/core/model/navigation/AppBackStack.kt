@@ -67,6 +67,15 @@ class AppBackStack(
         update { controller.navigateBack(isWide) }
     }
 
+    /*
+     * Why: a native sheet the user swiped away pops its own route when no ViewModel can; it pops only while that
+     * route is on top, so a late call never takes another route with it.
+     */
+    fun navigateBackFrom(route: NavKey) {
+        if (backStack.lastOrNull() != route) return
+        navigateBack()
+    }
+
     fun navigateForward() {
         update { controller.navigateForward() }
     }

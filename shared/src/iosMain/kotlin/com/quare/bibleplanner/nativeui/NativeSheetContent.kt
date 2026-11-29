@@ -52,7 +52,10 @@ internal fun NativeSheetContent(
     )
     DisposableEffect(screen, host, isShown) {
         if (isShown) {
-            screen.present(host)
+            screen.present(
+                host = host,
+                popRoute = { backStack.navigateBackFrom(route) },
+            )
         }
         onDispose { screen.dismissSheet() }
     }

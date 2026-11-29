@@ -24,28 +24,33 @@ final class NativePresentation {
 
 /// Presents a SwiftUI screen as a system sheet over the Compose root, for a route the shared UI draws as a sheet.
 ///
-/// Compose decides when it shows (see `NativeSheetContent`); this only waits for UIKit to be ready. A swipe down is
-/// the user closing the sheet, so it goes to the screen's ViewModel, which pops the route.
+/// Compose decides when it shows (see `NativeSheetContent`); this only waits for UIKit to be ready, by following the
+/// transition in flight or the host's view reaching a window rather than a timer. A swipe down is the user closing the
+/// sheet: it goes to the screen's ViewModel, which pops the route, or, for a screen without a ViewModel to tell, the
+/// sheet pops its own route.
 final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDelegate {
-    /// How long to wait before trying again while another presentation is still moving.
-    private static let retryDelay: TimeInterval = 0.1
-
     let viewController: UIViewController
     private let presentation: NativePresentation
-    private let onUserDismiss: () -> Void
+    /// The ViewModel's dismissal, or nil when the sheet pops its own route on a swipe down.
+    private let onUserDismiss: (() -> Void)?
     private let canUserDismiss: () -> Bool
     /// How the hosted SwiftUI screen shows, or nil for a controller presented as it is (a system alert).
     private let style: NativePresentationStyle?
     private weak var host: UIViewController?
+    /// Pops this sheet's route, from the host that presents it.
+    private var popRoute: () -> Void = {}
     private var isWanted = false
     /// Waiting for the sheet to finish sliding away, or to be gone already.
     private var dismissCallbacks: [() -> Void] = []
+    /// Waits for a view to reach a window, while the host is off screen (the app in the background, or a back stack
+    /// restored before its window).
+    private var windowObserver: WindowAttachObserver?
 
     convenience init(
         rootView: some View,
         style: NativePresentationStyle = .resizableSheet,
         canUserDismiss: @escaping () -> Bool = { true },
-        onUserDismiss: @escaping () -> Void = {}
+        onUserDismiss: (() -> Void)? = nil
     ) {
         let presentation = NativePresentation()
         let hostingController = UIHostingController(rootView: rootView.environment(presentation))
@@ -68,13 +73,13 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
 
     /// Presents any controller as it is, such as a system alert for a route the shared UI draws as a dialog. It only
     /// closes through its own buttons, which reach the ViewModel, so nothing reports a swipe down.
-    convenience init(viewController: UIViewController, onUserDismiss: @escaping () -> Void = {}) {
+    convenience init(viewController: UIViewController) {
         self.init(
             viewController: viewController,
             style: nil,
             presentation: NativePresentation(),
             canUserDismiss: { true },
-            onUserDismiss: onUserDismiss
+            onUserDismiss: nil
         )
     }
 
@@ -83,7 +88,7 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
         style: NativePresentationStyle?,
         presentation: NativePresentation,
         canUserDismiss: @escaping () -> Bool,
-        onUserDismiss: @escaping () -> Void
+        onUserDismiss: (() -> Void)?
     ) {
         self.viewController = viewController
         self.style = style
@@ -94,14 +99,16 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
         configurePresentation()
     }
 
-    func present(from host: UIViewController) {
+    func present(from host: UIViewController, popRoute: @escaping () -> Void) {
         self.host = host
+        self.popRoute = popRoute
         isWanted = true
         presentWhenReady()
     }
 
     func dismiss() {
         isWanted = false
+        stopWaitingForWindow()
         dismissWhenReady()
     }
 
@@ -123,29 +130,37 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
         finishDismissal()
         guard isWanted else { return }
         isWanted = false
-        onUserDismiss()
+        if let onUserDismiss {
+            onUserDismiss()
+        } else {
+            popRoute()
+        }
     }
 
     private func presentWhenReady() {
         guard isWanted else { return }
         // Shown again while it still slides away from an earlier dismissal.
         if viewController.isBeingDismissed {
-            retry { [weak self] in self?.presentWhenReady() }
+            afterTransition(of: viewController) { [weak self] in self?.presentWhenReady() }
             return
         }
-        guard viewController.presentingViewController == nil else { return }
+        guard viewController.presentingViewController == nil, let host else { return }
+        guard host.view.window != nil else {
+            waitForWindow(of: host.view)
+            return
+        }
         // The window's root, since the Compose controller is a child that doesn't present on its own.
-        guard var presenter = host?.view.window?.rootViewController ?? host else { return }
+        guard var presenter = host.view.window?.rootViewController else { return }
         while let presented = presenter.presentedViewController {
             // UIKit drops a presentation started while another one is still sliding away.
             if presented.isBeingDismissed || presented.isBeingPresented {
-                retry { [weak self] in self?.presentWhenReady() }
+                afterTransition(of: presented) { [weak self] in self?.presentWhenReady() }
                 return
             }
             presenter = presented
         }
         guard presenter.view.window != nil else {
-            retry { [weak self] in self?.presentWhenReady() }
+            waitForWindow(of: presenter.view)
             return
         }
         configurePresentation()
@@ -165,7 +180,7 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
         viewController.presentationController?.delegate = self
     }
 
-    /// Retries hold the presenter strongly: Compose may drop the screen while the sheet still slides in, and a sheet
+    /// The waits hold the presenter strongly: Compose may drop the screen while the sheet still slides in, and a sheet
     /// nobody dismisses would stay on screen over a cleared ViewModel.
     private func dismissWhenReady() {
         // Shown again before it went away, or already gone: nothing is left to wait for.
@@ -175,7 +190,7 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
         }
         // An interactive swipe also reports isBeingDismissed, and the user may still cancel it.
         guard !viewController.isBeingPresented, !viewController.isBeingDismissed else {
-            retry { self.dismissWhenReady() }
+            afterTransition(of: viewController) { self.dismissWhenReady() }
             return
         }
         presentation.isOnScreen = false
@@ -189,8 +204,54 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
         callbacks.forEach { $0() }
     }
 
-    private func retry(_ action: @escaping () -> Void) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.retryDelay, execute: action)
+    /// Runs `action` once the transition moving `controller` ends, a swipe the user cancels included.
+    private func afterTransition(of controller: UIViewController, _ action: @escaping () -> Void) {
+        let isQueued = controller.transitionCoordinator?.animate(alongsideTransition: nil) { _ in
+            // UIKit settles the controllers right after the transition's completion.
+            DispatchQueue.main.async(execute: action)
+        } ?? false
+        if !isQueued {
+            DispatchQueue.main.async(execute: action)
+        }
+    }
+
+    private func waitForWindow(of view: UIView) {
+        stopWaitingForWindow()
+        let observer = WindowAttachObserver { [weak self] in
+            self?.stopWaitingForWindow()
+            self?.presentWhenReady()
+        }
+        view.addSubview(observer)
+        windowObserver = observer
+    }
+
+    private func stopWaitingForWindow() {
+        windowObserver?.removeFromSuperview()
+        windowObserver = nil
+    }
+}
+
+/// An empty view that reports when its superview reaches a window, so a sheet waits for the host without polling.
+private final class WindowAttachObserver: UIView {
+    private let onWindow: () -> Void
+
+    init(onWindow: @escaping () -> Void) {
+        self.onWindow = onWindow
+        super.init(frame: .zero)
+        isHidden = true
+        isUserInteractionEnabled = false
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not supported")
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        guard window != nil else { return }
+        // On the next turn, once the window has laid the host out and can present from it.
+        DispatchQueue.main.async(execute: onWindow)
     }
 }
 
@@ -209,11 +270,12 @@ class SwiftUISheetScreen: NativeSheetScreen {
         self.onDispose = onDispose
     }
 
+    /// `onUserDismiss` is the ViewModel's dismissal on a swipe down; without one the sheet pops its own route.
     convenience init(
         rootView: some View,
         style: NativePresentationStyle = .resizableSheet,
         canUserDismiss: @escaping () -> Bool = { true },
-        onUserDismiss: @escaping () -> Void = {},
+        onUserDismiss: (() -> Void)? = nil,
         onDispose: @escaping () -> Void
     ) {
         self.init(
@@ -227,8 +289,8 @@ class SwiftUISheetScreen: NativeSheetScreen {
         )
     }
 
-    func present(host: UIViewController) {
-        presenter.present(from: host)
+    func present(host: UIViewController, popRoute: @escaping () -> Void) {
+        presenter.present(from: host, popRoute: popRoute)
     }
 
     func dismissSheet() {

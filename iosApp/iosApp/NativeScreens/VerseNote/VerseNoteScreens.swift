@@ -8,7 +8,9 @@ enum VerseNoteScreens {
         return SwiftUISheetScreen(
             rootView: VerseNoteView(model: model),
             style: .sheet(detents: [.large()]),
-            onUserDismiss: { model.send(VerseNoteUiEventOnDismiss.shared) },
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
+                model.send(VerseNoteUiEventOnDismiss.shared)
+            },
             onDispose: model.clear
         )
     }

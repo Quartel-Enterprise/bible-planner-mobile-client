@@ -48,6 +48,10 @@ final class DayReadingCompleteScreenModel {
         connection.viewModel?.onEvent(event: event)
     }
 
+    var hasViewModel: Bool {
+        connection.hasViewModel
+    }
+
     func clear() {
         connection.clear()
     }
@@ -73,7 +77,9 @@ enum DayReadingCompleteScreens {
         let model = DayReadingCompleteScreenModel(route: route)
         return SwiftUISheetScreen(
             rootView: DayReadingCompleteView(model: model),
-            onUserDismiss: { model.send(DayReadingCompleteUiEventOnDismiss.shared) },
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
+                model.send(DayReadingCompleteUiEventOnDismiss.shared)
+            },
             onDispose: model.clear
         )
     }

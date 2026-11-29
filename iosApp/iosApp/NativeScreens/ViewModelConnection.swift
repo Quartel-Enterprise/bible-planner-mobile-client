@@ -14,6 +14,10 @@ final class ViewModelConnection<ViewModel: AnyObject> {
         holder?.viewModel
     }
 
+    var hasViewModel: Bool {
+        holder != nil
+    }
+
     func watch(_ startWatches: (ViewModel) -> [any Watch]) {
         guard let viewModel else { return }
         watches += startWatches(viewModel)
@@ -26,4 +30,10 @@ final class ViewModelConnection<ViewModel: AnyObject> {
         holder?.clear()
         holder = nil
     }
+}
+
+/// A sheet's swipe down: the ViewModel's dismissal while the screen has a ViewModel, or nil without one, so the sheet
+/// pops its own route instead of leaving it on the back stack.
+func viewModelDismissal(hasViewModel: Bool, _ dismiss: @escaping () -> Void) -> (() -> Void)? {
+    hasViewModel ? dismiss : nil
 }

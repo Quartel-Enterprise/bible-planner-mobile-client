@@ -82,7 +82,9 @@ enum BibleVersionScreens {
         let model = BibleVersionScreenModel()
         return SwiftUISheetScreen(
             rootView: BibleVersionView(model: model),
-            onUserDismiss: { model.send(BibleVersionUiEventOnDismiss.shared) },
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
+                model.send(BibleVersionUiEventOnDismiss.shared)
+            },
             onDispose: model.clear
         )
     }
@@ -91,7 +93,7 @@ enum BibleVersionScreens {
         let model = PendingBibleUpdatesScreenModel()
         return SwiftUISheetScreen(
             rootView: PendingBibleUpdatesView(model: model),
-            onUserDismiss: model.dismiss,
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel, model.dismiss),
             onDispose: model.clear
         )
     }

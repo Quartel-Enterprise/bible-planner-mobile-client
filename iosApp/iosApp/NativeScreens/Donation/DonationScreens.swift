@@ -17,7 +17,9 @@ enum DonationScreens {
         }
         return SwiftUISheetScreen(
             rootView: DonationView(model: model),
-            onUserDismiss: { model.send(DonationUiEventDismiss.shared) },
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
+                model.send(DonationUiEventDismiss.shared)
+            },
             onDispose: model.clear
         )
     }
@@ -36,7 +38,9 @@ enum DonationScreens {
         }
         return SwiftUISheetScreen(
             rootView: PixQrView(onEvent: model.send),
-            onUserDismiss: { model.send(PixQrUiEventDismiss.shared) },
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
+                model.send(PixQrUiEventDismiss.shared)
+            },
             onDispose: model.clear
         )
     }

@@ -54,6 +54,10 @@ final class LoginScreenModel {
         connection.viewModel?.onEvent(event: event)
     }
 
+    var hasViewModel: Bool {
+        connection.hasViewModel
+    }
+
     func clear() {
         connection.clear()
     }
@@ -80,7 +84,9 @@ final class SwiftUILoginScreen: SwiftUISheetScreen, NativeLoginScreen {
         super.init(
             presenter: NativeSheetPresenter(
                 rootView: LoginView(model: model),
-                onUserDismiss: { model.close(with: LoginUiEventDismissClick.shared) }
+                onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
+                    model.close(with: LoginUiEventDismissClick.shared)
+                }
             ),
             onDispose: model.clear
         )
@@ -132,7 +138,9 @@ enum LoginScreens {
         return SwiftUISheetScreen(
             rootView: LoginSyncNudgeView(model: model),
             style: .sheet(detents: [.medium()]),
-            onUserDismiss: { model.close(with: LoginSyncNudgeUiEventOnDismiss.shared) },
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
+                model.close(with: LoginSyncNudgeUiEventOnDismiss.shared)
+            },
             onDispose: model.clear
         )
     }

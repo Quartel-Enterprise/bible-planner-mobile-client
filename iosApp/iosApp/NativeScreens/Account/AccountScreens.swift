@@ -83,7 +83,9 @@ enum AccountScreens {
             rootView: DeleteAccountView(model: model),
             style: .sheet(detents: [.large()]),
             canUserDismiss: { model.isIdle },
-            onUserDismiss: { model.send(DeleteAccountUiEventOnDismiss.shared) },
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
+                model.send(DeleteAccountUiEventOnDismiss.shared)
+            },
             onDispose: model.clear
         )
     }

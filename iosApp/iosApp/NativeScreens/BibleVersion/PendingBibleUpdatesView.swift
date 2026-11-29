@@ -36,6 +36,10 @@ final class PendingBibleUpdatesScreenModel {
         close(with: PendingBibleUpdatesUiEventOnDismissClick.shared)
     }
 
+    var hasViewModel: Bool {
+        connection.hasViewModel
+    }
+
     func clear() {
         connection.clear()
     }

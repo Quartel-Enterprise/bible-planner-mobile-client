@@ -82,6 +82,10 @@ final class StudySuggestionScreenModel {
         connection.viewModel?.onEvent(event: event)
     }
 
+    var hasViewModel: Bool {
+        connection.hasViewModel
+    }
+
     func clear() {
         connection.clear()
     }
@@ -226,7 +230,9 @@ enum StudySuggestionScreens {
         let model = StudySuggestionScreenModel()
         return SwiftUISheetScreen(
             rootView: StudySuggestionView(model: model),
-            onUserDismiss: { model.send(StudySuggestionUiEventOnDismiss.shared) },
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
+                model.send(StudySuggestionUiEventOnDismiss.shared)
+            },
             onDispose: model.clear
         )
     }
