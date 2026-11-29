@@ -37,8 +37,8 @@ class PixQrViewModel(
     }
 
     /*
-     * Why: public, so a UI whose share sheet must open within the click itself (the web's Web Share API, which needs the
-     * user's activation) can read the message before it, when the dialog opens.
+     * Why: public, so a UI whose share sheet must open within the click itself (the web's Web Share API, which needs
+     * the user's activation) can read the message before it, when the dialog opens.
      */
     suspend fun loadShareMessage(): String = getString(Res.string.pix_qr_share_message, getAppStoreLink())
 }

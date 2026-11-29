@@ -178,7 +178,12 @@ describe('DayReadingCompleteContent', () => {
   it('shows its strings in the provider locale', () => {
     render(
       <I18nProvider locale="es">
-        <DayReadingCompleteContent state={aState()} bookNames={bookNames} offlineNoticeCount={0} events={fakeEvents()} />
+        <DayReadingCompleteContent
+          state={aState()}
+          bookNames={bookNames}
+          offlineNoticeCount={0}
+          events={fakeEvents()}
+        />
       </I18nProvider>,
     )
 
