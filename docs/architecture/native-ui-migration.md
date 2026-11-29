@@ -288,10 +288,10 @@ while it is on the stack, since a plain `object` route has no readable `toString
 `"edit_plan_start_date"`, `"study_suggestion"`, `"reader_appearance"`, `"annotations"`, `"chat"`, `"login"`,
 `"login_warning"`, `"login_sync_nudge"`, `"paywall"`, `"paywall_teaser"`, `"congrats"`, `"subscription_details"`,
 `"account_details"`, `"rename_device"`, `"edit_profile"`, `"edit_name"`, `"edit_photo_source"`, `"expanded_photo"`,
-`"logout"`, `"delete_account"`, `"delete_all_progress"`, or `"unsupported"` for a route the web doesn't draw yet) and
-the route's arguments in the field named after its kind (`JsDayRoute`), which the screen's presenter takes back
-(`new DayPresenter(route.day)`), so TypeScript never builds a route itself. The presenters' ViewModels push and pop
-through the `Navigator` exactly as on the other
+`"logout"`, `"delete_account"`, `"delete_all_progress"`, `"share_verse"`, `"share_verse_image"`, or `"unsupported"` for
+a route the web doesn't draw yet) and the route's arguments in the field named after its kind (`JsDayRoute`), which
+the screen's presenter takes back (`new DayPresenter(route.day)`), so TypeScript never builds a route itself. The
+presenters' ViewModels push and pop through the `Navigator` exactly as on the other
 platforms; the web never reports a wide layout, so the study opens as a screen of its own, as on a phone.
 `NavigationHost` keeps every entry mounted, as each keeps its ViewModel elsewhere, shows the top screen with the dialog
 routes above it (`delete_notes`, an alert dialog, and the routes the other UIs draw as sheets, a `SheetDialog` with a
@@ -327,8 +327,8 @@ The Profile tab's annotations row opens the annotations route (`src/features/ann
 `AnnotationsPresenter`): the search field stays visible as in the other UIs' wide layout, so the web never sends the
 search's open and close events; the book, period and item menus report opening and dismissal like Android's dropdowns,
 but not the close that follows a pick (`useReportedMenu`); the custom range is one form with two browser date inputs;
-and a passage opens the reader at its verses through the back stack, while its note editor, sharing and the free notes
-warning show the placeholder until they are drawn. The day's ask the AI button (and the chapter and day studies, once drawn) open the AI
+and a passage opens the reader at its verses through the back stack and its share sheet (below), while its note editor
+and the free notes warning show the placeholder until they are drawn. The day's ask the AI button (and the chapter and day studies, once drawn) open the AI
 chat (`src/features/chat`, over `ChatPresenter`), which sends the same `ChatUiEvent`s as Compose, so sending, retrying,
 the suggestions, the paywall from the locked composer and the login warning for a signed-out send go through
 `ChatViewModel` (the routes the web doesn't draw yet show the placeholder), and its back button pops the stack like the
@@ -388,6 +388,20 @@ hosts that snackbar inside itself while it is open. The photo sheet and the expa
 `ProfilePhotoPresenter` and offer only what the web can finish, the provider's photo and removing the photo: picking a
 new one opens the shared crop route, which the web doesn't draw yet (and whose web `AvatarImageCropper` can't crop),
 so they say it is only in the app.
+
+The share routes are dialog routes too (`src/features/share-verse`, over `ShareVersePresenter`), each with its own
+`ShareVerseViewModel` as in Compose. The share sheet (`ShareVerseNavRoute`) shares the text through the Web Share API, or
+copies it where the browser has none, and opens the image composer (`ShareVerseImageNavRoute`). The composer's card is a
+Compose drawing captured to a PNG on the other platforms, so the web draws it on a canvas from the state's plain values
+(`shareCard.ts`: the preset colors the presenter maps from `ShareCardBackground`, the custom color's gradient as
+`ShareCardPaletteMapper` computes it, the share card fonts from the shared font folder, the logo from the feature's
+Compose resources), and one drawing serves the preview and the image. The PNG goes back to the ViewModel through
+`handleShareImageReady` and `handleDownloadImageReady`, which send the same `UiEvent`s as Compose, so the analytics stay
+the same, and the ViewModel's action shares it (with its files where the browser shares files, otherwise downloaded) or
+downloads it under the ViewModel's file name. Notices (copied, image saved) go to the app's snackbar, drawn inside the
+open sheet. The photo background is left out: `ShareVerseViewModel` decodes the picked photo into a Compose
+`ImageBitmap`, which the JS library can't do without Skia, so the web never sends `OnPhotoBackgroundClick` or
+`OnPhotoPicked`.
 
 ### SwiftUI sheets
 

@@ -56,12 +56,24 @@ class ShareVerseViewModel internal constructor(
     private val isProUserFlow = observeIsProUser()
     private val defaultBackground = ShareCardBackgroundUiModel.Preset(ShareCardBackground.VIOLET)
 
+    /*
+     * Why: the name a saved card takes ("bible_planner_gen_3_1-2.png"). The web shares the card from the click itself,
+     * before the ViewModel answers, so it reads the name up front for the shared file and its download fallback.
+     */
+    val imageFileName: String = listOf(
+        FILE_NAME_PREFIX,
+        bookId.name.lowercase(),
+        chapterNumber,
+        listOf(verseNumbers.min(), verseNumbers.max()).distinct().joinToString(separator = "-"),
+    ).joinToString(separator = "_") + ".png"
+
     val uiState: StateFlow<ShareVerseUiState>
         field = MutableStateFlow(
             ShareVerseUiState(
                 quote = "",
                 reference = "",
                 versionAbbreviation = "",
+                shareText = "",
                 background = defaultBackground,
                 customColor = ShareCardCustomColor(
                     hue = DEFAULT_CUSTOM_HUE,
@@ -146,6 +158,7 @@ class ShareVerseViewModel internal constructor(
                     quote = content.text,
                     reference = content.reference,
                     versionAbbreviation = content.versionAbbreviation,
+                    shareText = content.shareText,
                     isReady = true,
                 )
             }
@@ -338,17 +351,11 @@ class ShareVerseViewModel internal constructor(
             name = AnalyticsEventNames.VERSE_SHARE_IMAGE_DOWNLOADED,
             params = mapOf(AnalyticsParams.VERSE_COUNT to verseNumbers.size),
         )
-        val fileName = listOf(
-            FILE_NAME_PREFIX,
-            bookId.name.lowercase(),
-            chapterNumber,
-            listOf(verseNumbers.min(), verseNumbers.max()).distinct().joinToString(separator = "-"),
-        ).joinToString(separator = "_")
         viewModelScope.launch {
             uiAction.emit(
                 ShareVerseUiAction.SaveImage(
                     imageBytes = imageBytes,
-                    fileName = "$fileName.png",
+                    fileName = imageFileName,
                 ),
             )
         }

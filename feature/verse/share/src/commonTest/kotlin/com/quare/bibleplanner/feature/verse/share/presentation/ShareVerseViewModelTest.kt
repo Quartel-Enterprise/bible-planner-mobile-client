@@ -81,6 +81,43 @@ internal class ShareVerseViewModelTest {
     }
 
     @Test
+    fun `GIVEN a passage WHEN it loads THEN the state holds the message a text share sends`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+
+            // When
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = "Gênesis 3:1-2 ARC\n1 Primeiro 2 Segundo",
+                actual = viewModel.uiState.value.shareText,
+            )
+        }
+
+    @Test
+    fun `GIVEN a passage WHEN downloading the card THEN saves it under the file name the ViewModel exposes`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+
+            // When
+            viewModel.onEvent(ShareVerseUiEvent.OnDownloadImageReady(byteArrayOf(4, 5, 6)))
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = "bible_planner_gen_3_1-2.png",
+                actual = viewModel.imageFileName,
+            )
+            assertEquals(
+                expected = viewModel.imageFileName,
+                actual = actions.filterIsInstance<ShareVerseUiAction.SaveImage>().single().fileName,
+            )
+        }
+
+    @Test
     fun `GIVEN a loaded passage WHEN sharing as text THEN emits the formatted message`() = runTest(testDispatcher) {
         // Given
         prepareScenario()
