@@ -5,12 +5,27 @@ import { AppPreferencesProvider } from '@/app/AppPreferencesProvider'
 import { MainScreen } from '@/app/MainScreen'
 import { usePresenter, useWatch } from '@/bridge/usePresenter'
 import { LoadingState } from '@/components/LoadingState'
+import { RootSnackbarProvider } from '@/components/RootSnackbar'
+import { AccountDetailsDialog } from '@/features/account-details/AccountDetailsDialog'
+import { RenameDeviceDialog } from '@/features/account-details/RenameDeviceDialog'
 import { AnnotationsScreen } from '@/features/annotations/AnnotationsScreen'
 import { BibleVersionDialog } from '@/features/bible-version/BibleVersionDialog'
+import { PendingBibleUpdatesDialog } from '@/features/bible-version/PendingBibleUpdatesDialog'
+import { BookDetailsScreen } from '@/features/book-details/BookDetailsScreen'
 import { ContactSupportDialog } from '@/features/contact-support/ContactSupportDialog'
+import { DayReadingCompleteDialog } from '@/features/day-reading-complete/DayReadingCompleteDialog'
 import { DayScreen } from '@/features/day/DayScreen'
+import { DeleteAccountDialog } from '@/features/delete-account/DeleteAccountDialog'
 import { DeleteNotesDialog } from '@/features/delete-notes/DeleteNotesDialog'
+import { DeleteProgressDialog } from '@/features/delete-progress/DeleteProgressDialog'
+import { DeleteVersionDialog } from '@/features/delete-version/DeleteVersionDialog'
+import { DonationDialog } from '@/features/donation/DonationDialog'
+import { PixQrDialog } from '@/features/donation/PixQrDialog'
 import { EditPlanStartDateDialog } from '@/features/edit-plan-start-date/EditPlanStartDateDialog'
+import { EditNameDialog } from '@/features/edit-profile/EditNameDialog'
+import { EditProfileDialog } from '@/features/edit-profile/EditProfileDialog'
+import { ExpandedPhotoDialog, PhotoSourceDialog } from '@/features/edit-profile/PhotoSourceDialog'
+import { LogoutDialog } from '@/features/logout/LogoutDialog'
 import { AppLanguageDialog } from '@/features/preferences/AppLanguageDialog'
 import { ThemeSelectionDialog } from '@/features/preferences/ThemeSelectionDialog'
 import { ReadScreen } from '@/features/read/ReadScreen'
@@ -20,13 +35,6 @@ import { StudySuggestionDialog } from '@/features/study-suggestion/StudySuggesti
 import { NavigationHost, type ScreenControls } from '@/navigation/NavigationHost'
 import { UnsupportedRouteScreen } from '@/navigation/UnsupportedRouteScreen'
 import { useHistorySync } from '@/navigation/useHistorySync'
-import { BookDetailsScreen } from '@/features/book-details/BookDetailsScreen'
-import { DayReadingCompleteDialog } from '@/features/day-reading-complete/DayReadingCompleteDialog'
-import { PendingBibleUpdatesDialog } from '@/features/bible-version/PendingBibleUpdatesDialog'
-import { DeleteVersionDialog } from '@/features/delete-version/DeleteVersionDialog'
-import { DonationDialog } from '@/features/donation/DonationDialog'
-import { PixQrDialog } from '@/features/donation/PixQrDialog'
-import { RootSnackbarProvider } from '@/components/RootSnackbar'
 
 function renderScreen(route: JsRoute, controls: ScreenControls) {
   if (route.kind === 'main') return <MainScreen />
@@ -54,12 +62,22 @@ function renderDialog(route: JsRoute) {
   if (route.kind === 'delete_version' && route.deleteVersion) return <DeleteVersionDialog route={route.deleteVersion} />
   if (route.kind === 'donation') return <DonationDialog />
   if (route.kind === 'pix_qr') return <PixQrDialog />
+  if (route.kind === 'account_details') return <AccountDetailsDialog />
+  if (route.kind === 'rename_device' && route.renameDevice) return <RenameDeviceDialog route={route.renameDevice} />
+  if (route.kind === 'edit_profile') return <EditProfileDialog />
+  if (route.kind === 'edit_name') return <EditNameDialog />
+  if (route.kind === 'edit_photo_source') return <PhotoSourceDialog />
+  if (route.kind === 'expanded_photo') return <ExpandedPhotoDialog />
+  if (route.kind === 'logout') return <LogoutDialog />
+  if (route.kind === 'delete_account') return <DeleteAccountDialog />
+  if (route.kind === 'delete_all_progress') return <DeleteProgressDialog />
   return null
 }
 
 /**
  * The app: the screens of the shared back stack, which the presenters' ViewModels push and pop as on the other
- * platforms, with the browser's back and forward buttons moving through them, in the stored theme and language.
+ * platforms, with the browser's back and forward buttons moving through them, in the stored theme and language, and
+ * the snackbar a route that closes hands its message to.
  */
 export function App() {
   const navigation = usePresenter(() => new NavigationPresenter())

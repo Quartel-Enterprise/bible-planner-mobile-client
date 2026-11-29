@@ -151,6 +151,9 @@ kotlin {
                 implementation(projects.feature.verse.annotations)
                 // Why: the delete Bible version confirmation the React Bible version sheet opens, reached the same way.
                 implementation(projects.feature.deleteVersion)
+                // Why: the account details and edit profile routes, which commonMain reaches only through :core:navigation.
+                implementation(projects.feature.accountDetails)
+                implementation(projects.feature.editProfile)
             }
         }
 

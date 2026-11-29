@@ -27,6 +27,21 @@ describe('useOnce', () => {
 
     expect(action).toHaveBeenCalledTimes(2)
   })
+
+  it('runs again once the reset key changes, and only once per key', () => {
+    const action = vi.fn<() => void>()
+    const { result, rerender } = renderHook(({ key }) => useOnce(key), {
+      initialProps: { key: 'idle:0' },
+    })
+
+    result.current(action)
+    result.current(action)
+    rerender({ key: 'idle:1' })
+    result.current(action)
+    result.current(action)
+
+    expect(action).toHaveBeenCalledTimes(2)
+  })
 })
 
 describe('useOnceFlag', () => {

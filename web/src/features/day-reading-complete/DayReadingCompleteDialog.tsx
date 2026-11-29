@@ -39,7 +39,7 @@ export function DayReadingCompleteDialog({ route }: { route: JsDayReadingComplet
       const text = messageText(key, strings)
       if (text === null) return
       if (key === 'never_show_confirmation') {
-        showRootSnackbar(text, strings.ok)
+        showRootSnackbar(text)
         return
       }
       lastMessageId.current += 1

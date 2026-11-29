@@ -22,8 +22,10 @@ import org.koin.mp.KoinPlatform
  * apart (stable while the route stays on the stack), and kind is "main", "day", "delete_notes", "theme",
  * "app_language", "contact_support", "read", "release_notes", "bible_version", "edit_plan_start_date",
  * "study_suggestion", "reader_appearance", "annotations", "book_details", "day_reading_complete",
- * "pending_bible_updates", "delete_version", "donation", "pix_qr", or "unsupported" for a route the web doesn't draw
- * yet. The route's arguments come in the field named after its kind, null for the other kinds.
+ * "pending_bible_updates", "delete_version", "donation", "pix_qr", "account_details", "rename_device", "edit_profile",
+ * "edit_name", "edit_photo_source", "expanded_photo", "logout", "delete_account", "delete_all_progress", or
+ * "unsupported" for a route the web doesn't draw yet. The route's arguments come in the field named after its kind,
+ * null for the other kinds.
  */
 class JsRoute internal constructor(
     val id: String,
@@ -34,6 +36,7 @@ class JsRoute internal constructor(
     val bookDetails: JsBookDetailsRoute?,
     val dayReadingComplete: JsDayReadingCompleteRoute?,
     val deleteVersion: JsDeleteVersionRoute?,
+    val renameDevice: JsRenameDeviceRoute?,
 )
 
 /*
