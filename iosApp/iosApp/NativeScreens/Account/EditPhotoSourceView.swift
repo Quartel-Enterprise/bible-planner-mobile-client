@@ -24,8 +24,14 @@ final class EditPhotoSourceScreenModel {
         try NativeViewModels.shared.createProfilePhoto()
     }
 
+    /// The expanded photo while its route is on the back stack, which the crop screen it opens hands its message to.
+    private(set) static weak var openExpandedPhoto: EditPhotoSourceScreenModel?
+
     init(staysOpen: Bool = false) {
         self.staysOpen = staysOpen
+        if staysOpen {
+            Self.openExpandedPhoto = self
+        }
         connection.watch { viewModel in
             [
                 viewModel.stateWatcher.observe { [weak self] state in self?.state = state },
@@ -87,7 +93,15 @@ final class EditPhotoSourceScreenModel {
     }
 
     func clear() {
+        if Self.openExpandedPhoto === self {
+            Self.openExpandedPhoto = nil
+        }
         connection.clear()
+    }
+
+    /// A message from the crop screen this one opened, shown once this screen is back on top.
+    func showReturned(_ message: EditProfileMessageKind) {
+        show(message)
     }
 
     private func sendPicked(_ url: URL?) {
@@ -202,8 +216,11 @@ private struct ProfilePhotoPickers: ViewModifier {
                 CameraPicker(onFinish: model.receiveCameraPhoto)
                     .ignoresSafeArea()
             }
-            .alert(model.message.map(strings.editProfileMessage) ?? "", isPresented: $model.isMessageShown) {
+            // Waits for the screen to be on screen: a message from the crop screen arrives as it slides back in.
+            .dialogAlert(model.message.map(strings.editProfileMessage) ?? "", isPresented: $model.isMessageShown) {
                 Button(strings.text("ok"), role: .cancel) {}
+            } message: {
+                EmptyView()
             }
             .environment(\.locale, localization.locale)
             .followingAppLanguage($localization)

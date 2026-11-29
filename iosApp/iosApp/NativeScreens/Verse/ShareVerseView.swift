@@ -2,8 +2,8 @@ import Shared
 import SwiftUI
 
 /// The first step of sharing a passage: as text through the system share sheet, or as an image card, whose composer
-/// (`ShareVerseImageView`) opens over this sheet. Reads the in-app language once: the sheet covers the screen, so the app language screen can't
-/// open while it shows.
+/// (`ShareVerseImageView`) opens over this sheet. Reads the in-app language once: the sheet covers the screen, so the
+/// app language screen can't open while it shows.
 struct ShareVerseView: View {
     let model: NativeScreenModel<ShareVerseViewModel, ShareVerseUiState, any ShareVerseUiEvent>
     @State private var localization = NativeLocalization.current()

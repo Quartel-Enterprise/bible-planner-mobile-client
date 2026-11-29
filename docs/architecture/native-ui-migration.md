@@ -440,7 +440,8 @@ gesture step in points (the cropper only needs one unit throughout), and reads t
 through `NativeCropPhoto`, since the range is generic and `:core:image` isn't exported. The expanded photo
 (`ExpandedPhotoNavRoute`) is a `.dialog` over the blurred screens below, sharing the photo sheet's
 `EditPhotoSourceScreenModel` with `staysOpen`: it pushes the crop route instead of replacing itself, stays open after
-a change, and shows every message as an alert in itself, since the root's snackbar would sit under it. Relative times and dates read
+a change, and shows every message as an alert in itself, since the root's snackbar would sit under it; that includes the crop
+screen's closing message, which goes to the expanded photo while its route is on the back stack. Relative times and dates read
 `RelativeTime` and `DateRepresentation` through `RelativeDateText` (`Dates.strings`), and a Kotlin `Instant`
 through `NativeDates`.
 
@@ -454,8 +455,9 @@ or saves, so the image matches what the user approved. The card reads its palett
 `ShareCardBackgroundUiModel.toColors()` (ARGB values the Compose palette maps too) and its fonts and watermark logo
 from the shared Compose resources through `NativeShareCard`, registered with Core Text by `ReaderFontRegistry`. Each
 share card font ships only its regular face, so the passage's italic is slanted as Compose synthesises it. Sharing
-goes through the same iOS `shareContent` as Compose; saving adds the PNG to the photo library with add-only access,
-and the composer shows its messages over itself.
+goes through the same iOS `shareContent` as Compose, and saving through the same FileKit gallery save
+(`ShareImageGallery`, with the ViewModel's file name); the composer shows its messages over itself. It can only
+capture once the logo and fonts are loaded, and the share sheet opens it once until its route is gone.
 The reader appearance, day reading complete and update prompt sheets are page sheets this way too; the day reading
 complete and update prompt routes carry values, so `IosNativeSheetEntries` matches them by type, like
 `RenameDeviceNavRoute`. The focused verse option shows only on wide layouts, so `NativeSheetContent` hands the root's

@@ -9,6 +9,8 @@ struct ShareVerseImageView: View {
     private static let wideMinWidth: CGFloat = 640
 
     @Bindable var model: ShareVerseImageScreenModel
+    /// Closes the composer once, however many times it is asked.
+    let onClose: () -> Void
     @State private var localization = NativeLocalization.current()
     @Environment(\.displayScale) private var displayScale
 
@@ -31,9 +33,7 @@ struct ShareVerseImageView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button {
-                        model.send(ShareVerseUiEventOnDismiss.shared)
-                    } label: {
+                    Button(action: onClose) {
                         Image(systemName: "xmark")
                     }
                     .accessibilityLabel(strings.text("close"))
@@ -118,7 +118,7 @@ struct ShareVerseImageView: View {
             Button {
                 model.capture(scale: displayScale, strings: strings) { ShareVerseUiEventOnShareImageReady(imageBytes: $0) }
             } label: {
-                Label(strings.text("share_action"), systemImage: "square.and.arrow.up")
+                Label(strings.text("share"), systemImage: "square.and.arrow.up")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
@@ -239,7 +239,8 @@ private struct BackgroundPicker: View {
                 ForEach(ShareCardBackground.entries, id: \.self) { entry in
                     let preset = ShareCardBackgroundUiModelPreset(background: entry)
                     let colors = NativeShareCard.shared.getColors(background: preset)
-                    swatch(isSelected: (background as? ShareCardBackgroundUiModelPreset)?.background == entry) {
+                    let isSelected = (background as? ShareCardBackgroundUiModelPreset)?.background == entry
+                    swatch(isSelected: isSelected) {
                         onEvent(ShareVerseUiEventOnBackgroundClick(background: entry))
                     } content: {
                         LinearGradient(
@@ -248,10 +249,11 @@ private struct BackgroundPicker: View {
                             endPoint: .bottomTrailing
                         )
                     }
-                    .accessibilityHidden(true)
+                    .accessibilityLabel(strings.text("share_background_\(entry.name.lowercased())"))
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
                 lockableSwatch(
-                    label: strings.text("share_custom_color"),
+                    label: strings.text("custom_color"),
                     isSelected: background is ShareCardBackgroundUiModelCustom,
                     isLocked: isLocked
                 ) {
@@ -313,7 +315,7 @@ private struct BackgroundPicker: View {
                 }
             }
         }
-        .accessibilityLabel(isLocked ? "\(label), \(strings.text("share_pro_only"))" : label)
+        .accessibilityLabel(isLocked ? "\(label), \(strings.text("pro_only"))" : label)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 

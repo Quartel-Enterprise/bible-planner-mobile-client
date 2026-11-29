@@ -1,5 +1,4 @@
 import Observation
-import Photos
 import Shared
 import SwiftUI
 import UIKit
@@ -25,10 +24,11 @@ final class ShareVerseImageScreenModel {
     /// Each share card font's PostScript name once registered, by `ShareCardFont` name.
     private(set) var fontPostScriptNames: [String: String] = [:]
     private(set) var message: ShareImageMessage? = nil
+    /// The logo and the fonts are loaded (or failed to), so a capture draws them instead of the stand-ins.
+    private(set) var areResourcesLoaded = false
     var isPhotoPickerShown = false
 
-    /// The bytes `photo` was decoded from, so a new state with the same photo doesn't decode it again.
-    @ObservationIgnored private var photoSource: KotlinByteArray? = nil
+    @ObservationIgnored private let photoDecoder = EncodedPhotoDecoder()
     @ObservationIgnored private var messageTask: Task<Void, Never>? = nil
     @ObservationIgnored private let connection: ViewModelConnection<ShareVerseViewModel>
 
@@ -43,9 +43,10 @@ final class ShareVerseImageScreenModel {
         Task { @MainActor [weak self] in await self?.loadResources() }
     }
 
-    /// The card can only be captured once its passage loaded and its photo decoded, or it would go without them.
+    /// The card can only be captured once its passage, logo and fonts loaded and its photo decoded, or the image would
+    /// go without them.
     var isCaptureReady: Bool {
-        guard let state, state.isReady else { return false }
+        guard let state, state.isReady, areResourcesLoaded else { return false }
         return !(state.background is ShareCardBackgroundUiModelPhoto) || photo != nil
     }
 
@@ -92,30 +93,37 @@ final class ShareVerseImageScreenModel {
         send(ShareVerseUiEventOnPhotoPicked(file: url.map { NativePhotoPicker.shared.createPickedFile(url: $0) }))
     }
 
+    /// The selected font first, so the preview takes its face as soon as it can, then the logo and the other fonts.
     @MainActor
     private func loadResources() async {
+        let selectedName = state?.font.name
+        let names = NativeShareCard.shared.fonts.map(\.name)
+        if let selectedName {
+            await loadFont(selectedName)
+        }
         if let data = try? await NativeShareCard.shared.loadLogo() {
             logo = UIImage(data: data)
         }
-        for font in NativeShareCard.shared.fonts {
-            fontPostScriptNames[font.name] = await ReaderFontRegistry.shared.shareCardPostScriptName(for: font.name)
+        for name in names where name != selectedName {
+            await loadFont(name)
         }
+        areResourcesLoaded = true
+    }
+
+    @MainActor
+    private func loadFont(_ name: String) async {
+        fontPostScriptNames[name] = await ReaderFontRegistry.shared.shareCardPostScriptName(for: name)
     }
 
     private func receive(_ state: ShareVerseUiState) {
         self.state = state
-        guard let background = state.background as? ShareCardBackgroundUiModelPhoto else {
-            photo = nil
-            photoSource = nil
-            return
+        let bytes = (state.background as? ShareCardBackgroundUiModelPhoto)?.image.bytes
+        // The header read but the pixels didn't: the ViewModel falls back to the free card and says so.
+        let image = photoDecoder.image(for: bytes) { [weak self] in
+            self?.send(ShareVerseUiEventOnPhotoDecodeFailed.shared)
         }
-        let bytes = background.image.bytes
-        guard bytes !== photoSource else { return }
-        photoSource = bytes
-        photo = UIImage(data: NativeBytes.shared.toData(bytes: bytes))
-        if photo == nil {
-            // The header read but the pixels didn't: the ViewModel falls back to the free card and says so.
-            DispatchQueue.main.async { [weak self] in self?.send(ShareVerseUiEventOnPhotoDecodeFailed.shared) }
+        if image !== photo {
+            photo = image
         }
     }
 
@@ -125,7 +133,7 @@ final class ShareVerseImageScreenModel {
             // The shared share sheet the Compose composer opens, over the topmost controller (this sheet).
             ShareUtils_iosKt.shareContent(message: share.content.shareText, imageBytes: share.imageBytes)
         case let save as ShareVerseUiActionSaveImage:
-            saveToPhotos(NativeBytes.shared.toData(bytes: save.imageBytes))
+            saveToPhotos(save)
         case is ShareVerseUiActionLaunchPhotoPicker:
             isPhotoPickerShown = true
         case is ShareVerseUiActionNotifyPhotoLoadFailed:
@@ -136,17 +144,15 @@ final class ShareVerseImageScreenModel {
         }
     }
 
-    /// Adds the PNG to the photo library, asking only for the add-only access the app declares.
-    private func saveToPhotos(_ data: Data) {
-        PHPhotoLibrary.requestAuthorization(for: .addOnly) { [weak self] status in
-            guard status == .authorized || status == .limited else {
-                DispatchQueue.main.async { self?.show(.saveFailed) }
-                return
-            }
-            PHPhotoLibrary.shared().performChanges {
-                PHAssetCreationRequest.forAsset().addResource(with: .photo, data: data, options: nil)
-            } completionHandler: { isSaved, _ in
-                DispatchQueue.main.async { self?.show(isSaved ? .saved : .saveFailed) }
+    /// Saves through the same FileKit gallery save as the Compose composer, with the ViewModel's file name.
+    private func saveToPhotos(_ save: ShareVerseUiActionSaveImage) {
+        Task { @MainActor [weak self] in
+            let result = try? await ShareImageGallery.shared.save(imageBytes: save.imageBytes, fileName: save.fileName)
+            // A cancelled save says nothing, as in Compose.
+            if result == ImageSaveResult.saved {
+                self?.show(.saved)
+            } else if result != ImageSaveResult.cancelled {
+                self?.show(.saveFailed)
             }
         }
     }

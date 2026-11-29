@@ -14,6 +14,7 @@ struct ShareCardView: View {
     private static let padding: CGFloat = 26
     private static let quoteFontSize: CGFloat = 16
     private static let minQuoteFontSize: CGFloat = 7
+    private static let quoteFontStep: CGFloat = 0.5
     private static let quoteLineHeightRatio: CGFloat = 1.62
     private static let quoteMarkRatio: CGFloat = 2.8
     private static let quoteMarkLineHeightRatio: CGFloat = 0.7
@@ -47,13 +48,18 @@ struct ShareCardView: View {
                         height: Self.quoteFontSize * Self.quoteMarkRatio * Self.quoteMarkLineHeightRatio,
                         alignment: .top
                     )
-                Text(state.quote)
-                    .font(face(size: Self.quoteFontSize, isItalic: true))
-                    .lineSpacing(Self.quoteFontSize * (Self.quoteLineHeightRatio - 1))
-                    .minimumScaleFactor(Self.minQuoteFontSize / Self.quoteFontSize)
-                    .truncationMode(.tail)
-                    .foregroundStyle(textColor)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                // The largest size whose lines fit, stepping down as Compose's step-based auto size does; the line
+                // height stays proportional to each size, so a smaller size also shortens the block.
+                ViewThatFits(in: .vertical) {
+                    ForEach(Self.quoteFontSizes, id: \.self) { size in
+                        quote(size: size)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    quote(size: Self.minQuoteFontSize)
+                        .truncationMode(.tail)
+                }
+                .foregroundStyle(textColor)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 Text(verbatim: "\(state.reference.uppercased()) · \(state.versionAbbreviation)")
                     .font(.system(size: Self.referenceFontSize, weight: .bold))
                     .kerning(Self.referenceLetterSpacing)
@@ -122,6 +128,29 @@ struct ShareCardView: View {
             .padding(.top, 16)
             .accessibilityElement(children: .combine)
         }
+    }
+
+    /// The quote's sizes from the largest down, in Compose's half-point steps.
+    private static let quoteFontSizes: [CGFloat] = stride(
+        from: quoteFontSize,
+        through: minQuoteFontSize,
+        by: -quoteFontStep
+    ).map { $0 }
+
+    private func quote(size: CGFloat) -> some View {
+        Text(state.quote)
+            .font(face(size: size, isItalic: true))
+            .lineSpacing(max(size * Self.quoteLineHeightRatio - naturalLineHeight(size: size), 0))
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The font's own line height, which `lineSpacing` adds to, so each line ends up `quoteLineHeightRatio` tall.
+    private func naturalLineHeight(size: CGFloat) -> CGFloat {
+        if let fontPostScriptName, let font = UIFont(name: fontPostScriptName, size: size) {
+            return font.lineHeight
+        }
+        let serif = UIFont.systemFont(ofSize: size).fontDescriptor.withDesign(.serif)
+        return serif.map { UIFont(descriptor: $0, size: size).lineHeight } ?? UIFont.systemFont(ofSize: size).lineHeight
     }
 
     /// The card's font at a fixed size, so the image doesn't follow Dynamic Type. Each share card font ships one

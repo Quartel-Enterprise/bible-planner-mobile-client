@@ -48,7 +48,13 @@ enum VerseScreens {
     static func shareVerse(route: ShareVerseNavRoute) -> any NativeSheetScreen {
         let model = NativeScreenModel<ShareVerseViewModel, ShareVerseUiState, any ShareVerseUiEvent>(
             { try NativeViewModels.shared.createShareVerse(route: route) },
-            deliver: { viewModel, event in viewModel.onEvent(event: event) }
+            deliver: { viewModel, event in
+                // A second tap while the composer slides in would push a second composer.
+                if event is ShareVerseUiEventOnShareAsImageClick {
+                    guard ShareImageComposerGate.open() else { return }
+                }
+                viewModel.onEvent(event: event)
+            }
         )
         model.followState { viewModel, onEach in viewModel.stateWatcher.observe(onEach: onEach) }
         model.followActions { viewModel in
@@ -70,11 +76,32 @@ enum VerseScreens {
     /// The image composer, stacked on the first step's sheet; a swipe down closes it like its close button.
     static func shareVerseImage(route: ShareVerseImageNavRoute) -> any NativeSheetScreen {
         let model = ShareVerseImageScreenModel(route: route)
+        // Once only: a second close would pop the first step's sheet below too.
+        let close = CloseOnce { model.send(ShareVerseUiEventOnDismiss.shared) }
         return SwiftUISheetScreen(
-            rootView: ShareVerseImageView(model: model),
+            rootView: ShareVerseImageView(model: model, onClose: { close() }),
             style: .sheet(detents: [.large()]),
-            onUserDismiss: { model.send(ShareVerseUiEventOnDismiss.shared) },
-            onDispose: model.clear
+            onUserDismiss: { close() },
+            onDispose: {
+                model.clear()
+                ShareImageComposerGate.close()
+            }
         )
+    }
+}
+
+/// Lets the share sheet open the image composer once until that composer's route is gone.
+enum ShareImageComposerGate {
+    private static var isOpen = false
+
+    /// Whether the composer may open now; it then counts as open.
+    static func open() -> Bool {
+        guard !isOpen else { return false }
+        isOpen = true
+        return true
+    }
+
+    static func close() {
+        isOpen = false
     }
 }

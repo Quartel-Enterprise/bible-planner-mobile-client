@@ -98,9 +98,24 @@ private fun createHslArgb(
     saturation: Float,
     lightness: Float,
 ): Long {
-    val red = getHslChannel(RED_OFFSET, hue, saturation, lightness)
-    val green = getHslChannel(GREEN_OFFSET, hue, saturation, lightness)
-    val blue = getHslChannel(BLUE_OFFSET, hue, saturation, lightness)
+    val red = getHslChannel(
+        offset = RED_OFFSET,
+        hue = hue,
+        saturation = saturation,
+        lightness = lightness,
+    )
+    val green = getHslChannel(
+        offset = GREEN_OFFSET,
+        hue = hue,
+        saturation = saturation,
+        lightness = lightness,
+    )
+    val blue = getHslChannel(
+        offset = BLUE_OFFSET,
+        hue = hue,
+        saturation = saturation,
+        lightness = lightness,
+    )
     return (0xFFL shl ALPHA_SHIFT) or (red shl RED_SHIFT) or (green shl GREEN_SHIFT) or blue
 }
 

@@ -10,8 +10,7 @@ final class CropPhotoScreenModel {
     private(set) var state: CropPhotoUiState? = nil
     private(set) var photo: UIImage? = nil
 
-    /// The bytes `photo` was decoded from, so a new state with the same photo doesn't decode it again.
-    @ObservationIgnored private var photoSource: KotlinByteArray? = nil
+    @ObservationIgnored private let photoDecoder = EncodedPhotoDecoder()
     @ObservationIgnored private let connection: ViewModelConnection<CropPhotoViewModel>
 
     init(route: CropPhotoNavRoute) {
@@ -34,21 +33,26 @@ final class CropPhotoScreenModel {
 
     private func receive(_ state: CropPhotoUiState) {
         self.state = state
+        // A failed load clears the image as the screen closes; the photo decoded before stays until then.
         guard let loaded = state.image as? ImageResultLoaded else { return }
-        let bytes = loaded.image.bytes
-        guard bytes !== photoSource else { return }
-        photoSource = bytes
-        photo = UIImage(data: NativeBytes.shared.toData(bytes: bytes))
-        if photo == nil {
-            // The ViewModel only read the header: pixels that don't decode close the screen as unreadable.
-            DispatchQueue.main.async { [weak self] in self?.send(CropPhotoUiEventOnPhotoDecodeFailed.shared) }
+        // The ViewModel only read the header: pixels that don't decode close the screen as unreadable.
+        let image = photoDecoder.image(for: loaded.image.bytes) { [weak self] in
+            self?.send(CropPhotoUiEventOnPhotoDecodeFailed.shared)
+        }
+        if image !== photo {
+            photo = image
         }
     }
 
-    /// The screen has closed by the time it reports, so the message goes to the root's snackbar, as in Compose.
+    /// The screen has closed by the time it reports, so the message goes to the root's snackbar, as in Compose, or to
+    /// the expanded photo it was opened from, which would hide that snackbar and shows it as an alert instead.
     private static func handle(_ action: any CropPhotoUiAction) {
         guard let snackbar = action as? CropPhotoUiActionShowSnackbar,
               let message = EditProfileMessageKind(snackbar.message) else { return }
+        if let expandedPhoto = EditPhotoSourceScreenModel.openExpandedPhoto {
+            expandedPhoto.showReturned(message)
+            return
+        }
         let strings = AccountText(localization: NativeLocalization.current())
         NativeSnackbar.shared.show(text: strings.editProfileMessage(message), isDismissible: true)
     }
@@ -62,8 +66,9 @@ struct CropPhotoView: View {
 
     let model: CropPhotoScreenModel
     @State private var localization = NativeLocalization.current()
-    @State private var lastTranslation: CGSize = .zero
-    @State private var lastMagnification: CGFloat = 1
+    /// The gesture's value at its last step; gesture state resets however the gesture ends, cancelled included.
+    @GestureState private var lastTranslation: CGSize = .zero
+    @GestureState private var lastMagnification: CGFloat = 1
 
     var body: some View {
         let strings = AccountText(localization: localization)
@@ -143,23 +148,21 @@ struct CropPhotoView: View {
     /// Reports each step's change, as the shared screen's transform gestures do, so the ViewModel clamps every step.
     private var dragGesture: some Gesture {
         DragGesture(minimumDistance: 0)
-            .onChanged { gesture in
-                let panX = gesture.translation.width - lastTranslation.width
-                let panY = gesture.translation.height - lastTranslation.height
-                lastTranslation = gesture.translation
+            .updating($lastTranslation) { gesture, last, _ in
+                let panX = gesture.translation.width - last.width
+                let panY = gesture.translation.height - last.height
+                last = gesture.translation
                 model.send(CropPhotoUiEventOnTransform(panX: Float(panX), panY: Float(panY), zoomChange: 1))
             }
-            .onEnded { _ in lastTranslation = .zero }
     }
 
     private var magnifyGesture: some Gesture {
         MagnifyGesture()
-            .onChanged { value in
-                let change = value.magnification / lastMagnification
-                lastMagnification = value.magnification
+            .updating($lastMagnification) { value, last, _ in
+                let change = value.magnification / last
+                last = value.magnification
                 model.send(CropPhotoUiEventOnTransform(panX: 0, panY: 0, zoomChange: Float(change)))
             }
-            .onEnded { _ in lastMagnification = 1 }
     }
 
     private func zoomControl(state: CropPhotoUiState, strings: AccountText) -> some View {
