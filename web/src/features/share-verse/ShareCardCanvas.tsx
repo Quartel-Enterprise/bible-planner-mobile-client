@@ -22,8 +22,11 @@ export function ShareCardCanvas({ content, label }: { content: CardContent; labe
     const canvas = canvasRef.current
     if (!canvas) return
     const scale = window.devicePixelRatio || 1
-    canvas.width = Math.round(CARD_WIDTH * scale)
-    canvas.height = Math.round(CARD_HEIGHT * scale)
+    const width = Math.round(CARD_WIDTH * scale)
+    const height = Math.round(CARD_HEIGHT * scale)
+    // Why: setting a canvas's size reallocates its pixels, so it is only set when it changes, not on each slider step.
+    if (canvas.width !== width) canvas.width = width
+    if (canvas.height !== height) canvas.height = height
     const context = canvas.getContext('2d')
     if (!context) return
     drawCard(context, content, scale, assets?.logo ?? null)

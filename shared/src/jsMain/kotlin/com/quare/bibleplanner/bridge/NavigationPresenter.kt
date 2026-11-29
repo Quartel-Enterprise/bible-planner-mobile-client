@@ -21,8 +21,8 @@ import org.koin.mp.KoinPlatform
  * "app_language", "contact_support", "read", "release_notes", "bible_version", "edit_plan_start_date",
  * "study_suggestion", "reader_appearance", "annotations", "account_details", "rename_device", "edit_profile",
  * "edit_name", "edit_photo_source", "expanded_photo", "logout", "delete_account", "delete_all_progress",
- * "share_verse", "share_verse_image", or "unsupported" for a route the web doesn't draw yet. The route's arguments come in the field named after its kind,
- * null for the other kinds.
+ * "share_verse", "share_verse_image", or "unsupported" for a route the web doesn't draw yet. The route's arguments
+ * come in the field named after its kind, null for the other kinds.
  */
 class JsRoute internal constructor(
     val id: String,

@@ -1,11 +1,11 @@
 import { Download, Eye, EyeOff, Flame, Lock, Share2, type LucideIcon } from 'lucide-react'
-import { useId, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 
 import { LoadingState } from '@/components/LoadingState'
 import { RootSnackbarHost } from '@/components/RootSnackbar'
 import { SheetDialog } from '@/components/SheetDialog'
 import { Button } from '@/components/ui/button'
-import { readerFontFamily } from '@/features/read/readerFonts'
+import { loadReaderFont, readerFontFamily } from '@/features/read/readerFonts'
 import { useMessages } from '@/i18n/I18nProvider'
 import { useOnce } from '@/lib/useOnce'
 import { cn } from '@/lib/utils'
@@ -67,6 +67,10 @@ function CardToggles({ state, events }: { state: ShareVerseState; events: ShareV
 function TypographySection({ state, events }: { state: ShareVerseState; events: ShareVerseImageEvents }) {
   const { shareVerse: strings } = useMessages()
   const labelId = useId()
+  // Why: each button previews its font, which the page only has once it is loaded, as the reader appearance's picker.
+  useEffect(() => {
+    state.fonts.forEach(loadReaderFont)
+  }, [state.fonts])
   return (
     <div className="flex flex-col gap-2">
       <SectionLabel id={labelId}>{strings.typography}</SectionLabel>
