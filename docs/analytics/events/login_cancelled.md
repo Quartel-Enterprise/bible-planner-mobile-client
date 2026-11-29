@@ -23,3 +23,4 @@ The user dismisses the native Google/Apple sign-in sheet without completing it.
 - No error message is shown for this result (the ViewModel only clears the loading state), so this event is the only trace of the abandonment.
 - Dismissing the login **bottom sheet** itself (`DismissClick` / `NotNowClick`) is not tracked as a cancel — no native flow was started; the sheet impression is covered by `screen_view`.
 - Funnel: [login_started](login_started.md) → `login_cancelled`.
+- **Never fires on the web**: the sign-in redirects the page to the provider's OAuth page, and a cancelled one comes back as a new page (or through the back button) without any result telling a cancel from a failure. The restored login sheet stays open for another try instead. On the web, `login_started` without a later [login](login.md) or [sign_up](sign_up.md) covers both.
