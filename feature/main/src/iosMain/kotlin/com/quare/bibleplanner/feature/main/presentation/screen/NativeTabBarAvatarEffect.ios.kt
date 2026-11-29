@@ -15,20 +15,17 @@ import coil3.toBitmap
 import com.mohamedrejeb.calf.ui.navigation.UIKitUITabBarItem
 import com.quare.bibleplanner.core.model.route.MainNavRouteDestination
 import com.quare.bibleplanner.core.profile.domain.model.AvatarSource
+import com.quare.bibleplanner.core.utils.toNSData
 import com.quare.bibleplanner.feature.main.presentation.model.MainNavigationIcon
 import com.quare.bibleplanner.feature.main.presentation.model.MainNavigationIosIcon
 import com.quare.bibleplanner.feature.main.presentation.model.MainNavigationItemModel
 import kotlinx.cinterop.ExperimentalForeignApi
-import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.useContents
-import kotlinx.cinterop.usePinned
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import platform.CoreGraphics.CGRectInset
 import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.CGSizeMake
-import platform.Foundation.NSData
-import platform.Foundation.dataWithBytes
 import platform.UIKit.UIBezierPath
 import platform.UIKit.UIColor
 import platform.UIKit.UIGraphicsImageRenderer
@@ -113,16 +110,9 @@ private suspend fun fetchRemotePhoto(
     return encoded?.bytes?.toUIImage()
 }
 
-@OptIn(ExperimentalForeignApi::class)
 private fun ByteArray.toUIImage(): UIImage? {
     if (isEmpty()) return null
-    val data = usePinned { pinned ->
-        NSData.dataWithBytes(
-            bytes = pinned.addressOf(0),
-            length = size.toULong(),
-        )
-    }
-    return UIImage.imageWithData(data)
+    return UIImage.imageWithData(toNSData())
 }
 
 @OptIn(ExperimentalForeignApi::class)

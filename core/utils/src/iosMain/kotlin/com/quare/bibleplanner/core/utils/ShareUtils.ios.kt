@@ -1,39 +1,32 @@
 package com.quare.bibleplanner.core.utils
 
-import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
-import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.useContents
-import kotlinx.cinterop.usePinned
 import platform.CoreGraphics.CGRectMake
-import platform.Foundation.NSData
-import platform.Foundation.create
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import platform.UIKit.UIImage
 import platform.UIKit.UIViewController
 import platform.UIKit.popoverPresentationController
 
-@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 actual fun shareContent(
     message: String,
     imageBytes: ByteArray?,
 ) {
-    val items = mutableListOf<Any>(message)
+    val image = imageBytes?.let { UIImage.imageWithData(it.toNSData()) }
+    presentShareSheet(listOfNotNull(message, image))
+}
 
-    if (imageBytes != null) {
-        val nsData = imageBytes.usePinned { pinned ->
-            NSData.create(
-                bytes = pinned.addressOf(0),
-                length = imageBytes.size.toULong(),
-            )
-        }
-        val image = UIImage.imageWithData(nsData)
-        if (image != null) {
-            items.add(image)
-        }
-    }
+// Why: a SwiftUI screen that already decoded its image (the PIX QR code) shares it without reading and decoding again.
+fun shareContent(
+    message: String,
+    image: UIImage,
+) {
+    presentShareSheet(listOf(message, image))
+}
 
+@OptIn(ExperimentalForeignApi::class)
+private fun presentShareSheet(items: List<Any>) {
     val presenter = findTopViewController() ?: return
     val activityController = UIActivityViewController(items, null)
 

@@ -376,6 +376,7 @@ internal class ChapterStudyUiTest {
                 uiState = ChapterStudyUiState(
                     bookId = BookId.GEN,
                     chapterNumber = CHAPTER_NUMBER,
+                    chapterLabel = null,
                     platform = Platform.Android,
                     content = content,
                 ),

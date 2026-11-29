@@ -8,16 +8,15 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.DialogSceneStrategy
 import bibleplanner.feature.edit_profile.generated.resources.Res
 import bibleplanner.feature.edit_profile.generated.resources.edit_profile_name_updated
-import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.EditNameNavRoute
 import com.quare.bibleplanner.feature.editprofile.presentation.content.EditNameDialog
 import com.quare.bibleplanner.feature.editprofile.presentation.model.EditNameUiAction
+import com.quare.bibleplanner.feature.editprofile.presentation.model.EditNameUiEvent
 import com.quare.bibleplanner.feature.editprofile.presentation.viewmodel.EditNameViewModel
 import com.quare.bibleplanner.ui.component.dialog.toNativeAlertDialogProperties
 import com.quare.bibleplanner.ui.utils.ActionCollector
 import com.quare.bibleplanner.ui.utils.LocalSnackbarHostState
 import org.jetbrains.compose.resources.getString
-import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import software.quare.loadable.loadedOrNull
 
@@ -26,7 +25,6 @@ fun EntryProviderScope<NavKey>.editName() {
         val viewModel = koinViewModel<EditNameViewModel>()
         val uiState by viewModel.uiState.collectAsState()
         val snackbarHostState = LocalSnackbarHostState.current
-        val navigator = koinInject<Navigator>()
         ActionCollector(viewModel.uiAction) { action ->
             when (action) {
                 EditNameUiAction.NotifyNameUpdated -> snackbarHostState.showSnackbar(
@@ -39,7 +37,7 @@ fun EntryProviderScope<NavKey>.editName() {
         if (currentName != null) {
             EditNameDialog(
                 initialName = currentName.value.orEmpty(),
-                onDismiss = navigator::navigateBack,
+                onDismiss = { viewModel.onEvent(EditNameUiEvent.OnCancel) },
                 onEvent = viewModel::onEvent,
             )
         }

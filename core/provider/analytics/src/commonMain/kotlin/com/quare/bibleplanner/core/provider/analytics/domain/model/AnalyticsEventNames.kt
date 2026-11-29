@@ -121,6 +121,7 @@ object AnalyticsEventNames {
     const val PIX_QR_OPENED = "pix_qr_opened"
     const val PIX_QR_SHARED = "pix_qr_shared"
     const val PIX_QR_DISMISSED = "pix_qr_dismissed"
+    const val SUBSCRIPTION_DETAILS_DISMISSED = "subscription_details_dismissed"
 
     const val LOGIN = "login"
     const val SIGN_UP = "sign_up"
@@ -165,6 +166,7 @@ object AnalyticsEventNames {
     const val EDIT_PROFILE_NAME_CLICKED = "edit_profile_name_clicked"
     const val EDIT_PROFILE_PHOTO_CLICKED = "edit_profile_photo_clicked"
     const val PROFILE_NAME_UPDATED = "profile_name_updated"
+    const val PROFILE_NAME_EDIT_CANCELLED = "profile_name_edit_cancelled"
     const val PROFILE_PHOTO_SOURCE_SELECTED = "profile_photo_source_selected"
     const val PROFILE_PHOTO_REMOVED = "profile_photo_removed"
     const val PROFILE_PHOTO_UPDATED = "profile_photo_updated"

@@ -1,9 +1,14 @@
 package com.quare.bibleplanner.feature.subscriptiondetails.presentation.viewmodel
 
+import com.quare.bibleplanner.core.model.NavigationCommand
+import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
+import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.core.provider.billing.domain.model.ProPlanType
 import com.quare.bibleplanner.core.provider.billing.domain.model.PurchaseStore
 import com.quare.bibleplanner.core.provider.billing.domain.model.SubscriptionStatus
 import com.quare.bibleplanner.core.provider.billing.domain.usecase.GetSubscriptionStatusFlowUseCase
+import com.quare.bibleplanner.feature.subscriptiondetails.presentation.model.SubscriptionDetailsUiEvent
 import com.quare.bibleplanner.feature.subscriptiondetails.presentation.model.SubscriptionDetailsUiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -24,6 +29,8 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class SubscriptionDetailsViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
+    private val trackedEvents = mutableListOf<String>()
+    private val commands = mutableListOf<NavigationCommand>()
     private lateinit var viewModel: SubscriptionDetailsViewModel
 
     @BeforeTest
@@ -181,11 +188,75 @@ internal class SubscriptionDetailsViewModelTest {
             assertEquals(listOf(SubscriptionDetailsUiState.Loading, SubscriptionDetailsUiState.Error), states)
         }
 
+    @Test
+    fun `GIVEN the details dialog WHEN dismissing it THEN tracks the dismissal and navigates back`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(getSubscriptionStatusFlow = { flowOf(SubscriptionStatus.Free) })
+
+            // When
+            viewModel.onEvent(SubscriptionDetailsUiEvent.Dismiss)
+
+            // Then
+            assertEquals(listOf(AnalyticsEventNames.SUBSCRIPTION_DETAILS_DISMISSED), trackedEvents)
+            assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        }
+
+    @Test
+    fun `GIVEN nothing to show WHEN the UI reports it THEN navigates back without tracking`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(getSubscriptionStatusFlow = { flowOf(SubscriptionStatus.Free) })
+
+            // When
+            viewModel.onEvent(SubscriptionDetailsUiEvent.OnNothingToShow)
+
+            // Then
+            assertEquals(emptyList<String>(), trackedEvents)
+            assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        }
+
+    @Test
+    fun `GIVEN the details dialog WHEN it reports the close twice THEN tracks and navigates back once`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(getSubscriptionStatusFlow = { flowOf(SubscriptionStatus.Free) })
+
+            // When
+            viewModel.onEvent(SubscriptionDetailsUiEvent.Dismiss)
+            viewModel.onEvent(SubscriptionDetailsUiEvent.Dismiss)
+
+            // Then
+            assertEquals(listOf(AnalyticsEventNames.SUBSCRIPTION_DETAILS_DISMISSED), trackedEvents)
+            assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        }
+
+    @Test
+    fun `GIVEN nothing to show was reported WHEN dismissing too THEN navigates back once without tracking`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(getSubscriptionStatusFlow = { flowOf(SubscriptionStatus.Free) })
+
+            // When
+            viewModel.onEvent(SubscriptionDetailsUiEvent.OnNothingToShow)
+            viewModel.onEvent(SubscriptionDetailsUiEvent.Dismiss)
+
+            // Then
+            assertEquals(emptyList<String>(), trackedEvents)
+            assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        }
+
     private fun TestScope.prepareScenario(
         getSubscriptionStatusFlow: GetSubscriptionStatusFlowUseCase?,
         collectUiState: Boolean = true,
     ) {
-        viewModel = SubscriptionDetailsViewModel(getSubscriptionStatusFlow)
+        val navigator = Navigator()
+        backgroundScope.launch { navigator.commands.collect(commands::add) }
+        viewModel = SubscriptionDetailsViewModel(
+            getSubscriptionStatusFlow = getSubscriptionStatusFlow,
+            navigator = navigator,
+            trackEvent = TrackEvent { name, _ -> trackedEvents += name },
+        )
         if (collectUiState) {
             backgroundScope.launch { viewModel.uiState.collect {} }
         }

@@ -41,6 +41,7 @@ internal fun BookDetailsProgressCard(
     progress: Float,
     readChaptersCount: Int,
     totalChaptersCount: Int,
+    readPercentage: Int,
     bookIdName: String,
     transitionScopes: TransitionScopes?,
 ) {
@@ -107,7 +108,7 @@ internal fun BookDetailsProgressCard(
                 }
                 Row(verticalAlignment = Alignment.Bottom) {
                     AnimatedCountText(
-                        value = if (totalChaptersCount > 0) readChaptersCount * 100 / totalChaptersCount else 0,
+                        value = readPercentage,
                         style = MaterialTheme.typography.headlineMedium.copy(
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,

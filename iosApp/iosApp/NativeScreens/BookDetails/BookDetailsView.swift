@@ -99,7 +99,7 @@ private struct BookDetailsList: View {
     private var progressSection: some View {
         let read = state.readChaptersCount
         let total = state.totalChaptersCount
-        let percentage = total > 0 ? Int(read) * 100 / Int(total) : 0
+        let percentage = Int(state.readPercentage)
         return Section(strings.text("reading_progress")) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {

@@ -110,10 +110,11 @@ private struct ProfileAvatar: View {
 struct ProfileAvatarPhoto: View {
     let profile: UserProfile?
     let initialsFont: Font
+    /// Decodes a picked photo once per photo, not on every body run: a new profile state keeps the same bytes.
+    @State private var photoDecoder = EncodedPhotoDecoder()
 
     var body: some View {
-        if let profile, let data = NativeAvatar.shared.getPhotoData(avatar: profile.avatar),
-           let image = UIImage(data: data) {
+        if let image = photoDecoder.image(for: pendingPhotoBytes, onFailure: {}) {
             Image(uiImage: image)
                 .resizable()
                 .scaledToFill()
@@ -131,6 +132,11 @@ struct ProfileAvatarPhoto: View {
         } else {
             initials
         }
+    }
+
+    /// The photo picked and not uploaded yet, as encoded bytes.
+    private var pendingPhotoBytes: KotlinByteArray? {
+        (profile?.avatar as? AvatarSourcePending)?.bytes
     }
 
     private var initials: some View {

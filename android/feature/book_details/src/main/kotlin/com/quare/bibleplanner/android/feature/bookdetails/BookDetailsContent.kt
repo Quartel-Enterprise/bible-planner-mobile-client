@@ -163,6 +163,7 @@ private fun BookDetailsLoadedContent(
             progress = state.progress,
             readChaptersCount = state.readChaptersCount,
             totalChaptersCount = state.totalChaptersCount,
+            readPercentage = state.readPercentage,
             bookIdName = state.id.name,
             transitionScopes = transitionScopes,
         )

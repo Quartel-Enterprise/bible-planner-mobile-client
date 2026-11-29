@@ -30,6 +30,10 @@ final class LoginSyncNudgeScreenModel {
         send(event)
     }
 
+    var hasViewModel: Bool {
+        connection.hasViewModel
+    }
+
     func clear() {
         connection.clear()
     }

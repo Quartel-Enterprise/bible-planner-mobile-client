@@ -30,6 +30,7 @@ fun ReadingProgressCard(
     progress: Float,
     readChaptersCount: Int,
     totalChaptersCount: Int,
+    readPercentage: Int,
     bookIdName: String,
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
@@ -114,7 +115,7 @@ fun ReadingProgressCard(
                 Row(verticalAlignment = Alignment.Bottom) {
                     with(sharedTransitionScope) {
                         AnimatedIntText(
-                            value = if (totalChaptersCount > 0) (readChaptersCount * 100 / totalChaptersCount) else 0,
+                            value = readPercentage,
                             label = "reading_progress_percentage_$bookIdName",
                             style = MaterialTheme.typography.headlineMedium.copy(
                                 fontWeight = FontWeight.Bold,

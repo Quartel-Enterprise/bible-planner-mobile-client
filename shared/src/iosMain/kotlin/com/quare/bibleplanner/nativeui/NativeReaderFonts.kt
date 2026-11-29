@@ -1,5 +1,6 @@
 package com.quare.bibleplanner.nativeui
 
+import com.quare.bibleplanner.core.utils.toNSData
 import com.quare.bibleplanner.ui.theme.font.ReaderFont
 import com.quare.bibleplanner.ui.theme.font.fontResource
 import org.jetbrains.compose.resources.getFontResourceBytes

@@ -20,6 +20,10 @@ final class InAppUpdateScreenModel {
         connection.viewModel?.onEvent(event: event)
     }
 
+    var hasViewModel: Bool {
+        connection.hasViewModel
+    }
+
     func clear() {
         connection.clear()
     }
@@ -91,7 +95,9 @@ enum InAppUpdateScreens {
         let model = InAppUpdateScreenModel(route: route)
         return SwiftUISheetScreen(
             rootView: InAppUpdateView(model: model),
-            onUserDismiss: { model.send(InAppUpdateUiEventOnDismiss.shared) },
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
+                model.send(InAppUpdateUiEventOnDismiss.shared)
+            },
             onDispose: model.clear
         )
     }

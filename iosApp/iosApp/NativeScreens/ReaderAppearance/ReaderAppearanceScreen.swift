@@ -28,6 +28,10 @@ final class ReaderAppearanceScreenModel {
         self.isWide = isWide
     }
 
+    var hasViewModel: Bool {
+        connection.hasViewModel
+    }
+
     func clear() {
         connection.clear()
     }
@@ -47,7 +51,9 @@ final class SwiftUIReaderAppearanceScreen: NativeReaderAppearanceScreen {
         self.model = model
         sheet = SwiftUISheetScreen(
             rootView: ReaderAppearanceView(model: model),
-            onUserDismiss: { model.send(ReaderAppearanceUiEventOnDismiss.shared) },
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
+                model.send(ReaderAppearanceUiEventOnDismiss.shared)
+            },
             onDispose: model.clear
         )
     }
@@ -56,8 +62,8 @@ final class SwiftUIReaderAppearanceScreen: NativeReaderAppearanceScreen {
         model.setWideLayout(isWide)
     }
 
-    func present(host: UIViewController) {
-        sheet.present(host: host)
+    func present(host: UIViewController, popRoute: @escaping () -> Void) {
+        sheet.present(host: host, popRoute: popRoute)
     }
 
     func dismissSheet() {

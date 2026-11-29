@@ -1,5 +1,6 @@
 package com.quare.bibleplanner.nativeui
 
+import com.quare.bibleplanner.core.utils.toNSData
 import com.quare.bibleplanner.feature.donation.pixqr.presentation.PixQrCode
 import platform.Foundation.NSData
 

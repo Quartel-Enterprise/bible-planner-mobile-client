@@ -3,11 +3,11 @@ import Shared
 /// Builds the screens Kotlin draws in SwiftUI; each one owns its ViewModel through a `ViewModelHolder`.
 final class SwiftUINativeScreenFactory: NativeScreenFactory {
     func createReadingPlanScreen() -> any NativeScreen {
-        SwiftUIReadingPlanScreen()
+        ReadingPlanScreens.readingPlan()
     }
 
     func createBooksScreen() -> any NativeScreen {
-        SwiftUIBooksScreen()
+        BooksScreens.books()
     }
 
     func createDayScreen(route: DayNavRoute, isWide: Bool) -> any NativeWideLayoutScreen {
@@ -51,7 +51,7 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
     }
 
     func createNotificationPermissionScreen() -> any NativeSheetScreen {
-        NotificationPermissionAlertModel.makeScreen()
+        NotificationPermissionScreens.notificationPermission()
     }
 
     func createBibleVersionScreen() -> any NativeSheetScreen {
@@ -90,8 +90,8 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
         ProScreens.congrats()
     }
 
-    func createSubscriptionDetailsScreen(close: @escaping () -> Void) -> any NativeSheetScreen {
-        ProScreens.subscriptionDetails(close: close)
+    func createSubscriptionDetailsScreen() -> any NativeSheetScreen {
+        ProScreens.subscriptionDetails()
     }
 
     func createDonationScreen() -> any NativeSheetScreen {

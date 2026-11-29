@@ -104,6 +104,7 @@ internal class BookDetailsViewModelTest {
                 progress = 0.5f,
                 readChaptersCount = 1,
                 totalChaptersCount = 2,
+                readPercentage = 50,
                 areAllChaptersRead = false,
                 isFavorite = false,
                 bookGroup = BookGroup.Pentateuch,
@@ -138,7 +139,35 @@ internal class BookDetailsViewModelTest {
 
             // Then
             assertEquals(0f, state.progress)
+            assertEquals(0, state.readPercentage)
             assertFalse(state.areAllChaptersRead)
+        }
+
+    @Test
+    fun `GIVEN one of three chapters read WHEN opening THEN rounds the read percentage down`() =
+        runTest(testDispatcher) {
+            // Given
+            val chapters = listOf(
+                chapter(
+                    number = 1,
+                    isRead = true,
+                ),
+                chapter(
+                    number = 2,
+                    isRead = false,
+                ),
+                chapter(
+                    number = 3,
+                    isRead = false,
+                ),
+            )
+            prepareScenario(book = genesis.copy(chapters = chapters))
+
+            // When
+            val state = successState()
+
+            // Then
+            assertEquals(33, state.readPercentage)
         }
 
     @Test

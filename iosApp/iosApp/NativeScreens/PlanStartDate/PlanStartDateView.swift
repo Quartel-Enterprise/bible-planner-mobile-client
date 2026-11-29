@@ -64,6 +64,10 @@ final class PlanStartDateScreenModel {
         connection.viewModel?.onEvent(event: event)
     }
 
+    var hasViewModel: Bool {
+        connection.hasViewModel
+    }
+
     func clear() {
         connection.clear()
     }
@@ -130,7 +134,9 @@ enum PlanStartDateScreens {
         return SwiftUISheetScreen(
             rootView: PlanStartDateView(model: model),
             style: .sheet(detents: [.large()]),
-            onUserDismiss: { model.close(with: EditPlanStartDateUiEventOnDismissDialog.shared) },
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
+                model.close(with: EditPlanStartDateUiEventOnDismissDialog.shared)
+            },
             onDispose: model.clear
         )
     }

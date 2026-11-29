@@ -77,7 +77,7 @@ interface NativeScreenFactory {
 
     fun createCongratsScreen(): NativeSheetScreen
 
-    fun createSubscriptionDetailsScreen(close: () -> Unit): NativeSheetScreen
+    fun createSubscriptionDetailsScreen(): NativeSheetScreen
 
     fun createDonationScreen(): NativeSheetScreen
 

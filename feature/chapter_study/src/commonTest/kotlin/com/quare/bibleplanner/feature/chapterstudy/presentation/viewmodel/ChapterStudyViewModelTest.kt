@@ -130,6 +130,38 @@ internal class ChapterStudyViewModelTest {
         }
 
     @Test
+    fun `GIVEN the book names load WHEN opening THEN shows the chapter localized reference`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(cachedStudy = study)
+
+            // When
+            settle()
+
+            // Then
+            assertEquals(
+                expected = CHAPTER_LABEL,
+                actual = viewModel.uiState.value.chapterLabel,
+            )
+        }
+
+    @Test
+    fun `GIVEN the book names fail to load WHEN opening THEN leaves the label for the UI to fall back`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(
+                cachedStudy = study,
+                loadChapterLabel = { _, _ -> error("resources unavailable") },
+            )
+
+            // When
+            settle()
+
+            // Then
+            assertNull(viewModel.uiState.value.chapterLabel)
+        }
+
+    @Test
     fun `GIVEN a native UI watches the state WHEN the study opens THEN receives the loaded study`() =
         runTest(testDispatcher) {
             // Given
@@ -944,6 +976,7 @@ internal class ChapterStudyViewModelTest {
         isPro: Boolean = false,
         quota: ChapterStudyQuotaModel? = null,
         access: ChapterStudyAccessModel = ChapterStudyAccessModel.OPEN,
+        loadChapterLabel: LoadChapterLabel = LoadChapterLabel { _, _ -> CHAPTER_LABEL },
     ) {
         this@ChapterStudyViewModelTest.isConnected = isConnected
         accessChecks = 0
@@ -981,6 +1014,7 @@ internal class ChapterStudyViewModelTest {
             pendingVerseFocusStore = pendingVerseFocusStore,
             studyUnlockResultStore = studyUnlockResultStore,
             navigator = navigator,
+            loadChapterLabel = loadChapterLabel,
             route = ChapterStudyNavRoute(
                 bookId = "GEN",
                 chapterNumber = 3,
@@ -994,5 +1028,6 @@ internal class ChapterStudyViewModelTest {
     private companion object {
         const val REWARDED_REQUEST_KEY = "chapter_study|GEN|3"
         const val KEY_VERSE_TEXT = "I will put hostility between you and the woman."
+        const val CHAPTER_LABEL = "Genesis 3"
     }
 }

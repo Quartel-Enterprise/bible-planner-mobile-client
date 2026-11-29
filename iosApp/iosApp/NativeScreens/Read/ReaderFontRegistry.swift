@@ -4,7 +4,8 @@ import SwiftUI
 import UIKit
 
 /// Registers the reader and share card fonts with Core Text from the files in the shared Compose resources, once per
-/// app run, and hands back each one's PostScript name.
+/// app run, and hands back each one's PostScript name. The files load on the main actor, as Kotlin suspend functions
+/// called from Swift require, and Core Text registers them off it.
 @MainActor
 final class ReaderFontRegistry {
     static let shared = ReaderFontRegistry()
@@ -31,12 +32,13 @@ final class ReaderFontRegistry {
         }
         // Runs on the main actor, which Kotlin suspend functions called from Swift require.
         let data = try? await load()
-        let name = data.flatMap(Self.register)
+        let name = await Task.detached(priority: .userInitiated) { data.flatMap(Self.register) }.value
         postScriptNames[key] = .some(name)
         return name
     }
 
-    private static func register(_ data: Data) -> String? {
+    /// Parses and registers the font file, which takes a while for a large face, away from the main actor.
+    private nonisolated static func register(_ data: Data) -> String? {
         guard let provider = CGDataProvider(data: data as CFData), let font = CGFont(provider) else { return nil }
         guard let name = font.postScriptName as String? else { return nil }
         var error: Unmanaged<CFError>?

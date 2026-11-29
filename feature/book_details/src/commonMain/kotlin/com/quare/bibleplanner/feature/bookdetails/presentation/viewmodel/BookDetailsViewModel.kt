@@ -56,6 +56,7 @@ class BookDetailsViewModel internal constructor(
             val totalChapters = book.chapters.size
             val readChapters = book.chapters.count { it.isRead }
             val progress = if (totalChapters > 0) readChapters.toFloat() / totalChapters else 0f
+            val readPercentage = if (totalChapters > 0) readChapters * PERCENT / totalChapters else 0
             val areAllChaptersRead = totalChapters > 0 && readChapters == totalChapters
             val justCompletedBook = previousAllChaptersRead == false && areAllChaptersRead
             previousAllChaptersRead = areAllChaptersRead
@@ -70,6 +71,7 @@ class BookDetailsViewModel internal constructor(
                     progress = progress,
                     readChaptersCount = readChapters,
                     totalChaptersCount = totalChapters,
+                    readPercentage = readPercentage,
                     areAllChaptersRead = areAllChaptersRead,
                     isFavorite = book.isFavorite,
                     bookGroup = bookGroup,
@@ -169,5 +171,6 @@ class BookDetailsViewModel internal constructor(
 
     private companion object {
         const val SOURCE_BOOK_DETAILS = "book_details"
+        const val PERCENT = 100
     }
 }

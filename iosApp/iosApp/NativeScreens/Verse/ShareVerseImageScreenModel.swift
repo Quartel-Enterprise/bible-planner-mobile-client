@@ -54,6 +54,10 @@ final class ShareVerseImageScreenModel {
         connection.viewModel?.onEvent(event: event)
     }
 
+    var hasViewModel: Bool {
+        connection.hasViewModel
+    }
+
     func clear() {
         messageTask?.cancel()
         connection.clear()

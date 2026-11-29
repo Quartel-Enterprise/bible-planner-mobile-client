@@ -460,6 +460,7 @@ Setting `user_id` to the Supabase user id would allow cross-referencing with Rev
 | [donation_dismissed](events/donation_dismissed.md) | P2 | Monetization |
 | [pix_qr_opened](events/pix_qr_opened.md) | P2 | Monetization |
 | [pix_qr_dismissed](events/pix_qr_dismissed.md) | P2 | Monetization |
+| [subscription_details_dismissed](events/subscription_details_dismissed.md) | P2 | Monetization |
 
 ### Auth & sync
 
@@ -507,6 +508,7 @@ Setting `user_id` to the Supabase user id would allow cross-referencing with Rev
 | [edit_profile_name_clicked](events/edit_profile_name_clicked.md) | P2 | Settings |
 | [edit_profile_photo_clicked](events/edit_profile_photo_clicked.md) | P2 | Settings |
 | [profile_name_updated](events/profile_name_updated.md) | P1 | Settings |
+| [profile_name_edit_cancelled](events/profile_name_edit_cancelled.md) | P2 | Settings |
 | [profile_photo_source_selected](events/profile_photo_source_selected.md) | P1 | Settings |
 | [profile_photo_removed](events/profile_photo_removed.md) | P2 | Settings |
 | [profile_photo_updated](events/profile_photo_updated.md) | P1 | Settings |
@@ -596,6 +598,8 @@ low-signal-sounding names):
 - Decode failure reports from the UI (`ShareVerseUiEvent.OnPhotoDecodeFailed`,
   `CropPhotoUiEvent.OnPhotoDecodeFailed`) — the screen telling its ViewModel that a picked photo's pixels didn't
   decode, so it can fall back; not a user action.
+- A UI reporting that it has nothing to draw (`SubscriptionDetailsUiEvent.OnNothingToShow`, sent by the iOS
+  sheet and the Android dialog when there is no active subscription so they close) — not a user action.
 - VM lifecycle hooks not triggered by the user (`DayStudyUiEvent.OnStart`) and incoming
   messages/snackbar bridges (`DayUiEvent.OnDayStudyMessage`).
 - Navigation bridges that relay a child ViewModel's action rather than a tap

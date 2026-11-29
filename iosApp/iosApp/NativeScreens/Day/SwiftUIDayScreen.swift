@@ -22,32 +22,26 @@ final class DayScreenModel {
     /// The day study card, which the day shows on narrow screens only.
     let studyCard = DayStudyCardModel()
 
-    @ObservationIgnored private var holder: ViewModelHolder<DayViewModel>?
-    @ObservationIgnored private var watches: [any Watch] = []
+    @ObservationIgnored private let connection: ViewModelConnection<DayViewModel>
     /// Notes sent to the ViewModel, so a state that arrives late never overwrites newer keystrokes.
     @ObservationIgnored private var noteEchoes = PendingEchoes()
 
     init(route: DayNavRoute, isWide: Bool) {
+        connection = ViewModelConnection { try NativeViewModels.shared.createDay(route: route) }
         self.isWide = isWide
-        // Koin only fails here on a wiring bug; the screen then stays on its loading state instead of crashing.
-        guard let holder = try? NativeViewModels.shared.createDay(route: route) else { return }
-        self.holder = holder
-        let viewModel = holder.viewModel
         studyCard.onDayEvent = { [weak self] event in
             self?.send(event)
         }
-        watches = [
-            viewModel.actionWatcher.observe { [weak self] action in
-                self?.handle(action)
-            },
-            viewModel.stateWatcher.observe { [weak self] state in
-                self?.receive(state)
-            },
-        ]
+        connection.watch { viewModel in
+            [
+                viewModel.actionWatcher.observe { [weak self] action in self?.handle(action) },
+                viewModel.stateWatcher.observe { [weak self] state in self?.receive(state) },
+            ]
+        }
     }
 
     func send(_ event: DayUiEvent) {
-        holder?.viewModel.onEvent(event: event)
+        connection.viewModel?.onEvent(event: event)
     }
 
     func editNotes(_ text: String) {
@@ -65,11 +59,8 @@ final class DayScreenModel {
 
     /// Ends the screen: stops watching and clears the ViewModel, which saves notes still waiting for their debounce.
     func clear() {
-        watches.forEach { $0.cancel() }
-        watches = []
         studyCard.clear()
-        holder?.clear()
-        holder = nil
+        connection.clear()
     }
 
     private func receive(_ state: any DayUiState) {

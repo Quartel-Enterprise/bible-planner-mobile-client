@@ -13,4 +13,11 @@ sealed interface EditNameUiEvent : UiEvent {
             params = emptyMap(),
         )
     }
+
+    // Why: tracked in the ViewModel, only when the dialog leaves without saving.
+    data object OnCancel : EditNameUiEvent {
+        override val analytics: EventAnalytics = EventAnalytics.Track.Manual(
+            AnalyticsEventNames.PROFILE_NAME_EDIT_CANCELLED,
+        )
+    }
 }

@@ -54,6 +54,10 @@ final class LoginScreenModel {
         connection.viewModel?.onEvent(event: event)
     }
 
+    var hasViewModel: Bool {
+        connection.hasViewModel
+    }
+
     func clear() {
         connection.clear()
     }
@@ -80,7 +84,9 @@ final class SwiftUILoginScreen: SwiftUISheetScreen, NativeLoginScreen {
         super.init(
             presenter: NativeSheetPresenter(
                 rootView: LoginView(model: model),
-                onUserDismiss: { model.close(with: LoginUiEventDismissClick.shared) }
+                onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
+                    model.close(with: LoginUiEventDismissClick.shared)
+                }
             ),
             onDispose: model.clear
         )
@@ -101,30 +107,10 @@ enum LoginScreens {
         SwiftUILoginScreen(route: route)
     }
 
+    /// The shared UI draws it as a dialog, so it is a system alert over a clear layer here.
     static func loginWarning(route: LoginWarningNavRoute) -> any NativeSheetScreen {
-        let connection = ViewModelConnection<LoginWarningViewModel> {
-            try NativeViewModels.shared.createLoginWarning(route: route)
-        }
-        let send: (LoginWarningUiEvent) -> Void = { event in connection.viewModel?.onEvent(event: event) }
-        let strings = LoginText(localization: .current())
-        let reason = connection.viewModel.flatMap { LoginWarningReasonKind(rawValue: $0.reason.key) }
-        let content = NativeAlertContent(
-            title: strings.text("warning_title"),
-            message: reason.map(strings.warningMessage) ?? "",
-            actions: [
-                NativeAlertAction(
-                    title: strings.text("not_now"),
-                    style: .cancel,
-                    handler: { send(LoginWarningUiEventOnDismiss.shared) }
-                ),
-                NativeAlertAction(
-                    title: strings.text("log_in"),
-                    isPreferred: true,
-                    handler: { send(LoginWarningUiEventOnLoginClick.shared) }
-                ),
-            ]
-        )
-        return NativeAlertScreen(content: content, onDispose: connection.clear)
+        let model = LoginWarningScreenModel(route: route)
+        return SwiftUISheetScreen(rootView: LoginWarningView(model: model), style: .dialog, onDispose: model.clear)
     }
 
     static func loginSyncNudge() -> any NativeSheetScreen {
@@ -132,7 +118,9 @@ enum LoginScreens {
         return SwiftUISheetScreen(
             rootView: LoginSyncNudgeView(model: model),
             style: .sheet(detents: [.medium()]),
-            onUserDismiss: { model.close(with: LoginSyncNudgeUiEventOnDismiss.shared) },
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
+                model.close(with: LoginSyncNudgeUiEventOnDismiss.shared)
+            },
             onDispose: model.clear
         )
     }

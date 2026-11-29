@@ -8,6 +8,8 @@ final class DeleteAccountScreenModel {
     private(set) var state: DeleteAccountUiState? = nil
     var isErrorShown = false
 
+    /// The dialog's or sheet's own controller, which a message sent as it closes doesn't count as covering the root.
+    @ObservationIgnored weak var screenController: UIViewController?
     @ObservationIgnored private let connection = ViewModelConnection<DeleteAccountViewModel> {
         try NativeViewModels.shared.createDeleteAccount()
     }
@@ -30,6 +32,10 @@ final class DeleteAccountScreenModel {
         connection.viewModel?.onEvent(event: event)
     }
 
+    var hasViewModel: Bool {
+        connection.hasViewModel
+    }
+
     func clear() {
         connection.clear()
     }
@@ -40,7 +46,11 @@ final class DeleteAccountScreenModel {
             isErrorShown = true
         } else if action is DeleteAccountUiActionNotifySuccess {
             let strings = AccountText(localization: NativeLocalization.current())
-            NativeSnackbar.shared.show(text: strings.text("delete_account_success_message"), isDismissible: false)
+            AccountMessage.show(
+                strings.text("delete_account_success_message"),
+                isDismissible: false,
+                besides: screenController
+            )
         }
     }
 }

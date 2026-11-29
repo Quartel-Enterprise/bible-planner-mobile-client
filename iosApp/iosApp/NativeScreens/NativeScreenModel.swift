@@ -28,6 +28,10 @@ final class NativeScreenModel<ViewModel: AnyObject, State, Event> {
         connection.watch { viewModel in [observe(viewModel)] }
     }
 
+    var hasViewModel: Bool {
+        connection.hasViewModel
+    }
+
     func send(_ event: Event) {
         guard let viewModel = connection.viewModel else { return }
         deliver(viewModel, event)

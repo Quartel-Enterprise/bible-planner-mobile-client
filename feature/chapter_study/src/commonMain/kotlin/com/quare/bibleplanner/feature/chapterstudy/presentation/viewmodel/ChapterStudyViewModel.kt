@@ -61,6 +61,7 @@ class ChapterStudyViewModel internal constructor(
     private val pendingVerseFocusStore: PendingVerseFocusStore,
     private val studyUnlockResultStore: StudyUnlockResultStore,
     private val navigator: Navigator,
+    private val loadChapterLabel: LoadChapterLabel,
     route: ChapterStudyNavRoute,
     platform: Platform,
     trackEvent: TrackEvent,
@@ -88,6 +89,7 @@ class ChapterStudyViewModel internal constructor(
             ChapterStudyUiState(
                 bookId = target.bookId,
                 chapterNumber = target.chapterNumber,
+                chapterLabel = null,
                 platform = platform,
                 content = ChapterStudyContentUiState.Loading,
             ),
@@ -96,8 +98,15 @@ class ChapterStudyViewModel internal constructor(
     val stateWatcher: FlowWatcher<ChapterStudyUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
 
     init {
+        viewModelScope.launch { resolveChapterLabel() }
         viewModelScope.launch { openStudy() }
         observeRewardedUnlock()
+    }
+
+    // Why: a label that fails to load stays null, so each UI falls back to its own reference.
+    private suspend fun resolveChapterLabel() {
+        val label = suspendRunCatching { loadChapterLabel(target.bookId, target.chapterNumber) }.getOrNull()
+        uiState.update { it.copy(chapterLabel = label) }
     }
 
     private fun observeRewardedUnlock() {

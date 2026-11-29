@@ -4,7 +4,7 @@ import SwiftUI
 import UIKit
 
 /// Keeps the crop screen's ViewModel for the screen's lifetime, follows its state, decodes the picked photo once, and
-/// shows the message it emits as it closes on the root's snackbar.
+/// shows the message it emits as it closes once the screen is gone and the sheet below it is back.
 @Observable
 final class CropPhotoScreenModel {
     private(set) var state: CropPhotoUiState? = nil
@@ -12,13 +12,15 @@ final class CropPhotoScreenModel {
 
     @ObservationIgnored private let photoDecoder = EncodedPhotoDecoder()
     @ObservationIgnored private let connection: ViewModelConnection<CropPhotoViewModel>
+    /// The message the screen sent as it closes, shown once it is gone.
+    @ObservationIgnored private var closingMessage: String? = nil
 
     init(route: CropPhotoNavRoute) {
         connection = ViewModelConnection { try NativeViewModels.shared.createCropPhoto(route: route) }
         connection.watch { viewModel in
             [
                 viewModel.stateWatcher.observe { [weak self] state in self?.receive(state) },
-                viewModel.actionWatcher.observe { action in Self.handle(action) },
+                viewModel.actionWatcher.observe { [weak self] action in self?.handle(action) },
             ]
         }
     }
@@ -29,6 +31,16 @@ final class CropPhotoScreenModel {
 
     func clear() {
         connection.clear()
+        guard let text = closingMessage else { return }
+        closingMessage = nil
+        // The crop is an entry of its own, not a sheet: the sheet below it (account details) comes back as it goes,
+        // and Compose asks for it only after this screen is disposed, so the message waits a turn, then for that sheet
+        // to be on screen, and shows over it instead of on a snackbar it would cover.
+        DispatchQueue.main.async {
+            NativeSheetPresenter.afterArrivingSheets {
+                AccountMessage.show(text, isDismissible: true, besides: nil)
+            }
+        }
     }
 
     private func receive(_ state: CropPhotoUiState) {
@@ -44,9 +56,9 @@ final class CropPhotoScreenModel {
         }
     }
 
-    /// The screen has closed by the time it reports, so the message goes to the root's snackbar, as in Compose, or to
-    /// the expanded photo it was opened from, which would hide that snackbar and shows it as an alert instead.
-    private static func handle(_ action: any CropPhotoUiAction) {
+    /// The screen is closing as it reports, so the message goes to the expanded photo it was opened from, which shows
+    /// it as an alert, or waits until this screen is disposed (see `clear`).
+    private func handle(_ action: any CropPhotoUiAction) {
         guard let snackbar = action as? CropPhotoUiActionShowSnackbar,
               let message = EditProfileMessageKind(snackbar.message) else { return }
         if let expandedPhoto = EditPhotoSourceScreenModel.openExpandedPhoto {
@@ -54,7 +66,7 @@ final class CropPhotoScreenModel {
             return
         }
         let strings = AccountText(localization: NativeLocalization.current())
-        NativeSnackbar.shared.show(text: strings.editProfileMessage(message), isDismissible: true)
+        closingMessage = strings.editProfileMessage(message)
     }
 }
 

@@ -17,4 +17,8 @@ sealed interface NavigationCommand {
     ) : NavigationCommand
 
     data object NavigateBack : NavigationCommand
+
+    data class NavigateBackFrom(
+        val route: NavKey,
+    ) : NavigationCommand
 }
