@@ -25,7 +25,7 @@ describe('ChatHistoryPane', () => {
               id: 'c2',
               title: 'Seth',
               preview: null,
-              relativeTime: { kind: 'date', count: null, date: { kind: 'days_ago', count: 3, date: null } },
+              relativeTime: { kind: 'older', count: null, date: { kind: 'days_ago', count: 3, date: null } },
             }),
           ],
         }),

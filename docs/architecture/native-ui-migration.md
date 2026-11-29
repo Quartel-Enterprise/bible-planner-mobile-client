@@ -152,6 +152,16 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   sheet instead of a Compose one: `SheetExitAnimationEffect` asks it to slide the sheet away (`dismissSheet`) or back
   (`presentSheet`), and a swipe down sends `OnDismiss`. The speed options and the slider's mapping of a fraction to a
   verse live in `ChapterListeningPlayerViewModel` (`speedOptions`, `OnSeek(fraction)`), so both apps share them.
+- The verse selection panel (`Verse`) is drawn in SwiftUI over the SwiftUI reader. Its entry keeps the
+  `getVerseSelectionPane()` metadata and the shared entry's instant transitions, so `VerseSelectionSceneStrategy` still
+  puts it beside the reader on wide screens, where it fills the pane, and over the reader's bottom on narrow ones.
+  There Compose can't wrap a hosted view's content, so the panel reports its height (home indicator included) through
+  `NativeVerseSelectionHost` and the entry sizes its view to it, at most 90% of the screen, which leaves the reader
+  above it taking the taps that grow the selection. `NativeVerseSelectionScreen.onWideLayoutChange` hands it the
+  shared root's `LocalIsWideLayout`, and on narrow screens it slides in, follows a drag on its grabber and slides away
+  before sending `OnClearSelectionClick`, as the Compose panel does. `stateWatcher` skips the null state, since an
+  emptied selection pops the panel's route. `VerseSelectionUiState.verseNumbersLabel` gives Swift the verses part of
+  the reference ("1-3, 5"), and a copy shows the root's snackbar through `NativeSnackbar`.
 - The book details screen (`BookDetails`) is a root route too. Its synopsis and the day reading complete's reading
   label ("Genesis 1-3, Mark 1", what the study is generated with) come from the shared Compose resources through
   `NativeBookNames.loadSynopsis` and `loadReadingLabel`.
@@ -230,8 +240,10 @@ JS analogue of `RootAppNavDisplay`: it has the stack follow the `Navigator`'s co
 exactly one), tracks the destination on top, and reports the entries as `JsRoute`s: an `id` (a number each route keeps
 while it is on the stack, since a plain `object` route has no readable `toString()` on JS), a `kind` (`"main"`, `"day"`,
 `"delete_notes"`, `"theme"`, `"app_language"`, `"contact_support"`, `"read"`, `"release_notes"`, `"bible_version"`,
-`"edit_plan_start_date"`, `"study_suggestion"`, `"reader_appearance"`, `"annotations"`, `"chat"`, or `"unsupported"` for a
-route the web doesn't draw yet) and the route's arguments in the field named
+`"edit_plan_start_date"`, `"study_suggestion"`, `"reader_appearance"`, `"annotations"`, `"chat"`, `"account_details"`,
+`"rename_device"`, `"edit_profile"`, `"edit_name"`, `"edit_photo_source"`, `"expanded_photo"`, `"logout"`,
+`"delete_account"`, `"delete_all_progress"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's
+arguments in the field named
 after its kind (`JsDayRoute`), which the screen's presenter takes back (`new DayPresenter(route.day)`), so TypeScript
 never builds a route itself. The presenters' ViewModels push and pop through the `Navigator` exactly as on the other
 platforms; the web never reports a wide layout, so the study opens as a screen of its own, as on a phone.
@@ -255,7 +267,7 @@ keeps what the user types and skips the state's echoes of it (`useEchoedText`), 
 browser's date and time inputs that sends the ViewModel's two steps together, and the daily study, the chat and the
 reader open through the back stack. The Profile tab follows the SwiftUI one: every row sends its `UiEvent`, so the
 theme, app language and contact support sheets (`src/features/preferences`, `src/features/contact-support`) open
-through the back stack and the routes the web doesn't draw yet (login, the paywall, the account...) show the
+through the back stack and the routes the web doesn't draw yet (login, the paywall...) show the
 placeholder. The rows the shared state shows or hides per platform (checking for updates, the privacy options, dynamic
 colors in the theme sheet) follow it on JS, and links the ViewModels hand over open in a new tab (`openExternalLink`),
 a `mailto:` one in the email app. A passage opens the reader (`src/features/read`, over `ReadPresenter`): the chapter's
@@ -300,6 +312,19 @@ in the page through the web graph's `InProcessBibleVersionDownloader`, the study
 web reader draws (no reading ruler or focused verse). The plan start date (`src/features/edit-plan-start-date`) is a
 dialog with the browser's date input, closed like the sheets while a screen pushed over it covers it
 (`useIsTopScreen`). Each sheet sends its first dismissal only (`useOnce`), since a second would pop the entry below.
+
+The account routes the Profile tab opens are dialog routes too. Account details (`src/features/account-details`, over
+`AccountDetailsPresenter`) and edit profile (`src/features/edit-profile`) are `SheetDialog`s; the shared sheets close
+themselves and open the next route from their UI rather than their ViewModel, so their presenters pop the route, or
+swap edit profile for the route its ViewModel emits, through the `Navigator`, as SwiftUI does through
+`NativeNavigator`. Sign out, delete all progress, delete account and the rename device and name fields are alert
+dialogs (`src/features/account`'s `AccountAlertDialog`), which show the ViewModel's progress phases instead of their
+actions while it works, and a failure inline while they ask again. A message emitted as a route closes (signed out,
+account deleted, name updated, a failed rename) goes to the app's snackbar (`RootSnackbar`), which outlives the route;
+since a modal dialog hides everything outside it, a dialog that stays open (account details, the expanded photo)
+hosts that snackbar inside itself while it is open. The photo sheet and the expanded photo share
+`ProfilePhotoPresenter` and offer only what the web can finish, the provider's photo and removing the photo: picking a
+new one opens the shared crop route, whose state holds a Compose `ImageBitmap`, so they say it is only in the app.
 
 ### SwiftUI sheets
 
@@ -349,6 +374,12 @@ stays in Compose, since `CropPhotoUiState` holds a Compose `ImageBitmap`. Relati
 `RelativeTime` and `DateRepresentation` through `RelativeDateText` (`Dates.strings`), and a Kotlin `Instant`
 through `NativeDates`.
 
+The verse selection panel's routes take this path too: the delete highlight color dialog is a system alert (its
+color dot is left out, since an alert has no room for one), whose deletion message goes to the root's snackbar
+through `NativeSnackbar`, and the share route (`ShareVerseNavRoute`, as text or as an image) is a page sheet that
+shares the text through the system share sheet. The image composer it opens (`ShareVerseImageNavRoute`) keeps its
+Compose version: its card is a Compose drawing captured to a PNG, and `ShareVerseUiState` holds the photo background
+as a Compose `ImageBitmap`, so the share sheet steps aside while the composer shows and comes back when it closes.
 The reader appearance, day reading complete and update prompt sheets are page sheets this way too; the day reading
 complete and update prompt routes carry values, so `IosNativeSheetEntries` matches them by type, like
 `RenameDeviceNavRoute`. The focused verse option shows only on wide layouts, so `NativeSheetContent` hands the root's

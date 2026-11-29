@@ -1,0 +1,43 @@
+/* Strings of the SwiftUI verse selection panel, its delete color alert and the share sheet. */
+
+/* Selection panel */
+"verse_reference" = "%1$@ %2$ld:%3$@";
+"close" = "Cerrar";
+"save_verses" = "Guardar";
+"saved_verses" = "Guardado";
+"add_note" = "Nota";
+"view_note" = "Ver nota";
+"share" = "Compartir";
+"copy" = "Copiar";
+"copied_to_clipboard" = "Copiado al portapapeles";
+"pro_only" = "Solo en Pro";
+"color_teal" = "Turquesa";
+"color_green" = "Verde";
+"color_yellow" = "Amarillo";
+"color_pink" = "Rosa";
+"color_orange" = "Naranja";
+"color_purple" = "Morado";
+
+/* Custom colors */
+"custom_color" = "Color personalizado";
+"custom_color_hint" = "Mantén pulsado un color personalizado para quitarlo de la paleta";
+"remove_custom_color" = "Quitar de la paleta";
+"hue" = "Tono";
+"lightness" = "Luminosidad";
+"cancel" = "Cancelar";
+"apply_color" = "Aplicar color";
+
+/* Delete color alert */
+"delete_highlight_color_title" = "¿Eliminar este color?";
+"delete_highlight_color_message" = "Puedes quitar el color de la paleta y mantener los resaltados ya hechos con él, o eliminarlo todo.";
+"delete_color_keep_highlights" = "Eliminar color y mantener resaltados";
+"delete_color_and_highlights" = "Eliminar color y resaltados";
+"highlight_color_removed_kept" = "Color quitado de la paleta. Resaltados mantenidos";
+"highlight_color_removed" = "Color personalizado eliminado";
+
+/* Share sheet */
+"share_verse_title" = "Compartir";
+"share_as_text" = "Como texto";
+"share_as_text_description" = "Enviar el pasaje por el menú de compartir del sistema";
+"share_as_image" = "Como imagen";
+"share_as_image_description" = "Tarjeta para Stories y estados de WhatsApp";

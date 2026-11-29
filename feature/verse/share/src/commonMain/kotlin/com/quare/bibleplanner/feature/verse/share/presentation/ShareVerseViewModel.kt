@@ -11,6 +11,7 @@ import com.quare.bibleplanner.core.model.route.PaywallTeaserReason
 import com.quare.bibleplanner.core.model.route.ShareVerseImageNavRoute
 import com.quare.bibleplanner.core.model.route.ShareVerseNavRoute
 import com.quare.bibleplanner.core.plan.domain.usecase.GetReadingStreak
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
@@ -77,6 +78,11 @@ class ShareVerseViewModel internal constructor(
 
     val uiAction: SharedFlow<ShareVerseUiAction>
         field = MutableSharedFlow<ShareVerseUiAction>()
+
+    // Why: SwiftUI can't collect a Flow; it observes the share sheet through these, built only when it asks for them.
+    val stateWatcher: FlowWatcher<ShareVerseUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
+
+    val actionWatcher: FlowWatcher<ShareVerseUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     init {
         loadContent()

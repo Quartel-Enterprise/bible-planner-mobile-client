@@ -87,16 +87,6 @@ class JsChatConversation internal constructor(
 )
 
 /*
- * Why: the shared RelativeTime. kind is "just_now", "minutes_ago" or "hours_ago" (count holds how many), or "date",
- * whose date is worded like the release notes' dates.
- */
-class JsRelativeTime internal constructor(
-    val kind: String,
-    val count: Int?,
-    val date: JsRelativeDate?,
-)
-
-/*
  * Why: React reaches the ChatViewModel through this presenter (the chat has no SwiftUI screen yet), which
  * maps its state to exported types and clears its ViewModelHolder on dispose(), which saves a draft still waiting for
  * its debounce. The ViewModel navigates through the shared back stack (the paywall, the login warning), which

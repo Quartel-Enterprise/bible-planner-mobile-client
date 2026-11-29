@@ -73,6 +73,8 @@ kotlin {
             export(projects.feature.deleteProgress)
             export(projects.core.date)
             export(projects.core.devices)
+            export(projects.feature.verse.selectionMenu)
+            export(projects.feature.verse.share)
             export(projects.feature.bookDetails)
             export(projects.feature.dayReadingComplete)
             export(projects.feature.inAppUpdate)
@@ -149,6 +151,9 @@ kotlin {
                 implementation(projects.feature.verse.annotations)
                 // Why: the AI chat route, which commonMain reaches only through :core:navigation.
                 implementation(projects.feature.chat)
+                // Why: the account details and edit profile routes, which commonMain reaches only through :core:navigation.
+                implementation(projects.feature.accountDetails)
+                implementation(projects.feature.editProfile)
             }
         }
 
@@ -192,6 +197,8 @@ kotlin {
             api(projects.feature.studyUnlock)
             api(projects.feature.addNotesFreeWarning)
             api(projects.feature.congrats)
+            api(projects.feature.verse.selectionMenu)
+            api(projects.feature.verse.share)
 
             // Core
             api(projects.core.books)

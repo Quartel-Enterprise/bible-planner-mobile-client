@@ -41,8 +41,8 @@ describe('relativeTimeText', () => {
   it('words older times as relative dates', () => {
     const date = { kind: 'days_ago', count: 3, date: null }
 
-    expect(relativeTimeText({ kind: 'date', count: null, date }, en, dates, 'en')).toBe('3 days ago')
-    expect(relativeTimeText({ kind: 'date', count: null, date: null }, en, dates, 'en')).toBeNull()
+    expect(relativeTimeText({ kind: 'older', count: null, date }, en, dates, 'en')).toBe('3 days ago')
+    expect(relativeTimeText({ kind: 'older', count: null, date: null }, en, dates, 'en')).toBeNull()
     expect(relativeTimeText({ kind: 'later', count: null, date: null }, en, dates, 'en')).toBeNull()
   })
 })

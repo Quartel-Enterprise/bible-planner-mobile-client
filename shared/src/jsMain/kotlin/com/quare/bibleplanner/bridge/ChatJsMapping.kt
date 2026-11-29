@@ -1,6 +1,5 @@
 package com.quare.bibleplanner.bridge
 
-import com.quare.bibleplanner.core.date.RelativeTime
 import com.quare.bibleplanner.feature.chat.domain.model.ChatSendFailureModel
 import com.quare.bibleplanner.feature.chat.presentation.model.ChatConversationBucket
 import com.quare.bibleplanner.feature.chat.presentation.model.ChatConversationGroupUiModel
@@ -80,29 +79,3 @@ private fun ChatConversationUiModel.toJs(): JsChatConversation = JsChatConversat
     relativeTime = relativeTime.toJs(),
     isActive = isActive,
 )
-
-private fun RelativeTime.toJs(): JsRelativeTime = when (this) {
-    RelativeTime.JustNow -> JsRelativeTime(
-        kind = "just_now",
-        count = null,
-        date = null,
-    )
-
-    is RelativeTime.MinutesAgo -> JsRelativeTime(
-        kind = "minutes_ago",
-        count = minutes,
-        date = null,
-    )
-
-    is RelativeTime.HoursAgo -> JsRelativeTime(
-        kind = "hours_ago",
-        count = hours,
-        date = null,
-    )
-
-    is RelativeTime.OlderThanADay -> JsRelativeTime(
-        kind = "date",
-        count = null,
-        date = representation.toJs(),
-    )
-}

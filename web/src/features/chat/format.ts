@@ -46,7 +46,7 @@ export function relativeTimeText(
       return strings.minutesAgo(count)
     case 'hours_ago':
       return strings.hoursAgo(count)
-    case 'date':
+    case 'older':
       return time.date ? formatRelativeDate(time.date, dates, locale) : null
     default:
       return null

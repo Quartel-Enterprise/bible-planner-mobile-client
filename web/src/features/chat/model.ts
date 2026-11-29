@@ -13,7 +13,7 @@ export interface ChatMessage {
   readonly isFailed: boolean
 }
 
-/** "just_now", "minutes_ago" or "hours_ago" (count holds how many), or "date", worded by date. */
+/** "just_now", "minutes_ago" or "hours_ago" (count holds how many), or "older", worded by date. */
 export interface RelativeTime {
   readonly kind: string
   readonly count: number | null | undefined
