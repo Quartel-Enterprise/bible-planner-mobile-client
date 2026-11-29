@@ -13,3 +13,10 @@ extension Color {
         )
     }
 }
+
+extension Color {
+    /// Builds a color from an ARGB value Kotlin keeps as a `Long`, such as the share card's palette.
+    init(kotlinArgb: Int64) {
+        self.init(kotlinArgb: Int32(truncatingIfNeeded: kotlinArgb))
+    }
+}

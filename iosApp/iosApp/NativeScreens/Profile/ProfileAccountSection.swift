@@ -93,24 +93,32 @@ struct ProfileAccountSection: View {
     }
 }
 
-/// The account's photo: one picked and not uploaded yet, the remote one, or the name's initials.
+/// The account's photo at the size of a row's avatar.
 private struct ProfileAvatar: View {
     let profile: UserProfile
     @ScaledMetric(relativeTo: .headline) private var size: CGFloat = 48
 
     var body: some View {
-        photo
+        ProfileAvatarPhoto(profile: profile, initialsFont: .headline)
             .frame(width: size, height: size)
             .clipShape(Circle())
     }
+}
 
-    @ViewBuilder
-    private var photo: some View {
-        if let data = NativeAvatar.shared.getPhotoData(avatar: profile.avatar), let image = UIImage(data: data) {
+/// The account's photo: one picked and not uploaded yet, the remote one, or the name's initials. Fills the frame its
+/// parent gives it; the parent clips it to its shape.
+struct ProfileAvatarPhoto: View {
+    let profile: UserProfile?
+    let initialsFont: Font
+
+    var body: some View {
+        if let profile, let data = NativeAvatar.shared.getPhotoData(avatar: profile.avatar),
+           let image = UIImage(data: data) {
             Image(uiImage: image)
                 .resizable()
                 .scaledToFill()
-        } else if let url = NativeAvatar.shared.getPhotoUrl(avatar: profile.avatar).flatMap(URL.init(string:)) {
+        } else if let profile,
+                  let url = NativeAvatar.shared.getPhotoUrl(avatar: profile.avatar).flatMap(URL.init(string:)) {
             AsyncImage(url: url) { phase in
                 if let image = phase.image {
                     image
@@ -126,7 +134,7 @@ private struct ProfileAvatar: View {
     }
 
     private var initials: some View {
-        let letters = (profile.displayName ?? "")
+        let letters = (profile?.displayName ?? "")
             .split(separator: " ")
             .prefix(2)
             .compactMap(\.first)
@@ -134,10 +142,11 @@ private struct ProfileAvatar: View {
             Circle().fill(Color.accentColor.gradient)
             if letters.isEmpty {
                 Image(systemName: "person.fill")
+                    .font(initialsFont)
                     .foregroundStyle(.white)
             } else {
                 Text(String(letters).uppercased())
-                    .font(.headline)
+                    .font(initialsFont)
                     .foregroundStyle(.white)
             }
         }

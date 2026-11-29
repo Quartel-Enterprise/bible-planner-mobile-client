@@ -41,14 +41,18 @@ val ReaderFont.fontResource: FontResource?
     }
 
 @Composable
-fun ShareCardFont.toFontFamily(): FontFamily = when (this) {
-    ShareCardFont.LORA -> FontFamily(Font(Res.font.lora))
-    ShareCardFont.PLAYFAIR -> FontFamily(Font(Res.font.playfair_display))
-    ShareCardFont.DM_SERIF -> FontFamily(Font(Res.font.dm_serif_display))
-    ShareCardFont.GARAMOND -> FontFamily(Font(Res.font.eb_garamond))
-    ShareCardFont.CAVEAT -> FontFamily(Font(Res.font.caveat))
-    ShareCardFont.MONTSERRAT -> FontFamily(Font(Res.font.montserrat))
-}
+fun ShareCardFont.toFontFamily(): FontFamily = FontFamily(Font(fontResource))
+
+// Why: the SwiftUI share card registers the same files with Core Text.
+val ShareCardFont.fontResource: FontResource
+    get() = when (this) {
+        ShareCardFont.LORA -> Res.font.lora
+        ShareCardFont.PLAYFAIR -> Res.font.playfair_display
+        ShareCardFont.DM_SERIF -> Res.font.dm_serif_display
+        ShareCardFont.GARAMOND -> Res.font.eb_garamond
+        ShareCardFont.CAVEAT -> Res.font.caveat
+        ShareCardFont.MONTSERRAT -> Res.font.montserrat
+    }
 
 @Composable
 fun displaySerifFontFamily(): FontFamily = FontFamily(Font(Res.font.lora))

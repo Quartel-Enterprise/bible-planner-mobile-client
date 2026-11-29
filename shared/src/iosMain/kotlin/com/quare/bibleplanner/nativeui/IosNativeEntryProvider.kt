@@ -25,6 +25,7 @@ import com.quare.bibleplanner.core.model.route.BookDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.ChapterListeningPlayerNavRoute
 import com.quare.bibleplanner.core.model.route.ChapterStudyNavRoute
 import com.quare.bibleplanner.core.model.route.ChatNavRoute
+import com.quare.bibleplanner.core.model.route.CropPhotoNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.DayStudyNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallNavRoute
@@ -145,6 +146,14 @@ internal class IosNativeEntryProvider(
 
         is ChatNavRoute -> NavEntry(key) {
             NativeChatContent(route = key)
+        }
+
+        is CropPhotoNavRoute -> NavEntry(key) {
+            NativeScreenContent(
+                key = CROP_PHOTO_KEY,
+                createScreen = { screenFactory.createCropPhotoScreen(key) },
+                modifier = Modifier.fillMaxSize(),
+            )
         }
 
         else -> sheetEntries.entryFor(key)
@@ -303,6 +312,7 @@ internal class IosNativeEntryProvider(
         const val CHAPTER_STUDY_KEY = "native_chapter_study_screen"
         const val DAY_STUDY_KEY = "native_day_study_screen"
         const val CHAT_KEY = "native_chat_screen"
+        const val CROP_PHOTO_KEY = "native_crop_photo_screen"
     }
 }
 

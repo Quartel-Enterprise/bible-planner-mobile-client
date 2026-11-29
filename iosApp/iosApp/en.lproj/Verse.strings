@@ -1,4 +1,4 @@
-/* Strings of the SwiftUI verse selection panel, its delete color alert and the share sheet. */
+/* Strings of the SwiftUI verse selection panel, its delete color alert, the share sheet and the image composer. */
 
 /* Selection panel */
 "verse_reference" = "%1$@ %2$ld:%3$@";
@@ -41,3 +41,22 @@
 "share_as_text_description" = "Send the passage through the system share sheet";
 "share_as_image" = "As an image";
 "share_as_image_description" = "A card for Stories and WhatsApp status";
+
+/* Image composer. The streak plural is in Verse.stringsdict. */
+"share_verse_image_title" = "Share as an image";
+"share_typography" = "Typography";
+"share_background" = "Background";
+"share_action" = "Share";
+"app_name" = "Bible Planner";
+"share_add_streak" = "Add streak";
+"share_remove_streak" = "Remove streak";
+"share_remove_watermark" = "Remove mark";
+"share_show_watermark" = "Show mark";
+"share_custom_color" = "Custom color";
+"share_photo_background" = "Photo background";
+"share_download" = "Save image";
+"share_image_saved" = "Image saved";
+"share_image_save_failed" = "Couldn't save the image";
+"share_photo_load_failed" = "Couldn't open this photo";
+"share_pro_only" = "Pro only";
+"share_font_name" = "Font %@";

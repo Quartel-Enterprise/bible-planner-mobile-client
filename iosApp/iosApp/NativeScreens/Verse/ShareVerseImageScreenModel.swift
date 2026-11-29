@@ -1,0 +1,163 @@
+import Observation
+import Photos
+import Shared
+import SwiftUI
+import UIKit
+import UniformTypeIdentifiers
+
+/// A message the composer shows over itself, as the Compose composer shows a snackbar in its sheet.
+enum ShareImageMessage: String {
+    case saved = "share_image_saved"
+    case saveFailed = "share_image_save_failed"
+    case photoLoadFailed = "share_photo_load_failed"
+}
+
+/// Keeps the image composer's ViewModel for the sheet's lifetime, follows its state and actions, decodes the photo
+/// background, loads the card's fonts and logo, and renders the card to the PNG the ViewModel shares or saves.
+@Observable
+final class ShareVerseImageScreenModel {
+    private static let messageDuration: Duration = .seconds(3)
+
+    private(set) var state: ShareVerseUiState? = nil
+    /// The photo background decoded once, for the card and its swatch.
+    private(set) var photo: UIImage? = nil
+    private(set) var logo: UIImage? = nil
+    /// Each share card font's PostScript name once registered, by `ShareCardFont` name.
+    private(set) var fontPostScriptNames: [String: String] = [:]
+    private(set) var message: ShareImageMessage? = nil
+    var isPhotoPickerShown = false
+
+    /// The bytes `photo` was decoded from, so a new state with the same photo doesn't decode it again.
+    @ObservationIgnored private var photoSource: KotlinByteArray? = nil
+    @ObservationIgnored private var messageTask: Task<Void, Never>? = nil
+    @ObservationIgnored private let connection: ViewModelConnection<ShareVerseViewModel>
+
+    init(route: ShareVerseImageNavRoute) {
+        connection = ViewModelConnection { try NativeViewModels.shared.createShareVerseImage(route: route) }
+        connection.watch { viewModel in
+            [
+                viewModel.stateWatcher.observe { [weak self] state in self?.receive(state) },
+                viewModel.actionWatcher.observe { [weak self] action in self?.handle(action) },
+            ]
+        }
+        Task { @MainActor [weak self] in await self?.loadResources() }
+    }
+
+    /// The card can only be captured once its passage loaded and its photo decoded, or it would go without them.
+    var isCaptureReady: Bool {
+        guard let state, state.isReady else { return false }
+        return !(state.background is ShareCardBackgroundUiModelPhoto) || photo != nil
+    }
+
+    func send(_ event: any ShareVerseUiEvent) {
+        connection.viewModel?.onEvent(event: event)
+    }
+
+    func clear() {
+        messageTask?.cancel()
+        connection.clear()
+    }
+
+    /// Renders the card at the screen's scale and hands the PNG to the ViewModel, which shares or saves it.
+    @MainActor
+    func capture(scale: CGFloat, strings: VerseText, toEvent: (KotlinByteArray) -> any ShareVerseUiEvent) {
+        guard isCaptureReady, let state else { return }
+        let card = ShareCardView(
+            state: state,
+            photo: photo,
+            logo: logo,
+            fontPostScriptName: fontPostScriptNames[state.font.name],
+            strings: strings
+        )
+        let renderer = ImageRenderer(content: card)
+        renderer.scale = scale
+        guard let data = renderer.uiImage?.pngData() else { return }
+        send(toEvent(NativeBytes.shared.toByteArray(data: data)))
+    }
+
+    /// Hands the picked image to the ViewModel as a file, as the Compose picker does, nil when cancelled.
+    func receiveLibraryPhoto(_ provider: NSItemProvider?) {
+        isPhotoPickerShown = false
+        guard let provider else {
+            sendPicked(nil)
+            return
+        }
+        provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { [weak self] data, _ in
+            let url = data.flatMap(PickedPhotoFile.write(data:))
+            DispatchQueue.main.async { self?.sendPicked(url) }
+        }
+    }
+
+    private func sendPicked(_ url: URL?) {
+        send(ShareVerseUiEventOnPhotoPicked(file: url.map { NativePhotoPicker.shared.createPickedFile(url: $0) }))
+    }
+
+    @MainActor
+    private func loadResources() async {
+        if let data = try? await NativeShareCard.shared.loadLogo() {
+            logo = UIImage(data: data)
+        }
+        for font in NativeShareCard.shared.fonts {
+            fontPostScriptNames[font.name] = await ReaderFontRegistry.shared.shareCardPostScriptName(for: font.name)
+        }
+    }
+
+    private func receive(_ state: ShareVerseUiState) {
+        self.state = state
+        guard let background = state.background as? ShareCardBackgroundUiModelPhoto else {
+            photo = nil
+            photoSource = nil
+            return
+        }
+        let bytes = background.image.bytes
+        guard bytes !== photoSource else { return }
+        photoSource = bytes
+        photo = UIImage(data: NativeBytes.shared.toData(bytes: bytes))
+        if photo == nil {
+            // The header read but the pixels didn't: the ViewModel falls back to the free card and says so.
+            DispatchQueue.main.async { [weak self] in self?.send(ShareVerseUiEventOnPhotoDecodeFailed.shared) }
+        }
+    }
+
+    private func handle(_ action: any ShareVerseUiAction) {
+        switch action {
+        case let share as ShareVerseUiActionShareImage:
+            // The shared share sheet the Compose composer opens, over the topmost controller (this sheet).
+            ShareUtils_iosKt.shareContent(message: share.content.shareText, imageBytes: share.imageBytes)
+        case let save as ShareVerseUiActionSaveImage:
+            saveToPhotos(NativeBytes.shared.toData(bytes: save.imageBytes))
+        case is ShareVerseUiActionLaunchPhotoPicker:
+            isPhotoPickerShown = true
+        case is ShareVerseUiActionNotifyPhotoLoadFailed:
+            show(.photoLoadFailed)
+        default:
+            // Sharing as text belongs to the first step's sheet.
+            break
+        }
+    }
+
+    /// Adds the PNG to the photo library, asking only for the add-only access the app declares.
+    private func saveToPhotos(_ data: Data) {
+        PHPhotoLibrary.requestAuthorization(for: .addOnly) { [weak self] status in
+            guard status == .authorized || status == .limited else {
+                DispatchQueue.main.async { self?.show(.saveFailed) }
+                return
+            }
+            PHPhotoLibrary.shared().performChanges {
+                PHAssetCreationRequest.forAsset().addResource(with: .photo, data: data, options: nil)
+            } completionHandler: { isSaved, _ in
+                DispatchQueue.main.async { self?.show(isSaved ? .saved : .saveFailed) }
+            }
+        }
+    }
+
+    private func show(_ message: ShareImageMessage) {
+        messageTask?.cancel()
+        self.message = message
+        messageTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: Self.messageDuration)
+            guard !Task.isCancelled else { return }
+            self?.message = nil
+        }
+    }
+}

@@ -5,8 +5,9 @@ import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
-/// Keeps the profile photo ViewModel for the sheet's lifetime, follows its state and actions, and opens the system
-/// photo picker or the camera when it asks.
+/// Keeps the profile photo ViewModel for the screen's lifetime, follows its state and actions, and opens the system
+/// photo picker or the camera when it asks. Serves the photo source sheet, which closes once the photo changes, and
+/// the expanded photo, which stays open under the crop screen and after a change, as their shared routes do.
 @Observable
 final class EditPhotoSourceScreenModel {
     private(set) var state: ProfilePhotoUiState? = nil
@@ -17,12 +18,14 @@ final class EditPhotoSourceScreenModel {
     @ObservationIgnored private var isPickerOnScreen = false
     @ObservationIgnored private var pendingMessage: EditProfileMessageKind? = nil
     @ObservationIgnored private let routeExit = RouteExit()
+    @ObservationIgnored private let staysOpen: Bool
 
     @ObservationIgnored private let connection = ViewModelConnection<ProfilePhotoViewModel> {
         try NativeViewModels.shared.createProfilePhoto()
     }
 
-    init() {
+    init(staysOpen: Bool = false) {
+        self.staysOpen = staysOpen
         connection.watch { viewModel in
             [
                 viewModel.stateWatcher.observe { [weak self] state in self?.state = state },
@@ -93,8 +96,14 @@ final class EditPhotoSourceScreenModel {
 
     private func handle(_ action: any ProfilePhotoUiAction) {
         if let openCrop = action as? ProfilePhotoUiActionOpenCrop {
-            routeExit.leave { NativeNavigator.shared.navigateReplacingTop(route: openCrop.route) }
+            if staysOpen {
+                // The crop screen goes over the expanded photo, which comes back once it closes.
+                NativeNavigator.shared.navigate(route: openCrop.route)
+            } else {
+                routeExit.leave { NativeNavigator.shared.navigateReplacingTop(route: openCrop.route) }
+            }
         } else if action is ProfilePhotoUiActionPhotoChanged {
+            guard !staysOpen else { return }
             routeExit.leave { NativeNavigator.shared.navigateBack() }
         } else if action is ProfilePhotoUiActionLaunchGalleryPicker {
             isPickerOnScreen = true
@@ -109,7 +118,8 @@ final class EditPhotoSourceScreenModel {
 
     private func show(_ message: EditProfileMessageKind?) {
         guard let message else { return }
-        if message.isShownAfterClosing {
+        // The expanded photo stays open over the root, which would hide the root's snackbar.
+        if message.isShownAfterClosing, !staysOpen {
             let strings = AccountText(localization: NativeLocalization.current())
             NativeSnackbar.shared.show(text: strings.editProfileMessage(message), isDismissible: true)
         } else if isPickerOnScreen {
@@ -178,7 +188,7 @@ struct EditPhotoSourceView: View {
 }
 
 /// The system photo picker for one image, returning its item provider or nil when cancelled.
-private struct PhotoLibraryPicker: UIViewControllerRepresentable {
+struct PhotoLibraryPicker: UIViewControllerRepresentable {
     let onFinish: (NSItemProvider?) -> Void
 
     func makeUIViewController(context: Context) -> PHPickerViewController {
@@ -210,7 +220,7 @@ private struct PhotoLibraryPicker: UIViewControllerRepresentable {
 }
 
 /// The system camera, front-facing like the shared screen's, returning the photo or nil when cancelled.
-private struct CameraPicker: UIViewControllerRepresentable {
+struct CameraPicker: UIViewControllerRepresentable {
     let onFinish: (UIImage?) -> Void
 
     func makeUIViewController(context: Context) -> UIImagePickerController {
@@ -249,8 +259,8 @@ private struct CameraPicker: UIViewControllerRepresentable {
     }
 }
 
-/// Writes a picked photo to a temporary JPEG the shared crop screen can read: upright, and no larger than the crop
-/// screen decodes, so an HEIC or a rotated camera photo reads the same as on the other platforms.
+/// Writes a picked photo to a temporary JPEG the crop screen and the share composer can read: upright, and no larger
+/// than the crop screen decodes, so an HEIC or a rotated camera photo reads the same as on the other platforms.
 enum PickedPhotoFile {
     /// The longest side the shared crop screen draws (`MAX_DIMENSION_PX` in `:core:image`'s `ImageBitmapDecoder.kt`).
     private static let maxDimension: CGFloat = 2048

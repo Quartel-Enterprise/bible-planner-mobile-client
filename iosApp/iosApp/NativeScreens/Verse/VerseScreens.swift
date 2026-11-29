@@ -53,7 +53,7 @@ enum VerseScreens {
         model.followState { viewModel, onEach in viewModel.stateWatcher.observe(onEach: onEach) }
         model.followActions { viewModel in
             viewModel.actionWatcher.observe { action in
-                // The image actions come from the composer, which stays in Compose with its own ViewModel.
+                // The image actions come from the composer, which has its own ViewModel and screen model.
                 guard let shareText = action as? ShareVerseUiActionShareText else { return }
                 // The shared share sheet the Compose version opens, over the topmost controller (this sheet).
                 ShareUtils_iosKt.shareContent(message: shareText.content.shareText, imageBytes: nil)
@@ -62,6 +62,17 @@ enum VerseScreens {
         return SwiftUISheetScreen(
             rootView: ShareVerseView(model: model),
             style: .sheet(detents: [.medium()]),
+            onUserDismiss: { model.send(ShareVerseUiEventOnDismiss.shared) },
+            onDispose: model.clear
+        )
+    }
+
+    /// The image composer, stacked on the first step's sheet; a swipe down closes it like its close button.
+    static func shareVerseImage(route: ShareVerseImageNavRoute) -> any NativeSheetScreen {
+        let model = ShareVerseImageScreenModel(route: route)
+        return SwiftUISheetScreen(
+            rootView: ShareVerseImageView(model: model),
+            style: .sheet(detents: [.large()]),
             onUserDismiss: { model.send(ShareVerseUiEventOnDismiss.shared) },
             onDispose: model.clear
         )

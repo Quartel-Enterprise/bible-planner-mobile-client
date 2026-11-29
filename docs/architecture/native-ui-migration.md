@@ -24,8 +24,9 @@ platform after each one.
    state carries, such as a picked photo, is an `EncodedImage` (`:core:image`): its encoded bytes and upright size,
    read by `ReadEncodedImage`, which refuses files over a size limit. Each UI decodes it into its own image type, once
    per screen: Compose with `rememberDecodedImage` (decoding, ready or failed), which caps it at 2048 px off the main
-   thread. The ViewModel only read the header, so a screen whose decode fails sends the ViewModel an
-   `On…DecodeFailed` event to fall back. Pixel work such as the avatar crop goes through `AvatarImageCropper`, which
+   thread; SwiftUI with `UIImage(data:)` over the bytes `NativeBytes` hands it as `Data`, keyed by the byte array so a
+   new state with the same photo doesn't decode it again. The ViewModel only read the header, so a screen whose decode
+   fails sends the ViewModel an `On…DecodeFailed` event to fall back. Pixel work such as the avatar crop goes through `AvatarImageCropper`, which
    takes and returns bytes.
    `:core:presentation` holds the bridge Swift and JS use to reach them (`FlowWatcher`, `Watch`, `ViewModelHolder`,
    see Blitz Split's [state management](https://github.com/Quartel-Enterprise/blitz-split-client/blob/main/docs/architecture/state-management.md#the-bridge)).
@@ -432,18 +433,29 @@ ViewModel (account details, edit profile, the photo sheet, the name dialog); the
 through `NativeNavigator` (`:shared` `iosMain`). A message emitted as the route closes (signed out, account deleted,
 name updated) goes to the root's snackbar through `NativeSnackbar`, with the text Swift resolved; one the route
 stays open for shows as an alert in it. The photo sheet opens the system photo picker or camera and writes the photo
-to a JPEG file, which `NativePhotoPicker` turns into the `PlatformFile` the shared crop route reads: the crop screen
-keeps its Compose version for now, though `CropPhotoUiState` holds the photo as an `EncodedImage` a SwiftUI version
-can draw. Relative times and dates read
+to a JPEG file, which `NativePhotoPicker` turns into the `PlatformFile` the shared crop route reads. The crop screen
+(`CropPhotoNavRoute`) is a full-screen SwiftUI entry over `CropPhotoViewModel`: it draws the photo with the
+ViewModel's zoom, pan and orientation in the order of the Compose graphics layer, reports its viewport and each
+gesture step in points (the cropper only needs one unit throughout), and reads the zoom range and the cover scale
+through `NativeCropPhoto`, since the range is generic and `:core:image` isn't exported. The expanded photo
+(`ExpandedPhotoNavRoute`) is a `.dialog` over the blurred screens below, sharing the photo sheet's
+`EditPhotoSourceScreenModel` with `staysOpen`: it pushes the crop route instead of replacing itself, stays open after
+a change, and shows every message as an alert in itself, since the root's snackbar would sit under it. Relative times and dates read
 `RelativeTime` and `DateRepresentation` through `RelativeDateText` (`Dates.strings`), and a Kotlin `Instant`
 through `NativeDates`.
 
 The verse selection panel's routes take this path too: the delete highlight color dialog is a system alert (its
 color dot is left out, since an alert has no room for one), whose deletion message goes to the root's snackbar
 through `NativeSnackbar`, and the share route (`ShareVerseNavRoute`, as text or as an image) is a page sheet that
-shares the text through the system share sheet. The image composer it opens (`ShareVerseImageNavRoute`) keeps its
-Compose version: its card is a Compose drawing captured to a PNG (the photo background is an `EncodedImage` a SwiftUI
-version can draw), so the share sheet steps aside while the composer shows and comes back when it closes.
+shares the text through the system share sheet. The image composer it opens (`ShareVerseImageNavRoute`) is a page
+sheet stacked on it, over its own `ShareVerseViewModel` (`NativeViewModels.createShareVerseImage`). One SwiftUI view,
+`ShareCardView`, draws the preview and, through `ImageRenderer` at the screen's scale, the PNG the ViewModel shares
+or saves, so the image matches what the user approved. The card reads its palette from the shared
+`ShareCardBackgroundUiModel.toColors()` (ARGB values the Compose palette maps too) and its fonts and watermark logo
+from the shared Compose resources through `NativeShareCard`, registered with Core Text by `ReaderFontRegistry`. Each
+share card font ships only its regular face, so the passage's italic is slanted as Compose synthesises it. Sharing
+goes through the same iOS `shareContent` as Compose; saving adds the PNG to the photo library with add-only access,
+and the composer shows its messages over itself.
 The reader appearance, day reading complete and update prompt sheets are page sheets this way too; the day reading
 complete and update prompt routes carry values, so `IosNativeSheetEntries` matches them by type, like
 `RenameDeviceNavRoute`. The focused verse option shows only on wide layouts, so `NativeSheetContent` hands the root's
