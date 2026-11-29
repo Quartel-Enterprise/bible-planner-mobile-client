@@ -225,12 +225,23 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
                 }
             case let player as NativeListeningPlayerScreen:
                 let controller = player.viewController
-                guard controller.parent == nil else { continue }
-                addChild(controller)
-                controller.view.frame = CGRect(x: 0, y: 0, width: 1, height: 1)
-                controller.view.isUserInteractionEnabled = false
-                view.addSubview(controller.view)
-                controller.didMove(toParent: self)
+                if controller.parent == nil {
+                    // It presents its sheet once its view is on screen, unless asked to step aside first.
+                    addChild(controller)
+                    controller.view.frame = CGRect(x: 0, y: 0, width: 1, height: 1)
+                    controller.view.isUserInteractionEnabled = false
+                    view.addSubview(controller.view)
+                    controller.didMove(toParent: self)
+                    record.isSheetPresented = true
+                }
+                // Steps aside under a page pushed over it and comes back, as `SheetExitAnimationEffect` has it.
+                if overlay.isShown, !record.isSheetPresented {
+                    record.isSheetPresented = true
+                    player.presentSheet()
+                } else if !overlay.isShown, record.isSheetPresented {
+                    record.isSheetPresented = false
+                    player.dismissSheet {}
+                }
             default:
                 continue
             }

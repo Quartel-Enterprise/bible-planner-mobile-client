@@ -33,9 +33,12 @@ fun <T : Any> List<T>.toRootLayout(
                 isShown = isShown,
             )
         } else {
+            // Why: as the scene strategies, which only pair an entry with the one right below it.
+            val isRightAboveLastPage = index > 0 && !isOverlay(routeOf(get(index - 1)))
             pages.addPageEntry(
                 entry = entry,
                 isWide = isWide,
+                canJoinLastPage = isRightAboveLastPage,
                 routeOf = routeOf,
             )
         }
@@ -49,10 +52,11 @@ fun <T : Any> List<T>.toRootLayout(
 private fun <T : Any> MutableList<RootPage<T>>.addPageEntry(
     entry: T,
     isWide: Boolean,
+    canJoinLastPage: Boolean,
     routeOf: (T) -> NavKey,
 ) {
     val route = routeOf(entry)
-    val last = lastOrNull()
+    val last = lastOrNull()?.takeIf { canJoinLastPage }
     val lastMain = last?.main?.let(routeOf)
     val besideLast = last?.takeIf { page -> isWide && page.detail == null && page.panel == null }
     val isStudyOfLast = (route is DayStudyNavRoute && lastMain is DayNavRoute) ||
@@ -60,7 +64,7 @@ private fun <T : Any> MutableList<RootPage<T>>.addPageEntry(
     when {
         besideLast != null && isStudyOfLast -> this[lastIndex] = besideLast.copy(detail = entry)
 
-        route is VerseSelectionNavRoute && addSelectionPanel(entry, routeOf) -> Unit
+        route is VerseSelectionNavRoute && canJoinLastPage && addSelectionPanel(entry, routeOf) -> Unit
 
         else -> add(
             RootPage(
