@@ -9,7 +9,10 @@ class DecodedImageTest {
     @Test
     fun `GIVEN a ready image WHEN reading its bitmap THEN returns the decoded bitmap`() {
         // Given
-        val bitmap = ImageBitmap(width = 1, height = 1)
+        val bitmap = ImageBitmap(
+            width = 1,
+            height = 1,
+        )
         val image: DecodedImage = DecodedImage.Ready(bitmap)
 
         // When
