@@ -17,7 +17,7 @@ function fakeEvents() {
 function fakeNameEvents() {
   return {
     handleSave: vi.fn<(name: string) => void>(),
-    handleDismiss: vi.fn<() => void>(),
+    handleCancel: vi.fn<() => void>(),
   } satisfies EditNameEvents
 }
 
@@ -80,6 +80,7 @@ describe('EditNameContent', () => {
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
 
-    expect(events.handleDismiss).toHaveBeenCalledOnce()
+    expect(events.handleCancel).toHaveBeenCalledOnce()
+    expect(events.handleSave).not.toHaveBeenCalled()
   })
 })

@@ -22,13 +22,14 @@ class JsBookDetailsRoute internal constructor(
 /*
  * Why: TypeScript can't use the sealed BookDetailsUiState, a BookGroup or a Kotlin List, so the book crosses as plain
  * values: bookId is the BookId name and groupKey the BookGroup key, which loadBookNames() and loadBookTitles() name,
- * and progress the read share from 0 to 1.
+ * progress the read share from 0 to 1, and readPercentage the whole percentage the other UIs show.
  */
 class JsBookDetailsState internal constructor(
     val bookId: String,
     val groupKey: String,
     val chapters: Array<JsBookChapter>,
     val progress: Double,
+    val readPercentage: Int,
     val readChaptersCount: Int,
     val totalChaptersCount: Int,
     val areAllChaptersRead: Boolean,

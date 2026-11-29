@@ -26,6 +26,7 @@ function aState(overrides: Partial<BookDetailsState> = {}): BookDetailsState {
       { number: 4, isRead: false },
     ],
     progress: 0.25,
+    readPercentage: 25,
     readChaptersCount: 1,
     totalChaptersCount: 4,
     areAllChaptersRead: false,
@@ -124,10 +125,16 @@ describe('BookDetailsContent', () => {
   })
 
   it('offers to mark all as unread once every chapter is read', () => {
-    renderContent(aState({ areAllChaptersRead: true, readChaptersCount: 4, progress: 1 }))
+    renderContent(aState({ areAllChaptersRead: true, readChaptersCount: 4, progress: 1, readPercentage: 100 }))
 
     expect(screen.getByRole('button', { name: 'Mark All as Unread' })).toBeTruthy()
     expect(screen.getByRole('region', { name: 'Reading Progress' }).textContent).toContain('100%')
+  })
+
+  it("shows the ViewModel's percentage rather than working out its own", () => {
+    renderContent(aState({ readChaptersCount: 1, totalChaptersCount: 3, progress: 1 / 3, readPercentage: 33 }))
+
+    expect(screen.getByRole('region', { name: 'Reading Progress' }).textContent).toContain('33%')
   })
 
   it('shows its strings in the provider locale', () => {

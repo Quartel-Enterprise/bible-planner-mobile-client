@@ -16,6 +16,8 @@ export interface BookDetailsState {
   readonly chapters: readonly BookChapter[]
   /** The read share, from 0 to 1. */
   readonly progress: number
+  /** The whole read percentage, from 0 to 100, as the ViewModel rounds it for every UI. */
+  readonly readPercentage: number
   readonly readChaptersCount: number
   readonly totalChaptersCount: number
   readonly areAllChaptersRead: boolean

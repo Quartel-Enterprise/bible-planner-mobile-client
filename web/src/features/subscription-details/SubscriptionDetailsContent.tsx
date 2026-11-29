@@ -75,8 +75,8 @@ function DetailsBody({ state }: { state: SubscriptionDetailsState | null }) {
 }
 
 /**
- * The Pro subscription's details: its plan, when it was bought and renews or expires, and where. The ViewModel only
- * reads the subscription, so Close, Escape and a click outside pop the route through the presenter.
+ * The Pro subscription's details: its plan, when it was bought and renews or expires, and where. Close, Escape and a
+ * click outside send the ViewModel its dismissal, which it tracks before popping the route.
  */
 export function SubscriptionDetailsContent({
   state,

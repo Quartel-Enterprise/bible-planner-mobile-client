@@ -6,9 +6,12 @@ Captures the user closing the subscription details dialog, which a Pro user open
 
 ## When it fires
 
-User closes the subscription details dialog (its close button, a tap outside it, system back, or a swipe down on the
-iOS sheet). Once per dialog: a second close the same dialog reports (its close button and its dismiss request) is
-ignored.
+User closes the subscription details dialog (its close button, a tap outside it, system back, a swipe down on the
+iOS sheet, or Escape on the web). Once per dialog: a second close the same dialog reports (its close button and its
+dismiss request) is ignored.
+
+Fires on every UI: the Compose dialog, Android's native dialog, the SwiftUI sheet and the React web app's dialog
+(`SubscriptionDetailsPresenter.handleClose`) all send `SubscriptionDetailsUiEvent.Dismiss`.
 
 ## Trigger source
 

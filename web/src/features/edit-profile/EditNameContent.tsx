@@ -24,7 +24,7 @@ export function EditNameContent({ state, events }: { state: EditNameState | null
         events.handleSave(name)
       }}
       onCancel={() => {
-        events.handleDismiss()
+        events.handleCancel()
       }}
     />
   )
