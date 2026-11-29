@@ -4,11 +4,17 @@ import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.core.model.route.AnnotationsNavRoute
 import com.quare.bibleplanner.core.model.route.AppLanguageNavRoute
 import com.quare.bibleplanner.core.model.route.BibleVersionSelectorRoute
+import com.quare.bibleplanner.core.model.route.BookDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.ContactSupportNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
+import com.quare.bibleplanner.core.model.route.DayReadingCompleteNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteNotesRoute
+import com.quare.bibleplanner.core.model.route.DeleteVersionNavRoute
+import com.quare.bibleplanner.core.model.route.DonationNavRoute
 import com.quare.bibleplanner.core.model.route.EditPlanStartDateNavRoute
 import com.quare.bibleplanner.core.model.route.MainNavRoute
+import com.quare.bibleplanner.core.model.route.PendingBibleUpdatesNavRoute
+import com.quare.bibleplanner.core.model.route.PixQrNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.ReaderAppearanceNavRoute
 import com.quare.bibleplanner.core.model.route.ReleaseNotesNavRoute
@@ -47,9 +53,18 @@ private fun NavKey.toJsRoute(id: String): JsRoute = JsRoute(
         StudySuggestionNavRoute -> "study_suggestion"
         ReaderAppearanceNavRoute -> "reader_appearance"
         AnnotationsNavRoute -> "annotations"
+        is BookDetailsNavRoute -> "book_details"
+        is DayReadingCompleteNavRoute -> "day_reading_complete"
+        PendingBibleUpdatesNavRoute -> "pending_bible_updates"
+        is DeleteVersionNavRoute -> "delete_version"
+        DonationNavRoute -> "donation"
+        PixQrNavRoute -> "pix_qr"
         else -> "unsupported"
     },
     day = (this as? DayNavRoute)?.let(::JsDayRoute),
     deleteNotes = (this as? DeleteNotesRoute)?.let(::JsDeleteNotesRoute),
     read = (this as? ReadNavRoute)?.let(::JsReadRoute),
+    bookDetails = (this as? BookDetailsNavRoute)?.let(::JsBookDetailsRoute),
+    dayReadingComplete = (this as? DayReadingCompleteNavRoute)?.let(::JsDayReadingCompleteRoute),
+    deleteVersion = (this as? DeleteVersionNavRoute)?.let(::JsDeleteVersionRoute),
 )

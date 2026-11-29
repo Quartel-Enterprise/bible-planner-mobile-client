@@ -20,6 +20,13 @@ import { StudySuggestionDialog } from '@/features/study-suggestion/StudySuggesti
 import { NavigationHost, type ScreenControls } from '@/navigation/NavigationHost'
 import { UnsupportedRouteScreen } from '@/navigation/UnsupportedRouteScreen'
 import { useHistorySync } from '@/navigation/useHistorySync'
+import { BookDetailsScreen } from '@/features/book-details/BookDetailsScreen'
+import { DayReadingCompleteDialog } from '@/features/day-reading-complete/DayReadingCompleteDialog'
+import { PendingBibleUpdatesDialog } from '@/features/bible-version/PendingBibleUpdatesDialog'
+import { DeleteVersionDialog } from '@/features/delete-version/DeleteVersionDialog'
+import { DonationDialog } from '@/features/donation/DonationDialog'
+import { PixQrDialog } from '@/features/donation/PixQrDialog'
+import { RootSnackbarProvider } from '@/components/RootSnackbar'
 
 function renderScreen(route: JsRoute, controls: ScreenControls) {
   if (route.kind === 'main') return <MainScreen />
@@ -27,6 +34,7 @@ function renderScreen(route: JsRoute, controls: ScreenControls) {
   if (route.kind === 'read' && route.read) return <ReadScreen route={route.read} />
   if (route.kind === 'release_notes') return <ReleaseNotesScreen />
   if (route.kind === 'annotations') return <AnnotationsScreen />
+  if (route.kind === 'book_details' && route.bookDetails) return <BookDetailsScreen route={route.bookDetails} />
   return <UnsupportedRouteScreen onBack={controls.onBack} />
 }
 
@@ -39,6 +47,13 @@ function renderDialog(route: JsRoute) {
   if (route.kind === 'edit_plan_start_date') return <EditPlanStartDateDialog />
   if (route.kind === 'study_suggestion') return <StudySuggestionDialog />
   if (route.kind === 'reader_appearance') return <ReaderAppearanceDialog />
+  if (route.kind === 'day_reading_complete' && route.dayReadingComplete) {
+    return <DayReadingCompleteDialog route={route.dayReadingComplete} />
+  }
+  if (route.kind === 'pending_bible_updates') return <PendingBibleUpdatesDialog />
+  if (route.kind === 'delete_version' && route.deleteVersion) return <DeleteVersionDialog route={route.deleteVersion} />
+  if (route.kind === 'donation') return <DonationDialog />
+  if (route.kind === 'pix_qr') return <PixQrDialog />
   return null
 }
 
@@ -56,13 +71,15 @@ export function App() {
   }, [navigation])
   return (
     <AppPreferencesProvider>
-      <div className="min-h-svh bg-background text-foreground">
-        {navigation && stack ? (
-          <NavigationHost stack={stack} renderScreen={renderScreen} renderDialog={renderDialog} onBack={onBack} />
-        ) : (
-          <LoadingState />
-        )}
-      </div>
+      <RootSnackbarProvider>
+        <div className="min-h-svh bg-background text-foreground">
+          {navigation && stack ? (
+            <NavigationHost stack={stack} renderScreen={renderScreen} renderDialog={renderDialog} onBack={onBack} />
+          ) : (
+            <LoadingState />
+          )}
+        </div>
+      </RootSnackbarProvider>
     </AppPreferencesProvider>
   )
 }

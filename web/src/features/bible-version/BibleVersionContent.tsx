@@ -9,8 +9,9 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useMessages } from '@/i18n/I18nProvider'
 import { useOnce } from '@/lib/useOnce'
 import { cn } from '@/lib/utils'
-import { abbreviation, languageName, statusText } from './format'
+import { languageName, statusText } from './format'
 import type { BibleVersion, BibleVersionEvents, BibleVersionsState } from './model'
+import { VersionAbbreviation } from './VersionAbbreviation'
 
 function ActionButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (
@@ -103,15 +104,7 @@ function VersionRow({ version, events }: { version: BibleVersion; events: BibleV
     <div className={cn('flex items-center gap-2 px-3 py-2', version.isSelected && 'bg-primary/10')}>
       <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
         <RadioGroupItem value={version.id} />
-        <span
-          aria-hidden
-          className={cn(
-            'flex size-9 shrink-0 items-center justify-center rounded-[10px] text-xs font-semibold',
-            version.isSelected ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground',
-          )}
-        >
-          {abbreviation(version.id)}
-        </span>
+        <VersionAbbreviation versionId={version.id} isSelected={version.isSelected} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className={cn(version.isSelected && 'font-semibold')}>{version.name}</span>
           <span className={cn('text-xs', isUpdate ? 'font-semibold text-primary' : 'text-muted-foreground')}>

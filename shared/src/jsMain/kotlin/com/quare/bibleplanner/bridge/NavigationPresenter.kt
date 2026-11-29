@@ -6,8 +6,10 @@ import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.navigation.AppBackStack
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteNotesRoute
+import com.quare.bibleplanner.core.model.route.PendingBibleUpdatesNavRoute
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackDestination
+import com.quare.bibleplanner.feature.bibleversion.domain.usecase.ShouldShowBibleUpdatePromptUseCase
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -19,8 +21,9 @@ import org.koin.mp.KoinPlatform
  * Why: TypeScript can't use the sealed NavKey, so each back stack entry crosses as plain values. id tells entries
  * apart (stable while the route stays on the stack), and kind is "main", "day", "delete_notes", "theme",
  * "app_language", "contact_support", "read", "release_notes", "bible_version", "edit_plan_start_date",
- * "study_suggestion", "reader_appearance", "annotations", or "unsupported" for a route the web doesn't draw yet. The
- * route's arguments come in the field named after its kind, null for the other kinds.
+ * "study_suggestion", "reader_appearance", "annotations", "book_details", "day_reading_complete",
+ * "pending_bible_updates", "delete_version", "donation", "pix_qr", or "unsupported" for a route the web doesn't draw
+ * yet. The route's arguments come in the field named after its kind, null for the other kinds.
  */
 class JsRoute internal constructor(
     val id: String,
@@ -28,6 +31,9 @@ class JsRoute internal constructor(
     val day: JsDayRoute?,
     val deleteNotes: JsDeleteNotesRoute?,
     val read: JsReadRoute?,
+    val bookDetails: JsBookDetailsRoute?,
+    val dayReadingComplete: JsDayReadingCompleteRoute?,
+    val deleteVersion: JsDeleteVersionRoute?,
 )
 
 /*
@@ -53,7 +59,8 @@ class JsDeleteNotesRoute internal constructor(
  * Why: the web's host of the shared back stack, the JS analogue of RootAppNavDisplay: it has AppBackStack follow the
  * Navigator's commands, so the presenters' ViewModels navigate as they do on the other platforms, and reports the
  * entries for React to draw. Only one host per page follows the commands, so React keeps exactly one of these, and
- * dispose() stops following them. The web never reports a wide layout, so the study opens as a screen of its own.
+ * dispose() stops following them. The web never reports a wide layout, so the study opens as a screen of its own. It
+ * also opens the pending Bible updates prompt when there are new revisions to offer, as the Compose root does.
  */
 class NavigationPresenter {
     private val koin = KoinPlatform.getKoin()
@@ -69,6 +76,15 @@ class NavigationPresenter {
                 .map { entries -> entries.last() }
                 .distinctUntilChanged()
                 .collect(trackDestination::invoke)
+        }
+        promptPendingBibleUpdates(navigator)
+    }
+
+    // Why: what PendingBibleUpdatesPromptOverlay does in the Compose root, once per page.
+    private fun promptPendingBibleUpdates(navigator: Navigator) {
+        val shouldShowBibleUpdatePrompt = koin.get<ShouldShowBibleUpdatePromptUseCase>()
+        scope.launch {
+            if (shouldShowBibleUpdatePrompt()) navigator.navigate(PendingBibleUpdatesNavRoute)
         }
     }
 

@@ -57,6 +57,22 @@ internal class DeleteVersionViewModelTest {
         }
 
     @Test
+    fun `GIVEN a slow deletion WHEN watching the state THEN reports the confirmation and then the loading state`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            val states = mutableListOf<DeleteVersionUiState>()
+            val watch = viewModel.stateWatcher.observe { states += it }
+
+            // When
+            viewModel.onEvent(DeleteVersionUiEvent.OnConfirmDelete)
+
+            // Then
+            assertEquals(listOf(DeleteVersionUiState.Idle, DeleteVersionUiState.Loading), states)
+            watch.cancel()
+        }
+
+    @Test
     fun `GIVEN a downloaded version WHEN the deletion finishes THEN deletes it tracks it and closes`() =
         runTest(testDispatcher) {
             // Given
