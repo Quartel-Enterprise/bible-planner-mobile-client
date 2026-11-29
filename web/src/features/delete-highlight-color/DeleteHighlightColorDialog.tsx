@@ -1,7 +1,7 @@
 import { DeleteHighlightColorPresenter, type JsDeleteHighlightColorRoute } from 'bibleplanner-shared'
 
-import { useShowAppSnackbar } from '@/components/AppSnackbar'
 import { useAction, usePresenter } from '@/bridge/usePresenter'
+import { useShowAppSnackbar } from '@/components/AppSnackbar'
 import { useMessages } from '@/i18n/I18nProvider'
 import { DeleteHighlightColorContent } from './DeleteHighlightColorContent'
 
