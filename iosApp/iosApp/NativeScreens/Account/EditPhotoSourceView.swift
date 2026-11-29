@@ -5,9 +5,41 @@ import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
+/// What differs between the two screens over the profile photo ViewModel, passed in as the shared entries pass their
+/// navigation callbacks: the photo source sheet replaces itself with the crop screen, closes once the photo changes
+/// and leaves its closing messages to the root, and the expanded photo pushes the crop screen, stays open after a
+/// change and shows every message in itself.
+struct PhotoScreenStrategy {
+    /// Opens the crop screen the ViewModel asks for; `exit` leaves this screen's route at most once.
+    let openCrop: (_ action: ProfilePhotoUiActionOpenCrop, _ exit: RouteExit) -> Void
+    let onPhotoChanged: (_ exit: RouteExit) -> Void
+    /// Shows a message that outlives the screen, given the screen's own controller; nil shows it in the screen.
+    let showClosingMessage: ((_ text: String, _ screen: UIViewController?) -> Void)?
+
+    static let photoSource = PhotoScreenStrategy(
+        openCrop: { action, exit in
+            exit.leave { NativeNavigator.shared.navigateReplacingTop(route: action.route) }
+        },
+        onPhotoChanged: { exit in
+            exit.leave { NativeNavigator.shared.navigateBack() }
+        },
+        showClosingMessage: { text, screen in
+            AccountMessage.show(text, isDismissible: true, besides: screen)
+        }
+    )
+
+    /// The crop screen goes over the expanded photo, which comes back once it closes; the root's snackbar would sit
+    /// under the expanded photo, so it shows its messages itself.
+    static let expandedPhoto = PhotoScreenStrategy(
+        openCrop: { action, _ in NativeNavigator.shared.navigate(route: action.route) },
+        onPhotoChanged: { _ in },
+        showClosingMessage: nil
+    )
+}
+
 /// Keeps the profile photo ViewModel for the screen's lifetime, follows its state and actions, and opens the system
-/// photo picker or the camera when it asks. Serves the photo source sheet, which closes once the photo changes, and
-/// the expanded photo, which stays open under the crop screen and after a change, as their shared routes do.
+/// photo picker or the camera when it asks; `PhotoScreenStrategy` holds what the photo source sheet and the expanded
+/// photo do differently.
 @Observable
 final class EditPhotoSourceScreenModel {
     private(set) var state: ProfilePhotoUiState? = nil
@@ -20,20 +52,18 @@ final class EditPhotoSourceScreenModel {
     /// The dialog's or sheet's own controller, which a message sent as it closes doesn't count as covering the root.
     @ObservationIgnored weak var screenController: UIViewController?
     @ObservationIgnored private let routeExit = RouteExit()
-    @ObservationIgnored private let staysOpen: Bool
+    @ObservationIgnored private let strategy: PhotoScreenStrategy
 
     @ObservationIgnored private let connection = ViewModelConnection<ProfilePhotoViewModel> {
         try NativeViewModels.shared.createProfilePhoto()
     }
 
     /// The expanded photo while its route is on the back stack, which the crop screen it opens hands its message to.
-    private(set) static weak var openExpandedPhoto: EditPhotoSourceScreenModel?
+    /// Set by the screen that builds it, and cleared when it goes away.
+    static weak var openExpandedPhoto: EditPhotoSourceScreenModel?
 
-    init(staysOpen: Bool = false) {
-        self.staysOpen = staysOpen
-        if staysOpen {
-            Self.openExpandedPhoto = self
-        }
+    init(strategy: PhotoScreenStrategy) {
+        self.strategy = strategy
         connection.watch { viewModel in
             [
                 viewModel.stateWatcher.observe { [weak self] state in self?.state = state },
@@ -112,15 +142,9 @@ final class EditPhotoSourceScreenModel {
 
     private func handle(_ action: any ProfilePhotoUiAction) {
         if let openCrop = action as? ProfilePhotoUiActionOpenCrop {
-            if staysOpen {
-                // The crop screen goes over the expanded photo, which comes back once it closes.
-                NativeNavigator.shared.navigate(route: openCrop.route)
-            } else {
-                routeExit.leave { NativeNavigator.shared.navigateReplacingTop(route: openCrop.route) }
-            }
+            strategy.openCrop(openCrop, routeExit)
         } else if action is ProfilePhotoUiActionPhotoChanged {
-            guard !staysOpen else { return }
-            routeExit.leave { NativeNavigator.shared.navigateBack() }
+            strategy.onPhotoChanged(routeExit)
         } else if action is ProfilePhotoUiActionLaunchGalleryPicker {
             isPickerOnScreen = true
             isPhotoPickerShown = true
@@ -134,10 +158,9 @@ final class EditPhotoSourceScreenModel {
 
     private func show(_ message: EditProfileMessageKind?) {
         guard let message else { return }
-        // The expanded photo stays open over the root, which would hide the root's snackbar.
-        if message.isShownAfterClosing, !staysOpen {
+        if message.isShownAfterClosing, let showClosingMessage = strategy.showClosingMessage {
             let strings = AccountText(localization: NativeLocalization.current())
-            AccountMessage.show(strings.editProfileMessage(message), isDismissible: true, besides: screenController)
+            showClosingMessage(strings.editProfileMessage(message), screenController)
         } else if isPickerOnScreen {
             pendingMessage = message
         } else {

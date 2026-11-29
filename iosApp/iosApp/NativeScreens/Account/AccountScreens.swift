@@ -48,7 +48,7 @@ enum AccountScreens {
     }
 
     static func editPhotoSource() -> any NativeSheetScreen {
-        let model = EditPhotoSourceScreenModel()
+        let model = EditPhotoSourceScreenModel(strategy: .photoSource)
         let screen = SwiftUISheetScreen(
             rootView: EditPhotoSourceView(model: model),
             style: .sheet(detents: [.medium()]),
@@ -62,7 +62,8 @@ enum AccountScreens {
     /// The shared UI draws it as a full screen dialog; it stays open under the crop screen and after a change, and
     /// closes itself through the navigator, as the shared entry does.
     static func expandedPhoto() -> any NativeSheetScreen {
-        let model = EditPhotoSourceScreenModel(staysOpen: true)
+        let model = EditPhotoSourceScreenModel(strategy: .expandedPhoto)
+        EditPhotoSourceScreenModel.openExpandedPhoto = model
         return SwiftUISheetScreen(
             rootView: ExpandedPhotoView(model: model),
             style: .dialog,
