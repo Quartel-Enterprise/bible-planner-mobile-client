@@ -5,6 +5,8 @@ import SwiftUI
 /// Keeps the delete notes ViewModel for the dialog's lifetime.
 @Observable
 final class DeleteNotesScreenModel {
+    /// The notes are deleted before the route closes, so the layer says so instead of blocking taps unseen.
+    private(set) var isDeleting = false
     private var alertAnswer = AlertAnswer()
 
     @ObservationIgnored private let route: DeleteNotesRoute
@@ -25,12 +27,10 @@ final class DeleteNotesScreenModel {
 
     func send(_ event: any DeleteNotesUiEvent) {
         alertAnswer.answer()
-        guard let viewModel = connection.viewModel else {
-            // Without a ViewModel nothing would pop the route, and its clear layer would stay over the screen.
-            NativeNavigator.shared.navigateBackFrom(route: route)
-            return
+        connection.send(orLeave: route) { viewModel in
+            self.isDeleting = event is DeleteNotesUiEventOnConfirmDelete
+            viewModel.onEvent(event: event)
         }
-        viewModel.onEvent(event: event)
     }
 
     func clear() {
@@ -45,7 +45,7 @@ struct DeleteNotesView: View {
 
     var body: some View {
         let strings = DayText(localization: localization, bookNames: [:])
-        DialogLayer(progress: nil)
+        DialogLayer(progress: model.isDeleting ? DialogProgress(message: strings.text("delete_notes_progress")) : nil)
             .dialogAlert(strings.text("delete_notes_title"), isPresented: $model.isAlertShown) {
                 Button(strings.text("delete"), role: .destructive) {
                     model.send(DeleteNotesUiEventOnConfirmDelete.shared)

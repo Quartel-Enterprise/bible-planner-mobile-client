@@ -30,3 +30,4 @@
 "delete_notes_title" = "Excluir Notas";
 "delete_notes_message" = "Tem certeza de que deseja excluir as notas deste dia? Esta ação não pode ser desfeita.";
 "delete" = "Excluir";
+"delete_notes_progress" = "Excluindo…";

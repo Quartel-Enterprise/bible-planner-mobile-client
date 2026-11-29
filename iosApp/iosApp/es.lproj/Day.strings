@@ -30,3 +30,4 @@
 "delete_notes_title" = "Eliminar Notas";
 "delete_notes_message" = "¿Estás seguro de que deseas eliminar las notas de este día? Esta acción no se puede deshacer.";
 "delete" = "Eliminar";
+"delete_notes_progress" = "Eliminando…";

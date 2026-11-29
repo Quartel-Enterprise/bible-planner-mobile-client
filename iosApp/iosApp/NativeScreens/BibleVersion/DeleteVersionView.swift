@@ -1,6 +1,7 @@
 import Observation
 import Shared
 import SwiftUI
+import UIKit
 
 /// Keeps the delete Bible version ViewModel for the dialog's lifetime and follows its state.
 @Observable
@@ -8,6 +9,8 @@ final class DeleteVersionScreenModel {
     private(set) var state: (any DeleteVersionUiState)? = nil
     private var alertAnswer = AlertAnswer()
 
+    /// The dialog's own controller, which presents the alert.
+    @ObservationIgnored weak var screenController: UIViewController?
     @ObservationIgnored private let route: DeleteVersionNavRoute
     @ObservationIgnored private let connection: ViewModelConnection<DeleteVersionViewModel>
 
@@ -33,12 +36,7 @@ final class DeleteVersionScreenModel {
 
     func send(_ event: any DeleteVersionUiEvent) {
         alertAnswer.answer()
-        guard let viewModel = connection.viewModel else {
-            // Without a ViewModel nothing would pop the route, and its clear layer would stay over the sheet.
-            NativeNavigator.shared.navigateBackFrom(route: route)
-            return
-        }
-        viewModel.onEvent(event: event)
+        connection.send(orLeave: route) { viewModel in viewModel.onEvent(event: event) }
     }
 
     func clear() {
@@ -49,7 +47,31 @@ final class DeleteVersionScreenModel {
     /// failure always comes back as a new idle state, which asks again.
     private func receive(_ state: any DeleteVersionUiState) {
         self.state = state
-        alertAnswer.reopen()
+        guard state is DeleteVersionUiStateIdle else { return }
+        reopenWhenAlertIsGone(runLoopTurnsLeft: Self.maxRunLoopTurns)
+    }
+
+    /// Turns of the run loop to wait for a dismissal UIKit gave no coordinator for, before asking again anyway.
+    private static let maxRunLoopTurns = 10
+
+    /// Asks again once the answered alert has finished sliding away, following its transition rather than a timer:
+    /// UIKit drops an alert presented while the previous one is still being dismissed, which would leave the clear
+    /// layer over the sheet with nothing to answer.
+    private func reopenWhenAlertIsGone(runLoopTurnsLeft: Int) {
+        guard let alert = screenController?.presentedViewController, runLoopTurnsLeft > 0 else {
+            alertAnswer.reopen()
+            return
+        }
+        if let coordinator = alert.transitionCoordinator {
+            coordinator.animate(alongsideTransition: nil) { [weak self] _ in
+                self?.reopenWhenAlertIsGone(runLoopTurnsLeft: runLoopTurnsLeft - 1)
+            }
+        } else {
+            // SwiftUI starts the dismissal on a later turn of the run loop.
+            DispatchQueue.main.async { [weak self] in
+                self?.reopenWhenAlertIsGone(runLoopTurnsLeft: runLoopTurnsLeft - 1)
+            }
+        }
     }
 }
 
@@ -82,6 +104,8 @@ extension BibleVersionScreens {
     static func deleteVersion(route: DeleteVersionNavRoute) -> any NativeSheetScreen {
         let model = DeleteVersionScreenModel(route: route)
         // An alert can't be swiped away: it only closes through its buttons, which reach the ViewModel.
-        return SwiftUISheetScreen(rootView: DeleteVersionView(model: model), style: .dialog, onDispose: model.clear)
+        let screen = SwiftUISheetScreen(rootView: DeleteVersionView(model: model), style: .dialog, onDispose: model.clear)
+        model.screenController = screen.viewController
+        return screen
     }
 }

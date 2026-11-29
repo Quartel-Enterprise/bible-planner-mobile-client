@@ -10,6 +10,8 @@ import UniformTypeIdentifiers
 /// and leaves its closing messages to the root, and the expanded photo pushes the crop screen, stays open after a
 /// change and shows every message in itself.
 struct PhotoScreenStrategy {
+    /// The screen's own route, which its close pops only while it is on top.
+    let route: any NavRoute
     /// Opens the crop screen the ViewModel asks for; `exit` leaves this screen's route at most once.
     let openCrop: (_ action: ProfilePhotoUiActionOpenCrop, _ exit: RouteExit) -> Void
     let onPhotoChanged: (_ exit: RouteExit) -> Void
@@ -17,6 +19,7 @@ struct PhotoScreenStrategy {
     let showClosingMessage: ((_ text: String, _ screen: UIViewController?) -> Void)?
 
     static let photoSource = PhotoScreenStrategy(
+        route: EditPhotoSourceNavRoute.shared,
         openCrop: { action, exit in
             exit.leave { NativeNavigator.shared.navigateReplacingTop(route: action.route) }
         },
@@ -31,6 +34,7 @@ struct PhotoScreenStrategy {
     /// The crop screen goes over the expanded photo, which comes back once it closes; the root's snackbar would sit
     /// under the expanded photo, so it shows its messages itself.
     static let expandedPhoto = PhotoScreenStrategy(
+        route: ExpandedPhotoNavRoute.shared,
         openCrop: { action, _ in NativeNavigator.shared.navigate(route: action.route) },
         onPhotoChanged: { _ in },
         showClosingMessage: nil
@@ -93,7 +97,7 @@ final class EditPhotoSourceScreenModel {
 
     /// The shared sheet closes itself, without telling its ViewModel.
     func close() {
-        routeExit.leave { NativeNavigator.shared.navigateBack() }
+        routeExit.leave(from: strategy.route)
     }
 
     /// Hands the picked image to the ViewModel as a file, which opens the shared crop screen.

@@ -112,16 +112,23 @@ private struct DialogAlertModifier<Actions: View, Message: View>: ViewModifier {
 /// screen below it.
 final class RouteExit {
     private var hasLeft = false
+    /// A close was asked for, which shuts out a later swap: replacing the top after the close popped this route would
+    /// replace the screen below.
+    private var isClosing = false
 
+    /// Leaves through `navigate` (a swap for another route, or a blind pop) at most once, and never after a close.
     func leave(_ navigate: () -> Void) {
-        guard !hasLeft else { return }
+        guard !hasLeft, !isClosing else { return }
         hasLeft = true
         navigate()
     }
 
-    /// Closes a shared sheet that closes itself without telling its ViewModel: pops `route` once, and only while it
-    /// is on top, so a close that arrives after another exit never pops the screen below.
+    /// Closes a shared sheet that closes itself without telling its ViewModel: pops `route` only while it is on top.
+    /// It doesn't latch, since a second close is already a no-op for `navigateBackFrom`, and a close that found
+    /// another route on top (one opened in the same frame) must still work once that route is gone.
     func leave(from route: any NavRoute) {
-        leave { NativeNavigator.shared.navigateBackFrom(route: route) }
+        guard !hasLeft else { return }
+        isClosing = true
+        NativeNavigator.shared.navigateBackFrom(route: route)
     }
 }
