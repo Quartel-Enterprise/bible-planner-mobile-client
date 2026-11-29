@@ -1,4 +1,5 @@
 import { Check, Heart } from 'lucide-react'
+import { useId } from 'react'
 
 import { LoadingState } from '@/components/LoadingState'
 import { ScreenHeader } from '@/components/ScreenHeader'
@@ -26,12 +27,13 @@ interface Props {
 function ProgressSection({ state }: { state: BookDetailsState }) {
   const { bookDetails: strings } = useMessages()
   const locale = useLocale()
+  const headingId = useId()
   const percentage = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(
     state.totalChaptersCount > 0 ? Math.floor((state.readChaptersCount * 100) / state.totalChaptersCount) / 100 : 0,
   )
   return (
-    <section aria-labelledby="book-progress" className="flex flex-col gap-2">
-      <h2 id="book-progress" className="text-sm font-medium text-muted-foreground">
+    <section aria-labelledby={headingId} className="flex flex-col gap-2">
+      <h2 id={headingId} className="text-sm font-medium text-muted-foreground">
         {strings.readingProgress}
       </h2>
       <Card className="gap-3 p-4">
@@ -63,23 +65,25 @@ function SynopsisSection({
   events: BookDetailsEvents
 }) {
   const { bookDetails: strings } = useMessages()
+  const headingId = useId()
+  const textId = useId()
   return (
-    <section aria-labelledby="book-synopsis" className="flex flex-col gap-2">
+    <section aria-labelledby={headingId} className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <h2 id="book-synopsis" className="text-sm font-medium text-muted-foreground">
+        <h2 id={headingId} className="text-sm font-medium text-muted-foreground">
           {strings.synopsis}
         </h2>
         {groupTitle && <Badge variant="secondary">{groupTitle}</Badge>}
       </div>
       <Card className="items-start gap-2 p-4">
-        <p id="book-synopsis-text" className={cn('text-muted-foreground', !state.isSynopsisExpanded && 'line-clamp-4')}>
+        <p id={textId} className={cn('text-muted-foreground', !state.isSynopsisExpanded && 'line-clamp-4')}>
           {synopsis}
         </p>
         <Button
           variant="link"
           className="h-auto p-0"
           aria-expanded={state.isSynopsisExpanded}
-          aria-controls="book-synopsis-text"
+          aria-controls={textId}
           onClick={() => {
             events.handleToggleSynopsis()
           }}
@@ -114,10 +118,11 @@ function ChapterCell({ chapter, events }: { chapter: BookChapter; events: BookDe
 
 function ChaptersSection({ state, events }: { state: BookDetailsState; events: BookDetailsEvents }) {
   const { bookDetails: strings } = useMessages()
+  const headingId = useId()
   return (
-    <section aria-labelledby="book-chapters" className="flex flex-col gap-2">
+    <section aria-labelledby={headingId} className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <h2 id="book-chapters" className="text-sm font-medium text-muted-foreground">
+        <h2 id={headingId} className="text-sm font-medium text-muted-foreground">
           {strings.chapters}
         </h2>
         <Button

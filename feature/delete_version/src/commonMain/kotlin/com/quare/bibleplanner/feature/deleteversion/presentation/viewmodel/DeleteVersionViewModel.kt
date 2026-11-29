@@ -33,23 +33,26 @@ class DeleteVersionViewModel internal constructor(
 
     override fun handleEvent(event: DeleteVersionUiEvent) {
         when (event) {
-            DeleteVersionUiEvent.OnConfirmDelete -> {
-                viewModelScope.launch {
-                    uiState.update { DeleteVersionUiState.Loading }
-                    suspendRunCatching { bibleVersionDownloaderFacade.deleteDownload(versionId) }
-                        .onSuccess {
-                            trackEvent(
-                                name = AnalyticsEventNames.BIBLE_VERSION_DELETED,
-                                params = mapOf(AnalyticsParams.VERSION_ID to versionId),
-                            )
-                            dismiss()
-                        }.onFailure {
-                            uiState.update { DeleteVersionUiState.Idle }
-                        }
-                }
-            }
-
+            DeleteVersionUiEvent.OnConfirmDelete -> confirmDelete()
             DeleteVersionUiEvent.OnCancel -> dismiss()
+        }
+    }
+
+    private fun confirmDelete() {
+        // Why: a second confirm while deleting would delete again and pop the screen below on its second dismiss.
+        if (uiState.value == DeleteVersionUiState.Loading) return
+        uiState.update { DeleteVersionUiState.Loading }
+        viewModelScope.launch {
+            suspendRunCatching { bibleVersionDownloaderFacade.deleteDownload(versionId) }
+                .onSuccess {
+                    trackEvent(
+                        name = AnalyticsEventNames.BIBLE_VERSION_DELETED,
+                        params = mapOf(AnalyticsParams.VERSION_ID to versionId),
+                    )
+                    dismiss()
+                }.onFailure {
+                    uiState.update { DeleteVersionUiState.Idle }
+                }
         }
     }
 

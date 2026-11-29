@@ -95,6 +95,22 @@ internal class DeleteVersionViewModelTest {
         }
 
     @Test
+    fun `GIVEN a deletion in progress WHEN confirming again THEN deletes once and closes once`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            viewModel.onEvent(DeleteVersionUiEvent.OnConfirmDelete)
+
+            // When
+            viewModel.onEvent(DeleteVersionUiEvent.OnConfirmDelete)
+            deletionGate.complete(Unit)
+
+            // Then
+            assertEquals(listOf("delete $VERSION_ID"), downloader.calls)
+            assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        }
+
+    @Test
     fun `GIVEN a failing deletion WHEN confirming THEN goes back to the confirmation without tracking or closing`() =
         runTest(testDispatcher) {
             // Given

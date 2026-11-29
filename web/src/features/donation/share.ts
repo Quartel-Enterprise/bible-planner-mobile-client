@@ -29,7 +29,8 @@ export function canShare(): boolean {
  */
 export async function shareQrCode(message: string, image: Uint8Array | null): Promise<void> {
   const files = image ? [qrCodeFile(image)] : []
-  const data: ShareData = files.length > 0 && typeof navigator.canShare === 'function' && navigator.canShare({ files }) ? { text: message, files } : { text: message }
+  const canShareFiles = files.length > 0 && typeof navigator.canShare === 'function' && navigator.canShare({ files })
+  const data: ShareData = canShareFiles ? { text: message, files } : { text: message }
   try {
     await navigator.share(data)
   } catch (error: unknown) {
