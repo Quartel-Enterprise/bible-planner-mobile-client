@@ -6,10 +6,12 @@ import com.quare.bibleplanner.core.model.route.AddNotesFreeWarningNavRoute
 import com.quare.bibleplanner.core.model.route.AnnotationsNavRoute
 import com.quare.bibleplanner.core.model.route.AppLanguageNavRoute
 import com.quare.bibleplanner.core.model.route.BibleVersionSelectorRoute
+import com.quare.bibleplanner.core.model.route.ChapterStudyNavRoute
 import com.quare.bibleplanner.core.model.route.ChatNavRoute
 import com.quare.bibleplanner.core.model.route.CongratsNavRoute
 import com.quare.bibleplanner.core.model.route.ContactSupportNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
+import com.quare.bibleplanner.core.model.route.DayStudyNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteAccountNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteAllProgressNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteHighlightColorNavRoute
@@ -74,6 +76,8 @@ private fun NavKey.toJsRoute(id: String): JsRoute = JsRoute(
         is VerseNoteNavRoute -> "verse_note"
         is DeleteHighlightColorNavRoute -> "delete_highlight_color"
         is AddNotesFreeWarningNavRoute -> "add_notes_free_warning"
+        is ChapterStudyNavRoute -> "chapter_study"
+        is DayStudyNavRoute -> "day_study"
         is ChatNavRoute -> "chat"
         is LoginNavRoute -> "login"
         is LoginWarningNavRoute -> "login_warning"
@@ -101,6 +105,8 @@ private fun NavKey.toJsRoute(id: String): JsRoute = JsRoute(
     verseNote = (this as? VerseNoteNavRoute)?.let(::JsVerseNoteRoute),
     deleteHighlightColor = (this as? DeleteHighlightColorNavRoute)?.let(::JsDeleteHighlightColorRoute),
     addNotesFreeWarning = (this as? AddNotesFreeWarningNavRoute)?.let(::JsAddNotesFreeWarningRoute),
+    chapterStudy = (this as? ChapterStudyNavRoute)?.let(::JsChapterStudyRoute),
+    dayStudy = (this as? DayStudyNavRoute)?.let(::JsDayStudyRoute),
     chat = (this as? ChatNavRoute)?.let(::JsChatRoute),
     loginWarning = (this as? LoginWarningNavRoute)?.let(::JsLoginWarningRoute),
     paywall = (this as? PaywallNavRoute)?.let(::JsPaywallRoute),

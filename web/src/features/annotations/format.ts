@@ -1,12 +1,11 @@
 import type { AnnotationsMessages, HighlightPresetKey, Locale } from '@/i18n/messages'
-import { bookName, formatPlanDate, labelOf, parsePlanDate } from '@/lib/format'
+import { formatPlanDate, labelOf, parsePlanDate, verseReference } from '@/lib/format'
 import { customBackground, customSwatch, isHighlightPreset, presetBackground, presetSwatch } from '@/lib/highlightColors'
 import type { AnnotationGroup, AnnotationItem, AnnotationsContent, BookNames, HighlightColor } from './model'
 
 /** A passage's reference as the other UIs write it ("John 3:16-17"). */
 export function passageTitle(item: AnnotationItem, bookNames: BookNames): string {
-  const reference = `${bookName(item.bookId, bookNames)} ${String(item.chapterNumber)}`
-  return item.verseNumbers ? `${reference}:${item.verseNumbers}` : reference
+  return verseReference(item.bookId, item.chapterNumber, item.verseNumbers, bookNames)
 }
 
 function capitalize(text: string, locale: Locale): string {
