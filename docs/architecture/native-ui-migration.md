@@ -57,21 +57,22 @@ platform after each one.
      them, and the module lists its `NativeEntryFactory` (`android/navigation`, the class that turns its route into
      `toNavEntry()`) in `src/main/resources/META-INF/services/com.quare.bibleplanner.android.navigation.NativeEntryFactory`.
      The convention plugin fails the build when that file is missing or lists no factory from the module's own package.
-   - `:androidApp` binds a `NativeEntryProvider` (`:core:navigation`) that asks the factories `ServiceLoader` finds;
-     `RootAppNavDisplay` asks it first and falls back to the shared entry, so screens move one pull request at a
-     time and the Compose Multiplatform version stays for iOS and the web until step 4. The shared ViewModel
+   - `:androidApp` binds a `RequiredNativeEntryProvider` (`:core:navigation`) that asks the factories
+     `ServiceLoader` finds and fails for a key none of them draws. Every route and main tab has a native screen, so
+     `RootAppNavDisplay` draws only these entries and never builds the shared ones on Android. iOS and the web bind
+     a `NativeEntryProvider` instead (or nothing), which `RootAppNavDisplay` asks first before falling back to the
+     shared entry, until step 4. It is a Koin binding rather than a parameter, so the shared end-to-end flows, whose
+     Koin graph binds neither, keep driving the shared screens through `MainActivity`. The shared ViewModel
      becomes `public` with an `internal` constructor so the Android module can name it.
    - The tabs follow the same rule one level down: `android/feature/main` draws the tab bar or rail and runs the
-     inner `NavDisplay`, which asks the `NativeEntryProvider` for each tab key and falls back to the shared tab
-     from `LocalMainTabEntries` (provided by `RootAppNavDisplay` with the root's shared transition scope). It
-     provides `LocalHostedTabBarHeight`, so the shared `MainTabScaffold` draws only the tab's body there. On narrow
-     screens the bar hides on scroll like the shared one: the tabs draw under it and pad their scrolling content's
-     end by `LocalHostedTabBarHeight`, while `LocalHostedTabBarHeightOffset` says how far it slid away, so
-     `ReserveHostedTabBarHeightEffect` keeps snackbars and FABs on its visible top. A tab that jumps its list in code calls
-     `LocalRevealHostedTabBar` to bring the hidden bar back. A native
-     tab draws only its body too, does the same, and keeps its shared elements toward root screens
-     with `LocalSharedTransitionScope` and `LocalMainEntryAnimatedContentScope` (`android/navigation`), the root
-     entry's scope that the main screen provides, since the factory only gets the tab's key.
+     inner `NavDisplay`, which asks the `RequiredNativeEntryProvider` for each tab key. Each tab draws only its
+     body. On narrow screens the bar hides on scroll like the shared one: the tabs draw under it and pad their
+     scrolling content's end by `LocalHostedTabBarHeight`, while `LocalHostedTabBarHeightOffset` says how far it
+     slid away, so `ReserveHostedTabBarHeightEffect` keeps snackbars and FABs on its visible top. A tab that jumps
+     its list in code calls `LocalRevealHostedTabBar` to bring the hidden bar back. A tab keeps its shared elements
+     toward root screens with `LocalSharedTransitionScope` and `LocalMainEntryAnimatedContentScope`
+     (`android/navigation`), the root entry's scope that the main screen provides, since the factory only gets the
+     tab's key.
    - `assertModuleGraph` keeps them on top: nothing shared depends on `:android:*`, an Android feature never
      depends on another one, and none depends on `:shared`. jscpd doesn't scan `android/` while its screens
      still duplicate the Compose Multiplatform ones they replace.

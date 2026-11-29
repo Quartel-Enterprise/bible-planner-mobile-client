@@ -1,6 +1,7 @@
 package com.quare.bibleplanner.core.navigation
 
 import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarHost
@@ -46,7 +47,6 @@ import com.quare.bibleplanner.feature.bibleversion.presentation.PendingBibleUpda
 import com.quare.bibleplanner.feature.daystudy.presentation.component.DayStudyBackgroundGenerationOverlay
 import com.quare.bibleplanner.feature.daystudy.presentation.viewmodel.DayStudyPanelViewModel
 import com.quare.bibleplanner.feature.inappupdate.presentation.InAppUpdateDownloadOverlay
-import com.quare.bibleplanner.feature.main.presentation.LocalMainTabEntries
 import com.quare.bibleplanner.ui.utils.ActionCollector
 import com.quare.bibleplanner.ui.utils.AppSnackbarController
 import com.quare.bibleplanner.ui.utils.LocalIsWideLayout
@@ -126,17 +126,7 @@ fun RootAppNavDisplay(modifier: Modifier = Modifier) {
             LocalIsWideLayout provides isWide,
         ) {
             SharedTransitionLayout {
-                val koin = getKoin()
-                val mainTabEntries = remember(this, koin) {
-                    RootMainTabEntries(
-                        sharedTransitionScope = this,
-                        nativeTabContent = koin.getOrNull<NativeTabContentProvider>(),
-                    )
-                }
-                CompositionLocalProvider(
-                    LocalMainTabEntries provides mainTabEntries,
-                    LocalSharedTransitionScope provides this,
-                ) {
+                CompositionLocalProvider(LocalSharedTransitionScope provides this) {
                     NavDisplay(
                         backStack = displayBackStack,
                         onBack = onNavigateBack,
@@ -165,7 +155,7 @@ fun RootAppNavDisplay(modifier: Modifier = Modifier) {
                             rememberSaveableStateHolderNavEntryDecorator(),
                             rememberViewModelStoreNavEntryDecorator(),
                         ),
-                        entryProvider = withNativeEntries(toEntryProvider(mainTabEntries)),
+                        entryProvider = rootEntryProvider(),
                     )
                 }
             }
@@ -197,8 +187,28 @@ private fun DayStudyBackgroundOverlay(isWide: Boolean) {
     }
 }
 
+/*
+ * Why: an app that binds RequiredNativeEntryProvider draws every route natively, so the shared entries are never
+ * built; the others ask their NativeEntryProvider first and fall back to them.
+ */
 @Composable
-fun withNativeEntries(sharedEntries: (NavKey) -> NavEntry<NavKey>): (NavKey) -> NavEntry<NavKey> {
+private fun SharedTransitionScope.rootEntryProvider(): (NavKey) -> NavEntry<NavKey> {
+    val koin = getKoin()
+    val requiredNativeEntries = remember(koin) { koin.getOrNull<RequiredNativeEntryProvider>() }
+    if (requiredNativeEntries != null) {
+        return remember(requiredNativeEntries) { requiredNativeEntries::entryFor }
+    }
+    val mainTabEntries = remember(this, koin) {
+        RootMainTabEntries(
+            sharedTransitionScope = this,
+            nativeTabContent = koin.getOrNull<NativeTabContentProvider>(),
+        )
+    }
+    return withNativeEntries(toEntryProvider(mainTabEntries))
+}
+
+@Composable
+private fun withNativeEntries(sharedEntries: (NavKey) -> NavEntry<NavKey>): (NavKey) -> NavEntry<NavKey> {
     val koin = getKoin()
     val nativeEntries = remember(koin) { koin.getOrNull<NativeEntryProvider>() } ?: return sharedEntries
     return { key -> nativeEntries.entryFor(key) ?: sharedEntries(key) }
