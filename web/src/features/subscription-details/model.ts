@@ -17,5 +17,8 @@ export interface SubscriptionDetailsState {
 
 /** The events the dialog sends: SubscriptionDetailsPresenter's handle methods, or a test's fake. */
 export interface SubscriptionDetailsEvents {
+  /** Closes the details, which the ViewModel tracks as a dismissal. */
   handleClose(): void
+  /** Closes the "error" state (no Pro subscription to describe), which isn't tracked, as on the other UIs. */
+  handleNothingToShow(): void
 }

@@ -15,21 +15,22 @@ import software.quare.loadable.Loadable
  * Why: the mapping of ReadPresenter lives in a file that isn't @JsExport, so its helpers stay out of the library's
  * exports (and their names can't clash there).
  *
- * React.memo skips a chapter or verse whose props keep their identity, so a chapter the new state didn't change keeps
- * the JS object it was mapped to (by its ChapterRef, since vertical reading adds chapters above), a changed chapter
- * keeps its unchanged verses' objects, and the settings keep theirs. Only the current state's chapters stay cached, so
- * the cache never grows past what the screen shows.
+ * React.memo skips a chapter or verse whose props keep their identity, so a verse whose mapped values didn't change
+ * keeps the JS object it was mapped to, a chapter keeps its object while its read state and every verse object stay the
+ * same (found by its ChapterRef, since vertical reading adds chapters above), and the settings keep theirs. Comparing
+ * the mapped values rather than the Kotlin models ignores what the web doesn't draw (the ruler, a note's id). Only the
+ * current state's chapters stay cached, so the cache never grows past what the screen shows.
  */
 internal class ReadJsMapper {
-    private var cachedChapters: Map<ChapterRef, Pair<ReadChapterUiModel, JsReadChapter>> = emptyMap()
-    private var cachedSettings: Pair<ReaderSettingsModel, JsReaderSettings>? = null
+    private var cachedChapters: Map<ChapterRef, JsReadChapter> = emptyMap()
+    private var cachedSettings: JsReaderSettings? = null
 
     fun map(state: ReadUiState): JsReadState {
         val chapters = (state.content as? ReadContentUiState.Success)
             ?.chapters
             .orEmpty()
-            .map { chapter -> chapter to mapChapter(chapter) }
-        cachedChapters = chapters.associateBy { (chapter, _) -> chapter.chapter }
+            .map { chapter -> chapter.chapter to mapChapter(chapter) }
+        cachedChapters = chapters.toMap()
         return state.toJs(
             chapters = chapters.map { (_, jsChapter) -> jsChapter }.toTypedArray(),
             settings = mapSettings(state.settings),
@@ -37,22 +38,39 @@ internal class ReadJsMapper {
     }
 
     private fun mapChapter(chapter: ReadChapterUiModel): JsReadChapter {
-        val (cachedModel, cachedJs) = cachedChapters[chapter.chapter] ?: return chapter.toJs()
-        if (cachedModel == chapter) return cachedJs
-        val cachedVerses = cachedModel.verses
-            .zip(cachedJs.verses)
-            .associateBy { (verse, _) -> verse.number }
-        return chapter.toJs { verse ->
-            cachedVerses[verse.number]?.takeIf { (cachedVerse, _) -> cachedVerse == verse }?.second ?: verse.toJs()
-        }
+        val cached = cachedChapters[chapter.chapter] ?: return chapter.toJs()
+        val cachedVerses = cached.verses.associateBy { verse -> verse.number }
+        val verses = chapter.verses
+            .map { verse ->
+                val mapped = verse.toJs()
+                cachedVerses[verse.number]?.takeIf { cachedVerse -> cachedVerse.hasSameValues(mapped) } ?: mapped
+            }.toTypedArray()
+        val isUnchanged = cached.isRead == chapter.isRead &&
+            cached.verses.size == verses.size &&
+            cached.verses.indices.all { index -> cached.verses[index] === verses[index] }
+        return if (isUnchanged) cached else chapter.toJs(verses)
     }
 
     private fun mapSettings(settings: ReaderSettingsModel): JsReaderSettings {
+        val mapped = settings.toJs()
         val cached = cachedSettings
-        if (cached != null && cached.first == settings) return cached.second
-        return settings.toJs().also { jsSettings -> cachedSettings = settings to jsSettings }
+        if (cached != null && cached.hasSameValues(mapped)) return cached
+        cachedSettings = mapped
+        return mapped
     }
 }
+
+private fun JsReadVerse.hasSameValues(other: JsReadVerse): Boolean = number == other.number &&
+    heading == other.heading &&
+    text == other.text &&
+    highlight == other.highlight &&
+    hasNoteIcon == other.hasNoteIcon &&
+    isSelected == other.isSelected
+
+private fun JsReaderSettings.hasSameValues(other: JsReaderSettings): Boolean = fontSize == other.fontSize &&
+    font == other.font &&
+    isVerticalReadingEnabled == other.isVerticalReadingEnabled &&
+    isNoteIconEnabled == other.isNoteIconEnabled
 
 private fun ReadUiState.toJs(
     chapters: Array<JsReadChapter>,
@@ -85,12 +103,12 @@ private fun ReadNavigationSuggestionModel.toJs(): JsReadChapterLink = JsReadChap
 )
 
 private fun ReadChapterUiModel.toJs(
-    mapVerse: (VerseUiModel) -> JsReadVerse = VerseUiModel::toJs,
+    verses: Array<JsReadVerse> = this.verses.map(VerseUiModel::toJs).toTypedArray(),
 ): JsReadChapter = JsReadChapter(
     bookId = chapter.bookId.name,
     chapterNumber = chapter.chapterNumber,
     isRead = isRead,
-    verses = verses.map(mapVerse).toTypedArray(),
+    verses = verses,
 )
 
 private fun VerseUiModel.toJs(): JsReadVerse = JsReadVerse(

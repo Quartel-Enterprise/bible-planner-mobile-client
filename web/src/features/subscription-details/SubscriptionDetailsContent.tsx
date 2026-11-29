@@ -76,7 +76,8 @@ function DetailsBody({ state }: { state: SubscriptionDetailsState | null }) {
 
 /**
  * The Pro subscription's details: its plan, when it was bought and renews or expires, and where. Close, Escape and a
- * click outside send the ViewModel its dismissal, which it tracks before popping the route.
+ * click outside send the ViewModel its dismissal, which it tracks before popping the route; without a subscription to
+ * describe they send OnNothingToShow instead, which it doesn't track.
  */
 export function SubscriptionDetailsContent({
   state,
@@ -86,11 +87,15 @@ export function SubscriptionDetailsContent({
   events: SubscriptionDetailsEvents
 }) {
   const { subscriptionDetails: strings } = useMessages()
-  // Why: closing pops the back stack once it lands, so a second close would pop the screen below too.
+  // Why: the ViewModel already leaves once; this keeps Close and the dialog's dismiss from sending two events anyway.
   const once = useOnce()
   const close = () => {
     once(() => {
-      events.handleClose()
+      if (state?.status === 'error') {
+        events.handleNothingToShow()
+      } else {
+        events.handleClose()
+      }
     })
   }
   return (

@@ -39,6 +39,11 @@ class SubscriptionDetailsPresenter {
         holder.viewModel.onEvent(SubscriptionDetailsUiEvent.Dismiss)
     }
 
+    // Why: closing the "error" state (no Pro subscription to describe) isn't tracked as a dismissal, as on the other UIs.
+    fun handleNothingToShow() {
+        holder.viewModel.onEvent(SubscriptionDetailsUiEvent.OnNothingToShow)
+    }
+
     fun dispose() {
         holder.clear()
     }

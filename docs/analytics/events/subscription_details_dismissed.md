@@ -24,5 +24,6 @@ None.
 ## Notes
 
 - Destination impression for the dialog itself is covered by [screen_view](screen_view.md) (`subscription_details`, `dialog`).
-- The iOS sheet and the Android dialog closing themselves because there is no active subscription send
-  `SubscriptionDetailsUiEvent.OnNothingToShow` instead, which is not tracked.
+- The iOS sheet and the Android dialog closing themselves because there is no active subscription, and the web dialog
+  closed while it shows that there is none, send `SubscriptionDetailsUiEvent.OnNothingToShow` instead, which is not
+  tracked.
