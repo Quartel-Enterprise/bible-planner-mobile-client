@@ -177,4 +177,8 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
     func createDayStudyScreen(route: DayStudyNavRoute) -> any NativeWideLayoutScreen {
         StudyScreens.dayStudy(route: route)
     }
+
+    func createChatScreen(route: ChatNavRoute, host: NativeBottomOverlayHost) -> any NativeScreen {
+        SwiftUIChatScreen(route: route, host: host)
+    }
 }

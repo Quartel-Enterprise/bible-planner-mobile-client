@@ -372,6 +372,7 @@ export interface Messages {
   studySuggestion: StudySuggestionMessages
   readerAppearance: ReaderAppearanceMessages
   annotations: AnnotationsMessages
+  account: AccountMessages
 }
 
 function plural(locale: Locale, one: (count: number) => string, other: (count: number) => string): Plural {
@@ -871,6 +872,114 @@ export const messages: Record<Locale, Messages> = {
       otherVersionCount: (count, version) =>
         plural('en', (n) => `${String(n)} mark in ${version}`, (n) => `${String(n)} marks in ${version}`)(count),
     },
+    account: {
+      ok: 'OK',
+      done: 'Done',
+      details: {
+        title: 'Account details',
+        loginMethod: 'Login method',
+        loginMethods: { google: 'Google', apple: 'Apple', other: 'Email' },
+        lastLogin: 'Last login',
+        createdAt: 'Account created on',
+        unknown: '—',
+        connectedDevices: 'Connected devices',
+        devicesActive: plural('en', (n) => `${String(n)} active`, (n) => `${String(n)} active`),
+        thisDevice: 'THIS DEVICE',
+        deviceOptions: 'Device options',
+        rename: 'Rename',
+        signOut: 'Sign out',
+        logout: 'Sign out of account',
+        messages: {
+          device_signed_out: 'Session ended on that device',
+          action_error: 'Something went wrong. Please try again.',
+        },
+      },
+      relativeTime: {
+        justNow: 'Active now',
+        minutesAgo: plural('en', (n) => `${String(n)} min ago`, (n) => `${String(n)} min ago`),
+        hoursAgo: plural('en', (n) => `${String(n)} hour ago`, (n) => `${String(n)} hours ago`),
+      },
+      renameDevice: {
+        title: 'Rename device',
+        label: 'Device name',
+        save: 'Save',
+        cancel: 'Cancel',
+        error: 'Something went wrong. Please try again.',
+      },
+      editProfile: { title: 'Edit profile', changeName: 'Change name', changeImage: 'Change image' },
+      editName: {
+        title: 'Your name',
+        subtitle: 'How you want to be called in the app.',
+        placeholder: 'Type your name',
+        cancel: 'Cancel',
+        save: 'Save',
+        updated: 'Name updated',
+      },
+      photo: {
+        title: 'Profile photo',
+        useProvider: 'Use photo from your Google account',
+        remove: 'Remove current photo',
+        shortProvider: 'Google',
+        shortRemove: 'Remove',
+        close: 'Close',
+        photoUnavailable: 'For now, choosing a new photo is only in the app.',
+        messages: {
+          photo_synced: 'Photo synced from your Google account',
+          photo_removed: 'Photo removed',
+          photo_updated: 'Profile photo updated',
+          photo_unreadable: 'That file could not be read as an image.',
+          photo_too_large: 'That image is too large. Pick one under 15 MB.',
+        },
+      },
+      logout: {
+        title: 'Sign out',
+        message: 'Are you sure you want to sign out of your account?',
+        confirm: 'Sign out',
+        cancel: 'Cancel',
+        error: "Couldn't sign out. Please try again.",
+        signOutAnyway: 'Sign out anyway',
+        pendingChangesTitle: "Couldn't sign out",
+        pendingChangesMessage: "We couldn't sync your favorites before signing out. Try again, or stay signed in.",
+        syncing: 'Syncing your progress…',
+        endingSession: 'Ending session…',
+        success: 'You signed out safely',
+      },
+      deleteAccount: {
+        title: 'Delete your account?',
+        message: 'This action is permanent and cannot be undone. The following will be deleted:',
+        removesProgress: 'Progress, streak and reading plans',
+        removesNotes: 'Highlights, notes and AI conversations',
+        removesPreferences: 'Preferences and synced data',
+        subscriptionWarning: (store) =>
+          `Your Pro subscription is not cancelled automatically. Cancel it ${store} before deleting your account.`,
+        stores: {
+          play_store: 'on Google Play',
+          app_store: 'on the App Store',
+          web: 'on the website where you subscribed',
+        },
+        serversNote: 'Your data is permanently removed from our servers the moment you delete the account.',
+        confirmationLabel: (keyword) => `Type ${keyword} to confirm`,
+        deletingData: 'Removing your data…',
+        closing: 'Closing your account…',
+        deleted: 'Account deleted',
+        confirm: 'Delete account',
+        cancel: 'Cancel',
+        success: 'Account deleted. We will miss you.',
+        error: 'We could not delete your account. Please try again.',
+      },
+      deleteProgress: {
+        title: 'Delete all progress?',
+        message: 'This removes from all your devices and from the cloud:',
+        removesChapters: 'Chapters you have read and your reading streak',
+        removesPlans: 'Plans in progress and completed ones',
+        keepsAccount: 'Your account, subscription and preferences are kept',
+        deleting: 'Deleting your progress…',
+        deleted: 'Progress deleted',
+        cancel: 'Cancel',
+        confirm: 'Delete',
+        error: 'Something went wrong. Please try again.',
+      },
+    },
   },
   'pt-BR': {
     appName: 'Planner Bíblico',
@@ -1351,6 +1460,111 @@ export const messages: Record<Locale, Messages> = {
           count,
         ),
     },
+    account: {
+      ok: 'OK',
+      done: 'Concluir',
+      details: {
+        title: 'Detalhes da conta',
+        loginMethod: 'Método de login',
+        loginMethods: { google: 'Google', apple: 'Apple', other: 'E-mail' },
+        lastLogin: 'Último login',
+        createdAt: 'Conta criada em',
+        unknown: '—',
+        connectedDevices: 'Dispositivos conectados',
+        devicesActive: plural('pt-BR', (n) => `${String(n)} ativo`, (n) => `${String(n)} ativos`),
+        thisDevice: 'ESTE APARELHO',
+        deviceOptions: 'Opções do dispositivo',
+        rename: 'Renomear',
+        signOut: 'Sair',
+        logout: 'Sair da conta',
+        messages: {
+          device_signed_out: 'Sessão encerrada nesse aparelho',
+          action_error: 'Algo deu errado. Tente novamente.',
+        },
+      },
+      relativeTime: {
+        justNow: 'Ativo agora',
+        minutesAgo: plural('pt-BR', (n) => `há ${String(n)} min`, (n) => `há ${String(n)} min`),
+        hoursAgo: plural('pt-BR', (n) => `há ${String(n)} hora`, (n) => `há ${String(n)} horas`),
+      },
+      renameDevice: {
+        title: 'Renomear dispositivo',
+        label: 'Nome do dispositivo',
+        save: 'Salvar',
+        cancel: 'Cancelar',
+        error: 'Algo deu errado. Tente novamente.',
+      },
+      editProfile: { title: 'Editar perfil', changeName: 'Alterar nome', changeImage: 'Alterar imagem' },
+      editName: {
+        title: 'Seu nome',
+        subtitle: 'Como você quer ser chamado no app.',
+        placeholder: 'Digite seu nome',
+        cancel: 'Cancelar',
+        save: 'Salvar',
+        updated: 'Nome atualizado',
+      },
+      photo: {
+        title: 'Foto do perfil',
+        useProvider: 'Usar foto da conta Google',
+        remove: 'Remover foto atual',
+        shortProvider: 'Google',
+        shortRemove: 'Remover',
+        close: 'Fechar',
+        photoUnavailable: 'Por enquanto, escolher uma nova foto só é possível no app.',
+        messages: {
+          photo_synced: 'Foto sincronizada da conta Google',
+          photo_removed: 'Foto removida',
+          photo_updated: 'Foto de perfil atualizada',
+          photo_unreadable: 'Não foi possível ler esse arquivo como imagem.',
+          photo_too_large: 'Essa imagem é muito grande. Escolha uma com menos de 15 MB.',
+        },
+      },
+      logout: {
+        title: 'Sair da conta',
+        message: 'Tem certeza de que deseja sair da sua conta?',
+        confirm: 'Sair',
+        cancel: 'Cancelar',
+        error: 'Não foi possível sair. Tente novamente.',
+        signOutAnyway: 'Sair mesmo assim',
+        pendingChangesTitle: 'Não foi possível sair',
+        pendingChangesMessage:
+          'Não conseguimos sincronizar seus favoritos antes de sair. Tente novamente ou continue conectado.',
+        syncing: 'Sincronizando seu progresso…',
+        endingSession: 'Encerrando sessão…',
+        success: 'Você saiu com segurança',
+      },
+      deleteAccount: {
+        title: 'Excluir sua conta?',
+        message: 'Esta ação é permanente e não pode ser desfeita. Serão apagados:',
+        removesProgress: 'Progresso, sequência e planos de leitura',
+        removesNotes: 'Destaques, notas e conversas com a IA',
+        removesPreferences: 'Preferências e dados sincronizados',
+        subscriptionWarning: (store) =>
+          `Sua assinatura Pro não é cancelada automaticamente. Cancele ${store} antes de excluir a conta.`,
+        stores: { play_store: 'na Google Play', app_store: 'na App Store', web: 'no site onde você assinou' },
+        serversNote: 'Seus dados são removidos permanentemente dos nossos servidores no momento da exclusão.',
+        confirmationLabel: (keyword) => `Digite ${keyword} para confirmar`,
+        deletingData: 'Removendo seus dados…',
+        closing: 'Encerrando sua conta…',
+        deleted: 'Conta excluída',
+        confirm: 'Excluir conta',
+        cancel: 'Cancelar',
+        success: 'Conta excluída. Sentiremos sua falta.',
+        error: 'Não foi possível excluir sua conta. Tente novamente.',
+      },
+      deleteProgress: {
+        title: 'Apagar todo o progresso?',
+        message: 'Remove de todos os seus dispositivos e da nuvem:',
+        removesChapters: 'Capítulos lidos e sequência de leitura',
+        removesPlans: 'Planos em andamento e concluídos',
+        keepsAccount: 'Sua conta, assinatura e preferências são mantidas',
+        deleting: 'Apagando seu progresso…',
+        deleted: 'Progresso apagado',
+        cancel: 'Cancelar',
+        confirm: 'Apagar',
+        error: 'Algo deu errado. Tente novamente.',
+      },
+    },
   },
   es: {
     appName: 'Planner Bíblico',
@@ -1829,6 +2043,111 @@ export const messages: Record<Locale, Messages> = {
       otherVersionCount: (count, version) =>
         plural('es', (n) => `${String(n)} marca en ${version}`, (n) => `${String(n)} marcas en ${version}`)(count),
     },
+    account: {
+      ok: 'Aceptar',
+      done: 'Listo',
+      details: {
+        title: 'Detalles de la cuenta',
+        loginMethod: 'Método de inicio de sesión',
+        loginMethods: { google: 'Google', apple: 'Apple', other: 'Correo' },
+        lastLogin: 'Último inicio de sesión',
+        createdAt: 'Cuenta creada el',
+        unknown: '—',
+        connectedDevices: 'Dispositivos conectados',
+        devicesActive: plural('es', (n) => `${String(n)} activo`, (n) => `${String(n)} activos`),
+        thisDevice: 'ESTE DISPOSITIVO',
+        deviceOptions: 'Opciones del dispositivo',
+        rename: 'Renombrar',
+        signOut: 'Cerrar sesión',
+        logout: 'Cerrar sesión de la cuenta',
+        messages: {
+          device_signed_out: 'Sesión cerrada en ese dispositivo',
+          action_error: 'Algo salió mal. Inténtalo de nuevo.',
+        },
+      },
+      relativeTime: {
+        justNow: 'Activo ahora',
+        minutesAgo: plural('es', (n) => `Hace ${String(n)} min`, (n) => `Hace ${String(n)} min`),
+        hoursAgo: plural('es', (n) => `Hace ${String(n)} hora`, (n) => `Hace ${String(n)} horas`),
+      },
+      renameDevice: {
+        title: 'Renombrar dispositivo',
+        label: 'Nombre del dispositivo',
+        save: 'Guardar',
+        cancel: 'Cancelar',
+        error: 'Algo salió mal. Inténtalo de nuevo.',
+      },
+      editProfile: { title: 'Editar perfil', changeName: 'Cambiar nombre', changeImage: 'Cambiar imagen' },
+      editName: {
+        title: 'Tu nombre',
+        subtitle: 'Cómo quieres que te llamemos en la app.',
+        placeholder: 'Escribe tu nombre',
+        cancel: 'Cancelar',
+        save: 'Guardar',
+        updated: 'Nombre actualizado',
+      },
+      photo: {
+        title: 'Foto de perfil',
+        useProvider: 'Usar foto de tu cuenta de Google',
+        remove: 'Quitar foto actual',
+        shortProvider: 'Google',
+        shortRemove: 'Quitar',
+        close: 'Cerrar',
+        photoUnavailable: 'Por ahora, elegir una foto nueva solo es posible en la app.',
+        messages: {
+          photo_synced: 'Foto sincronizada de tu cuenta de Google',
+          photo_removed: 'Foto quitada',
+          photo_updated: 'Foto de perfil actualizada',
+          photo_unreadable: 'No se pudo leer ese archivo como imagen.',
+          photo_too_large: 'Esa imagen es demasiado grande. Elige una de menos de 15 MB.',
+        },
+      },
+      logout: {
+        title: 'Cerrar sesión',
+        message: '¿Estás seguro de que deseas cerrar sesión?',
+        confirm: 'Cerrar sesión',
+        cancel: 'Cancelar',
+        error: 'No se pudo cerrar sesión. Inténtalo de nuevo.',
+        signOutAnyway: 'Cerrar sesión de todos modos',
+        pendingChangesTitle: 'No se pudo cerrar sesión',
+        pendingChangesMessage:
+          'No pudimos sincronizar tus favoritos antes de cerrar sesión. Inténtalo de nuevo o mantén la sesión iniciada.',
+        syncing: 'Sincronizando tu progreso…',
+        endingSession: 'Cerrando sesión…',
+        success: 'Cerraste sesión de forma segura',
+      },
+      deleteAccount: {
+        title: '¿Eliminar tu cuenta?',
+        message: 'Esta acción es permanente y no se puede deshacer. Se eliminarán:',
+        removesProgress: 'Progreso, racha y planes de lectura',
+        removesNotes: 'Destacados, notas y conversaciones con la IA',
+        removesPreferences: 'Preferencias y datos sincronizados',
+        subscriptionWarning: (store) =>
+          `Tu suscripción Pro no se cancela automáticamente. Cancélala ${store} antes de eliminar la cuenta.`,
+        stores: { play_store: 'en Google Play', app_store: 'en la App Store', web: 'en el sitio donde te suscribiste' },
+        serversNote: 'Tus datos se eliminan permanentemente de nuestros servidores en el momento de la eliminación.',
+        confirmationLabel: (keyword) => `Escribe ${keyword} para confirmar`,
+        deletingData: 'Eliminando tus datos…',
+        closing: 'Cerrando tu cuenta…',
+        deleted: 'Cuenta eliminada',
+        confirm: 'Eliminar cuenta',
+        cancel: 'Cancelar',
+        success: 'Cuenta eliminada. Te vamos a extrañar.',
+        error: 'No pudimos eliminar tu cuenta. Inténtalo de nuevo.',
+      },
+      deleteProgress: {
+        title: '¿Eliminar todo el progreso?',
+        message: 'Se elimina de todos tus dispositivos y de la nube:',
+        removesChapters: 'Capítulos leídos y racha de lectura',
+        removesPlans: 'Planes en curso y completados',
+        keepsAccount: 'Tu cuenta, suscripción y preferencias se mantienen',
+        deleting: 'Eliminando tu progreso…',
+        deleted: 'Progreso eliminado',
+        cancel: 'Cancelar',
+        confirm: 'Eliminar',
+        error: 'Algo salió mal. Inténtalo de nuevo.',
+      },
+    },
   },
 }
 
@@ -1936,4 +2255,113 @@ export interface ReaderAppearanceMessages {
   noteIconDescription: string
   verticalReading: string
   verticalReadingDescription: string
+}
+
+export type AccountMessageKey = 'device_signed_out' | 'action_error'
+export type PhotoMessageKey = 'photo_synced' | 'photo_removed' | 'photo_updated' | 'photo_unreadable' | 'photo_too_large'
+
+/*
+ * The account routes, from android/feature's account_details, rename_device, edit_profile, logout, delete_account and
+ * delete_progress strings.xml, with android/designsystem's relative times. done is edit_profile_crop_confirm, and
+ * photoUnavailable is the web's own, worded like the unsupported route's message.
+ */
+export interface AccountMessages {
+  ok: string
+  done: string
+  details: {
+    title: string
+    loginMethod: string
+    /** By the LoginMethod key AccountDetailsPresenter gives. */
+    loginMethods: Record<'google' | 'apple' | 'other', string>
+    lastLogin: string
+    createdAt: string
+    unknown: string
+    connectedDevices: string
+    devicesActive: Plural
+    thisDevice: string
+    deviceOptions: string
+    rename: string
+    signOut: string
+    logout: string
+    messages: Record<AccountMessageKey, string>
+  }
+  relativeTime: {
+    justNow: string
+    minutesAgo: Plural
+    hoursAgo: Plural
+  }
+  renameDevice: {
+    title: string
+    label: string
+    save: string
+    cancel: string
+    error: string
+  }
+  editProfile: {
+    title: string
+    changeName: string
+    changeImage: string
+  }
+  editName: {
+    title: string
+    subtitle: string
+    placeholder: string
+    cancel: string
+    save: string
+    updated: string
+  }
+  photo: {
+    title: string
+    useProvider: string
+    remove: string
+    shortProvider: string
+    shortRemove: string
+    close: string
+    photoUnavailable: string
+    messages: Record<PhotoMessageKey, string>
+  }
+  logout: {
+    title: string
+    message: string
+    confirm: string
+    cancel: string
+    error: string
+    signOutAnyway: string
+    pendingChangesTitle: string
+    pendingChangesMessage: string
+    syncing: string
+    endingSession: string
+    success: string
+  }
+  deleteAccount: {
+    title: string
+    message: string
+    removesProgress: string
+    removesNotes: string
+    removesPreferences: string
+    subscriptionWarning: (store: string) => string
+    /** By the PurchaseStore key DeleteAccountPresenter gives. */
+    stores: Record<'play_store' | 'app_store' | 'web', string>
+    serversNote: string
+    confirmationLabel: (keyword: string) => string
+    deletingData: string
+    closing: string
+    deleted: string
+    confirm: string
+    cancel: string
+    success: string
+    error: string
+  }
+  deleteProgress: {
+    title: string
+    message: string
+    removesChapters: string
+    removesPlans: string
+    keepsAccount: string
+    deleting: string
+    deleted: string
+    cancel: string
+    confirm: string
+    error: string
+  }
 }

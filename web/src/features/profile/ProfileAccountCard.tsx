@@ -1,38 +1,13 @@
-import { ChevronRight, CircleAlert, CircleUser, Pencil, UserRound } from 'lucide-react'
-import { useState } from 'react'
+import { ChevronRight, CircleAlert, CircleUser, Pencil } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { useMessages } from '@/i18n/I18nProvider'
-import { accountSubtitle, accountTitle, initials } from './format'
+import { Avatar } from './Avatar'
+import { accountSubtitle, accountTitle } from './format'
 import type { ProfileAccount, ProfileEvents } from './model'
 import { SkeletonText } from './ProfileRow'
 
 const cardClass = 'flex items-center gap-3 rounded-xl border bg-card p-4 text-card-foreground'
-
-/** The account's photo, or the name's initials when there is none or it fails to load. */
-function Avatar({ account }: { account: ProfileAccount }) {
-  const [failedUrl, setFailedUrl] = useState<string | null>(null)
-  const photoUrl = account.photoUrl
-  if (photoUrl && photoUrl !== failedUrl) {
-    return (
-      <img
-        src={photoUrl}
-        alt=""
-        referrerPolicy="no-referrer"
-        className="size-12 rounded-full object-cover"
-        onError={() => {
-          setFailedUrl(photoUrl)
-        }}
-      />
-    )
-  }
-  const letters = initials(account.displayName)
-  return (
-    <span className="flex size-12 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground">
-      {letters || <UserRound aria-hidden className="size-6" />}
-    </span>
-  )
-}
 
 function AccountText({ account }: { account: ProfileAccount }) {
   const { profile: strings } = useMessages()
@@ -57,7 +32,7 @@ function LoggedInCard({ account, events }: { account: ProfileAccount; events: Pr
           events.handleAvatarClick()
         }}
       >
-        <Avatar account={account} />
+        <Avatar photoUrl={account.photoUrl} displayName={account.displayName} className="size-12" />
       </button>
       <button
         type="button"

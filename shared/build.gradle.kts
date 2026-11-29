@@ -84,6 +84,7 @@ kotlin {
             export(projects.feature.dayStudy)
             export(projects.core.chapterStudy)
             export(projects.core.dayStudy)
+            export(projects.feature.chat)
         }
     }
 
@@ -139,6 +140,8 @@ kotlin {
             api(projects.feature.dayStudy)
             api(projects.core.chapterStudy)
             api(projects.core.dayStudy)
+            // Why: the SwiftUI chat reaches its ViewModel and the send failure model through the framework.
+            api(projects.feature.chat)
         }
 
         // Why: the bridge package exports the presenters React uses, see docs/architecture/native-ui-migration.md.
@@ -158,6 +161,9 @@ kotlin {
                 implementation(projects.core.date)
                 // Why: the annotations route the Profile tab opens, which commonMain reaches only through :core:navigation.
                 implementation(projects.feature.verse.annotations)
+                // Why: the account details and edit profile routes, which commonMain reaches only through :core:navigation.
+                implementation(projects.feature.accountDetails)
+                implementation(projects.feature.editProfile)
             }
         }
 

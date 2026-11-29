@@ -16,6 +16,15 @@ const dialogKinds: ReadonlySet<string> = new Set([
   'edit_plan_start_date',
   'study_suggestion',
   'reader_appearance',
+  'account_details',
+  'rename_device',
+  'edit_profile',
+  'edit_name',
+  'edit_photo_source',
+  'expanded_photo',
+  'logout',
+  'delete_account',
+  'delete_all_progress',
 ])
 
 function isDialogRoute(route: Route): boolean {

@@ -24,6 +24,7 @@ import com.quare.bibleplanner.core.model.route.AnnotationsNavRoute
 import com.quare.bibleplanner.core.model.route.BookDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.ChapterListeningPlayerNavRoute
 import com.quare.bibleplanner.core.model.route.ChapterStudyNavRoute
+import com.quare.bibleplanner.core.model.route.ChatNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.DayStudyNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallNavRoute
@@ -127,6 +128,10 @@ internal class IosNativeEntryProvider(
             NativeWideLayoutContent(key = DAY_STUDY_KEY) { screenFactory.createDayStudyScreen(key) }
         }
 
+        is ChatNavRoute -> NavEntry(key) {
+            NativeChatContent(route = key)
+        }
+
         else -> sheetEntries.entryFor(key)
     }
 
@@ -189,6 +194,30 @@ internal class IosNativeEntryProvider(
                 )
             }
         }
+    }
+
+    @Composable
+    private fun NativeChatContent(route: ChatNavRoute) {
+        val hostedScreen = rememberNativeScreen(key = CHAT_KEY) {
+            val host = NativeBottomOverlayHost()
+            HostedChatScreen(
+                host = host,
+                screen = screenFactory.createChatScreen(
+                    route = route,
+                    host = host,
+                ),
+            )
+        }
+        val host = hostedScreen.host
+        val density = LocalDensity.current
+        // Why: keeps the root snackbars above the composer; reads the host's state inside the lambda to follow it.
+        ReserveBottomOverlayHeightEffect {
+            with(density) { host.heightPoints.dp.toPx() }
+        }
+        NativeScreenContent(
+            screen = hostedScreen,
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 
     @Composable
@@ -259,13 +288,19 @@ internal class IosNativeEntryProvider(
         const val ANNOTATIONS_KEY = "native_annotations_screen"
         const val CHAPTER_STUDY_KEY = "native_chapter_study_screen"
         const val DAY_STUDY_KEY = "native_day_study_screen"
+        const val CHAT_KEY = "native_chat_screen"
     }
 }
 
-// Why: keeps the host beside the screen in the entry's ViewModelStore, so both live exactly as long as the entry.
+// Why: these keep the host beside the screen in the entry's ViewModelStore, so both live exactly as long as the entry.
 private class HostedReadScreen(
     val host: NativeReadHost,
     val screen: NativeReadScreen,
+) : NativeScreen by screen
+
+private class HostedChatScreen(
+    val host: NativeBottomOverlayHost,
+    screen: NativeScreen,
 ) : NativeScreen by screen
 
 // Why: keeps the host beside the panel in the entry's ViewModelStore, so both live exactly as long as the entry.
