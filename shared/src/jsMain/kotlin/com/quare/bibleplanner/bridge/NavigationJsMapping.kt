@@ -6,6 +6,7 @@ import com.quare.bibleplanner.core.model.route.AddNotesFreeWarningNavRoute
 import com.quare.bibleplanner.core.model.route.AnnotationsNavRoute
 import com.quare.bibleplanner.core.model.route.AppLanguageNavRoute
 import com.quare.bibleplanner.core.model.route.BibleVersionSelectorRoute
+import com.quare.bibleplanner.core.model.route.ChatNavRoute
 import com.quare.bibleplanner.core.model.route.CongratsNavRoute
 import com.quare.bibleplanner.core.model.route.ContactSupportNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
@@ -71,6 +72,7 @@ private fun NavKey.toJsRoute(id: String): JsRoute = JsRoute(
         is VerseNoteNavRoute -> "verse_note"
         is DeleteHighlightColorNavRoute -> "delete_highlight_color"
         is AddNotesFreeWarningNavRoute -> "add_notes_free_warning"
+        is ChatNavRoute -> "chat"
         is LoginNavRoute -> "login"
         is LoginWarningNavRoute -> "login_warning"
         LoginSyncNudgeNavRoute -> "login_sync_nudge"
@@ -95,6 +97,7 @@ private fun NavKey.toJsRoute(id: String): JsRoute = JsRoute(
     verseNote = (this as? VerseNoteNavRoute)?.let(::JsVerseNoteRoute),
     deleteHighlightColor = (this as? DeleteHighlightColorNavRoute)?.let(::JsDeleteHighlightColorRoute),
     addNotesFreeWarning = (this as? AddNotesFreeWarningNavRoute)?.let(::JsAddNotesFreeWarningRoute),
+    chat = (this as? ChatNavRoute)?.let(::JsChatRoute),
     loginWarning = (this as? LoginWarningNavRoute)?.let(::JsLoginWarningRoute),
     paywall = (this as? PaywallNavRoute)?.let(::JsPaywallRoute),
     paywallTeaser = (this as? PaywallTeaserNavRoute)?.let(::JsPaywallTeaserRoute),

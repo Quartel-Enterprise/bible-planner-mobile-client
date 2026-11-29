@@ -11,6 +11,7 @@ import { RenameDeviceDialog } from '@/features/account-details/RenameDeviceDialo
 import { AddNotesFreeWarningDialog } from '@/features/add-notes-free-warning/AddNotesFreeWarningDialog'
 import { AnnotationsScreen } from '@/features/annotations/AnnotationsScreen'
 import { BibleVersionDialog } from '@/features/bible-version/BibleVersionDialog'
+import { ChatScreen } from '@/features/chat/ChatScreen'
 import { CongratsDialog } from '@/features/congrats/CongratsDialog'
 import { ContactSupportDialog } from '@/features/contact-support/ContactSupportDialog'
 import { DayScreen } from '@/features/day/DayScreen'
@@ -47,6 +48,7 @@ function renderScreen(route: JsRoute, controls: ScreenControls) {
   if (route.kind === 'read' && route.read) return <ReadScreen route={route.read} />
   if (route.kind === 'release_notes') return <ReleaseNotesScreen />
   if (route.kind === 'annotations') return <AnnotationsScreen />
+  if (route.kind === 'chat' && route.chat) return <ChatScreen route={route.chat} onBack={controls.onBack} />
   if (route.kind === 'paywall' && route.paywall) return <PaywallScreen route={route.paywall} />
   return <UnsupportedRouteScreen onBack={controls.onBack} />
 }

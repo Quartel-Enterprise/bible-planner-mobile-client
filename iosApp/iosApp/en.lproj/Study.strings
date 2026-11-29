@@ -1,0 +1,62 @@
+/* Strings of the SwiftUI chapter and day studies. Plurals are in Study.stringsdict. */
+
+/* Shared by both studies */
+"back" = "Back";
+"generate" = "Generate";
+"subscribe" = "Subscribe";
+"unlock" = "Unlock";
+"generate_hint" = "Generating uses 1 free analysis";
+"quota_free" = "%ld free";
+"exhausted_subtitle" = "You have used your %ld free analyses";
+"pro_badge" = "PRO";
+"generating_title" = "Preparing your study";
+"generation_error_title" = "Generation failed";
+"error" = "Could not load the study. Try again.";
+"connection_error_message" = "The connection was lost while generating the study. Check your internet and try again.";
+"retry" = "Try again";
+"disclaimer" = "AI-generated content to support understanding. It does not replace reading the full text.";
+"show_more" = "Show more";
+"show_less" = "Show less";
+
+/* Chapter study */
+"chapter_title" = "AI study";
+"chapter_hero_title" = "Chapter study";
+"chapter_generate_hint_pro" = "Generate an overview of this chapter";
+"chapter_generating_subtitle" = "The AI is reading %@. This can take up to 1 minute — you can close and come back anytime.";
+"chapter_phase_reading" = "Reading %@";
+"chapter_phase_summary" = "Summarizing the chapter";
+"chapter_phase_context" = "Gathering context and characters";
+"chapter_phase_questions" = "Preparing reflection questions";
+"chapter_section_summary" = "SUMMARY";
+"chapter_section_context" = "CONTEXT";
+"chapter_section_outline" = "OUTLINE";
+"chapter_section_people_and_places" = "PEOPLE AND PLACES";
+"chapter_section_key_verse" = "KEY VERSE · %@";
+"chapter_section_cross_references" = "CROSS REFERENCES";
+"chapter_section_reflection" = "TO REFLECT ON";
+"chapter_key_verse_caption" = "%1$@ · %2$@";
+"chapter_share" = "Share";
+"chapter_chat" = "Chat";
+
+/* Day study */
+"day_title" = "Daily study";
+"day_view" = "View";
+"day_generate_hint_pro" = "Generate an overview of this day's passages";
+"day_view_hint" = "Overview of this day's passages";
+"day_generated" = "Generated";
+"day_limit_reached" = "You've used all your free analyses.";
+"day_generating_subtitle" = "The AI is reading today's passages. This can take up to 1 minute — you can close and come back anytime.";
+"day_phase_reading" = "Reading today's passages";
+"day_phase_chapters" = "Summarizing each chapter";
+"day_phase_context" = "Gathering the historical context";
+"day_phase_questions" = "Raising common questions";
+"day_tab_summary" = "Summary";
+"day_tab_context" = "Context";
+"day_tab_questions" = "Questions";
+"day_summary_by_chapter" = "BY CHAPTER";
+"day_summary_takeaways" = "In summary";
+"day_context_title" = "Historical context";
+"day_questions_title" = "Common questions";
+"day_chat_entry_title" = "Ask about this reading";
+"day_chat_entry_placeholder" = "Ask anything about %@…";
+"day_chat_entry_hint" = "The chat already knows today's context";

@@ -1,5 +1,5 @@
 import { Trash2 } from 'lucide-react'
-import { useId, useMemo, useState } from 'react'
+import { useId, useState } from 'react'
 
 import {
   AlertDialog,
@@ -14,9 +14,9 @@ import {
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
-import { useNotesField } from '@/features/day/useNotesField'
 import { useMessages } from '@/i18n/I18nProvider'
 import { bookName } from '@/lib/format'
+import { useEchoedText } from '@/lib/useEchoedText'
 import { useOnce } from '@/lib/useOnce'
 import { useIsTopScreen } from '@/navigation/screenVisibility'
 import type { BookNames, VerseNoteEvents, VerseNoteState } from './model'
@@ -93,8 +93,7 @@ export function VerseNoteContent({
   const answer = useOnce()
   // Why: the answer is spent once Save is sent, so a removal asked meanwhile could never be confirmed.
   const [isSaveSent, setIsSaveSent] = useState(false)
-  const notes = useMemo(() => ({ notes: state.text }), [state.text])
-  const [text, setText] = useNotesField(notes, (next) => {
+  const [text, setText] = useEchoedText(state, (note) => note.text, (next) => {
     events.handleTextChange(next)
   })
   const reference = `${bookName(state.bookId, bookNames)} ${String(state.chapterNumber)}:${state.verseNumbers}`

@@ -2,9 +2,11 @@ package com.quare.bibleplanner.nativeui
 
 import com.quare.bibleplanner.core.model.route.AddNotesFreeWarningNavRoute
 import com.quare.bibleplanner.core.model.route.BookDetailsNavRoute
+import com.quare.bibleplanner.core.model.route.ChapterStudyNavRoute
 import com.quare.bibleplanner.core.model.route.ChatNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.DayReadingCompleteNavRoute
+import com.quare.bibleplanner.core.model.route.DayStudyNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteHighlightColorNavRoute
 import com.quare.bibleplanner.core.model.route.InAppUpdateNavRoute
 import com.quare.bibleplanner.core.model.route.LoginNavRoute
@@ -26,7 +28,7 @@ interface NativeScreenFactory {
 
     fun createBooksScreen(): NativeScreen
 
-    fun createDayScreen(route: DayNavRoute): NativeDayScreen
+    fun createDayScreen(route: DayNavRoute): NativeWideLayoutScreen
 
     fun createReadScreen(
         route: ReadNavRoute,
@@ -108,6 +110,10 @@ interface NativeScreenFactory {
     fun createAnnotationsScreen(): NativeScreen
 
     fun createVerseNoteScreen(route: VerseNoteNavRoute): NativeSheetScreen
+
+    fun createChapterStudyScreen(route: ChapterStudyNavRoute): NativeWideLayoutScreen
+
+    fun createDayStudyScreen(route: DayStudyNavRoute): NativeWideLayoutScreen
 
     fun createChatScreen(
         route: ChatNavRoute,

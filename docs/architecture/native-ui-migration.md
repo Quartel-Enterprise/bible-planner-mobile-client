@@ -124,8 +124,10 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   need no `project.pbxproj` change.
 - The Day screen (`Day`) is the first root route drawn this way. `IosNativeEntryProvider` builds its entry with
   the `getDayStudyMainPane()` metadata, keeps the screen with `rememberNativeScreen`, and hands it the shared root's
-  `LocalIsWideLayout` through `NativeDayScreen.onWideLayoutChange`: the study panel opens beside the day by the
-  root's width, which the SwiftUI screen can't measure from inside its pane. The day study card keeps its Compose
+  `LocalIsWideLayout` through `NativeWideLayoutScreen.onWideLayoutChange`: the study panel opens beside the day by the
+  root's width, which the SwiftUI screen can't measure from inside its pane. The reader and the studies get the width
+  through the same interface, a `NativeScreen` that is also `NativeWideLayoutAware`, the one interface a sheet that
+  needs the width (the reader appearance) implements too, and `WideLayoutEffect` sends it. The day study card keeps its Compose
   version, so the SwiftUI day opens the day study route from a row instead, and the analytics events only that card
   sends say so. `DayUiState.Loaded` offers `passageRows` and `dayIndex`, since Swift doesn't see `:core:plan` and a
   `Map` keyed by `Pair` reaches it with boxed keys.
@@ -173,6 +175,18 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   end date picker that sends the same UTC midnights as Material's range picker (`DayPickerDates`). The removal notice
   goes to the root's snackbar through `NativeSnackbar`, since the Compose root draws it over a root route. A passage's
   verses read like everywhere else ("1-3, 5") through `NativeVerseReferences`.
+- The chapter study (`Study/ChapterStudyView`) and the day study (`Study/DayStudyView`) are root routes too, built
+  with the `getChapterStudyPane()` and `getDayStudyDetailPane()` metadata so the study panel scene still puts them
+  beside the reader and the day on wide screens. Their entries hand the screen the root's `LocalIsWideLayout` through
+  `NativeWideLayoutScreen.onWideLayoutChange`: beside the other pane the screen hides its navigation bar (the day study shows
+  its own header instead), and the chapter study sends `ChapterStudyUiEvent.OnWidthClassChanged` so an outline tap
+  keeps the study open. Both read their `Loadable`s through `NativeLoadable` and their text from `Study.strings`. The
+  study's sections are SwiftUI views over the shared models (the AI writes plain text, not markdown): the day study's
+  tabs are a segmented control instead of a swipeable pager (each tab starts at its top, but what was expanded on it
+  stays expanded, as the pager keeps its pages), its chapters and questions expand on a tap, and the
+  chapter study's Chat button floats at the bottom like the Compose FAB. The day study's notices (free limit reached,
+  wait for other studies) go to the root's snackbar through `NativeSnackbar`, which also shows them beside the day,
+  where the Compose pane had no snackbar host. A study generated before opens by itself, as the shared pane does.
 - The AI chat (`Chat`) is a root route too. The screen sends the same `ChatUiEvent`s as Compose, so sending, retrying,
   the suggestions, the paywall from the locked composer and the login warning for a signed-out send all go through
   `ChatViewModel`, and its back button pops the route once through `NativeNavigator`, as the Compose entry does.
@@ -252,7 +266,7 @@ exactly one), tracks the destination on top, and reports the entries as `JsRoute
 while it is on the stack, since a plain `object` route has no readable `toString()` on JS), a `kind` (`"main"`, `"day"`,
 `"delete_notes"`, `"theme"`, `"app_language"`, `"contact_support"`, `"read"`, `"release_notes"`, `"bible_version"`,
 `"edit_plan_start_date"`, `"study_suggestion"`, `"reader_appearance"`, `"annotations"`, `"verse_selection"`,
-`"verse_note"`, `"delete_highlight_color"`, `"add_notes_free_warning"`, `"login"`, `"login_warning"`,
+`"verse_note"`, `"delete_highlight_color"`, `"add_notes_free_warning"`, `"chat"`, `"login"`, `"login_warning"`,
 `"login_sync_nudge"`, `"paywall"`, `"paywall_teaser"`, `"congrats"`, `"subscription_details"`, `"account_details"`,
 `"rename_device"`, `"edit_profile"`, `"edit_name"`, `"edit_photo_source"`, `"expanded_photo"`, `"logout"`,
 `"delete_account"`, `"delete_all_progress"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's
@@ -276,7 +290,7 @@ The main route shows the main screen's tabs in its header and the selected tab b
 `BooksPresenter`) and the Profile tab (`src/features/profile`, over `ProfilePresenter`) switch with plain state, which
 unmounts the hidden tab (so its presenter is disposed). A day of the plan opens the Day screen (`src/features/day`, over `DayPresenter`), and a book its
 details route, which shows the placeholder until it is drawn. The Day screen follows the SwiftUI one: its notes field
-keeps what the user types and skips the state's echoes of it (`useNotesField`), the completed date is one form with the
+keeps what the user types and skips the state's echoes of it (`useEchoedText`), the completed date is one form with the
 browser's date and time inputs that sends the ViewModel's two steps together, and the daily study, the chat and the
 reader open through the back stack. The Profile tab follows the SwiftUI one: every row sends its `UiEvent`, so the
 theme, app language and contact support sheets (`src/features/preferences`, `src/features/contact-support`) open
@@ -296,7 +310,18 @@ The Profile tab's annotations row opens the annotations route (`src/features/ann
 search's open and close events; the book, period and item menus report opening and dismissal like Android's dropdowns,
 but not the close that follows a pick (`useReportedMenu`); the custom range is one form with two browser date inputs;
 and a passage opens the reader at its verses through the back stack, its note editor and the free notes warning as
-dialog routes, while sharing shows the placeholder until it is drawn. The other screens come feature by feature.
+dialog routes, while sharing shows the placeholder until it is drawn. The day's ask the AI button (and the chapter and day studies, once drawn) open the AI
+chat (`src/features/chat`, over `ChatPresenter`), which sends the same `ChatUiEvent`s as Compose, so sending, retrying,
+the suggestions, the paywall from the locked composer and the login warning for a signed-out send go through
+`ChatViewModel` (the routes the web doesn't draw yet show the placeholder), and its back button pops the stack like the
+Compose entry's. The thread scrolls between the header and the composer, follows its end while an answer streams until
+the user scrolls it (a wheel, a touch, a key or the scroll bar), takes hold again at the end, and scrolls on
+`ChatUiAction.ScrollToBottom` only while it follows, as Android's `ChatScrollEffect` does (`useFollowEnd`). The rate
+limit's countdown is the ViewModel's `cooldownSeconds`. From 840 pixels wide the history is a side panel and the header
+offers a new conversation and the context; narrower, the header offers the history, a sheet from the end edge. Rename and
+delete open under a conversation's options button, as in Compose. The composer and the rename field keep what the user
+types over the ViewModel's echoes (`useEchoedText`, which the day's notes use too). The other screens come feature by
+feature.
 A screen's components take the presenter's values through local interfaces (`model.ts`) and its `handle...` methods
 through an events interface, so their tests pass plain objects and a fake. Book names
 come from the shared Compose resources through `loadBookNames()` and `useBookNames`, and book group and testament
