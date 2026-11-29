@@ -35,4 +35,11 @@ sealed interface AccountDetailsUiEvent : UiEvent {
             params = mapOf(AnalyticsParams.SOURCE to "account_details"),
         )
     }
+
+    // Why: tracked in the ViewModel, only for the first close a sheet reports.
+    data object OnClose : AccountDetailsUiEvent {
+        override val analytics: EventAnalytics = EventAnalytics.Track.Manual(
+            AnalyticsEventNames.ACCOUNT_DETAILS_DISMISSED,
+        )
+    }
 }

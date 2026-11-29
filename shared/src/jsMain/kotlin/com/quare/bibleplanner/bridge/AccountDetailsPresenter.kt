@@ -2,7 +2,6 @@
 
 package com.quare.bibleplanner.bridge
 
-import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.presentation.bridge.ViewModelHolder
 import com.quare.bibleplanner.feature.accountdetails.presentation.model.AccountDetailsUiAction
 import com.quare.bibleplanner.feature.accountdetails.presentation.model.AccountDetailsUiEvent
@@ -56,13 +55,12 @@ class JsRelativeTime internal constructor(
 
 /*
  * Why: the account details sheet, a dialog route. React reaches its ViewModel through this presenter, which maps its
- * state to exported types and clears its ViewModelHolder on dispose(). The shared sheet closes itself rather than
- * through its ViewModel, so handleDismiss() pops the route as the Compose and SwiftUI sheets do.
+ * state to exported types and clears its ViewModelHolder on dispose(). Closing goes through the ViewModel, which tracks
+ * it and pops the route, as for the other UIs.
  */
 class AccountDetailsPresenter {
     private val koin = KoinPlatform.getKoin()
     private val holder = ViewModelHolder(AccountDetailsViewModel::class) { koin.get() }
-    private val navigator = koin.get<Navigator>()
 
     fun observeState(onChange: (JsAccountDetailsState) -> Unit): JsWatch {
         val watch = holder.viewModel.stateWatcher.observe { state -> onChange(state.toJs()) }
@@ -101,7 +99,7 @@ class AccountDetailsPresenter {
     }
 
     fun handleDismiss() {
-        navigator.navigateBack()
+        send(AccountDetailsUiEvent.OnClose)
     }
 
     fun dispose() {

@@ -327,7 +327,9 @@ text at the appearance settings' size and font (loaded from the shared Compose r
 and note icons, the read button and the chapters around in a bottom bar, the AI study card, and vertical reading,
 which asks for the chapters before and after as the page reaches its ends and keeps the text in place when one is
 added above. A click, Enter or Space on a verse selects it (a click that ends selecting text doesn't), with the dotted
-underline the apps draw. The reader leaves out listening, whose audio player has no web implementation
+underline the apps draw. `ReadPresenter` keeps each chapter's mapped object while the chapter is unchanged (by its
+`ChapterRef`), a changed chapter's unchanged verses and the settings likewise, so the memoized `ChapterSection` and
+verse rows skip a state change that leaves them alone. The reader leaves out listening, whose audio player has no web implementation
 (`UnsupportedChapterAudioPlayer`), the ruler and focused verse aids, and the day completion banner, whose content
 comes from the banner's own ViewModel.
 The Profile tab's annotations row opens the annotations route (`src/features/annotations`, over
@@ -389,7 +391,8 @@ The book details screen follows the SwiftUI one: its synopsis comes from the sha
 The day reading complete sheet (`src/features/day-reading-complete`), the pending Bible updates prompt, the delete Bible
 version confirmation (`src/features/delete-version`), the donation sheet and its PIX QR code (`src/features/donation`)
 are dialog routes. The day reading complete's reading label is written from the state's passages and the book names,
-as the Plans tab writes a day's; its offline notice shows in the sheet, and its "won't show again" one in the app's
+as the Plans tab writes a day's: the study button waits for the names, and when their read fails the label falls
+back to each book's id ("GEN 1-3"), as on iOS, so the button stays usable; its offline notice shows in the sheet, and its "won't show again" one in the app's
 snackbar (`RootSnackbar`, the web's `AppSnackbarController`), since the sheet closes with it.
 `NavigationPresenter` opens the pending Bible updates prompt when `ShouldShowBibleUpdatePromptUseCase` says so, as
 `PendingBibleUpdatesPromptOverlay` does in the Compose root. The delete confirmation takes no other answer while
@@ -424,14 +427,14 @@ what Pro unlocks on a wide window, with a snackbar for a failed purchase or rest
 desktop app's (RevenueCat's REST API, with the checkout in a new tab), so the paywall names Stripe as where the payment
 goes. The paywall teaser and the purchase's congratulations (`src/features/paywall-teaser`, `src/features/congrats`) are
 `PromptDialog`s, short centered sheets whose buttons are the way out, and the subscription details
-(`src/features/subscription-details`) a dialog whose Close pops the route through the `Navigator`, since its ViewModel
-only reads the subscription.
+(`src/features/subscription-details`) a dialog whose Close sends `SubscriptionDetailsUiEvent.Dismiss`, which its
+ViewModel tracks before popping the route.
 
 The account routes the Profile tab opens are dialog routes too. Account details (`src/features/account-details`, over
-`AccountDetailsPresenter`) and edit profile (`src/features/edit-profile`) are `SheetDialog`s; the shared sheets close
-themselves and open the next route from their UI rather than their ViewModel, so their presenters pop the route, or
-swap edit profile for the route its ViewModel emits, through the `Navigator`, as SwiftUI does through
-`NativeNavigator`. Sign out, delete all progress, delete account and the rename device and name fields are alert
+`AccountDetailsPresenter`) and edit profile (`src/features/edit-profile`) are `SheetDialog`s that close through their
+ViewModels' `OnClose`, which tracks the dismissal and pops the route; edit profile opens the next route from its UI
+rather than its ViewModel, so its presenter swaps the sheet for the route its ViewModel emits through the `Navigator`,
+as SwiftUI does through `NativeNavigator`. The name dialog's cancel sends `EditNameUiEvent.OnCancel`. Sign out, delete all progress, delete account and the rename device and name fields are alert
 dialogs (`src/features/account`'s `AccountAlertDialog`), which show the ViewModel's progress phases instead of their
 actions while it works, and a failure inline while they ask again. A message emitted as a route closes (signed out,
 account deleted, name updated, a failed rename) goes to the app's snackbar (`RootSnackbar`), which outlives the route;
@@ -513,8 +516,9 @@ system alert (sign out, delete all progress, rename device, edit name) and, whil
 for each phase. Delete account is a page sheet (a form with the keyword to type) that refuses the swipe down while the
 account is being deleted. A route that carries values, like `RenameDeviceNavRoute`, is matched by type in
 `IosNativeSheetEntries`. A few shared routes close themselves or open the next route from their UI rather than their
-ViewModel (account details, edit profile, the photo sheet, the name dialog); their SwiftUI versions do the same
-through `NativeNavigator` (`:shared` `iosMain`). A message emitted as the route closes (signed out, account deleted,
+ViewModel (edit profile's next route, the photo sheet); their SwiftUI versions do the same through `NativeNavigator`
+(`:shared` `iosMain`). Account details and edit profile close through their ViewModels' `OnClose`, which tracks the
+dismissal and pops the route. A message emitted as the route closes (signed out, account deleted,
 name updated) goes through `NativeMessage` with the text Swift resolved: the root's snackbar, or a `NativeNotice`
 while another sheet is still open over it, so it is never hidden; one the route stays open for shows as an alert in
 it. The name dialog's cancel sends `EditNameUiEvent.OnCancel`. The photo sheet opens the system photo picker or camera and writes the photo

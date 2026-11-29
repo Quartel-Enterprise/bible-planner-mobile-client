@@ -196,6 +196,35 @@ internal class AccountDetailsViewModelTest {
         assertTrue(devices.single { it.id == "row-7" }.isSigningOut)
     }
 
+    @Test
+    fun `GIVEN the sheet WHEN closing THEN tracks the dismissal and navigates back`() = runTest(testDispatcher) {
+        // Given
+        val commands = collectCommands()
+
+        // When
+        viewModel.onEvent(AccountDetailsUiEvent.OnClose)
+        runCurrent()
+
+        // Then
+        assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        assertEquals(listOf(AnalyticsEventNames.ACCOUNT_DETAILS_DISMISSED), trackedEvents)
+    }
+
+    @Test
+    fun `GIVEN a closed sheet WHEN it reports another close THEN ignores it`() = runTest(testDispatcher) {
+        // Given
+        val commands = collectCommands()
+        viewModel.onEvent(AccountDetailsUiEvent.OnClose)
+
+        // When
+        viewModel.onEvent(AccountDetailsUiEvent.OnClose)
+        runCurrent()
+
+        // Then
+        assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        assertEquals(listOf(AnalyticsEventNames.ACCOUNT_DETAILS_DISMISSED), trackedEvents)
+    }
+
     private fun TestScope.collectStates(): List<AccountDetailsUiState> {
         val states = mutableListOf<AccountDetailsUiState>()
         backgroundScope.launch { viewModel.uiState.collect { states += it } }

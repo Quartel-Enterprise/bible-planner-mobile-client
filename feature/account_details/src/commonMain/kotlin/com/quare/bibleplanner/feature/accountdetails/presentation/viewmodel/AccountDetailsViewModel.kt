@@ -83,6 +83,9 @@ class AccountDetailsViewModel internal constructor(
 
     val actionWatcher: FlowWatcher<AccountDetailsUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
+    // Why: a sheet can report one close twice (its close button and its dismiss request); it leaves once.
+    private var hasClosed = false
+
     override fun handleEvent(event: AccountDetailsUiEvent) {
         when (event) {
             AccountDetailsUiEvent.OnToggleDevices -> toggleDevices()
@@ -97,7 +100,16 @@ class AccountDetailsViewModel internal constructor(
             is AccountDetailsUiEvent.OnSignOutDeviceClick -> signOutDeviceClick(event.device)
 
             AccountDetailsUiEvent.OnLogoutClick -> navigator.navigateReplacingTop(LogoutNavRoute)
+
+            AccountDetailsUiEvent.OnClose -> close()
         }
+    }
+
+    private fun close() {
+        if (hasClosed) return
+        hasClosed = true
+        trackEvent(AnalyticsEventNames.ACCOUNT_DETAILS_DISMISSED, emptyMap())
+        navigator.navigateBack()
     }
 
     private fun toggleDevices() {

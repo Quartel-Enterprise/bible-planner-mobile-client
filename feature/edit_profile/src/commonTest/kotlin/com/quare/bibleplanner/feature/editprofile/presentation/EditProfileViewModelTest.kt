@@ -1,7 +1,10 @@
 package com.quare.bibleplanner.feature.editprofile.presentation
 
+import com.quare.bibleplanner.core.model.NavigationCommand
+import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.EditNameNavRoute
 import com.quare.bibleplanner.core.model.route.EditPhotoSourceNavRoute
+import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.feature.editprofile.presentation.model.EditProfileUiAction
 import com.quare.bibleplanner.feature.editprofile.presentation.model.EditProfileUiEvent
 import com.quare.bibleplanner.feature.editprofile.presentation.viewmodel.EditProfileViewModel
@@ -20,6 +23,13 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class EditProfileViewModelTest {
+    private val navigator = Navigator()
+    private val trackedEvents = mutableListOf<String>()
+    private val viewModel = EditProfileViewModel(
+        navigator = navigator,
+        trackEvent = { name, _ -> trackedEvents += name },
+    )
+
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(StandardTestDispatcher())
@@ -49,8 +59,38 @@ class EditProfileViewModelTest {
             assertEquals(listOf(EditProfileUiAction(EditPhotoSourceNavRoute)), actions)
         }
 
+    @Test
+    fun `GIVEN the edit profile sheet WHEN closing THEN tracks the dismissal and navigates back`() = runTest {
+        // When
+        val commands = commandsAfter(EditProfileUiEvent.OnClose)
+
+        // Then
+        assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        assertEquals(listOf(AnalyticsEventNames.EDIT_PROFILE_DISMISSED), trackedEvents)
+    }
+
+    @Test
+    fun `GIVEN a closed edit profile sheet WHEN it reports another close THEN ignores it`() = runTest {
+        // When
+        val commands = commandsAfter(EditProfileUiEvent.OnClose, EditProfileUiEvent.OnClose)
+
+        // Then
+        assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        assertEquals(listOf(AnalyticsEventNames.EDIT_PROFILE_DISMISSED), trackedEvents)
+    }
+
+    private suspend fun TestScope.commandsAfter(vararg events: EditProfileUiEvent): List<NavigationCommand> {
+        val commands = mutableListOf<NavigationCommand>()
+        val job = launch(UnconfinedTestDispatcher(testScheduler)) {
+            navigator.commands.collect(commands::add)
+        }
+        events.forEach(viewModel::onEvent)
+        advanceUntilIdle()
+        job.cancel()
+        return commands
+    }
+
     private suspend fun TestScope.actionsAfter(event: EditProfileUiEvent): List<EditProfileUiAction> {
-        val viewModel = EditProfileViewModel(trackEvent = { _, _ -> })
         val actions = mutableListOf<EditProfileUiAction>()
         val job = launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiAction.collect(actions::add)
