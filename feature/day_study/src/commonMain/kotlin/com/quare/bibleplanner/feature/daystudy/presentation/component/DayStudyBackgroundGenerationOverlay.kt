@@ -15,7 +15,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -72,23 +71,24 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-private val wideMinWidth = 700.dp
-private val desktopCardWidth = 392.dp
-private val desktopEdgePadding = 24.dp
-private val mobileHorizontalPadding = 12.dp
-private val mobileBottomPadding = 24.dp
+private val desktopCardWidth = DayStudyBackgroundCardLayout.WIDE_CARD_WIDTH_DP.dp
+private val desktopEdgePadding = DayStudyBackgroundCardLayout.WIDE_EDGE_PADDING_DP.dp
+private val mobileHorizontalPadding = DayStudyBackgroundCardLayout.NARROW_HORIZONTAL_PADDING_DP.dp
+private val mobileBottomPadding = DayStudyBackgroundCardLayout.NARROW_BOTTOM_PADDING_DP.dp
 private const val TRACK_ALPHA = 0.12f
 private const val DIVIDER_ALPHA = 0.5f
 private const val PULSE_MAX_SCALE = 1.09f
 private const val PULSE_HALF_CYCLE_MILLIS = 950
 
 @Composable
-fun DayStudyBackgroundGenerationOverlay(modifier: Modifier = Modifier) {
+fun DayStudyBackgroundGenerationOverlay(
+    isWide: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val viewModel = koinViewModel<DayStudyBackgroundGenerationViewModel>()
     val uiState by viewModel.uiState.collectAsState()
 
-    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val isWide = maxWidth > wideMinWidth
+    Box(modifier = modifier.fillMaxSize()) {
         val cardAlignment = if (isWide) Alignment.BottomEnd else Alignment.BottomCenter
         AnimatedVisibility(
             visible = uiState.isVisible,

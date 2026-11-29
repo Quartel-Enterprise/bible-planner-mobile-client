@@ -97,6 +97,54 @@ internal class DayStudyGenerationCoordinatorImplTest {
     }
 
     @Test
+    fun `GIVEN the day card and the day study holding a day WHEN the study lets it go THEN the day stays active`() =
+        runTest {
+            // Given
+            val coordinator = coordinator(dayStudyRepository(events = listOf()))
+            val key = coordinator.keyOf(dayRoute)
+            coordinator.setActive(key)
+            coordinator.setActive(key)
+
+            // When
+            coordinator.clearActive(key)
+
+            // Then
+            assertEquals(key, coordinator.activeKey.value)
+        }
+
+    @Test
+    fun `GIVEN two holders of a day WHEN both let it go THEN no day is active`() = runTest {
+        // Given
+        val coordinator = coordinator(dayStudyRepository(events = listOf()))
+        val key = coordinator.keyOf(dayRoute)
+        coordinator.setActive(key)
+        coordinator.setActive(key)
+
+        // When
+        coordinator.clearActive(key)
+        coordinator.clearActive(key)
+
+        // Then
+        assertEquals(null, coordinator.activeKey.value)
+    }
+
+    @Test
+    fun `GIVEN two days held WHEN the shown day is let go THEN the other held day becomes active`() = runTest {
+        // Given
+        val coordinator = coordinator(dayStudyRepository(events = listOf()))
+        val key = coordinator.keyOf(dayRoute)
+        val otherKey = coordinator.keyOf(otherDayRoute)
+        coordinator.setActive(key)
+        coordinator.setActive(otherKey)
+
+        // When
+        coordinator.clearActive(otherKey)
+
+        // Then
+        assertEquals(key, coordinator.activeKey.value)
+    }
+
+    @Test
     fun `GIVEN a running job WHEN dismissing it from the card THEN it keeps running but is marked dismissed`() =
         runTest {
             // Given

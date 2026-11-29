@@ -19,17 +19,23 @@ final class DayScreenModel {
     /// Bumped by `DayUiAction.ClearFocus`, so the notes field gives up its focus.
     private(set) var focusClearCount = 0
     var alert: DayAlert? = nil
+    /// The day study card, which the day shows on narrow screens only.
+    let studyCard = DayStudyCardModel()
 
     @ObservationIgnored private var holder: ViewModelHolder<DayViewModel>?
     @ObservationIgnored private var watches: [any Watch] = []
     /// Notes sent to the ViewModel, so a state that arrives late never overwrites newer keystrokes.
     @ObservationIgnored private var noteEchoes = PendingEchoes()
 
-    init(route: DayNavRoute) {
+    init(route: DayNavRoute, isWide: Bool) {
+        self.isWide = isWide
         // Koin only fails here on a wiring bug; the screen then stays on its loading state instead of crashing.
         guard let holder = try? NativeViewModels.shared.createDay(route: route) else { return }
         self.holder = holder
         let viewModel = holder.viewModel
+        studyCard.onDayEvent = { [weak self] event in
+            self?.send(event)
+        }
         watches = [
             viewModel.actionWatcher.observe { [weak self] action in
                 self?.handle(action)
@@ -54,12 +60,14 @@ final class DayScreenModel {
     func setWideLayout(_ isWide: Bool) {
         self.isWide = isWide
         send(DayUiEventOnWidthClassChanged(isWide: isWide))
+        startStudyCardIfShown()
     }
 
     /// Ends the screen: stops watching and clears the ViewModel, which saves notes still waiting for their debounce.
     func clear() {
         watches.forEach { $0.cancel() }
         watches = []
+        studyCard.clear()
         holder?.clear()
         holder = nil
     }
@@ -69,6 +77,14 @@ final class DayScreenModel {
         if let loaded = state as? DayUiStateLoaded {
             syncNotes(loaded.day.notes ?? "")
         }
+        startStudyCardIfShown()
+    }
+
+    /// On wide screens the study opens in the panel beside the day instead, so the card and its ViewModel wait for a
+    /// narrow layout, as the shared Day screen composes the card only there.
+    private func startStudyCardIfShown() {
+        guard !isWide, let loaded = state as? DayUiStateLoaded else { return }
+        studyCard.start(passages: loaded.day.passages, route: loaded.dayRoute)
     }
 
     /// The field keeps what the user types: notes the ViewModel echoes back are skipped, and any other value (deleted
@@ -95,8 +111,9 @@ final class SwiftUIDayScreen: NativeWideLayoutScreen {
     let viewController: UIViewController
     private let model: DayScreenModel
 
-    init(route: DayNavRoute) {
-        let model = DayScreenModel(route: route)
+    /// `isWide` is the root's width as the screen is built, so a wide day never shows the card for a frame.
+    init(route: DayNavRoute, isWide: Bool) {
+        let model = DayScreenModel(route: route, isWide: isWide)
         self.model = model
         let hostingController = UIHostingController(rootView: DayView(model: model))
         // A SwiftUI NavigationStack inside the Compose interop view gets a zero leading layout margin,

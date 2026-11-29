@@ -12,6 +12,7 @@ import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallEntrySource
 import com.quare.bibleplanner.core.model.route.StudyUnlockNavRoute
 import com.quare.bibleplanner.core.model.route.StudyUnlockSurface
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.model.toPlanTypeAnalyticsValue
@@ -43,7 +44,7 @@ import software.quare.loadable.isLoading
 import software.quare.loadable.toLoaded
 import software.quare.loadable.valueOrNull
 
-internal class DayStudyViewModel(
+class DayStudyViewModel internal constructor(
     private val getDayStudyQuota: GetDayStudyQuotaUseCase,
     private val isConnected: IsConnected,
     private val generationCoordinator: DayStudyGenerationCoordinator,
@@ -65,10 +66,27 @@ internal class DayStudyViewModel(
     val uiAction: SharedFlow<DayStudyUiAction>
         field = MutableSharedFlow<DayStudyUiAction>()
 
+    val stateWatcher: FlowWatcher<DayStudyUiState> by lazy {
+        FlowWatcher(
+            flow = uiState,
+            scope = viewModelScope,
+        )
+    }
+
+    val actionWatcher: FlowWatcher<DayStudyUiAction> by lazy {
+        FlowWatcher(
+            flow = uiAction,
+            scope = viewModelScope,
+        )
+    }
+
     private var passages: List<PassageModel> = emptyList()
     private var dayRoute: DayNavRoute? = null
     private var label: String = ""
     private var jobKey: String? = null
+
+    // Why: one hold on the coordinator's active day per ViewModel, so another holder letting it go keeps it active.
+    private var heldActiveKey: String? = null
     private var observeCardJob: Job? = null
     private var observeJobJob: Job? = null
     private var observeRewardedUnlockJob: Job? = null
@@ -91,7 +109,7 @@ internal class DayStudyViewModel(
         label = studyLabel
         val key = generationCoordinator.keyOf(route)
         jobKey = key
-        generationCoordinator.setActive(key)
+        holdActive(key)
         if (routeChanged) {
             cardLoader.startLoad(LOAD_TARGET)
             uiState.update {
@@ -105,6 +123,13 @@ internal class DayStudyViewModel(
         observeCard()
         observeJob()
         observeRewardedUnlock(key)
+    }
+
+    private fun holdActive(key: String) {
+        if (key == heldActiveKey) return
+        heldActiveKey?.let(generationCoordinator::clearActive)
+        generationCoordinator.setActive(key)
+        heldActiveKey = key
     }
 
     private fun observeRewardedUnlock(key: String) {
@@ -313,7 +338,7 @@ internal class DayStudyViewModel(
 
     override fun onCleared() {
         super.onCleared()
-        jobKey?.let(generationCoordinator::clearActive)
+        heldActiveKey?.let(generationCoordinator::clearActive)
     }
 
     private companion object {

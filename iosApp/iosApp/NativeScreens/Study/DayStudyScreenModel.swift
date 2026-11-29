@@ -10,7 +10,7 @@ final class DayStudyScreenModel {
 
     @ObservationIgnored private let connection: ViewModelConnection<DayStudyRouteViewModel>
 
-    init(route: DayStudyNavRoute) {
+    init(route: DayStudyNavRoute, isWide: Bool) {
         connection = ViewModelConnection { try NativeViewModels.shared.createDayStudy(route: route) }
         connection.watch { viewModel in
             [
@@ -18,6 +18,7 @@ final class DayStudyScreenModel {
                 viewModel.actionWatcher.observe { action in DayStudyScreenModel.handle(action) },
             ]
         }
+        self.isWide = isWide
     }
 
     /// The day study card, which the shared state keeps in a `Loadable` the framework doesn't export.

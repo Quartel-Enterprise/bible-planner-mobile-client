@@ -5,6 +5,7 @@ import androidx.compose.ui.window.ComposeUIViewController
 import co.touchlab.kermit.Logger
 import com.quare.bibleplanner.core.books.domain.BibleVersionDownloadNotifier
 import com.quare.bibleplanner.core.books.domain.BibleVersionDownloaderFacade
+import com.quare.bibleplanner.core.navigation.NativeDayStudyBackgroundOverlay
 import com.quare.bibleplanner.core.navigation.NativeEntryProvider
 import com.quare.bibleplanner.core.navigation.NativeTabContentProvider
 import com.quare.bibleplanner.core.provider.ads.domain.service.AdsConsentDataSource
@@ -24,6 +25,7 @@ import com.quare.bibleplanner.feature.bibleversion.domain.InProcessBibleVersionD
 import com.quare.bibleplanner.feature.bibleversion.domain.InProcessBibleVersionDownloaderFacade
 import com.quare.bibleplanner.feature.login.di.iosLoginModule
 import com.quare.bibleplanner.feature.releasenotes.presentation.nativescreen.ReleaseNotesNativeScreenFactory
+import com.quare.bibleplanner.nativeui.IosDayStudyBackgroundOverlay
 import com.quare.bibleplanner.nativeui.IosNativeEntryProvider
 import com.quare.bibleplanner.nativeui.IosNativeTabContentProvider
 import com.quare.bibleplanner.nativeui.NativeScreenFactory
@@ -79,6 +81,7 @@ fun initializeKoinForIos(
                     single { releaseNotesScreenFactory }
                     single<NativeEntryProvider> { IosNativeEntryProvider(nativeScreenFactory) }
                     single<NativeTabContentProvider> { IosNativeTabContentProvider(nativeScreenFactory) }
+                    single<NativeDayStudyBackgroundOverlay> { IosDayStudyBackgroundOverlay(nativeScreenFactory) }
                     factory<RequestInAppReview> {
                         RequestInAppReview {
                             withContext(Dispatchers.Main) { reviewRequester.requestReview() }

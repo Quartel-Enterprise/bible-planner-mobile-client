@@ -60,3 +60,19 @@
 "day_chat_entry_title" = "Pergunte sobre esta leitura";
 "day_chat_entry_placeholder" = "Pergunte qualquer coisa sobre %@…";
 "day_chat_entry_hint" = "O chat já conhece o contexto de hoje";
+
+/* Day screen's study card */
+"day_card_generating_title" = "Gerando seu estudo…";
+"day_offline_message" = "Você está sem internet no momento, por isso não é possível gerar o estudo.";
+
+/* Studies generating in the background */
+"bg_generating_title" = "Gerando estudo — %@";
+"bg_done_title" = "Estudo pronto — %@";
+"bg_done_subtitle" = "Sua análise já está disponível.";
+"bg_multi_done_subtitle" = "Pronto · toque em Abrir";
+"bg_open" = "Abrir";
+"bg_header_generating" = "Gerando %ld estudos";
+"bg_header_mixed" = "Gerando %1$ld estudos · %2$ld prontos";
+"bg_header_done" = "%ld estudos prontos";
+"bg_dismiss" = "Dispensar";
+"bg_dismiss_all" = "Dispensar todos";
