@@ -46,14 +46,6 @@ fun MainTabScaffold(
     floatingActionButton: @Composable () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
-    if (LocalHostedTabBarHeight.current != null) {
-        HostedTabScaffold(
-            floatingActionButton = floatingActionButton,
-            content = content,
-            modifier = modifier,
-        )
-        return
-    }
     BoxWithConstraints(modifier = modifier) {
         if (maxWidth > WIDE_SCREEN_WIDTH.dp && !isNativeNavigationBar) {
             WideTabScaffold(
@@ -105,47 +97,6 @@ private fun WideTabScaffold(
             },
         )
     }
-}
-
-@Composable
-private fun HostedTabScaffold(
-    floatingActionButton: @Composable () -> Unit,
-    content: @Composable () -> Unit,
-    modifier: Modifier,
-) {
-    var fabAreaHeight by remember { mutableStateOf(0.dp) }
-    val reservedFabHeight = rememberReservedFabHeight(fabAreaHeight)
-    val hostedTabBarHeight = LocalHostedTabBarHeight.current ?: 0.dp
-    val visibleHostedTabBarClearancePx = rememberVisibleHostedTabBarClearancePx()
-    ReserveHostedTabBarHeightEffect { reservedFabHeight.toFabClearance() }
-
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        floatingActionButton = {
-            MeasuredFabBox(
-                fabAreaHeight = fabAreaHeight,
-                onFabAreaHeightChange = { fabAreaHeight = it },
-                /*
-                 * Why: the body reaches under the host's bar, which consumes the gesture bar inset, so the FAB rides
-                 * on the bar's visible top like NarrowTabScaffold's and rests above the gesture bar once it hides.
-                 */
-                modifier = Modifier.graphicsLayer {
-                    if (hostedTabBarHeight > 0.dp) translationY = -visibleHostedTabBarClearancePx()
-                },
-                content = floatingActionButton,
-            )
-        },
-        content = { paddingValues ->
-            CompositionLocalProvider(
-                value = LocalMainPadding provides paddingValues.withBottom(
-                    bottom = paddingValues.calculateBottomPadding() +
-                        hostedTabBarHeight +
-                        reservedFabHeight.toFabClearance(),
-                ),
-                content = content,
-            )
-        },
-    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

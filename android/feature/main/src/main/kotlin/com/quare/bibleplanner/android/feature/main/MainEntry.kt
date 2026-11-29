@@ -7,11 +7,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.NavigationEventInfo
@@ -20,9 +18,8 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import com.quare.bibleplanner.android.navigation.LocalMainEntryAnimatedContentScope
 import com.quare.bibleplanner.core.model.route.MainNavRoute
 import com.quare.bibleplanner.core.model.route.MainNavRouteDestination
-import com.quare.bibleplanner.core.navigation.withNativeEntries
+import com.quare.bibleplanner.core.navigation.RequiredNativeEntryProvider
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackDestination
-import com.quare.bibleplanner.feature.main.presentation.LocalMainTabEntries
 import com.quare.bibleplanner.feature.main.presentation.model.MainScreenUiAction
 import com.quare.bibleplanner.feature.main.presentation.navhost.NavTabState
 import com.quare.bibleplanner.feature.main.presentation.navhost.rememberNavTabState
@@ -74,25 +71,13 @@ private fun MainTabsNavDisplay(
     tabState: NavTabState,
     animatedContentScope: AnimatedContentScope,
 ) {
-    val sharedTabEntries = checkNotNull(LocalMainTabEntries.current) {
-        "RootAppNavDisplay provides the shared main tabs"
-    }
-    val sharedEntries: (NavKey) -> NavEntry<NavKey> = remember(sharedTabEntries, animatedContentScope) {
-        entryProvider {
-            // Why: MainContent draws the bar or rail, and LocalHostedTabBarHeight makes the shared tabs skip theirs.
-            sharedTabEntries.register(
-                scope = this,
-                navigationBar = {},
-                navigationRail = {},
-                animatedContentScope = animatedContentScope,
-            )
-        }
-    }
+    // Why: the app's provider covers the tab keys too, so a tab without a native screen fails instead of falling back.
+    val nativeEntries = koinInject<RequiredNativeEntryProvider>()
     val navigationTransitions = rememberNavigationTransitions()
     // Why: native tabs only get their key, so they read the root entry's scope here for their shared elements.
     CompositionLocalProvider(LocalMainEntryAnimatedContentScope provides animatedContentScope) {
         NavDisplay(
-            entries = tabState.toDecoratedEntries(withNativeEntries(sharedEntries)),
+            entries = tabState.toDecoratedEntries(nativeEntries::entryFor),
             modifier = Modifier.fillMaxSize(),
             onBack = tabState::goBack,
             transitionSpec = { navigationTransitions.createTabSwitchTransition(scope = this) },

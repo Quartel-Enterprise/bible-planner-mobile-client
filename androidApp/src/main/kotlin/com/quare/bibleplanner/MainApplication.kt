@@ -4,7 +4,7 @@ import android.app.Application
 import android.content.pm.ApplicationInfo
 import androidx.work.Configuration
 import com.quare.bibleplanner.android.navigation.loadNativeEntryFactories
-import com.quare.bibleplanner.core.navigation.NativeEntryProvider
+import com.quare.bibleplanner.core.navigation.RequiredNativeEntryProvider
 import com.quare.bibleplanner.core.provider.billing.configureRevenueCat
 import com.quare.bibleplanner.core.provider.crashlytics.configure
 import com.quare.bibleplanner.core.provider.crashlytics.domain.service.CrashReporter
@@ -29,7 +29,7 @@ class MainApplication :
     Configuration.Provider {
     private val mainApplicationModule = module {
         singleOf(::AndroidNotificationStringProvider).bind<NotificationStringProvider>()
-        single<NativeEntryProvider> { AndroidNativeEntryProvider(loadNativeEntryFactories()) }
+        single<RequiredNativeEntryProvider> { AndroidNativeEntryProvider(loadNativeEntryFactories()) }
     }
 
     override val workManagerConfiguration: Configuration = Configuration.Builder().build()
