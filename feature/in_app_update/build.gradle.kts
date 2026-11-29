@@ -16,6 +16,7 @@ kotlin {
             // Core
             implementation(projects.core.inAppUpdate)
             implementation(projects.core.model)
+            api(projects.core.presentation)
             implementation(projects.core.provider.analytics)
 
             // UI

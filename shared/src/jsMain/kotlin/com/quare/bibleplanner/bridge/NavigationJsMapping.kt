@@ -1,23 +1,32 @@
 package com.quare.bibleplanner.bridge
 
 import androidx.navigation3.runtime.NavKey
+import com.quare.bibleplanner.core.model.route.AccountDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.AnnotationsNavRoute
 import com.quare.bibleplanner.core.model.route.AppLanguageNavRoute
 import com.quare.bibleplanner.core.model.route.BibleVersionSelectorRoute
 import com.quare.bibleplanner.core.model.route.CongratsNavRoute
 import com.quare.bibleplanner.core.model.route.ContactSupportNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
+import com.quare.bibleplanner.core.model.route.DeleteAccountNavRoute
+import com.quare.bibleplanner.core.model.route.DeleteAllProgressNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteNotesRoute
+import com.quare.bibleplanner.core.model.route.EditNameNavRoute
+import com.quare.bibleplanner.core.model.route.EditPhotoSourceNavRoute
 import com.quare.bibleplanner.core.model.route.EditPlanStartDateNavRoute
+import com.quare.bibleplanner.core.model.route.EditProfileNavRoute
+import com.quare.bibleplanner.core.model.route.ExpandedPhotoNavRoute
 import com.quare.bibleplanner.core.model.route.LoginNavRoute
 import com.quare.bibleplanner.core.model.route.LoginSyncNudgeNavRoute
 import com.quare.bibleplanner.core.model.route.LoginWarningNavRoute
+import com.quare.bibleplanner.core.model.route.LogoutNavRoute
 import com.quare.bibleplanner.core.model.route.MainNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.ReaderAppearanceNavRoute
 import com.quare.bibleplanner.core.model.route.ReleaseNotesNavRoute
+import com.quare.bibleplanner.core.model.route.RenameDeviceNavRoute
 import com.quare.bibleplanner.core.model.route.StudySuggestionNavRoute
 import com.quare.bibleplanner.core.model.route.SubscriptionDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.ThemeNavRoute
@@ -61,6 +70,15 @@ private fun NavKey.toJsRoute(id: String): JsRoute = JsRoute(
         is PaywallTeaserNavRoute -> "paywall_teaser"
         CongratsNavRoute -> "congrats"
         SubscriptionDetailsNavRoute -> "subscription_details"
+        AccountDetailsNavRoute -> "account_details"
+        is RenameDeviceNavRoute -> "rename_device"
+        EditProfileNavRoute -> "edit_profile"
+        EditNameNavRoute -> "edit_name"
+        EditPhotoSourceNavRoute -> "edit_photo_source"
+        ExpandedPhotoNavRoute -> "expanded_photo"
+        LogoutNavRoute -> "logout"
+        DeleteAccountNavRoute -> "delete_account"
+        DeleteAllProgressNavRoute -> "delete_all_progress"
         else -> "unsupported"
     },
     day = (this as? DayNavRoute)?.let(::JsDayRoute),
@@ -69,4 +87,5 @@ private fun NavKey.toJsRoute(id: String): JsRoute = JsRoute(
     loginWarning = (this as? LoginWarningNavRoute)?.let(::JsLoginWarningRoute),
     paywall = (this as? PaywallNavRoute)?.let(::JsPaywallRoute),
     paywallTeaser = (this as? PaywallTeaserNavRoute)?.let(::JsPaywallTeaserRoute),
+    renameDevice = (this as? RenameDeviceNavRoute)?.let(::JsRenameDeviceRoute),
 )

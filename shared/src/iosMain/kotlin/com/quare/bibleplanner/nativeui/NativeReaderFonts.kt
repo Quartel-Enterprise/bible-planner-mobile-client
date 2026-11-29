@@ -15,6 +15,9 @@ import platform.Foundation.create
  * with Core Text instead of a copy in the app bundle. Keyed by ReaderFont name, as the reader settings carry it.
  */
 object NativeReaderFonts {
+    // Why: ReaderFont's module isn't exported, so the reader appearance sheet lists its choices from here.
+    val fonts: List<ReaderFont> = ReaderFont.entries
+
     // Why: Swift calls this from the main actor; without @Throws a resource read failure would terminate the app.
     @Throws(Exception::class)
     suspend fun load(fontName: String): NSData? {

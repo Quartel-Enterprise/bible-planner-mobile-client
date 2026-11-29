@@ -25,6 +25,7 @@ import com.quare.bibleplanner.core.verseannotations.domain.model.VerseSelection
 import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.SelectionNoteUiModel
 import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.VerseSelectionUiAction
 import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.VerseSelectionUiEvent
+import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.VerseSelectionUiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -546,6 +547,80 @@ internal class VerseSelectionViewModelTest {
             )
             assertTrue(trackedEvents.contains("verse_saved_toggled"))
         }
+
+    @Test
+    fun `GIVEN a selection WHEN a native UI watches the state THEN receives the selected verses right away`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            val states = mutableListOf<VerseSelectionUiState>()
+
+            // When
+            viewModel.stateWatcher.observe { states += it }
+
+            // Then
+            assertEquals(
+                expected = listOf(listOf(1, 2)),
+                actual = states.map { it.verseNumbers },
+            )
+        }
+
+    @Test
+    fun `GIVEN a native UI watches the state WHEN the reader empties the selection THEN keeps the last selection`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            val states = mutableListOf<VerseSelectionUiState>()
+            viewModel.stateWatcher.observe { states += it }
+
+            // When
+            selection.value = null
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = listOf(listOf(1, 2)),
+                actual = states.map { it.verseNumbers },
+            )
+        }
+
+    @Test
+    fun `GIVEN a native UI watches the actions WHEN copying the selection THEN receives the copy and its notice`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            val watchedActions = mutableListOf<VerseSelectionUiAction>()
+            viewModel.actionWatcher.observe { watchedActions += it }
+
+            // When
+            viewModel.onEvent(VerseSelectionUiEvent.OnCopyClick)
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = listOf(
+                    VerseSelectionUiAction.CopyToClipboard("Gênesis 3:1-2 ARC\nVerse text"),
+                    VerseSelectionUiAction.NotifyCopied,
+                ),
+                actual = watchedActions,
+            )
+        }
+
+    @Test
+    fun `GIVEN scattered selected verses WHEN the state settles THEN labels them as runs`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario()
+
+        // When
+        selection.value = verseSelection(listOf(5, 1, 2, 3, 8, 9))
+        runCurrent()
+
+        // Then
+        assertEquals(
+            expected = "1-3, 5, 8-9",
+            actual = viewModel.uiState.value?.verseNumbersLabel,
+        )
+    }
 
     private fun verseSelection(verseNumbers: List<Int>): VerseSelection = VerseSelection(
         chapter = testChapter,

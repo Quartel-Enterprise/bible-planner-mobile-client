@@ -22,6 +22,15 @@ const dialogKinds: ReadonlySet<string> = new Set([
   'paywall_teaser',
   'congrats',
   'subscription_details',
+  'account_details',
+  'rename_device',
+  'edit_profile',
+  'edit_name',
+  'edit_photo_source',
+  'expanded_photo',
+  'logout',
+  'delete_account',
+  'delete_all_progress',
 ])
 
 function isDialogRoute(route: Route): boolean {

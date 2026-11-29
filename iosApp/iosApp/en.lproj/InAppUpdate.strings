@@ -1,0 +1,8 @@
+/* Strings of the SwiftUI update prompt. */
+
+"title" = "Update Available";
+"version" = "Version %@";
+"description" = "You'll be taken to the App Store to install the new version.";
+"open_store" = "Open in the App Store";
+"not_now" = "Not Now";
+"icon_description" = "Update";

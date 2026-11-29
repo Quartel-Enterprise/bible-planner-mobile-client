@@ -9,13 +9,16 @@ import com.quare.bibleplanner.core.model.route.AppLanguageNavRoute
 import com.quare.bibleplanner.core.model.route.BibleVersionSelectorRoute
 import com.quare.bibleplanner.core.model.route.CongratsNavRoute
 import com.quare.bibleplanner.core.model.route.ContactSupportNavRoute
+import com.quare.bibleplanner.core.model.route.DayReadingCompleteNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteAccountNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteAllProgressNavRoute
+import com.quare.bibleplanner.core.model.route.DeleteHighlightColorNavRoute
 import com.quare.bibleplanner.core.model.route.DonationNavRoute
 import com.quare.bibleplanner.core.model.route.EditNameNavRoute
 import com.quare.bibleplanner.core.model.route.EditPhotoSourceNavRoute
 import com.quare.bibleplanner.core.model.route.EditPlanStartDateNavRoute
 import com.quare.bibleplanner.core.model.route.EditProfileNavRoute
+import com.quare.bibleplanner.core.model.route.InAppUpdateNavRoute
 import com.quare.bibleplanner.core.model.route.LoginNavRoute
 import com.quare.bibleplanner.core.model.route.LoginSyncNudgeNavRoute
 import com.quare.bibleplanner.core.model.route.LoginWarningNavRoute
@@ -24,7 +27,9 @@ import com.quare.bibleplanner.core.model.route.NotificationPermissionNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
 import com.quare.bibleplanner.core.model.route.PendingBibleUpdatesNavRoute
 import com.quare.bibleplanner.core.model.route.PixQrNavRoute
+import com.quare.bibleplanner.core.model.route.ReaderAppearanceNavRoute
 import com.quare.bibleplanner.core.model.route.RenameDeviceNavRoute
+import com.quare.bibleplanner.core.model.route.ShareVerseNavRoute
 import com.quare.bibleplanner.core.model.route.StudySuggestionNavRoute
 import com.quare.bibleplanner.core.model.route.StudyUnlockNavRoute
 import com.quare.bibleplanner.core.model.route.SubscriptionDetailsNavRoute
@@ -51,6 +56,7 @@ internal class IosNativeSheetEntries(
         CongratsNavRoute to screenFactory::createCongratsScreen,
         DonationNavRoute to screenFactory::createDonationScreen,
         PixQrNavRoute to screenFactory::createPixQrScreen,
+        ReaderAppearanceNavRoute to screenFactory::createReaderAppearanceScreen,
         // Why: the shared UI draws these as dialogs; Swift shows them as alerts or small sheets over the screens below.
         NotificationPermissionNavRoute to screenFactory::createNotificationPermissionScreen,
         EditPlanStartDateNavRoute to screenFactory::createEditPlanStartDateScreen,
@@ -105,6 +111,19 @@ internal class IosNativeSheetEntries(
 
         // Why: the shared UI draws it as a dialog; Swift shows it as a system alert.
         is AddNotesFreeWarningNavRoute -> { _ -> screenFactory.createAddNotesFreeWarningScreen(key) }
+
+        // Why: the shared UI draws it as a dialog; Swift shows it as a system alert.
+        is DeleteHighlightColorNavRoute -> { _ -> screenFactory.createDeleteHighlightColorScreen(key) }
+
+        /*
+         * Why: only the first step; the image composer it opens (ShareVerseImageNavRoute) stays in Compose, since
+         * its card is a Compose drawing captured to a PNG, so this sheet steps aside while the composer shows.
+         */
+        is ShareVerseNavRoute -> { _ -> screenFactory.createShareVerseScreen(key) }
+
+        is DayReadingCompleteNavRoute -> { _ -> screenFactory.createDayReadingCompleteScreen(key) }
+
+        is InAppUpdateNavRoute -> { _ -> screenFactory.createInAppUpdateScreen(key) }
 
         is VerseNoteNavRoute -> { _ -> screenFactory.createVerseNoteScreen(key) }
 

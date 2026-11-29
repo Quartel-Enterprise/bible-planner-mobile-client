@@ -44,7 +44,8 @@ private fun createEmptyState(status: String): JsReleaseNotesState = JsReleaseNot
     notes = emptyArray(),
 )
 
-private fun DateRepresentation.toJs(): JsRelativeDate = when (this) {
+// Why: also the date of an account's last login and of a device older than a day (AccountDetailsJsMapping).
+internal fun DateRepresentation.toJs(): JsRelativeDate = when (this) {
     DateRepresentation.Today -> JsRelativeDate(
         kind = "today",
         count = null,

@@ -1,33 +1,40 @@
 package com.quare.bibleplanner.nativeui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.unit.coerceAtLeast
+import androidx.compose.ui.unit.coerceAtMost
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.core.model.route.AnnotationsNavRoute
+import com.quare.bibleplanner.core.model.route.BookDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.ChapterListeningPlayerNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.ReleaseNotesNavRoute
+import com.quare.bibleplanner.core.model.route.VerseSelectionNavRoute
 import com.quare.bibleplanner.core.model.route.getDayStudyMainPane
 import com.quare.bibleplanner.core.model.route.getReaderPane
 import com.quare.bibleplanner.core.model.route.getSheetPane
 import com.quare.bibleplanner.core.navigation.NativeEntryProvider
 import com.quare.bibleplanner.core.navigation.slot.RootDayCompletionBanner
 import com.quare.bibleplanner.feature.releasenotes.presentation.nativescreen.ReleaseNotesNativeRoot
+import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.verseSelectionEntryMetadata
 import com.quare.bibleplanner.ui.utils.LocalIsWideLayout
 import com.quare.bibleplanner.ui.utils.ReserveBottomOverlayHeightEffect
 import com.quare.bibleplanner.ui.utils.sheet.SheetExitAnimationEffect
@@ -76,6 +83,22 @@ internal class IosNativeEntryProvider(
             NativeListeningPlayerContent()
         }
 
+        // Why: the shared entry's metadata, so the scene still places the panel and the swap stays instant.
+        VerseSelectionNavRoute -> NavEntry<NavKey>(
+            key = key,
+            metadata = verseSelectionEntryMetadata,
+        ) {
+            NativeVerseSelectionContent()
+        }
+
+        is BookDetailsNavRoute -> NavEntry(key) {
+            NativeScreenContent(
+                key = BOOK_DETAILS_KEY,
+                createScreen = { screenFactory.createBookDetailsScreen(key) },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
         is AnnotationsNavRoute -> NavEntry(key) {
             NativeScreenContent(
                 key = ANNOTATIONS_KEY,
@@ -90,10 +113,7 @@ internal class IosNativeEntryProvider(
     @Composable
     private fun NativeDayContent(route: DayNavRoute) {
         val screen = rememberNativeScreen(key = DAY_KEY) { screenFactory.createDayScreen(route) }
-        val isWide = LocalIsWideLayout.current
-        LaunchedEffect(screen, isWide) {
-            screen.onWideLayoutChange(isWide)
-        }
+        WideLayoutEffect(screen)
         NativeScreenContent(
             screen = screen,
             modifier = Modifier.fillMaxSize(),
@@ -113,10 +133,7 @@ internal class IosNativeEntryProvider(
             )
         }
         val host = hostedScreen.host
-        val isWide = LocalIsWideLayout.current
-        LaunchedEffect(hostedScreen, isWide) {
-            hostedScreen.screen.onWideLayoutChange(isWide)
-        }
+        WideLayoutEffect(hostedScreen.screen)
         val density = LocalDensity.current
         // Why: reads the host's state inside the lambda, so the reservation follows the bar instead of its first height.
         ReserveBottomOverlayHeightEffect {
@@ -169,6 +186,39 @@ internal class IosNativeEntryProvider(
         )
     }
 
+    @Composable
+    private fun NativeVerseSelectionContent() {
+        val hostedScreen = rememberNativeScreen(key = VERSE_SELECTION_KEY) {
+            val host = NativeVerseSelectionHost()
+            HostedVerseSelectionScreen(
+                host = host,
+                screen = screenFactory.createVerseSelectionScreen(host),
+            )
+        }
+        WideLayoutEffect(hostedScreen.screen)
+        val isWide = LocalIsWideLayout.current
+        // Why: one call for both layouts, so a width change resizes the hosted view instead of hosting it again.
+        BoxWithConstraints(modifier = if (isWide) Modifier.fillMaxSize() else Modifier.fillMaxWidth()) {
+            val panelModifier = if (isWide) {
+                Modifier.fillMaxSize()
+            } else {
+                /*
+                 * Why: at least a point until SwiftUI reports its height, so the hosted view is laid out to measure.
+                 * The floor goes last: coerceIn would throw when tiny constraints put the cap under it.
+                 */
+                Modifier.fillMaxWidth().height(
+                    hostedScreen.host.panelHeightPoints.dp
+                        .coerceAtMost(maxHeight * NARROW_PANEL_MAX_HEIGHT_FRACTION)
+                        .coerceAtLeast(MIN_PANEL_HEIGHT.dp),
+                )
+            }
+            NativeScreenContent(
+                screen = hostedScreen,
+                modifier = panelModifier,
+            )
+        }
+    }
+
     private companion object {
         const val LISTENING_PLAYER_KEY = "native_listening_player_screen"
         const val DAY_KEY = "native_day_screen"
@@ -176,6 +226,10 @@ internal class IosNativeEntryProvider(
         const val READ_KEY = "native_read_screen"
         const val BANNER_HORIZONTAL_PADDING = 12
         const val BANNER_BOTTOM_SPACING = 12
+        const val VERSE_SELECTION_KEY = "native_verse_selection_screen"
+        const val MIN_PANEL_HEIGHT = 1
+        const val NARROW_PANEL_MAX_HEIGHT_FRACTION = 0.9f
+        const val BOOK_DETAILS_KEY = "native_book_details_screen"
         const val ANNOTATIONS_KEY = "native_annotations_screen"
     }
 }
@@ -184,4 +238,10 @@ internal class IosNativeEntryProvider(
 private class HostedReadScreen(
     val host: NativeReadHost,
     val screen: NativeReadScreen,
+) : NativeScreen by screen
+
+// Why: keeps the host beside the panel in the entry's ViewModelStore, so both live exactly as long as the entry.
+private class HostedVerseSelectionScreen(
+    val host: NativeVerseSelectionHost,
+    val screen: NativeVerseSelectionScreen,
 ) : NativeScreen by screen
