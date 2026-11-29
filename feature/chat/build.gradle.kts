@@ -19,7 +19,8 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            // Why: the stateWatcher and actionWatcher the React web app observes through ChatPresenter, see native-ui-migration.md.
+            // Why: the stateWatcher and actionWatcher the SwiftUI chat and the React web app (through ChatPresenter)
+            // observe, see native-ui-migration.md.
             api(projects.core.presentation)
 
             // Core

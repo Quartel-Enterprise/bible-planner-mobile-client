@@ -173,6 +173,17 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   end date picker that sends the same UTC midnights as Material's range picker (`DayPickerDates`). The removal notice
   goes to the root's snackbar through `NativeSnackbar`, since the Compose root draws it over a root route. A passage's
   verses read like everywhere else ("1-3, 5") through `NativeVerseReferences`.
+- The AI chat (`Chat`) is a root route too. The screen sends the same `ChatUiEvent`s as Compose, so sending, retrying,
+  the suggestions, the paywall from the locked composer and the login warning for a signed-out send all go through
+  `ChatViewModel`, and its back button pops the route once through `NativeNavigator`, as the Compose entry does.
+  `createChatScreen` gets a `NativeBottomOverlayHost`, to which the screen reports its composer's height, so the entry
+  keeps the root's snackbars above it with `ReserveBottomOverlayHeightEffect`, as the Compose screen does. The thread
+  follows its end while an answer streams until the user drags it (`onScrollPhaseChange`), and scrolls on
+  `ChatUiAction.ScrollToBottom` only while it follows, as Android's `ChatScrollEffect` does. The history is a sheet on
+  every width, with the system search field; rename is a system alert with a text field and delete a confirmation alert,
+  opened from a row's swipe actions or context menu, so the row actions toggle (`OnConversationActionsToggle`), which
+  only expands the Compose row, never comes from iOS. History section months come from the system calendar
+  (`RelativeDateText.monthName`).
 
 ### Making a screen reachable from React
 
