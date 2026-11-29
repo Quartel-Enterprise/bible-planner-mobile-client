@@ -3,6 +3,7 @@ package com.quare.bibleplanner.nativeui
 import com.quare.bibleplanner.core.profile.domain.model.AvatarSource
 import com.quare.bibleplanner.core.profile.domain.model.photoBytes
 import com.quare.bibleplanner.core.profile.domain.model.photoUrl
+import com.quare.bibleplanner.core.utils.toNSData
 import platform.Foundation.NSData
 import software.quare.loadable.Loadable
 import software.quare.loadable.valueOrNull

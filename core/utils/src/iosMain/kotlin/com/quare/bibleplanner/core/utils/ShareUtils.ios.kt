@@ -1,20 +1,15 @@
 package com.quare.bibleplanner.core.utils
 
-import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
-import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.useContents
-import kotlinx.cinterop.usePinned
 import platform.CoreGraphics.CGRectMake
-import platform.Foundation.NSData
-import platform.Foundation.create
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import platform.UIKit.UIImage
 import platform.UIKit.UIViewController
 import platform.UIKit.popoverPresentationController
 
-@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+@OptIn(ExperimentalForeignApi::class)
 actual fun shareContent(
     message: String,
     imageBytes: ByteArray?,
@@ -22,13 +17,7 @@ actual fun shareContent(
     val items = mutableListOf<Any>(message)
 
     if (imageBytes != null) {
-        val nsData = imageBytes.usePinned { pinned ->
-            NSData.create(
-                bytes = pinned.addressOf(0),
-                length = imageBytes.size.toULong(),
-            )
-        }
-        val image = UIImage.imageWithData(nsData)
+        val image = UIImage.imageWithData(imageBytes.toNSData())
         if (image != null) {
             items.add(image)
         }

@@ -1,5 +1,6 @@
 package com.quare.bibleplanner.nativeui
 
+import com.quare.bibleplanner.core.utils.toNSData
 import com.quare.bibleplanner.feature.verse.share.presentation.mapper.toColors
 import com.quare.bibleplanner.feature.verse.share.presentation.mapper.toSwatchArgb
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardBackgroundUiModel

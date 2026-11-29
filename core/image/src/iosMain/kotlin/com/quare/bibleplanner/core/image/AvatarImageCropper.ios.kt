@@ -1,23 +1,20 @@
 package com.quare.bibleplanner.core.image
 
+import com.quare.bibleplanner.core.utils.toByteArray
+import com.quare.bibleplanner.core.utils.toNSData
 import kotlinx.cinterop.ExperimentalForeignApi
-import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.useContents
-import kotlinx.cinterop.usePinned
 import platform.CoreGraphics.CGContextRotateCTM
 import platform.CoreGraphics.CGContextScaleCTM
 import platform.CoreGraphics.CGContextTranslateCTM
 import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.CGSizeMake
-import platform.Foundation.NSData
-import platform.Foundation.create
 import platform.UIKit.UIGraphicsBeginImageContextWithOptions
 import platform.UIKit.UIGraphicsEndImageContext
 import platform.UIKit.UIGraphicsGetCurrentContext
 import platform.UIKit.UIGraphicsGetImageFromCurrentImageContext
 import platform.UIKit.UIImage
 import platform.UIKit.UIImageJPEGRepresentation
-import platform.posix.memcpy
 import kotlin.math.PI
 
 actual fun createAvatarImageCropper(): AvatarImageCropper = IosAvatarImageCropper()
@@ -29,7 +26,7 @@ internal class IosAvatarImageCropper : AvatarImageCropper {
         params: CropParams,
     ): ByteArray {
         val crop = computeCropRect(params)
-        val decoded = UIImage.imageWithData(source.toNsData()) ?: throw UnsupportedImageFormatException()
+        val decoded = UIImage.imageWithData(source.toNSData()) ?: throw UnsupportedImageFormatException()
         val image = decoded.orient(params.orientation)
         val width = image.size.useContents { width }
         val height = image.size.useContents { height }
@@ -81,21 +78,6 @@ internal class IosAvatarImageCropper : AvatarImageCropper {
         val rotated = UIGraphicsGetImageFromCurrentImageContext()
         UIGraphicsEndImageContext()
         return rotated ?: this
-    }
-
-    private fun ByteArray.toNsData(): NSData = usePinned { pinned ->
-        NSData.create(
-            bytes = pinned.addressOf(0),
-            length = size.toULong(),
-        )
-    }
-
-    private fun NSData.toByteArray(): ByteArray = ByteArray(length.toInt()).apply {
-        if (isNotEmpty()) {
-            usePinned { pinned ->
-                memcpy(pinned.addressOf(0), bytes, length)
-            }
-        }
     }
 
     private companion object {
