@@ -1,3 +1,4 @@
+import { toUint8Array } from '@/lib/bytes'
 import { copyText } from '@/lib/links'
 
 /*
@@ -50,10 +51,6 @@ export function shareText(text: string, copy: (text: string) => Promise<boolean>
   const data: ShareData = { text }
   if (!canShareData(data)) return copyOutcome(copy(text))
   return share(data).then((shared) => (shared === 'unavailable' ? copyOutcome(copy(text)) : shared))
-}
-
-function toUint8Array(imageBytes: Int8Array): Uint8Array<ArrayBuffer> {
-  return new Uint8Array(imageBytes.buffer as ArrayBuffer, imageBytes.byteOffset, imageBytes.byteLength)
 }
 
 // Why: a download may still read its URL after the click returns, so each one is released when the next one starts.

@@ -21,6 +21,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ProfilePhotoViewModelTest {
@@ -93,6 +94,24 @@ class ProfilePhotoViewModelTest {
 
         // Then
         assertTrue(!viewModel.uiState.value.isCameraAvailable)
+    }
+
+    @Test
+    fun `GIVEN the web platform WHEN opening the photo sheet THEN hides the camera option`() = runTest {
+        // When
+        val viewModel = viewModel(platform = Platform.Web)
+
+        // Then
+        assertFalse(viewModel.uiState.value.isCameraAvailable)
+    }
+
+    @Test
+    fun `GIVEN a phone platform WHEN opening the photo sheet THEN offers the camera option`() = runTest {
+        // When
+        val viewModel = viewModel(platform = Platform.Ios)
+
+        // Then
+        assertTrue(viewModel.uiState.value.isCameraAvailable)
     }
 
     private suspend fun TestScope.actionsAfter(event: ProfilePhotoUiEvent): List<ProfilePhotoUiAction> {

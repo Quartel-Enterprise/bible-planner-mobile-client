@@ -289,6 +289,34 @@ internal class BackStackControllerTest {
     }
 
     @Test
+    fun `GIVEN a one-shot route on top WHEN navigating back THEN pops it without a way forward to it`() {
+        // Given
+        prepareScenario(backStack = listOf(mainRoute, OneShotTestRoute))
+
+        // When
+        backStackController.navigateBack(isWide = false)
+
+        // Then
+        assertEquals(listOf(mainRoute), backStack)
+        assertFalse(backStackController.canNavigateForward)
+    }
+
+    @Test
+    fun `GIVEN earlier forward entries WHEN popping a one-shot route THEN keeps them`() {
+        // Given
+        prepareScenario(
+            backStack = listOf(mainRoute, OneShotTestRoute),
+            forwardStack = listOf(listOf(themeRoute)),
+        )
+
+        // When
+        backStackController.navigateBack(isWide = false)
+
+        // Then
+        assertEquals(listOf(listOf(themeRoute)), forwardStack)
+    }
+
+    @Test
     fun `GIVEN only the root entry WHEN navigating back THEN keeps the root and records nothing`() {
         // Given
         prepareScenario()
@@ -545,3 +573,5 @@ internal class BackStackControllerTest {
         private const val READING_PLAN_TYPE = "chronological"
     }
 }
+
+private data object OneShotTestRoute : NavKey, OneShotRoute

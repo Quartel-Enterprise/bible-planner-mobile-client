@@ -38,5 +38,9 @@ export interface EditNameEvents {
 export interface ProfilePhotoEvents {
   handleUseProviderPhotoClick(): void
   handleRemovePhotoClick(): void
+  /** Tracks the gallery pick; the web opens its file chooser from the same click. */
+  handlePickFromGalleryClick(): void
+  /** The file the chooser picked, which the ViewModel checks before it opens the crop. */
+  handleImagePicked(file: File | null): void
   handleDismiss(): void
 }

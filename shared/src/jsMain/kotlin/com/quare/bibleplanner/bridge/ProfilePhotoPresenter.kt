@@ -8,6 +8,7 @@ import com.quare.bibleplanner.feature.editprofile.presentation.model.ProfilePhot
 import com.quare.bibleplanner.feature.editprofile.presentation.model.ProfilePhotoUiEvent
 import com.quare.bibleplanner.feature.editprofile.presentation.viewmodel.ProfilePhotoViewModel
 import org.koin.mp.KoinPlatform
+import org.w3c.files.File
 
 /*
  * Why: TypeScript can't use a Loadable or the sealed AvatarSource, so the photo crosses as plain values: photoUrl is
@@ -23,19 +24,33 @@ class JsProfilePhotoState internal constructor(
 )
 
 /*
- * Why: the photo sheet (closesOnPhotoChange, as the shared sheet closes once the photo changes) and the expanded photo
- * over the profile, which stays open, share ProfilePhotoViewModel as they do in Compose. The web only offers what it
- * can finish: picking a new photo opens the shared crop route, which the web doesn't draw or crop yet.
- * Each route closes itself from its UI, so handleDismiss() pops it through the Navigator.
+ * Why: the photo sheet (isSheet) and the expanded photo over the profile share ProfilePhotoViewModel as they do in
+ * Compose, and act on its actions as their Compose entries do: the sheet closes once the photo changes and gives way to
+ * the crop route, which the expanded photo, staying open, opens above itself. The web picks the photo with its own file
+ * input straight from the click (browsers only open one from a user's click), so the gallery action is left alone, and
+ * the camera is never offered. Each route closes itself from its UI, so handleDismiss() pops it through the Navigator.
  */
 class ProfilePhotoPresenter(
-    closesOnPhotoChange: Boolean,
+    isSheet: Boolean,
 ) {
     private val koin = KoinPlatform.getKoin()
     private val holder = ViewModelHolder(ProfilePhotoViewModel::class) { koin.get() }
     private val navigator = koin.get<Navigator>()
-    private val closeWatch = holder.viewModel.actionWatcher.observe { action ->
-        if (closesOnPhotoChange && action == ProfilePhotoUiAction.PhotoChanged) navigator.navigateBack()
+    private val navigationWatch = holder.viewModel.actionWatcher.observe { action ->
+        when (action) {
+            ProfilePhotoUiAction.PhotoChanged -> if (isSheet) navigator.navigateBack()
+
+            is ProfilePhotoUiAction.OpenCrop -> if (isSheet) {
+                navigator.navigateReplacingTop(action.route)
+            } else {
+                navigator.navigate(action.route)
+            }
+
+            ProfilePhotoUiAction.LaunchGalleryPicker,
+            ProfilePhotoUiAction.LaunchCameraPicker,
+            is ProfilePhotoUiAction.ShowSnackbar,
+            -> Unit
+        }
     }
 
     fun observeState(onChange: (JsProfilePhotoState) -> Unit): JsWatch {
@@ -62,12 +77,22 @@ class ProfilePhotoPresenter(
         holder.viewModel.onEvent(ProfilePhotoUiEvent.OnRemovePhotoClick)
     }
 
+    // Why: tracks the gallery pick as Compose does; the web has already opened its file input from the same click.
+    fun handlePickFromGalleryClick() {
+        holder.viewModel.onEvent(ProfilePhotoUiEvent.OnPickFromGalleryClick)
+    }
+
+    // Why: the file the web's input picked (null when closed); the ViewModel checks its size and opens the crop.
+    fun handleImagePicked(file: File?) {
+        holder.viewModel.onEvent(ProfilePhotoUiEvent.OnImagePicked(file?.toPlatformFile()))
+    }
+
     fun handleDismiss() {
         navigator.navigateBack()
     }
 
     fun dispose() {
-        closeWatch.cancel()
+        navigationWatch.cancel()
         holder.clear()
     }
 }
