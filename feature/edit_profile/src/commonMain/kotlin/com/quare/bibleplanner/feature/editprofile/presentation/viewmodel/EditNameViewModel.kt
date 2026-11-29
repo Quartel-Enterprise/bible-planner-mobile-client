@@ -48,6 +48,7 @@ class EditNameViewModel internal constructor(
     override fun handleEvent(event: EditNameUiEvent) {
         when (event) {
             is EditNameUiEvent.OnSaveClick -> save(event.name)
+            EditNameUiEvent.OnCancel -> navigateBack()
         }
     }
 

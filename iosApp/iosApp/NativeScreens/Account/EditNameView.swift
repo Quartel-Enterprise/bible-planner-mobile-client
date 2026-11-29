@@ -36,9 +36,16 @@ final class EditNameScreenModel {
         connection.viewModel?.onEvent(event: EditNameUiEventOnSaveClick(name: name))
     }
 
-    /// The shared dialog closes itself on cancel, without telling its ViewModel.
+    /// Once only: a second cancel while the dialog slides away would pop the screen below it. Without a ViewModel the
+    /// dialog still closes, as nothing else could close it.
     func cancel() {
-        routeExit.leave { NativeNavigator.shared.navigateBack() }
+        routeExit.leave {
+            guard let viewModel = connection.viewModel else {
+                NativeNavigator.shared.navigateBack()
+                return
+            }
+            viewModel.onEvent(event: EditNameUiEventOnCancel.shared)
+        }
     }
 
     func clear() {

@@ -508,6 +508,7 @@ Setting `user_id` to the Supabase user id would allow cross-referencing with Rev
 | [edit_profile_name_clicked](events/edit_profile_name_clicked.md) | P2 | Settings |
 | [edit_profile_photo_clicked](events/edit_profile_photo_clicked.md) | P2 | Settings |
 | [profile_name_updated](events/profile_name_updated.md) | P1 | Settings |
+| [profile_name_edit_cancelled](events/profile_name_edit_cancelled.md) | P2 | Settings |
 | [profile_photo_source_selected](events/profile_photo_source_selected.md) | P1 | Settings |
 | [profile_photo_removed](events/profile_photo_removed.md) | P2 | Settings |
 | [profile_photo_updated](events/profile_photo_updated.md) | P1 | Settings |

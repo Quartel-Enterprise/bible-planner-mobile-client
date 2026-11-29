@@ -13,4 +13,11 @@ sealed interface EditNameUiEvent : UiEvent {
             params = emptyMap(),
         )
     }
+
+    data object OnCancel : EditNameUiEvent {
+        override val analytics: EventAnalytics = EventAnalytics.Track.Automatic(
+            name = AnalyticsEventNames.PROFILE_NAME_EDIT_CANCELLED,
+            params = emptyMap(),
+        )
+    }
 }

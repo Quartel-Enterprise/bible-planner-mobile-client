@@ -8,9 +8,9 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.DialogSceneStrategy
 import com.quare.bibleplanner.android.designsystem.dialog.HideSceneDialogScrimEffect
 import com.quare.bibleplanner.android.designsystem.theme.ExpressiveTheme
-import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.EditNameNavRoute
 import com.quare.bibleplanner.feature.editprofile.presentation.model.EditNameUiAction
+import com.quare.bibleplanner.feature.editprofile.presentation.model.EditNameUiEvent
 import com.quare.bibleplanner.feature.editprofile.presentation.viewmodel.EditNameViewModel
 import com.quare.bibleplanner.ui.utils.ActionCollector
 import com.quare.bibleplanner.ui.utils.AppSnackbarController
@@ -26,7 +26,6 @@ internal fun EditNameNavRoute.toNavEntry(): NavEntry<NavKey> = NavEntry(
     HideSceneDialogScrimEffect()
     val viewModel = koinViewModel<EditNameViewModel>()
     val uiState by viewModel.uiState.collectAsState()
-    val navigator = koinInject<Navigator>()
     val appSnackbarController = koinInject<AppSnackbarController>()
     val context = LocalContext.current
     ActionCollector(viewModel.uiAction) { action ->
@@ -44,7 +43,7 @@ internal fun EditNameNavRoute.toNavEntry(): NavEntry<NavKey> = NavEntry(
         ExpressiveTheme {
             EditNameContent(
                 initialName = currentName.value.orEmpty(),
-                onDismiss = navigator::navigateBack,
+                onDismiss = { viewModel.onEvent(EditNameUiEvent.OnCancel) },
                 onEvent = viewModel::onEvent,
             )
         }

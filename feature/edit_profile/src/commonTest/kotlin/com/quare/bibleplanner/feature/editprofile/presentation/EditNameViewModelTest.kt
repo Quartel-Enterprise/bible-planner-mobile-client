@@ -86,6 +86,17 @@ class EditNameViewModelTest {
         assertTrue(updatedNames.isEmpty())
     }
 
+    @Test
+    fun `GIVEN the name dialog WHEN cancelling THEN closes it without saving`() = runTest {
+        // When
+        val actions = actionsAfter(EditNameUiEvent.OnCancel)
+
+        // Then
+        assertTrue(actions.isEmpty())
+        assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        assertTrue(updatedNames.isEmpty())
+    }
+
     private suspend fun TestScope.actionsAfter(event: EditNameUiEvent): List<EditNameUiAction> {
         val viewModel = EditNameViewModel(
             observeUserProfile = ObserveUserProfile { flowOf(profile()) },
