@@ -60,3 +60,19 @@
 "day_chat_entry_title" = "Ask about this reading";
 "day_chat_entry_placeholder" = "Ask anything about %@…";
 "day_chat_entry_hint" = "The chat already knows today's context";
+
+/* Day screen's study card */
+"day_card_generating_title" = "Generating your study…";
+"day_offline_message" = "You're offline right now, so the study can't be generated.";
+
+/* Studies generating in the background */
+"bg_generating_title" = "Generating study — %@";
+"bg_done_title" = "Study ready — %@";
+"bg_done_subtitle" = "Your analysis is ready.";
+"bg_multi_done_subtitle" = "Ready · tap Open";
+"bg_open" = "Open";
+"bg_header_generating" = "Generating %ld studies";
+"bg_header_mixed" = "Generating %1$ld studies · %2$ld ready";
+"bg_header_done" = "%ld studies ready";
+"bg_dismiss" = "Dismiss";
+"bg_dismiss_all" = "Dismiss All";

@@ -10,8 +10,8 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
         SwiftUIBooksScreen()
     }
 
-    func createDayScreen(route: DayNavRoute) -> any NativeWideLayoutScreen {
-        SwiftUIDayScreen(route: route)
+    func createDayScreen(route: DayNavRoute, isWide: Bool) -> any NativeWideLayoutScreen {
+        SwiftUIDayScreen(route: route, isWide: isWide)
     }
 
     func createReadScreen(route: ReadNavRoute, host: NativeReadHost) -> any NativeReadScreen {
@@ -170,12 +170,16 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
         VerseNoteScreens.verseNote(route: route)
     }
 
-    func createChapterStudyScreen(route: ChapterStudyNavRoute) -> any NativeWideLayoutScreen {
-        StudyScreens.chapterStudy(route: route)
+    func createChapterStudyScreen(route: ChapterStudyNavRoute, isWide: Bool) -> any NativeWideLayoutScreen {
+        StudyScreens.chapterStudy(route: route, isWide: isWide)
     }
 
-    func createDayStudyScreen(route: DayStudyNavRoute) -> any NativeWideLayoutScreen {
-        StudyScreens.dayStudy(route: route)
+    func createDayStudyScreen(route: DayStudyNavRoute, isWide: Bool) -> any NativeWideLayoutScreen {
+        StudyScreens.dayStudy(route: route, isWide: isWide)
+    }
+
+    func createDayStudyBackgroundGenerationScreen(host: NativeOverlayCardHost) -> any NativeScreen {
+        SwiftUIDayStudyBackgroundGenerationScreen(host: host)
     }
 
     func createChatScreen(route: ChatNavRoute, host: NativeBottomOverlayHost) -> any NativeScreen {
