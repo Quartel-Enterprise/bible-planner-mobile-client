@@ -26,6 +26,8 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class DeleteVersionViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
+    private val route = DeleteVersionNavRoute(versionId = VERSION_ID)
+    private val closeDialog: NavigationCommand = NavigationCommand.NavigateBackFrom(route)
     private lateinit var viewModel: DeleteVersionViewModel
     private lateinit var downloader: FakeBibleVersionDownloaderFacade
     private lateinit var deletionGate: CompletableDeferred<Unit>
@@ -91,7 +93,7 @@ internal class DeleteVersionViewModelTest {
                 ),
                 trackedEvents,
             )
-            assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+            assertEquals(listOf(closeDialog), commands)
         }
 
     @Test
@@ -107,7 +109,7 @@ internal class DeleteVersionViewModelTest {
 
             // Then
             assertEquals(listOf("delete $VERSION_ID"), downloader.calls)
-            assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+            assertEquals(listOf(closeDialog), commands)
         }
 
     @Test
@@ -137,7 +139,7 @@ internal class DeleteVersionViewModelTest {
         // Then
         assertTrue(downloader.calls.isEmpty())
         assertEquals(DeleteVersionUiState.Idle, viewModel.uiState.value)
-        assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        assertEquals(listOf(closeDialog), commands)
         assertEquals(
             listOf(AnalyticsEventNames.BIBLE_VERSION_DELETE_CANCELLED),
             trackedEvents.map { (name, _) ->
@@ -157,7 +159,7 @@ internal class DeleteVersionViewModelTest {
         viewModel = DeleteVersionViewModel(
             bibleVersionDownloaderFacade = downloader,
             navigator = navigator,
-            route = DeleteVersionNavRoute(versionId = VERSION_ID),
+            route = route,
             trackEvent = { name, params -> trackedEvents += name to params },
         )
     }

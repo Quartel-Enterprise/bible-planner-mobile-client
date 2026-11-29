@@ -520,8 +520,8 @@ account is being deleted. A route that carries values, like `RenameDeviceNavRout
 ViewModel (account details, edit profile, the photo sheet, the name dialog); their SwiftUI versions do the same
 through `NativeNavigator` (`:shared` `iosMain`). Account details and edit profile close through
 `RouteExit.leave(from:)`, which pops their route once and only while it is on top (`navigateBackFrom`); edit profile's
-`RouteExit` also keeps its close and the route swap its actions ask for from both happening. A message emitted as the route closes (signed out, account deleted,
-name updated) goes through `NativeMessage` with the text Swift resolved: the root's snackbar, or a `NativeNotice`
+`RouteExit` also keeps its close and the route swap its actions ask for from both happening. A message emitted as
+the route closes (signed out, account deleted, name updated) goes through `NativeMessage` with the text Swift resolved: the root's snackbar, or a `NativeNotice`
 while another sheet is still open over it, so it is never hidden; one the route stays open for shows as an alert in
 it. The name dialog's cancel sends `EditNameUiEvent.OnCancel`. The photo sheet opens the system photo picker or camera and writes the photo
 to a JPEG file, which `NativePhotoPicker` turns into the `PlatformFile` the shared crop route reads. The crop screen
