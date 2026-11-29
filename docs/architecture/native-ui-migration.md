@@ -276,8 +276,9 @@ text at the appearance settings' size and font (loaded from the shared Compose r
 and note icons, the read button and the chapters around in a bottom bar, the AI study card, and vertical reading,
 which asks for the chapters before and after as the page reaches its ends and keeps the text in place when one is
 added above. A click, Enter or Space on a verse selects it (a click that ends selecting text doesn't), with the dotted
-underline the apps draw. The reader leaves out listening, whose audio player has no web implementation (`UnsupportedChapterAudioPlayer`), the ruler and focused
-verse aids, and the day completion banner, whose content comes from the banner's own ViewModel.
+underline the apps draw. The reader leaves out listening, whose audio player has no web implementation
+(`UnsupportedChapterAudioPlayer`), the ruler and focused verse aids, and the day completion banner, whose content
+comes from the banner's own ViewModel.
 The Profile tab's annotations row opens the annotations route (`src/features/annotations`, over
 `AnnotationsPresenter`): the search field stays visible as in the other UIs' wide layout, so the web never sends the
 search's open and close events; the book, period and item menus report opening and dismissal like Android's dropdowns,

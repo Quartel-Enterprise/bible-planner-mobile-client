@@ -1,8 +1,8 @@
 import { loadBookNames, VerseSelectionPresenter, type JsVerseSelectionState } from 'bibleplanner-shared'
 
-import { useRootSnackbar } from '@/components/RootSnackbar'
 import { useBookNames } from '@/bridge/useBookNames'
 import { useAction, useLastingPresenter, useWatch } from '@/bridge/usePresenter'
+import { useRootSnackbar } from '@/components/RootSnackbar'
 import { useMessages } from '@/i18n/I18nProvider'
 import { copyText } from '@/lib/links'
 import { useIsTopScreen } from '@/navigation/screenVisibility'
