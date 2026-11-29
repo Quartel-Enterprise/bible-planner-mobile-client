@@ -1,5 +1,5 @@
 import { ChevronRight, CircleCheck, NotebookPen, Sparkles } from 'lucide-react'
-import { useRef, type CSSProperties } from 'react'
+import { memo, useRef, type CSSProperties } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { useLocale, useMessages } from '@/i18n/I18nProvider'
@@ -47,7 +47,9 @@ function ChapterHeader({ chapter, bookNames }: { chapter: ReadChapter; bookNames
 }
 
 interface VerseProps {
-  chapter: ReadChapter
+  /** The chapter by its parts rather than its object, which changes with any of its verses (a read toggle too). */
+  bookId: string
+  chapterNumber: number
   verse: ReadVerse
   settings: ReaderSettings
   isFlashing: boolean
@@ -66,18 +68,19 @@ function hasTextSelection(): boolean {
  * the inline text rather than a button element, which would break the verse out of the text's lines and couldn't hold
  * the note icon's button. A click that ends selecting text to copy it doesn't select the verse, and neither does a
  * double-click that selects a word: its first click can't tell it apart from a plain click, so the second takes back
- * what the first did.
+ * what the first did. Memoized: ReadPresenter keeps an unchanged verse's object, so a state change elsewhere (another
+ * verse's highlight, the loading flags) doesn't render every verse of the chapter again.
  */
-function VerseRow({ chapter, verse, settings, isFlashing, events }: VerseProps) {
+const VerseRow = memo(function VerseRow({ bookId, chapterNumber, verse, settings, isFlashing, events }: VerseProps) {
   const { read: strings } = useMessages()
   const background = verse.highlight ? highlightBackground(verse.highlight) : null
   const select = () => {
-    events.handleVerseClick(chapter.bookId, chapter.chapterNumber, verse.number)
+    events.handleVerseClick(bookId, chapterNumber, verse.number)
   }
   // Why: whether the last single click toggled the verse, which the double-click's second click then undoes.
   const hasClickToggled = useRef(false)
   return (
-    <div id={verseElementId(chapter, verse.number)} className="scroll-mt-20">
+    <div id={verseElementId({ bookId, chapterNumber }, verse.number)} className="scroll-mt-20">
       {verse.heading && (
         <h3 className="pt-5 pb-0.5 text-[0.94em] font-semibold text-muted-foreground italic">{verse.heading}</h3>
       )}
@@ -121,7 +124,7 @@ function VerseRow({ chapter, verse, settings, isFlashing, events }: VerseProps) 
             aria-label={strings.openNote}
             className="ml-1 size-7 align-middle text-primary hover:text-primary"
             onClick={() => {
-              events.handleNoteClick(chapter.bookId, chapter.chapterNumber, verse.number)
+              events.handleNoteClick(bookId, chapterNumber, verse.number)
             }}
           >
             <NotebookPen aria-hidden />
@@ -130,7 +133,7 @@ function VerseRow({ chapter, verse, settings, isFlashing, events }: VerseProps) 
       </p>
     </div>
   )
-}
+})
 
 function StudyCard({ label, onClick }: { label: string | null; onClick: () => void }) {
   const { read: strings } = useMessages()
@@ -168,9 +171,16 @@ interface Props {
 
 /**
  * One chapter of the text: its header, its verses and how it ends, with the AI study and, in vertical reading, where
- * there is no bottom bar, its own read button.
+ * there is no bottom bar, its own read button. Memoized: ReadPresenter keeps an unchanged chapter's object and the
+ * settings', so in vertical reading a state change that leaves a chapter alone doesn't render it again.
  */
-export function ChapterSection({ chapter, settings, bookNames, flashingVerses, events }: Props) {
+export const ChapterSection = memo(function ChapterSection({
+  chapter,
+  settings,
+  bookNames,
+  flashingVerses,
+  events,
+}: Props) {
   const { read: strings } = useMessages()
   const textStyle: CSSProperties = {
     fontFamily: readerFontFamily(settings.font),
@@ -184,7 +194,8 @@ export function ChapterSection({ chapter, settings, bookNames, flashingVerses, e
         {chapter.verses.map((verse) => (
           <VerseRow
             key={verse.number}
-            chapter={chapter}
+            bookId={chapter.bookId}
+            chapterNumber={chapter.chapterNumber}
             verse={verse}
             settings={settings}
             isFlashing={flashingVerses.has(verseElementId(chapter, verse.number))}
@@ -210,4 +221,4 @@ export function ChapterSection({ chapter, settings, bookNames, flashingVerses, e
       )}
     </section>
   )
-}
+})

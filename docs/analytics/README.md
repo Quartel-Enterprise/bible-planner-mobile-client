@@ -495,6 +495,7 @@ Setting `user_id` to the Supabase user id would allow cross-referencing with Rev
 | [rename_device_clicked](events/rename_device_clicked.md) | P2 | Auth |
 | [device_signed_out](events/device_signed_out.md) | P1 | Auth |
 | [connected_devices_toggled](events/connected_devices_toggled.md) | P2 | Account |
+| [account_details_dismissed](events/account_details_dismissed.md) | P2 | Account |
 | [device_renamed](events/device_renamed.md) | P2 | Account |
 | [device_rename_cancelled](events/device_rename_cancelled.md) | P3 | Account |
 
@@ -507,6 +508,7 @@ Setting `user_id` to the Supabase user id would allow cross-referencing with Rev
 | [profile_avatar_clicked](events/profile_avatar_clicked.md) | P2 | Settings |
 | [edit_profile_name_clicked](events/edit_profile_name_clicked.md) | P2 | Settings |
 | [edit_profile_photo_clicked](events/edit_profile_photo_clicked.md) | P2 | Settings |
+| [edit_profile_dismissed](events/edit_profile_dismissed.md) | P2 | Settings |
 | [profile_name_updated](events/profile_name_updated.md) | P1 | Settings |
 | [profile_name_edit_cancelled](events/profile_name_edit_cancelled.md) | P2 | Settings |
 | [profile_photo_source_selected](events/profile_photo_source_selected.md) | P1 | Settings |

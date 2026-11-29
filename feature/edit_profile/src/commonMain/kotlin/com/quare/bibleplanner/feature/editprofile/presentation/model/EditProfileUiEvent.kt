@@ -18,4 +18,11 @@ sealed interface EditProfileUiEvent : UiEvent {
             params = emptyMap(),
         )
     }
+
+    // Why: tracked in the ViewModel, only for the first close a sheet reports.
+    data object OnClose : EditProfileUiEvent {
+        override val analytics: EventAnalytics = EventAnalytics.Track.Manual(
+            AnalyticsEventNames.EDIT_PROFILE_DISMISSED,
+        )
+    }
 }

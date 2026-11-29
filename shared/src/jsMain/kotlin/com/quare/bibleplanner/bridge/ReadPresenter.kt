@@ -119,11 +119,13 @@ class ReadPresenter(
         KoinPlatform.getKoin().get { parametersOf(route.route) }
     }
 
+    private val mapper = ReadJsMapper()
+
     private val state: ReadUiState
         get() = holder.viewModel.uiState.value
 
     fun observeState(onChange: (JsReadState) -> Unit): JsWatch {
-        val watch = holder.viewModel.stateWatcher.observe { state -> onChange(state.toJs()) }
+        val watch = holder.viewModel.stateWatcher.observe { state -> onChange(mapper.map(state)) }
         return JsWatch(watch::cancel)
     }
 

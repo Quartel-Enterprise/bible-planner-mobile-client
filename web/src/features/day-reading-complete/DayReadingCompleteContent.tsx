@@ -14,7 +14,10 @@ import type { DayReadingCompleteEvents, DayReadingCompleteState, StudyCta } from
 interface Props {
   /** null while the day loads. */
   state: DayReadingCompleteState | null
-  /** null while the names load, so the study isn't titled with raw BookIds. */
+  /**
+   * null while the names load, so the study isn't titled with raw BookIds. A failed read delivers no names, and the
+   * label falls back to each book's id ("GEN 1-2, MRK 1"), as on iOS, so the study button stays usable.
+   */
   bookNames: BookNames | null
   /** How many offline notices the ViewModel has reported; a new one lets the study button be clicked again. */
   offlineNoticeCount: number

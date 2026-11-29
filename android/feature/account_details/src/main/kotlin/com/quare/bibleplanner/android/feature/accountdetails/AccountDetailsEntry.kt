@@ -8,11 +8,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.android.designsystem.theme.ExpressiveTheme
-import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.AccountDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.getSheetPane
 import com.quare.bibleplanner.feature.accountdetails.presentation.model.AccountDetailsMessage
 import com.quare.bibleplanner.feature.accountdetails.presentation.model.AccountDetailsUiAction
+import com.quare.bibleplanner.feature.accountdetails.presentation.model.AccountDetailsUiEvent
 import com.quare.bibleplanner.feature.accountdetails.presentation.viewmodel.AccountDetailsViewModel
 import com.quare.bibleplanner.ui.utils.ActionCollector
 import com.quare.bibleplanner.ui.utils.AppSnackbarController
@@ -25,7 +25,6 @@ internal fun AccountDetailsNavRoute.toNavEntry(): NavEntry<NavKey> = NavEntry(
     metadata = getSheetPane(),
 ) {
     val viewModel = koinViewModel<AccountDetailsViewModel>()
-    val navigator = koinInject<Navigator>()
     val appSnackbarController = koinInject<AppSnackbarController>()
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
@@ -40,7 +39,7 @@ internal fun AccountDetailsNavRoute.toNavEntry(): NavEntry<NavKey> = NavEntry(
         AccountDetailsContent(
             uiState = uiState,
             onEvent = viewModel::onEvent,
-            onClose = navigator::navigateBack,
+            onClose = { viewModel.onEvent(AccountDetailsUiEvent.OnClose) },
         )
     }
 }

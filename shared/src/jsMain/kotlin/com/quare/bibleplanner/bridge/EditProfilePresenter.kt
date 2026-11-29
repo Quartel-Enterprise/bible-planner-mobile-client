@@ -11,7 +11,8 @@ import org.koin.mp.KoinPlatform
 /*
  * Why: the edit profile sheet, a dialog route. Its ViewModel emits the route a row opens (the name dialog, the photo
  * sheet), which the shared sheet's UI swaps itself for; a route can't cross into TypeScript, so this presenter does the
- * swap through the Navigator itself, as SwiftUI does through NativeNavigator. The sheet closes itself the same way.
+ * swap through the Navigator itself, as SwiftUI does through NativeNavigator. Closing goes through the ViewModel, which
+ * tracks it and pops the route.
  */
 class EditProfilePresenter {
     private val koin = KoinPlatform.getKoin()
@@ -30,7 +31,7 @@ class EditProfilePresenter {
     }
 
     fun handleDismiss() {
-        navigator.navigateBack()
+        holder.viewModel.onEvent(EditProfileUiEvent.OnClose)
     }
 
     fun dispose() {

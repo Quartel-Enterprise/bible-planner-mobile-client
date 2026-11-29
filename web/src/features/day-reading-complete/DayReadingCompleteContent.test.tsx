@@ -134,6 +134,16 @@ describe('DayReadingCompleteContent', () => {
     expect(events.handleCtaClick).toHaveBeenCalledWith('Genesis 1-2, Mark 1')
   })
 
+  it('offers the study with the books by id when the names fail to load', () => {
+    const events = fakeEvents()
+    render(sheet(events, { names: new Map() }))
+
+    const button = screen.getByRole<HTMLButtonElement>('button', generate)
+    expect(button.disabled).toBe(false)
+    fireEvent.click(button)
+    expect(events.handleCtaClick).toHaveBeenCalledExactlyOnceWith('GEN 1-2, MRK 1')
+  })
+
   it('handles one study click at a time, taking no close meanwhile', () => {
     const events = fakeEvents()
     render(sheet(events))

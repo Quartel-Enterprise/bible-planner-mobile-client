@@ -29,7 +29,7 @@ function ProgressSection({ state }: { state: BookDetailsState }) {
   const locale = useLocale()
   const headingId = useId()
   const percentage = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(
-    state.totalChaptersCount > 0 ? Math.floor((state.readChaptersCount * 100) / state.totalChaptersCount) / 100 : 0,
+    state.readPercentage / 100,
   )
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-2">

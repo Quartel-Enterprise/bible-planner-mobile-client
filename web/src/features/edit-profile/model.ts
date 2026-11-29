@@ -31,7 +31,8 @@ export interface EditProfileEvents {
 /** The events the name dialog sends: EditNamePresenter's handle methods, or a test's fake. */
 export interface EditNameEvents {
   handleSave(name: string): void
-  handleDismiss(): void
+  /** Cancel, Escape or a click outside: the ViewModel tracks it and closes the dialog. */
+  handleCancel(): void
 }
 
 /** The events the photo sheet and the expanded photo send: ProfilePhotoPresenter's handle methods, or a test's fake. */

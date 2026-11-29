@@ -3,14 +3,15 @@ import SwiftUI
 
 /// Builds the SwiftUI account sheets and dialogs, each with its own screen model.
 ///
-/// A route the shared UI closes from its own close button, without an event, is closed the same way on a swipe down.
-/// A dialog has no swipe down, so it passes no `onUserDismiss`.
+/// Account details and edit profile close through their ViewModel's `OnClose`, on Done and on a swipe down; without a
+/// ViewModel the sheet pops its own route. The photo sheet, which the shared UI closes from its own close button without
+/// an event, closes the same way on a swipe down. A dialog has no swipe down, so it passes no `onUserDismiss`.
 enum AccountScreens {
     static func accountDetails() -> any NativeSheetScreen {
         let model = AccountDetailsScreenModel()
         return SwiftUISheetScreen(
             rootView: AccountDetailsView(model: model),
-            onUserDismiss: model.close,
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel, model.close),
             onDispose: model.clear
         )
     }
@@ -31,7 +32,7 @@ enum AccountScreens {
         return SwiftUISheetScreen(
             rootView: EditProfileView(model: model),
             style: .sheet(detents: [.medium()]),
-            onUserDismiss: model.close,
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel, model.close),
             onDispose: model.clear
         )
     }

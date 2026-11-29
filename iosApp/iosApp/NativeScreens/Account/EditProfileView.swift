@@ -25,10 +25,16 @@ final class EditProfileScreenModel {
         connection.viewModel?.onEvent(event: event)
     }
 
-    /// The shared sheet closes itself, without telling its ViewModel. The route exit also keeps a close and the
-    /// route swap its actions ask for from both happening.
+    var hasViewModel: Bool {
+        connection.hasViewModel
+    }
+
+    /// Done or a swipe down: the ViewModel tracks the close and pops the route once, or without a ViewModel the
+    /// route pops itself, only while it is on top.
     func close() {
-        routeExit.leave(from: EditProfileNavRoute.shared)
+        connection.send(orLeave: EditProfileNavRoute.shared) { viewModel in
+            viewModel.onEvent(event: EditProfileUiEventOnClose.shared)
+        }
     }
 
     func clear() {

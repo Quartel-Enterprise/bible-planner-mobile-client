@@ -21,6 +21,7 @@ internal fun BookDetailsUiState.toJs(): JsBookDetailsState? = when (this) {
                 )
             }.toTypedArray(),
         progress = progress.toDouble(),
+        readPercentage = readPercentage,
         readChaptersCount = readChaptersCount,
         totalChaptersCount = totalChaptersCount,
         areAllChaptersRead = areAllChaptersRead,

@@ -2,8 +2,8 @@
 
 package com.quare.bibleplanner.bridge
 
-import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.presentation.bridge.ViewModelHolder
+import com.quare.bibleplanner.feature.subscriptiondetails.presentation.model.SubscriptionDetailsUiEvent
 import com.quare.bibleplanner.feature.subscriptiondetails.presentation.viewmodel.SubscriptionDetailsViewModel
 import org.koin.mp.KoinPlatform
 
@@ -23,8 +23,8 @@ class JsSubscriptionDetailsState internal constructor(
 )
 
 /*
- * Why: the Pro subscription's details, a dialog route. Its ViewModel only reads the subscription, so closing pops the
- * route through the Navigator, as the Compose entry does.
+ * Why: the Pro subscription's details, a dialog route. Closing goes through its ViewModel, which tracks the dismissal and
+ * pops the route, as it does for the other UIs.
  */
 class SubscriptionDetailsPresenter {
     private val koin = KoinPlatform.getKoin()
@@ -36,7 +36,12 @@ class SubscriptionDetailsPresenter {
     }
 
     fun handleClose() {
-        koin.get<Navigator>().navigateBack()
+        holder.viewModel.onEvent(SubscriptionDetailsUiEvent.Dismiss)
+    }
+
+    // Why: closing the "error" state (no Pro subscription to describe) isn't tracked as a dismissal, as on the other UIs.
+    fun handleNothingToShow() {
+        holder.viewModel.onEvent(SubscriptionDetailsUiEvent.OnNothingToShow)
     }
 
     fun dispose() {

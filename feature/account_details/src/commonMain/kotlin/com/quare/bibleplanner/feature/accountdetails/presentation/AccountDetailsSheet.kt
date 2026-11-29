@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import bibleplanner.feature.account_details.generated.resources.Res
 import bibleplanner.feature.account_details.generated.resources.account_details_title
-import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.feature.accountdetails.presentation.content.AccountInfoSection
 import com.quare.bibleplanner.feature.accountdetails.presentation.content.ConnectedDevicesSection
 import com.quare.bibleplanner.feature.accountdetails.presentation.content.LogoutRow
@@ -21,18 +20,16 @@ import com.quare.bibleplanner.feature.accountdetails.presentation.utils.AccountD
 import com.quare.bibleplanner.feature.accountdetails.presentation.viewmodel.AccountDetailsViewModel
 import com.quare.bibleplanner.ui.component.ResponsiveDialogSheet
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import software.quare.loadable.valueOrNull
 
 @Composable
 internal fun AccountDetailsSheet() {
     val viewModel = koinViewModel<AccountDetailsViewModel>()
-    val navigator = koinInject<Navigator>()
     val uiState by viewModel.uiState.collectAsState()
     AccountDetailsUiActionCollector(uiActionFlow = viewModel.uiAction)
     ResponsiveDialogSheet(
-        onCloseClick = navigator::navigateBack,
+        onCloseClick = { viewModel.onEvent(AccountDetailsUiEvent.OnClose) },
         title = stringResource(Res.string.account_details_title),
     ) {
         AccountDetailsContent(
