@@ -1,0 +1,82 @@
+package com.quare.bibleplanner.nativeui.root
+
+import androidx.navigation3.runtime.NavKey
+import com.quare.bibleplanner.core.model.route.AnnotationsNavRoute
+import com.quare.bibleplanner.core.model.route.BookDetailsNavRoute
+import com.quare.bibleplanner.core.model.route.ChapterListeningPlayerNavRoute
+import com.quare.bibleplanner.core.model.route.ChapterStudyNavRoute
+import com.quare.bibleplanner.core.model.route.ChatNavRoute
+import com.quare.bibleplanner.core.model.route.CropPhotoNavRoute
+import com.quare.bibleplanner.core.model.route.DayNavRoute
+import com.quare.bibleplanner.core.model.route.DayStudyNavRoute
+import com.quare.bibleplanner.core.model.route.PaywallNavRoute
+import com.quare.bibleplanner.core.model.route.ReadNavRoute
+import com.quare.bibleplanner.core.model.route.VerseSelectionNavRoute
+import com.quare.bibleplanner.nativeui.IosNativeSheetEntries
+import com.quare.bibleplanner.nativeui.NativeBottomOverlayHost
+import com.quare.bibleplanner.nativeui.NativeReadHost
+import com.quare.bibleplanner.nativeui.NativeScreen
+import com.quare.bibleplanner.nativeui.NativeScreenFactory
+import com.quare.bibleplanner.nativeui.NativeVerseSelectionHost
+
+/*
+ * Why: the SwiftUI root builds each route's screen from the same NativeScreenFactory functions as
+ * IosNativeEntryProvider, without the Compose entry around it. What that entry still draws for the screen (the day
+ * completion banner over the reader, the snackbars kept above the reader's bar and the chat's composer) waits for the
+ * root overlays to move to SwiftUI, so those hosts' reports go nowhere here yet.
+ */
+internal class NativeRootScreens(
+    private val screenFactory: NativeScreenFactory,
+) {
+    private val sheetEntries = IosNativeSheetEntries(screenFactory)
+
+    // Why: the listening player presents its own sheet, so it is an overlay too, though not a NativeSheetScreen.
+    fun isOverlay(route: NavKey): Boolean = route is ChapterListeningPlayerNavRoute || sheetEntries.hasSheet(route)
+
+    fun create(
+        route: NavKey,
+        isWide: Boolean,
+        onPanelHeightChange: (Double) -> Unit,
+    ): NativeScreen? = when (route) {
+        is DayNavRoute -> screenFactory.createDayScreen(
+            route = route,
+            isWide = isWide,
+        )
+
+        is PaywallNavRoute -> screenFactory.createPaywallScreen(route)
+
+        is ReadNavRoute -> screenFactory.createReadScreen(
+            route = route,
+            host = NativeReadHost(),
+        )
+
+        is ChapterListeningPlayerNavRoute -> screenFactory.createListeningPlayerScreen()
+
+        VerseSelectionNavRoute -> screenFactory.createVerseSelectionScreen(
+            NativeVerseSelectionHost(onPanelHeightReported = onPanelHeightChange),
+        )
+
+        is BookDetailsNavRoute -> screenFactory.createBookDetailsScreen(route)
+
+        is AnnotationsNavRoute -> screenFactory.createAnnotationsScreen()
+
+        is ChapterStudyNavRoute -> screenFactory.createChapterStudyScreen(
+            route = route,
+            isWide = isWide,
+        )
+
+        is DayStudyNavRoute -> screenFactory.createDayStudyScreen(
+            route = route,
+            isWide = isWide,
+        )
+
+        is ChatNavRoute -> screenFactory.createChatScreen(
+            route = route,
+            host = NativeBottomOverlayHost(),
+        )
+
+        is CropPhotoNavRoute -> screenFactory.createCropPhotoScreen(route)
+
+        else -> sheetEntries.createSheetOrNull(route)
+    }
+}
