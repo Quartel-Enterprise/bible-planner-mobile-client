@@ -1,6 +1,6 @@
 import { DeleteHighlightColorPresenter, type JsDeleteHighlightColorRoute } from 'bibleplanner-shared'
 
-import { useShowAppSnackbar } from '@/components/AppSnackbar'
+import { useRootSnackbar } from '@/components/RootSnackbar'
 import { useAction, usePresenter } from '@/bridge/usePresenter'
 import { useMessages } from '@/i18n/I18nProvider'
 import { DeleteHighlightColorContent } from './DeleteHighlightColorContent'
@@ -12,7 +12,7 @@ import { DeleteHighlightColorContent } from './DeleteHighlightColorContent'
 export function DeleteHighlightColorDialog({ route }: { route: JsDeleteHighlightColorRoute }) {
   const strings = useMessages().deleteHighlightColor
   const presenter = usePresenter(() => new DeleteHighlightColorPresenter(route))
-  const showSnackbar = useShowAppSnackbar()
+  const showSnackbar = useRootSnackbar()
   useAction<DeleteHighlightColorPresenter, boolean>(
     presenter,
     (p, onDeleted) => p.observeDeletion(onDeleted),

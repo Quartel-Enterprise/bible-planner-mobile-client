@@ -241,8 +241,10 @@ exactly one), tracks the destination on top, and reports the entries as `JsRoute
 while it is on the stack, since a plain `object` route has no readable `toString()` on JS), a `kind` (`"main"`, `"day"`,
 `"delete_notes"`, `"theme"`, `"app_language"`, `"contact_support"`, `"read"`, `"release_notes"`, `"bible_version"`,
 `"edit_plan_start_date"`, `"study_suggestion"`, `"reader_appearance"`, `"annotations"`, `"verse_selection"`,
-`"verse_note"`, `"delete_highlight_color"`, `"add_notes_free_warning"`, or `"unsupported"` for a route
-the web doesn't draw yet) and the route's arguments in the field named
+`"verse_note"`, `"delete_highlight_color"`, `"add_notes_free_warning"`, `"account_details"`, `"rename_device"`,
+`"edit_profile"`, `"edit_name"`, `"edit_photo_source"`, `"expanded_photo"`, `"logout"`, `"delete_account"`,
+`"delete_all_progress"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's arguments in the
+field named
 after its kind (`JsDayRoute`), which the screen's presenter takes back (`new DayPresenter(route.day)`), so TypeScript
 never builds a route itself. The presenters' ViewModels push and pop through the `Navigator` exactly as on the other
 platforms; the web never reports a wide layout, so the study opens as a screen of its own, as on a phone.
@@ -266,7 +268,7 @@ keeps what the user types and skips the state's echoes of it (`useNotesField`), 
 browser's date and time inputs that sends the ViewModel's two steps together, and the daily study, the chat and the
 reader open through the back stack. The Profile tab follows the SwiftUI one: every row sends its `UiEvent`, so the
 theme, app language and contact support sheets (`src/features/preferences`, `src/features/contact-support`) open
-through the back stack and the routes the web doesn't draw yet (login, the paywall, the account...) show the
+through the back stack and the routes the web doesn't draw yet (login, the paywall...) show the
 placeholder. The rows the shared state shows or hides per platform (checking for updates, the privacy options, dynamic
 colors in the theme sheet) follow it on JS, and links the ViewModels hand over open in a new tab (`openExternalLink`),
 a `mailto:` one in the email app. A passage opens the reader (`src/features/read`, over `ReadPresenter`): the chapter's
@@ -309,12 +311,25 @@ pushed over the reader covers it, and closes from its button or Escape. Its pres
 so it is kept through StrictMode's remount (`useLastingPresenter`). A custom color applies on a click and asks for its
 removal from its context menu (a right click, a long press on touch, the menu key) or the Delete key, in place of the
 other UIs' long press; the picker mixes the color with two range inputs. Copying writes the text with `copyText` and
-says so in the app's snackbar (`AppSnackbarProvider`, the web's take on the root snackbar) once the browser's copy
+says so in the app's snackbar (`RootSnackbar`, the web's take on the root snackbar) once the browser's copy
 succeeds; sharing and the custom color paywall show the placeholder until they are drawn. The verse note
 (`src/features/verse-note`) is a dialog with the passage, its text and a textarea that keeps what the user types
 (`useNotesField`), and asks before deleting a stored note; the custom color removal (`src/features/delete-highlight-color`)
 and the free notes warning (`src/features/add-notes-free-warning`) are alert dialogs, the removal's notice going to the
 app's snackbar since its dialog pops right after.
+
+The account routes the Profile tab opens are dialog routes too. Account details (`src/features/account-details`, over
+`AccountDetailsPresenter`) and edit profile (`src/features/edit-profile`) are `SheetDialog`s; the shared sheets close
+themselves and open the next route from their UI rather than their ViewModel, so their presenters pop the route, or
+swap edit profile for the route its ViewModel emits, through the `Navigator`, as SwiftUI does through
+`NativeNavigator`. Sign out, delete all progress, delete account and the rename device and name fields are alert
+dialogs (`src/features/account`'s `AccountAlertDialog`), which show the ViewModel's progress phases instead of their
+actions while it works, and a failure inline while they ask again. A message emitted as a route closes (signed out,
+account deleted, name updated, a failed rename) goes to the app's snackbar (`RootSnackbar`), which outlives the route;
+since a modal dialog hides everything outside it, a dialog that stays open (account details, the expanded photo)
+hosts that snackbar inside itself while it is open. The photo sheet and the expanded photo share
+`ProfilePhotoPresenter` and offer only what the web can finish, the provider's photo and removing the photo: picking a
+new one opens the shared crop route, whose state holds a Compose `ImageBitmap`, so they say it is only in the app.
 
 ### SwiftUI sheets
 

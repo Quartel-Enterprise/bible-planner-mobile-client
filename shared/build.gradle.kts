@@ -151,6 +151,9 @@ kotlin {
                 implementation(projects.feature.verse.annotations)
                 // Why: the verse note editor the reader and the annotations open, reached only through :core:navigation.
                 implementation(projects.feature.verse.addNote)
+                // Why: the account details and edit profile routes, which commonMain reaches only through :core:navigation.
+                implementation(projects.feature.accountDetails)
+                implementation(projects.feature.editProfile)
             }
         }
 

@@ -4,14 +4,22 @@ import { useCallback } from 'react'
 import { AppPreferencesProvider } from '@/app/AppPreferencesProvider'
 import { MainScreen } from '@/app/MainScreen'
 import { usePresenter, useWatch } from '@/bridge/usePresenter'
-import { AppSnackbarProvider } from '@/components/AppSnackbar'
 import { LoadingState } from '@/components/LoadingState'
+import { RootSnackbarProvider } from '@/components/RootSnackbar'
+import { AccountDetailsDialog } from '@/features/account-details/AccountDetailsDialog'
+import { RenameDeviceDialog } from '@/features/account-details/RenameDeviceDialog'
 import { AnnotationsScreen } from '@/features/annotations/AnnotationsScreen'
 import { BibleVersionDialog } from '@/features/bible-version/BibleVersionDialog'
 import { ContactSupportDialog } from '@/features/contact-support/ContactSupportDialog'
 import { DayScreen } from '@/features/day/DayScreen'
+import { DeleteAccountDialog } from '@/features/delete-account/DeleteAccountDialog'
 import { DeleteNotesDialog } from '@/features/delete-notes/DeleteNotesDialog'
+import { DeleteProgressDialog } from '@/features/delete-progress/DeleteProgressDialog'
 import { EditPlanStartDateDialog } from '@/features/edit-plan-start-date/EditPlanStartDateDialog'
+import { EditNameDialog } from '@/features/edit-profile/EditNameDialog'
+import { EditProfileDialog } from '@/features/edit-profile/EditProfileDialog'
+import { ExpandedPhotoDialog, PhotoSourceDialog } from '@/features/edit-profile/PhotoSourceDialog'
+import { LogoutDialog } from '@/features/logout/LogoutDialog'
 import { AppLanguageDialog } from '@/features/preferences/AppLanguageDialog'
 import { ThemeSelectionDialog } from '@/features/preferences/ThemeSelectionDialog'
 import { ReadScreen } from '@/features/read/ReadScreen'
@@ -52,12 +60,22 @@ function renderDialog(route: JsRoute) {
   if (route.kind === 'add_notes_free_warning' && route.addNotesFreeWarning) {
     return <AddNotesFreeWarningDialog route={route.addNotesFreeWarning} />
   }
+  if (route.kind === 'account_details') return <AccountDetailsDialog />
+  if (route.kind === 'rename_device' && route.renameDevice) return <RenameDeviceDialog route={route.renameDevice} />
+  if (route.kind === 'edit_profile') return <EditProfileDialog />
+  if (route.kind === 'edit_name') return <EditNameDialog />
+  if (route.kind === 'edit_photo_source') return <PhotoSourceDialog />
+  if (route.kind === 'expanded_photo') return <ExpandedPhotoDialog />
+  if (route.kind === 'logout') return <LogoutDialog />
+  if (route.kind === 'delete_account') return <DeleteAccountDialog />
+  if (route.kind === 'delete_all_progress') return <DeleteProgressDialog />
   return null
 }
 
 /**
  * The app: the screens of the shared back stack, which the presenters' ViewModels push and pop as on the other
- * platforms, with the browser's back and forward buttons moving through them, in the stored theme and language.
+ * platforms, with the browser's back and forward buttons moving through them, in the stored theme and language, and
+ * the snackbar a route that closes hands its message to.
  */
 export function App() {
   const navigation = usePresenter(() => new NavigationPresenter())
@@ -69,7 +87,7 @@ export function App() {
   }, [navigation])
   return (
     <AppPreferencesProvider>
-      <AppSnackbarProvider>
+      <RootSnackbarProvider>
         <div className="min-h-svh bg-background text-foreground">
           {navigation && stack ? (
             <NavigationHost stack={stack} renderScreen={renderScreen} renderDialog={renderDialog} onBack={onBack} />
@@ -77,7 +95,7 @@ export function App() {
             <LoadingState />
           )}
         </div>
-      </AppSnackbarProvider>
+      </RootSnackbarProvider>
     </AppPreferencesProvider>
   )
 }

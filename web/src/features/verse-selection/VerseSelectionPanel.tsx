@@ -1,6 +1,6 @@
 import { loadBookNames, VerseSelectionPresenter, type JsVerseSelectionState } from 'bibleplanner-shared'
 
-import { useShowAppSnackbar } from '@/components/AppSnackbar'
+import { useRootSnackbar } from '@/components/RootSnackbar'
 import { useBookNames } from '@/bridge/useBookNames'
 import { useAction, useLastingPresenter, useWatch } from '@/bridge/usePresenter'
 import { useMessages } from '@/i18n/I18nProvider'
@@ -19,7 +19,7 @@ export function VerseSelectionPanel() {
   const presenter = useLastingPresenter(() => new VerseSelectionPresenter())
   const state = useWatch(presenter, (p, onChange: (state: JsVerseSelectionState) => void) => p.observeState(onChange))
   const bookNames = useBookNames(loadBookNames)
-  const showSnackbar = useShowAppSnackbar()
+  const showSnackbar = useRootSnackbar()
   const isTop = useIsTopScreen()
   useAction<VerseSelectionPresenter, string>(
     presenter,
