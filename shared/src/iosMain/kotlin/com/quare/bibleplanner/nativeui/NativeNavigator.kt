@@ -2,6 +2,7 @@ package com.quare.bibleplanner.nativeui
 
 import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.model.route.NavRoute
 import com.quare.bibleplanner.ui.utils.AppSnackbarController
 import com.quare.bibleplanner.ui.utils.model.AppSnackbarMessage
 import org.koin.mp.KoinPlatform
@@ -13,6 +14,14 @@ import org.koin.mp.KoinPlatform
 object NativeNavigator {
     fun navigateBack() {
         KoinPlatform.getKoinOrNull()?.getOrNull<Navigator>()?.navigateBack()
+    }
+
+    /*
+     * Why: a sheet that closes itself pops its route only while it is on top, so a late or second close never pops
+     * the screen below it.
+     */
+    fun navigateBackFrom(route: NavRoute) {
+        KoinPlatform.getKoinOrNull()?.getOrNull<Navigator>()?.navigateBackFrom(route)
     }
 
     fun navigate(route: NavKey) {

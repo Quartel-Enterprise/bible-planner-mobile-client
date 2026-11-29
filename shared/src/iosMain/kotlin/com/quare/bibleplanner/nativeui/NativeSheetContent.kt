@@ -14,9 +14,8 @@ internal const val NATIVE_SHEET_KEY = "native_sheet_screen"
 
 /*
  * Why: the entry draws nothing in Compose; its screen lives in the entry's ViewModelStore like any native screen, and
- * is presented only while no Compose route is above it. A Compose sheet or dialog opened from it (deleting a Bible
- * version) would otherwise show behind the UIKit sheet, so the sheet steps aside and comes back when that route is
- * popped.
+ * is presented only while no Compose route is above it. A Compose sheet or dialog opened from it would otherwise show
+ * behind the UIKit sheet, so the sheet steps aside and comes back when that route is popped.
  */
 @Composable
 internal fun NativeSheetContent(

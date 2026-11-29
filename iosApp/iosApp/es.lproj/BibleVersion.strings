@@ -1,4 +1,4 @@
-/* Strings of the SwiftUI Bible version sheet and the pending Bible updates sheet. */
+/* Strings of the SwiftUI Bible version sheet, the pending Bible updates sheet and the delete version alert. */
 
 "title" = "Versión de la Biblia";
 "description" = "Descarga para leer sin conexión y elige tu versión predeterminada.";
@@ -21,3 +21,6 @@
 "update_count" = "Actualizar (%ld)";
 "cancel" = "Cancelar";
 "done" = "OK";
+"delete_version_title" = "Eliminar Versión de la Biblia";
+"delete_version_message" = "¿Estás seguro de que deseas eliminar esta versión descargada?";
+"delete_version_progress" = "Eliminando…";

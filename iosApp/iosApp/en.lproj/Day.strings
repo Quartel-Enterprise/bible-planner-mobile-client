@@ -1,4 +1,4 @@
-/* Strings of the SwiftUI day screen (a reading plan day). Plurals are in Day.stringsdict. */
+/* Strings of the SwiftUI day screen (a reading plan day) and its delete notes alert. Plurals are in Day.stringsdict. */
 
 "day_title" = "Day %ld";
 "week_title" = "Week %ld";
@@ -27,3 +27,6 @@
 "cancel" = "Cancel";
 "next" = "Next";
 "done" = "Done";
+"delete_notes_title" = "Delete Notes";
+"delete_notes_message" = "Are you sure you want to delete the notes for this day? This action cannot be undone.";
+"delete" = "Delete";

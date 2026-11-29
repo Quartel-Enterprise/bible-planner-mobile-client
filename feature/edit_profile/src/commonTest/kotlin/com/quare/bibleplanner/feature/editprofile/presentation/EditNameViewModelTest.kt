@@ -2,6 +2,7 @@ package com.quare.bibleplanner.feature.editprofile.presentation
 
 import com.quare.bibleplanner.core.model.NavigationCommand
 import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.model.route.EditNameNavRoute
 import com.quare.bibleplanner.core.profile.domain.model.AvatarSource
 import com.quare.bibleplanner.core.profile.domain.model.UserProfile
 import com.quare.bibleplanner.core.profile.domain.usecase.ObserveUserProfile
@@ -27,6 +28,7 @@ import kotlin.test.assertTrue
 
 class EditNameViewModelTest {
     private val navigator = Navigator()
+    private val closeDialog: NavigationCommand = NavigationCommand.NavigateBackFrom(EditNameNavRoute)
     private val commands = mutableListOf<NavigationCommand>()
     private val trackedEvents = mutableListOf<String>()
     private lateinit var updatedNames: MutableList<String>
@@ -51,7 +53,7 @@ class EditNameViewModelTest {
             val actions = actionsAfter(EditNameUiEvent.OnSaveClick("  Outro Nome  "))
 
             // Then
-            assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+            assertEquals(listOf(closeDialog), commands)
             assertEquals(listOf("Outro Nome"), updatedNames)
             assertEquals(listOf<EditNameUiAction>(EditNameUiAction.NotifyNameUpdated), actions)
         }
@@ -63,7 +65,7 @@ class EditNameViewModelTest {
 
         // Then
         assertTrue(actions.isEmpty())
-        assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        assertEquals(listOf(closeDialog), commands)
         assertTrue(updatedNames.isEmpty())
     }
 
@@ -74,7 +76,7 @@ class EditNameViewModelTest {
 
         // Then
         assertTrue(actions.isEmpty())
-        assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        assertEquals(listOf(closeDialog), commands)
         assertTrue(updatedNames.isEmpty())
     }
 
@@ -85,7 +87,7 @@ class EditNameViewModelTest {
 
         // Then
         assertTrue(actions.isEmpty())
-        assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        assertEquals(listOf(closeDialog), commands)
         assertTrue(updatedNames.isEmpty())
     }
 
@@ -96,7 +98,7 @@ class EditNameViewModelTest {
 
         // Then
         assertTrue(actions.isEmpty())
-        assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        assertEquals(listOf(closeDialog), commands)
         assertTrue(updatedNames.isEmpty())
         assertEquals(listOf(AnalyticsEventNames.PROFILE_NAME_EDIT_CANCELLED), trackedEvents)
     }
@@ -110,7 +112,7 @@ class EditNameViewModelTest {
         )
 
         // Then
-        assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        assertEquals(listOf(closeDialog), commands)
         assertEquals(listOf("Outro Nome"), updatedNames)
         assertEquals(listOf<EditNameUiAction>(EditNameUiAction.NotifyNameUpdated), actions)
         assertEquals(listOf(AnalyticsEventNames.PROFILE_NAME_UPDATED), trackedEvents)
@@ -125,7 +127,7 @@ class EditNameViewModelTest {
         )
 
         // Then
-        assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        assertEquals(listOf(closeDialog), commands)
         assertEquals(listOf(AnalyticsEventNames.PROFILE_NAME_EDIT_CANCELLED), trackedEvents)
     }
 

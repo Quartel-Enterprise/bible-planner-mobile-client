@@ -25,9 +25,10 @@ final class EditProfileScreenModel {
         connection.viewModel?.onEvent(event: event)
     }
 
-    /// The shared sheet closes itself, without telling its ViewModel.
+    /// The shared sheet closes itself, without telling its ViewModel. The route exit also keeps a close and the
+    /// route swap its actions ask for from both happening.
     func close() {
-        routeExit.leave { NativeNavigator.shared.navigateBack() }
+        routeExit.leave(from: EditProfileNavRoute.shared)
     }
 
     func clear() {

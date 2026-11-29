@@ -496,8 +496,12 @@ own `ASAuthorizationAppleIDButton` starting that shared flow. The login entry st
 away (`SheetExitAnimationEffect` waiting on `dismissSheet(onDismissed:)`), so a result that arrives as the route pops
 still reaches the ViewModel. A message that outlives its sheet (the login success) shows as a system alert from a window
 of its own (`NativeNotice`), since the Compose root's snackbar would sit under any native sheet still on screen;
-`NativeMessage.show` picks `NativeNotice` whenever another controller is presented and `NativeSnackbar` otherwise. Other
-dialog routes stay in Compose for now.
+`NativeMessage.show` picks `NativeNotice` whenever another controller is presented and `NativeSnackbar` otherwise.
+The delete notes dialog the day opens (`DeleteNotesRoute`) and the delete Bible version dialog the Bible version sheet
+opens (`DeleteVersionNavRoute`) are system alerts the same way, matched by type; the second stacks on the Bible version
+sheet and shows a progress card while the version is deleted, and asks again if the deletion fails. A dialog whose
+ViewModel Koin couldn't build pops its own route on any answer (`NativeNavigator.navigateBackFrom`), so its clear layer
+never stays over the screen.
 
 The paywall's dialog routes take this path too, as a sheet, or as a system alert (the free notes limit, through
 `NativeSheetPresenter(viewController:)`, which presents a controller as it is). `NativeScreenModel` keeps
@@ -514,7 +518,9 @@ for each phase. Delete account is a page sheet (a form with the keyword to type)
 account is being deleted. A route that carries values, like `RenameDeviceNavRoute`, is matched by type in
 `IosNativeSheetEntries`. A few shared routes close themselves or open the next route from their UI rather than their
 ViewModel (account details, edit profile, the photo sheet, the name dialog); their SwiftUI versions do the same
-through `NativeNavigator` (`:shared` `iosMain`). A message emitted as the route closes (signed out, account deleted,
+through `NativeNavigator` (`:shared` `iosMain`). Account details and edit profile close through
+`RouteExit.leave(from:)`, which pops their route once and only while it is on top (`navigateBackFrom`); edit profile's
+`RouteExit` also keeps its close and the route swap its actions ask for from both happening. A message emitted as the route closes (signed out, account deleted,
 name updated) goes through `NativeMessage` with the text Swift resolved: the root's snackbar, or a `NativeNotice`
 while another sheet is still open over it, so it is never hidden; one the route stays open for shows as an alert in
 it. The name dialog's cancel sends `EditNameUiEvent.OnCancel`. The photo sheet opens the system photo picker or camera and writes the photo

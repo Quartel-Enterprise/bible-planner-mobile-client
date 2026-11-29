@@ -37,7 +37,7 @@ final class AccountDetailsScreenModel {
 
     /// The shared sheet closes itself, without telling its ViewModel.
     func close() {
-        routeExit.leave { NativeNavigator.shared.navigateBack() }
+        routeExit.leave(from: AccountDetailsNavRoute.shared)
     }
 
     func clear() {

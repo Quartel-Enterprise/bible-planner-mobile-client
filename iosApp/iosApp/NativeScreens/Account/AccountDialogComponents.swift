@@ -1,3 +1,4 @@
+import Shared
 import SwiftUI
 
 /// What a dialog route shows while its ViewModel works, in place of the alert that started it.
@@ -116,5 +117,11 @@ final class RouteExit {
         guard !hasLeft else { return }
         hasLeft = true
         navigate()
+    }
+
+    /// Closes a shared sheet that closes itself without telling its ViewModel: pops `route` once, and only while it
+    /// is on top, so a close that arrives after another exit never pops the screen below.
+    func leave(from route: any NavRoute) {
+        leave { NativeNavigator.shared.navigateBackFrom(route: route) }
     }
 }
