@@ -7,8 +7,11 @@ how often opening the name dialog ends in a change.
 
 ## When it fires
 
-User taps "Cancel" in the name dialog, or dismisses it (a tap outside it, or system back). Not when the dialog is
-already leaving: a cancel while a save is in flight, or a second cancel, is ignored.
+User taps "Cancel" in the name dialog, or dismisses it (a tap outside it, or system back; Escape on the web). Not when
+the dialog is already leaving: a cancel while a save is in flight, or a second cancel, is ignored.
+
+Fires on every UI: the Compose dialog, Android's native dialog, the SwiftUI alert and the React web app's dialog
+(`EditNamePresenter.handleCancel`) all send `EditNameUiEvent.OnCancel`.
 
 ## Trigger source
 

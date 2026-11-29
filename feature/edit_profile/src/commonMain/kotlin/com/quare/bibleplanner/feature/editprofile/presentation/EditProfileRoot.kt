@@ -8,6 +8,7 @@ import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.EditProfileNavRoute
 import com.quare.bibleplanner.core.model.route.getSheetPane
 import com.quare.bibleplanner.feature.editprofile.presentation.content.EditProfileSheetContent
+import com.quare.bibleplanner.feature.editprofile.presentation.model.EditProfileUiEvent
 import com.quare.bibleplanner.feature.editprofile.presentation.viewmodel.EditProfileViewModel
 import com.quare.bibleplanner.ui.component.ResponsiveDialogSheet
 import com.quare.bibleplanner.ui.utils.ActionCollector
@@ -23,7 +24,7 @@ fun EntryProviderScope<NavKey>.editProfile() {
             navigator.navigateReplacingTop(action.route)
         }
         ResponsiveDialogSheet(
-            onCloseClick = navigator::navigateBack,
+            onCloseClick = { viewModel.onEvent(EditProfileUiEvent.OnClose) },
             title = stringResource(Res.string.edit_profile_title),
         ) {
             EditProfileSheetContent(onEvent = viewModel::onEvent)

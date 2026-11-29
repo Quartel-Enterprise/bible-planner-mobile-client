@@ -6,6 +6,7 @@ import com.quare.bibleplanner.android.designsystem.theme.ExpressiveTheme
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.EditProfileNavRoute
 import com.quare.bibleplanner.core.model.route.getSheetPane
+import com.quare.bibleplanner.feature.editprofile.presentation.model.EditProfileUiEvent
 import com.quare.bibleplanner.feature.editprofile.presentation.viewmodel.EditProfileViewModel
 import com.quare.bibleplanner.ui.utils.ActionCollector
 import org.koin.compose.koinInject
@@ -22,7 +23,7 @@ internal fun EditProfileNavRoute.toNavEntry(): NavEntry<NavKey> = NavEntry(
     }
     ExpressiveTheme {
         EditProfileContent(
-            onDismiss = navigator::navigateBack,
+            onDismiss = { viewModel.onEvent(EditProfileUiEvent.OnClose) },
             onEvent = viewModel::onEvent,
         )
     }

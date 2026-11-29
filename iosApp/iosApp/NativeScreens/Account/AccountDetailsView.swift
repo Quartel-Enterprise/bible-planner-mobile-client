@@ -35,9 +35,19 @@ final class AccountDetailsScreenModel {
         connection.viewModel?.onEvent(event: event)
     }
 
-    /// The shared sheet closes itself, without telling its ViewModel.
+    var hasViewModel: Bool {
+        connection.hasViewModel
+    }
+
+    /// Done or a swipe down: the ViewModel tracks the close and pops the route, or the route pops itself without one.
     func close() {
-        routeExit.leave { NativeNavigator.shared.navigateBack() }
+        routeExit.leave {
+            guard let viewModel = connection.viewModel else {
+                NativeNavigator.shared.navigateBack()
+                return
+            }
+            viewModel.onEvent(event: AccountDetailsUiEventOnClose.shared)
+        }
     }
 
     func clear() {

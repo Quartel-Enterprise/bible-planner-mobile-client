@@ -6,7 +6,10 @@ import type { SubscriptionDetailsEvents, SubscriptionDetailsState } from './mode
 import { SubscriptionDetailsContent } from './SubscriptionDetailsContent'
 
 function fakeEvents() {
-  return { handleClose: vi.fn<() => void>() } satisfies SubscriptionDetailsEvents
+  return {
+    handleClose: vi.fn<() => void>(),
+    handleNothingToShow: vi.fn<() => void>(),
+  } satisfies SubscriptionDetailsEvents
 }
 
 function aState(overrides: Partial<SubscriptionDetailsState> = {}): SubscriptionDetailsState {
@@ -60,6 +63,18 @@ describe('SubscriptionDetailsContent', () => {
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
 
     expect(events.handleClose).toHaveBeenCalledOnce()
+    expect(events.handleNothingToShow).not.toHaveBeenCalled()
+  })
+
+  it('closes without a dismissal when there is no subscription to show', () => {
+    const events = fakeEvents()
+    render(<SubscriptionDetailsContent state={aState({ status: 'error' })} events={events} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+
+    expect(events.handleNothingToShow).toHaveBeenCalledOnce()
+    expect(events.handleClose).not.toHaveBeenCalled()
   })
 
   it('shows its strings in the provider locale', () => {

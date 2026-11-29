@@ -2,7 +2,6 @@
 
 package com.quare.bibleplanner.bridge
 
-import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.presentation.bridge.ViewModelHolder
 import com.quare.bibleplanner.feature.editprofile.presentation.model.EditNameUiAction
 import com.quare.bibleplanner.feature.editprofile.presentation.model.EditNameUiEvent
@@ -16,13 +15,12 @@ class JsEditNameState internal constructor(
 )
 
 /*
- * Why: the edit name dialog, a dialog route. Its ViewModel saves the name and closes the route; the shared dialog's
- * Cancel closes it from the UI instead, so handleDismiss() pops it through the Navigator, as the Compose dialog does.
+ * Why: the edit name dialog, a dialog route. Its ViewModel saves the name or takes the cancel, tracks it and closes the
+ * route, as it does for the other UIs.
  */
 class EditNamePresenter {
     private val koin = KoinPlatform.getKoin()
     private val holder = ViewModelHolder(EditNameViewModel::class) { koin.get() }
-    private val navigator = koin.get<Navigator>()
 
     fun observeState(onChange: (JsEditNameState) -> Unit): JsWatch {
         val watch = holder.viewModel.stateWatcher.observe { state -> onChange(state.toJs()) }
@@ -43,8 +41,8 @@ class EditNamePresenter {
         holder.viewModel.onEvent(EditNameUiEvent.OnSaveClick(name))
     }
 
-    fun handleDismiss() {
-        navigator.navigateBack()
+    fun handleCancel() {
+        holder.viewModel.onEvent(EditNameUiEvent.OnCancel)
     }
 
     fun dispose() {

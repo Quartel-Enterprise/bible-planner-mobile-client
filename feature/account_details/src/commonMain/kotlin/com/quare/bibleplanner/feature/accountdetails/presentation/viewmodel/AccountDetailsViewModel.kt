@@ -83,6 +83,12 @@ class AccountDetailsViewModel internal constructor(
 
     val actionWatcher: FlowWatcher<AccountDetailsUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
+    /*
+     * Why: a sheet can report one close twice (its close button and its dismiss request), or a close right after it
+     * gave way to the logout dialog; it leaves once, so a late close can't pop the dialog that replaced it.
+     */
+    private var hasLeft = false
+
     override fun handleEvent(event: AccountDetailsUiEvent) {
         when (event) {
             AccountDetailsUiEvent.OnToggleDevices -> toggleDevices()
@@ -96,8 +102,27 @@ class AccountDetailsViewModel internal constructor(
 
             is AccountDetailsUiEvent.OnSignOutDeviceClick -> signOutDeviceClick(event.device)
 
-            AccountDetailsUiEvent.OnLogoutClick -> navigator.navigateReplacingTop(LogoutNavRoute)
+            AccountDetailsUiEvent.OnLogoutClick -> leaveForLogout()
+
+            AccountDetailsUiEvent.OnClose -> close()
         }
+    }
+
+    private fun close() {
+        leave {
+            trackEvent(AnalyticsEventNames.ACCOUNT_DETAILS_DISMISSED, emptyMap())
+            navigator.navigateBack()
+        }
+    }
+
+    private fun leaveForLogout() {
+        leave { navigator.navigateReplacingTop(LogoutNavRoute) }
+    }
+
+    private fun leave(navigate: () -> Unit) {
+        if (hasLeft) return
+        hasLeft = true
+        navigate()
     }
 
     private fun toggleDevices() {
@@ -111,7 +136,7 @@ class AccountDetailsViewModel internal constructor(
 
     private fun signOutDeviceClick(device: DeviceUiModel) {
         if (device.isCurrentDevice) {
-            navigator.navigateReplacingTop(LogoutNavRoute)
+            leaveForLogout()
             return
         }
         if (device.id in signingOutDeviceIds.value) return
