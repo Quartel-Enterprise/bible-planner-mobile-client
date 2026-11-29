@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.EditNameNavRoute
 import com.quare.bibleplanner.core.model.route.EditPhotoSourceNavRoute
+import com.quare.bibleplanner.core.model.route.EditProfileNavRoute
 import com.quare.bibleplanner.core.model.route.NavRoute
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
@@ -43,7 +44,7 @@ class EditProfileViewModel internal constructor(
 
     private fun close() {
         trackEvent(AnalyticsEventNames.EDIT_PROFILE_DISMISSED, emptyMap())
-        navigator.navigateBack()
+        navigator.navigateBackFrom(EditProfileNavRoute)
     }
 
     private fun replaceWith(route: NavRoute) {
