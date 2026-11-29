@@ -76,6 +76,18 @@ internal class NavigatorTest {
     }
 
     @Test
+    fun `GIVEN a collector WHEN navigating back from a route THEN emits a back command for that route`() = runTest {
+        // Given
+        prepareScenario()
+
+        // When
+        navigator.navigateBackFrom(ThemeNavRoute)
+
+        // Then
+        assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBackFrom(ThemeNavRoute)), commands)
+    }
+
+    @Test
     fun `GIVEN a collector WHEN sending commands in a row THEN delivers every one of them in order`() = runTest {
         // Given
         prepareScenario()

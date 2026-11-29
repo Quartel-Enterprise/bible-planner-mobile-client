@@ -5,10 +5,10 @@ import com.quare.bibleplanner.core.provider.analytics.domain.model.EventAnalytic
 import com.quare.bibleplanner.ui.utils.presentation.UiEvent
 
 sealed interface SubscriptionDetailsUiEvent : UiEvent {
+    // Why: tracked in the ViewModel, only for the first close a dialog reports.
     data object Dismiss : SubscriptionDetailsUiEvent {
-        override val analytics: EventAnalytics = EventAnalytics.Track.Automatic(
-            name = AnalyticsEventNames.SUBSCRIPTION_DETAILS_DISMISSED,
-            params = emptyMap(),
+        override val analytics: EventAnalytics = EventAnalytics.Track.Manual(
+            AnalyticsEventNames.SUBSCRIPTION_DETAILS_DISMISSED,
         )
     }
 

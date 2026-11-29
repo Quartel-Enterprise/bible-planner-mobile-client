@@ -3,6 +3,7 @@ package com.quare.bibleplanner.feature.subscriptiondetails.presentation.viewmode
 import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
+import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.core.provider.billing.domain.model.SubscriptionStatus
 import com.quare.bibleplanner.core.provider.billing.domain.usecase.GetSubscriptionStatusFlowUseCase
@@ -42,11 +43,18 @@ class SubscriptionDetailsViewModel(
     // Why: SwiftUI can't collect a Flow; it observes the screen through this, built only when it asks for it.
     val stateWatcher: FlowWatcher<SubscriptionDetailsUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
 
+    // Why: a Compose dialog can report one close twice (its close button and onDismissRequest); it leaves once.
+    private var hasLeft = false
+
     override fun handleEvent(event: SubscriptionDetailsUiEvent) {
-        when (event) {
-            SubscriptionDetailsUiEvent.Dismiss,
-            SubscriptionDetailsUiEvent.OnNothingToShow,
-            -> navigator.navigateBack()
+        if (hasLeft) return
+        hasLeft = true
+        if (event == SubscriptionDetailsUiEvent.Dismiss) {
+            trackEvent(
+                name = AnalyticsEventNames.SUBSCRIPTION_DETAILS_DISMISSED,
+                params = emptyMap(),
+            )
         }
+        navigator.navigateBack()
     }
 }

@@ -42,9 +42,14 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
     private var isWanted = false
     /// Waiting for the sheet to finish sliding away, or to be gone already.
     private var dismissCallbacks: [() -> Void] = []
-    /// Waits for a view to reach a window, while the host is off screen (the app in the background, or a back stack
-    /// restored before its window).
-    private var windowObserver: WindowAttachObserver?
+    /// Waits for a view to reach or leave a window, while the host or the controller on top is off screen (the app in
+    /// the background, or a back stack restored before its window).
+    private var windowObserver: WindowChangeObserver?
+    /// Turns of the run loop spent waiting for a transition UIKit gave no coordinator for, capped before it waits for a
+    /// window change instead.
+    private var retriesWithoutCoordinator = 0
+    /// Waits for the app to come back, which a controller dismissed while off screen reports through no view.
+    private var activationObserver: NSObjectProtocol?
 
     convenience init(
         rootView: some View,
@@ -103,13 +108,46 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
         self.host = host
         self.popRoute = popRoute
         isWanted = true
+        if !presentation.isOnScreen {
+            Self.arriving.insert(ObjectIdentifier(self))
+        }
         presentWhenReady()
     }
 
     func dismiss() {
         isWanted = false
+        markArrived()
         stopWaitingForWindow()
         dismissWhenReady()
+    }
+
+    /// Sheets asked to show that UIKit hasn't put on screen yet, and what waits for them.
+    private static var arriving: Set<ObjectIdentifier> = []
+    private static var afterArrival: [() -> Void] = []
+
+    /// Runs `action` once every sheet Compose asked for is on screen (or no longer wanted), at once when none is
+    /// arriving: a message for the user then shows over the sheet coming back instead of under it.
+    static func afterArrivingSheets(_ action: @escaping () -> Void) {
+        if arriving.isEmpty {
+            action()
+        } else {
+            afterArrival.append(action)
+        }
+    }
+
+    deinit {
+        Self.markArrived(ObjectIdentifier(self))
+    }
+
+    private func markArrived() {
+        Self.markArrived(ObjectIdentifier(self))
+    }
+
+    private static func markArrived(_ presenter: ObjectIdentifier) {
+        guard arriving.remove(presenter) != nil, arriving.isEmpty else { return }
+        let actions = afterArrival
+        afterArrival = []
+        actions.forEach { $0() }
     }
 
     /// Dismisses it and calls `onDismissed` once it is off screen, at once when it isn't shown.
@@ -160,12 +198,15 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
             presenter = presented
         }
         guard presenter.view.window != nil else {
+            // From the root again on any change: that controller may be dismissed instead of reaching a window.
             waitForWindow(of: presenter.view)
             return
         }
         configurePresentation()
+        retriesWithoutCoordinator = 0
         presenter.present(viewController, animated: true) { [weak self] in
             self?.presentation.isOnScreen = true
+            self?.markArrived()
         }
     }
 
@@ -204,39 +245,71 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
         callbacks.forEach { $0() }
     }
 
-    /// Runs `action` once the transition moving `controller` ends, a swipe the user cancels included.
+    /// Runs `action` once the transition moving `controller` ends, a swipe the user cancels included. Without a
+    /// transition coordinator (a transition that hasn't started yet) it tries again on the next few turns of the run
+    /// loop, then waits for the controller's view to reach or leave its window, which ends every presentation and
+    /// dismissal, instead of trying again on every turn.
     private func afterTransition(of controller: UIViewController, _ action: @escaping () -> Void) {
         let isQueued = controller.transitionCoordinator?.animate(alongsideTransition: nil) { _ in
             // UIKit settles the controllers right after the transition's completion.
             DispatchQueue.main.async(execute: action)
         } ?? false
-        if !isQueued {
-            DispatchQueue.main.async(execute: action)
+        if isQueued {
+            retriesWithoutCoordinator = 0
+            return
         }
+        guard let view = controller.viewIfLoaded, retriesWithoutCoordinator >= Self.maxRetriesWithoutCoordinator else {
+            retriesWithoutCoordinator += 1
+            DispatchQueue.main.async(execute: action)
+            return
+        }
+        retriesWithoutCoordinator = 0
+        let observer = WindowChangeObserver { observer in
+            observer.removeFromSuperview()
+            action()
+        }
+        view.addSubview(observer)
     }
+
+    private static let maxRetriesWithoutCoordinator = 3
 
     private func waitForWindow(of view: UIView) {
         stopWaitingForWindow()
-        let observer = WindowAttachObserver { [weak self] in
+        let observer = WindowChangeObserver { [weak self] _ in
             self?.stopWaitingForWindow()
             self?.presentWhenReady()
         }
         view.addSubview(observer)
         windowObserver = observer
+        activationObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.stopWaitingForWindow()
+            self?.presentWhenReady()
+        }
     }
 
     private func stopWaitingForWindow() {
         windowObserver?.removeFromSuperview()
         windowObserver = nil
+        if let activationObserver {
+            NotificationCenter.default.removeObserver(activationObserver)
+        }
+        activationObserver = nil
     }
 }
 
-/// An empty view that reports when its superview reaches a window, so a sheet waits for the host without polling.
-private final class WindowAttachObserver: UIView {
-    private let onWindow: () -> Void
+/// An empty view that reports once when its superview reaches or leaves a window, so a sheet waits for UIKit without
+/// polling. Being added or removed is not a change: it compares with the window its superview had when it was added.
+private final class WindowChangeObserver: UIView {
+    private let onChange: (WindowChangeObserver) -> Void
+    private weak var windowWhenAdded: UIWindow?
+    private var hasReported = false
 
-    init(onWindow: @escaping () -> Void) {
-        self.onWindow = onWindow
+    init(onChange: @escaping (WindowChangeObserver) -> Void) {
+        self.onChange = onChange
         super.init(frame: .zero)
         isHidden = true
         isUserInteractionEnabled = false
@@ -247,11 +320,22 @@ private final class WindowAttachObserver: UIView {
         fatalError("init(coder:) is not supported")
     }
 
+    override func willMove(toSuperview newSuperview: UIView?) {
+        super.willMove(toSuperview: newSuperview)
+        if let newSuperview {
+            windowWhenAdded = newSuperview.window
+        } else {
+            // Removed by its owner, which stopped waiting: nothing is left to report.
+            hasReported = true
+        }
+    }
+
     override func didMoveToWindow() {
         super.didMoveToWindow()
-        guard window != nil else { return }
-        // On the next turn, once the window has laid the host out and can present from it.
-        DispatchQueue.main.async(execute: onWindow)
+        guard !hasReported, superview != nil, window !== windowWhenAdded else { return }
+        hasReported = true
+        // On the next turn, once the window has laid the view out and UIKit has settled the controllers.
+        DispatchQueue.main.async { [self] in onChange(self) }
     }
 }
 

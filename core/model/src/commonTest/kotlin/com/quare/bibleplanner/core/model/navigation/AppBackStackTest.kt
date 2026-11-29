@@ -69,7 +69,7 @@ internal class AppBackStackTest {
         appBackStack.execute(NavigationCommand.Navigate(themeRoute))
 
         // When
-        appBackStack.navigateBackFrom(themeRoute)
+        appBackStack.execute(NavigationCommand.NavigateBackFrom(themeRoute))
 
         // Then
         assertEquals(listOf(mainRoute), appBackStack.entries.value)
@@ -83,10 +83,25 @@ internal class AppBackStackTest {
         appBackStack.execute(NavigationCommand.Navigate(logoutRoute))
 
         // When
-        appBackStack.navigateBackFrom(themeRoute)
+        appBackStack.execute(NavigationCommand.NavigateBackFrom(themeRoute))
 
         // Then
         assertEquals(listOf(mainRoute, themeRoute, logoutRoute), appBackStack.entries.value)
+    }
+
+    @Test
+    fun `GIVEN a back command queued before it WHEN navigating back from the popped route THEN pops only once`() {
+        // Given
+        val appBackStack = AppBackStack()
+        appBackStack.execute(NavigationCommand.Navigate(themeRoute))
+        appBackStack.execute(NavigationCommand.Navigate(logoutRoute))
+        appBackStack.execute(NavigationCommand.NavigateBack)
+
+        // When
+        appBackStack.execute(NavigationCommand.NavigateBackFrom(logoutRoute))
+
+        // Then
+        assertEquals(listOf(mainRoute, themeRoute), appBackStack.entries.value)
     }
 
     @Test
@@ -95,7 +110,7 @@ internal class AppBackStackTest {
         val appBackStack = AppBackStack()
 
         // When
-        appBackStack.navigateBackFrom(themeRoute)
+        appBackStack.execute(NavigationCommand.NavigateBackFrom(themeRoute))
 
         // Then
         assertEquals(listOf(mainRoute), appBackStack.entries.value)

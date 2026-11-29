@@ -7,7 +7,8 @@ Captures the user closing the subscription details dialog, which a Pro user open
 ## When it fires
 
 User closes the subscription details dialog (its close button, a tap outside it, system back, or a swipe down on the
-iOS sheet).
+iOS sheet). Once per dialog: a second close the same dialog reports (its close button and its dismiss request) is
+ignored.
 
 ## Trigger source
 

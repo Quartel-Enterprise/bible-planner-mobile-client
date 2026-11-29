@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.profile.domain.usecase.ObserveUserProfile
+import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.feature.editprofile.domain.usecase.UpdateDisplayName
 import com.quare.bibleplanner.feature.editprofile.presentation.model.EditNameUiAction
@@ -45,11 +46,24 @@ class EditNameViewModel internal constructor(
 
     val actionWatcher: FlowWatcher<EditNameUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
+    // Why: the dialog leaves once; a cancel (a tap outside it) while a save is in flight must not pop twice.
+    private var hasLeft = false
+
     override fun handleEvent(event: EditNameUiEvent) {
+        if (hasLeft) return
+        hasLeft = true
         when (event) {
             is EditNameUiEvent.OnSaveClick -> save(event.name)
-            EditNameUiEvent.OnCancel -> navigateBack()
+            EditNameUiEvent.OnCancel -> cancel()
         }
+    }
+
+    private fun cancel() {
+        trackEvent(
+            name = AnalyticsEventNames.PROFILE_NAME_EDIT_CANCELLED,
+            params = emptyMap(),
+        )
+        navigateBack()
     }
 
     private fun save(name: String) {

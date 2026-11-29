@@ -37,6 +37,14 @@ class Navigator {
         send(NavigationCommand.NavigateBack)
     }
 
+    /*
+     * Why: a native sheet the user swiped away pops its own route when no ViewModel can; it goes through the same
+     * ordered commands, and pops only while that route is on top, so a late call never takes another route with it.
+     */
+    fun navigateBackFrom(route: NavKey) {
+        send(NavigationCommand.NavigateBackFrom(route))
+    }
+
     private fun send(command: NavigationCommand) {
         _commands.trySend(command)
     }

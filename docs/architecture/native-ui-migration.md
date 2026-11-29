@@ -194,7 +194,8 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   `NativeWideLayoutScreen.onWideLayoutChange`: beside the other pane the screen hides its navigation bar (the day study shows
   its own header instead), and the chapter study sends `ChapterStudyUiEvent.OnWidthClassChanged` so an outline tap
   keeps the study open. Both read their `Loadable`s through `NativeLoadable` and their text from `Study.strings`;
-  the chapter study's reference ("Genesis 3") comes resolved in `ChapterStudyUiState.chapterLabel`. The
+  the chapter study's reference ("Genesis 3") comes resolved in `ChapterStudyUiState.chapterLabel`
+  (null while loading or after a failure, when Swift formats its own). The
   study's sections are SwiftUI views over the shared models (the AI writes plain text, not markdown): the day study's
   tabs are a segmented control instead of a swipeable pager (each tab starts at its top, but what was expanded on it
   stays expanded, as the pager keeps its pages), its chapters and questions expand on a tap, and the
@@ -441,10 +442,12 @@ A route the shared UI draws as a sheet (`getSheetPane()`) is drawn on iOS as a U
 entry draws nothing in Compose. `NativeSheetContent` asks the Swift `NativeSheetScreen` to present itself while no
 Compose route is above it on the shared back stack (a Compose sheet or dialog opened from it would show behind the
 UIKit sheet otherwise), and to dismiss itself when the route is popped. It presents once its host is in a window and
-no transition is running (a `transitionCoordinator` completion or a `didMoveToWindow`, never a timer). A swipe down
+no transition is running (a `transitionCoordinator` completion, or a view reaching or leaving its window, never a
+timer), starting again from the window's root whenever the controller it waited for goes away. A swipe down
 sends the screen's dismiss `UiEvent`, so the ViewModel pops the route (and tracks the dismissal) as it does for the
 Compose sheet's close button; a screen with no ViewModel pops its own route instead, through the `popRoute` Kotlin
-hands `present(host:popRoute:)` (`AppBackStack.navigateBackFrom`, which pops only while that route is on top).
+hands `present(host:popRoute:)` (`Navigator.navigateBackFrom`, a command applied in order with the others that pops
+only while that route is on top).
 
 The login sheet, the Bible version and pending Bible updates sheets and the study suggestion sheet are drawn this way,
 and so are a few dialog routes, with the same overlay entry: the login warning and the notification permission as
@@ -490,7 +493,9 @@ through `NativeCropPhoto`, since the range is generic and `:core:image` isn't ex
 `EditPhotoSourceScreenModel` with the `PhotoScreenStrategy.expandedPhoto` strategy (the photo sheet takes
 `.photoSource`): it pushes the crop route instead of replacing itself, stays open after
 a change, and shows every message as an alert in itself, since the root's snackbar would sit under it; that includes the crop
-screen's closing message, which goes to the expanded photo while its route is on the back stack. Relative times and dates read
+screen's closing message, which goes to the expanded photo while its route is on the back stack.
+Otherwise that message waits until the crop screen is disposed and the sheet below it is back on screen
+(`NativeSheetPresenter.afterArrivingSheets`), so it shows over that sheet instead of under it. Relative times and dates read
 `RelativeTime` and `DateRepresentation` through `RelativeDateText` (`Dates.strings`), and a Kotlin `Instant`
 through `NativeDates`.
 

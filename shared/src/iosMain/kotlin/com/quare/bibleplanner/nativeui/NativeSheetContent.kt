@@ -6,6 +6,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.uikit.LocalUIViewController
 import androidx.navigation3.runtime.NavKey
+import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.navigation.AppBackStack
 import org.koin.compose.koinInject
 
@@ -45,6 +46,7 @@ internal fun NativeSheetContent(
     }
     val host = LocalUIViewController.current
     val backStack = koinInject<AppBackStack>()
+    val navigator = koinInject<Navigator>()
     val routes by backStack.entries.collectAsState()
     val isShown = routes.isShownOnTop(
         route = route,
@@ -54,7 +56,7 @@ internal fun NativeSheetContent(
         if (isShown) {
             screen.present(
                 host = host,
-                popRoute = { backStack.navigateBackFrom(route) },
+                popRoute = { navigator.navigateBackFrom(route) },
             )
         }
         onDispose { screen.dismissSheet() }

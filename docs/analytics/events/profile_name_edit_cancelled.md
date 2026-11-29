@@ -7,7 +7,8 @@ how often opening the name dialog ends in a change.
 
 ## When it fires
 
-User taps "Cancel" in the name dialog, or dismisses it (a tap outside it, or system back).
+User taps "Cancel" in the name dialog, or dismisses it (a tap outside it, or system back). Not when the dialog is
+already leaving: a cancel while a save is in flight, or a second cancel, is ignored.
 
 ## Trigger source
 

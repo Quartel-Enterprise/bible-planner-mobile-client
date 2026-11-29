@@ -103,10 +103,9 @@ class ChapterStudyViewModel internal constructor(
         observeRewardedUnlock()
     }
 
-    // Why: without the shared resources the reference still reads, with the book's id ("GEN 3").
+    // Why: a label that fails to load stays null, so each UI falls back to its own reference.
     private suspend fun resolveChapterLabel() {
-        val label = suspendRunCatching { loadChapterLabel(target.bookId, target.chapterNumber) }
-            .getOrElse { "${target.bookId.name} ${target.chapterNumber}" }
+        val label = suspendRunCatching { loadChapterLabel(target.bookId, target.chapterNumber) }.getOrNull()
         uiState.update { it.copy(chapterLabel = label) }
     }
 

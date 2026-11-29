@@ -8,7 +8,7 @@ data class ChapterStudyUiState(
     val chapterNumber: Int,
     /*
      * Why: the chapter's localized reference ("Genesis 3"), resolved here so a UI that can't read the shared resources
-     * at once (SwiftUI) never shows the chapter without its book; null until it loads.
+     * at once (SwiftUI) never shows the chapter without its book; null until it loads, or when it fails.
      */
     val chapterLabel: String?,
     val platform: Platform,

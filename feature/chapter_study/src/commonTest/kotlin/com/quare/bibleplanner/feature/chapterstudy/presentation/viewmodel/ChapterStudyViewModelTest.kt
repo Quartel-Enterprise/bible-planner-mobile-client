@@ -146,7 +146,7 @@ internal class ChapterStudyViewModelTest {
         }
 
     @Test
-    fun `GIVEN the book names fail to load WHEN opening THEN shows the reference with the book id`() =
+    fun `GIVEN the book names fail to load WHEN opening THEN leaves the label for the UI to fall back`() =
         runTest(testDispatcher) {
             // Given
             prepareScenario(
@@ -158,10 +158,7 @@ internal class ChapterStudyViewModelTest {
             settle()
 
             // Then
-            assertEquals(
-                expected = "GEN 3",
-                actual = viewModel.uiState.value.chapterLabel,
-            )
+            assertNull(viewModel.uiState.value.chapterLabel)
         }
 
     @Test

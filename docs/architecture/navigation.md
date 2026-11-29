@@ -45,6 +45,8 @@ from the root. Inject `Navigator` (`core/model`) into the ViewModel and call it:
   over it is dropped and the study beside it follows the new chapter; a `route` already in the back
   stack leaves it untouched
 - `navigateBack()` — pop the top entry
+- `navigateBackFrom(route)` — pop `route` only if it is still on top (a native sheet the user swiped
+  away), so a pop already queued before it never takes a second entry
 - `navigateReplacingTop(route: NavKey)` — pop the current screen and push a route (the old
   `popUpTo(current) { inclusive = true }` pattern). What belongs to the screen leaves with it: the
   verse selection panel open over it and, on wide layouts, the study beside it

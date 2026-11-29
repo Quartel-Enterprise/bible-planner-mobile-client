@@ -216,6 +216,36 @@ internal class SubscriptionDetailsViewModelTest {
             assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
         }
 
+    @Test
+    fun `GIVEN the details dialog WHEN it reports the close twice THEN tracks and navigates back once`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(getSubscriptionStatusFlow = { flowOf(SubscriptionStatus.Free) })
+
+            // When
+            viewModel.onEvent(SubscriptionDetailsUiEvent.Dismiss)
+            viewModel.onEvent(SubscriptionDetailsUiEvent.Dismiss)
+
+            // Then
+            assertEquals(listOf(AnalyticsEventNames.SUBSCRIPTION_DETAILS_DISMISSED), trackedEvents)
+            assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        }
+
+    @Test
+    fun `GIVEN nothing to show was reported WHEN dismissing too THEN navigates back once without tracking`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(getSubscriptionStatusFlow = { flowOf(SubscriptionStatus.Free) })
+
+            // When
+            viewModel.onEvent(SubscriptionDetailsUiEvent.OnNothingToShow)
+            viewModel.onEvent(SubscriptionDetailsUiEvent.Dismiss)
+
+            // Then
+            assertEquals(emptyList<String>(), trackedEvents)
+            assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        }
+
     private fun TestScope.prepareScenario(
         getSubscriptionStatusFlow: GetSubscriptionStatusFlowUseCase?,
         collectUiState: Boolean = true,
