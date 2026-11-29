@@ -18,7 +18,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            // Why: the stateWatcher and actionWatcher the React day study observes, see native-ui-migration.md.
+            // Why: the stateWatcher and actionWatcher the SwiftUI and React day studies observe, see native-ui-migration.md.
             api(projects.core.presentation)
 
             // Core
