@@ -91,6 +91,18 @@ describe('VerseNoteContent', () => {
     expect(events.handleDismiss).not.toHaveBeenCalled()
   })
 
+  it('turns off deleting a stored note once Save is sent', () => {
+    const { events } = renderEditor(aNote({ isExisting: true, text: 'Stored', isSaveEnabled: true }))
+    const deleteButton = screen.getByRole<HTMLButtonElement>('button', { name: 'Delete note' })
+    expect(deleteButton.disabled).toBe(false)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    fireEvent.click(deleteButton)
+
+    expect(deleteButton.disabled).toBe(true)
+    expect(events.handleDeleteClick).not.toHaveBeenCalled()
+  })
+
   it('dismisses once from Cancel or Escape', () => {
     const { events } = renderEditor(aNote())
 

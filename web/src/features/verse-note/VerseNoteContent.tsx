@@ -1,5 +1,5 @@
 import { Trash2 } from 'lucide-react'
-import { useId, useMemo } from 'react'
+import { useId, useMemo, useState } from 'react'
 
 import {
   AlertDialog,
@@ -91,6 +91,8 @@ export function VerseNoteContent({
   const isTop = useIsTopScreen()
   const fieldId = useId()
   const answer = useOnce()
+  // Why: the answer is spent once Save is sent, so a removal asked meanwhile could never be confirmed.
+  const [isSaveSent, setIsSaveSent] = useState(false)
   const notes = useMemo(() => ({ notes: state.text }), [state.text])
   const [text, setText] = useNotesField(notes, (next) => {
     events.handleTextChange(next)
@@ -124,6 +126,7 @@ export function VerseNoteContent({
             event.preventDefault()
             if (!state.isSaveEnabled) return
             answer(() => {
+              setIsSaveSent(true)
               events.handleSaveClick()
             })
           }}
@@ -144,6 +147,7 @@ export function VerseNoteContent({
             <Button
               variant="ghost"
               className="text-destructive hover:text-destructive"
+              disabled={isSaveSent}
               onClick={() => {
                 events.handleDeleteClick()
               }}

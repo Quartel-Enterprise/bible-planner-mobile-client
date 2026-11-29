@@ -1,5 +1,5 @@
 import { ChevronRight, CircleCheck, NotebookPen, Sparkles } from 'lucide-react'
-import type { CSSProperties } from 'react'
+import { useRef, type CSSProperties } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { useLocale, useMessages } from '@/i18n/I18nProvider'
@@ -64,7 +64,9 @@ function hasTextSelection(): boolean {
  * Why: a click (or Enter or Space) on a verse adds it to the selection the verse selection panel acts on, or takes it
  * out, as a tap does on the other UIs; selected verses get the dotted underline the apps draw. It is a button role on
  * the inline text rather than a button element, which would break the verse out of the text's lines and couldn't hold
- * the note icon's button. A click that ends selecting text to copy it doesn't select the verse.
+ * the note icon's button. A click that ends selecting text to copy it doesn't select the verse, and neither does a
+ * double-click that selects a word: its first click can't tell it apart from a plain click, so the second takes back
+ * what the first did.
  */
 function VerseRow({ chapter, verse, settings, isFlashing, events }: VerseProps) {
   const { read: strings } = useMessages()
@@ -72,6 +74,8 @@ function VerseRow({ chapter, verse, settings, isFlashing, events }: VerseProps) 
   const select = () => {
     events.handleVerseClick(chapter.bookId, chapter.chapterNumber, verse.number)
   }
+  // Why: whether the last single click toggled the verse, which the double-click's second click then undoes.
+  const hasClickToggled = useRef(false)
   return (
     <div id={verseElementId(chapter, verse.number)} className="scroll-mt-20">
       {verse.heading && (
@@ -83,8 +87,14 @@ function VerseRow({ chapter, verse, settings, isFlashing, events }: VerseProps) 
           tabIndex={0}
           aria-pressed={verse.isSelected}
           className="cursor-pointer rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-          onClick={() => {
-            if (!hasTextSelection()) select()
+          onClick={(event) => {
+            if (event.detail > 1) {
+              if (event.detail === 2 && hasClickToggled.current) select()
+              hasClickToggled.current = false
+              return
+            }
+            hasClickToggled.current = !hasTextSelection()
+            if (hasClickToggled.current) select()
           }}
           onKeyDown={(event) => {
             if (event.key !== 'Enter' && event.key !== ' ') return

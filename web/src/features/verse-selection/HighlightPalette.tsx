@@ -58,10 +58,13 @@ function PresetSwatch({
  */
 function CustomSwatch({
   color,
+  number,
   isActive,
   events,
 }: {
   color: CustomHighlightColor
+  /** Its place among the custom colors, from 1, which tells the swatches apart to a screen reader. */
+  number: number
   isActive: boolean
   events: VerseSelectionEvents
 }) {
@@ -81,7 +84,7 @@ function CustomSwatch({
       <ContextMenuTrigger asChild>
         <button
           type="button"
-          aria-label={strings.customColor}
+          aria-label={strings.customColorNumber(number)}
           aria-pressed={isActive}
           aria-keyshortcuts="Delete"
           className={swatchClass}
@@ -114,7 +117,7 @@ function CustomColorButton({ isLocked, events }: { isLocked: boolean; events: Ve
   return (
     <button
       type="button"
-      aria-label={isLocked ? `${strings.customColor}, ${strings.proOnly}` : strings.customColor}
+      aria-label={isLocked ? `${strings.addCustomColor}, ${strings.proOnly}` : strings.addCustomColor}
       className={swatchClass}
       onClick={() => {
         events.handleCustomColorPickerOpen()
@@ -154,8 +157,14 @@ export function HighlightPalette({ state, events }: { state: VerseSelectionState
           events={events}
         />
       ))}
-      {state.customColors.map((color) => (
-        <CustomSwatch key={color.key} color={color} isActive={state.activeColorKey === color.key} events={events} />
+      {state.customColors.map((color, index) => (
+        <CustomSwatch
+          key={color.key}
+          color={color}
+          number={index + 1}
+          isActive={state.activeColorKey === color.key}
+          events={events}
+        />
       ))}
       <CustomColorButton isLocked={!state.isProUser} events={events} />
     </div>

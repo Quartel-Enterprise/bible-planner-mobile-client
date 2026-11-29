@@ -356,14 +356,15 @@ export interface VerseSelectionMessages {
   copied: string
   proOnly: string
   colors: Record<HighlightPresetKey, string>
-  customColor: string
+  /** A custom swatch's name, by its place among the custom colors from 1. */
+  customColorNumber: (number: number) => string
+  addCustomColor: string
   customColorHint: string
   removeCustomColor: string
   hue: string
   lightness: string
   cancel: string
   applyColor: string
-  ok: string
 }
 
 /** The custom color removal, from the SwiftUI alert's Verse.strings. */
@@ -949,14 +950,14 @@ export const messages: Record<Locale, Messages> = {
       copied: 'Copied to the clipboard',
       proOnly: 'Pro only',
       colors: { teal: 'Teal', green: 'Green', yellow: 'Yellow', pink: 'Pink', orange: 'Orange', purple: 'Purple' },
-      customColor: 'Custom color',
+      customColorNumber: (number) => `Custom color ${String(number)}`,
+      addCustomColor: 'Add custom color',
       customColorHint: 'Right-click or press and hold a custom color to remove it from the palette',
       removeCustomColor: 'Remove from the palette',
       hue: 'Hue',
       lightness: 'Lightness',
       cancel: 'Cancel',
       applyColor: 'Apply color',
-      ok: 'OK',
     },
     deleteHighlightColor: {
       title: 'Delete this color?',
@@ -1596,14 +1597,14 @@ export const messages: Record<Locale, Messages> = {
         orange: 'Laranja',
         purple: 'Roxo',
       },
-      customColor: 'Cor personalizada',
+      customColorNumber: (number) => `Cor personalizada ${String(number)}`,
+      addCustomColor: 'Adicionar cor personalizada',
       customColorHint: 'Clique com o botão direito ou segure uma cor personalizada para removê-la da paleta',
       removeCustomColor: 'Remover da paleta',
       hue: 'Matiz',
       lightness: 'Luminosidade',
       cancel: 'Cancelar',
       applyColor: 'Aplicar cor',
-      ok: 'OK',
     },
     deleteHighlightColor: {
       title: 'Excluir esta cor?',
@@ -2237,14 +2238,14 @@ export const messages: Record<Locale, Messages> = {
         orange: 'Naranja',
         purple: 'Morado',
       },
-      customColor: 'Color personalizado',
+      customColorNumber: (number) => `Color personalizado ${String(number)}`,
+      addCustomColor: 'Añadir color personalizado',
       customColorHint: 'Haz clic derecho o mantén pulsado un color personalizado para quitarlo de la paleta',
       removeCustomColor: 'Quitar de la paleta',
       hue: 'Tono',
       lightness: 'Luminosidad',
       cancel: 'Cancelar',
       applyColor: 'Aplicar color',
-      ok: 'OK',
     },
     deleteHighlightColor: {
       title: '¿Eliminar este color?',

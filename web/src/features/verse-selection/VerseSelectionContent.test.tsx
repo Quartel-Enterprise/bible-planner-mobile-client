@@ -41,6 +41,55 @@ describe('VerseSelectionContent', () => {
     expect(events.handleClose).toHaveBeenCalledOnce()
   })
 
+  it('closes on Escape with the focus outside the panel, on the verse just clicked', () => {
+    const verse = document.body.appendChild(document.createElement('span'))
+    verse.tabIndex = 0
+    const { events } = renderPanel(aSelection())
+
+    verse.focus()
+    fireEvent.keyDown(verse, { key: 'Escape' })
+
+    expect(events.handleClose).toHaveBeenCalledOnce()
+    verse.remove()
+  })
+
+  it('leaves an Escape that a menu or dialog over the page already handled', () => {
+    const dialog = document.body.appendChild(document.createElement('div'))
+    dialog.addEventListener('keydown', (event) => {
+      event.preventDefault()
+    })
+    const { events, unmount } = renderPanel(aSelection())
+
+    fireEvent.keyDown(dialog, { key: 'Escape' })
+    unmount()
+    fireEvent.keyDown(document.body, { key: 'Escape' })
+
+    expect(events.handleClose).not.toHaveBeenCalled()
+    dialog.remove()
+  })
+
+  it('runs the copy click handler before sending the copy, inside the click', () => {
+    const calls: string[] = []
+    const events = fakeEvents()
+    events.handleCopyClick.mockImplementation(() => {
+      calls.push('event')
+    })
+    render(
+      <VerseSelectionContent
+        state={aSelection()}
+        bookNames={bookNames}
+        events={events}
+        onCopyClick={() => {
+          calls.push('copy started')
+        }}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
+
+    expect(calls).toEqual(['copy started', 'event'])
+  })
+
   it('reserves its height at the page bottom while it shows', () => {
     const { unmount } = renderPanel(aSelection())
 
@@ -63,17 +112,28 @@ describe('VerseSelectionContent', () => {
   it('opens the custom color picker from its button, which says when it needs Pro', () => {
     const { events, rerender } = renderPanel(aSelection())
 
-    fireEvent.click(within(palette()).getByRole('button', { name: 'Custom color, Pro only' }))
+    fireEvent.click(within(palette()).getByRole('button', { name: 'Add custom color, Pro only' }))
     expect(events.handleCustomColorPickerOpen).toHaveBeenCalledOnce()
 
     rerender(<VerseSelectionContent state={aSelection({ isProUser: true })} bookNames={bookNames} events={events} />)
-    expect(within(palette()).getByRole('button', { name: 'Custom color' })).toBeTruthy()
+    expect(within(palette()).getByRole('button', { name: 'Add custom color' })).toBeTruthy()
+  })
+
+  it('names each custom color apart from the others and from the picker button', () => {
+    const other = { key: 'c:20:50', hue: 20, lightness: 50 }
+    renderPanel(aSelection({ customColors: [custom, other], isProUser: true }))
+
+    const names = within(palette())
+      .getAllByRole('button')
+      .slice(-3)
+      .map((button) => button.getAttribute('aria-label'))
+    expect(names).toEqual(['Custom color 1', 'Custom color 2', 'Add custom color'])
   })
 
   it('applies a custom color on a click and asks to remove it from its context menu or the Delete key', () => {
     const { events } = renderPanel(aSelection({ customColors: [custom], activeColorKey: custom.key }))
 
-    const swatch = within(palette()).getByRole('button', { name: 'Custom color', pressed: true })
+    const swatch = within(palette()).getByRole('button', { name: 'Custom color 1', pressed: true })
     fireEvent.click(swatch)
     fireEvent.keyDown(swatch, { key: 'Delete' })
     fireEvent.contextMenu(swatch)
@@ -87,7 +147,7 @@ describe('VerseSelectionContent', () => {
   it('skips the click that ends a long press opening the context menu', () => {
     const { events } = renderPanel(aSelection({ customColors: [custom] }))
 
-    const swatch = within(palette()).getByRole('button', { name: 'Custom color' })
+    const swatch = within(palette()).getByRole('button', { name: 'Custom color 1' })
     fireEvent.contextMenu(swatch)
     fireEvent.click(swatch)
 
