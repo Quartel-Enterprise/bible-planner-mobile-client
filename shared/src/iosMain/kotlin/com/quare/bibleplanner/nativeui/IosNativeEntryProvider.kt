@@ -23,12 +23,16 @@ import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.core.model.route.AnnotationsNavRoute
 import com.quare.bibleplanner.core.model.route.BookDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.ChapterListeningPlayerNavRoute
+import com.quare.bibleplanner.core.model.route.ChapterStudyNavRoute
 import com.quare.bibleplanner.core.model.route.ChatNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
+import com.quare.bibleplanner.core.model.route.DayStudyNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.ReleaseNotesNavRoute
 import com.quare.bibleplanner.core.model.route.VerseSelectionNavRoute
+import com.quare.bibleplanner.core.model.route.getChapterStudyPane
+import com.quare.bibleplanner.core.model.route.getDayStudyDetailPane
 import com.quare.bibleplanner.core.model.route.getDayStudyMainPane
 import com.quare.bibleplanner.core.model.route.getReaderPane
 import com.quare.bibleplanner.core.model.route.getSheetPane
@@ -58,7 +62,7 @@ internal class IosNativeEntryProvider(
             key = key,
             metadata = getDayStudyMainPane(),
         ) {
-            NativeDayContent(route = key)
+            NativeWideLayoutContent(key = DAY_KEY) { screenFactory.createDayScreen(key) }
         }
 
         is PaywallNavRoute -> NavEntry(key) {
@@ -108,6 +112,22 @@ internal class IosNativeEntryProvider(
             )
         }
 
+        // Why: the study panel scene puts the chapter study beside the reader by this metadata on wide screens.
+        is ChapterStudyNavRoute -> NavEntry<NavKey>(
+            key = key,
+            metadata = getChapterStudyPane(),
+        ) {
+            NativeWideLayoutContent(key = CHAPTER_STUDY_KEY) { screenFactory.createChapterStudyScreen(key) }
+        }
+
+        // Why: the study panel scene puts the day study beside the day by this metadata on wide screens.
+        is DayStudyNavRoute -> NavEntry<NavKey>(
+            key = key,
+            metadata = getDayStudyDetailPane(),
+        ) {
+            NativeWideLayoutContent(key = DAY_STUDY_KEY) { screenFactory.createDayStudyScreen(key) }
+        }
+
         is ChatNavRoute -> NavEntry(key) {
             NativeChatContent(route = key)
         }
@@ -116,8 +136,14 @@ internal class IosNativeEntryProvider(
     }
 
     @Composable
-    private fun NativeDayContent(route: DayNavRoute) {
-        val screen = rememberNativeScreen(key = DAY_KEY) { screenFactory.createDayScreen(route) }
+    private fun NativeWideLayoutContent(
+        key: String,
+        createScreen: () -> NativeWideLayoutScreen,
+    ) {
+        val screen = rememberNativeScreen(
+            key = key,
+            createScreen = createScreen,
+        )
         WideLayoutEffect(screen)
         NativeScreenContent(
             screen = screen,
@@ -260,6 +286,8 @@ internal class IosNativeEntryProvider(
         const val NARROW_PANEL_MAX_HEIGHT_FRACTION = 0.9f
         const val BOOK_DETAILS_KEY = "native_book_details_screen"
         const val ANNOTATIONS_KEY = "native_annotations_screen"
+        const val CHAPTER_STUDY_KEY = "native_chapter_study_screen"
+        const val DAY_STUDY_KEY = "native_day_study_screen"
         const val CHAT_KEY = "native_chat_screen"
     }
 }

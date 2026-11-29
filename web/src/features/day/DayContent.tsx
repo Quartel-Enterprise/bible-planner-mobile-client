@@ -9,9 +9,9 @@ import { Progress } from '@/components/ui/progress'
 import { Textarea } from '@/components/ui/textarea'
 import { useLocale, useMessages } from '@/i18n/I18nProvider'
 import { formatLocalDateTime, formatPlanDate } from '@/lib/format'
+import { useEchoedText } from '@/lib/useEchoedText'
 import { PassageRow } from './PassageRow'
 import { ReadDateDialog } from './ReadDateDialog'
-import { useNotesField } from './useNotesField'
 import type { BookNames, DayEvents, DayLoaded } from './model'
 
 function SummaryCard({ loaded }: { loaded: DayLoaded }) {
@@ -139,7 +139,7 @@ function NotesSection({
 }) {
   const { day: strings } = useMessages()
   const titleId = useId()
-  const [notes, changeNotes] = useNotesField(loaded, (text) => {
+  const [notes, changeNotes] = useEchoedText(loaded, (day) => day.notes, (text) => {
     events.handleNotesChange(text)
   })
   return (

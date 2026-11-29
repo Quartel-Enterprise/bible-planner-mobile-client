@@ -1,0 +1,62 @@
+/* Strings of the SwiftUI chapter and day studies. Plurals are in Study.stringsdict. */
+
+/* Shared by both studies */
+"back" = "Volver";
+"generate" = "Generar";
+"subscribe" = "Suscribirse";
+"unlock" = "Desbloquear";
+"generate_hint" = "Generar usa 1 análisis gratis";
+"quota_free" = "%ld gratis";
+"exhausted_subtitle" = "Has usado tus %ld análisis gratis";
+"pro_badge" = "PRO";
+"generating_title" = "Preparando tu estudio";
+"generation_error_title" = "La generación falló";
+"error" = "No se pudo cargar el estudio. Inténtalo de nuevo.";
+"connection_error_message" = "Se perdió la conexión mientras se generaba el estudio. Verifica tu internet e inténtalo de nuevo.";
+"retry" = "Intentar de nuevo";
+"disclaimer" = "Contenido generado por IA para apoyar la comprensión. No sustituye la lectura del texto completo.";
+"show_more" = "Ver más";
+"show_less" = "Ver menos";
+
+/* Chapter study */
+"chapter_title" = "Estudio con IA";
+"chapter_hero_title" = "Estudio del capítulo";
+"chapter_generate_hint_pro" = "Genera una visión general de este capítulo";
+"chapter_generating_subtitle" = "La IA está leyendo %@. Esto puede tardar hasta 1 minuto — puedes cerrar y volver cuando quieras.";
+"chapter_phase_reading" = "Leyendo %@";
+"chapter_phase_summary" = "Resumiendo el capítulo";
+"chapter_phase_context" = "Reuniendo contexto y personajes";
+"chapter_phase_questions" = "Preparando preguntas de reflexión";
+"chapter_section_summary" = "RESUMEN";
+"chapter_section_context" = "CONTEXTO";
+"chapter_section_outline" = "ESTRUCTURA";
+"chapter_section_people_and_places" = "PERSONAJES Y LUGARES";
+"chapter_section_key_verse" = "VERSÍCULO CLAVE · %@";
+"chapter_section_cross_references" = "REFERENCIAS CRUZADAS";
+"chapter_section_reflection" = "PARA REFLEXIONAR";
+"chapter_key_verse_caption" = "%1$@ · %2$@";
+"chapter_share" = "Compartir";
+"chapter_chat" = "Conversar";
+
+/* Day study */
+"day_title" = "Estudio del día";
+"day_view" = "Ver";
+"day_generate_hint_pro" = "Genera una visión general de los pasajes de este día";
+"day_view_hint" = "Resumen de los pasajes de este día";
+"day_generated" = "Generado";
+"day_limit_reached" = "Ya usaste todos tus análisis gratis.";
+"day_generating_subtitle" = "La IA está leyendo los pasajes de hoy. Esto puede tardar hasta 1 minuto — puedes cerrar y volver cuando quieras.";
+"day_phase_reading" = "Leyendo los pasajes de hoy";
+"day_phase_chapters" = "Resumiendo cada capítulo";
+"day_phase_context" = "Reuniendo el contexto histórico";
+"day_phase_questions" = "Planteando preguntas comunes";
+"day_tab_summary" = "Resumen";
+"day_tab_context" = "Contexto";
+"day_tab_questions" = "Preguntas";
+"day_summary_by_chapter" = "POR CAPÍTULO";
+"day_summary_takeaways" = "En resumen";
+"day_context_title" = "Contexto histórico";
+"day_questions_title" = "Preguntas comunes";
+"day_chat_entry_title" = "Pregunta sobre esta lectura";
+"day_chat_entry_placeholder" = "Pregunta cualquier cosa sobre %@…";
+"day_chat_entry_hint" = "El chat ya conoce el contexto de hoy";

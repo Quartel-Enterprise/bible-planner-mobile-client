@@ -44,7 +44,10 @@ private fun createEmptyState(status: String): JsReleaseNotesState = JsReleaseNot
     notes = emptyArray(),
 )
 
-// Why: also the date of an account's last login and of a device older than a day (AccountDetailsJsMapping).
+/*
+ * Why: internal, since the chat history words its older conversations the same way, as do an account's last login and
+ * a device older than a day (AccountDetailsJsMapping).
+ */
 internal fun DateRepresentation.toJs(): JsRelativeDate = when (this) {
     DateRepresentation.Today -> JsRelativeDate(
         kind = "today",

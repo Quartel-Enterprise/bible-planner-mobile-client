@@ -2,7 +2,12 @@ package com.quare.bibleplanner.feature.chat.presentation.model
 
 import com.quare.bibleplanner.feature.chat.domain.model.ChatSendFailureModel
 
+/*
+ * Why: activeConversationId names the conversation the thread shows, null for a new one the server hasn't created yet,
+ * so a UI tells another conversation opening apart from the server's echo of the one being written.
+ */
 data class ChatUiState(
+    val activeConversationId: String?,
     val contextLabel: String?,
     val messages: List<ChatMessageUiModel>,
     val pendingQuestion: String?,
