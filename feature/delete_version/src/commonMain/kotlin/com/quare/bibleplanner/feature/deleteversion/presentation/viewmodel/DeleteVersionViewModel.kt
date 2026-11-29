@@ -20,13 +20,13 @@ import kotlinx.coroutines.launch
 class DeleteVersionViewModel internal constructor(
     private val bibleVersionDownloaderFacade: BibleVersionDownloaderFacade,
     private val navigator: Navigator,
-    route: DeleteVersionNavRoute,
+    private val route: DeleteVersionNavRoute,
     trackEvent: TrackEvent,
 ) : TrackedViewModel<DeleteVersionUiEvent>(trackEvent) {
     val uiState: StateFlow<DeleteVersionUiState>
         field = MutableStateFlow<DeleteVersionUiState>(DeleteVersionUiState.Idle)
 
-    // Why: the web can't collect a Flow; it observes the dialog through this, built only when it asks for it.
+    // Why: SwiftUI and the web can't collect a Flow; they observe the dialog through this, built only when asked for.
     val stateWatcher: FlowWatcher<DeleteVersionUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
 
     private val versionId = route.versionId
@@ -56,9 +56,10 @@ class DeleteVersionViewModel internal constructor(
         }
     }
 
+    // Why: a cancel that lands while a deletion closes the dialog must not pop the Bible version sheet below it.
     private fun dismiss() {
         viewModelScope.launch {
-            navigator.navigateBack()
+            navigator.navigateBackFrom(route)
         }
     }
 }

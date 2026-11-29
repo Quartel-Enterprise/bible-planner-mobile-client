@@ -9,6 +9,8 @@ import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.DayReadingCompleteNavRoute
 import com.quare.bibleplanner.core.model.route.DayStudyNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteHighlightColorNavRoute
+import com.quare.bibleplanner.core.model.route.DeleteNotesRoute
+import com.quare.bibleplanner.core.model.route.DeleteVersionNavRoute
 import com.quare.bibleplanner.core.model.route.InAppUpdateNavRoute
 import com.quare.bibleplanner.core.model.route.LoginNavRoute
 import com.quare.bibleplanner.core.model.route.LoginWarningNavRoute
@@ -102,6 +104,10 @@ interface NativeScreenFactory {
     fun createVerseSelectionScreen(host: NativeVerseSelectionHost): NativeVerseSelectionScreen
 
     fun createDeleteHighlightColorScreen(route: DeleteHighlightColorNavRoute): NativeSheetScreen
+
+    fun createDeleteNotesScreen(route: DeleteNotesRoute): NativeSheetScreen
+
+    fun createDeleteVersionScreen(route: DeleteVersionNavRoute): NativeSheetScreen
 
     fun createShareVerseScreen(route: ShareVerseNavRoute): NativeSheetScreen
 

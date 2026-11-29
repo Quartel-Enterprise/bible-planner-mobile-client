@@ -12,6 +12,8 @@ import com.quare.bibleplanner.core.model.route.DayReadingCompleteNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteAccountNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteAllProgressNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteHighlightColorNavRoute
+import com.quare.bibleplanner.core.model.route.DeleteNotesRoute
+import com.quare.bibleplanner.core.model.route.DeleteVersionNavRoute
 import com.quare.bibleplanner.core.model.route.DonationNavRoute
 import com.quare.bibleplanner.core.model.route.EditNameNavRoute
 import com.quare.bibleplanner.core.model.route.EditPhotoSourceNavRoute
@@ -105,6 +107,11 @@ internal class IosNativeSheetEntries(
 
         // Why: the shared UI draws it as a dialog; Swift shows it as a system alert.
         is DeleteHighlightColorNavRoute -> { -> screenFactory.createDeleteHighlightColorScreen(key) }
+
+        // Why: the shared UI draws these as dialogs; Swift shows them as system alerts.
+        is DeleteNotesRoute -> { -> screenFactory.createDeleteNotesScreen(key) }
+
+        is DeleteVersionNavRoute -> { -> screenFactory.createDeleteVersionScreen(key) }
 
         is ShareVerseNavRoute -> { -> screenFactory.createShareVerseScreen(key) }
 

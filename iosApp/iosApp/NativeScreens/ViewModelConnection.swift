@@ -18,6 +18,16 @@ final class ViewModelConnection<ViewModel: AnyObject> {
         holder != nil
     }
 
+    /// Hands the ViewModel the screen's answer, or, when Koin couldn't build it, pops `route` itself: nothing else would
+    /// close a dialog route, and its clear layer would stay over the screen.
+    func send(orLeave route: any NavRoute, _ deliver: (ViewModel) -> Void) {
+        guard let viewModel else {
+            NativeNavigator.shared.navigateBackFrom(route: route)
+            return
+        }
+        deliver(viewModel)
+    }
+
     func watch(_ startWatches: (ViewModel) -> [any Watch]) {
         guard let viewModel else { return }
         watches += startWatches(viewModel)

@@ -5,6 +5,7 @@ import com.quare.bibleplanner.core.devices.domain.model.DeviceModel
 import com.quare.bibleplanner.core.devices.domain.usecase.ObserveDevices
 import com.quare.bibleplanner.core.devices.domain.usecase.SignOutDevice
 import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.model.route.AccountDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.LogoutNavRoute
 import com.quare.bibleplanner.core.model.route.RenameDeviceNavRoute
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
@@ -85,7 +86,9 @@ class AccountDetailsViewModel internal constructor(
 
     /*
      * Why: a sheet can report one close twice (its close button and its dismiss request), or a close right after it
-     * gave way to the logout dialog; it leaves once, so a late close can't pop the dialog that replaced it.
+     * gave way to the logout dialog; it leaves once, so the dismissal is tracked once and a late close can't pop the
+     * dialog that replaced it. The pop goes through navigateBackFrom, so a close while another route is on top (the
+     * rename dialog) never pops that route.
      */
     private var hasLeft = false
 
@@ -111,7 +114,7 @@ class AccountDetailsViewModel internal constructor(
     private fun close() {
         leave {
             trackEvent(AnalyticsEventNames.ACCOUNT_DETAILS_DISMISSED, emptyMap())
-            navigator.navigateBack()
+            navigator.navigateBackFrom(AccountDetailsNavRoute)
         }
     }
 

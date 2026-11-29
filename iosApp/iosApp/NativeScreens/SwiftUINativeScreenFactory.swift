@@ -142,6 +142,14 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
         VerseScreens.deleteHighlightColor(route: route)
     }
 
+    func createDeleteNotesScreen(route: DeleteNotesRoute) -> any NativeSheetScreen {
+        DayDialogScreens.deleteNotes(route: route)
+    }
+
+    func createDeleteVersionScreen(route: DeleteVersionNavRoute) -> any NativeSheetScreen {
+        BibleVersionScreens.deleteVersion(route: route)
+    }
+
     func createShareVerseScreen(route: ShareVerseNavRoute) -> any NativeSheetScreen {
         VerseScreens.shareVerse(route: route)
     }

@@ -4,6 +4,7 @@ import com.quare.bibleplanner.core.model.NavigationCommand
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.EditNameNavRoute
 import com.quare.bibleplanner.core.model.route.EditPhotoSourceNavRoute
+import com.quare.bibleplanner.core.model.route.EditProfileNavRoute
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.feature.editprofile.presentation.model.EditProfileUiAction
 import com.quare.bibleplanner.feature.editprofile.presentation.model.EditProfileUiEvent
@@ -25,6 +26,7 @@ import kotlin.test.assertFalse
 
 class EditProfileViewModelTest {
     private val navigator = Navigator()
+    private val closeSheet: NavigationCommand = NavigationCommand.NavigateBackFrom(EditProfileNavRoute)
     private val trackedEvents = mutableListOf<String>()
     private val viewModel = EditProfileViewModel(
         navigator = navigator,
@@ -66,7 +68,7 @@ class EditProfileViewModelTest {
         val commands = commandsAfter(EditProfileUiEvent.OnClose)
 
         // Then
-        assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        assertEquals(listOf(closeSheet), commands)
         assertEquals(listOf(AnalyticsEventNames.EDIT_PROFILE_DISMISSED), trackedEvents)
     }
 
@@ -76,7 +78,7 @@ class EditProfileViewModelTest {
         val commands = commandsAfter(EditProfileUiEvent.OnClose, EditProfileUiEvent.OnClose)
 
         // Then
-        assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        assertEquals(listOf(closeSheet), commands)
         assertEquals(listOf(AnalyticsEventNames.EDIT_PROFILE_DISMISSED), trackedEvents)
     }
 

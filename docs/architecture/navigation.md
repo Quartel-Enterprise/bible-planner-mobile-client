@@ -46,7 +46,9 @@ from the root. Inject `Navigator` (`core/model`) into the ViewModel and call it:
   stack leaves it untouched
 - `navigateBack()` — pop the top entry
 - `navigateBackFrom(route)` — pop `route` only if it is still on top (a native sheet the user swiped
-  away), so a pop already queued before it never takes a second entry
+  away, or a dialog that can report its close twice), so a pop already queued before it never takes a
+  second entry. A dialog's ViewModel closes with it; it keeps a flag of its own only to track the close
+  once or to keep exclusive exits apart (a cancel while a save is in flight)
 - `navigateReplacingTop(route: NavKey)` — pop the current screen and push a route (the old
   `popUpTo(current) { inclusive = true }` pattern). What belongs to the screen leaves with it: the
   verse selection panel open over it and, on wide layouts, the study beside it

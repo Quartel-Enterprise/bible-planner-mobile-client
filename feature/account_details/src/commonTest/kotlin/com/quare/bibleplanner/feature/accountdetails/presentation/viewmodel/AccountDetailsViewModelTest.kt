@@ -4,6 +4,7 @@ import com.quare.bibleplanner.core.devices.domain.model.DeviceFormFactor
 import com.quare.bibleplanner.core.devices.domain.model.DeviceModel
 import com.quare.bibleplanner.core.model.NavigationCommand
 import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.model.route.AccountDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.LogoutNavRoute
 import com.quare.bibleplanner.core.model.route.RenameDeviceNavRoute
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
@@ -36,6 +37,7 @@ import kotlin.time.Instant
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class AccountDetailsViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
+    private val closeSheet: NavigationCommand = NavigationCommand.NavigateBackFrom(AccountDetailsNavRoute)
     private val mapper = DeviceUiModelMapper()
     private val userFlow = MutableStateFlow<UserModel?>(null)
     private val devicesFlow = MutableStateFlow<List<DeviceModel>>(emptyList())
@@ -206,7 +208,7 @@ internal class AccountDetailsViewModelTest {
         runCurrent()
 
         // Then
-        assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        assertEquals(listOf(closeSheet), commands)
         assertEquals(listOf(AnalyticsEventNames.ACCOUNT_DETAILS_DISMISSED), trackedEvents)
     }
 
@@ -221,7 +223,7 @@ internal class AccountDetailsViewModelTest {
         runCurrent()
 
         // Then
-        assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        assertEquals(listOf(closeSheet), commands)
         assertEquals(listOf(AnalyticsEventNames.ACCOUNT_DETAILS_DISMISSED), trackedEvents)
     }
 

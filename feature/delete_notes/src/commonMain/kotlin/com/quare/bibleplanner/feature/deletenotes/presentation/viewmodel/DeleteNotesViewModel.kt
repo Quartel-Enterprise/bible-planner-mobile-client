@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
 class DeleteNotesViewModel internal constructor(
     private val deleteDayNotes: DeleteDayNotesUseCase,
     private val navigator: Navigator,
-    route: DeleteNotesRoute,
+    private val route: DeleteNotesRoute,
     trackEvent: TrackEvent,
 ) : TrackedViewModel<DeleteNotesUiEvent>(trackEvent) {
     private val readingPlanType = ReadingPlanType.valueOf(route.readingPlanType)
@@ -40,15 +40,20 @@ class DeleteNotesViewModel internal constructor(
                             AnalyticsParams.DAY_NUMBER to dayNumber,
                         ),
                     )
-                    navigator.navigateBack()
+                    close()
                 }
             }
 
             DeleteNotesUiEvent.OnCancel -> {
                 viewModelScope.launch {
-                    navigator.navigateBack()
+                    close()
                 }
             }
         }
+    }
+
+    // Why: a second answer reported before the dialog leaves (a double tap) must not pop the day below it.
+    private fun close() {
+        navigator.navigateBackFrom(route)
     }
 }

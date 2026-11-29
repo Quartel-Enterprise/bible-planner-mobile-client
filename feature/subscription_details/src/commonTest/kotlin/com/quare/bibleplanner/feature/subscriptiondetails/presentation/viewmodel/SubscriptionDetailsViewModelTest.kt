@@ -2,6 +2,7 @@ package com.quare.bibleplanner.feature.subscriptiondetails.presentation.viewmode
 
 import com.quare.bibleplanner.core.model.NavigationCommand
 import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.model.route.SubscriptionDetailsNavRoute
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.core.provider.billing.domain.model.ProPlanType
@@ -31,6 +32,7 @@ internal class SubscriptionDetailsViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
     private val trackedEvents = mutableListOf<String>()
     private val commands = mutableListOf<NavigationCommand>()
+    private val closeDetails: NavigationCommand = NavigationCommand.NavigateBackFrom(SubscriptionDetailsNavRoute)
     private lateinit var viewModel: SubscriptionDetailsViewModel
 
     @BeforeTest
@@ -199,7 +201,7 @@ internal class SubscriptionDetailsViewModelTest {
 
             // Then
             assertEquals(listOf(AnalyticsEventNames.SUBSCRIPTION_DETAILS_DISMISSED), trackedEvents)
-            assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+            assertEquals(listOf(closeDetails), commands)
         }
 
     @Test
@@ -213,7 +215,7 @@ internal class SubscriptionDetailsViewModelTest {
 
             // Then
             assertEquals(emptyList<String>(), trackedEvents)
-            assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+            assertEquals(listOf(closeDetails), commands)
         }
 
     @Test
@@ -228,7 +230,7 @@ internal class SubscriptionDetailsViewModelTest {
 
             // Then
             assertEquals(listOf(AnalyticsEventNames.SUBSCRIPTION_DETAILS_DISMISSED), trackedEvents)
-            assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+            assertEquals(listOf(closeDetails), commands)
         }
 
     @Test
@@ -243,7 +245,7 @@ internal class SubscriptionDetailsViewModelTest {
 
             // Then
             assertEquals(emptyList<String>(), trackedEvents)
-            assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+            assertEquals(listOf(closeDetails), commands)
         }
 
     private fun TestScope.prepareScenario(

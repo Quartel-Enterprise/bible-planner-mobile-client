@@ -9,6 +9,8 @@ import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.DayReadingCompleteNavRoute
 import com.quare.bibleplanner.core.model.route.DayStudyNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteHighlightColorNavRoute
+import com.quare.bibleplanner.core.model.route.DeleteNotesRoute
+import com.quare.bibleplanner.core.model.route.DeleteVersionNavRoute
 import com.quare.bibleplanner.core.model.route.InAppUpdateNavRoute
 import com.quare.bibleplanner.core.model.route.LoginWarningNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallNavRoute
@@ -38,7 +40,9 @@ import com.quare.bibleplanner.feature.daystudy.presentation.viewmodel.DayStudyBa
 import com.quare.bibleplanner.feature.daystudy.presentation.viewmodel.DayStudyRouteViewModel
 import com.quare.bibleplanner.feature.daystudy.presentation.viewmodel.DayStudyViewModel
 import com.quare.bibleplanner.feature.deleteaccount.presentation.viewmodel.DeleteAccountViewModel
+import com.quare.bibleplanner.feature.deletenotes.presentation.viewmodel.DeleteNotesViewModel
 import com.quare.bibleplanner.feature.deleteprogress.presentation.viewmodel.DeleteAllProgressViewModel
+import com.quare.bibleplanner.feature.deleteversion.presentation.viewmodel.DeleteVersionViewModel
 import com.quare.bibleplanner.feature.donation.pixqr.presentation.PixQrViewModel
 import com.quare.bibleplanner.feature.donation.presentation.DonationViewModel
 import com.quare.bibleplanner.feature.editplanstartdate.presentation.viewmodel.EditPlanStartDateViewModel
@@ -239,6 +243,18 @@ object NativeViewModels {
     ): ViewModelHolder<DeleteHighlightColorViewModel> = ViewModelHolder(DeleteHighlightColorViewModel::class) {
         KoinPlatform.getKoin().get { parametersOf(route) }
     }
+
+    @Throws(Exception::class)
+    fun createDeleteNotes(route: DeleteNotesRoute): ViewModelHolder<DeleteNotesViewModel> =
+        ViewModelHolder(DeleteNotesViewModel::class) {
+            KoinPlatform.getKoin().get { parametersOf(route) }
+        }
+
+    @Throws(Exception::class)
+    fun createDeleteVersion(route: DeleteVersionNavRoute): ViewModelHolder<DeleteVersionViewModel> =
+        ViewModelHolder(DeleteVersionViewModel::class) {
+            KoinPlatform.getKoin().get { parametersOf(route) }
+        }
 
     @Throws(Exception::class)
     fun createShareVerse(route: ShareVerseNavRoute): ViewModelHolder<ShareVerseViewModel> =

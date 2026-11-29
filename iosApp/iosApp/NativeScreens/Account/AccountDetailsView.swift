@@ -8,7 +8,6 @@ final class AccountDetailsScreenModel {
     private(set) var state: AccountDetailsUiState? = nil
     var message: AccountDetailsMessageKind? = nil
 
-    @ObservationIgnored private let routeExit = RouteExit()
     @ObservationIgnored private let connection = ViewModelConnection<AccountDetailsViewModel> {
         try NativeViewModels.shared.createAccountDetails()
     }
@@ -39,13 +38,10 @@ final class AccountDetailsScreenModel {
         connection.hasViewModel
     }
 
-    /// Done or a swipe down: the ViewModel tracks the close and pops the route, or the route pops itself without one.
+    /// Done or a swipe down: the ViewModel tracks the close and pops the route once, or without a ViewModel the
+    /// route pops itself, only while it is on top.
     func close() {
-        routeExit.leave {
-            guard let viewModel = connection.viewModel else {
-                NativeNavigator.shared.navigateBack()
-                return
-            }
+        connection.send(orLeave: AccountDetailsNavRoute.shared) { viewModel in
             viewModel.onEvent(event: AccountDetailsUiEventOnClose.shared)
         }
     }

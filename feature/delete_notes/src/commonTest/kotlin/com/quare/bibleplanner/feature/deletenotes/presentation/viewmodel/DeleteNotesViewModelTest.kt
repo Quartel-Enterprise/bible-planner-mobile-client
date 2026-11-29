@@ -28,6 +28,12 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class DeleteNotesViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
+    private val route = DeleteNotesRoute(
+        readingPlanType = ReadingPlanType.CHRONOLOGICAL.name,
+        week = WEEK,
+        day = DAY,
+    )
+    private val closeDialog: NavigationCommand = NavigationCommand.NavigateBackFrom(route)
     private lateinit var viewModel: DeleteNotesViewModel
     private lateinit var dayRepository: FakeDayRepository
     private lateinit var commands: MutableList<NavigationCommand>
@@ -64,7 +70,7 @@ internal class DeleteNotesViewModelTest {
                 ),
                 dayRepository.notesUpdates,
             )
-            assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+            assertEquals(listOf(closeDialog), commands)
         }
 
     @Test
@@ -99,7 +105,7 @@ internal class DeleteNotesViewModelTest {
 
         // Then
         assertTrue(dayRepository.notesUpdates.isEmpty())
-        assertEquals(listOf<NavigationCommand>(NavigationCommand.NavigateBack), commands)
+        assertEquals(listOf(closeDialog), commands)
         assertEquals(listOf(AnalyticsEventNames.NOTE_DELETE_CANCELLED), trackedEvents.map { (name, _) -> name })
     }
 
@@ -115,11 +121,7 @@ internal class DeleteNotesViewModelTest {
         viewModel = DeleteNotesViewModel(
             deleteDayNotes = DeleteDayNotesUseCase(UpdateDayNotesUseCase(dayRepository)),
             navigator = navigator,
-            route = DeleteNotesRoute(
-                readingPlanType = ReadingPlanType.CHRONOLOGICAL.name,
-                week = WEEK,
-                day = DAY,
-            ),
+            route = route,
             trackEvent = { name, params -> trackedEvents += name to params },
         )
     }

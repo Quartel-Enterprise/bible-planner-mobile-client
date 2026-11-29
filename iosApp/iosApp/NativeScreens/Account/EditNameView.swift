@@ -41,7 +41,7 @@ final class EditNameScreenModel {
     func cancel() {
         routeExit.leave {
             guard let viewModel = connection.viewModel else {
-                NativeNavigator.shared.navigateBack()
+                NativeNavigator.shared.navigateBackFrom(route: EditNameNavRoute.shared)
                 return
             }
             viewModel.onEvent(event: EditNameUiEventOnCancel.shared)

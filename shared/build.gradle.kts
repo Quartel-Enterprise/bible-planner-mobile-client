@@ -85,6 +85,8 @@ kotlin {
             export(projects.core.chapterStudy)
             export(projects.core.dayStudy)
             export(projects.feature.chat)
+            export(projects.feature.deleteNotes)
+            export(projects.feature.deleteVersion)
         }
     }
 
@@ -145,6 +147,9 @@ kotlin {
             api(projects.core.dayStudy)
             // Why: the SwiftUI chat reaches its ViewModel and the send failure model through the framework.
             api(projects.feature.chat)
+            // Why: the delete notes and delete Bible version alerts reach their ViewModels through the framework.
+            api(projects.feature.deleteNotes)
+            api(projects.feature.deleteVersion)
             // Why: the SwiftUI crop screen reads the picked photo's size and the cropper's cover scale (NativeCropPhoto).
             implementation(projects.core.image)
         }

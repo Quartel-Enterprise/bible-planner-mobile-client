@@ -2,6 +2,7 @@ package com.quare.bibleplanner.feature.subscriptiondetails.presentation.viewmode
 
 import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.model.route.SubscriptionDetailsNavRoute
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
@@ -43,7 +44,11 @@ class SubscriptionDetailsViewModel(
     // Why: SwiftUI can't collect a Flow; it observes the screen through this, built only when it asks for it.
     val stateWatcher: FlowWatcher<SubscriptionDetailsUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
 
-    // Why: a Compose dialog can report one close twice (its close button and onDismissRequest); it leaves once.
+    /*
+     * Why: a Compose dialog can report one close twice (its close button and onDismissRequest), and a UI with nothing
+     * to show closes the route on its own; only the first close counts, so the dismissal is tracked once and never
+     * after nothing to show. The pop itself needs no flag: navigateBackFrom only pops while the dialog is on top.
+     */
     private var hasLeft = false
 
     override fun handleEvent(event: SubscriptionDetailsUiEvent) {
@@ -55,6 +60,6 @@ class SubscriptionDetailsViewModel(
                 params = emptyMap(),
             )
         }
-        navigator.navigateBack()
+        navigator.navigateBackFrom(SubscriptionDetailsNavRoute)
     }
 }
