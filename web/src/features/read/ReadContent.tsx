@@ -255,8 +255,14 @@ export function ReadContent({ state, bookNames, events }: Props) {
         }}
         actions={<HeaderActions state={state} visibleChapter={visibleChapter} events={events} />}
       />
-      {/* Why: vertical reading keeps the text in place itself when a chapter is added above it. */}
-      <main ref={rootRef} className="mx-auto w-full max-w-2xl flex-1 px-5 pb-10 [overflow-anchor:none]">
+      {/*
+       * Why: vertical reading keeps the text in place itself when a chapter is added above it. The end pads by the verse
+       * selection panel's height while it floats over the page's bottom, so the last verses can scroll above it.
+       */}
+      <main
+        ref={rootRef}
+        className="mx-auto w-full max-w-2xl flex-1 px-5 pb-[calc(2.5rem+var(--bottom-overlay-height,0px))] [overflow-anchor:none]"
+      >
         {state.content === 'success' ? (
           <>
             {/*

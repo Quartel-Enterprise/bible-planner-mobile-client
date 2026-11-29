@@ -4,8 +4,9 @@ import type { Route } from './model'
 import { ScreenVisibilityContext } from './screenVisibility'
 
 /*
- * The kinds drawn as a dialog over the screen below them instead of in its place: the alert dialogs, and the routes the
- * other UIs draw as a sheet or a picker dialog.
+ * The kinds drawn as a dialog over the screen below them instead of in its place: the alert dialogs, the routes the
+ * other UIs draw as a sheet or a picker dialog, and the verse selection panel, which floats over the reader without
+ * covering it.
  */
 const dialogKinds: ReadonlySet<string> = new Set([
   'delete_notes',
@@ -16,6 +17,10 @@ const dialogKinds: ReadonlySet<string> = new Set([
   'edit_plan_start_date',
   'study_suggestion',
   'reader_appearance',
+  'verse_selection',
+  'verse_note',
+  'delete_highlight_color',
+  'add_notes_free_warning',
   'day_reading_complete',
   'pending_bible_updates',
   'delete_version',

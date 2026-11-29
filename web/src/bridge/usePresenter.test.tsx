@@ -205,3 +205,37 @@ describe('useAction', () => {
     expect(onMessage).toHaveBeenCalledWith('nothing_to_delete')
   })
 })
+
+describe('usePresenter with isLasting', () => {
+  function create(created: FakePresenter[]) {
+    return () => {
+      const next = new FakePresenter()
+      created.push(next)
+      return next
+    }
+  }
+
+  it('keeps the one presenter through StrictMode\'s unmount and mount', async () => {
+    const created: FakePresenter[] = []
+    const { result } = renderHook(() => usePresenter(create(created), { isLasting: true }), { wrapper: StrictMode })
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(created).toHaveLength(1)
+    expect(result.current).toBe(created[0])
+    expect(created[0]?.disposeCount).toBe(0)
+  })
+
+  it('disposes it once after a real unmount', async () => {
+    const created: FakePresenter[] = []
+    const { rerender, unmount } = renderHook(() => usePresenter(create(created), { isLasting: true }))
+
+    rerender()
+    unmount()
+    await Promise.resolve()
+
+    expect(created).toHaveLength(1)
+    expect(created[0]?.disposeCount).toBe(1)
+  })
+})

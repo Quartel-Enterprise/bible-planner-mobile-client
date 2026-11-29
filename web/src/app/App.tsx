@@ -8,6 +8,7 @@ import { LoadingState } from '@/components/LoadingState'
 import { RootSnackbarProvider } from '@/components/RootSnackbar'
 import { AccountDetailsDialog } from '@/features/account-details/AccountDetailsDialog'
 import { RenameDeviceDialog } from '@/features/account-details/RenameDeviceDialog'
+import { AddNotesFreeWarningDialog } from '@/features/add-notes-free-warning/AddNotesFreeWarningDialog'
 import { AnnotationsScreen } from '@/features/annotations/AnnotationsScreen'
 import { BibleVersionDialog } from '@/features/bible-version/BibleVersionDialog'
 import { PendingBibleUpdatesDialog } from '@/features/bible-version/PendingBibleUpdatesDialog'
@@ -21,6 +22,7 @@ import { DayReadingCompleteDialog } from '@/features/day-reading-complete/DayRea
 import { DayScreen } from '@/features/day/DayScreen'
 import { DayStudyScreen } from '@/features/day-study/DayStudyScreen'
 import { DeleteAccountDialog } from '@/features/delete-account/DeleteAccountDialog'
+import { DeleteHighlightColorDialog } from '@/features/delete-highlight-color/DeleteHighlightColorDialog'
 import { DeleteNotesDialog } from '@/features/delete-notes/DeleteNotesDialog'
 import { DeleteProgressDialog } from '@/features/delete-progress/DeleteProgressDialog'
 import { DeleteVersionDialog } from '@/features/delete-version/DeleteVersionDialog'
@@ -45,6 +47,8 @@ import { ShareVerseDialog } from '@/features/share-verse/ShareVerseDialog'
 import { ShareVerseImageDialog } from '@/features/share-verse/ShareVerseImageDialog'
 import { StudySuggestionDialog } from '@/features/study-suggestion/StudySuggestionDialog'
 import { SubscriptionDetailsDialog } from '@/features/subscription-details/SubscriptionDetailsDialog'
+import { VerseNoteDialog } from '@/features/verse-note/VerseNoteDialog'
+import { VerseSelectionPanel } from '@/features/verse-selection/VerseSelectionPanel'
 import { NavigationHost, type ScreenControls } from '@/navigation/NavigationHost'
 import { UnsupportedRouteScreen } from '@/navigation/UnsupportedRouteScreen'
 import { useHistorySync } from '@/navigation/useHistorySync'
@@ -75,6 +79,14 @@ function renderDialog(route: JsRoute) {
   if (route.kind === 'edit_plan_start_date') return <EditPlanStartDateDialog />
   if (route.kind === 'study_suggestion') return <StudySuggestionDialog />
   if (route.kind === 'reader_appearance') return <ReaderAppearanceDialog />
+  if (route.kind === 'verse_selection') return <VerseSelectionPanel />
+  if (route.kind === 'verse_note' && route.verseNote) return <VerseNoteDialog route={route.verseNote} />
+  if (route.kind === 'delete_highlight_color' && route.deleteHighlightColor) {
+    return <DeleteHighlightColorDialog route={route.deleteHighlightColor} />
+  }
+  if (route.kind === 'add_notes_free_warning' && route.addNotesFreeWarning) {
+    return <AddNotesFreeWarningDialog route={route.addNotesFreeWarning} />
+  }
   if (route.kind === 'day_reading_complete' && route.dayReadingComplete) {
     return <DayReadingCompleteDialog route={route.dayReadingComplete} />
   }

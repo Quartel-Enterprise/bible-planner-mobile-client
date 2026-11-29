@@ -138,6 +138,17 @@ describe('NavigationHost', () => {
     }
   })
 
+  it('draws the verse actions over the reader, which stays the screen on top', () => {
+    const kinds = ['verse_selection', 'verse_note', 'delete_highlight_color', 'add_notes_free_warning']
+    renderHost([aRoute('read'), ...kinds.map((kind) => aRoute(kind))])
+
+    expect(visibleHeadings()).toEqual(['read'])
+    expect(screen.getByText('read is on top')).toBeTruthy()
+    for (const kind of kinds) {
+      expect(screen.getByRole('dialog', { name: kind })).toBeTruthy()
+    }
+  })
+
   it('draws the share sheet and the image composer it opens over the screen below them', () => {
     renderHost([aRoute('main'), aRoute('share_verse'), aRoute('share_verse_image')])
 

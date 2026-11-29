@@ -21,7 +21,8 @@ interface Props {
 /*
  * Why: the web's take on the other UIs' snackbar: a polite live region that a screen reader announces without moving
  * focus, gone after a few seconds or when dismissed. The region stays in the page so the announcement isn't lost, and
- * each message replaces the shown one's node, so a repeated text restarts its time and is announced again.
+ * each message replaces the shown one's node, so a repeated text restarts its time and is announced again. It stands
+ * on --bottom-overlay-height, so an overlay fixed over the page's bottom (the verse selection panel) never hides it.
  */
 export function Snackbar({ message, dismissLabel, onDismiss }: Props) {
   useEffect(() => {
@@ -36,7 +37,7 @@ export function Snackbar({ message, dismissLabel, onDismiss }: Props) {
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4"
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(1rem+var(--bottom-overlay-height,0px))] z-40 flex justify-center px-4"
     >
       {message !== null && (
         <div

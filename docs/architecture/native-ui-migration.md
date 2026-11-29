@@ -288,7 +288,8 @@ while it is on the stack, since a plain `object` route has no readable `toString
 `"delete_notes"`, `"theme"`, `"app_language"`, `"contact_support"`, `"read"`, `"release_notes"`, `"bible_version"`,
 `"edit_plan_start_date"`, `"study_suggestion"`, `"reader_appearance"`, `"annotations"`, `"chapter_study"`,
 `"day_study"`, `"book_details"`, `"day_reading_complete"`, `"pending_bible_updates"`, `"delete_version"`, `"donation"`,
-`"pix_qr"`, `"chat"`, `"login"`, `"login_warning"`, `"login_sync_nudge"`, `"paywall"`, `"paywall_teaser"`, `"congrats"`,
+`"pix_qr"`, `"verse_selection"`, `"verse_note"`, `"delete_highlight_color"`, `"add_notes_free_warning"`, `"chat"`,
+`"login"`, `"login_warning"`, `"login_sync_nudge"`, `"paywall"`, `"paywall_teaser"`, `"congrats"`,
 `"subscription_details"`, `"account_details"`, `"rename_device"`, `"edit_profile"`, `"edit_name"`,
 `"edit_photo_source"`, `"expanded_photo"`, `"crop_photo"`, `"logout"`, `"delete_account"`, `"delete_all_progress"`,
 `"share_verse"`, `"share_verse_image"`, or `"unsupported"` for a route the web doesn't draw yet) and the route's
@@ -323,15 +324,16 @@ a `mailto:` one in the email app. A passage opens the reader (`src/features/read
 text at the appearance settings' size and font (loaded from the shared Compose resources' font folder), its highlights
 and note icons, the read button and the chapters around in a bottom bar, the AI study card, and vertical reading,
 which asks for the chapters before and after as the page reaches its ends and keeps the text in place when one is
-added above. It doesn't select verses yet, since the shared selection panel isn't drawn on the web, and leaves out
-listening, whose audio player has no web implementation (`UnsupportedChapterAudioPlayer`), the ruler and focused
-verse aids, and the day completion banner, whose content comes from the banner's own ViewModel.
+added above. A click, Enter or Space on a verse selects it (a click that ends selecting text doesn't), with the dotted
+underline the apps draw. The reader leaves out listening, whose audio player has no web implementation
+(`UnsupportedChapterAudioPlayer`), the ruler and focused verse aids, and the day completion banner, whose content
+comes from the banner's own ViewModel.
 The Profile tab's annotations row opens the annotations route (`src/features/annotations`, over
 `AnnotationsPresenter`): the search field stays visible as in the other UIs' wide layout, so the web never sends the
 search's open and close events; the book, period and item menus report opening and dismissal like Android's dropdowns,
 but not the close that follows a pick (`useReportedMenu`); the custom range is one form with two browser date inputs;
-and a passage opens the reader at its verses through the back stack and its share sheet (below), while its note editor
-and the free notes warning show the placeholder until they are drawn. The day's ask the AI button (and the chapter and day studies, once drawn) open the AI
+and a passage opens the reader at its verses through the back stack, and its share sheet (below), note editor and
+free notes warning as dialog routes. The day's ask the AI button (and the chapter and day studies, once drawn) open the AI
 chat (`src/features/chat`, over `ChatPresenter`), which sends the same `ChatUiEvent`s as Compose, so sending, retrying,
 the suggestions, the paywall from the locked composer and the login warning for a signed-out send go through
 `ChatViewModel` (the routes the web doesn't draw yet show the placeholder), and its back button pops the stack like the
@@ -361,6 +363,24 @@ in the page through the web graph's `InProcessBibleVersionDownloader`, the study
 web reader draws (no reading ruler or focused verse). The plan start date (`src/features/edit-plan-start-date`) is a
 dialog with the browser's date input, closed like the sheets while a screen pushed over it covers it
 (`useIsTopScreen`). Each sheet sends its first dismissal only (`useOnce`), since a second would pop the entry below.
+
+The reader's verse actions are dialog routes too. The verse selection panel (`src/features/verse-selection`, over
+`VerseSelectionPresenter`) floats over the page's bottom without covering the reader, which keeps taking the clicks that
+grow the selection, as the other UIs' non-modal panel does: it sets `--bottom-overlay-height` while it shows
+(`useBottomOverlayHeightVariable`), which the reader pads its end with and the snackbar stands on, hides while a screen
+pushed over the reader covers it, and closes from its button or Escape, which it listens for on the whole page since
+clicking a verse leaves the focus on the verse. The forward history leaves it out, like the custom color removal
+(`BackStackController`): both act on state that leaves with them. Its presenter's `dispose()` clears the selection,
+so it is kept through StrictMode's remount (`usePresenter` with `isLasting`). A custom color applies on a click and asks for its
+removal from its context menu (a right click, a long press on touch, the menu key) or the Delete key, in place of the
+other UIs' long press; the picker mixes the color with two range inputs. Copying starts the clipboard write in the click (`beginCopy`), as Safari
+requires, finishes it with the text the ViewModel sends, and says so in the app's snackbar (`RootSnackbar`, the web's take on the root snackbar) once the browser's copy
+succeeds; sharing opens the share sheet. The verse note
+(`src/features/verse-note`) is a dialog with the passage, its text and a textarea that keeps what the user types
+(`useEchoedText`), and asks before deleting a stored note; the custom color removal (`src/features/delete-highlight-color`)
+is an alert dialog with its two answers (`AlertDialogRoute`), its notice going to the app's snackbar since its dialog
+pops right after, and the free notes warning (`src/features/add-notes-free-warning`) a `RouteAlertDialog` like the
+day's notes removal.
 
 The book details screen follows the SwiftUI one: its synopsis comes from the shared Compose resources through
 `BookDetailsPresenter.loadSynopsis`, and its name and group title through `loadBookNames()` and `loadBookTitles()`.

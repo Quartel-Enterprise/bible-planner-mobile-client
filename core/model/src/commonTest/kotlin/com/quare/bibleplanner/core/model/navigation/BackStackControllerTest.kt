@@ -2,6 +2,7 @@ package com.quare.bibleplanner.core.model.navigation
 
 import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.core.model.route.DayNavRoute
+import com.quare.bibleplanner.core.model.route.DeleteHighlightColorNavRoute
 import com.quare.bibleplanner.core.model.route.LogoutNavRoute
 import com.quare.bibleplanner.core.model.route.MainNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
@@ -374,6 +375,40 @@ internal class BackStackControllerTest {
 
         // Then
         assertEquals(listOf(mainRoute, dayRoute), backStack)
+    }
+
+    @Test
+    fun `GIVEN the verse selection on top WHEN navigating back THEN keeps it out of the forward history`() {
+        // Given
+        prepareScenario(backStack = listOf(mainRoute, genesisReadRoute, VerseSelectionNavRoute))
+
+        // When
+        backStackController.navigateBack(isWide = false)
+
+        // Then
+        assertEquals(listOf(mainRoute, genesisReadRoute), backStack)
+        assertEquals(emptyList(), forwardStack)
+        assertFalse(backStackController.canNavigateForward)
+    }
+
+    @Test
+    fun `GIVEN the color removal on top WHEN navigating back THEN keeps it out of the forward history`() {
+        // Given
+        prepareScenario(
+            backStack = listOf(
+                mainRoute,
+                genesisReadRoute,
+                VerseSelectionNavRoute,
+                DeleteHighlightColorNavRoute(colorKey = "c:200:60"),
+            ),
+        )
+
+        // When
+        backStackController.navigateBack(isWide = false)
+
+        // Then
+        assertEquals(listOf(mainRoute, genesisReadRoute, VerseSelectionNavRoute), backStack)
+        assertEquals(emptyList(), forwardStack)
     }
 
     @Test

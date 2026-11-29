@@ -102,7 +102,8 @@ private fun AnnotationItemUiModel.toJs(): JsAnnotationItem = JsAnnotationItem(
     note = passage.note?.text,
 )
 
-private fun HighlightColor.toJs(): JsHighlightColor = JsHighlightColor(
+// Why: the verse selection panel's mapping draws its custom colors the same way.
+internal fun HighlightColor.toJs(): JsHighlightColor = JsHighlightColor(
     key = key,
     preset = (this as? HighlightColor.Preset)?.preset?.key,
     hue = (this as? HighlightColor.Custom)?.hue,

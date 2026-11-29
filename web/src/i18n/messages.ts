@@ -342,6 +342,64 @@ export interface AnnotationsMessages {
   otherVersionCount: (count: number, version: string) => string
 }
 
+/** The verse selection panel and its custom color removal, from the SwiftUI panel's Verse.strings. */
+export interface VerseSelectionMessages {
+  reference: (book: string, chapter: number, verses: string) => string
+  close: string
+  palette: string
+  saveVerses: string
+  savedVerses: string
+  addNote: string
+  viewNote: string
+  share: string
+  copy: string
+  copied: string
+  proOnly: string
+  colors: Record<HighlightPresetKey, string>
+  /** A custom swatch's name, by its place among the custom colors from 1. */
+  customColorNumber: (number: number) => string
+  addCustomColor: string
+  customColorHint: string
+  removeCustomColor: string
+  hue: string
+  lightness: string
+  cancel: string
+  applyColor: string
+}
+
+/** The custom color removal, from the SwiftUI alert's Verse.strings. */
+export interface DeleteHighlightColorMessages {
+  title: string
+  message: string
+  keepHighlights: string
+  deleteAll: string
+  cancel: string
+  removedKept: string
+  removed: string
+}
+
+/** The verse note editor, from the SwiftUI sheet's VerseNote.strings. */
+export interface VerseNoteMessages {
+  title: string
+  editTitle: string
+  delete: string
+  deleteTitle: (passage: string) => string
+  deleteBody: string
+  deleteConfirm: string
+  cancel: string
+  save: string
+  placeholder: string
+}
+
+/** The free notes limit warning, from the SwiftUI alert's Pro.strings. */
+export interface AddNotesFreeWarningMessages {
+  title: string
+  dayMessage: (limit: number) => string
+  verseMessage: (limit: number) => string
+  seePlans: string
+  cancel: string
+}
+
 /** The share sheet and the image composer it opens. */
 export interface ShareVerseMessages {
   title: string
@@ -408,6 +466,10 @@ export interface Messages {
   studySuggestion: StudySuggestionMessages
   readerAppearance: ReaderAppearanceMessages
   annotations: AnnotationsMessages
+  verseSelection: VerseSelectionMessages
+  deleteHighlightColor: DeleteHighlightColorMessages
+  verseNote: VerseNoteMessages
+  addNotesFreeWarning: AddNotesFreeWarningMessages
   bookDetails: BookDetailsMessages
   dayReadingComplete: DayReadingCompleteMessages
   pendingBibleUpdates: PendingBibleUpdatesMessages
@@ -443,10 +505,12 @@ function plural(locale: Locale, one: (count: number) => string, other: (count: n
  * Profile.strings and Profile.stringsdict, preferences and languageNames from the SwiftUI sheets' Preferences.strings,
  * contactSupport from ContactSupport.strings, and read from feature/read's strings.xml. annotations comes from
  * android/feature/annotations' strings.xml, today and yesterday from android/designsystem's, and the custom range's
- * start and end labels from Material 3's date range picker. shareVerse comes from feature/verse/share's strings.xml, copied
- * from feature/verse/selection_menu's copied_to_clipboard; the
- * background and font names and the hue and lightness labels, which the other UIs leave unlabeled, are the web's, as
- * are the failed text share and card drawing notices.
+ * start and end labels from Material 3's date range picker. verseSelection and deleteHighlightColor come from the
+ * SwiftUI panel's Verse.strings (the custom color hint names the web's right-click instead of a long press alone, and
+ * palette is annotations' highlightColorSection), verseNote from VerseNote.strings and addNotesFreeWarning from
+ * Pro.strings. shareVerse comes from feature/verse/share's strings.xml, copied from feature/verse/selection_menu's
+ * copied_to_clipboard; the background and font names and the hue and lightness labels, which the other UIs leave
+ * unlabeled, are the web's, as are the failed text share and card drawing notices.
  */
 export const messages: Record<Locale, Messages> = {
   en: {
@@ -1072,6 +1136,58 @@ export const messages: Record<Locale, Messages> = {
       useVersion: (version) => `Use ${version}`,
       otherVersionCount: (count, version) =>
         plural('en', (n) => `${String(n)} mark in ${version}`, (n) => `${String(n)} marks in ${version}`)(count),
+    },
+    verseSelection: {
+      reference: (book, chapter, verses) => `${book} ${String(chapter)}:${verses}`,
+      close: 'Close',
+      palette: 'Highlight color',
+      saveVerses: 'Save',
+      savedVerses: 'Saved',
+      addNote: 'Note',
+      viewNote: 'View note',
+      share: 'Share',
+      copy: 'Copy',
+      copied: 'Copied to the clipboard',
+      proOnly: 'Pro only',
+      colors: { teal: 'Teal', green: 'Green', yellow: 'Yellow', pink: 'Pink', orange: 'Orange', purple: 'Purple' },
+      customColorNumber: (number) => `Custom color ${String(number)}`,
+      addCustomColor: 'Add custom color',
+      customColorHint: 'Right-click or press and hold a custom color to remove it from the palette',
+      removeCustomColor: 'Remove from the palette',
+      hue: 'Hue',
+      lightness: 'Lightness',
+      cancel: 'Cancel',
+      applyColor: 'Apply color',
+    },
+    deleteHighlightColor: {
+      title: 'Delete this color?',
+      message:
+        'You can take the color out of the palette and keep the highlights already made with it, or delete everything.',
+      keepHighlights: 'Delete color, keep highlights',
+      deleteAll: 'Delete color and highlights',
+      cancel: 'Cancel',
+      removedKept: 'Color removed from the palette. Highlights kept',
+      removed: 'Custom color removed',
+    },
+    verseNote: {
+      title: 'Note',
+      editTitle: 'Edit note',
+      delete: 'Delete note',
+      deleteTitle: (passage) => `Delete the note on ${passage}?`,
+      deleteBody: 'The text of this note will be deleted. The verses stay available in the reader.',
+      deleteConfirm: 'Delete',
+      cancel: 'Cancel',
+      save: 'Save',
+      placeholder: 'Write your reflection, prayer or observation about this passage…',
+    },
+    addNotesFreeWarning: {
+      title: 'Upgrade to Pro',
+      dayMessage: (limit) =>
+        `Free users can add notes to up to ${String(limit)} days. Subscribe to Pro to add unlimited notes.`,
+      verseMessage: (limit) =>
+        `Free users can add up to ${String(limit)} verse notes. Subscribe to Pro to add unlimited notes.`,
+      seePlans: 'See Plans',
+      cancel: 'Cancel',
     },
     bookDetails: {
       back: 'Back',
@@ -2126,6 +2242,64 @@ export const messages: Record<Locale, Messages> = {
           count,
         ),
     },
+    verseSelection: {
+      reference: (book, chapter, verses) => `${book} ${String(chapter)}:${verses}`,
+      close: 'Fechar',
+      palette: 'Cor do destaque',
+      saveVerses: 'Salvar',
+      savedVerses: 'Salvo',
+      addNote: 'Anotação',
+      viewNote: 'Ver anotação',
+      share: 'Compartilhar',
+      copy: 'Copiar',
+      copied: 'Copiado para a área de transferência',
+      proOnly: 'Só no Pro',
+      colors: {
+        teal: 'Azul-petróleo',
+        green: 'Verde',
+        yellow: 'Amarelo',
+        pink: 'Rosa',
+        orange: 'Laranja',
+        purple: 'Roxo',
+      },
+      customColorNumber: (number) => `Cor personalizada ${String(number)}`,
+      addCustomColor: 'Adicionar cor personalizada',
+      customColorHint: 'Clique com o botão direito ou segure uma cor personalizada para removê-la da paleta',
+      removeCustomColor: 'Remover da paleta',
+      hue: 'Matiz',
+      lightness: 'Luminosidade',
+      cancel: 'Cancelar',
+      applyColor: 'Aplicar cor',
+    },
+    deleteHighlightColor: {
+      title: 'Excluir esta cor?',
+      message: 'Você pode tirar a cor da paleta mantendo os destaques já feitos com ela, ou excluir tudo.',
+      keepHighlights: 'Excluir cor e manter destaques',
+      deleteAll: 'Excluir cor e destaques',
+      cancel: 'Cancelar',
+      removedKept: 'Cor removida da paleta. Destaques mantidos',
+      removed: 'Cor personalizada removida',
+    },
+    verseNote: {
+      title: 'Anotação',
+      editTitle: 'Editar anotação',
+      delete: 'Excluir anotação',
+      deleteTitle: (passage) => `Excluir a anotação de ${passage}?`,
+      deleteBody: 'O texto desta anotação será excluído. Os versículos continuam disponíveis na leitura.',
+      deleteConfirm: 'Excluir',
+      cancel: 'Cancelar',
+      save: 'Salvar',
+      placeholder: 'Escreva sua reflexão, oração ou observação sobre este trecho…',
+    },
+    addNotesFreeWarning: {
+      title: 'Atualizar para Pro',
+      dayMessage: (limit) =>
+        `Usuários gratuitos podem adicionar notas em até ${String(limit)} dias. Assine o Pro para adicionar notas ilimitadas.`,
+      verseMessage: (limit) =>
+        `Usuários gratuitos podem adicionar até ${String(limit)} notas em versículos. Assine o Pro para adicionar notas ilimitadas.`,
+      seePlans: 'Ver Planos',
+      cancel: 'Cancelar',
+    },
     bookDetails: {
       back: 'Voltar',
       favorite: 'Favorito',
@@ -3177,6 +3351,64 @@ export const messages: Record<Locale, Messages> = {
       useVersion: (version) => `Usar ${version}`,
       otherVersionCount: (count, version) =>
         plural('es', (n) => `${String(n)} marca en ${version}`, (n) => `${String(n)} marcas en ${version}`)(count),
+    },
+    verseSelection: {
+      reference: (book, chapter, verses) => `${book} ${String(chapter)}:${verses}`,
+      close: 'Cerrar',
+      palette: 'Color del destacado',
+      saveVerses: 'Guardar',
+      savedVerses: 'Guardado',
+      addNote: 'Nota',
+      viewNote: 'Ver nota',
+      share: 'Compartir',
+      copy: 'Copiar',
+      copied: 'Copiado al portapapeles',
+      proOnly: 'Solo en Pro',
+      colors: {
+        teal: 'Turquesa',
+        green: 'Verde',
+        yellow: 'Amarillo',
+        pink: 'Rosa',
+        orange: 'Naranja',
+        purple: 'Morado',
+      },
+      customColorNumber: (number) => `Color personalizado ${String(number)}`,
+      addCustomColor: 'Añadir color personalizado',
+      customColorHint: 'Haz clic derecho o mantén pulsado un color personalizado para quitarlo de la paleta',
+      removeCustomColor: 'Quitar de la paleta',
+      hue: 'Tono',
+      lightness: 'Luminosidad',
+      cancel: 'Cancelar',
+      applyColor: 'Aplicar color',
+    },
+    deleteHighlightColor: {
+      title: '¿Eliminar este color?',
+      message: 'Puedes quitar el color de la paleta y mantener los resaltados ya hechos con él, o eliminarlo todo.',
+      keepHighlights: 'Eliminar color y mantener resaltados',
+      deleteAll: 'Eliminar color y resaltados',
+      cancel: 'Cancelar',
+      removedKept: 'Color quitado de la paleta. Resaltados mantenidos',
+      removed: 'Color personalizado eliminado',
+    },
+    verseNote: {
+      title: 'Nota',
+      editTitle: 'Editar nota',
+      delete: 'Eliminar nota',
+      deleteTitle: (passage) => `¿Eliminar la nota de ${passage}?`,
+      deleteBody: 'El texto de esta nota se eliminará. Los versículos siguen disponibles en la lectura.',
+      deleteConfirm: 'Eliminar',
+      cancel: 'Cancelar',
+      save: 'Guardar',
+      placeholder: 'Escribe tu reflexión, oración u observación sobre este pasaje…',
+    },
+    addNotesFreeWarning: {
+      title: 'Actualizar a Pro',
+      dayMessage: (limit) =>
+        `Los usuarios gratuitos pueden agregar notas hasta ${String(limit)} días. Suscríbete a Pro para agregar notas ilimitadas.`,
+      verseMessage: (limit) =>
+        `Los usuarios gratuitos pueden agregar hasta ${String(limit)} notas en versículos. Suscríbete a Pro para agregar notas ilimitadas.`,
+      seePlans: 'Ver Planes',
+      cancel: 'Cancelar',
     },
     bookDetails: {
       back: 'Volver',

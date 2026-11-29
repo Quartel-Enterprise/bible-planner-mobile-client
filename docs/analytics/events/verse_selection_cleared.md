@@ -6,7 +6,7 @@ The user dismissed the selection panel without highlighting, saving, noting, cop
 
 ## When it fires
 
-The user taps the close button on the selection panel.
+The user taps the close button on the selection panel, or presses Escape on the web.
 
 ## Trigger source
 

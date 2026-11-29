@@ -64,7 +64,11 @@ class BackStackController(
         }
     }
 
-    // Why: a one-shot route (a crop that uploads) never comes back with Forward, so it stays out of the forward stack.
+    /*
+     * Why: a one-shot route never comes back with Forward, so it stays out of the forward stack: the crop uploads on
+     * confirm, the verse selection panel's selection is cleared and the custom color removal's color is gone, so going
+     * forward would reopen a finished job, an empty panel, or ask again to remove a color that no longer exists.
+     */
     fun navigateBack(isWide: Boolean) {
         val removed = backStack.popBackEntries(isWide = isWide).filterNot { route -> route is OneShotRoute }
         if (removed.isNotEmpty()) {
