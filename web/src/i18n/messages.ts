@@ -377,6 +377,13 @@ export interface Messages {
   pendingBibleUpdates: PendingBibleUpdatesMessages
   deleteVersion: DeleteVersionMessages
   donation: DonationMessages
+  login: LoginMessages
+  loginWarning: LoginWarningMessages
+  loginSyncNudge: LoginSyncNudgeMessages
+  paywall: PaywallMessages
+  paywallTeaser: PaywallTeaserMessages
+  congrats: CongratsMessages
+  subscriptionDetails: SubscriptionDetailsMessages
   account: AccountMessages
 }
 
@@ -817,6 +824,153 @@ export const messages: Record<Locale, Messages> = {
       noteIconDescription: 'Marks the verses you wrote notes on; tap it to open the note',
       verticalReading: 'Vertical reading',
       verticalReadingDescription: 'Keep going into the next or previous chapter without leaving the screen',
+    },
+    login: {
+      title: 'Log in',
+      continueWith: { google: 'Continue with Google', apple: 'Continue with Apple' },
+      notNow: 'Not now',
+      errors: {
+        connection: 'Connection timed out. Check your internet and try again.',
+        email_required: 'You need to share your email to sign in. Try again and choose to share it.',
+        generic: 'Something went wrong. Please try again later.',
+      },
+      termsBefore: 'By continuing, you agree to our ',
+      termsOfService: 'Terms of Service',
+      termsBetween: ' and ',
+      privacyPolicy: 'Privacy Policy',
+      termsAfter: '.',
+      opensInNewTab: '(opens in a new tab)',
+    },
+    loginWarning: {
+      title: 'Login required',
+      messages: {
+        purchase: 'Log in first so your Pro subscription stays linked to your account across all your devices.',
+        day_study: 'Log in first so your free AI analyses stay linked to your account across all your devices.',
+        chapter_study: 'Log in first so your free AI analyses stay linked to your account across all your devices.',
+        ai_chat: 'Log in first so your conversations with the AI stay saved in your account across all your devices.',
+        chapter_listening: 'Log in to listen to the chapters narrated with natural voices.',
+        preferences_theme: 'Log in first to keep your theme synced across all your devices.',
+        preferences_language: 'Log in first to keep your language synced across all your devices.',
+        preferences_study_suggestion: 'Log in first to keep your study suggestion setting synced across all your devices.',
+      },
+      login: 'Log in',
+      dismiss: 'Not now',
+    },
+    loginSyncNudge: {
+      title: 'Save your progress',
+      message:
+        "You're not signed in, so this change is only saved on this device. Log in to back it up and keep it synced across your devices.",
+      login: 'Log in',
+      notNow: 'Not now',
+      dontShowAgain: "Don't show again",
+    },
+    paywall: {
+      back: 'Back',
+      titleBecome: 'Become',
+      titlePro: 'Pro',
+      subtitle: 'Deepen your study without limits.',
+      choosePlan: 'Choose your plan',
+      whatYouUnlock: 'WHAT YOU UNLOCK',
+      features: {
+        ai_day_study: {
+          title: 'Unlimited AI daily study',
+          description: 'Overview, historical context, and guided questions for every reading.',
+        },
+        ai_chapter_study: {
+          title: 'Unlimited AI chapter study',
+          description: 'Study any chapter of the Bible with AI, as many times as you want.',
+        },
+        ai_chat: { title: 'Unlimited AI chat', description: 'Ask anything about the Bible and keep the conversation going.' },
+        chapter_listening: {
+          title: 'Unlimited chapter listening',
+          description: 'Hear the chapters narrated by natural voices, with no daily limit.',
+        },
+        ad_free: { title: 'Ad-free', description: 'Read and study without interruptions.' },
+        highlight_colors: {
+          title: 'Full highlight palette',
+          description: 'Unlock every preset color and create your own.',
+        },
+        share_image_style: {
+          title: 'Verse cards your way',
+          description: 'Pick any color, use your own photos and share without the Bible Planner mark.',
+        },
+      },
+      unlimitedNotes: {
+        title: 'Create Unlimited Notes',
+        description: (maxFreeNotes) => `Free plan limited to ${String(maxFreeNotes)} notes.`,
+      },
+      plans: {
+        monthly: { title: 'Monthly', description: 'Flexible, cancel anytime', perPeriod: 'per month', unit: 'month' },
+        annual: { title: 'Annual', description: 'Billed annually', perPeriod: 'per year', unit: 'year' },
+      },
+      savePercent: (percent) => `SAVE ${String(percent)}%`,
+      subscribe: 'Subscribe',
+      alreadySubscribed: 'Already subscribed?',
+      restorePurchase: 'Restore your purchase.',
+      paymentInfo: (storeName) => `Secure payment via ${storeName}. Cancel anytime.`,
+      loadError: 'Unable to load subscription options. Please try again later.',
+      errors: {
+        purchase_cancelled: () => 'Purchase was cancelled.',
+        network: () => 'Network error. Please try again.',
+        payment_pending: () => 'Payment is pending approval.',
+        restore_purchase_failed: (storeName) => `No active subscription found in the ${storeName}.`,
+        browser_checkout_not_confirmed: () =>
+          'Purchase not confirmed yet. Finish the checkout in your browser — Pro unlocks automatically.',
+        unknown: () => 'Something went wrong. Please try again.',
+      },
+      ok: 'OK',
+    },
+    paywallTeaser: {
+      subscribe: 'Subscribe to Pro',
+      reasons: {
+        highlight_custom_color: {
+          title: 'Custom colors are Pro',
+          body: 'The default palette stays free. With Pro you can mix your own colors to tell topics, promises and prayers apart.',
+          dismiss: 'Use the default palette',
+        },
+        chapter_study_limit: {
+          title: 'Your free studies are used up',
+          body: 'You have used your free chapter studies. With Pro you can study any chapter with AI, as many times as you want — along with unlimited day studies and chat.',
+          dismiss: 'Not now',
+        },
+        chapter_listening_limit: {
+          title: "You've used today's free listening",
+          body: 'Each day you can unlock chapters to listen to with a short video. With Pro you can listen to any chapter, as many as you want — and keep going into the next one on its own.',
+          dismiss: 'Not now',
+        },
+        chapter_listening_free_limit: {
+          title: "You've used today's free listening",
+          body: 'Free listening comes back tomorrow. With Pro you can listen to any chapter, as many as you want — and keep going into the next one on its own.',
+          dismiss: 'Not now',
+        },
+        chapter_listening_pro_only: {
+          title: 'Listen with Pro',
+          body: 'With Pro you can listen to any chapter read by natural voices, as many as you want — and keep going into the next one on its own.',
+          dismiss: 'Not now',
+        },
+        share_image_style: {
+          title: 'Make the card yours with Pro',
+          body: 'Fonts and the ready-made backgrounds stay free. With Pro you can pick any color, use your own photos and share without the Bible Planner mark.',
+          dismiss: 'Use the free styles',
+        },
+      },
+    },
+    congrats: {
+      title: 'Pro Unlocked',
+      message: 'Enjoy full access to all features and exclusive content. Thank you for upgrading!',
+      button: 'Start Exploring',
+    },
+    subscriptionDetails: {
+      title: 'Subscription Status',
+      active: 'Active',
+      plans: { monthly: 'Pro / Monthly Plan', annual: 'Pro / Annual Plan', unknown: 'Pro Plan' },
+      purchaseTitle: 'Purchase Details',
+      purchaseDate: 'Purchase Date',
+      renews: 'Renews',
+      expires: 'Expires',
+      origin: 'Origin',
+      stores: { play_store: 'Google Play', app_store: 'App Store', web: 'Website' },
+      close: 'Close',
     },
     annotations: {
       title: 'Annotations',
@@ -1521,6 +1675,158 @@ export const messages: Record<Locale, Messages> = {
       verticalReading: 'Leitura vertical',
       verticalReadingDescription: 'Continue no capítulo seguinte ou no anterior sem sair da tela',
     },
+    login: {
+      title: 'Fazer login',
+      continueWith: { google: 'Continuar com Google', apple: 'Continuar com Apple' },
+      notNow: 'Agora não',
+      errors: {
+        connection: 'Tempo de conexão esgotado. Verifique sua internet e tente novamente.',
+        email_required: 'Você precisa compartilhar seu e-mail para entrar. Tente novamente e escolha compartilhá-lo.',
+        generic: 'Algo deu errado. Por favor, tente novamente mais tarde.',
+      },
+      termsBefore: 'Ao continuar, você concorda com nossos ',
+      termsOfService: 'Termos de Serviço',
+      termsBetween: ' e ',
+      privacyPolicy: 'Política de Privacidade',
+      termsAfter: '.',
+      opensInNewTab: '(abre em uma nova aba)',
+    },
+    loginWarning: {
+      title: 'Login necessário',
+      messages: {
+        purchase:
+          'Faça login primeiro para que sua assinatura Pro fique vinculada à sua conta em todos os seus dispositivos.',
+        day_study:
+          'Faça login primeiro para que suas análises grátis de IA fiquem vinculadas à sua conta em todos os seus dispositivos.',
+        chapter_study:
+          'Faça login primeiro para que suas análises grátis de IA fiquem vinculadas à sua conta em todos os seus dispositivos.',
+        ai_chat:
+          'Faça login primeiro para que suas conversas com a IA fiquem salvas na sua conta em todos os seus dispositivos.',
+        chapter_listening: 'Faça login para ouvir os capítulos narrados com vozes naturais.',
+        preferences_theme: 'Faça login primeiro para manter seu tema sincronizado em todos os seus dispositivos.',
+        preferences_language: 'Faça login primeiro para manter seu idioma sincronizado em todos os seus dispositivos.',
+        preferences_study_suggestion:
+          'Faça login primeiro para manter sua sugestão de estudo sincronizada em todos os seus dispositivos.',
+      },
+      login: 'Fazer login',
+      dismiss: 'Agora não',
+    },
+    loginSyncNudge: {
+      title: 'Salve seu progresso',
+      message:
+        'Você não está conectado, então esta alteração fica salva apenas neste dispositivo. Faça login para fazer backup e mantê-la sincronizada em todos os seus dispositivos.',
+      login: 'Fazer login',
+      notNow: 'Agora não',
+      dontShowAgain: 'Não mostrar novamente',
+    },
+    paywall: {
+      back: 'Voltar',
+      titleBecome: 'Seja',
+      titlePro: 'Pro',
+      subtitle: 'Aprofunde seu estudo sem limites.',
+      choosePlan: 'Escolha seu plano',
+      whatYouUnlock: 'O QUE VOCÊ DESBLOQUEIA',
+      features: {
+        ai_day_study: {
+          title: 'Estudo do dia ilimitado com IA',
+          description: 'Visão geral, contexto histórico e perguntas guiadas para cada leitura.',
+        },
+        ai_chapter_study: {
+          title: 'Estudo de capítulo ilimitado com IA',
+          description: 'Estude qualquer capítulo da Bíblia com IA, quantas vezes quiser.',
+        },
+        ai_chat: { title: 'Chat com IA ilimitado', description: 'Pergunte o que quiser sobre a Bíblia e siga a conversa.' },
+        chapter_listening: {
+          title: 'Ouvir capítulos ilimitado',
+          description: 'Ouça os capítulos narrados por vozes naturais, sem limite diário.',
+        },
+        ad_free: { title: 'Sem anúncios', description: 'Leia e estude sem interrupções.' },
+        highlight_colors: {
+          title: 'Paleta de destaques completa',
+          description: 'Libere todas as cores prontas e crie as suas próprias.',
+        },
+        share_image_style: {
+          title: 'Cards de versículo do seu jeito',
+          description: 'Escolha qualquer cor, use suas próprias fotos e compartilhe sem a marca do Bible Planner.',
+        },
+      },
+      unlimitedNotes: {
+        title: 'Criar Notas Ilimitadas',
+        description: (maxFreeNotes) => `Plano gratuito limitado a ${String(maxFreeNotes)} notas.`,
+      },
+      plans: {
+        monthly: { title: 'Mensal', description: 'Flexível, cancele quando quiser', perPeriod: 'por mês', unit: 'mês' },
+        annual: { title: 'Anual', description: 'Cobrado anualmente', perPeriod: 'por ano', unit: 'ano' },
+      },
+      savePercent: (percent) => `ECONOMIZE ${String(percent)}%`,
+      subscribe: 'Assinar',
+      alreadySubscribed: 'Já é assinante?',
+      restorePurchase: 'Restaure sua compra.',
+      paymentInfo: (storeName) => `Pagamento seguro via ${storeName}. Cancele a qualquer momento.`,
+      loadError: 'Não foi possível carregar as opções de assinatura. Por favor, tente novamente mais tarde.',
+      errors: {
+        purchase_cancelled: () => 'A compra foi cancelada.',
+        network: () => 'Erro de rede. Por favor, tente novamente.',
+        payment_pending: () => 'O pagamento está pendente de aprovação.',
+        restore_purchase_failed: (storeName) => `Nenhuma assinatura ativa encontrada na ${storeName}.`,
+        browser_checkout_not_confirmed: () =>
+          'Compra ainda não confirmada. Conclua o pagamento no navegador — o Pro é liberado automaticamente.',
+        unknown: () => 'Algo deu errado. Por favor, tente novamente.',
+      },
+      ok: 'OK',
+    },
+    paywallTeaser: {
+      subscribe: 'Assinar o Pro',
+      reasons: {
+        highlight_custom_color: {
+          title: 'Cores personalizadas são Pro',
+          body: 'A paleta padrão continua livre. Com o Pro você cria cores próprias para separar temas, promessas e orações.',
+          dismiss: 'Usar a paleta padrão',
+        },
+        chapter_study_limit: {
+          title: 'Seus estudos grátis acabaram',
+          body: 'Você já usou seus estudos de capítulo grátis. Com o Pro você estuda qualquer capítulo com IA, quantas vezes quiser — além do estudo do dia e do chat sem limites.',
+          dismiss: 'Agora não',
+        },
+        chapter_listening_limit: {
+          title: 'Você já usou a escuta grátis de hoje',
+          body: 'A cada dia você libera capítulos para ouvir assistindo a um vídeo curto. Com o Pro você ouve qualquer capítulo, quantos quiser — e segue para o próximo sozinho.',
+          dismiss: 'Agora não',
+        },
+        chapter_listening_free_limit: {
+          title: 'Você já usou a escuta grátis de hoje',
+          body: 'A escuta grátis volta amanhã. Com o Pro você ouve qualquer capítulo, quantos quiser — e segue para o próximo sozinho.',
+          dismiss: 'Agora não',
+        },
+        chapter_listening_pro_only: {
+          title: 'Ouça com o Pro',
+          body: 'Com o Pro você ouve qualquer capítulo narrado por vozes naturais, quantos quiser — e segue para o próximo sozinho.',
+          dismiss: 'Agora não',
+        },
+        share_image_style: {
+          title: 'Deixe o card com a sua cara no Pro',
+          body: 'As fontes e os fundos prontos continuam grátis. Com o Pro você escolhe qualquer cor, usa suas próprias fotos e compartilha sem a marca do Bible Planner.',
+          dismiss: 'Usar os estilos grátis',
+        },
+      },
+    },
+    congrats: {
+      title: 'Pro Desbloqueado',
+      message: 'Aproveite o acesso total a todos os recursos e conteúdos exclusivos. Obrigado por atualizar!',
+      button: 'Começar a Explorar',
+    },
+    subscriptionDetails: {
+      title: 'Status da Assinatura',
+      active: 'Ativo',
+      plans: { monthly: 'Pro / Plano Mensal', annual: 'Pro / Plano Anual', unknown: 'Plano Pro' },
+      purchaseTitle: 'Detalhes da Compra',
+      purchaseDate: 'Data da Compra',
+      renews: 'Renova em',
+      expires: 'Expira em',
+      origin: 'Origem',
+      stores: { play_store: 'Google Play', app_store: 'App Store', web: 'Site' },
+      close: 'Fechar',
+    },
     annotations: {
       title: 'Marcações',
       back: 'Voltar',
@@ -2223,6 +2529,162 @@ export const messages: Record<Locale, Messages> = {
       verticalReading: 'Lectura vertical',
       verticalReadingDescription: 'Sigue en el capítulo siguiente o en el anterior sin salir de la pantalla',
     },
+    login: {
+      title: 'Iniciar sesión',
+      continueWith: { google: 'Continuar con Google', apple: 'Continuar con Apple' },
+      notNow: 'Ahora no',
+      errors: {
+        connection: 'Se agotó el tiempo de conexión. Verifica tu internet e inténtalo de nuevo.',
+        email_required:
+          'Necesitas compartir tu correo electrónico para iniciar sesión. Inténtalo de nuevo y elige compartirlo.',
+        generic: 'Algo salió mal. Por favor, inténtalo de nuevo más tarde.',
+      },
+      termsBefore: 'Al continuar, aceptas nuestros ',
+      termsOfService: 'Términos de Servicio',
+      termsBetween: ' y ',
+      privacyPolicy: 'Política de Privacidad',
+      termsAfter: '.',
+      opensInNewTab: '(se abre en una pestaña nueva)',
+    },
+    loginWarning: {
+      title: 'Inicio de sesión requerido',
+      messages: {
+        purchase:
+          'Inicia sesión primero para que tu suscripción Pro quede vinculada a tu cuenta en todos tus dispositivos.',
+        day_study:
+          'Inicia sesión primero para que tus análisis gratis de IA queden vinculados a tu cuenta en todos tus dispositivos.',
+        chapter_study:
+          'Inicia sesión primero para que tus análisis gratis de IA queden vinculados a tu cuenta en todos tus dispositivos.',
+        ai_chat:
+          'Inicia sesión primero para que tus conversaciones con la IA queden guardadas en tu cuenta en todos tus dispositivos.',
+        chapter_listening: 'Inicia sesión para escuchar los capítulos narrados con voces naturales.',
+        preferences_theme: 'Inicia sesión primero para mantener tu tema sincronizado en todos tus dispositivos.',
+        preferences_language: 'Inicia sesión primero para mantener tu idioma sincronizado en todos tus dispositivos.',
+        preferences_study_suggestion:
+          'Inicia sesión primero para mantener tu sugerencia de estudio sincronizada en todos tus dispositivos.',
+      },
+      login: 'Iniciar sesión',
+      dismiss: 'Ahora no',
+    },
+    loginSyncNudge: {
+      title: 'Guarda tu progreso',
+      message:
+        'No has iniciado sesión, así que este cambio solo se guarda en este dispositivo. Inicia sesión para respaldarlo y mantenerlo sincronizado en todos tus dispositivos.',
+      login: 'Iniciar sesión',
+      notNow: 'Ahora no',
+      dontShowAgain: 'No volver a mostrar',
+    },
+    paywall: {
+      back: 'Volver',
+      titleBecome: 'Hazte',
+      titlePro: 'Pro',
+      subtitle: 'Profundiza tu estudio sin límites.',
+      choosePlan: 'Elige tu plan',
+      whatYouUnlock: 'LO QUE DESBLOQUEAS',
+      features: {
+        ai_day_study: {
+          title: 'Estudio del día ilimitado con IA',
+          description: 'Visión general, contexto histórico y preguntas guiadas para cada lectura.',
+        },
+        ai_chapter_study: {
+          title: 'Estudio de capítulo ilimitado con IA',
+          description: 'Estudia cualquier capítulo de la Biblia con IA, cuantas veces quieras.',
+        },
+        ai_chat: {
+          title: 'Chat con IA ilimitado',
+          description: 'Pregunta lo que quieras sobre la Biblia y sigue la conversación.',
+        },
+        chapter_listening: {
+          title: 'Escucha ilimitada de capítulos',
+          description: 'Escucha los capítulos narrados con voces naturales, sin límite diario.',
+        },
+        ad_free: { title: 'Sin anuncios', description: 'Lee y estudia sin interrupciones.' },
+        highlight_colors: {
+          title: 'Paleta de resaltados completa',
+          description: 'Desbloquea todos los colores y crea los tuyos.',
+        },
+        share_image_style: {
+          title: 'Tarjetas de versículo a tu manera',
+          description: 'Elige cualquier color, usa tus propias fotos y comparte sin la marca de Bible Planner.',
+        },
+      },
+      unlimitedNotes: {
+        title: 'Crear Notas Ilimitadas',
+        description: (maxFreeNotes) => `Plan gratuito limitado a ${String(maxFreeNotes)} notas.`,
+      },
+      plans: {
+        monthly: { title: 'Mensual', description: 'Flexible, cancela cuando quieras', perPeriod: 'por mes', unit: 'mes' },
+        annual: { title: 'Anual', description: 'Cobrado anualmente', perPeriod: 'por año', unit: 'año' },
+      },
+      savePercent: (percent) => `AHORRA ${String(percent)}%`,
+      subscribe: 'Suscribirse',
+      alreadySubscribed: '¿Ya estás suscrito?',
+      restorePurchase: 'Restaura tu compra.',
+      paymentInfo: (storeName) => `Pago seguro a través de ${storeName}. Cancela en cualquier momento.`,
+      loadError: 'No se pudieron cargar las opciones de suscripción. Por favor, inténtalo de nuevo más tarde.',
+      errors: {
+        purchase_cancelled: () => 'La compra fue cancelada.',
+        network: () => 'Error de red. Por favor, inténtalo de nuevo.',
+        payment_pending: () => 'El pago está pendiente de aprobación.',
+        restore_purchase_failed: (storeName) => `No se encontró ninguna suscripción en la ${storeName}.`,
+        browser_checkout_not_confirmed: () =>
+          'La compra aún no fue confirmada. Termina el pago en tu navegador — el Pro se activa automáticamente.',
+        unknown: () => 'Algo salió mal. Por favor, inténtalo de nuevo.',
+      },
+      ok: 'Aceptar',
+    },
+    paywallTeaser: {
+      subscribe: 'Suscribirse a Pro',
+      reasons: {
+        highlight_custom_color: {
+          title: 'Los colores personalizados son Pro',
+          body: 'La paleta predeterminada sigue siendo gratis. Con Pro puedes crear tus propios colores para diferenciar temas, promesas y oraciones.',
+          dismiss: 'Usar la paleta predeterminada',
+        },
+        chapter_study_limit: {
+          title: 'Tus estudios gratis se acabaron',
+          body: 'Ya usaste tus estudios de capítulo gratis. Con Pro puedes estudiar cualquier capítulo con IA, cuantas veces quieras — además del estudio del día y el chat sin límites.',
+          dismiss: 'Ahora no',
+        },
+        chapter_listening_limit: {
+          title: 'Ya usaste la escucha gratis de hoy',
+          body: 'Cada día puedes desbloquear capítulos para escuchar con un video corto. Con Pro escuchas cualquier capítulo, todos los que quieras — y sigue al siguiente solo.',
+          dismiss: 'Ahora no',
+        },
+        chapter_listening_free_limit: {
+          title: 'Ya usaste la escucha gratis de hoy',
+          body: 'La escucha gratis vuelve mañana. Con Pro escuchas cualquier capítulo, todos los que quieras — y sigue al siguiente solo.',
+          dismiss: 'Ahora no',
+        },
+        chapter_listening_pro_only: {
+          title: 'Escucha con Pro',
+          body: 'Con Pro puedes escuchar cualquier capítulo narrado por voces naturales, todos los que quieras, y seguir con el siguiente solo.',
+          dismiss: 'Ahora no',
+        },
+        share_image_style: {
+          title: 'Haz la tarjeta a tu manera con Pro',
+          body: 'Las fuentes y los fondos predefinidos siguen gratis. Con Pro eliges cualquier color, usas tus propias fotos y compartes sin la marca de Bible Planner.',
+          dismiss: 'Usar los estilos gratis',
+        },
+      },
+    },
+    congrats: {
+      title: 'Pro Desbloqueado',
+      message: 'Disfruta de acceso total a todas las funciones y contenido exclusivo. ¡Gracias por actualizar!',
+      button: 'Empezar a Explorar',
+    },
+    subscriptionDetails: {
+      title: 'Estado de la Suscripción',
+      active: 'Activo',
+      plans: { monthly: 'Pro / Plan Mensual', annual: 'Pro / Plan Anual', unknown: 'Plan Pro' },
+      purchaseTitle: 'Detalles de la Compra',
+      purchaseDate: 'Fecha de Compra',
+      renews: 'Renueva el',
+      expires: 'Expira el',
+      origin: 'Origen',
+      stores: { play_store: 'Google Play', app_store: 'App Store', web: 'Sitio web' },
+      close: 'Cerrar',
+    },
     annotations: {
       title: 'Anotaciones',
       back: 'Volver',
@@ -2697,6 +3159,140 @@ export interface DonationMessages {
   pixQrDescription: string
   pixQrInstruction: string
   share: string
+  close: string
+}
+
+/** A LoginProvider key, as LoginPresenter gives it. */
+export type LoginProviderKey = 'google' | 'apple'
+
+/** A LoginError key, as LoginPresenter gives it. */
+export type LoginErrorKey = 'connection' | 'email_required' | 'generic'
+
+/**
+ * The login sheet, from android/feature/login's strings.xml; its title is login_warning's login button, and the terms
+ * line (one sentence around its two links) joins its parts with a space instead of the apps' line break.
+ */
+export interface LoginMessages {
+  title: string
+  continueWith: Record<LoginProviderKey, string>
+  notNow: string
+  errors: Record<LoginErrorKey, string>
+  termsBefore: string
+  termsOfService: string
+  termsBetween: string
+  privacyPolicy: string
+  termsAfter: string
+  /** Read after a link that opens in a new tab, as the web's link convention asks. */
+  opensInNewTab: string
+}
+
+/** A LoginWarningReason key, as LoginWarningPresenter gives it. */
+export type LoginWarningReasonKey =
+  | 'purchase'
+  | 'day_study'
+  | 'chapter_study'
+  | 'ai_chat'
+  | 'chapter_listening'
+  | 'preferences_theme'
+  | 'preferences_language'
+  | 'preferences_study_suggestion'
+
+/** The login warning, from android/feature/login_warning's strings.xml (the chapter study shares the day's message). */
+export interface LoginWarningMessages {
+  title: string
+  messages: Record<LoginWarningReasonKey, string>
+  login: string
+  dismiss: string
+}
+
+/** The login sync nudge, from android/feature/login_sync_nudge's strings.xml. */
+export interface LoginSyncNudgeMessages {
+  title: string
+  message: string
+  login: string
+  notNow: string
+  dontShowAgain: string
+}
+
+/** A FixedPremiumFeature key, as PaywallPresenter gives it; "unlimited_notes" has its own strings. */
+export type PaywallFeatureKey =
+  | 'ai_day_study'
+  | 'ai_chapter_study'
+  | 'ai_chat'
+  | 'chapter_listening'
+  | 'ad_free'
+  | 'highlight_colors'
+  | 'share_image_style'
+
+/** A SubscriptionPlanType key, as PaywallPresenter gives it. */
+export type PaywallPlanKey = 'monthly' | 'annual'
+
+/** A PaywallError key, as PaywallPresenter gives it. */
+export type PaywallErrorKey =
+  | 'purchase_cancelled'
+  | 'network'
+  | 'payment_pending'
+  | 'restore_purchase_failed'
+  | 'browser_checkout_not_confirmed'
+  | 'unknown'
+
+/** The paywall, from android/feature/paywall's strings.xml; its snackbar's OK is the study suggestion's. */
+export interface PaywallMessages {
+  back: string
+  titleBecome: string
+  titlePro: string
+  subtitle: string
+  choosePlan: string
+  whatYouUnlock: string
+  features: Record<PaywallFeatureKey, { title: string; description: string }>
+  unlimitedNotes: { title: string; description: (maxFreeNotes: number) => string }
+  plans: Record<PaywallPlanKey, { title: string; description: string; perPeriod: string; unit: string }>
+  savePercent: (percent: number) => string
+  subscribe: string
+  alreadySubscribed: string
+  restorePurchase: string
+  paymentInfo: (storeName: string) => string
+  loadError: string
+  /** Each takes the store's name, which only the restore message names. */
+  errors: Record<PaywallErrorKey, (storeName: string) => string>
+  ok: string
+}
+
+/** A PaywallTeaserReason key, as PaywallTeaserPresenter gives it. */
+export type PaywallTeaserReasonKey =
+  | 'highlight_custom_color'
+  | 'chapter_study_limit'
+  | 'chapter_listening_limit'
+  | 'chapter_listening_free_limit'
+  | 'chapter_listening_pro_only'
+  | 'share_image_style'
+
+/** The paywall teaser, from android/feature/paywall_teaser's strings.xml. */
+export interface PaywallTeaserMessages {
+  subscribe: string
+  reasons: Record<PaywallTeaserReasonKey, { title: string; body: string; dismiss: string }>
+}
+
+/** The purchase's congratulations, from android/feature/congrats' strings.xml. */
+export interface CongratsMessages {
+  title: string
+  message: string
+  button: string
+}
+
+/** The subscription details, from android/feature/subscription_details' strings.xml. */
+export interface SubscriptionDetailsMessages {
+  title: string
+  active: string
+  /** By the ProPlanType key SubscriptionDetailsPresenter gives. */
+  plans: Record<'monthly' | 'annual' | 'unknown', string>
+  purchaseTitle: string
+  purchaseDate: string
+  renews: string
+  expires: string
+  origin: string
+  /** By the PurchaseStore key SubscriptionDetailsPresenter gives. */
+  stores: Record<'play_store' | 'app_store' | 'web', string>
   close: string
 }
 

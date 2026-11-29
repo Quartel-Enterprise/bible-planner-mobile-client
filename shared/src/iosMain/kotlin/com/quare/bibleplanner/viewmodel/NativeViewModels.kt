@@ -2,6 +2,7 @@ package com.quare.bibleplanner.viewmodel
 
 import com.quare.bibleplanner.core.model.route.AddNotesFreeWarningNavRoute
 import com.quare.bibleplanner.core.model.route.BookDetailsNavRoute
+import com.quare.bibleplanner.core.model.route.ChatNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.DayReadingCompleteNavRoute
 import com.quare.bibleplanner.core.model.route.DeleteHighlightColorNavRoute
@@ -23,6 +24,7 @@ import com.quare.bibleplanner.feature.bibleversion.presentation.BibleVersionView
 import com.quare.bibleplanner.feature.bibleversion.presentation.PendingBibleUpdatesViewModel
 import com.quare.bibleplanner.feature.bookdetails.presentation.viewmodel.BookDetailsViewModel
 import com.quare.bibleplanner.feature.books.presentation.viewmodel.BooksViewModel
+import com.quare.bibleplanner.feature.chat.presentation.viewmodel.ChatViewModel
 import com.quare.bibleplanner.feature.congrats.presentation.viewmodel.CongratsViewModel
 import com.quare.bibleplanner.feature.contactsupport.presentation.viewmodel.ContactSupportViewModel
 import com.quare.bibleplanner.feature.day.presentation.viewmodel.DayViewModel
@@ -315,4 +317,9 @@ object NativeViewModels {
         ViewModelHolder(StudySuggestionViewModel::class) {
             KoinPlatform.getKoin().get()
         }
+
+    @Throws(Exception::class)
+    fun createChat(route: ChatNavRoute): ViewModelHolder<ChatViewModel> = ViewModelHolder(ChatViewModel::class) {
+        KoinPlatform.getKoin().get { parametersOf(route) }
+    }
 }

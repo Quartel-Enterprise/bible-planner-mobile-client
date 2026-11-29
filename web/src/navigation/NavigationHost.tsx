@@ -21,6 +21,12 @@ const dialogKinds: ReadonlySet<string> = new Set([
   'delete_version',
   'donation',
   'pix_qr',
+  'login',
+  'login_warning',
+  'login_sync_nudge',
+  'paywall_teaser',
+  'congrats',
+  'subscription_details',
   'account_details',
   'rename_device',
   'edit_profile',
@@ -128,8 +134,8 @@ const ScreenEntry = memo(
  * Why: the web's NavDisplay over the shared back stack. Every entry stays mounted, as each keeps its ViewModel on the
  * other platforms, so a screen comes back as it was left; only the top screen shows, with the dialogs above it. A dialog
  * entry under the top screen stays mounted too, told through useIsTopScreen that it is covered, so it closes until the
- * screen above it pops (a theme sheet under its login warning). An entry leaves (and disposes its presenter) when the
- * stack pops it.
+ * screen above it pops (a sheet under a screen it opened). A dialog under another dialog stays open beneath it (a theme
+ * sheet under its login warning). An entry leaves (and disposes its presenter) when the stack pops it.
  */
 export function NavigationHost<R extends Route>({ stack, renderScreen, renderDialog, onBack }: Props<R>) {
   const screenIndex = topScreenIndex(stack)

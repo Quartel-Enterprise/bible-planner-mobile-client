@@ -11,12 +11,14 @@ import kotlinx.browser.window
 
 internal class WebSignInStarter(
     private val supabaseClient: SupabaseClient,
+    private val pendingRedirectSignIn: PendingRedirectSignIn,
 ) : SignInStarter {
     override suspend fun invoke(
         provider: LoginProvider,
         nativeSignInState: NativeSignInState,
     ): Result<Unit> = suspendRunCatching {
         val redirectUrl = window.location.origin
+        pendingRedirectSignIn.save(provider)
         when (provider) {
             LoginProvider.GOOGLE -> supabaseClient.auth.signInWith(
                 provider = Google,
