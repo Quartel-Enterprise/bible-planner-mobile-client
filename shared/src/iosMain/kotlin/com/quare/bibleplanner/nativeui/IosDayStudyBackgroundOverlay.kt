@@ -1,6 +1,6 @@
 package com.quare.bibleplanner.nativeui
 
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.core.navigation.NativeDayStudyBackgroundOverlay
+import com.quare.bibleplanner.feature.daystudy.presentation.component.DayStudyBackgroundCardLayout
 import com.quare.bibleplanner.ui.utils.HideMainFabEffect
 import com.quare.bibleplanner.ui.utils.bottomPadding
 import com.quare.bibleplanner.ui.utils.mainContentBottomInsetPx
@@ -24,7 +25,7 @@ internal class IosDayStudyBackgroundOverlay(
     private val screenFactory: NativeScreenFactory,
 ) : NativeDayStudyBackgroundOverlay {
     @Composable
-    override fun Content() {
+    override fun Content(isWide: Boolean) {
         val hostedScreen = rememberNativeScreen(key = KEY) {
             val host = NativeOverlayCardHost()
             HostedOverlayCardScreen(
@@ -36,19 +37,19 @@ internal class IosDayStudyBackgroundOverlay(
         if (!host.isHosted) return
         HideMainFabEffect()
         val bottomInsetPx = mainContentBottomInsetPx()
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val placement = if (maxWidth > WIDE_MIN_WIDTH.dp) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            val placement = if (isWide) {
                 Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(WIDE_EDGE_PADDING.dp)
-                    .width(WIDE_CARD_WIDTH.dp)
+                    .padding(DayStudyBackgroundCardLayout.WIDE_EDGE_PADDING_DP.dp)
+                    .width(DayStudyBackgroundCardLayout.WIDE_CARD_WIDTH_DP.dp)
             } else {
                 Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .padding(horizontal = NARROW_HORIZONTAL_PADDING.dp)
+                    .padding(horizontal = DayStudyBackgroundCardLayout.NARROW_HORIZONTAL_PADDING_DP.dp)
                     .bottomPadding(heightPx = bottomInsetPx)
-                    .padding(bottom = NARROW_BOTTOM_PADDING.dp)
+                    .padding(bottom = DayStudyBackgroundCardLayout.NARROW_BOTTOM_PADDING_DP.dp)
             }
             NativeScreenContent(
                 screen = hostedScreen,
@@ -60,11 +61,6 @@ internal class IosDayStudyBackgroundOverlay(
 
     private companion object {
         const val KEY = "native_day_study_background_generation"
-        const val WIDE_MIN_WIDTH = 700
-        const val WIDE_CARD_WIDTH = 392
-        const val WIDE_EDGE_PADDING = 24
-        const val NARROW_HORIZONTAL_PADDING = 12
-        const val NARROW_BOTTOM_PADDING = 24
         const val MIN_HEIGHT = 1
     }
 }

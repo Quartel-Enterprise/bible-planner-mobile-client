@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
  * keeps the shared overlay.
  */
 fun interface NativeDayStudyBackgroundOverlay {
+    // Why: isWide is the root's wide layout, which places the card at the bottom right instead of across the width.
     @Composable
-    fun Content()
+    fun Content(isWide: Boolean)
 }

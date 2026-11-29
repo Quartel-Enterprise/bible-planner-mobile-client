@@ -649,6 +649,7 @@ internal class DayStudyViewModelTest {
 
         // Then
         assertEquals(listOf(jobKey, "ONE_YEAR|1|2"), coordinator.activatedKeys)
+        assertEquals(listOf(jobKey), coordinator.clearedKeys)
         assertEquals(2, trackedEvents.count { (name, _) -> name == AnalyticsEventNames.DAY_STUDY_LOAD })
     }
 
@@ -667,6 +668,7 @@ internal class DayStudyViewModelTest {
         // Then
         assertEquals(DayStudyCardMode.GENERATE, card().mode)
         assertEquals(1, trackedEvents.count { (name, _) -> name == AnalyticsEventNames.DAY_STUDY_LOAD })
+        assertEquals(listOf(jobKey), coordinator.activatedKeys)
     }
 
     @Test

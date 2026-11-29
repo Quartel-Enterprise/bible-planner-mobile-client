@@ -84,6 +84,9 @@ class DayStudyViewModel internal constructor(
     private var dayRoute: DayNavRoute? = null
     private var label: String = ""
     private var jobKey: String? = null
+
+    // Why: one hold on the coordinator's active day per ViewModel, so another holder letting it go keeps it active.
+    private var heldActiveKey: String? = null
     private var observeCardJob: Job? = null
     private var observeJobJob: Job? = null
     private var observeRewardedUnlockJob: Job? = null
@@ -106,7 +109,7 @@ class DayStudyViewModel internal constructor(
         label = studyLabel
         val key = generationCoordinator.keyOf(route)
         jobKey = key
-        generationCoordinator.setActive(key)
+        holdActive(key)
         if (routeChanged) {
             cardLoader.startLoad(LOAD_TARGET)
             uiState.update {
@@ -120,6 +123,13 @@ class DayStudyViewModel internal constructor(
         observeCard()
         observeJob()
         observeRewardedUnlock(key)
+    }
+
+    private fun holdActive(key: String) {
+        if (key == heldActiveKey) return
+        heldActiveKey?.let(generationCoordinator::clearActive)
+        generationCoordinator.setActive(key)
+        heldActiveKey = key
     }
 
     private fun observeRewardedUnlock(key: String) {
@@ -328,7 +338,7 @@ class DayStudyViewModel internal constructor(
 
     override fun onCleared() {
         super.onCleared()
-        jobKey?.let(generationCoordinator::clearActive)
+        heldActiveKey?.let(generationCoordinator::clearActive)
     }
 
     private companion object {

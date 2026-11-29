@@ -31,9 +31,16 @@ final class DayStudyCardModel {
         startTask?.cancel()
         startTask = Task { @MainActor [weak self] in
             // The label the study is generated with ("Genesis 1-3, Mark 1"), from the shared Compose resources.
-            let label = (try? await NativeBookNames.shared.loadReadingLabel(passages: passages)) ?? ""
-            guard !Task.isCancelled else { return }
-            self?.connection?.viewModel?.onEvent(
+            let label = try? await NativeBookNames.shared.loadReadingLabel(passages: passages)
+            guard !Task.isCancelled, let self else { return }
+            guard let label, !label.isEmpty else {
+                // A study is never generated without its label: the card keeps loading, and the next day state
+                // tries again.
+                startedPassages = []
+                startedRoute = nil
+                return
+            }
+            connection?.viewModel?.onEvent(
                 event: DayStudyUiEventOnStart(passages: passages, dayRoute: route, label: label)
             )
         }

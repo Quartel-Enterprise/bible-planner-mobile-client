@@ -195,9 +195,10 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   where the Compose pane had no snackbar host. A study generated before opens by itself, as the shared pane does.
 - The card that follows the day studies generating in the background (`Study/DayStudyBackgroundGenerationView`)
   is drawn in SwiftUI over the shared root. `RootAppNavDisplay` draws whatever `NativeDayStudyBackgroundOverlay`
-  (`:core:navigation`) is bound in place of the shared overlay, and iOS binds `IosDayStudyBackgroundOverlay`, which
-  places the card where the shared one goes (bottom right on wide windows, above the tab bar on narrow ones) and hides
-  the main FAB while it shows. A view hosted over the whole root would take every tap, so the card reports through
+  (`:core:navigation`) is bound in place of the shared overlay, handing it the root's wide layout, and iOS binds
+  `IosDayStudyBackgroundOverlay`, which places the card where the shared one goes (`DayStudyBackgroundCardLayout`:
+  bottom right on wide windows, above the tab bar on narrow ones) and hides the main FAB while it shows. A job's phase
+  reaches Swift as `DayStudyBackgroundGenerationUiState.phaseIndexOf`. A view hosted over the whole root would take every tap, so the card reports through
   `NativeOverlayCardHost` whether it shows and how tall it is, and Compose hosts its view at that height only while
   either says so: the card slides up once it knows its height, and slides away before it reports zero.
 - The AI chat (`Chat`) is a root route too. The screen sends the same `ChatUiEvent`s as Compose, so sending, retrying,

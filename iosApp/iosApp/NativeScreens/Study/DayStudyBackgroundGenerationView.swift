@@ -88,8 +88,8 @@ struct DayStudyBackgroundGenerationView: View {
         let strings = StudyText(localization: localization, bookNames: [:])
         let jobs = model.state?.jobs ?? []
         VStack(spacing: 0) {
-            if !jobs.isEmpty {
-                DayStudyBackgroundCard(jobs: jobs, strings: strings, onEvent: model.send)
+            if let state = model.state, !jobs.isEmpty {
+                DayStudyBackgroundCard(state: state, strings: strings, onEvent: model.send)
                     .background(
                         RoundedRectangle(cornerRadius: cornerRadius)
                             .fill(.regularMaterial)
@@ -149,11 +149,12 @@ struct DayStudyBackgroundGenerationView: View {
 
 /// The card's rows: a header over several studies with a button that dismisses them all, then one row per study.
 private struct DayStudyBackgroundCard: View {
-    let jobs: [DayStudyGenerationJob]
+    let state: DayStudyBackgroundGenerationUiState
     let strings: StudyText
     let onEvent: (any DayStudyBackgroundGenerationUiEvent) -> Void
 
     var body: some View {
+        let jobs = state.jobs
         let isMulti = jobs.count > 1
         VStack(spacing: 0) {
             if isMulti {
@@ -176,7 +177,13 @@ private struct DayStudyBackgroundCard: View {
                     Divider()
                         .padding(.leading, 66)
                 }
-                DayStudyBackgroundJobRow(job: job, isMulti: isMulti, strings: strings, onEvent: onEvent)
+                DayStudyBackgroundJobRow(
+                    job: job,
+                    phaseIndex: Int(state.phaseIndexOf(job: job)),
+                    isMulti: isMulti,
+                    strings: strings,
+                    onEvent: onEvent
+                )
             }
         }
     }
@@ -186,6 +193,8 @@ private struct DayStudyBackgroundCard: View {
 /// ready. Tapping the row opens the study too, as the shared row does.
 private struct DayStudyBackgroundJobRow: View {
     let job: DayStudyGenerationJob
+    /// The phase it is in, counted like the day study's phases.
+    let phaseIndex: Int
     let isMulti: Bool
     let strings: StudyText
     let onEvent: (any DayStudyBackgroundGenerationUiEvent) -> Void
@@ -206,13 +215,13 @@ private struct DayStudyBackgroundJobRow: View {
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.primary)
                             .lineLimit(1)
-                        Text(strings.backgroundSubtitle(phaseIndex: job.phaseIndex, isMulti: isMulti, isDone: isDone))
+                        Text(strings.backgroundSubtitle(phaseIndex: phaseIndex, isMulti: isMulti, isDone: isDone))
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                         if !isDone {
                             let phaseCount = strings.dayPhases.count
-                            ProgressView(value: Double(min(job.phaseIndex, phaseCount)), total: Double(phaseCount))
+                            ProgressView(value: Double(min(phaseIndex, phaseCount)), total: Double(phaseCount))
                                 .padding(.top, 6)
                         }
                     }
@@ -266,15 +275,5 @@ private struct DismissButton: View {
 private extension DayStudyGenerationJob {
     var isDone: Bool {
         status is DayStudyGenerationStatusDone
-    }
-
-    /// The phase it is in, counted like the day study's phases; reading before the first one arrives.
-    var phaseIndex: Int {
-        switch phase?.name ?? "" {
-        case "CHAPTERS": 1
-        case "CONTEXT": 2
-        case "QUESTIONS": 3
-        default: 0
-        }
     }
 }
