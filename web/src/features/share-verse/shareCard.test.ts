@@ -72,6 +72,15 @@ describe('wrapText', () => {
   it('splits a word longer than the line', () => {
     expect(wrapText('abcdefghij', 4, measure)).toEqual(['abcd', 'efgh', 'ij'])
   })
+
+  it('splits a run of emoji between characters, never inside one', () => {
+    // Why: each emoji is two UTF-16 code units but measured as one character, so a cut by code unit would halve one.
+    const measureCodePoints = (text: string) => Array.from(text).length
+
+    const lines = wrapText('😀😁😂😃😄', 2, measureCodePoints)
+
+    expect(lines).toEqual(['😀😁', '😂😃', '😄'])
+  })
 })
 
 describe('fitQuote', () => {

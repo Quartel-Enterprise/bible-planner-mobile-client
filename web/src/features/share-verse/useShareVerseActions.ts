@@ -4,32 +4,33 @@ import { useRootSnackbar } from '@/components/RootSnackbar'
 import { useMessages } from '@/i18n/I18nProvider'
 import type { ShareVerseMessages } from '@/i18n/messages'
 import type { ShareVerseAction } from './model'
-import { downloadImage, shareImage, shareText, type ShareOutcome } from './sharing'
+import { downloadImage, type ShareOutcome } from './sharing'
 
 /** What the presenter offers for its actions: ShareVersePresenter, or a test's fake. */
 export interface ShareVerseActionSource {
   observeAction(onAction: (action: ShareVerseAction) => void): Watch
 }
 
-/** The notice a share ends with, null for none: a share the browser did itself, or one the user cancelled. */
-export function shareOutcomeMessage(outcome: ShareOutcome, strings: ShareVerseMessages): string | null {
+/** The notice a text share ends with: copied when it fell back to the clipboard, failed when that refused too. */
+export function textShareMessage(outcome: ShareOutcome, strings: ShareVerseMessages): string | null {
   if (outcome === 'copied') return strings.copied
-  if (outcome === 'downloaded') return strings.imageSaved
+  if (outcome === 'failed') return strings.textShareFailed
   return null
 }
 
-/** Carries out an action of the ViewModel, resolving to the notice it ends with. */
-export async function runShareVerseAction(
-  action: ShareVerseAction,
-  strings: ShareVerseMessages,
-): Promise<string | null> {
-  if (action.kind === 'share_text' && action.text != null) {
-    return shareOutcomeMessage(await shareText(action.text), strings)
-  }
-  if (action.kind === 'share_image' && action.imageBytes != null) {
-    const outcome = await shareImage(action.imageBytes, action.text ?? '')
-    return outcome === 'failed' ? strings.imageSaveFailed : shareOutcomeMessage(outcome, strings)
-  }
+/** The notice an image share ends with: saved when it fell back to the download, failed when that failed too. */
+export function imageShareMessage(outcome: ShareOutcome, strings: ShareVerseMessages): string | null {
+  if (outcome === 'downloaded') return strings.imageSaved
+  if (outcome === 'failed') return strings.imageSaveFailed
+  return null
+}
+
+/*
+ * Carries out an action of the ViewModel, resolving to the notice it ends with. The share sheet and the composer share
+ * the text and the card from the click itself (Safari refuses a share that comes later), so "share_text" and
+ * "share_image", which the ViewModel sends once it has tracked the share, need nothing more here.
+ */
+export function runShareVerseAction(action: ShareVerseAction, strings: ShareVerseMessages): string | null {
   if (action.kind === 'save_image' && action.imageBytes != null && action.fileName != null) {
     // Why: as the Compose web app's FileKit download, which says saved once the browser takes the file.
     return downloadImage(action.imageBytes, action.fileName) ? strings.imageSaved : strings.imageSaveFailed
@@ -40,8 +41,8 @@ export async function runShareVerseAction(
 }
 
 /*
- * Why: the share sheet and the image composer share their ViewModel's actions: sharing the text or the card, saving the
- * card, and the notices those end with, on the app's snackbar (drawn inside the open dialog), as the Compose sheets show
+ * Why: the share sheet and the image composer share their ViewModel's actions: saving the card, a photo that failed to
+ * open, and the notices those end with, on the app's snackbar (drawn inside the open dialog), as the Compose sheets show
  * them on theirs.
  */
 export function useShareVerseActions(presenter: ShareVerseActionSource | null): void {
@@ -51,9 +52,8 @@ export function useShareVerseActions(presenter: ShareVerseActionSource | null): 
     presenter,
     (p, onAction) => p.observeAction(onAction),
     (action) => {
-      void runShareVerseAction(action, strings).then((message) => {
-        if (message !== null) showMessage(message)
-      })
+      const message = runShareVerseAction(action, strings)
+      if (message !== null) showMessage(message)
     },
   )
 }

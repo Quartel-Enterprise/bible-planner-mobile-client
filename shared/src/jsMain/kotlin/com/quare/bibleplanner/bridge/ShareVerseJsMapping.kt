@@ -18,10 +18,13 @@ private const val HEX_RADIX = 16
 internal fun ShareVerseUiState.toJs(
     backgrounds: Array<JsShareCardBackground>,
     fonts: Array<String>,
+    imageFileName: String,
 ): JsShareVerseState = JsShareVerseState(
     quote = quote,
     reference = reference,
     versionAbbreviation = versionAbbreviation,
+    shareText = shareText,
+    imageFileName = imageFileName,
     background = when (val selected = background) {
         is ShareCardBackgroundUiModel.Preset -> selected.background.name
         is ShareCardBackgroundUiModel.Custom -> "custom"

@@ -34,12 +34,16 @@ class JsShareCardBackground internal constructor(
  * Why: TypeScript can't use the sealed ShareCardBackgroundUiModel, and its photo holds a Compose ImageBitmap, so the
  * card crosses as plain values the web draws itself: background is a preset's name ("VIOLET"), "custom" (customHue
  * and customLightness, at customSaturation) or "photo", and font the ShareCardFont name ("LORA"). backgrounds and
- * fonts list every preset and font in the order to show them.
+ * fonts list every preset and font in the order to show them. shareText (empty until the passage loads) and
+ * imageFileName let the web call the browser's share straight from the click, which Safari requires, instead of
+ * waiting for the ViewModel's action.
  */
 class JsShareVerseState internal constructor(
     val quote: String,
     val reference: String,
     val versionAbbreviation: String,
+    val shareText: String,
+    val imageFileName: String,
     val background: String,
     val backgrounds: Array<JsShareCardBackground>,
     val customHue: Int,
@@ -73,7 +77,8 @@ class JsShareVerseAction internal constructor(
  * Why: the share sheet (ShareVerseNavRoute) and the image composer it opens (ShareVerseImageNavRoute), dialog routes
  * that each keep their own ShareVerseViewModel, as their Compose entries do. The composer's card is a Compose drawing
  * there, so the web draws it from the state's plain values and hands its PNG back through handleShareImageReady and
- * handleDownloadImageReady, which the ViewModel tracks and answers with the action that shares or saves it.
+ * handleDownloadImageReady, which the ViewModel tracks and answers with the action that shares or saves it. The web
+ * shares the text and the card from the click itself, so it leaves the "share_text" and "share_image" actions alone.
  */
 class ShareVersePresenter(
     route: JsShareVerseRoute,
@@ -86,8 +91,12 @@ class ShareVersePresenter(
     private val backgrounds = ShareCardBackground.entries.map { background -> background.toJs() }.toTypedArray()
     private val fonts = ShareCardFont.entries.map { font -> font.name }.toTypedArray()
 
-    fun observeState(onChange: (JsShareVerseState) -> Unit): JsWatch =
-        holder.viewModel.stateWatcher.observeJs { state -> onChange(state.toJs(backgrounds, fonts)) }
+    fun observeState(onChange: (JsShareVerseState) -> Unit): JsWatch {
+        val imageFileName = holder.viewModel.imageFileName
+        return holder.viewModel.stateWatcher.observeJs { state ->
+            onChange(state.toJs(backgrounds, fonts, imageFileName))
+        }
+    }
 
     fun observeAction(onAction: (JsShareVerseAction) -> Unit): JsWatch =
         holder.viewModel.actionWatcher.observeJs { action -> onAction(action.toJs()) }
@@ -136,7 +145,7 @@ class ShareVersePresenter(
         send(ShareVerseUiEvent.OnWatermarkToggleClick)
     }
 
-    // Why: the card's PNG, drawn by the web; the ViewModel answers with a "share_image" action.
+    // Why: the card's PNG, drawn and already shared by the web; the ViewModel tracks it ("share_image" goes unused here).
     fun handleShareImageReady(imageBytes: ByteArray) {
         send(ShareVerseUiEvent.OnShareImageReady(imageBytes))
     }

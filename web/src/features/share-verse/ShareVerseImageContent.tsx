@@ -2,7 +2,7 @@ import { Download, Eye, EyeOff, Flame, Lock, Share2, type LucideIcon } from 'luc
 import { useEffect, useId, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 
 import { LoadingState } from '@/components/LoadingState'
-import { RootSnackbarHost } from '@/components/RootSnackbar'
+import { RootSnackbarHost, useRootSnackbar } from '@/components/RootSnackbar'
 import { SheetDialog } from '@/components/SheetDialog'
 import { Button } from '@/components/ui/button'
 import { loadReaderFont, readerFontFamily } from '@/features/read/readerFonts'
@@ -11,7 +11,10 @@ import { useOnce } from '@/lib/useOnce'
 import { cn } from '@/lib/utils'
 import type { ShareVerseImageEvents, ShareVerseState } from './model'
 import { ShareCardCanvas } from './ShareCardCanvas'
-import { cardContent, customSwatchColor, renderCardPng, type CardContent } from './shareCard'
+import { cardContent, customSwatchColor, type CardContent } from './shareCard'
+import { shareImage } from './sharing'
+import { useCardPng } from './useCardPng'
+import { imageShareMessage } from './useShareVerseActions'
 
 // The hue track of the other UIs' HueLightnessPicker.
 const hueTrack = 'linear-gradient(to right, #FF5555, #FFFF55, #55FF55, #55FFFF, #5555FF, #FF55FF, #FF5555)'
@@ -250,37 +253,55 @@ function BackgroundSection({ state, events }: { state: ShareVerseState; events: 
   )
 }
 
-/** Draws the card's PNG and hands it to the ViewModel, which tracks it and answers with the share or the download. */
+/*
+ * Why: the card's PNG is drawn ahead (useCardPng), so Share opens the browser's share sheet from the click itself, as
+ * Safari requires, and then hands the PNG to the ViewModel, which tracks the share. Save hands it over the same way, and
+ * the ViewModel answers with the download. A click that comes before the PNG is drawn waits for it, and one whose card
+ * can't be drawn says so.
+ */
 function ShareActions({
   content,
-  isReady,
+  state,
   events,
 }: {
   content: CardContent
-  isReady: boolean
+  state: ShareVerseState
   events: ShareVerseImageEvents
 }) {
   const { shareVerse: strings } = useMessages()
-  const [isRendering, setIsRendering] = useState(false)
-  const capture = (send: (imageBytes: Int8Array) => void) => {
-    setIsRendering(true)
-    renderCardPng(content)
-      .then(send, (error: unknown) => {
-        console.error('Drawing the card failed', error)
+  const showMessage = useRootSnackbar()
+  const card = useCardPng(state.isReady ? content : null)
+  const [isWaiting, setIsWaiting] = useState(false)
+  const withPng = (handle: (imageBytes: Int8Array) => void) => {
+    const imageBytes = card.ready()
+    if (imageBytes !== null) {
+      handle(imageBytes)
+      return
+    }
+    setIsWaiting(true)
+    card
+      .next()
+      .then(handle, () => {
+        showMessage(strings.imageRenderFailed)
       })
       .finally(() => {
-        setIsRendering(false)
+        setIsWaiting(false)
       })
   }
-  const isEnabled = isReady && !isRendering
+  const isEnabled = state.isReady && !isWaiting
   return (
     <div className="flex items-center gap-2">
       <Button
         className="flex-1"
         disabled={!isEnabled}
         onClick={() => {
-          capture((imageBytes) => {
+          withPng((imageBytes) => {
+            const outcome = shareImage(imageBytes, state.shareText, state.imageFileName)
             events.handleShareImageReady(imageBytes)
+            void outcome.then((result) => {
+              const message = imageShareMessage(result, strings)
+              if (message !== null) showMessage(message)
+            })
           })
         }}
       >
@@ -293,7 +314,7 @@ function ShareActions({
         aria-label={strings.download}
         disabled={!isEnabled}
         onClick={() => {
-          capture((imageBytes) => {
+          withPng((imageBytes) => {
             events.handleDownloadImageReady(imageBytes)
           })
         }}
@@ -318,7 +339,7 @@ function Composer({ state, events }: { state: ShareVerseState; events: ShareVers
         <CardToggles state={state} events={events} />
         <TypographySection state={state} events={events} />
         <BackgroundSection state={state} events={events} />
-        <ShareActions content={content} isReady={state.isReady} events={events} />
+        <ShareActions content={content} state={state} events={events} />
       </div>
     </div>
   )

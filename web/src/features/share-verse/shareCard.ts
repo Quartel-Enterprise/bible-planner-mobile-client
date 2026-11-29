@@ -163,14 +163,15 @@ export function wrapText(text: string, maxWidth: number, measure: (text: string)
         continue
       }
       if (line !== '') lines.push(line)
-      let rest = word
-      while (measure(rest) > maxWidth && rest.length > 1) {
+      // Why: split by code points, so an emoji or another character outside the BMP is never cut in half.
+      let rest = Array.from(word)
+      while (rest.length > 1 && measure(rest.join('')) > maxWidth) {
         let end = rest.length - 1
-        while (end > 1 && measure(rest.slice(0, end)) > maxWidth) end--
-        lines.push(rest.slice(0, end))
+        while (end > 1 && measure(rest.slice(0, end).join('')) > maxWidth) end--
+        lines.push(rest.slice(0, end).join(''))
         rest = rest.slice(end)
       }
-      line = rest
+      line = rest.join('')
     }
     lines.push(line)
   }
@@ -179,7 +180,7 @@ export function wrapText(text: string, maxWidth: number, measure: (text: string)
 
 function withEllipsis(line: string, maxWidth: number, measure: (text: string) => number): string {
   let text = line.trimEnd()
-  while (text !== '' && measure(text + ELLIPSIS) > maxWidth) text = text.slice(0, -1).trimEnd()
+  while (text !== '' && measure(text + ELLIPSIS) > maxWidth) text = Array.from(text).slice(0, -1).join('').trimEnd()
   return text + ELLIPSIS
 }
 

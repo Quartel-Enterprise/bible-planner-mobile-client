@@ -3,13 +3,14 @@ import { copyText } from '@/lib/links'
 /*
  * Why: the ViewModel hands over what to share, and the platform shares it (shareContent on the other UIs). The web
  * shares through the Web Share API where the browser has it, and otherwise copies the text or downloads the image. A
- * share the user cancels (AbortError) is left as it is; one the browser refuses falls back like a missing API.
+ * share the user cancels (AbortError) is left as it is; one the browser refuses falls back like a missing API. The web
+ * shares from the click itself, with the text and the card ready beforehand, so it leaves the ViewModel's share actions
+ * alone (see useShareVerseActions).
  */
 
 /** What a share ended in: shared, copied (the text, without the Web Share API), downloaded (the image), or nothing. */
 export type ShareOutcome = 'shared' | 'copied' | 'downloaded' | 'cancelled' | 'failed'
 
-const SHARED_IMAGE_NAME = 'bible_planner.png'
 const PNG_TYPE = 'image/png'
 
 /*
@@ -20,9 +21,16 @@ function isAbort(error: unknown): boolean {
   return error instanceof DOMException && (error.name === 'AbortError' || error.name === 'InvalidStateError')
 }
 
-async function tryShare(data: ShareData): Promise<'shared' | 'cancelled' | 'unavailable'> {
-  if (typeof navigator.share !== 'function') return 'unavailable'
-  if (typeof navigator.canShare === 'function' && !navigator.canShare(data)) return 'unavailable'
+/*
+ * Why: Safari only lets a share (and a clipboard write) through while the click that asked for it is still running, so
+ * the check and the call happen synchronously in that click, and the fallback runs right away where there is no share.
+ */
+function canShareData(data: ShareData): boolean {
+  if (typeof navigator.share !== 'function') return false
+  return typeof navigator.canShare !== 'function' || navigator.canShare(data)
+}
+
+async function share(data: ShareData): Promise<'shared' | 'cancelled' | 'unavailable'> {
   try {
     await navigator.share(data)
     return 'shared'
@@ -33,14 +41,15 @@ async function tryShare(data: ShareData): Promise<'shared' | 'cancelled' | 'unav
   }
 }
 
-/** Shares the passage's text, or copies it where the browser can't share. */
-export async function shareText(
-  text: string,
-  copy: (text: string) => Promise<boolean> = copyText,
-): Promise<ShareOutcome> {
-  const shared = await tryShare({ text })
-  if (shared !== 'unavailable') return shared
-  return (await copy(text)) ? 'copied' : 'failed'
+async function copyOutcome(copied: Promise<boolean>): Promise<ShareOutcome> {
+  return (await copied) ? 'copied' : 'failed'
+}
+
+/** Shares the passage's text, or copies it where the browser can't share. Call it from the click itself. */
+export function shareText(text: string, copy: (text: string) => Promise<boolean> = copyText): Promise<ShareOutcome> {
+  const data: ShareData = { text }
+  if (!canShareData(data)) return copyOutcome(copy(text))
+  return share(data).then((shared) => (shared === 'unavailable' ? copyOutcome(copy(text)) : shared))
 }
 
 function toUint8Array(imageBytes: Int8Array): Uint8Array<ArrayBuffer> {
@@ -70,10 +79,14 @@ export function downloadImage(imageBytes: Int8Array, fileName: string): boolean 
   }
 }
 
-/** Shares the card's PNG with the passage's text, or downloads the PNG where the browser can't share files. */
-export async function shareImage(imageBytes: Int8Array, text: string): Promise<ShareOutcome> {
-  const file = new File([toUint8Array(imageBytes)], SHARED_IMAGE_NAME, { type: PNG_TYPE })
-  const shared = await tryShare({ files: [file], text })
-  if (shared !== 'unavailable') return shared
-  return downloadImage(imageBytes, SHARED_IMAGE_NAME) ? 'downloaded' : 'failed'
+/**
+ * Shares the card's PNG under fileName with the passage's text, or downloads it under the same name where the browser
+ * can't share files. Call it from the click itself, with a PNG drawn beforehand.
+ */
+export function shareImage(imageBytes: Int8Array, text: string, fileName: string): Promise<ShareOutcome> {
+  const file = new File([toUint8Array(imageBytes)], fileName, { type: PNG_TYPE })
+  const download = (): ShareOutcome => (downloadImage(imageBytes, fileName) ? 'downloaded' : 'failed')
+  const data: ShareData = { files: [file], text }
+  if (!canShareData(data)) return Promise.resolve(download())
+  return share(data).then((shared) => (shared === 'unavailable' ? download() : shared))
 }

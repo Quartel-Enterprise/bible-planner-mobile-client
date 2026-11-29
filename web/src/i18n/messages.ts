@@ -369,6 +369,10 @@ export interface ShareVerseMessages {
   photoLoadFailed: string
   proOnly: string
   copied: string
+  /** The web's: neither the browser's share nor the clipboard took the text. */
+  textShareFailed: string
+  /** The web's: the card's PNG couldn't be drawn. */
+  imageRenderFailed: string
   streakDays: Plural
   /** The ShareCardFont names' labels, for screen readers. */
   fonts: Record<string, string>
@@ -434,7 +438,8 @@ function plural(locale: Locale, one: (count: number) => string, other: (count: n
  * android/feature/annotations' strings.xml, today and yesterday from android/designsystem's, and the custom range's
  * start and end labels from Material 3's date range picker. shareVerse comes from feature/verse/share's strings.xml, copied
  * from feature/verse/selection_menu's copied_to_clipboard; the
- * background and font names and the hue and lightness labels, which the other UIs leave unlabeled, are the web's.
+ * background and font names and the hue and lightness labels, which the other UIs leave unlabeled, are the web's, as
+ * are the failed text share and card drawing notices.
  */
 export const messages: Record<Locale, Messages> = {
   en: {
@@ -1200,6 +1205,8 @@ export const messages: Record<Locale, Messages> = {
       download: 'Save image',
       imageSaved: 'Image saved',
       imageSaveFailed: 'Couldn\'t save the image',
+      textShareFailed: 'Couldn\'t share the text',
+      imageRenderFailed: 'Couldn\'t create the image',
       photoLoadFailed: 'Couldn\'t open this photo',
       proOnly: 'Pro only',
       copied: 'Copied to the clipboard',
@@ -1985,6 +1992,8 @@ export const messages: Record<Locale, Messages> = {
       download: 'Salvar imagem',
       imageSaved: 'Imagem salva',
       imageSaveFailed: 'Não foi possível salvar a imagem',
+      textShareFailed: 'Não foi possível compartilhar o texto',
+      imageRenderFailed: 'Não foi possível criar a imagem',
       photoLoadFailed: 'Não foi possível abrir essa foto',
       proOnly: 'Só no Pro',
       copied: 'Copiado para a área de transferência',
@@ -2772,6 +2781,8 @@ export const messages: Record<Locale, Messages> = {
       download: 'Guardar imagen',
       imageSaved: 'Imagen guardada',
       imageSaveFailed: 'No se pudo guardar la imagen',
+      textShareFailed: 'No se pudo compartir el texto',
+      imageRenderFailed: 'No se pudo crear la imagen',
       photoLoadFailed: 'No se pudo abrir esta foto',
       proOnly: 'Solo en Pro',
       copied: 'Copiado al portapapeles',

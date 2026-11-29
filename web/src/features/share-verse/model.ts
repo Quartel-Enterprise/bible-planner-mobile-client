@@ -17,6 +17,10 @@ export interface ShareVerseState {
   readonly quote: string
   readonly reference: string
   readonly versionAbbreviation: string
+  /** The message a text share sends (and an image share's caption), empty until the passage loads. */
+  readonly shareText: string
+  /** The name the card's PNG is shared and saved under ("bible_planner_john_3_16.png"). */
+  readonly imageFileName: string
   /** A preset's name ("VIOLET"), "custom" or "photo". */
   readonly background: string
   /** Every preset, in the order to show them. */
@@ -43,7 +47,8 @@ export interface ShareVerseState {
 
 /**
  * A one-off action of the ViewModel: kind is "share_text" (text), "share_image" (text and imageBytes, a PNG),
- * "save_image" (imageBytes and fileName), "launch_photo_picker" or "photo_load_failed".
+ * "save_image" (imageBytes and fileName), "launch_photo_picker" or "photo_load_failed". The web shares from the click,
+ * so it only acts on "save_image" and "photo_load_failed".
  */
 export interface ShareVerseAction {
   readonly kind: string

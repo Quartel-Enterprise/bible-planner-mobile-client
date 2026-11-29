@@ -23,6 +23,8 @@ export function aState(overrides: Partial<ShareVerseState> = {}): ShareVerseStat
     quote: 'For God so loved the world',
     reference: 'John 3:16',
     versionAbbreviation: 'KJV',
+    shareText: 'John 3:16 KJV\nFor God so loved the world',
+    imageFileName: 'bible_planner_john_3_16.png',
     background: 'VIOLET',
     backgrounds: [violet, parchment],
     customHue: 265,
