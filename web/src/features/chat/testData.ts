@@ -39,6 +39,7 @@ export function aHistory(overrides: Partial<ChatHistory> = {}): ChatHistory {
 
 export function aState(overrides: Partial<ChatState> = {}): ChatState {
   return {
+    activeConversationId: null,
     contextLabel: 'Genesis 4',
     messages: [],
     pendingQuestion: null,

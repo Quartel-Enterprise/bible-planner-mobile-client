@@ -270,6 +270,7 @@ internal class ChatViewModelTest {
         // Then
         assertNull(viewModel.uiState.value.contextLabel)
         assertEquals(listOf(STARTER), viewModel.uiState.value.suggestions)
+        assertNull(viewModel.uiState.value.activeConversationId)
     }
 
     @Test
@@ -709,6 +710,7 @@ internal class ChatViewModelTest {
                 viewModel.uiState.value.messages
                     .map { it.id },
             )
+            assertEquals("conversation-1", viewModel.uiState.value.activeConversationId)
         }
 
     @Test
@@ -885,6 +887,7 @@ internal class ChatViewModelTest {
             // Then
             assertEquals(listOf("conversation-1"), repository.loadedConversationIds)
             assertEquals(false, viewModel.uiState.value.history.isOpen)
+            assertEquals("conversation-1", viewModel.uiState.value.activeConversationId)
         }
 
     @Test

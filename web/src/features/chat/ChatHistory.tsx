@@ -1,4 +1,5 @@
 import { Check, EllipsisVertical, MessagesSquare, Pencil, Plus, SearchX, Trash2, X } from 'lucide-react'
+import { memo } from 'react'
 
 import { SearchField } from '@/components/SearchField'
 import { Button } from '@/components/ui/button'
@@ -189,9 +190,10 @@ interface PaneProps {
 
 /**
  * The conversation history: a search, the conversations grouped by day or month, and a new conversation button. The
- * side panel of a wide window and the narrow layout's sheet both draw it.
+ * side panel of a wide window and the narrow layout's sheet both draw it. Memoized, since ChatPresenter hands the same
+ * history object back while it is unchanged, so an answer's tokens don't redraw every row.
  */
-export function ChatHistoryPane({ history, events, onClose }: PaneProps) {
+export const ChatHistoryPane = memo(function ChatHistoryPane({ history, events, onClose }: PaneProps) {
   const strings = useMessages().chat
   const locale = useLocale()
   // Why: read once per render for every section; a month of this year doesn't name its year.
@@ -253,4 +255,4 @@ export function ChatHistoryPane({ history, events, onClose }: PaneProps) {
       </div>
     </div>
   )
-}
+})

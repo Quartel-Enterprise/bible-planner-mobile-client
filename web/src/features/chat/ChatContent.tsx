@@ -1,5 +1,5 @@
 import { BookOpen, History, SquarePen, Zap } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 
 import { LoadingState } from '@/components/LoadingState'
 import { ScreenHeader } from '@/components/ScreenHeader'
@@ -43,6 +43,8 @@ function ChatThread({ state, events, scrollRequests }: { state: ChatState; event
     viewportRef,
     contentRef,
     isAnswering: state.isAnswering,
+    conversationId: state.activeConversationId,
+    hasPendingQuestion: Boolean(state.pendingQuestion),
     firstMessageId: state.messages[0]?.id,
   })
   useEffect(() => {
@@ -87,9 +89,9 @@ function ChatThread({ state, events, scrollRequests }: { state: ChatState; event
 function ChatHistorySheet({ history, events }: { history: ChatHistory; events: ChatEvents }) {
   const isTop = useIsTopScreen()
   const strings = useMessages().chat
-  const dismiss = () => {
+  const dismiss = useCallback(() => {
     events.handleHistoryDismiss()
-  }
+  }, [events])
   return (
     <Dialog
       open={history.isOpen && isTop}

@@ -50,6 +50,8 @@ export interface ChatHistory {
 }
 
 export interface ChatState {
+  /** null for a new conversation the server hasn't created yet. */
+  readonly activeConversationId: string | null | undefined
   readonly contextLabel: string | null | undefined
   readonly messages: readonly ChatMessage[]
   /** The question sent and not in the thread yet. */

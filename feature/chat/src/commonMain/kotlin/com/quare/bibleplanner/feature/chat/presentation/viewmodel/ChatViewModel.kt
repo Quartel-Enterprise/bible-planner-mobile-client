@@ -72,6 +72,7 @@ class ChatViewModel internal constructor(
     val uiState: StateFlow<ChatUiState>
         field = MutableStateFlow<ChatUiState>(
             ChatUiState(
+                activeConversationId = null,
                 contextLabel = null,
                 messages = emptyList(),
                 pendingQuestion = null,
@@ -353,7 +354,7 @@ class ChatViewModel internal constructor(
 
     private fun onSendChanged(send: ChatSendModel?) {
         send?.conversationId?.let { conversationId ->
-            if (activeConversationId.value == null) activeConversationId.value = conversationId
+            if (activeConversationId.value == null) setActiveConversation(conversationId)
         }
         val pending = send?.takeIf { !it.isAccepted && it.failure == null }?.request?.message
         val hadPendingQuestion = uiState.value.pendingQuestion != null
@@ -471,7 +472,7 @@ class ChatViewModel internal constructor(
     }
 
     private fun onNewConversationClick() {
-        activeConversationId.value = null
+        setActiveConversation(null)
         usedSuggestions = emptySet()
         isDayThreadClaimed = true
         context = null
@@ -505,7 +506,7 @@ class ChatViewModel internal constructor(
 
     private fun openConversation(conversationId: String) {
         val conversation = conversations.firstOrNull { it.id == conversationId }
-        activeConversationId.value = conversationId
+        setActiveConversation(conversationId)
         refreshThreadKey()
         uiState.update { state ->
             state.copy(
@@ -576,6 +577,11 @@ class ChatViewModel internal constructor(
                 hasConversations = conversations.isNotEmpty(),
             )
         }
+    }
+
+    private fun setActiveConversation(conversationId: String?) {
+        activeConversationId.value = conversationId
+        uiState.update { it.copy(activeConversationId = conversationId) }
     }
 
     private fun updateHistory(transform: (ChatHistoryUiState) -> ChatHistoryUiState) {

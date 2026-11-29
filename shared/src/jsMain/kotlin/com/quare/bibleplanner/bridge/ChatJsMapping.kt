@@ -14,7 +14,8 @@ import kotlinx.datetime.number
  * Why: the mapping of ChatPresenter lives in a file that isn't @JsExport, so its helpers stay out of the library's
  * exports (and their names can't clash there).
  */
-internal fun ChatUiState.toJs(): JsChatState = JsChatState(
+internal fun ChatUiState.toJs(history: JsChatHistory): JsChatState = JsChatState(
+    activeConversationId = activeConversationId,
     contextLabel = contextLabel,
     messages = messages.map { message -> message.toJs() }.toTypedArray(),
     pendingQuestion = visiblePendingQuestion,
@@ -29,7 +30,7 @@ internal fun ChatUiState.toJs(): JsChatState = JsChatState(
     isThinking = isThinking,
     isAnswering = isAnswering,
     failure = failure?.toJsKey(),
-    history = history.toJs(),
+    history = history,
 )
 
 private fun ChatMessageUiModel.toJs(): JsChatMessage = JsChatMessage(
@@ -46,7 +47,7 @@ private fun ChatSendFailureModel.toJsKey(): String? = when (this) {
     ChatSendFailureModel.Generic, ChatSendFailureModel.ConversationGone -> "offline"
 }
 
-private fun ChatHistoryUiState.toJs(): JsChatHistory = JsChatHistory(
+internal fun ChatHistoryUiState.toJs(): JsChatHistory = JsChatHistory(
     isOpen = isOpen,
     query = query,
     groups = groups.map { group -> group.toJs() }.toTypedArray(),

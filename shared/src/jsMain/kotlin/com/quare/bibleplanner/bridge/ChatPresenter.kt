@@ -4,6 +4,7 @@ package com.quare.bibleplanner.bridge
 
 import com.quare.bibleplanner.core.model.route.ChatNavRoute
 import com.quare.bibleplanner.core.presentation.bridge.ViewModelHolder
+import com.quare.bibleplanner.feature.chat.presentation.model.ChatHistoryUiState
 import com.quare.bibleplanner.feature.chat.presentation.model.ChatUiAction
 import com.quare.bibleplanner.feature.chat.presentation.model.ChatUiEvent
 import com.quare.bibleplanner.feature.chat.presentation.viewmodel.ChatViewModel
@@ -22,10 +23,12 @@ class JsChatRoute internal constructor(
  * Why: TypeScript can't use the sealed failure, the quota model or the enums, so the chat crosses as plain values.
  * pendingQuestion is the question sent and not yet in the thread (ChatUiState.visiblePendingQuestion); inputMode is
  * "enabled", "cooldown" or "locked"; cooldownSeconds counts down the rate limit's wait; remainingFreeQuestions is null
- * for a Pro user or before the quota loads; failure is "offline" or "rate_limited", null without one or for the free
- * limit, which locks the composer instead.
+ * for a Pro user or before the quota loads; activeConversationId is null for a new conversation the server hasn't
+ * created yet; failure is "offline" or "rate_limited", null without one or for the free limit, which locks the composer
+ * instead.
  */
 class JsChatState internal constructor(
+    val activeConversationId: String?,
     val contextLabel: String?,
     val messages: Array<JsChatMessage>,
     val pendingQuestion: String?,
@@ -106,8 +109,10 @@ class ChatPresenter(
         KoinPlatform.getKoin().get { parametersOf(route.route) }
     }
 
+    private var mappedHistory: Pair<ChatHistoryUiState, JsChatHistory>? = null
+
     fun observeState(onChange: (JsChatState) -> Unit): JsWatch {
-        val watch = holder.viewModel.stateWatcher.observe { state -> onChange(state.toJs()) }
+        val watch = holder.viewModel.stateWatcher.observe { state -> onChange(state.toJs(historyOf(state.history))) }
         return JsWatch(watch::cancel)
     }
 
@@ -203,5 +208,11 @@ class ChatPresenter(
 
     private fun send(event: ChatUiEvent) {
         holder.viewModel.onEvent(event)
+    }
+
+    // Why: an answer's every token changes the state; the same history goes out as the same object, so React skips it.
+    private fun historyOf(history: ChatHistoryUiState): JsChatHistory {
+        mappedHistory?.let { (input, output) -> if (input == history) return output }
+        return history.toJs().also { output -> mappedHistory = history to output }
     }
 }
