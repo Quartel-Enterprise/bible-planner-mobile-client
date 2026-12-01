@@ -88,7 +88,7 @@ private struct ReadContent: View {
                 .frame(maxWidth: Self.readingColumnMaxWidth)
                 .padding(.horizontal, 14)
                 .padding(.bottom, 12)
-                .animation(.snappy, value: model.dayCompletionBanner.map(ObjectIdentifier.init))
+                .animation(.snappy, value: model.dayCompletionBanner.map { ObjectIdentifier($0) })
             }
             .navigationTitle(isTitleShown ? visibleChapterTitle : "")
             .navigationBarTitleDisplayMode(.inline)
