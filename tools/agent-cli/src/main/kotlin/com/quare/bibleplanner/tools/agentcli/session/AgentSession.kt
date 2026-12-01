@@ -14,6 +14,7 @@ import com.quare.bibleplanner.tools.agentcli.catalog.ScreenCatalog
 import com.quare.bibleplanner.tools.agentcli.json.StateEncoder
 import com.quare.bibleplanner.tools.agentcli.log.LogKind
 import com.quare.bibleplanner.tools.agentcli.log.SessionLog
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -101,7 +102,7 @@ class AgentSession(
                     // Why: a shared screen's message reads its copy only as it shows, so the log holds the text.
                     payload = encoder.encode(
                         value = AppSnackbarMessage.Text(
-                            text = message.resolveText(),
+                            text = message.resolveTextOrError(),
                             isDismissible = message.isDismissible,
                         ),
                         maxItems = 0,
@@ -196,5 +197,14 @@ class AgentSession(
             throw error
         }
         entries += created
+    }
+
+    // Why: a copy that fails to load is logged as the error, like the encoder does, instead of ending the collector.
+    private suspend fun AppSnackbarMessage.resolveTextOrError(): String = try {
+        resolveText()
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (error: Exception) {
+        "<error: $error>"
     }
 }

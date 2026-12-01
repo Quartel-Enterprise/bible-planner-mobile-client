@@ -49,7 +49,6 @@ import com.quare.bibleplanner.feature.bibleversion.presentation.PendingBibleUpda
 import com.quare.bibleplanner.feature.daystudy.presentation.component.DayStudyBackgroundGenerationOverlay
 import com.quare.bibleplanner.feature.daystudy.presentation.viewmodel.DayStudyPanelViewModel
 import com.quare.bibleplanner.feature.inappupdate.presentation.InAppUpdateDownloadOverlay
-import com.quare.bibleplanner.ui.utils.ActionCollector
 import com.quare.bibleplanner.ui.utils.LocalIsWideLayout
 import com.quare.bibleplanner.ui.utils.LocalSnackbarHostState
 import com.quare.bibleplanner.ui.utils.bottomPadding
@@ -86,11 +85,17 @@ fun RootAppNavDisplay(modifier: Modifier = Modifier) {
         isForwardEnabled = canNavigateForward,
         onForwardCompleted = appBackStack::navigateForward,
     )
-    ActionCollector(appSnackbarController.messages) { message ->
-        snackbarHostState.showSnackbar(
-            message = message.resolveText(),
-            withDismissAction = message.isDismissible,
-        )
+    /*
+     * Why: collect, not ActionCollector's collectLatest, so a new message waits for the one showing instead of
+     * cancelling it, as AppSnackbarController's queue promises.
+     */
+    LaunchedEffect(appSnackbarController) {
+        appSnackbarController.messages.collect { message ->
+            snackbarHostState.showSnackbar(
+                message = message.resolveText(),
+                withDismissAction = message.isDismissible,
+            )
+        }
     }
     BoxWithConstraints(
         modifier = modifier
