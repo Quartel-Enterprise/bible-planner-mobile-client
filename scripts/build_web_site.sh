@@ -17,10 +17,10 @@ if [ ! -f "$PROJECT_ROOT/local.properties" ]; then
   echo "⚠️ local.properties not found: the site builds with empty keys and can't reach the backend." >&2
 fi
 
-# web/package.json depends on the library's folder (file:), so it has to exist before npm ci.
-(cd "$PROJECT_ROOT" && ./gradlew :shared:jsBrowserProductionLibraryDistribution)
-
 cd "$PROJECT_ROOT/web"
+# web/package.json depends on the library's folder (file:), so it has to exist before npm ci. The
+# shared script runs the Gradle task that builds it, and needs no node_modules.
+npm run shared
 npm ci
 # The typecheck runs as part of the build (tsc -b && vite build).
 npm run build
