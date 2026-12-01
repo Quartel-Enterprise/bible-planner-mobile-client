@@ -11,6 +11,7 @@ import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.DayStudyNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
+import com.quare.bibleplanner.core.model.route.ReleaseNotesNavRoute
 import com.quare.bibleplanner.core.model.route.VerseSelectionNavRoute
 import com.quare.bibleplanner.nativeui.IosNativeSheetEntries
 import com.quare.bibleplanner.nativeui.NativeBottomOverlayHost
@@ -21,9 +22,8 @@ import com.quare.bibleplanner.nativeui.NativeVerseSelectionHost
 
 /*
  * Why: the SwiftUI root builds each route's screen from the same NativeScreenFactory functions as
- * IosNativeEntryProvider, without the Compose entry around it. What that entry still draws for the screen (the day
- * completion banner over the reader, the snackbars kept above the reader's bar and the chat's composer) waits for the
- * root overlays to move to SwiftUI, so those hosts' reports go nowhere here yet.
+ * IosNativeEntryProvider, without the Compose entry around it. A screen with a bar at its bottom (the reader's, the
+ * chat's composer) reports its height through onBottomOverlayHeightChange, so the root keeps its snackbar above it.
  */
 internal class NativeRootScreens(
     private val screenFactory: NativeScreenFactory,
@@ -40,6 +40,7 @@ internal class NativeRootScreens(
         route: NavKey,
         isWide: Boolean,
         onPanelHeightChange: (Double) -> Unit,
+        onBottomOverlayHeightChange: (Double) -> Unit,
     ): NativeScreen? = when (route) {
         is DayNavRoute -> screenFactory.createDayScreen(
             route = route,
@@ -50,7 +51,7 @@ internal class NativeRootScreens(
 
         is ReadNavRoute -> screenFactory.createReadScreen(
             route = route,
-            host = NativeReadHost(),
+            host = NativeReadHost(onBottomBarHeightReported = onBottomOverlayHeightChange),
         )
 
         is ChapterListeningPlayerNavRoute -> screenFactory.createListeningPlayerScreen()
@@ -75,10 +76,12 @@ internal class NativeRootScreens(
 
         is ChatNavRoute -> screenFactory.createChatScreen(
             route = route,
-            host = NativeBottomOverlayHost(),
+            host = NativeBottomOverlayHost(onHeightReported = onBottomOverlayHeightChange),
         )
 
         is CropPhotoNavRoute -> screenFactory.createCropPhotoScreen(route)
+
+        is ReleaseNotesNavRoute -> screenFactory.createReleaseNotesScreen()
 
         else -> sheetEntries.createSheetOrNull(route)
     }

@@ -10,15 +10,28 @@ final class RootEntryRecord {
     private(set) var panelHeight: CGFloat = 0
     /// Whether the root asked its sheet to show, so it asks once per change, as `NativeSheetContent` does.
     var isSheetPresented = false
+    /// The height of a bar at the screen's bottom (the reader's, the chat's composer) in points, measured from the
+    /// window's bottom edge, which the root's snackbar stays above.
+    private(set) var bottomOverlayHeight: CGFloat = 0
     /// Runs when the panel reports a new height, so its page lays it out again.
     var onPanelHeightChange: (() -> Void)?
+    /// Runs when the screen reports a new bottom bar height, so the root moves its snackbar.
+    var onBottomOverlayHeightChange: (() -> Void)?
 
     init(entry: NativeRootEntry, isWide: Bool) {
         self.entry = entry
-        screen = entry.createScreen(isWide: isWide) { [weak self] height in
-            self?.panelHeight = CGFloat(height.doubleValue)
-            self?.onPanelHeightChange?()
-        }
+        screen = entry.createScreen(
+            isWide: isWide,
+            onPanelHeightChange: { [weak self] height in
+                self?.panelHeight = CGFloat(height.doubleValue)
+                self?.onPanelHeightChange?()
+                self?.onBottomOverlayHeightChange?()
+            },
+            onBottomOverlayHeightChange: { [weak self] height in
+                self?.bottomOverlayHeight = CGFloat(height.doubleValue)
+                self?.onBottomOverlayHeightChange?()
+            }
+        )
         // Compose hands every screen that follows the width its first value too (`WideLayoutEffect`).
         wideLayoutAware?.onWideLayoutChange(isWide: isWide)
     }
@@ -61,6 +74,13 @@ final class NativeRootPageController: UIViewController {
     /// Whether this page shows the entry's screen, as its main entry, its study or its panel.
     func shows(_ record: RootEntryRecord) -> Bool {
         main === record || detail === record || panel === record
+    }
+
+    /// How much of the page's bottom its screens cover with a bar or the narrow verse selection panel, which the
+    /// root's snackbar and background study card stay above.
+    var bottomOverlayHeight: CGFloat {
+        let panelHeight = isWide ? 0 : panel?.panelHeight ?? 0
+        return max(main.bottomOverlayHeight, detail?.bottomOverlayHeight ?? 0, panelHeight)
     }
 
     /// The panel takes no back swipe: it closes through its own controls, which clear the selection, so a swipe

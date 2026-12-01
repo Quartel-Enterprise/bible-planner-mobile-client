@@ -38,10 +38,11 @@ interface NativeScreenFactory {
         isWide: Boolean,
     ): NativeWideLayoutScreen
 
+    // Why: the reader opens the chapter study beside itself by the root's width, as the day does.
     fun createReadScreen(
         route: ReadNavRoute,
         host: NativeReadHost,
-    ): NativeReadScreen
+    ): NativeWideLayoutScreen
 
     fun createListeningPlayerScreen(): NativeListeningPlayerScreen
 
@@ -126,6 +127,8 @@ interface NativeScreenFactory {
     fun createInAppUpdateScreen(route: InAppUpdateNavRoute): NativeSheetScreen
 
     fun createAnnotationsScreen(): NativeScreen
+
+    fun createReleaseNotesScreen(): NativeScreen
 
     fun createVerseNoteScreen(route: VerseNoteNavRoute): NativeSheetScreen
 

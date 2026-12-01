@@ -1,0 +1,36 @@
+import SwiftUI
+
+/// The close button a floating bar ends with (the root's snackbar, the reader's day completion banner, the background
+/// study card): a small xmark
+/// with a 44 point target.
+struct FloatingBarCloseButton: View {
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "xmark")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+}
+
+extension View {
+    /// The rounded material a floating bar sits on over the screen, with a soft shadow and a hairline border.
+    func floatingBarBackground(cornerRadius: CGFloat) -> some View {
+        background(
+            RoundedRectangle(cornerRadius: cornerRadius)
+                .fill(.regularMaterial)
+                .shadow(color: .black.opacity(0.18), radius: 10, y: 4)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: cornerRadius)
+                .strokeBorder(Color(.separator).opacity(0.5), lineWidth: 0.5)
+        )
+    }
+}

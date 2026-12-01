@@ -13,7 +13,6 @@ struct iOSApp: App {
     let reviewRequester: StoreKitReviewRequester
     let rewardedAdDataSource: IosRewardedAdDataSource
     let adsConsentDataSource: IosAdsConsentDataSource
-    let releaseNotesScreenFactory: SwiftUIReleaseNotesScreenFactory
     let nativeScreenFactory: SwiftUINativeScreenFactory
 
     init() {
@@ -24,7 +23,6 @@ struct iOSApp: App {
         reviewRequester = StoreKitReviewRequester()
         rewardedAdDataSource = IosRewardedAdDataSource()
         adsConsentDataSource = IosAdsConsentDataSource()
-        releaseNotesScreenFactory = SwiftUIReleaseNotesScreenFactory()
         nativeScreenFactory = SwiftUINativeScreenFactory()
         downloadLiveActivity = BibleDownloadLiveActivity()
         LegacyBibleDownloadSession.cancelLeftoverTasks()
@@ -38,7 +36,6 @@ struct iOSApp: App {
             reviewRequester: reviewRequester,
             rewardedAdDataSource: rewardedAdDataSource,
             adsConsentDataSource: adsConsentDataSource,
-            releaseNotesScreenFactory: releaseNotesScreenFactory,
             nativeScreenFactory: nativeScreenFactory
         )
 
@@ -58,7 +55,6 @@ struct iOSApp: App {
                 reviewRequester: reviewRequester,
                 rewardedAdDataSource: rewardedAdDataSource,
                 adsConsentDataSource: adsConsentDataSource,
-                releaseNotesScreenFactory: releaseNotesScreenFactory,
                 nativeScreenFactory: nativeScreenFactory
             )
             .onOpenURL { url in

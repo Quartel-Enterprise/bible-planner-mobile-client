@@ -24,7 +24,6 @@ import com.quare.bibleplanner.feature.applanguage.di.iosAppLanguageModule
 import com.quare.bibleplanner.feature.bibleversion.domain.InProcessBibleVersionDownloader
 import com.quare.bibleplanner.feature.bibleversion.domain.InProcessBibleVersionDownloaderFacade
 import com.quare.bibleplanner.feature.login.di.iosLoginModule
-import com.quare.bibleplanner.feature.releasenotes.presentation.nativescreen.ReleaseNotesNativeScreenFactory
 import com.quare.bibleplanner.nativeui.IosDayStudyBackgroundOverlay
 import com.quare.bibleplanner.nativeui.IosNativeEntryProvider
 import com.quare.bibleplanner.nativeui.IosNativeTabContentProvider
@@ -59,7 +58,6 @@ fun initializeKoinForIos(
     reviewRequester: IosReviewRequester,
     rewardedAdDataSource: RewardedAdDataSource,
     adsConsentDataSource: AdsConsentDataSource,
-    releaseNotesScreenFactory: ReleaseNotesNativeScreenFactory,
     nativeScreenFactory: NativeScreenFactory,
 ) {
     if (isInitialized) return
@@ -78,7 +76,6 @@ fun initializeKoinForIos(
                     single { rewardedAdDataSource }
                     single { adsConsentDataSource }
                     single { downloadLiveActivity }
-                    single { releaseNotesScreenFactory }
                     single<NativeEntryProvider> { IosNativeEntryProvider(nativeScreenFactory) }
                     single<NativeTabContentProvider> { IosNativeTabContentProvider(nativeScreenFactory) }
                     single<NativeDayStudyBackgroundOverlay> { IosDayStudyBackgroundOverlay(nativeScreenFactory) }
@@ -112,7 +109,6 @@ fun MainViewController(
     reviewRequester: IosReviewRequester,
     rewardedAdDataSource: RewardedAdDataSource,
     adsConsentDataSource: AdsConsentDataSource,
-    releaseNotesScreenFactory: ReleaseNotesNativeScreenFactory,
     nativeScreenFactory: NativeScreenFactory,
 ): UIViewController = ComposeUIViewController(
     configure = {
@@ -124,7 +120,6 @@ fun MainViewController(
             reviewRequester = reviewRequester,
             rewardedAdDataSource = rewardedAdDataSource,
             adsConsentDataSource = adsConsentDataSource,
-            releaseNotesScreenFactory = releaseNotesScreenFactory,
             nativeScreenFactory = nativeScreenFactory,
         )
     },

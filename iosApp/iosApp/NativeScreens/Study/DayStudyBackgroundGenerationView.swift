@@ -90,15 +90,7 @@ struct DayStudyBackgroundGenerationView: View {
         VStack(spacing: 0) {
             if let state = model.state, !jobs.isEmpty {
                 DayStudyBackgroundCard(state: state, strings: strings, onEvent: model.send)
-                    .background(
-                        RoundedRectangle(cornerRadius: cornerRadius)
-                            .fill(.regularMaterial)
-                            .shadow(color: .black.opacity(0.18), radius: 10, y: 4)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: cornerRadius)
-                            .strokeBorder(Color(.separator).opacity(0.5), lineWidth: 0.5)
-                    )
+                    .floatingBarBackground(cornerRadius: cornerRadius)
                     .fixedSize(horizontal: false, vertical: true)
                     .onGeometryChange(for: CGFloat.self) { geometry in
                         geometry.size.height
@@ -163,7 +155,7 @@ private struct DayStudyBackgroundCard: View {
                         .font(.subheadline.weight(.bold))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityAddTraits(.isHeader)
-                    DismissButton(label: strings.text("bg_dismiss_all")) {
+                    FloatingBarCloseButton(label: strings.text("bg_dismiss_all")) {
                         onEvent(DayStudyBackgroundGenerationUiEventOnDismissClick(keys: jobs.map(\.key)))
                     }
                 }
@@ -239,7 +231,7 @@ private struct DayStudyBackgroundJobRow: View {
                     .accessibilityHidden(true)
             }
             if isDone || !isMulti {
-                DismissButton(label: strings.text("bg_dismiss")) {
+                FloatingBarCloseButton(label: strings.text("bg_dismiss")) {
                     onEvent(DayStudyBackgroundGenerationUiEventOnDismissClick(keys: [job.key]))
                 }
             }
@@ -251,24 +243,6 @@ private struct DayStudyBackgroundJobRow: View {
 
     private func open() {
         onEvent(DayStudyBackgroundGenerationUiEventOnOpenClick(job: job))
-    }
-}
-
-/// The small close button the card and each ready row end with.
-private struct DismissButton: View {
-    let label: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: "xmark")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
     }
 }
 
