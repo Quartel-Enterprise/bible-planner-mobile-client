@@ -46,7 +46,10 @@ fun String.highlightText(
     }
 }
 
-private fun String.removeAccents(): String = map { char ->
-    val index = ACCENTED_CHARS.indexOf(char)
-    if (index == -1) char else PLAIN_CHARS[index]
-}.joinToString(separator = "")
+private fun String.removeAccents(): String = String(
+    CharArray(length) { position ->
+        val char = this[position]
+        val index = ACCENTED_CHARS.indexOf(char)
+        if (index == -1) char else PLAIN_CHARS[index]
+    },
+)

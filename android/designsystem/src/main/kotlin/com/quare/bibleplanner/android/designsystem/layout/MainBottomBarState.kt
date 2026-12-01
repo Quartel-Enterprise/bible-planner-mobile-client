@@ -6,9 +6,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -32,6 +34,10 @@ class MainBottomBarState {
     internal fun release(reservation: BottomOverlayReservation) {
         reservations.remove(reservation)
     }
+}
+
+internal class BottomOverlayReservation {
+    var heightPx by mutableFloatStateOf(0f)
 }
 
 val LocalMainBottomBarState = staticCompositionLocalOf { MainBottomBarState() }
@@ -72,10 +78,10 @@ fun ReserveHostedTabBarHeightEffect(extraHeight: () -> Dp = { 0.dp }) {
  */
 @Composable
 fun rememberVisibleHostedTabBarClearancePx(): () -> Float {
-    val hostedTabBarHeightPx = with(LocalDensity.current) { (LocalHostedTabBarHeight.current ?: 0.dp).toPx() }
+    val density = LocalDensity.current
+    val hostedTabBarHeightPx = with(density) { (LocalHostedTabBarHeight.current ?: 0.dp).toPx() }
     val heightOffset = LocalHostedTabBarHeightOffset.current
     val navigationBarInsets = WindowInsets.navigationBars
-    val density = LocalDensity.current
     val currentHeightPx by rememberUpdatedState(hostedTabBarHeightPx)
     return remember(
         heightOffset,

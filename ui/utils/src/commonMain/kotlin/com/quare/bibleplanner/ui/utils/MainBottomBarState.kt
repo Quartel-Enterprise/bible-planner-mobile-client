@@ -49,6 +49,15 @@ fun ReserveBottomOverlayHeightEffect(heightPx: () -> Float) {
     }
 }
 
+internal fun getVisibleBarClearancePx(
+    barHeightPx: Float,
+    heightOffsetPx: Float,
+    navigationBarBottomPx: Float,
+): Float = maxOf(
+    navigationBarBottomPx,
+    (barHeightPx + heightOffsetPx).coerceAtLeast(0f),
+)
+
 /*
  * Why: the reserved height changes on every frame while a bar hides on scroll, so callers read it in the layout
  * phase through this lambda instead of recomposing on each frame.
