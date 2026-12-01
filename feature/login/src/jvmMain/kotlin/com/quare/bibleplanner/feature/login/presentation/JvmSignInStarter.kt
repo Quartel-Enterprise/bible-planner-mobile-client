@@ -6,16 +6,12 @@ import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.Apple
 import io.github.jan.supabase.auth.providers.Google
-import io.github.jan.supabase.compose.auth.composable.NativeSignInState
 
 internal class JvmSignInStarter(
     private val supabaseClient: SupabaseClient,
     private val redirectHtmlSynchronizer: DesktopAuthRedirectHtmlSynchronizer,
 ) : SignInStarter {
-    override suspend fun invoke(
-        provider: LoginProvider,
-        nativeSignInState: NativeSignInState,
-    ): Result<Unit> {
+    override suspend fun invoke(provider: LoginProvider): Result<SignInStart> {
         var capturedError: Throwable? = null
         redirectHtmlSynchronizer.withSyncedRedirectHtml(
             onError = { capturedError = it },
@@ -29,7 +25,7 @@ internal class JvmSignInStarter(
         }
         return capturedError
             ?.let { Result.failure(it) }
-            ?: Result.success(Unit)
+            ?: Result.success(SignInStart.STARTED)
     }
 
     private suspend fun signInWith(provider: LoginProvider) {

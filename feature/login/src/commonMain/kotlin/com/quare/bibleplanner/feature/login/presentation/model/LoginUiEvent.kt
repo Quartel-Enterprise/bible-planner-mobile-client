@@ -5,8 +5,6 @@ import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsPara
 import com.quare.bibleplanner.core.provider.analytics.domain.model.EventAnalytics
 import com.quare.bibleplanner.feature.login.domain.model.LoginProvider
 import com.quare.bibleplanner.ui.utils.presentation.UiEvent
-import io.github.jan.supabase.compose.auth.composable.NativeSignInResult
-import io.github.jan.supabase.compose.auth.composable.NativeSignInState
 
 sealed interface LoginUiEvent : UiEvent {
     data object DismissClick : LoginUiEvent {
@@ -39,7 +37,6 @@ sealed interface LoginUiEvent : UiEvent {
 
     data class SocialLoginClick(
         val provider: LoginProvider,
-        val nativeSignInState: NativeSignInState,
     ) : LoginUiEvent {
         override val analytics: EventAnalytics = EventAnalytics.Track.Automatic(
             name = AnalyticsEventNames.LOGIN_STARTED,
@@ -49,7 +46,7 @@ sealed interface LoginUiEvent : UiEvent {
 
     data class SocialAuthResult(
         val provider: LoginProvider,
-        val result: NativeSignInResult,
+        val result: SocialSignInResult,
     ) : LoginUiEvent {
         override val analytics: EventAnalytics = EventAnalytics.Track.Manual(
             setOf(

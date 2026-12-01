@@ -7,7 +7,9 @@ outside any UI toolkit in `AppBackStack` (`core/model/.../navigation/`), a Koin 
 saved `NavBackStack`; each new composition starts from that saved stack (`MainNavRoute` on a fresh start),
 so a new activity in a process that is still alive doesn't reopen the previous session. Because it lives outside Compose,
 a SwiftUI or React UI can read the same `AppBackStack`: the React web app hosts it through `NavigationPresenter`
-(see [the React web app](native-ui-migration.md#the-react-web-app)). There is no `NavController`.
+(see [the React web app](native-ui-migration.md#the-react-web-app)), and so does the SwiftUI root on iOS through
+`NativeRootNavigation`, laying the entries out with `toRootLayout` (see
+[the SwiftUI root](native-ui-migration.md#the-swiftui-root)). There is no `NavController`.
 
 ### 1. Define a type-safe route in `core/model/src/.../route/`
 

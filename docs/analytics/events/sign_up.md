@@ -8,11 +8,11 @@ Splits the auth funnel's success branch in two: `sign_up` is acquisition, [login
 
 ## When it fires
 
-The social sign-in flow completes successfully — the provider round-trip returns `NativeSignInResult.Success` and Supabase has a session — **and** that session created the account.
+The social sign-in flow completes successfully — the provider round-trip returns `SocialSignInResult.Success` and Supabase has a session — **and** that session created the account.
 
 ## Trigger source
 
-`feature/login/.../LoginViewModel.kt` — `LoginUiEvent.SocialAuthResult` with `NativeSignInResult.Success`, when `IsNewAccount` returns `true`. On the web, when the session appears on the page the provider redirects back to, as described in [login](login.md#trigger-source).
+`feature/login/.../LoginViewModel.kt` — `LoginUiEvent.SocialAuthResult` with `SocialSignInResult.Success`, when `IsNewAccount` returns `true`. On the web, when the session appears on the page the provider redirects back to, as described in [login](login.md#trigger-source).
 
 ## Parameters
 

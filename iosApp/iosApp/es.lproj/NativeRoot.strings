@@ -1,0 +1,5 @@
+/* Strings of the SwiftUI root (NativeRootView): the page shown for a route it can't draw yet. */
+
+"unsupported_route_title" = "Aún no disponible";
+"unsupported_route_message" = "Esta pantalla aún no está disponible en la nueva interfaz.";
+"unsupported_route_close" = "Cerrar";

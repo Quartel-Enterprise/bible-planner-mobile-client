@@ -13,7 +13,7 @@ A sign-in attempt errors out and the login sheet displays an error message. Two 
 `feature/login/.../LoginViewModel.kt` — two trigger points:
 
 - `LoginUiEvent.SocialLoginClick` — `signInStarter` returns failure; the throwable is classified by `ThrowableToLoginErrorMapper`.
-- `LoginUiEvent.SocialAuthResult` — result is `NativeSignInResult.NetworkError` (always `connection`) or `NativeSignInResult.Error` (`google_unavailable` when `IsGoogleCredentialUnavailable` recognizes it, otherwise classified by `ThrowableToLoginErrorMapper`).
+- `LoginUiEvent.SocialAuthResult` — result is `SocialSignInResult.NetworkError` (always `connection`) or `SocialSignInResult.Error` (`google_unavailable` when `IsGoogleCredentialUnavailable` recognizes it, otherwise classified by `ThrowableToLoginErrorMapper`).
 
 ## Parameters
 

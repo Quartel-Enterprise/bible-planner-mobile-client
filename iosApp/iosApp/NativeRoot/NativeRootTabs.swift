@@ -1,0 +1,152 @@
+import Observation
+import Shared
+import SwiftUI
+import UIKit
+
+/// The main route's tabs, mirrored from `MainNavRouteDestination` so each maps to its text and SF Symbol.
+enum RootTab: Hashable {
+    case plans
+    case books
+    case profile
+
+    init?(route: Any) {
+        switch route {
+        case is MainNavRouteDestinationPlans: self = .plans
+        case is MainNavRouteDestinationBooks: self = .books
+        case is MainNavRouteDestinationProfile: self = .profile
+        default: return nil
+        }
+    }
+
+    var destination: any MainNavRouteDestination {
+        switch self {
+        case .plans: MainNavRouteDestinationPlans.shared
+        case .books: MainNavRouteDestinationBooks.shared
+        case .profile: MainNavRouteDestinationProfile.shared
+        }
+    }
+
+    /// The symbols the shared main screen gives the iOS tab bar; the tab bar fills the selected one.
+    var symbol: String {
+        switch self {
+        case .plans: "calendar"
+        case .books: "book"
+        case .profile: "person.crop.circle"
+        }
+    }
+}
+
+struct NativeRootText: LocalizedStringTable {
+    static let table = "NativeRoot"
+
+    let localization: NativeLocalization
+
+    /// Each tab is named by its screen's title, so the tab bar and the screen never disagree.
+    func tabTitle(_ tab: RootTab) -> String {
+        switch tab {
+        case .plans: localization.text("title", table: "ReadingPlan")
+        case .books: localization.text("title", table: "Books")
+        case .profile: localization.text("title", table: "Profile")
+        }
+    }
+}
+
+/// Keeps the main screen's ViewModel and the tabs' screens, each built the first time its tab shows and kept while the
+/// main route stays, as the Compose main screen keeps each tab's entry.
+@Observable
+final class NativeRootTabsModel {
+    private(set) var selected: RootTab = .plans
+
+    @ObservationIgnored private let connection: ViewModelConnection<MainScreenViewModel>
+    @ObservationIgnored private let screenFactory: NativeScreenFactory
+    @ObservationIgnored private let onTabShown: (RootTab) -> Void
+    @ObservationIgnored private var screens: [RootTab: any NativeScreen] = [:]
+
+    init(screenFactory: NativeScreenFactory, onTabShown: @escaping (RootTab) -> Void) {
+        self.screenFactory = screenFactory
+        self.onTabShown = onTabShown
+        connection = ViewModelConnection { try NativeViewModels.shared.createMain() }
+        connection.watch { viewModel in
+            [
+                viewModel.actionWatcher.observe { [weak self] action in
+                    guard let switchTab = action as? MainScreenUiActionNavigateToBottomRoute,
+                          let tab = RootTab(route: switchTab.route) else { return }
+                    self?.show(tab)
+                },
+            ]
+        }
+        onTabShown(selected)
+    }
+
+    /// A tap on a tab: it shows at once, and the ViewModel tracks the click and confirms the switch.
+    func select(_ tab: RootTab) {
+        show(tab)
+        connection.viewModel?.onEvent(event: MainScreenUiEventBottomNavItemClicked(route: tab.destination))
+    }
+
+    func screen(for tab: RootTab) -> any NativeScreen {
+        if let screen = screens[tab] { return screen }
+        let screen: any NativeScreen
+        switch tab {
+        case .plans: screen = screenFactory.createReadingPlanScreen()
+        case .books: screen = screenFactory.createBooksScreen()
+        case .profile: screen = screenFactory.createProfileScreen()
+        }
+        screens[tab] = screen
+        return screen
+    }
+
+    func clear() {
+        screens.values.forEach { $0.dispose() }
+        screens = [:]
+        connection.clear()
+    }
+
+    private func show(_ tab: RootTab) {
+        guard tab != selected else { return }
+        selected = tab
+        onTabShown(tab)
+    }
+}
+
+/// The main route drawn by SwiftUI: the system tab bar over the tabs' SwiftUI screens.
+struct NativeRootTabsView: View {
+    let model: NativeRootTabsModel
+    @State private var localization = NativeLocalization.current()
+
+    var body: some View {
+        let strings = NativeRootText(localization: localization)
+        TabView(selection: selection) {
+            tab(.plans, strings: strings)
+            tab(.books, strings: strings)
+            tab(.profile, strings: strings)
+        }
+        .followingAppLanguage($localization)
+    }
+
+    private func tab(_ tab: RootTab, strings: NativeRootText) -> some TabContent<RootTab> {
+        SwiftUI.Tab(strings.tabTitle(tab), systemImage: tab.symbol, value: tab) {
+            NativeTabScreenView(tab: tab, model: model)
+                .ignoresSafeArea()
+        }
+    }
+
+    private var selection: Binding<RootTab> {
+        Binding(
+            get: { model.selected },
+            set: { tab in model.select(tab) }
+        )
+    }
+}
+
+/// Hosts a tab's screen, built when its view is first needed; the model keeps and disposes it.
+private struct NativeTabScreenView: UIViewControllerRepresentable {
+    let tab: RootTab
+    let model: NativeRootTabsModel
+
+    func makeUIViewController(context: Context) -> UIViewController {
+        model.screen(for: tab).viewController
+    }
+
+    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+}

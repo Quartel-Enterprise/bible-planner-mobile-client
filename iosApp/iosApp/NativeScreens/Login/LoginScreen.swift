@@ -10,8 +10,11 @@ final class LoginScreenModel {
     /// Set once "Not now" or a swipe closes the sheet, so a second one doesn't pop another route.
     private(set) var isClosing = false
 
-    @ObservationIgnored private var signIn: NativeLoginSignIn? = nil
     @ObservationIgnored private let notifiesResult: Bool
+    /// Starts the native sign-in from the states Kotlin remembers in the login entry's composition.
+    @ObservationIgnored private var signInLauncher: NativeSignInLauncher? = nil
+    /// A provider the ViewModel asked to start before the launcher arrived, started as soon as it does.
+    @ObservationIgnored private var pendingProvider: LoginProvider? = nil
     @ObservationIgnored private let connection = ViewModelConnection<LoginViewModel> {
         try NativeViewModels.shared.createLogin()
     }
@@ -26,22 +29,21 @@ final class LoginScreenModel {
         }
     }
 
-    /// The sign-in states Kotlin remembers in the login entry's composition, ready once that entry composes.
-    func onSignInReady(_ signIn: NativeLoginSignIn) {
-        self.signIn = signIn
-    }
-
     func start(_ provider: LoginProvider) {
         // The ViewModel marks the provider as loading as soon as it gets the click, so a second tap is dropped. Read
         // from the ViewModel itself: the watched copy arrives a moment later, and a quick second tap would pass it.
         let current = connection.viewModel?.state.value as? LoginUiState
-        guard !isClosing,
-              current?.loadingProvider != provider,
-              let event = signIn?.createClickEvent(provider: provider)
-        else {
-            return
+        guard !isClosing, current?.loadingProvider != provider else { return }
+        // The ViewModel answers with StartNativeSignIn, which starts the flow through the entry's launcher.
+        send(LoginUiEventSocialLoginClick(provider: provider))
+    }
+
+    func onSignInReady(_ launcher: NativeSignInLauncher) {
+        signInLauncher = launcher
+        if let provider = pendingProvider {
+            pendingProvider = nil
+            launcher.start(provider: provider)
         }
-        send(event)
     }
 
     func close(with event: LoginUiEvent) {
@@ -65,6 +67,14 @@ final class LoginScreenModel {
     /// The sheet closes as soon as the user signs in, so the success shows over whatever stays on screen, native sheets
     /// included. A failure keeps the sheet open, which already shows the error.
     private func handle(_ action: LoginUiAction) {
+        if let start = action as? LoginUiActionStartNativeSignIn {
+            if let signInLauncher {
+                signInLauncher.start(provider: start.provider)
+            } else {
+                pendingProvider = start.provider
+            }
+            return
+        }
         guard notifiesResult,
               let notify = action as? LoginUiActionNotifyLoginResult,
               LoginResultKind(notify.message) == .success else { return }
@@ -73,7 +83,7 @@ final class LoginScreenModel {
     }
 }
 
-/// The login sheet, which Kotlin hands the sign-in states it remembers and the results they report.
+/// The login sheet, which Kotlin hands the launcher of the native sign-in its entry remembers and the results it reports.
 final class SwiftUILoginScreen: SwiftUISheetScreen, NativeLoginScreen {
     private let model: LoginScreenModel
 
@@ -92,8 +102,8 @@ final class SwiftUILoginScreen: SwiftUISheetScreen, NativeLoginScreen {
         )
     }
 
-    func onSignInReady(signIn: NativeLoginSignIn) {
-        model.onSignInReady(signIn)
+    func onSignInReady(launcher: NativeSignInLauncher) {
+        model.onSignInReady(launcher)
     }
 
     func onSignInResult(event: LoginUiEvent) {

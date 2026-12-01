@@ -13,9 +13,7 @@ import com.quare.bibleplanner.feature.login.presentation.model.LoginResultMessag
 import com.quare.bibleplanner.feature.login.presentation.model.LoginUiAction
 import com.quare.bibleplanner.feature.login.presentation.model.LoginUiEvent
 import com.quare.bibleplanner.feature.login.presentation.model.LoginUiState
-import io.github.jan.supabase.compose.auth.composable.NativeSignInResult
-import io.github.jan.supabase.compose.auth.composable.NativeSignInState
-import io.github.jan.supabase.compose.auth.composable.SignInResultData
+import com.quare.bibleplanner.feature.login.presentation.model.SocialSignInResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,8 +34,6 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class LoginViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
-    private val supabaseClient = createTestSupabaseClient()
-    private val nativeSignInState = NativeSignInState(supabaseClient.defaultSerializer)
     private val credentialUnavailableException = IllegalStateException("no credential")
     private lateinit var viewModel: LoginViewModel
     private lateinit var authenticatedUserId: MutableStateFlow<String?>
@@ -184,7 +180,7 @@ internal class LoginViewModelTest {
             prepareScenario()
 
             // When
-            viewModel.onEvent(LoginUiEvent.SocialLoginClick(LoginProvider.APPLE, nativeSignInState))
+            viewModel.onEvent(LoginUiEvent.SocialLoginClick(LoginProvider.APPLE))
 
             // Then
             assertEquals(LoginProvider.APPLE, viewModel.state.value.loadingProvider)
@@ -196,13 +192,43 @@ internal class LoginViewModelTest {
         }
 
     @Test
+    fun `GIVEN a native sign in WHEN clicking a provider THEN asks the sheet to start the provider flow`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(signInResult = Result.success(SignInStart.IN_UI))
+
+            // When
+            viewModel.onEvent(LoginUiEvent.SocialLoginClick(LoginProvider.GOOGLE))
+
+            // Then
+            assertEquals(LoginProvider.GOOGLE, viewModel.state.value.loadingProvider)
+            assertEquals(
+                listOf<LoginUiAction>(LoginUiAction.StartNativeSignIn(LoginProvider.GOOGLE)),
+                actions,
+            )
+        }
+
+    @Test
+    fun `GIVEN a browser sign in WHEN clicking a provider THEN asks the sheet for nothing`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario(signInResult = Result.success(SignInStart.STARTED))
+
+        // When
+        viewModel.onEvent(LoginUiEvent.SocialLoginClick(LoginProvider.APPLE))
+
+        // Then
+        assertEquals(LoginProvider.APPLE, viewModel.state.value.loadingProvider)
+        assertTrue(actions.isEmpty())
+    }
+
+    @Test
     fun `GIVEN the sign in flow cannot start WHEN clicking a provider THEN stops loading and shows the error`() =
         runTest(testDispatcher) {
             // Given
             prepareScenario(signInResult = Result.failure(IllegalStateException("boom")))
 
             // When
-            viewModel.onEvent(LoginUiEvent.SocialLoginClick(LoginProvider.GOOGLE, nativeSignInState))
+            viewModel.onEvent(LoginUiEvent.SocialLoginClick(LoginProvider.GOOGLE))
 
             // Then
             assertNull(viewModel.state.value.loadingProvider)
@@ -226,7 +252,7 @@ internal class LoginViewModelTest {
             viewModel.onEvent(
                 LoginUiEvent.SocialAuthResult(
                     provider = LoginProvider.GOOGLE,
-                    result = NativeSignInResult.Success(SignInResultData.Google()),
+                    result = SocialSignInResult.Success,
                 ),
             )
 
@@ -246,13 +272,13 @@ internal class LoginViewModelTest {
         runTest(testDispatcher) {
             // Given
             prepareScenario(isNewAccount = false)
-            viewModel.onEvent(LoginUiEvent.SocialLoginClick(LoginProvider.APPLE, nativeSignInState))
+            viewModel.onEvent(LoginUiEvent.SocialLoginClick(LoginProvider.APPLE))
 
             // When
             viewModel.onEvent(
                 LoginUiEvent.SocialAuthResult(
                     provider = LoginProvider.APPLE,
-                    result = NativeSignInResult.Success(SignInResultData.Apple()),
+                    result = SocialSignInResult.Success,
                 ),
             )
 
@@ -269,13 +295,13 @@ internal class LoginViewModelTest {
         runTest(testDispatcher) {
             // Given
             prepareScenario()
-            viewModel.onEvent(LoginUiEvent.SocialLoginClick(LoginProvider.GOOGLE, nativeSignInState))
+            viewModel.onEvent(LoginUiEvent.SocialLoginClick(LoginProvider.GOOGLE))
 
             // When
             viewModel.onEvent(
                 LoginUiEvent.SocialAuthResult(
                     provider = LoginProvider.GOOGLE,
-                    result = NativeSignInResult.ClosedByUser,
+                    result = SocialSignInResult.ClosedByUser,
                 ),
             )
 
@@ -298,7 +324,7 @@ internal class LoginViewModelTest {
         viewModel.onEvent(
             LoginUiEvent.SocialAuthResult(
                 provider = LoginProvider.GOOGLE,
-                result = NativeSignInResult.NetworkError("offline"),
+                result = SocialSignInResult.NetworkError,
             ),
         )
 
@@ -325,8 +351,7 @@ internal class LoginViewModelTest {
             viewModel.onEvent(
                 LoginUiEvent.SocialAuthResult(
                     provider = LoginProvider.APPLE,
-                    result = NativeSignInResult.Error(
-                        message = "failed",
+                    result = SocialSignInResult.Error(
                         exception = IllegalStateException("Error getting user email from external provider"),
                     ),
                 ),
@@ -353,8 +378,7 @@ internal class LoginViewModelTest {
             viewModel.onEvent(
                 LoginUiEvent.SocialAuthResult(
                     provider = LoginProvider.GOOGLE,
-                    result = NativeSignInResult.Error(
-                        message = "failed",
+                    result = SocialSignInResult.Error(
                         exception = credentialUnavailableException,
                     ),
                 ),
@@ -414,7 +438,7 @@ internal class LoginViewModelTest {
             viewModel.stateWatcher.observe { states += it }
 
             // When
-            viewModel.onEvent(LoginUiEvent.SocialLoginClick(LoginProvider.GOOGLE, nativeSignInState))
+            viewModel.onEvent(LoginUiEvent.SocialLoginClick(LoginProvider.GOOGLE))
 
             // Then
             assertEquals(listOf(null, LoginProvider.GOOGLE), states.map { it.loadingProvider })
@@ -432,7 +456,7 @@ internal class LoginViewModelTest {
             viewModel.onEvent(
                 LoginUiEvent.SocialAuthResult(
                     provider = LoginProvider.GOOGLE,
-                    result = NativeSignInResult.Success(SignInResultData.Google()),
+                    result = SocialSignInResult.Success,
                 ),
             )
 
@@ -447,8 +471,7 @@ internal class LoginViewModelTest {
         viewModel.onEvent(
             LoginUiEvent.SocialAuthResult(
                 provider = LoginProvider.GOOGLE,
-                result = NativeSignInResult.Error(
-                    message = "failed",
+                result = SocialSignInResult.Error(
                     exception = credentialUnavailableException,
                 ),
             ),
@@ -456,7 +479,7 @@ internal class LoginViewModelTest {
     }
 
     private fun TestScope.prepareScenario(
-        signInResult: Result<Unit> = Result.success(Unit),
+        signInResult: Result<SignInStart> = Result.success(SignInStart.STARTED),
         isNewAccount: Boolean = false,
         pendingRedirectProvider: LoginProvider? = null,
     ) {
@@ -469,13 +492,12 @@ internal class LoginViewModelTest {
             backgroundScope.launch { navigator.commands.collect { collected += it } }
         }
         viewModel = LoginViewModel(
-            signInStarter = { _, _ -> signInResult },
+            signInStarter = { signInResult },
             throwableToLoginErrorMapper = ThrowableToLoginErrorMapper(),
             isGoogleCredentialUnavailable = { error -> error === credentialUnavailableException },
             addGoogleAccountLauncher = { addGoogleAccountLaunches++ },
             isNewAccount = { isNewAccount },
             navigator = navigator,
-            supabaseClient = supabaseClient,
             observeAuthenticatedUserId = { authenticatedUserId },
             uiStateFactory = LoginUiStateFactory(Platform.Android),
             pendingRedirectSignIn = FakePendingRedirectSignIn(pendingRedirectProvider),

@@ -94,6 +94,8 @@ platform after each one.
    removes it: what the shared root still provides (`LocalIsWideLayout`, `LocalSharedTransitionScope`, the sheet
    exit animation, the bottom overlay reservation) and `TrackedViewModel` stay in `:ui:utils` until the Android
    root is native.
+   On iOS it starts with a SwiftUI root that draws the shared back stack without Compose, selectable next to the
+   Compose root until it draws everything the Compose root does (see [The SwiftUI root](#the-swiftui-root)).
 
 Shared repositories for what Bible Planner and Blitz Split have in common come after step 4.
 
@@ -234,6 +236,58 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   opened from a row's swipe actions or context menu, so the row actions toggle (`OnConversationActionsToggle`), which
   only expands the Compose row, never comes from iOS. History section months come from the system calendar
   (`RelativeDateText.monthName`).
+
+### The SwiftUI root
+
+`ContentView` picks the root that draws the app on iOS (`AppRootKind`): the Compose root (`MainViewController`,
+the default) or the SwiftUI root (`NativeRootView`), which the `-useSwiftUIRoot YES` launch argument selects. Only
+one of them runs, since only one host per process follows the `Navigator`'s commands.
+
+The SwiftUI root draws the same `AppBackStack` with the same SwiftUI screens, without the Compose entries around them:
+
+- `NativeRootNavigation` (`:shared` `iosMain`, `nativeui.root`) is the iOS analogue of `RootAppNavDisplay` and the
+  web's `NavigationPresenter`: it has `AppBackStack` follow the commands and tracks each destination through the same
+  `hostBackStack` (`:shared` `commonMain`) as the web, tracks each tab switch (not on the back stack), takes the root's width (`onWideLayoutChange`, wider than 700 points as in
+  Compose, so a day or reader opened wide gets its study companion and a narrowed window drops it), and publishes a
+  `NativeRootState` through `stateWatcher`. Each back stack entry is a `NativeRootEntry` that keeps its identity
+  while its route stays, so Swift never sees a `NavKey`; `createScreen` builds its screen with the same
+  `NativeScreenFactory` functions as `IosNativeEntryProvider` (`NativeRootScreens`).
+- The state's layout comes from `toRootLayout` (`:core:model`), which lays the entries out as the Compose scene
+  strategies do: overlays (the sheet and dialog routes, shown only while nothing but overlays is above them, as
+  `NativeSheetContent` decides, so the listening player, which isn't a native sheet, hides the sheets below it) over
+  pages pushed one over another; on wide windows a page holds the day or the
+  reader with its study beside it (`StudyPanelScene`), and the verse selection panel joins its reader's page, over
+  its bottom on narrow windows and in the study's place on wide ones (`VerseSelectionScene`).
+- `NativeRootController` (`iosApp/NativeRoot`) shows the pages in a `UINavigationController` with its bar hidden,
+  since every screen brings its own navigation bar in a `UINavigationController`, which neither a SwiftUI
+  `NavigationStack` nor another navigation controller can push. A page (`NativeRootPageController`) lays out the
+  two panes with the divider the user drags (the share is `DayStudyPanelViewModel`'s, as in Compose) and sizes the
+  narrow panel to the height it reports (`NativeVerseSelectionHost`). The sheets present themselves through their
+  `NativeSheetScreen` (`present(host:popRoute:)` and `dismissSheet()`), and the listening player from its
+  point-sized view, as in the Compose root. Each screen is disposed once its entry leaves the back stack and its
+  page has slid away.
+- A back swipe the user finishes (an interactive pop, never a page count that differs) pops a page in UIKit and tells
+  `NativeRootNavigation.navigateBack()`, so the shared stack stays the
+  source of truth (the study beside a day leaves with it); a page with the verse selection panel takes no back
+  swipe, since the shared stack would only drop the panel.
+- The main route is a SwiftUI `TabView` (`NativeRootTabsView`) over the tabs' SwiftUI screens, each built the first
+  time its tab shows; a tap goes through `MainScreenViewModel` as in Compose, which tracks it.
+- `NativeAppSession` does what `AppRoot` does besides drawing: `AppViewModel` starts the app's content, follows the
+  foreground and background, and gives the theme the window follows.
+
+What still needs the Compose root, and moves to the SwiftUI root before it becomes the default:
+
+- The root overlays: the snackbar (`AppSnackbarController`, which `NativeSnackbar` and `NativeMessage` show
+  through), with the heights the reader's bar and the chat's composer reserve (`NativeReadHost`,
+  `NativeBottomOverlayHost`); the day completion banner over the reader (`RootDayCompletionBanner`); the pending
+  Bible updates prompt (`PendingBibleUpdatesPromptOverlay`); the background day study card
+  (`IosDayStudyBackgroundOverlay`, `NativeOverlayCardHost`); and the in-app update download progress
+  (`InAppUpdateDownloadOverlay`).
+- The login sheet, whose sign-in states compose-auth only starts from a composition (`NativeLoginContent`), and the
+  release notes screen, which `ReleaseNotesNativeRoot` still hosts in Compose. The SwiftUI root shows a page the user
+  can close for these routes (`UnsupportedRouteView`).
+- The profile tab's avatar in the tab bar (`NativeTabBarAvatarEffect`), going back to the first tab with the
+  forward history `NavTabState` keeps, and the pointer's back and forward buttons.
 
 ### Making a screen reachable from React
 
@@ -430,7 +484,7 @@ placeholder, but every click sends its `UiEvent`, so analytics stay the same.
 The login and paywall routes are drawn too. The login sheet (`src/features/login`, over `LoginPresenter`) is a
 `SheetDialog` with a button per provider, the last try's error, the terms and Not now. The web graph's sign-in starter
 (`WebSignInStarter`) sends the page to the provider's OAuth page through Supabase and back to the site, as the Compose
-web app does, so the click event's compose-auth `NativeSignInState` is a fresh one the presenter makes, and no native
+web app does, so the click event carries only the provider, and no native
 sign-in result ever reaches the page: the Google account dialog and the result snackbar the other UIs show never
 appear on the web. The login warning (`src/features/login-warning`) and the login sync nudge
 (`src/features/login-sync-nudge`, with its don't show again checkbox) are alert dialogs, drawn like the delete notes one
@@ -505,9 +559,13 @@ system alerts with the `.dialog` style below, and the login sync nudge and the p
 (`LoginWarningNavRoute`) is matched by type in `IosNativeSheetEntries.findScreenFactoryOrNull`, since each one is a
 new key.
 compose-auth starts a native sign-in only from a state remembered in a composition, so the login entry
-(`NativeLoginContent`) remembers the Google and Apple states in the Compose root with `rememberNativeLoginSignIn`
-(`:feature:login` `iosMain`) and hands them to the SwiftUI sheet (`NativeLoginScreen`), which sends the click event
-`NativeLoginSignIn.createClickEvent` builds and every result to the `LoginViewModel`. Sign in with Apple is Apple's
+(`NativeLoginContent`) remembers the Google and Apple states in the Compose root with `rememberNativeSignInLauncher`
+(`:feature:login` `mobileMain`) and hands the SwiftUI sheet (`NativeLoginScreen`) their `NativeSignInLauncher`. The
+sheet sends `LoginUiEvent.SocialLoginClick(provider)`; on Android and iOS the sign-in starter answers `IN_UI`, so the
+`LoginViewModel` sends `LoginUiAction.StartNativeSignIn(provider)`, which the sheet that owns the states (the SwiftUI
+one through the launcher, the Compose ones directly) starts, and each result comes back as a `SocialAuthResult`. The
+login API names no compose-auth type (`SocialSignInResult` is the app's own), so compose-auth stays in the Android
+and iOS source sets of `:feature:login` and `:core:provider:supabase`, which install it with `installNativeSignIn`. Sign in with Apple is Apple's
 own `ASAuthorizationAppleIDButton` starting that shared flow. The login entry stays composed until the sheet has slid
 away (`SheetExitAnimationEffect` waiting on `dismissSheet(onDismissed:)`), so a result that arrives as the route pops
 still reaches the ViewModel. A message that outlives its sheet (the login success) shows as a system alert from a window
