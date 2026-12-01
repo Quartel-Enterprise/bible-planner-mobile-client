@@ -6,12 +6,10 @@ import com.quare.bibleplanner.feature.login.presentation.NativeSignInStarter
 import com.quare.bibleplanner.feature.login.presentation.NoPendingRedirectSignIn
 import com.quare.bibleplanner.feature.login.presentation.PendingRedirectSignIn
 import com.quare.bibleplanner.feature.login.presentation.SignInStarter
-import org.koin.core.module.dsl.factoryOf
-import org.koin.dsl.bind
 import org.koin.dsl.module
 
 val iosLoginModule = module {
-    factoryOf(::NativeSignInStarter).bind<SignInStarter>()
+    factory<SignInStarter> { NativeSignInStarter }
     factory<PendingRedirectSignIn> { NoPendingRedirectSignIn }
     factory<IsGoogleCredentialUnavailable> { IsGoogleCredentialUnavailable { false } }
     factory<AddGoogleAccountLauncher> { AddGoogleAccountLauncher { } }

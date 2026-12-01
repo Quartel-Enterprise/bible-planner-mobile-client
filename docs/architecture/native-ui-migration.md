@@ -493,11 +493,12 @@ system alerts with the `.dialog` style below, and the login sync nudge and the p
 (`LoginWarningNavRoute`) is matched by type in `IosNativeSheetEntries.findScreenFactoryOrNull`, since each one is a
 new key.
 compose-auth starts a native sign-in only from a state remembered in a composition, so the login entry
-(`NativeLoginContent`) composes `NativeSignInEffect` (`:feature:login` `mobileMain`) in the Compose root. It registers
-how to start the Google and Apple flows in `NativeSignInFlows`, which the `LoginViewModel`'s sign-in starter
-(`NativeSignInStarter`) starts, and hands each result to the SwiftUI sheet (`NativeLoginScreen`) as a
-`SocialAuthResult`. The sheet sends `LoginUiEvent.SocialLoginClick(provider)` and every result to the `LoginViewModel`:
-the login API names no compose-auth type (`SocialSignInResult` is the app's own), so compose-auth stays in the Android
+(`NativeLoginContent`) remembers the Google and Apple states in the Compose root with `rememberNativeSignInLauncher`
+(`:feature:login` `mobileMain`) and hands the SwiftUI sheet (`NativeLoginScreen`) their `NativeSignInLauncher`. The
+sheet sends `LoginUiEvent.SocialLoginClick(provider)`; on Android and iOS the sign-in starter answers `IN_UI`, so the
+`LoginViewModel` sends `LoginUiAction.StartNativeSignIn(provider)`, which the sheet that owns the states (the SwiftUI
+one through the launcher, the Compose ones directly) starts, and each result comes back as a `SocialAuthResult`. The
+login API names no compose-auth type (`SocialSignInResult` is the app's own), so compose-auth stays in the Android
 and iOS source sets of `:feature:login` and `:core:provider:supabase`, which install it with `installNativeSignIn`. Sign in with Apple is Apple's
 own `ASAuthorizationAppleIDButton` starting that shared flow. The login entry stays composed until the sheet has slid
 away (`SheetExitAnimationEffect` waiting on `dismissSheet(onDismissed:)`), so a result that arrives as the route pops

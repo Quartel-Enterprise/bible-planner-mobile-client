@@ -192,6 +192,36 @@ internal class LoginViewModelTest {
         }
 
     @Test
+    fun `GIVEN a native sign in WHEN clicking a provider THEN asks the sheet to start the provider flow`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(signInResult = Result.success(SignInStart.IN_UI))
+
+            // When
+            viewModel.onEvent(LoginUiEvent.SocialLoginClick(LoginProvider.GOOGLE))
+
+            // Then
+            assertEquals(LoginProvider.GOOGLE, viewModel.state.value.loadingProvider)
+            assertEquals(
+                listOf<LoginUiAction>(LoginUiAction.StartNativeSignIn(LoginProvider.GOOGLE)),
+                actions,
+            )
+        }
+
+    @Test
+    fun `GIVEN a browser sign in WHEN clicking a provider THEN asks the sheet for nothing`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario(signInResult = Result.success(SignInStart.STARTED))
+
+        // When
+        viewModel.onEvent(LoginUiEvent.SocialLoginClick(LoginProvider.APPLE))
+
+        // Then
+        assertEquals(LoginProvider.APPLE, viewModel.state.value.loadingProvider)
+        assertTrue(actions.isEmpty())
+    }
+
+    @Test
     fun `GIVEN the sign in flow cannot start WHEN clicking a provider THEN stops loading and shows the error`() =
         runTest(testDispatcher) {
             // Given
@@ -449,7 +479,7 @@ internal class LoginViewModelTest {
     }
 
     private fun TestScope.prepareScenario(
-        signInResult: Result<Unit> = Result.success(Unit),
+        signInResult: Result<SignInStart> = Result.success(SignInStart.STARTED),
         isNewAccount: Boolean = false,
         pendingRedirectProvider: LoginProvider? = null,
     ) {

@@ -73,19 +73,24 @@ class LoginViewModel internal constructor(
                     )
                 }
                 viewModelScope.launch {
-                    signInStarter(uiEvent.provider).onFailure { throwable ->
-                        val error = throwableToLoginErrorMapper(throwable)
-                        trackLoginFailed(
-                            provider = uiEvent.provider,
-                            reason = error.reasonParam,
-                        )
-                        state.update {
-                            it.copy(
-                                loadingProvider = null,
-                                error = error,
+                    signInStarter(uiEvent.provider)
+                        .onSuccess { start ->
+                            if (start == SignInStart.IN_UI) {
+                                uiAction.emit(LoginUiAction.StartNativeSignIn(uiEvent.provider))
+                            }
+                        }.onFailure { throwable ->
+                            val error = throwableToLoginErrorMapper(throwable)
+                            trackLoginFailed(
+                                provider = uiEvent.provider,
+                                reason = error.reasonParam,
                             )
+                            state.update {
+                                it.copy(
+                                    loadingProvider = null,
+                                    error = error,
+                                )
+                            }
                         }
-                    }
                 }
             }
 

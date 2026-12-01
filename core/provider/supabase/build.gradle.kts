@@ -82,11 +82,20 @@ kotlin {
         iosSimulatorArm64Main {
             dependsOn(iosMain.get())
         }
-        webMain.dependencies {
-            implementation(libs.ktor.client.js)
+        val nonMobileMain = create("nonMobileMain") {
+            dependsOn(commonMain.get())
         }
-        jvmMain.dependencies {
-            implementation(libs.ktor.client.cio)
+        webMain {
+            dependsOn(nonMobileMain)
+            dependencies {
+                implementation(libs.ktor.client.js)
+            }
+        }
+        jvmMain {
+            dependsOn(nonMobileMain)
+            dependencies {
+                implementation(libs.ktor.client.cio)
+            }
         }
     }
 

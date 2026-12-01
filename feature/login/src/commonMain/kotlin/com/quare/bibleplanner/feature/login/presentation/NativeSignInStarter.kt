@@ -1,6 +1,5 @@
 package com.quare.bibleplanner.feature.login.presentation
 
-import com.quare.bibleplanner.core.utils.suspendRunCatching
 import com.quare.bibleplanner.feature.login.domain.model.LoginProvider
 
 /*
@@ -8,10 +7,6 @@ import com.quare.bibleplanner.feature.login.domain.model.LoginProvider
  * project's Site URL instead of the app, so desktop uses JvmSignInStarter. Android has
  * no native Apple sign-in and falls back to OAuth in a Custom Tab.
  */
-internal class NativeSignInStarter(
-    private val nativeSignInFlows: NativeSignInFlows,
-) : SignInStarter {
-    override suspend fun invoke(provider: LoginProvider): Result<Unit> = suspendRunCatching {
-        nativeSignInFlows.start(provider)
-    }
+internal object NativeSignInStarter : SignInStarter {
+    override suspend fun invoke(provider: LoginProvider): Result<SignInStart> = Result.success(SignInStart.IN_UI)
 }

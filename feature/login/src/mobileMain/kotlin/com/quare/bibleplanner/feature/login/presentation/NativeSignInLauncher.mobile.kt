@@ -1,7 +1,7 @@
 package com.quare.bibleplanner.feature.login.presentation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import com.quare.bibleplanner.feature.login.domain.model.LoginProvider
 import com.quare.bibleplanner.feature.login.presentation.model.LoginUiEvent
 import com.quare.bibleplanner.feature.login.presentation.model.SocialSignInResult
@@ -14,9 +14,8 @@ import io.github.jan.supabase.compose.auth.composeAuth
 import org.koin.compose.koinInject
 
 @Composable
-actual fun NativeSignInEffect(onResult: (LoginUiEvent) -> Unit) {
+actual fun rememberNativeSignInLauncher(onResult: (LoginUiEvent) -> Unit): NativeSignInLauncher {
     val composeAuth = koinInject<SupabaseClient>().composeAuth
-    val nativeSignInFlows = koinInject<NativeSignInFlows>()
     val googleSignInState = composeAuth.rememberSignInWithGoogle(
         onResult = { result -> onResult(result.toAuthResultEvent(LoginProvider.GOOGLE)) },
         type = GoogleDialogType.BOTTOM_SHEET,
@@ -24,13 +23,13 @@ actual fun NativeSignInEffect(onResult: (LoginUiEvent) -> Unit) {
     val appleSignInState = composeAuth.rememberSignInWithApple(
         onResult = { result -> onResult(result.toAuthResultEvent(LoginProvider.APPLE)) },
     )
-    DisposableEffect(nativeSignInFlows, googleSignInState, appleSignInState) {
-        val flows = mapOf<LoginProvider, suspend () -> Unit>(
-            LoginProvider.GOOGLE to { googleSignInState.startFlow() },
-            LoginProvider.APPLE to { appleSignInState.startFlow() },
-        )
-        nativeSignInFlows.register(flows)
-        onDispose { nativeSignInFlows.unregister(flows) }
+    return remember(googleSignInState, appleSignInState) {
+        NativeSignInLauncher { provider ->
+            when (provider) {
+                LoginProvider.GOOGLE -> googleSignInState.startFlow()
+                LoginProvider.APPLE -> appleSignInState.startFlow()
+            }
+        }
     }
 }
 

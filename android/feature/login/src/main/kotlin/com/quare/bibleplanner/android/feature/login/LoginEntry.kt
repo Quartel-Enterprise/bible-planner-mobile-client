@@ -11,10 +11,10 @@ import com.quare.bibleplanner.android.designsystem.theme.ExpressiveTheme
 import com.quare.bibleplanner.core.model.route.LoginNavRoute
 import com.quare.bibleplanner.core.model.route.getSheetPane
 import com.quare.bibleplanner.feature.login.presentation.LoginViewModel
-import com.quare.bibleplanner.feature.login.presentation.NativeSignInEffect
 import com.quare.bibleplanner.feature.login.presentation.model.LoginResultMessage
 import com.quare.bibleplanner.feature.login.presentation.model.LoginUiAction
 import com.quare.bibleplanner.feature.login.presentation.model.LoginUiEvent
+import com.quare.bibleplanner.feature.login.presentation.rememberNativeSignInLauncher
 import com.quare.bibleplanner.ui.utils.ActionCollector
 import com.quare.bibleplanner.ui.utils.AppSnackbarController
 import com.quare.bibleplanner.ui.utils.model.AppSnackbarMessage
@@ -29,14 +29,16 @@ internal fun LoginNavRoute.toNavEntry(): NavEntry<NavKey> = NavEntry(
     val appSnackbarController = koinInject<AppSnackbarController>()
     val context = LocalContext.current
     val uiState by viewModel.state.collectAsState()
+    val nativeSignInLauncher = rememberNativeSignInLauncher(onResult = viewModel::onEvent)
     ActionCollector(viewModel.uiAction) { uiAction ->
         when (uiAction) {
             is LoginUiAction.NotifyLoginResult -> if (notifyResultViaSnackbar) {
                 appSnackbarController.show(context.createResultMessage(uiAction.message))
             }
+
+            is LoginUiAction.StartNativeSignIn -> nativeSignInLauncher.start(uiAction.provider)
         }
     }
-    NativeSignInEffect(onResult = viewModel::onEvent)
     ExpressiveTheme {
         LoginContent(
             uiState = uiState,

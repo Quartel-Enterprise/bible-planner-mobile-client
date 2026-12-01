@@ -14,7 +14,7 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 
 val androidLoginModule = module {
-    factoryOf(::NativeSignInStarter).bind<SignInStarter>()
+    factory<SignInStarter> { NativeSignInStarter }
     factory<PendingRedirectSignIn> { NoPendingRedirectSignIn }
     factoryOf(::AndroidIsGoogleCredentialUnavailable).bind<IsGoogleCredentialUnavailable>()
     factory<AddGoogleAccountLauncher> { AndroidAddGoogleAccountLauncher(androidContext()) }

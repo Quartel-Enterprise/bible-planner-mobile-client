@@ -127,7 +127,7 @@ internal class IosNativeSheetEntries(
         else -> null
     }
 
-    // Why: the login entry also composes NativeSignInEffect, whose flows the SwiftUI sheet's ViewModel starts.
+    // Why: the login entry also remembers the native sign-in states, whose launcher the SwiftUI sheet starts.
     private fun createLoginEntry(route: LoginNavRoute): NavEntry<NavKey> = NavEntry<NavKey>(
         key = route,
         metadata = getSheetPane(),

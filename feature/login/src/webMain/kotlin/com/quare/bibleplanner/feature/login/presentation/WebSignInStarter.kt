@@ -12,7 +12,7 @@ internal class WebSignInStarter(
     private val supabaseClient: SupabaseClient,
     private val pendingRedirectSignIn: PendingRedirectSignIn,
 ) : SignInStarter {
-    override suspend fun invoke(provider: LoginProvider): Result<Unit> = suspendRunCatching {
+    override suspend fun invoke(provider: LoginProvider): Result<SignInStart> = suspendRunCatching {
         val redirectUrl = window.location.origin
         pendingRedirectSignIn.save(provider)
         when (provider) {
@@ -26,5 +26,6 @@ internal class WebSignInStarter(
                 redirectUrl = redirectUrl,
             )
         }
+        SignInStart.STARTED
     }
 }

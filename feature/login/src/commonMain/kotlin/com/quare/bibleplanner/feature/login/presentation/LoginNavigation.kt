@@ -31,7 +31,7 @@ fun EntryProviderScope<NavKey>.loginRoot() {
                 viewModel.onEvent(event)
             }
         }
-        NativeSignInEffect(onResult = onEvent)
+        val nativeSignInLauncher = rememberNativeSignInLauncher(onResult = onEvent)
         val sheetState = rememberModalBottomSheetState()
         val state by viewModel.state.collectAsState()
         SheetExitAnimationEffect(
@@ -50,6 +50,7 @@ fun EntryProviderScope<NavKey>.loginRoot() {
                     )
                 }
             },
+            onStartNativeSignIn = nativeSignInLauncher::start,
         )
         LoginBottomSheet(
             sheetState = sheetState,
