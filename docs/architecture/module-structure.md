@@ -9,7 +9,7 @@ desktopApp/          # Desktop (JVM) application module
 iosApp/              # iOS application (Xcode project); the native macOS app will share its SwiftUI screens
 android/             # Native Android UI on Material 3 Expressive (see native-ui-migration.md, step 2)
 ├── designsystem/    # ExpressiveTheme, the components the native screens share, and their Compose helpers (ActionCollector, TransitionScopes); still exposes :ui:utils until a later step
-├── navigation/      # NativeEntryFactory, which each screen lists in META-INF/services for ServiceLoader
+├── navigation/      # NativeEntryFactory, which each screen lists in META-INF/services for ServiceLoader, and AndroidRootNavDisplay
 └── feature/         # One module per migrated screen: <Name>Content, res strings, <Route>.toNavEntry()
 core/
 ├── books/           # Books domain + data + DI

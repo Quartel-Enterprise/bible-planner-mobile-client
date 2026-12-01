@@ -9,6 +9,8 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.ColorScheme
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -26,6 +28,7 @@ import com.quare.bibleplanner.core.provider.supabase.SupabaseDeeplinkHandler
 import com.quare.bibleplanner.core.utils.orFalse
 import com.quare.bibleplanner.notification.AndroidBibleVersionDownloadNotifier
 import com.quare.bibleplanner.notification.NotificationAnalyticsType
+import org.koin.android.ext.android.getKoin
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import java.util.Locale
@@ -35,6 +38,7 @@ class MainActivity : ComponentActivity() {
     private val supabaseDeeplinkHandler: SupabaseDeeplinkHandler by inject()
     private val trackEvent: TrackEvent by inject()
     private val currentActivityProvider: CurrentActivityProvider by inject()
+    private val nativeAppRoot: NativeAppRoot? by lazy { getKoin().getOrNull() }
 
     override fun attachBaseContext(newBase: Context) {
         val localeTag = newBase
@@ -59,18 +63,28 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val isDynamicColorsOn by viewModel.isDynamicColorsEnabled.collectAsState()
-            Box(modifier = Modifier.exposeTestTagsToUiAutomator()) {
-                AppRoot(
-                    getSpecificColors = { isAppInDarkTheme ->
-                        getAndroidSpecificColorScheme(
-                            isDynamicColorsOn = isDynamicColorsOn,
-                            isAppInDarkTheme = isAppInDarkTheme,
-                        )
-                    },
-                    onThemeResolved = { isAppInDarkTheme ->
-                        enableEdgeToEdge(statusBarStyle = getStatusBarStyle(isAppInDarkTheme))
-                    },
+            val getSpecificColors: @Composable (Boolean) -> ColorScheme? = { isAppInDarkTheme ->
+                getAndroidSpecificColorScheme(
+                    isDynamicColorsOn = isDynamicColorsOn,
+                    isAppInDarkTheme = isAppInDarkTheme,
                 )
+            }
+            val onThemeResolved: (Boolean) -> Unit = { isAppInDarkTheme ->
+                enableEdgeToEdge(statusBarStyle = getStatusBarStyle(isAppInDarkTheme))
+            }
+            Box(modifier = Modifier.exposeTestTagsToUiAutomator()) {
+                val root = nativeAppRoot
+                if (root != null) {
+                    root.Content(
+                        getSpecificColors = getSpecificColors,
+                        onThemeResolved = onThemeResolved,
+                    )
+                } else {
+                    AppRoot(
+                        getSpecificColors = getSpecificColors,
+                        onThemeResolved = onThemeResolved,
+                    )
+                }
             }
         }
     }
