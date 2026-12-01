@@ -13,7 +13,7 @@ kotlin {
     jvm()
 
     sourceSets {
-        // Why: iOS and the non-mobile targets render with Skia, unlike Android.
+        // Why: iOS and the non-mobile targets (macOS among them) render with Skia, unlike Android.
         val skikoMain = create("skikoMain") {
             dependsOn(commonMain.get())
         }
@@ -24,6 +24,14 @@ kotlin {
 
         jvmMain {
             dependsOn(nonMobileMain)
+        }
+
+        macosMain {
+            dependsOn(nonMobileMain)
+        }
+
+        macosArm64Main {
+            dependsOn(macosMain.get())
         }
 
         webMain {

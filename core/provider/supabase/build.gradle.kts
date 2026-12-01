@@ -70,11 +70,16 @@ kotlin {
                 implementation(libs.ktor.client.okhttp)
             }
         }
-        iosMain {
-            dependsOn(mobileMain)
+        // Why: iOS and macOS share the Darwin HTTP engine and the session storage.
+        appleMain {
+            dependsOn(commonMain.get())
             dependencies {
                 implementation(libs.ktor.client.darwin)
             }
+        }
+        iosMain {
+            dependsOn(mobileMain)
+            dependsOn(appleMain.get())
         }
         iosArm64Main {
             dependsOn(iosMain.get())
@@ -90,6 +95,14 @@ kotlin {
             dependencies {
                 implementation(libs.ktor.client.js)
             }
+        }
+        // Why: compose-auth's native sign-in has no macOS artifact, so macOS takes the non-mobile fallback.
+        macosMain {
+            dependsOn(nonMobileMain)
+            dependsOn(appleMain.get())
+        }
+        macosArm64Main {
+            dependsOn(macosMain.get())
         }
         jvmMain {
             dependsOn(nonMobileMain)

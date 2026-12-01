@@ -6,7 +6,7 @@ The project uses a multi-module Gradle setup. Every new feature gets its own mod
 shared/              # Kotlin Multiplatform library with the shared code (UI + logic)
 androidApp/          # Android application module
 desktopApp/          # Desktop (JVM) application module
-iosApp/              # iOS application (Xcode project)
+iosApp/              # iOS application (Xcode project); the native macOS app will share its SwiftUI screens
 android/             # Native Android UI on Material 3 Expressive (see native-ui-migration.md, step 2)
 ├── designsystem/    # ExpressiveTheme, the components the native screens share, and their Compose helpers (ActionCollector, TransitionScopes); still exposes :ui:utils until a later step
 ├── navigation/      # NativeEntryFactory, which each screen lists in META-INF/services for ServiceLoader
@@ -66,6 +66,16 @@ When two features need the same thing, it goes down, never sideways:
 When a feature's domain moves to core, split its Koin module the same way: the core module keeps
 the plain name (`dayStudyModule`) and the feature's presentation module takes a `feature` prefix
 (`featureDayStudyModule`), as `profileModule` / `featureProfileModule` already did.
+
+### Apple source sets
+
+Every multiplatform module compiles for `iosArm64`, `iosSimulatorArm64` and `macosArm64` (the
+`bibleplanner.kotlin.multiplatform` convention plugin adds them). Code for one Apple platform goes in
+`iosMain` or `macosMain`; code that only needs Foundation, AVFoundation or another framework both have
+goes in `appleMain`, which both depend on (`AppleLanguageProvider`, `AppleChapterAudioPlayer`,
+`toNSData()`). A module whose build adds its own `dependsOn` edges turns off the default hierarchy, so
+it wires `appleMain` and `macosMain` itself: macOS takes the `nonMobileMain` fallback where a module has
+one, since the mobile SDKs it replaces (compose-auth, RevenueCat, AdMob) have no macOS artifact.
 
 ### Within every `feature/` or `core/` module
 

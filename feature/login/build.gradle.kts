@@ -40,6 +40,12 @@ kotlin {
         jvmMain {
             dependsOn(nonMobileMain)
         }
+        macosMain {
+            dependsOn(nonMobileMain)
+        }
+        macosArm64Main {
+            dependsOn(macosMain.get())
+        }
         webMain {
             dependsOn(nonMobileMain)
         }

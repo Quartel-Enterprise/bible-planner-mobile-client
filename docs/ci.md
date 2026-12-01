@@ -414,6 +414,13 @@ would merge and only fail the next release.
 - **No shared scheme.** The repository commits none, and `xcodebuild` creates the `iosApp` scheme
   from the target, as it does for fastlane's build in `release.yml`.
 
+The same workflow's `macos-framework` job links the debug `Shared` framework for `macosArm64`
+(`./gradlew :shared:linkDebugFrameworkMacosArm64`), the framework the native macOS app links (see
+[the macOS target](architecture/native-ui-migration.md#the-macos-target)): every module compiles for
+macOS, so a macOS actual that is missing or no longer compiles fails the pull request. It restores
+the same `~/.konan` entry as `xcode-build`, for the toolchain: the library caches in it are the
+simulator's, so the macOS link builds its own each run.
+
 It runs only when a pull request touches `iosApp/`, `shared/`, `feature/`, `core/`, `ui/`,
 `build-logic/`, the Gradle files, `.github/actions/gradle/`, `version.xcconfig` (which `Config.xcconfig` includes) or the
 workflow itself, and starts with the `review-gate` job. It is not a required check, so a pull request

@@ -24,6 +24,15 @@ kotlin {
             dependsOn(nonMobileMain)
         }
 
+        // Why: the Mac App Store updates the app on its own, so macOS takes the fallback that never offers an update.
+        macosMain {
+            dependsOn(nonMobileMain)
+        }
+
+        macosArm64Main {
+            dependsOn(macosMain.get())
+        }
+
         webMain {
             dependsOn(nonMobileMain)
         }

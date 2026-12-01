@@ -123,6 +123,18 @@ kotlin {
             }
         }
 
+        // Why: RevenueCat's SDK has no macOS artifact, so macOS buys through the web checkout, as desktop does.
+        macosMain {
+            dependsOn(nonMobileMain)
+            dependencies {
+                implementation(libs.ktor.client.darwin)
+            }
+        }
+
+        macosArm64Main {
+            dependsOn(macosMain.get())
+        }
+
         jvmMain {
             dependsOn(nonMobileMain)
             dependencies {

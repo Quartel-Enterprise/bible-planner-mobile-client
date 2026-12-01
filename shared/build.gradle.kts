@@ -1,7 +1,7 @@
 import com.bibleplanner.buildlogic.getAndroidSdkVersions
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
+import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeTest
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
 plugins {
@@ -20,11 +20,13 @@ kotlin {
         withHostTest {}
     }
 
+    // Why: the native macOS app shares the iOS app's SwiftUI screens, so it links the same framework.
     listOf(
         iosArm64(),
         iosSimulatorArm64(),
-    ).forEach { iosTarget ->
-        iosTarget.binaries.framework {
+        macosArm64(),
+    ).forEach { appleTarget ->
+        appleTarget.binaries.framework {
             baseName = "Shared"
             isStatic = true
             export(projects.core.remoteConfig)
@@ -126,7 +128,7 @@ kotlin {
             implementation(libs.androidx.sqlite.framework)
         }
 
-        iosMain.dependencies {
+        appleMain.dependencies {
             implementation(libs.androidx.sqlite.bundled)
             implementation(libs.quare.loadable)
 
@@ -328,7 +330,7 @@ tasks.named<KotlinJvmCompile>("compileKotlinJvm") {
 }
 
 // The end-to-end flows run on the JVM and on Android only: they were written while the iOS tabs were a
-// native UITabBar a Compose test couldn't reach, and turning them on for the simulator is its own change.
-tasks.withType<KotlinNativeSimulatorTest>().configureEach {
+// native UITabBar a Compose test couldn't reach, and turning them on for the simulator and the Mac is its own change.
+tasks.withType<KotlinNativeTest>().configureEach {
     filter.excludeTestsMatching("com.quare.bibleplanner.e2e.*")
 }

@@ -30,6 +30,9 @@ kotlin {
         jvmMain.dependencies {
             implementation(projects.core.utils)
         }
+        macosMain.dependencies {
+            implementation(projects.core.utils)
+        }
         webMain.dependencies {
             implementation(libs.datastore.core.okio)
         }

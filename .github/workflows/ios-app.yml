@@ -153,3 +153,42 @@ jobs:
           CODE_SIGNING_ALLOWED=NO
           ARCHS=arm64
           build
+
+  # The macOS framework the native macOS app will link: every module compiles for macosArm64 and :shared links
+  # the same exports as the iOS framework, so a macOS actual that is missing or no longer compiles fails the pull
+  # request. A Debug link, for the same reason as above. See docs/ci.md, "macOS framework build".
+  macos-framework:
+    needs: review-gate
+    if: ${{ !cancelled() && needs.review-gate.outputs.proceed != 'false' }}
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Select the latest stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Setup Gradle
+        uses: ./.github/actions/gradle
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      # The toolchain only: the library caches in the entry the ios job of ui-tests saves are for the simulator.
+      - name: Read the Kotlin version
+        id: kotlin
+        run: echo "version=$(sed -nE 's/^kotlin = "(.*)"$/\1/p' gradle/libs.versions.toml)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache the Kotlin/Native toolchain
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ steps.kotlin.outputs.version }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-${{ steps.kotlin.outputs.version }}
+
+      - name: Link the macOS framework
+        run: ./gradlew :shared:linkDebugFrameworkMacosArm64

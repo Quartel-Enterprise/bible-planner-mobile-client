@@ -13,7 +13,7 @@ kotlin {
     jvm()
 
     sourceSets {
-        // Why: iOS, the JVM and wasm all draw with Skia, so they share its PNG encoder.
+        // Why: iOS, macOS, the JVM and wasm all draw with Skia, so they share its PNG encoder and image decoder.
         val skikoMain = create("skikoMain") {
             dependsOn(commonMain.get())
         }
@@ -28,6 +28,14 @@ kotlin {
 
         webMain {
             dependsOn(skikoMain)
+        }
+
+        macosMain {
+            dependsOn(skikoMain)
+        }
+
+        macosArm64Main {
+            dependsOn(macosMain.get())
         }
 
         iosArm64Main {

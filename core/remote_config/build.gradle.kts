@@ -48,6 +48,15 @@ kotlin {
             dependsOn(nonMobileMain)
         }
 
+        // Why: the iOS app reads Firebase Remote Config in Swift; macOS reads the Supabase proxy, as desktop and web do.
+        macosMain {
+            dependsOn(nonMobileMain)
+        }
+
+        macosArm64Main {
+            dependsOn(macosMain.get())
+        }
+
         webMain {
             dependsOn(nonMobileMain)
         }
