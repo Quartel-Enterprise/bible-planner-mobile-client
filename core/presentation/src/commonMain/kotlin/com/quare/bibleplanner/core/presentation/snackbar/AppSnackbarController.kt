@@ -1,6 +1,5 @@
-package com.quare.bibleplanner.ui.utils
+package com.quare.bibleplanner.core.presentation.snackbar
 
-import com.quare.bibleplanner.ui.utils.model.AppSnackbarMessage
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 

@@ -185,9 +185,6 @@ kotlin {
                 // Why: the login warning and the login sync nudge, which commonMain reaches only through :core:navigation.
                 implementation(projects.feature.loginWarning)
                 implementation(projects.feature.loginSyncNudge)
-                // Why: the login click event carries a compose-auth NativeSignInState, which LoginJsMapping creates.
-                implementation(project.dependencies.platform(libs.supabase.bom))
-                implementation(libs.supabase.compose.auth)
                 // Why: the back stack a web sign-in saves before the page leaves for the provider (SignInReturnStack).
                 implementation(libs.kotlinx.serialization.json)
                 // Why: the account details and edit profile routes, which commonMain reaches only through :core:navigation.

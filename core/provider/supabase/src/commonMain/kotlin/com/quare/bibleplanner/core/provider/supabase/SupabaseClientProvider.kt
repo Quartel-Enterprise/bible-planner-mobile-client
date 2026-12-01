@@ -3,9 +3,6 @@ package com.quare.bibleplanner.core.provider.supabase
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.SessionManager
-import io.github.jan.supabase.compose.auth.ComposeAuth
-import io.github.jan.supabase.compose.auth.appleNativeLogin
-import io.github.jan.supabase.compose.auth.googleNativeLogin
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.functions.Functions
 import io.github.jan.supabase.postgrest.Postgrest
@@ -34,10 +31,7 @@ internal fun getSupabaseClient(
         platformConfig()
         sessionManager = monitoredSessionManager
     }
-    install(ComposeAuth) {
-        googleNativeLogin(googleWebClientId)
-        appleNativeLogin()
-    }
+    installNativeSignIn(googleWebClientId)
     install(Storage)
     install(Postgrest)
     install(Functions)

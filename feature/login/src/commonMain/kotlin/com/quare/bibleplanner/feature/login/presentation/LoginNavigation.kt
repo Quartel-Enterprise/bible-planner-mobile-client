@@ -8,12 +8,12 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.core.model.route.LoginNavRoute
 import com.quare.bibleplanner.core.model.route.getSheetPane
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarController
 import com.quare.bibleplanner.feature.login.presentation.model.LoginUiEvent
 import com.quare.bibleplanner.feature.login.presentation.utils.LoginUiActionCollector
-import com.quare.bibleplanner.ui.utils.AppSnackbarController
-import com.quare.bibleplanner.ui.utils.model.AppSnackbarMessage
 import com.quare.bibleplanner.ui.utils.sheet.SheetExitAnimationEffect
 import com.quare.bibleplanner.ui.utils.sheet.rememberSheetCloseGuard
+import com.quare.bibleplanner.ui.utils.toSnackbarMessage
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -31,7 +31,7 @@ fun EntryProviderScope<NavKey>.loginRoot() {
                 viewModel.onEvent(event)
             }
         }
-        val nativeSignInStates = rememberNativeSignInStates(onResult = onEvent)
+        val nativeSignInLauncher = rememberNativeSignInLauncher(onResult = onEvent)
         val sheetState = rememberModalBottomSheetState()
         val state by viewModel.state.collectAsState()
         SheetExitAnimationEffect(
@@ -43,22 +43,18 @@ fun EntryProviderScope<NavKey>.loginRoot() {
             onLoginResult = { message ->
                 if (notifyResultViaSnackbar) {
                     appSnackbarController.show(
-                        AppSnackbarMessage.Resource(
-                            stringResource = message,
-                            isDismissible = false,
-                        ),
+                        message.toSnackbarMessage(isDismissible = false),
                     )
                 }
             },
+            onStartNativeSignIn = nativeSignInLauncher::start,
         )
         LoginBottomSheet(
             sheetState = sheetState,
             isClosing = sheetCloseGuard.isClosing,
             onEvent = onEvent,
             onProviderClick = { provider ->
-                nativeSignInStates[provider]?.let { nativeSignInState ->
-                    onEvent(LoginUiEvent.SocialLoginClick(provider, nativeSignInState))
-                }
+                onEvent(LoginUiEvent.SocialLoginClick(provider))
             },
             enableProviders = state.enabledProviders,
             loadingProvider = state.loadingProvider,

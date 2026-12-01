@@ -33,13 +33,13 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.transition.SharedTransitionModifierFactory
+import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
+import com.quare.bibleplanner.android.designsystem.transition.sharedBoundsOf
+import com.quare.bibleplanner.android.designsystem.transition.sharedElementOf
 import com.quare.bibleplanner.feature.books.presentation.model.BookPresentationModel
 import com.quare.bibleplanner.feature.books.presentation.utils.getShadowClip
-import com.quare.bibleplanner.ui.utils.SharedTransitionModifierFactory
 import com.quare.bibleplanner.ui.utils.highlightText
-import com.quare.bibleplanner.ui.utils.transition.TransitionScopes
-import com.quare.bibleplanner.ui.utils.transition.sharedBoundsOf
-import com.quare.bibleplanner.ui.utils.transition.sharedElementOf
 
 private val cardShape = RoundedCornerShape(16.dp)
 private val cardShadowClip = getShadowClip(cardShape)

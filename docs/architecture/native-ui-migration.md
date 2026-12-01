@@ -82,6 +82,18 @@ platform after each one.
    the site (see [The React web app](#the-react-web-app)).
 4. **Removing the old UI.** Compose Multiplatform leaves iOS and the web, and the JVM desktop app is deleted in
    favor of the macOS target.
+   First `android/*` stops depending on the shared Compose UI modules (`:ui:*`). `android/designsystem` now owns
+   the Compose helpers the native screens use: `TransitionScopes` and its shared element modifiers moved there, since
+   no shared screen used them, while `ActionCollector`, `SharedTransitionModifierFactory`, `asStable` and
+   `toClipEntry` are copies, as the shared screens still use the originals until they are deleted. The shared element
+   keys both factories build come from `SharedElementKeys` (`:core:presentation`). What isn't Compose goes down to
+   `:core:presentation`: `AppSnackbarController` and `AppSnackbarMessage`, whose `Resource` case holds the string's
+   key and a `loadText` lambda instead of a `StringResource` (`StringResource.toSnackbarMessage` in `:ui:utils`
+   builds one), so the shared screens keep their own Compose strings and the root still reads them only as the
+   message shows. `android/designsystem` still exposes `:ui:utils` as an `api` dependency until a later step
+   removes it: what the shared root still provides (`LocalIsWideLayout`, `LocalSharedTransitionScope`, the sheet
+   exit animation, the bottom overlay reservation) and `TrackedViewModel` stay in `:ui:utils` until the Android
+   root is native.
    On iOS it starts with a SwiftUI root that draws the shared back stack without Compose, selectable next to the
    Compose root until it draws everything the Compose root does (see [The SwiftUI root](#the-swiftui-root)).
 
@@ -480,7 +492,7 @@ placeholder, but every click sends its `UiEvent`, so analytics stay the same.
 The login and paywall routes are drawn too. The login sheet (`src/features/login`, over `LoginPresenter`) is a
 `SheetDialog` with a button per provider, the last try's error, the terms and Not now. The web graph's sign-in starter
 (`WebSignInStarter`) sends the page to the provider's OAuth page through Supabase and back to the site, as the Compose
-web app does, so the click event's compose-auth `NativeSignInState` is a fresh one the presenter makes, and no native
+web app does, so the click event carries only the provider, and no native
 sign-in result ever reaches the page: the Google account dialog and the result snackbar the other UIs show never
 appear on the web. The login warning (`src/features/login-warning`) and the login sync nudge
 (`src/features/login-sync-nudge`, with its don't show again checkbox) are alert dialogs, drawn like the delete notes one
@@ -555,9 +567,13 @@ system alerts with the `.dialog` style below, and the login sync nudge and the p
 (`LoginWarningNavRoute`) is matched by type in `IosNativeSheetEntries.findScreenFactoryOrNull`, since each one is a
 new key.
 compose-auth starts a native sign-in only from a state remembered in a composition, so the login entry
-(`NativeLoginContent`) remembers the Google and Apple states in the Compose root with `rememberNativeLoginSignIn`
-(`:feature:login` `iosMain`) and hands them to the SwiftUI sheet (`NativeLoginScreen`), which sends the click event
-`NativeLoginSignIn.createClickEvent` builds and every result to the `LoginViewModel`. Sign in with Apple is Apple's
+(`NativeLoginContent`) remembers the Google and Apple states in the Compose root with `rememberNativeSignInLauncher`
+(`:feature:login` `mobileMain`) and hands the SwiftUI sheet (`NativeLoginScreen`) their `NativeSignInLauncher`. The
+sheet sends `LoginUiEvent.SocialLoginClick(provider)`; on Android and iOS the sign-in starter answers `IN_UI`, so the
+`LoginViewModel` sends `LoginUiAction.StartNativeSignIn(provider)`, which the sheet that owns the states (the SwiftUI
+one through the launcher, the Compose ones directly) starts, and each result comes back as a `SocialAuthResult`. The
+login API names no compose-auth type (`SocialSignInResult` is the app's own), so compose-auth stays in the Android
+and iOS source sets of `:feature:login` and `:core:provider:supabase`, which install it with `installNativeSignIn`. Sign in with Apple is Apple's
 own `ASAuthorizationAppleIDButton` starting that shared flow. The login entry stays composed until the sheet has slid
 away (`SheetExitAnimationEffect` waiting on `dismissSheet(onDismissed:)`), so a result that arrives as the route pops
 still reaches the ViewModel. A message that outlives its sheet (the login success) shows as a system alert from a window

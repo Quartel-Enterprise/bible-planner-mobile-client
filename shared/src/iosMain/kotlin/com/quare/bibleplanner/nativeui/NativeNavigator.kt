@@ -3,8 +3,8 @@ package com.quare.bibleplanner.nativeui
 import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.NavRoute
-import com.quare.bibleplanner.ui.utils.AppSnackbarController
-import com.quare.bibleplanner.ui.utils.model.AppSnackbarMessage
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarController
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarMessage
 import org.koin.mp.KoinPlatform
 
 /*

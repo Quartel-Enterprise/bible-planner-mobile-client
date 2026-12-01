@@ -2,13 +2,13 @@ package com.quare.bibleplanner.android.feature.editprofile
 
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
+import com.quare.bibleplanner.android.designsystem.action.ActionCollector
 import com.quare.bibleplanner.android.designsystem.theme.ExpressiveTheme
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.EditProfileNavRoute
 import com.quare.bibleplanner.core.model.route.getSheetPane
 import com.quare.bibleplanner.feature.editprofile.presentation.model.EditProfileUiEvent
 import com.quare.bibleplanner.feature.editprofile.presentation.viewmodel.EditProfileViewModel
-import com.quare.bibleplanner.ui.utils.ActionCollector
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 

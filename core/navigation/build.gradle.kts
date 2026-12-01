@@ -61,6 +61,7 @@ kotlin {
 
             // Core
             implementation(projects.core.model)
+            implementation(projects.core.presentation)
             implementation(projects.core.provider.analytics)
             implementation(projects.core.provider.koin)
             implementation(projects.core.provider.room)

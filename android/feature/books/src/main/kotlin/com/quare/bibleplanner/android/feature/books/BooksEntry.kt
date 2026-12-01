@@ -8,18 +8,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
+import com.quare.bibleplanner.android.designsystem.action.ActionCollector
 import com.quare.bibleplanner.android.designsystem.theme.ExpressiveTheme
+import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
 import com.quare.bibleplanner.android.navigation.LocalMainEntryAnimatedContentScope
 import com.quare.bibleplanner.core.model.route.MainNavRouteDestination
 import com.quare.bibleplanner.feature.books.presentation.model.BooksUiAction
 import com.quare.bibleplanner.feature.books.presentation.utils.rememberBooksLazyGridStates
 import com.quare.bibleplanner.feature.books.presentation.viewmodel.BooksViewModel
-import com.quare.bibleplanner.ui.utils.ActionCollector
 import com.quare.bibleplanner.ui.utils.LocalHostedTabBarHeight
 import com.quare.bibleplanner.ui.utils.LocalRevealHostedTabBar
 import com.quare.bibleplanner.ui.utils.ReserveHostedTabBarHeightEffect
 import com.quare.bibleplanner.ui.utils.transition.LocalSharedTransitionScope
-import com.quare.bibleplanner.ui.utils.transition.TransitionScopes
 import org.koin.compose.viewmodel.koinViewModel
 
 internal fun MainNavRouteDestination.Books.toNavEntry(): NavEntry<NavKey> = NavEntry(key = this) {

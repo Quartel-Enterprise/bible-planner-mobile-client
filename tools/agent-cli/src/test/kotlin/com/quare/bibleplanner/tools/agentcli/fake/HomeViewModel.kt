@@ -4,14 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.DayNavRoute
-import com.quare.bibleplanner.ui.utils.AppSnackbarController
-import com.quare.bibleplanner.ui.utils.model.AppSnackbarMessage
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarController
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarMessage
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.InternalResourceApi
-import org.jetbrains.compose.resources.StringResource
 
 internal class HomeViewModel(
     private val navigator: Navigator,
@@ -20,7 +18,6 @@ internal class HomeViewModel(
     val uiState: StateFlow<String>
         field = MutableStateFlow("home")
 
-    @OptIn(InternalResourceApi::class)
     fun onEvent(event: HomeUiEvent) {
         when (event) {
             is HomeUiEvent.OnDayClick -> navigator.navigate(
@@ -38,11 +35,8 @@ internal class HomeViewModel(
 
             HomeUiEvent.OnSnackbarClick -> snackbarController.show(
                 AppSnackbarMessage.Resource(
-                    stringResource = StringResource(
-                        id = "string:saved",
-                        key = "saved",
-                        items = emptySet(),
-                    ),
+                    key = "saved",
+                    loadText = { "text of saved" },
                     isDismissible = true,
                 ),
             )

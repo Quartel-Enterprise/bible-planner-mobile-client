@@ -15,6 +15,7 @@ kotlin {
         commonMain.dependencies {
             // Core
             implementation(projects.core.date)
+            implementation(projects.core.presentation)
 
             // Analytics
             api(projects.core.provider.analytics)
