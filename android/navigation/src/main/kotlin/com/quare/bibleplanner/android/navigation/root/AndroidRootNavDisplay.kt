@@ -13,6 +13,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -58,7 +59,8 @@ private val studyPanelMinWidth = 700.dp
  * Why: the native Android host of the shared back stack, which replaces RootAppNavDisplay on Android: it follows the
  * Navigator's commands, tracks each destination, keeps the stack across activity recreation, lays the entries out as
  * sheets, dialogs and the wide study and verse selection panes, and shows the app's snackbar. The screens come from
- * entryFor, the native entries, and what sits over them (the study and update cards) from overlays.
+ * entryFor, the native entries, and what sits over them (the study and update cards) from the two overlay slots, drawn
+ * below and above the snackbar as RootAppNavDisplay draws them.
  */
 @Composable
 fun AndroidRootNavDisplay(
@@ -67,7 +69,8 @@ fun AndroidRootNavDisplay(
     readingFractionRange: ClosedFloatingPointRange<Float>,
     onReadingFractionCommit: (Float) -> Unit,
     modifier: Modifier = Modifier,
-    overlays: @Composable BoxScope.(isWide: Boolean, bottomInsetPx: () -> Float) -> Unit = { _, _ -> },
+    overlaysBelowSnackbar: @Composable BoxScope.(isWide: Boolean, bottomInsetPx: () -> Float) -> Unit = { _, _ -> },
+    overlaysAboveSnackbar: @Composable BoxScope.(isWide: Boolean, bottomInsetPx: () -> Float) -> Unit = { _, _ -> },
 ) {
     val appBackStack = koinInject<AppBackStack>()
     val savedBackStack = rememberNavBackStack(navigationSavedStateConfiguration, MainNavRoute)
@@ -78,6 +81,8 @@ fun AndroidRootNavDisplay(
     val backStack by appBackStack.entries.collectAsState()
     val canNavigateForward by appBackStack.canNavigateForward.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    // Why: the remembered study panel strategy keeps calling the latest commit, not the first one it was built with.
+    val currentOnReadingFractionCommit by rememberUpdatedState(onReadingFractionCommit)
     TrackDestinationEffect(backStack.lastOrNull())
     AppSnackbarEffect(snackbarHostState)
     NavigationForwardHandler(
@@ -128,7 +133,7 @@ fun AndroidRootNavDisplay(
                                     isWide = isWide,
                                     readingFraction = readingFraction,
                                     readingFractionRange = readingFractionRange,
-                                    onReadingFractionCommit = onReadingFractionCommit,
+                                    onReadingFractionCommit = { fraction -> currentOnReadingFractionCommit(fraction) },
                                 )
                             },
                             remember(isWide) { VerseSelectionSceneStrategy(isWide = isWide) },
@@ -150,14 +155,15 @@ fun AndroidRootNavDisplay(
                     )
                 }
             }
-            overlays(this@BoxWithConstraints, isWide, bottomInsetPx)
+            overlaysBelowSnackbar(this@BoxWithConstraints, isWide, bottomInsetPx)
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .bottomPadding(heightPx = bottomInsetPx),
+            )
+            overlaysAboveSnackbar(this@BoxWithConstraints, isWide, bottomInsetPx)
         }
-        SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .bottomPadding(heightPx = bottomInsetPx),
-        )
     }
 }
 

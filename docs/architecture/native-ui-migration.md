@@ -100,10 +100,10 @@ platform after each one.
    the native entries through `AndroidRootNavDisplay` (`android/navigation`), the native take on
    `RootAppNavDisplay`: it follows the `Navigator`, tracks destinations, keeps the stack across recreation, lays the
    entries out with its own sheet, study panel and verse selection scenes, shows `AppSnackbarController`'s messages,
-   and still provides the `:ui:utils` locals the screens read. `PendingBibleUpdatesPromptEffect`
-   (`android/feature/bible_version`) opens the pending Bible updates prompt once per activity. The colors still come
-   from `:ui:theme`'s `AppTheme`, and the day study background card and the in-app update download overlay are still
-   the shared composables, until they get native versions.
+   and still provides the `:ui:utils` locals the screens read. Its scenes are copies of `:core:navigation`'s, which
+   leave with the Compose root. The colors still come from `:ui:theme`'s `AppTheme`, and the day study background
+   card, the in-app update download overlay and the pending Bible updates prompt are still the shared composables,
+   drawn below and above the snackbar as before, until they get native versions.
    On iOS it starts with a SwiftUI root that draws the shared back stack without Compose, the default now, with the
    Compose root still selectable for one release (see [The SwiftUI root](#the-swiftui-root)).
 
