@@ -36,7 +36,6 @@ internal fun TimeEditionDialog(
     val timePickerState = rememberAppTimePickerState(
         initialHour = datePickerUiState.initialHour,
         initialMinute = datePickerUiState.initialMinute,
-        is24Hour = true,
     )
     val dismissButton: @Composable () -> Unit = {
         TextButton(

@@ -78,12 +78,11 @@ internal actual fun rememberPlatformDateRangePickerState(
 internal actual fun rememberPlatformTimePickerState(
     initialHour: Int,
     initialMinute: Int,
-    is24Hour: Boolean,
 ): AppTimePickerState {
     val adaptive = rememberAdaptiveTimePickerState(
         initialHour = initialHour,
         initialMinute = initialMinute,
-        is24Hour = is24Hour,
+        is24Hour = true,
     )
     return remember(adaptive) { AppTimePickerState(adaptive) }
 }

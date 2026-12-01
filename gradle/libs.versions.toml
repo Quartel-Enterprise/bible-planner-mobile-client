@@ -51,17 +51,18 @@ kotlinx-serialization = "1.12.0"
 # Compose Multiplatform
 compose-multiplatform = "1.12.2"
 compose-hotReload = "1.2.0"
-compose-material3 = "1.9.0"
+# The version calf-ui 0.14.0 requires, declared so every module compiles against what the app runs on
+compose-material3 = "1.12.0-alpha03"
 compose-materialIconsExtended = "1.7.3"
 compose-shimmer = "1.5.0"
 
 # Native Android UI (android/ modules): Material 3 Expressive APIs are only public in the androidx artifact
-# Deliberately the whole app: JetBrains material3 1.12.0-alpha03 (via calf) already runs on androidx 1.5.0-alpha22,
+# Deliberately the whole app: JetBrains material3 1.12.0-alpha03 already runs on androidx 1.5.0-alpha22,
 # so this only moves it from that alpha to the stable release of the same line
 androidx-compose-material3 = "1.5.0"
 
 # Third party
-# calf-ui transitively upgrades compose-material3 to 1.12.0-alpha03
+# calf-ui requires compose-material3 1.12.0-alpha03 (see compose-material3)
 calf = "0.14.0"
 coil = "3.6.3"
 crashkios = "0.10.1"

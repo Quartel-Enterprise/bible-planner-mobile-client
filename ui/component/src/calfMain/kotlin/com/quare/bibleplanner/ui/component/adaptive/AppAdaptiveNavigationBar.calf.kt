@@ -2,6 +2,7 @@ package com.quare.bibleplanner.ui.component.adaptive
 
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import com.mohamedrejeb.calf.ui.ExperimentalCalfUiApi
 import com.mohamedrejeb.calf.ui.navigation.AdaptiveNavigationBar
@@ -18,8 +19,9 @@ internal actual fun PlatformNavigationBar(
     iosSelectedItemColor: Color,
     materialContent: @Composable RowScope.() -> Unit,
 ) {
+    val uiKitItems = remember(iosItems) { iosItems.map { item -> item.toUIKitUITabBarItem() } }
     AdaptiveNavigationBar(
-        iosItems = iosItems.map { item -> item.toUIKitUITabBarItem() },
+        iosItems = uiKitItems,
         iosSelectedIndex = iosSelectedIndex,
         iosOnItemSelected = iosOnItemSelected,
         iosConfiguration = UIKitTabBarConfiguration(selectedItemColor = iosSelectedItemColor),

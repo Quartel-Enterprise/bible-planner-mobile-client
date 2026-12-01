@@ -52,15 +52,14 @@ fun rememberAppDateRangePickerState(
     selectableDates = selectableDates,
 )
 
+// Why: the app's times are always on a 24-hour clock.
 @Composable
 fun rememberAppTimePickerState(
     initialHour: Int = 0,
     initialMinute: Int = 0,
-    is24Hour: Boolean = false,
 ): AppTimePickerState = rememberPlatformTimePickerState(
     initialHour = initialHour,
     initialMinute = initialMinute,
-    is24Hour = is24Hour,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -83,7 +82,6 @@ internal expect fun rememberPlatformDateRangePickerState(
 internal expect fun rememberPlatformTimePickerState(
     initialHour: Int,
     initialMinute: Int,
-    is24Hour: Boolean,
 ): AppTimePickerState
 
 @Composable
