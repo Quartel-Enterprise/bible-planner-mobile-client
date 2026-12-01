@@ -1,5 +1,3 @@
-import com.bibleplanner.buildlogic.dependWebTargetsOnWebMain
-
 plugins {
     alias(libs.plugins.bibleplanner.kotlin.multiplatform)
     alias(libs.plugins.bibleplanner.kotlin.composeMultiplatform)
@@ -14,33 +12,6 @@ kotlin {
     jvm()
 
     sourceSets {
-        // Why: only iOS draws a native tab bar, so the other targets share one no-op.
-        val nonIosMain = create("nonIosMain") {
-            dependsOn(commonMain.get())
-        }
-
-        androidMain {
-            dependsOn(nonIosMain)
-        }
-
-        jvmMain {
-            dependsOn(nonIosMain)
-        }
-
-        webMain {
-            dependsOn(nonIosMain)
-        }
-
-        iosMain {
-            dependsOn(commonMain.get())
-        }
-        iosArm64Main {
-            dependsOn(iosMain.get())
-        }
-        iosSimulatorArm64Main {
-            dependsOn(iosMain.get())
-        }
-
         commonMain.dependencies {
             // Core
             implementation(projects.core.model)
@@ -78,13 +49,5 @@ kotlin {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
         }
-
-        iosMain.dependencies {
-            // Coil
-            implementation(libs.coil.compose)
-        }
     }
-
-    // Why: the dependsOn edges above turn off the default hierarchy.
-    dependWebTargetsOnWebMain()
 }

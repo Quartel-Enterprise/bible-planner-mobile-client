@@ -4,6 +4,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import bibleplanner.feature.day.generated.resources.Res
 import bibleplanner.feature.day.generated.resources.cancel
@@ -18,8 +20,6 @@ import com.quare.bibleplanner.ui.component.date.DatePickerDialogContent
 import com.quare.bibleplanner.ui.component.date.PickerContentCrossfadeComponent
 import com.quare.bibleplanner.ui.component.date.PickerDialog
 import com.quare.bibleplanner.ui.component.date.TimePickerDialogContent
-import com.quare.bibleplanner.ui.component.date.rememberAppDatePickerState
-import com.quare.bibleplanner.ui.component.date.rememberAppTimePickerState
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -29,13 +29,14 @@ internal fun TimeEditionDialog(
     onEvent: (DayUiEvent) -> Unit,
     datePickerUiState: DatePickerUiState,
 ) {
-    val datePickerState = rememberAppDatePickerState(
+    val datePickerState = rememberDatePickerState(
         initialSelectedDateMillis = datePickerUiState.initialTimestamp,
         selectableDates = datePickerUiState.selectableDates.toComposeSelectableDates(),
     )
-    val timePickerState = rememberAppTimePickerState(
+    val timePickerState = rememberTimePickerState(
         initialHour = datePickerUiState.initialHour,
         initialMinute = datePickerUiState.initialMinute,
+        is24Hour = true,
     )
     val dismissButton: @Composable () -> Unit = {
         TextButton(

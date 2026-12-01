@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -33,7 +34,6 @@ import com.quare.bibleplanner.feature.releasenotes.presentation.mapper.toVisible
 import com.quare.bibleplanner.feature.releasenotes.presentation.model.ReleaseNotesUiEvent
 import com.quare.bibleplanner.feature.releasenotes.presentation.model.ReleaseNotesUiState
 import com.quare.bibleplanner.ui.component.ResponsiveColumn
-import com.quare.bibleplanner.ui.component.adaptive.AppCircularProgressIndicator
 import com.quare.bibleplanner.ui.component.icon.BackIcon
 import com.quare.bibleplanner.ui.component.icon.CommonIconButton
 import com.quare.bibleplanner.ui.utils.transition.sharedElementWithRelayout
@@ -98,7 +98,7 @@ fun ReleaseNotesScreen(
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                AppCircularProgressIndicator()
+                                CircularProgressIndicator()
                             }
                         }
                     }

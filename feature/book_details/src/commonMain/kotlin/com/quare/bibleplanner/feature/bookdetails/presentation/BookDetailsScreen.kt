@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -29,7 +30,6 @@ import com.quare.bibleplanner.feature.bookdetails.presentation.model.BookDetails
 import com.quare.bibleplanner.feature.bookdetails.presentation.model.BookDetailsUiState
 import com.quare.bibleplanner.feature.bookdetails.presentation.utils.toSynopsisResource
 import com.quare.bibleplanner.ui.component.ResponsiveColumn
-import com.quare.bibleplanner.ui.component.adaptive.AppCircularProgressIndicator
 import com.quare.bibleplanner.ui.component.spacer.VerticalSpacer
 import org.jetbrains.compose.resources.stringResource
 
@@ -64,7 +64,7 @@ fun BookDetailsScreen(
                 .fillMaxSize(),
         ) {
             when (state) {
-                BookDetailsUiState.Loading -> AppCircularProgressIndicator(
+                BookDetailsUiState.Loading -> CircularProgressIndicator(
                     modifier = Modifier.align(Alignment.Center),
                 )
 

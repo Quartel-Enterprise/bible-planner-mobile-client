@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -50,7 +51,6 @@ import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallLandscap
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiEvent
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiState
 import com.quare.bibleplanner.feature.paywall.presentation.utils.selectedPlanPriceDescription
-import com.quare.bibleplanner.ui.component.adaptive.AppCircularProgressIndicator
 import com.quare.bibleplanner.ui.component.spacer.VerticalSpacer
 import com.quare.bibleplanner.ui.utils.ReserveBottomOverlayHeightEffect
 import org.jetbrains.compose.resources.stringResource
@@ -291,7 +291,7 @@ private fun PaywallLandscapePlanSection(
             modifier = contentModifier,
             contentAlignment = Alignment.Center,
         ) {
-            AppCircularProgressIndicator()
+            CircularProgressIndicator()
         }
 
         PaywallUiState.Error -> PaywallErrorCard(modifier = contentModifier)

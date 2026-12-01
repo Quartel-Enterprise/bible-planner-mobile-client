@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Surface
+import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDialogDefaults
+import androidx.compose.material3.TimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,7 +21,7 @@ private val buttonsSpacing = 8.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TimePickerDialogContent(
-    state: AppTimePickerState,
+    state: TimePickerState,
     title: @Composable () -> Unit,
     confirmButton: @Composable () -> Unit,
     dismissButton: @Composable () -> Unit,
@@ -31,10 +33,7 @@ fun TimePickerDialogContent(
     ) {
         Column(modifier = Modifier.padding(contentPadding)) {
             title()
-            AppTimePicker(
-                state = state,
-                modifier = Modifier.nativeTimePickerSize(),
-            )
+            TimePicker(state = state)
             Row(
                 modifier = Modifier.align(Alignment.End),
                 horizontalArrangement = Arrangement.spacedBy(buttonsSpacing),

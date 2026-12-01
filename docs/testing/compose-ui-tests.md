@@ -31,17 +31,13 @@ The Android host (`testAndroidHostTest`) has no `Instrumentation` to launch the 
   deprecated.
 - Set the content with `setUiTestContent { }` from `:ui:testing`, not `setContent`. It adds the
   composition locals that a platform's test host leaves out: on iOS, the `LocalUIViewController`
-  that Calf's native switches, menus and pickers read as soon as they are composed.
+  that UIKit-backed code reads as soon as it is composed.
 - Resolve every expected string with `getString(Res.string.…)`. The tests run in the machine's
   locale, so a hardcoded English string fails on a Portuguese one. The block of `runComposeUiTest`
   is a suspend function, so it can call `getString` directly.
 - The usual structure still applies: Given / When / Then, and a `ComposeUiTest.prepareScenario(...)`
   as the last member. It sets the content and assigns the `lateinit` fields the test reads, such as
   the list of emitted events. A render-only test uses `waitForIdle()` as its **When**.
-- Calf renders menus, pickers and alerts natively on iOS, as a `UIMenu` or a `UIAlertController`,
-  outside the Compose semantics tree. On the iOS simulator a test can open one of them, but it
-  can't find or click the items inside it. Test the button that opens a menu, not the items in it:
-  the ViewModel tests already cover the event an item sends.
 - A screen that also has store screenshots shares their sample data. The fixture lives in
   `commonTest/.../fixture`, which the screenshots in `androidHostTest` and their iOS captures in
   `iosTest` also see.

@@ -33,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,7 +70,6 @@ import com.quare.bibleplanner.core.image.rememberDecodedImage
 import com.quare.bibleplanner.feature.editprofile.presentation.model.CropPhotoUiEvent
 import com.quare.bibleplanner.feature.editprofile.presentation.model.CropPhotoUiState
 import com.quare.bibleplanner.feature.editprofile.presentation.model.ImageResult
-import com.quare.bibleplanner.ui.component.adaptive.AppSlider
 import org.jetbrains.compose.resources.stringResource
 
 private const val CIRCLE_WIDTH_RATIO = 0.9f
@@ -261,7 +261,7 @@ private fun ZoomControlColumn(
                 modifier = Modifier.size(smallZoomIconSize),
                 tint = zoomIconColor,
             )
-            AppSlider(
+            Slider(
                 value = zoom,
                 onValueChange = onZoomChange,
                 modifier = Modifier.weight(1f),

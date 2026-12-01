@@ -123,8 +123,6 @@ internal class MainScreenViewModelTest {
             // Then
             assertEquals(MainNavigationIcon.Default, items[0].presentationModel.icon)
             assertEquals(MainNavigationIcon.Default, items[1].presentationModel.icon)
-            assertEquals("book", items[1].presentationModel.iosIcon.symbolName)
-            assertEquals("book.fill", items[1].presentationModel.iosIcon.selectedSymbolName)
         }
 
     @Test

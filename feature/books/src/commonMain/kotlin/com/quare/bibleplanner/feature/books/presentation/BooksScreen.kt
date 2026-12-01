@@ -5,6 +5,7 @@ import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -15,7 +16,6 @@ import com.quare.bibleplanner.feature.books.presentation.component.BooksTopBar
 import com.quare.bibleplanner.feature.books.presentation.model.BooksUiEvent
 import com.quare.bibleplanner.feature.books.presentation.model.BooksUiState
 import com.quare.bibleplanner.feature.books.presentation.utils.BooksLazyGridStates
-import com.quare.bibleplanner.ui.component.adaptive.AppCircularProgressIndicator
 import com.quare.bibleplanner.ui.utils.LocalMainPadding
 
 private const val BOOKS_CONTENT_TAG = "books_content"
@@ -48,7 +48,7 @@ fun BooksScreen(
                 .fillMaxSize(),
         ) {
             when (state) {
-                is BooksUiState.Loading -> AppCircularProgressIndicator(
+                is BooksUiState.Loading -> CircularProgressIndicator(
                     modifier = Modifier.align(Alignment.Center),
                 )
 

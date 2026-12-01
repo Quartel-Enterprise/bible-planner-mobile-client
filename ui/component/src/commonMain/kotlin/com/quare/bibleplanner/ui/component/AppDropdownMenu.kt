@@ -1,7 +1,7 @@
 package com.quare.bibleplanner.ui.component
 
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -23,10 +23,9 @@ fun BoxScope.AppDropdownMenu(
     onDismissRequest: () -> Unit,
     items: List<AppDropdownMenuItem>,
 ) {
-    PlatformDropdownMenu(
-        isExpanded = isExpanded,
+    DropdownMenu(
+        expanded = isExpanded,
         onDismissRequest = onDismissRequest,
-        items = items,
         offset = DpOffset(
             x = 0.dp,
             y = anchorSpacing,
@@ -37,16 +36,6 @@ fun BoxScope.AppDropdownMenu(
         }
     }
 }
-
-// Why: a native UIMenu on iOS and Material's menu (materialContent) elsewhere; the one seam over Calf for it.
-@Composable
-internal expect fun BoxScope.PlatformDropdownMenu(
-    isExpanded: Boolean,
-    onDismissRequest: () -> Unit,
-    items: List<AppDropdownMenuItem>,
-    offset: DpOffset,
-    materialContent: @Composable ColumnScope.() -> Unit,
-)
 
 @Composable
 private fun MaterialDropdownMenuItem(item: AppDropdownMenuItem) {

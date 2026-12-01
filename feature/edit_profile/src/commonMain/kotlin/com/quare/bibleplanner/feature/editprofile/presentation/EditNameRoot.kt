@@ -13,7 +13,6 @@ import com.quare.bibleplanner.feature.editprofile.presentation.content.EditNameD
 import com.quare.bibleplanner.feature.editprofile.presentation.model.EditNameUiAction
 import com.quare.bibleplanner.feature.editprofile.presentation.model.EditNameUiEvent
 import com.quare.bibleplanner.feature.editprofile.presentation.viewmodel.EditNameViewModel
-import com.quare.bibleplanner.ui.component.dialog.toNativeAlertDialogProperties
 import com.quare.bibleplanner.ui.utils.ActionCollector
 import com.quare.bibleplanner.ui.utils.LocalSnackbarHostState
 import org.jetbrains.compose.resources.getString
@@ -21,7 +20,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import software.quare.loadable.loadedOrNull
 
 fun EntryProviderScope<NavKey>.editName() {
-    entry<EditNameNavRoute>(metadata = DialogSceneStrategy.dialog(DialogProperties().toNativeAlertDialogProperties())) {
+    entry<EditNameNavRoute>(metadata = DialogSceneStrategy.dialog(DialogProperties())) {
         val viewModel = koinViewModel<EditNameViewModel>()
         val uiState by viewModel.uiState.collectAsState()
         val snackbarHostState = LocalSnackbarHostState.current

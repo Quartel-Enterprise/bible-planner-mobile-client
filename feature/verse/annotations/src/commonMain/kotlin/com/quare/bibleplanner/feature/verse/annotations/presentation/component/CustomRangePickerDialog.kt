@@ -4,6 +4,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import bibleplanner.feature.verse.annotations.generated.resources.Res
@@ -13,7 +14,6 @@ import com.quare.bibleplanner.feature.verse.annotations.presentation.model.Annot
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationsUiEvent
 import com.quare.bibleplanner.ui.component.date.DateRangePickerDialogContent
 import com.quare.bibleplanner.ui.component.date.PickerDialog
-import com.quare.bibleplanner.ui.component.date.rememberAppDateRangePickerState
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
@@ -34,7 +34,7 @@ internal fun CustomRangePickerDialog(
             override fun isSelectableYear(year: Int): Boolean = year <= today.year
         }
     }
-    val state = rememberAppDateRangePickerState(
+    val state = rememberDateRangePickerState(
         initialSelectedStartDateMillis = customRange?.start?.toUtcMillis(),
         initialSelectedEndDateMillis = customRange?.end?.toUtcMillis(),
         initialDisplayedMonthMillis = customRange?.start?.toUtcMillis() ?: todayUtcMillis,

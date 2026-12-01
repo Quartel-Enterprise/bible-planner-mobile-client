@@ -8,13 +8,12 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.DialogSceneStrategy
 import com.quare.bibleplanner.core.model.route.DeleteVersionNavRoute
 import com.quare.bibleplanner.feature.deleteversion.presentation.viewmodel.DeleteVersionViewModel
-import com.quare.bibleplanner.ui.component.dialog.toNativeAlertDialogProperties
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 fun EntryProviderScope<NavKey>.deleteVersion() {
     entry<DeleteVersionNavRoute>(
-        metadata = DialogSceneStrategy.dialog(DialogProperties().toNativeAlertDialogProperties()),
+        metadata = DialogSceneStrategy.dialog(DialogProperties()),
     ) { route ->
         val viewModel: DeleteVersionViewModel = koinViewModel { parametersOf(route) }
         val uiState by viewModel.uiState.collectAsState()

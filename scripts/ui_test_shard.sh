@@ -18,7 +18,7 @@
 #   assemble   builds the test APKs of the shard, so it can run before the emulator exists
 #   connected  runs the shard's tests on the connected device
 #   ios        runs the shard's tests on the iOS simulator, except :shared's, whose end-to-end
-#              flows switch tabs through Calf's native UITabBar and leave iOS nothing to run
+#              flows are filtered out of the simulator and leave iOS nothing to run
 #
 # The script hands Gradle the tasks itself rather than printing them: a shard with no module is an
 # error, and a command substitution around a printed list would hide it from ./gradlew, which then

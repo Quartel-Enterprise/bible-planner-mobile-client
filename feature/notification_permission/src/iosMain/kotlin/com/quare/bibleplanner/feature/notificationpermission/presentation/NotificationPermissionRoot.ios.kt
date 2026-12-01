@@ -12,7 +12,6 @@ import com.quare.bibleplanner.core.model.route.NotificationPermissionNavRoute
 import com.quare.bibleplanner.feature.notificationpermission.presentation.content.NotificationPermissionContent
 import com.quare.bibleplanner.feature.notificationpermission.presentation.model.NotificationPermissionUiAction
 import com.quare.bibleplanner.feature.notificationpermission.presentation.viewmodel.NotificationPermissionViewModel
-import com.quare.bibleplanner.ui.component.dialog.toNativeAlertDialogProperties
 import com.quare.bibleplanner.ui.utils.ActionCollector
 import kotlinx.coroutines.flow.Flow
 import org.koin.compose.koinInject
@@ -20,7 +19,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 actual fun EntryProviderScope<NavKey>.notificationPermission() {
     entry<NotificationPermissionNavRoute>(
-        metadata = DialogSceneStrategy.dialog(DialogProperties().toNativeAlertDialogProperties()),
+        metadata = DialogSceneStrategy.dialog(DialogProperties()),
     ) {
         val viewModel = koinViewModel<NotificationPermissionViewModel>()
         val state by viewModel.uiState.collectAsState()

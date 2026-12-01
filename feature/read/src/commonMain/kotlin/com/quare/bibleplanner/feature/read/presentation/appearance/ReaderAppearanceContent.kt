@@ -58,13 +58,11 @@ import com.quare.bibleplanner.feature.read.domain.model.ReaderFocusAid
 import com.quare.bibleplanner.feature.read.domain.model.ReaderFontSize
 import com.quare.bibleplanner.feature.read.domain.model.ReaderRulerLines
 import com.quare.bibleplanner.ui.component.AppSwitch
-import com.quare.bibleplanner.ui.component.adaptive.AppSlider
 import com.quare.bibleplanner.ui.component.icon.ArrowRotationIcon
 import com.quare.bibleplanner.ui.theme.font.ReaderFont
 import com.quare.bibleplanner.ui.theme.font.displaySerifFontFamily
 import com.quare.bibleplanner.ui.theme.font.toFontFamily
 import com.quare.bibleplanner.ui.utils.LocalIsWideLayout
-import com.quare.bibleplanner.ui.utils.isIos
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -230,6 +228,7 @@ private fun TextSizeSlider(
  * Why: the stock slider draws a dot for every step, turning a twenty-position range into a row
  * of beads; steps still quantise the value, they are just not drawn.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PlainSlider(
     value: Float,
@@ -238,52 +237,6 @@ private fun PlainSlider(
     onValueChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
     onValueChangeFinished: (() -> Unit)? = null,
-) {
-    if (isIos) {
-        AppSlider(
-            modifier = modifier,
-            value = value,
-            onValueChange = { rawValue ->
-                onValueChange(
-                    rawValue.toNearestStep(
-                        valueRange = valueRange,
-                        steps = steps,
-                    ),
-                )
-            },
-            onValueChangeFinished = onValueChangeFinished,
-            valueRange = valueRange,
-            steps = steps,
-        )
-    } else {
-        MaterialPlainSlider(
-            modifier = modifier,
-            value = value,
-            onValueChange = onValueChange,
-            onValueChangeFinished = onValueChangeFinished,
-            valueRange = valueRange,
-            steps = steps,
-        )
-    }
-}
-
-private fun Float.toNearestStep(
-    valueRange: ClosedFloatingPointRange<Float>,
-    steps: Int,
-): Float {
-    val stepSize = (valueRange.endInclusive - valueRange.start) / (steps + 1)
-    return valueRange.start + ((this - valueRange.start) / stepSize).roundToInt() * stepSize
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun MaterialPlainSlider(
-    value: Float,
-    valueRange: ClosedFloatingPointRange<Float>,
-    steps: Int,
-    onValueChange: (Float) -> Unit,
-    onValueChangeFinished: (() -> Unit)?,
-    modifier: Modifier,
 ) {
     Slider(
         modifier = modifier,

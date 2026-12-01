@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PersonRemove
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -50,7 +51,6 @@ import com.quare.bibleplanner.feature.deleteaccount.presentation.mapper.toStoreN
 import com.quare.bibleplanner.feature.deleteaccount.presentation.model.DeleteAccountUiEvent
 import com.quare.bibleplanner.feature.deleteaccount.presentation.model.DeleteAccountUiState
 import com.quare.bibleplanner.feature.deleteaccount.presentation.model.DeleteAccountUiStatus
-import com.quare.bibleplanner.ui.component.adaptive.AppCircularProgressIndicator
 import com.quare.bibleplanner.ui.component.dialog.DialogConsequenceRow
 import com.quare.bibleplanner.ui.component.dialog.DialogConsequenceType
 import org.jetbrains.compose.resources.StringResource
@@ -245,7 +245,7 @@ private fun DeleteAccountStatusContent(phase: DeleteAccountPhase?) {
                 tint = MaterialTheme.colorScheme.error,
             )
         } else {
-            AppCircularProgressIndicator(modifier = Modifier.size(progressIconSize))
+            CircularProgressIndicator(modifier = Modifier.size(progressIconSize))
         }
         Text(
             text = stringResource(phase.toMessageRes()),

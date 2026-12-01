@@ -1,24 +1,14 @@
 package com.quare.bibleplanner.feature.main.presentation.screen
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -31,8 +21,6 @@ import com.quare.bibleplanner.feature.main.presentation.model.MainNavigationIcon
 import com.quare.bibleplanner.feature.main.presentation.model.MainNavigationItemModel
 import com.quare.bibleplanner.feature.main.presentation.model.MainScreenUiEvent
 import com.quare.bibleplanner.ui.component.ProfileAvatarImage
-import com.quare.bibleplanner.ui.component.adaptive.AppAdaptiveNavigationBar
-import com.quare.bibleplanner.ui.component.adaptive.AppTabBarItem
 import org.jetbrains.compose.resources.stringResource
 
 private val profileIconSize = 24.dp
@@ -40,65 +28,29 @@ private val profileIconSize = 24.dp
 @Composable
 internal fun MainNavigationBar(
     modifier: Modifier,
-    isNativeBarVisible: Boolean,
     selectedRoute: NavKey?,
     mainNavigationModels: List<MainNavigationItemModel<MainNavRouteDestination>>,
     language: Language,
     onEvent: (MainScreenUiEvent) -> Unit,
 ) {
-    val density = LocalDensity.current
-    var barHeight by rememberSaveable { mutableFloatStateOf(0f) }
-    if (!isNativeBarVisible) {
-        Spacer(
-            modifier = modifier
-                .fillMaxWidth()
-                .height(with(density) { barHeight.toDp() }),
-        )
-        return
-    }
-    Box(
-        modifier = modifier.onSizeChanged { size ->
-            if (size.height > 0) barHeight = size.height.toFloat()
-        },
-    ) {
+    NavigationBar(modifier = modifier) {
         key(language) {
-            val iosItems = mainNavigationModels.map { it.toAppTabBarItem() }
-            AppAdaptiveNavigationBar(
-                iosItems = iosItems,
-                iosSelectedIndex = mainNavigationModels.indexOfFirst { it.route == selectedRoute },
-                iosOnItemSelected = { index ->
-                    onEvent(MainScreenUiEvent.BottomNavItemClicked(mainNavigationModels[index].route))
-                },
-                iosSelectedItemColor = MaterialTheme.colorScheme.primary,
-            ) {
-                MainNavigationItemsComponent(
-                    mainNavigationModels = mainNavigationModels,
-                    isItemSelected = { it.route == selectedRoute },
-                    onEvent = onEvent,
-                ) { modifier, selected, onClick, icon, label ->
-                    NavigationBarItem(
-                        modifier = modifier,
-                        selected = selected,
-                        onClick = onClick,
-                        icon = icon,
-                        label = label,
-                    )
-                }
-            }
-            NativeTabBarAvatarEffect(
+            MainNavigationItemsComponent(
                 mainNavigationModels = mainNavigationModels,
-                tabBarItems = iosItems,
-            )
+                isItemSelected = { it.route == selectedRoute },
+                onEvent = onEvent,
+            ) { modifier, selected, onClick, icon, label ->
+                NavigationBarItem(
+                    modifier = modifier,
+                    selected = selected,
+                    onClick = onClick,
+                    icon = icon,
+                    label = label,
+                )
+            }
         }
     }
 }
-
-@Composable
-private fun MainNavigationItemModel<MainNavRouteDestination>.toAppTabBarItem(): AppTabBarItem = AppTabBarItem(
-    title = stringResource(route.toTabTitle()),
-    symbolName = presentationModel.iosIcon.symbolName,
-    selectedSymbolName = presentationModel.iosIcon.selectedSymbolName,
-)
 
 @Composable
 internal fun MainNavigationRail(

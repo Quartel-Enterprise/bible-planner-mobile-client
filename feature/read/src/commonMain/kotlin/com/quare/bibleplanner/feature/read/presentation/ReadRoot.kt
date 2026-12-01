@@ -34,7 +34,6 @@ import com.quare.bibleplanner.feature.read.presentation.screen.content.ChapterLi
 import com.quare.bibleplanner.feature.read.presentation.utils.DeleteHighlightColorUiActionCollector
 import com.quare.bibleplanner.feature.read.presentation.utils.ReadListeningUiActionCollector
 import com.quare.bibleplanner.ui.component.ResponsiveDialogSheet
-import com.quare.bibleplanner.ui.component.dialog.toNativeAlertDialogProperties
 import com.quare.bibleplanner.ui.utils.LocalIsWideLayout
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -106,7 +105,7 @@ fun EntryProviderScope<NavKey>.read(dayCompletionBanner: DayCompletionBannerSlot
     }
 
     entry<DeleteHighlightColorNavRoute>(
-        metadata = DialogSceneStrategy.dialog(DialogProperties().toNativeAlertDialogProperties()),
+        metadata = DialogSceneStrategy.dialog(DialogProperties()),
     ) { route ->
         val viewModel = koinViewModel<DeleteHighlightColorViewModel> { parametersOf(route) }
         DeleteHighlightColorUiActionCollector(uiActionFlow = viewModel.uiAction)

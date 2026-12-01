@@ -10,7 +10,6 @@ import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.core.provider.language.domain.usecase.GetAppLanguageFlow
 import com.quare.bibleplanner.core.utils.locale.Language
 import com.quare.bibleplanner.feature.main.presentation.model.MainNavigationIcon
-import com.quare.bibleplanner.feature.main.presentation.model.MainNavigationIosIcon
 import com.quare.bibleplanner.feature.main.presentation.model.MainNavigationItemModel
 import com.quare.bibleplanner.feature.main.presentation.model.MainNavigationItemPresentationModel
 import com.quare.bibleplanner.feature.main.presentation.model.MainScreenUiAction
@@ -85,19 +84,11 @@ class MainScreenViewModel internal constructor(
         presentationModel = when (this) {
             MainNavRouteDestination.Plans -> MainNavigationItemPresentationModel(
                 icon = MainNavigationIcon.Default,
-                iosIcon = MainNavigationIosIcon(
-                    symbolName = "calendar",
-                    selectedSymbolName = "calendar",
-                ),
                 testTag = PLANS_TAB_TAG,
             )
 
             MainNavRouteDestination.Books -> MainNavigationItemPresentationModel(
                 icon = MainNavigationIcon.Default,
-                iosIcon = MainNavigationIosIcon(
-                    symbolName = "book",
-                    selectedSymbolName = "book.fill",
-                ),
                 testTag = BOOKS_TAB_TAG,
             )
 
@@ -105,10 +96,6 @@ class MainScreenViewModel internal constructor(
                 icon = MainNavigationIcon.Profile(
                     avatar = userProfile?.avatar ?: AvatarSource.None,
                     displayName = userProfile?.displayName,
-                ),
-                iosIcon = MainNavigationIosIcon(
-                    symbolName = "person.crop.circle",
-                    selectedSymbolName = "person.crop.circle.fill",
                 ),
                 testTag = PROFILE_TAB_TAG,
             )

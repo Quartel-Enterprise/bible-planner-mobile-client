@@ -47,7 +47,7 @@ fun MainTabScaffold(
     content: @Composable () -> Unit,
 ) {
     BoxWithConstraints(modifier = modifier) {
-        if (maxWidth > WIDE_SCREEN_WIDTH.dp && !isNativeNavigationBar) {
+        if (maxWidth > WIDE_SCREEN_WIDTH.dp) {
             WideTabScaffold(
                 navigationRail = navigationRail,
                 floatingActionButton = floatingActionButton,
@@ -106,7 +106,7 @@ private fun NarrowTabScaffold(
     floatingActionButton: @Composable () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    val scrollBehavior = BottomAppBarDefaults.exitAlwaysScrollBehavior(canScroll = { !isNativeNavigationBar })
+    val scrollBehavior = BottomAppBarDefaults.exitAlwaysScrollBehavior()
     val navigationBarInsets = WindowInsets.navigationBars
     val density = LocalDensity.current
     var fabAreaHeight by remember { mutableStateOf(0.dp) }

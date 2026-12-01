@@ -326,8 +326,8 @@ tasks.named<KotlinJvmCompile>("compileKotlinJvm") {
     }
 }
 
-// The end-to-end flows switch tabs, and on iOS the main tabs are Calf's native UITabBar, outside the
-// Compose semantics tree, so they run on the JVM and on Android only.
+// The end-to-end flows run on the JVM and on Android only: they were written while the iOS tabs were a
+// native UITabBar a Compose test couldn't reach, and turning them on for the simulator is its own change.
 tasks.withType<KotlinNativeSimulatorTest>().configureEach {
     filter.excludeTestsMatching("com.quare.bibleplanner.e2e.*")
 }

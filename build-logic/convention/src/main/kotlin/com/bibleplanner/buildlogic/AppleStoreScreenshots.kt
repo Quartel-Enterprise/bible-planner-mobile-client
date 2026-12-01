@@ -10,7 +10,7 @@ import org.jetbrains.kotlin.gradle.plugin.mpp.NativeBuildType
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
 
 // The App Store screenshots are rendered in two steps. The iOS simulator renders each screen at
-// the slot's logical size, so the listing shows the SF Symbols and Calf components the app really
+// the slot's logical size, so the listing shows the SF Symbols and fonts the app really
 // draws on iOS, and writes a PNG per slot and locale. Robolectric then frames that PNG with the
 // same store-screenshots generators the Play listing uses. The Play shots never need the simulator.
 private const val IOS_SIMULATOR_TARGET = "iosSimulatorArm64"
