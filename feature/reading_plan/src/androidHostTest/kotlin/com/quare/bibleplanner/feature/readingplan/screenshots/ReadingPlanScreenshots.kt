@@ -38,6 +38,7 @@ internal abstract class ReadingPlanScreenshots(
         // An iOS capture leaves the status bar's room itself and fills the whole screen.
         style = ScreenshotStyle(edgeToEdge = true),
     ) {
+    // Keep both banner maps in sync with the Play one in :android:feature:reading_plan (test ReadingPlanScreenshots): the two listings show the same slots.
     private val bannerCopy = mapOf(
         "en-US" to
             (
