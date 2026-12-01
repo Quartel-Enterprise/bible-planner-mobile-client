@@ -7,6 +7,8 @@ import SwiftUI
 @main
 struct MacApp: App {
     private let nativeScreenFactory: SwiftUINativeScreenFactory
+    /// The menu's language, which the window follows for it as the screens follow theirs.
+    @State private var localization = NativeLocalization.current()
 
     init() {
         // Before any window, so the screens find their ViewModels.
@@ -20,10 +22,11 @@ struct MacApp: App {
         Window(Text(verbatim: "Bible Planner"), id: "main") {
             NativeRootView(nativeScreenFactory: nativeScreenFactory)
                 .frame(minWidth: 420, minHeight: 560)
+                .followingAppLanguage($localization)
         }
         .commands {
             CommandGroup(before: .sidebar) {
-                Button(NativeLocalization.current().text("back", table: "Read")) {
+                Button(localization.text("back", table: "Read")) {
                     NotificationCenter.default.post(name: .nativeRootGoBack, object: nil)
                 }
                 .keyboardShortcut("[", modifiers: .command)

@@ -47,15 +47,17 @@ private struct ReadingPlanContent: View {
 
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    #else
+    @State private var isWideWindow = false
     #endif
     @StateObject private var rowVisibility = ReadingPlanRowVisibility()
 
-    /// A Mac window has no size class: it lays out as a regular width, like an iPad.
+    /// A Mac window has no size class: it lays out as a regular width, like an iPad, once wider than 700 points.
     private var isSplit: Bool {
         #if os(iOS)
         horizontalSizeClass == .regular
         #else
-        true
+        isWideWindow
         #endif
     }
 
@@ -63,6 +65,9 @@ private struct ReadingPlanContent: View {
         if let state {
             ScrollViewReader { proxy in
                 lists(state: state)
+                    #if os(macOS)
+                    .readsRegularWidth($isWideWindow)
+                    #endif
                     .onChange(of: state.scrollToWeekNumber, initial: true) { _, weekNumber in
                         scrollToWeek(weekNumber, state: state, proxy: proxy)
                     }

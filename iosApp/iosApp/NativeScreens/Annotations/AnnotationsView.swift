@@ -32,13 +32,15 @@ private struct AnnotationsContent: View {
 
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    #else
+    @State private var isWideWindow = false
     #endif
-    /// A Mac window has no size class: it lays out as a regular width, like an iPad.
+    /// A Mac window has no size class: it lays out as a regular width, like an iPad, once wider than 700 points.
     private var isRegularWidth: Bool {
         #if os(iOS)
         horizontalSizeClass == .regular
         #else
-        true
+        isWideWindow
         #endif
     }
 
@@ -63,6 +65,9 @@ private struct AnnotationsContent: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        #if os(macOS)
+        .readsRegularWidth($isWideWindow)
+        #endif
         .navigationTitle(strings.text("title"))
         .inlineNavigationTitle()
         .toolbar { toolbarContent }

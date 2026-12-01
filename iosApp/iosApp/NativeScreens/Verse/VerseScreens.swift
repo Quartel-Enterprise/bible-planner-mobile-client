@@ -1,8 +1,5 @@
 import Shared
 import SwiftUI
-#if os(iOS)
-import UIKit
-#endif
 
 /// Builds the sheets and alerts around the verse selection panel, each with the model that keeps its ViewModel.
 enum VerseScreens {
@@ -27,47 +24,22 @@ enum VerseScreens {
                 )
             }
         }
-        #if os(iOS)
-        let alert = UIAlertController(
+        return SwiftUISheetScreen.alert(
             title: strings.text("delete_highlight_color_title"),
             message: strings.text("delete_highlight_color_message"),
-            preferredStyle: .alert
-        )
-        alert.addAction(UIAlertAction(title: strings.text("delete_color_keep_highlights"), style: .default) { _ in
-            model.send(DeleteHighlightColorUiEventOnConfirmClick(shouldKeepHighlights: true))
-        })
-        alert.addAction(UIAlertAction(title: strings.text("delete_color_and_highlights"), style: .destructive) { _ in
-            model.send(DeleteHighlightColorUiEventOnConfirmClick(shouldKeepHighlights: false))
-        })
-        alert.addAction(UIAlertAction(title: strings.text("cancel"), style: .cancel) { _ in
-            model.send(DeleteHighlightColorUiEventOnCancelClick.shared)
-        })
-        // An alert can't be swiped away: it only closes through its buttons, which reach the ViewModel.
-        return SwiftUISheetScreen(
-            presenter: NativeSheetPresenter(viewController: alert),
+            buttons: [
+                NativeAlertButton(title: strings.text("delete_color_keep_highlights")) {
+                    model.send(DeleteHighlightColorUiEventOnConfirmClick(shouldKeepHighlights: true))
+                },
+                NativeAlertButton(title: strings.text("delete_color_and_highlights"), role: .destructive) {
+                    model.send(DeleteHighlightColorUiEventOnConfirmClick(shouldKeepHighlights: false))
+                },
+                NativeAlertButton(title: strings.text("cancel"), role: .cancel) {
+                    model.send(DeleteHighlightColorUiEventOnCancelClick.shared)
+                },
+            ],
             onDispose: model.clear
         )
-        #else
-        return SwiftUISheetScreen(
-            rootView: NativeAlertView(
-                title: strings.text("delete_highlight_color_title"),
-                message: strings.text("delete_highlight_color_message"),
-                buttons: [
-                    NativeAlertButton(title: strings.text("delete_color_keep_highlights")) {
-                        model.send(DeleteHighlightColorUiEventOnConfirmClick(shouldKeepHighlights: true))
-                    },
-                    NativeAlertButton(title: strings.text("delete_color_and_highlights"), role: .destructive) {
-                        model.send(DeleteHighlightColorUiEventOnConfirmClick(shouldKeepHighlights: false))
-                    },
-                    NativeAlertButton(title: strings.text("cancel"), role: .cancel) {
-                        model.send(DeleteHighlightColorUiEventOnCancelClick.shared)
-                    },
-                ]
-            ),
-            style: .dialog,
-            onDispose: model.clear
-        )
-        #endif
     }
 
     static func shareVerse(route: ShareVerseNavRoute) -> any NativeSheetScreen {

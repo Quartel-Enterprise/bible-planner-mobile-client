@@ -1,5 +1,8 @@
 import Shared
 import SwiftUI
+#if os(iOS)
+import UIKit
+#endif
 
 /// A shared sheet route drawn in SwiftUI: Compose presents and dismisses it, and disposes it when the route is gone.
 final class SwiftUISheetScreen: NativeSheetScreen {
@@ -45,5 +48,50 @@ final class SwiftUISheetScreen: NativeSheetScreen {
     func dispose() {
         presenter.dismiss()
         onDispose()
+    }
+}
+
+/// One button of a dialog route's alert.
+struct NativeAlertButton {
+    let title: String
+    var role: ButtonRole? = nil
+    /// Whether Return picks it, as UIKit's preferred action.
+    var isPreferred = false
+    let action: () -> Void
+}
+
+extension SwiftUISheetScreen {
+    /// A dialog route the shared UI draws as a dialog, as a system alert described once for both platforms. An alert
+    /// can't be swiped away: it only closes through its buttons, which reach the ViewModel.
+    static func alert(
+        title: String,
+        message: String? = nil,
+        buttons: [NativeAlertButton],
+        onDispose: @escaping () -> Void
+    ) -> SwiftUISheetScreen {
+        #if os(iOS)
+        let content = NativeAlertContent(
+            title: title,
+            message: message,
+            actions: buttons.map { button in
+                NativeAlertAction(
+                    title: button.title,
+                    style: button.role == .cancel ? .cancel : button.role == .destructive ? .destructive : .default,
+                    isPreferred: button.isPreferred,
+                    handler: button.action
+                )
+            }
+        )
+        return SwiftUISheetScreen(
+            presenter: NativeSheetPresenter(viewController: content.makeController()),
+            onDispose: onDispose
+        )
+        #else
+        return SwiftUISheetScreen(
+            rootView: NativeAlertView(title: title, message: message, buttons: buttons),
+            style: .dialog,
+            onDispose: onDispose
+        )
+        #endif
     }
 }

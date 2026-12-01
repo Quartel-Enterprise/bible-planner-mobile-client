@@ -2,15 +2,37 @@ import AppKit
 import Shared
 import SwiftUI
 
-/// A message that outlives the screen sending it, such as a result once its sheet closes: an alert of its own, over
-/// everything, native sheets included, which would cover the root's snackbar.
+/// A message that outlives the screen sending it, such as a result once its sheet closes: an alert attached to the
+/// topmost sheet or the window, over native sheets, which would cover the root's snackbar.
 enum NativeNotice {
-    static func show(title: String, buttonTitle: String) {
+    /// `screen` is the controller of the screen sending it, which is on its way out and doesn't count.
+    static func show(title: String, buttonTitle: String, besides screen: NSViewController? = nil) {
         let alert = NSAlert()
         alert.messageText = title
         alert.addButton(withTitle: buttonTitle)
-        // A sheet still closing would end an alert attached to it, so it shows on its own over the app.
-        alert.runModal()
+        // On the next turn, once the sheet sending it has ended, so the alert doesn't attach to a sheet on its way
+        // out. As a sheet it leaves the caller running, where a modal alert would hold it until the user answers.
+        DispatchQueue.main.async {
+            guard let window = NativeNotice.topmostWindow(besides: screen) else { return }
+            alert.beginSheetModal(for: window)
+        }
+    }
+
+    /// The app's window, or the topmost sheet on it other than `screen`'s.
+    static func topmostWindow(besides screen: NSViewController?) -> NSWindow? {
+        var topmost = appWindow
+        var sheet = topmost?.attachedSheet
+        while let window = sheet {
+            if window.contentViewController !== screen {
+                topmost = window
+            }
+            sheet = window.attachedSheet
+        }
+        return topmost
+    }
+
+    static var appWindow: NSWindow? {
+        NSApplication.shared.mainWindow ?? NSApplication.shared.windows.first { $0.isVisible }
     }
 }
 
@@ -19,31 +41,12 @@ enum NativeNotice {
 enum NativeMessage {
     /// `screen` is the controller of the screen sending it, which is on its way out and doesn't count.
     static func show(_ text: String, isDismissible: Bool, buttonTitle: String, besides screen: NSViewController?) {
-        if isNativeSheetOpen(besides: screen) {
-            NativeNotice.show(title: text, buttonTitle: buttonTitle)
+        if NativeNotice.topmostWindow(besides: screen) !== NativeNotice.appWindow {
+            NativeNotice.show(title: text, buttonTitle: buttonTitle, besides: screen)
         } else {
             NativeSnackbar.shared.show(text: text, isDismissible: isDismissible)
         }
     }
-
-    private static func isNativeSheetOpen(besides screen: NSViewController?) -> Bool {
-        let appWindow = NSApplication.shared.mainWindow ?? NSApplication.shared.windows.first { $0.isVisible }
-        var sheet = appWindow?.attachedSheet
-        while let window = sheet {
-            if window.contentViewController !== screen {
-                return true
-            }
-            sheet = window.attachedSheet
-        }
-        return false
-    }
-}
-
-/// One button of an alert a dialog route shows on the Mac.
-struct NativeAlertButton {
-    let title: String
-    var role: ButtonRole? = nil
-    let action: () -> Void
 }
 
 /// A dialog route's alert, which iOS builds with `UIAlertController`: a clear layer over the window, with the alert
@@ -62,6 +65,7 @@ struct NativeAlertView: View {
                     Button(button.title, role: button.role) {
                         button.action()
                     }
+                    .keyboardShortcut(button.isPreferred ? .defaultAction : nil)
                 }
             } message: {
                 if let message {

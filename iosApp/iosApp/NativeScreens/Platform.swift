@@ -197,16 +197,17 @@ enum PlatformActions {
         #if os(iOS)
         ShareUtils_iosKt.shareContent(message: message, image: image)
         #else
-        share(message: message, imageBytes: image.pngData().map { NativeBytes.shared.toByteArray(data: $0) })
+        ShareUtils_macosKt.shareContent(message: message, image: image)
         #endif
     }
 }
 
 #if os(macOS)
-extension NSImage {
-    /// UIKit's PNG encoding, which AppKit reaches through a bitmap of the image.
-    func pngData() -> Data? {
-        tiffRepresentation.flatMap(NSBitmapImageRep.init(data:))?.representation(using: .png, properties: [:])
+extension View {
+    /// Keeps `isRegular` on whether the view is wider than the 700 points the root splits its panes at, which a Mac
+    /// window, with no size class, stands in for iOS's regular width with.
+    func readsRegularWidth(_ isRegular: Binding<Bool>) -> some View {
+        onGeometryChange(for: Bool.self) { $0.size.width > 700 } action: { isRegular.wrappedValue = $0 }
     }
 }
 #endif

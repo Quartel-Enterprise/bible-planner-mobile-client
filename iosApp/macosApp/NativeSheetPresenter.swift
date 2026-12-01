@@ -87,7 +87,34 @@ final class NativeSheetPresenter: NSObject {
         isWanted = false
         presentation.isOnScreen = false
         guard let presenting = viewController.presentingViewController else { return }
+        // What is stacked on it goes first, topmost down, as UIKit takes it along when the iOS sheet is dismissed.
+        Self.dismissPresentations(on: viewController)
         presenting.dismiss(viewController)
+    }
+
+    private static func dismissPresentations(on controller: NSViewController) {
+        for presented in (controller.presentedViewControllers ?? []).reversed() {
+            dismissPresentations(on: presented)
+            controller.dismiss(presented)
+        }
+    }
+
+    /// The screen a new sheet or dialog stacks on: the window's topmost sheet, which a child controller may have
+    /// presented (the listening player's presenter) where the host's own presentations don't reach, then whatever is
+    /// presented on it.
+    private static func topmostPresenter(from host: NSViewController) -> NSViewController {
+        var presenter = host
+        var window = host.view.window
+        while let sheet = window?.attachedSheet {
+            window = sheet
+        }
+        if window !== host.view.window, let sheetController = window?.contentViewController {
+            presenter = sheetController
+        }
+        while let top = presenter.presentedViewControllers?.last {
+            presenter = top
+        }
+        return presenter
     }
 
     /// Runs `action` once the sheets asked for are on screen. AppKit attaches a sheet at once, so that is the next turn
@@ -109,10 +136,7 @@ final class NativeSheetPresenter: NSObject {
             return
         }
         // From the topmost screen presented, so a sheet stacks on the sheet or dialog it opens from.
-        var presenter = host
-        while let top = presenter.presentedViewControllers?.last {
-            presenter = top
-        }
+        let presenter = Self.topmostPresenter(from: host)
         switch style {
         case .sheet:
             presenter.presentAsSheet(viewController)
