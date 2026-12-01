@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The close button a floating bar ends with (the root's snackbar, the reader's day completion banner): a small xmark
+/// The close button a floating bar ends with (the root's snackbar, the reader's day completion banner, the background
+/// study card): a small xmark
 /// with a 44 point target.
 struct FloatingBarCloseButton: View {
     let label: String
