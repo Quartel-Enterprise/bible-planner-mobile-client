@@ -138,8 +138,6 @@ dependencies {
     implementation(projects.feature.preferences.editPlanStartDate)
     implementation(projects.feature.login)
     implementation(projects.feature.dayStudy)
-    implementation(projects.feature.inAppUpdate)
-    implementation(projects.feature.preferences.bibleVersion)
 
     // Core
     implementation(projects.core.books)

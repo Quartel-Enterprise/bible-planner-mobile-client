@@ -31,4 +31,13 @@
     <string name="day_study_chat_entry_title">Ask about this reading</string>
     <string name="day_study_chat_entry_placeholder">Ask anything about %1$s…</string>
     <string name="day_study_chat_entry_hint">The chat already knows today\'s context</string>
+    <string name="day_study_background_generating_title">Generating study — %1$s</string>
+    <string name="day_study_background_done_title">Study ready — %1$s</string>
+    <string name="day_study_background_done_subtitle">Your analysis is ready.</string>
+    <string name="day_study_background_open">Open</string>
+    <string name="day_study_background_header_generating">Generating %1$d studies</string>
+    <string name="day_study_background_header_mixed">Generating %1$d studies · %2$d ready</string>
+    <string name="day_study_background_header_done">%1$d studies ready</string>
+    <string name="day_study_background_multi_done_subtitle">Ready · tap Open</string>
+    <string name="day_study_background_dismiss">Dismiss</string>
 </resources>

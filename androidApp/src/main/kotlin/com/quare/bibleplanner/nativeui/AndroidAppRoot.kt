@@ -21,14 +21,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.quare.bibleplanner.AppViewModel
 import com.quare.bibleplanner.NativeAppRoot
+import com.quare.bibleplanner.android.feature.bibleversion.PendingBibleUpdatesPromptEffect
+import com.quare.bibleplanner.android.feature.daystudy.background.DayStudyBackgroundCardOverlay
+import com.quare.bibleplanner.android.feature.inappupdate.InAppUpdateDownloadOverlay
 import com.quare.bibleplanner.android.navigation.root.AndroidRootNavDisplay
 import com.quare.bibleplanner.core.navigation.RequiredNativeEntryProvider
 import com.quare.bibleplanner.feature.applanguage.presentation.ApplyAppLocaleEffect
-import com.quare.bibleplanner.feature.bibleversion.presentation.PendingBibleUpdatesPromptOverlay
 import com.quare.bibleplanner.feature.daystudy.domain.model.DayStudyPanelRatio
-import com.quare.bibleplanner.feature.daystudy.presentation.component.DayStudyBackgroundGenerationOverlay
 import com.quare.bibleplanner.feature.daystudy.presentation.viewmodel.DayStudyPanelViewModel
-import com.quare.bibleplanner.feature.inappupdate.presentation.InAppUpdateDownloadOverlay
 import com.quare.bibleplanner.ui.theme.AppTheme
 import com.quare.bibleplanner.ui.theme.model.LocalTheme
 import com.quare.bibleplanner.ui.utils.LocalMainBottomBarState
@@ -42,8 +42,8 @@ import org.koin.compose.viewmodel.koinViewModel
 /*
  * Why: Android's root, in place of the shared AppRoot: it follows the app's theme, language and foreground as AppRoot
  * does, and draws the native entries through AndroidRootNavDisplay. The colors and the locals the screens still read
- * come from :ui:theme and :ui:utils until they move to android/designsystem; so do the study and update cards and
- * the pending Bible updates prompt, which have no native version yet. Each native entry applies ExpressiveTheme itself.
+ * come from :ui:theme and :ui:utils until they move to android/designsystem. Each native entry applies ExpressiveTheme
+ * itself.
  */
 internal class AndroidAppRoot(
     private val nativeEntries: RequiredNativeEntryProvider,
@@ -67,7 +67,7 @@ internal class AndroidAppRoot(
             onEvent = appViewModel::onAppBackgrounded,
         )
         ApplyAppLocaleEffect()
-        PendingBibleUpdatesPromptOverlay()
+        PendingBibleUpdatesPromptEffect()
         val mainBottomBarState = remember { MainBottomBarState() }
         val mainFabVisibilityState = remember { MainFabVisibilityState() }
         CompositionLocalProvider(
@@ -101,7 +101,7 @@ internal class AndroidAppRoot(
             readingFractionRange = readingFractionRange,
             onReadingFractionCommit = dayStudyPanelViewModel::onReadingFractionChanged,
             modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
-            overlaysBelowSnackbar = { isWide, _ -> DayStudyBackgroundGenerationOverlay(isWide = isWide) },
+            overlaysBelowSnackbar = { isWide, _ -> DayStudyBackgroundCardOverlay(isWide = isWide) },
             overlaysAboveSnackbar = { _, bottomInsetPx ->
                 InAppUpdateDownloadOverlay(
                     modifier = Modifier
