@@ -3,10 +3,10 @@ package com.quare.bibleplanner.notification
 import com.quare.bibleplanner.core.books.domain.BibleVersionDownloadNotifier
 
 /*
- * Why: a Mac app keeps running while it downloads, and the Bible version sheet already shows the progress, so the
- * macOS app posts no notification for it yet (a finished download could, once it asks for the permission).
+ * Why: the web and the macOS app have no system notification for a download yet; the Bible version list already
+ * shows its progress.
  */
-internal class MacosBibleVersionDownloadNotifier : BibleVersionDownloadNotifier {
+internal class SilentBibleVersionDownloadNotifier : BibleVersionDownloadNotifier {
     override suspend fun showProgress(
         versionId: String,
         versionName: String,

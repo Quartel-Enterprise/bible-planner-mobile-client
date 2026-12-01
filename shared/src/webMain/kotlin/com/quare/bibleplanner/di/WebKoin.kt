@@ -12,7 +12,7 @@ import com.quare.bibleplanner.feature.applanguage.di.webAppLanguageModule
 import com.quare.bibleplanner.feature.bibleversion.domain.InProcessBibleVersionDownloader
 import com.quare.bibleplanner.feature.bibleversion.domain.InProcessBibleVersionDownloaderFacade
 import com.quare.bibleplanner.feature.login.di.webLoginModule
-import com.quare.bibleplanner.notification.WebBibleVersionDownloadNotifier
+import com.quare.bibleplanner.notification.SilentBibleVersionDownloadNotifier
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -32,7 +32,7 @@ fun initializeKoinForWeb() {
             languageProviderModule,
             module {
                 single { getDatabaseBuilder() }
-                singleOf(::WebBibleVersionDownloadNotifier).bind<BibleVersionDownloadNotifier>()
+                singleOf(::SilentBibleVersionDownloadNotifier).bind<BibleVersionDownloadNotifier>()
                 singleOf(::InProcessBibleVersionDownloader)
                 singleOf(::InProcessBibleVersionDownloaderFacade).bind<BibleVersionDownloaderFacade>()
             },

@@ -21,6 +21,7 @@ import com.quare.bibleplanner.core.provider.crashlytics.domain.service.CrashRepo
 import com.quare.bibleplanner.core.remoteconfig.domain.service.RemoteConfigDataSource
 import com.quare.bibleplanner.feature.bibleversion.domain.InProcessBibleVersionDownloader
 import com.quare.bibleplanner.feature.bibleversion.domain.InProcessBibleVersionDownloaderFacade
+import com.quare.bibleplanner.notification.SilentBibleVersionDownloadNotifier
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.MemorySessionManager
