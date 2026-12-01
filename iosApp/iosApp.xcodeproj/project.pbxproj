@@ -729,6 +729,10 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lsqlite3",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.quare.bibleplanner.macos;
 				SDKROOT = macosx;
 				SUPPORTED_PLATFORMS = macosx;
@@ -758,6 +762,10 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lsqlite3",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.quare.bibleplanner.macos;
 				SDKROOT = macosx;
 				SUPPORTED_PLATFORMS = macosx;
