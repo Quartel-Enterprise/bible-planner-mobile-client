@@ -3,7 +3,10 @@ plugins {
 }
 
 dependencies {
-    // Why: AppModalBottomSheet hands its content a SheetCloseGuard, so every screen using it needs that type.
+    /*
+     * Why: no native code reads :ui:utils any more, and TrackedViewModel and UiEvent now come from
+     * :core:presentation. A later step drops it once the native modules are checked to build without it.
+     */
     api(projects.ui.utils)
     implementation(projects.core.utils)
     implementation(projects.core.presentation)
@@ -11,4 +14,6 @@ dependencies {
     implementation(projects.core.date)
     implementation(libs.coil.compose)
     implementation(libs.kotlinx.datetime)
+
+    testImplementation(libs.kotlin.test.junit)
 }

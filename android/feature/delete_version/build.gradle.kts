@@ -5,5 +5,4 @@ plugins {
 dependencies {
     implementation(projects.feature.deleteVersion)
     implementation(projects.core.model)
-    implementation(projects.ui.utils)
 }

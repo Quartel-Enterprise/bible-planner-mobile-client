@@ -22,12 +22,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimationEffect
+import com.quare.bibleplanner.android.designsystem.sheet.blockPointerInput
+import com.quare.bibleplanner.android.designsystem.sheet.rememberSheetCloseGuard
 import com.quare.bibleplanner.feature.accountdetails.presentation.model.AccountDetailsUiEvent
 import com.quare.bibleplanner.feature.accountdetails.presentation.model.AccountDetailsUiState
 import com.quare.bibleplanner.feature.accountdetails.presentation.model.DeviceUiModel
-import com.quare.bibleplanner.ui.utils.sheet.SheetExitAnimationEffect
-import com.quare.bibleplanner.ui.utils.sheet.blockPointerInput
-import com.quare.bibleplanner.ui.utils.sheet.rememberSheetCloseGuard
 import software.quare.loadable.valueOrNull
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -49,6 +49,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.layout.HideMainFabEffect
+import com.quare.bibleplanner.android.designsystem.layout.bottomPadding
 import com.quare.bibleplanner.android.designsystem.theme.ExpressiveTheme
 import com.quare.bibleplanner.android.feature.daystudy.R
 import com.quare.bibleplanner.core.daystudy.domain.model.DayStudyGenerationJob
@@ -57,8 +59,6 @@ import com.quare.bibleplanner.core.daystudy.domain.model.DayStudyPhaseModel
 import com.quare.bibleplanner.feature.daystudy.presentation.component.DayStudyBackgroundCardLayout
 import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyBackgroundGenerationUiEvent
 import com.quare.bibleplanner.feature.daystudy.presentation.viewmodel.DayStudyBackgroundGenerationViewModel
-import com.quare.bibleplanner.ui.utils.HideMainFabEffect
-import com.quare.bibleplanner.ui.utils.bottomPadding
 import org.koin.compose.viewmodel.koinViewModel
 
 private val wideCardWidth = DayStudyBackgroundCardLayout.WIDE_CARD_WIDTH_DP.dp

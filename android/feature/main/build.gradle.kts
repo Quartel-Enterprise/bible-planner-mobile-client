@@ -8,6 +8,5 @@ dependencies {
     implementation(projects.core.navigation)
     implementation(projects.core.profile)
     implementation(projects.core.provider.analytics)
-    implementation(projects.ui.utils)
     implementation(libs.compose.materialIconsExtended)
 }

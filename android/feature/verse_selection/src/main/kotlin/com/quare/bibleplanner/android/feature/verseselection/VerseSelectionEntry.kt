@@ -15,6 +15,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.NavDisplay
 import com.quare.bibleplanner.android.designsystem.action.ActionCollector
 import com.quare.bibleplanner.android.designsystem.clipboard.toClipEntry
+import com.quare.bibleplanner.android.designsystem.layout.LocalIsWideLayout
 import com.quare.bibleplanner.android.designsystem.theme.ExpressiveTheme
 import com.quare.bibleplanner.core.model.route.VerseSelectionNavRoute
 import com.quare.bibleplanner.core.model.route.getVerseSelectionPane
@@ -22,7 +23,6 @@ import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarController
 import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarMessage
 import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.VerseSelectionViewModel
 import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.VerseSelectionUiAction
-import com.quare.bibleplanner.ui.utils.LocalIsWideLayout
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 

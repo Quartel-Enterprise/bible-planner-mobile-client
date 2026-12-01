@@ -12,14 +12,12 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.date.rememberMediumDateLabel
+import com.quare.bibleplanner.android.designsystem.date.rememberShortMonthLabel
 import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
 import com.quare.bibleplanner.android.designsystem.transition.sharedElementOf
 import com.quare.bibleplanner.core.utils.SharedTransitionAnimationUtils
-import com.quare.bibleplanner.ui.utils.toStringResource
 import kotlinx.datetime.LocalDate
-import org.jetbrains.compose.resources.stringResource as sharedStringResource
 
-private const val SHORT_MONTH_LENGTH = 3
 private const val DAY_LABEL_LENGTH = 2
 
 // Why: the day, month and year are separate texts so each one flies to and from the plans tab's date column.
@@ -51,7 +49,7 @@ internal fun DayPlannedReadDateText(
             ),
         )
         PlannedReadDatePartText(
-            text = sharedStringResource(plannedReadDate.month.toStringResource()).take(SHORT_MONTH_LENGTH),
+            text = rememberShortMonthLabel(plannedReadDate.month),
             modifier = Modifier.sharedElementOf(
                 transitionScopes = transitionScopes,
                 key = SharedTransitionAnimationUtils.buildPlannedMonth(

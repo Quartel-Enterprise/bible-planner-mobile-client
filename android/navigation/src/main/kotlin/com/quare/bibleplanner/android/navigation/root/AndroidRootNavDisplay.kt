@@ -34,9 +34,14 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.NavigationForwardHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.quare.bibleplanner.android.designsystem.layout.LocalIsWideLayout
+import com.quare.bibleplanner.android.designsystem.layout.bottomPadding
+import com.quare.bibleplanner.android.designsystem.layout.mainContentBottomInsetPx
+import com.quare.bibleplanner.android.designsystem.transition.LocalSharedTransitionScope
 import com.quare.bibleplanner.android.navigation.root.strategy.SheetSceneStrategy
 import com.quare.bibleplanner.android.navigation.root.strategy.StudyPanelSceneStrategy
 import com.quare.bibleplanner.android.navigation.root.strategy.VerseSelectionSceneStrategy
+import com.quare.bibleplanner.android.navigation.transition.rememberNavigationTransitions
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.navigation.AppBackStack
 import com.quare.bibleplanner.core.model.route.MainNavRoute
@@ -44,12 +49,6 @@ import com.quare.bibleplanner.core.model.route.navigationSavedStateConfiguration
 import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarController
 import com.quare.bibleplanner.core.presentation.snackbar.resolveText
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackDestination
-import com.quare.bibleplanner.ui.utils.LocalIsWideLayout
-import com.quare.bibleplanner.ui.utils.LocalSnackbarHostState
-import com.quare.bibleplanner.ui.utils.bottomPadding
-import com.quare.bibleplanner.ui.utils.mainContentBottomInsetPx
-import com.quare.bibleplanner.ui.utils.transition.LocalSharedTransitionScope
-import com.quare.bibleplanner.ui.utils.transition.rememberNavigationTransitions
 import org.koin.compose.koinInject
 
 // Why: the width the day or the reader needs before its study opens beside it instead of over it.
@@ -116,10 +115,7 @@ fun AndroidRootNavDisplay(
         }
         val navigationTransitions = rememberNavigationTransitions()
         val bottomInsetPx = mainContentBottomInsetPx()
-        CompositionLocalProvider(
-            LocalSnackbarHostState provides snackbarHostState,
-            LocalIsWideLayout provides isWide,
-        ) {
+        CompositionLocalProvider(LocalIsWideLayout provides isWide) {
             SharedTransitionLayout {
                 CompositionLocalProvider(LocalSharedTransitionScope provides this) {
                     NavDisplay(
@@ -139,13 +135,10 @@ fun AndroidRootNavDisplay(
                             remember(isWide) { VerseSelectionSceneStrategy(isWide = isWide) },
                         ),
                         sharedTransitionScope = this@SharedTransitionLayout,
-                        transitionSpec = { navigationTransitions.createForwardTransition(scope = this) },
-                        popTransitionSpec = { navigationTransitions.createBackwardTransition(scope = this) },
+                        transitionSpec = { navigationTransitions.createForwardTransition() },
+                        popTransitionSpec = { navigationTransitions.createBackwardTransition() },
                         predictivePopTransitionSpec = { swipeEdge ->
-                            navigationTransitions.createPredictiveBackTransition(
-                                scope = this,
-                                swipeEdge = swipeEdge,
-                            )
+                            navigationTransitions.createPredictiveBackTransition(swipeEdge = swipeEdge)
                         },
                         entryDecorators = listOf(
                             rememberSaveableStateHolderNavEntryDecorator(),
