@@ -48,30 +48,33 @@ internal abstract class ReadingPlanScreenshots(
     )
 
     @Test
-    fun readingPlan() = bannerCopy.forEach { (locale, copy) ->
-        val (title, description) = copy
-        screenshot(
-            locales = listOf(locale),
-            title = title,
-            description = description,
-            backgroundColor = Color(BACKGROUND),
-            fileName = READING_PLAN_SCREENSHOT,
-        ) {
-            ReadingPlanStoreScreenshotContent(theme = Theme.DARK)
-        }
-    }
+    fun readingPlan() = planShots(
+        copyByLocale = bannerCopy,
+        fileName = READING_PLAN_SCREENSHOT,
+        theme = Theme.DARK,
+    )
 
     @Test
-    fun readingPlanLight() = lightBannerCopy.forEach { (locale, copy) ->
+    fun readingPlanLight() = planShots(
+        copyByLocale = lightBannerCopy,
+        fileName = READING_PLAN_LIGHT_SCREENSHOT,
+        theme = Theme.LIGHT,
+    )
+
+    private fun planShots(
+        copyByLocale: Map<String, Pair<String, String>>,
+        fileName: String,
+        theme: Theme,
+    ) = copyByLocale.forEach { (locale, copy) ->
         val (title, description) = copy
         screenshot(
             locales = listOf(locale),
             title = title,
             description = description,
             backgroundColor = Color(BACKGROUND),
-            fileName = READING_PLAN_LIGHT_SCREENSHOT,
+            fileName = fileName,
         ) {
-            ReadingPlanStoreScreenshotContent(theme = Theme.LIGHT)
+            ReadingPlanStoreScreenshotContent(theme = theme)
         }
     }
 

@@ -107,14 +107,15 @@ tests, apart from the shared module's App Store and README classes:
 
 ```
 android/feature/<module>/src/test/kotlin/.../screenshots/
-    <Screen>StoreScreenshotContent.kt   # the native screen with its sample data, and the file name
+    <Screen>StoreScreenshotContent.kt   # the native screen with its sample data, and the file names
+    <Screen>SampleData.kt               # the sample data, when it is long enough for its own file
     <Screen>Screenshots.kt              # banner copy per locale, one subclass per Play form factor
 ```
 
 The native screen takes the same shared `UiState` as the Compose one, so the sample data is the
 same; it is a copy, since the shared fixture lives in a test source set the Android module can't
-see. The content draws the screen in the shared theme's dark colors under `ExpressiveTheme`, as the
-app root does. `configurePlayStoreScreenshots(screenshotsName = "android_<module>")` from
+see. The content draws the screen in the shared theme's colors (dark, or the theme the shot asks
+for) under `ExpressiveTheme`, as the app root does. `configurePlayStoreScreenshots(screenshotsName = "android_<module>")` from
 `build-logic`, at the end of the module's `build.gradle.kts`, adds the store-screenshots library and
 the Robolectric and Roborazzi versions the shared generators use, and points the unit tests at their
 own folder under `build/outputs/store-screenshots/`. The module goes in
