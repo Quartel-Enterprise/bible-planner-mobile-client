@@ -25,8 +25,8 @@ import platform.Foundation.NSFileManager
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSUUID
 
-// The flows compile for iOS but don't run there: the build filters them out of the simulator tests,
-// because the main tabs are Calf's native UITabBar, which a Compose UI test can't reach.
+// The flows compile for iOS but don't run there yet: the build filters them out of the simulator
+// tests (see shared/build.gradle.kts).
 internal actual val e2ePlatform: E2ePlatform = IosE2ePlatform
 
 private object IosE2ePlatform : E2ePlatform {

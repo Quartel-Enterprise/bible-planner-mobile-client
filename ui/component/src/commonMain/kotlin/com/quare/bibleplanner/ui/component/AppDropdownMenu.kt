@@ -1,6 +1,7 @@
 package com.quare.bibleplanner.ui.component
 
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -10,28 +11,21 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import bibleplanner.ui.component.generated.resources.Res
 import bibleplanner.ui.component.generated.resources.selected
-import com.mohamedrejeb.calf.sf.symbols.SFSymbol
-import com.mohamedrejeb.calf.ui.ExperimentalCalfUiApi
-import com.mohamedrejeb.calf.ui.dropdown.AdaptiveDropDown
-import com.mohamedrejeb.calf.ui.dropdown.AdaptiveDropDownItem
-import com.mohamedrejeb.calf.ui.uikit.UIKitImage
 import com.quare.bibleplanner.ui.icons.AppIcon
 import com.quare.bibleplanner.ui.icons.Icon
 import org.jetbrains.compose.resources.stringResource
 
 private val anchorSpacing = 8.dp
 
-@OptIn(ExperimentalCalfUiApi::class)
 @Composable
 fun BoxScope.AppDropdownMenu(
     isExpanded: Boolean,
     onDismissRequest: () -> Unit,
     items: List<AppDropdownMenuItem>,
 ) {
-    AdaptiveDropDown(
+    DropdownMenu(
         expanded = isExpanded,
         onDismissRequest = onDismissRequest,
-        iosItems = items.map { item -> item.toAdaptiveDropDownItem() },
         offset = DpOffset(
             x = 0.dp,
             y = anchorSpacing,
@@ -78,15 +72,5 @@ private fun MaterialDropdownMenuItem(item: AppDropdownMenuItem) {
         } else {
             null
         },
-    )
-}
-
-private fun AppDropdownMenuItem.toAdaptiveDropDownItem(): AdaptiveDropDownItem {
-    val symbolName = if (isSelected) SFSymbol.checkmark else icon?.sfSymbol
-    return AdaptiveDropDownItem(
-        title = title,
-        iosIcon = symbolName?.let(UIKitImage::SystemName),
-        isDestructive = isDestructive,
-        onClick = onClick,
     )
 }

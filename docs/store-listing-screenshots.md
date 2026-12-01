@@ -11,8 +11,8 @@ The two stores are rendered differently, because the app is not drawn the same w
 
 - **Google Play** — the screen renders under Robolectric, inside the frame. Any machine can do it.
 - **App Store** — the screen renders on the **iOS simulator** first, so it shows what iOS really
-  draws: SF Symbols instead of Material icons, the Calf components, the San Francisco font, and the
-  iPad's own wide layout. Robolectric then puts that PNG into the iPhone or iPad frame, with the
+  draws: SF Symbols instead of Material icons, the San Francisco font, and the iPad's own wide
+  layout. Robolectric then puts that PNG into the iPhone or iPad frame, with the
   same banner. Robolectric can't do the first half itself: it runs the app's Android code, and SF
   Symbols only exist in UIKit. So the App Store shots **need a Mac with Xcode**.
 
@@ -91,9 +91,6 @@ feature/<module>/src/
 
 Things that bite, on the iOS side:
 
-- **Calf's native views don't show up.** The capture is Compose's own rendering, so a `UIKit` view
-  that Calf puts on top (the native tab bar, an open menu, a native alert) is not in it. None of
-  the listing's screens shows one today.
 - **The capture sizes live in `AppleScreenshotSlot`.** They must match the frame's screen in the
   store-screenshots library, or the PNG is stretched to fit it. Check them after a library upgrade.
 

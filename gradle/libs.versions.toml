@@ -51,18 +51,18 @@ kotlinx-serialization = "1.12.0"
 # Compose Multiplatform
 compose-multiplatform = "1.12.2"
 compose-hotReload = "1.2.0"
-compose-material3 = "1.9.0"
+# Kept on the alpha the app already runs on: the stable line would downgrade every Material component
+compose-material3 = "1.12.0-alpha03"
 compose-materialIconsExtended = "1.7.3"
+# Only the native Android screens (android/ modules); the shared Compose UI draws its own shimmer
 compose-shimmer = "1.5.0"
 
 # Native Android UI (android/ modules): Material 3 Expressive APIs are only public in the androidx artifact
-# Deliberately the whole app: JetBrains material3 1.12.0-alpha03 (via calf) already runs on androidx 1.5.0-alpha22,
+# Deliberately the whole app: JetBrains material3 1.12.0-alpha03 already runs on androidx 1.5.0-alpha22,
 # so this only moves it from that alpha to the stable release of the same line
 androidx-compose-material3 = "1.5.0"
 
 # Third party
-# calf-ui transitively upgrades compose-material3 to 1.12.0-alpha03
-calf = "0.14.0"
 coil = "3.6.3"
 crashkios = "0.10.1"
 filekit = "0.17.0"
@@ -218,9 +218,6 @@ play-services-ads-identifier = { module = "com.google.android.gms:play-services-
 play-services-ads = { module = "com.google.android.gms:play-services-ads", version.ref = "play-services-ads" }
 play-hsdp = { module = "com.google.android.play:hsdp", version.ref = "play-hsdp" }
 user-messaging-platform = { module = "com.google.android.ump:user-messaging-platform", version.ref = "user-messaging-platform" }
-
-# Calf
-calf-ui = { module = "com.mohamedrejeb.calf:calf-ui", version.ref = "calf" }
 
 # Coil
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }

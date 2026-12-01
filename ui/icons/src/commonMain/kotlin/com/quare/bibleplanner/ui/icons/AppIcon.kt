@@ -47,7 +47,6 @@ import androidx.compose.material.icons.filled.Today
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Update
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.mohamedrejeb.calf.sf.symbols.SFSymbol
 
 enum class AppIcon(
     internal val material: () -> ImageVector,
@@ -55,182 +54,182 @@ enum class AppIcon(
 ) {
     AccountCircle(
         material = Icons.Default::AccountCircle,
-        sfSymbol = SFSymbol.personCropCircleFill,
+        sfSymbol = "person.crop.circle.fill",
     ),
     ArrowForward(
         material = Icons.AutoMirrored.Filled::ArrowForward,
-        sfSymbol = SFSymbol.arrowForward,
+        sfSymbol = "arrow.forward",
     ),
     AutoAwesome(
         material = Icons.Default::AutoAwesome,
-        sfSymbol = SFSymbol.sparkles,
+        sfSymbol = "sparkles",
     ),
     Bolt(
         material = Icons.Default::Bolt,
-        sfSymbol = SFSymbol.boltFill,
+        sfSymbol = "bolt.fill",
     ),
     Bookmarks(
         material = Icons.Default::Bookmarks,
-        sfSymbol = SFSymbol.bookmarkFill,
+        sfSymbol = "bookmark.fill",
     ),
     Check(
         material = Icons.Default::Check,
-        sfSymbol = SFSymbol.checkmark,
+        sfSymbol = "checkmark",
     ),
     CheckCircle(
         material = Icons.Default::CheckCircle,
-        sfSymbol = SFSymbol.checkmarkCircleFill,
+        sfSymbol = "checkmark.circle.fill",
     ),
     ChevronForward(
         material = Icons.AutoMirrored.Filled::KeyboardArrowRight,
-        sfSymbol = SFSymbol.chevronForward,
+        sfSymbol = "chevron.forward",
     ),
     Close(
         material = Icons.Default::Close,
-        sfSymbol = SFSymbol.xmark,
+        sfSymbol = "xmark",
     ),
     Delete(
         material = Icons.Default::Delete,
-        sfSymbol = SFSymbol.trash,
+        sfSymbol = "trash",
     ),
     DeleteSweep(
         material = Icons.Default::DeleteSweep,
-        sfSymbol = SFSymbol.xmarkBin,
+        sfSymbol = "xmark.bin",
     ),
     Description(
         material = Icons.Default::Description,
-        sfSymbol = SFSymbol.textDocument,
+        sfSymbol = "text.document",
     ),
     Edit(
         material = Icons.Default::Edit,
-        sfSymbol = SFSymbol.pencil,
+        sfSymbol = "pencil",
     ),
     EditNote(
         material = Icons.Default::EditNote,
-        sfSymbol = SFSymbol.squareAndPencil,
+        sfSymbol = "square.and.pencil",
     ),
     EditCalendar(
         material = Icons.Default::EditCalendar,
-        sfSymbol = SFSymbol.calendarBadgeClock,
+        sfSymbol = "calendar.badge.clock",
     ),
     Error(
         material = Icons.Default::Error,
-        sfSymbol = SFSymbol.exclamationmarkCircleFill,
+        sfSymbol = "exclamationmark.circle.fill",
     ),
     ExpandLess(
         material = Icons.Default::ExpandLess,
-        sfSymbol = SFSymbol.chevronUp,
+        sfSymbol = "chevron.up",
     ),
     ExpandMore(
         material = Icons.Default::ExpandMore,
-        sfSymbol = SFSymbol.chevronDown,
+        sfSymbol = "chevron.down",
     ),
     Favorite(
         material = Icons.Default::Favorite,
-        sfSymbol = SFSymbol.heartFill,
+        sfSymbol = "heart.fill",
     ),
     FilterList(
         material = Icons.Default::FilterList,
-        sfSymbol = SFSymbol.line3HorizontalDecrease,
+        sfSymbol = "line.3.horizontal.decrease",
     ),
     GridView(
         material = Icons.Default::GridView,
-        sfSymbol = SFSymbol.squareGrid2x2,
+        sfSymbol = "square.grid.2x2",
     ),
     History(
         material = Icons.Default::History,
-        sfSymbol = SFSymbol.clockArrowTriangleheadCounterclockwiseRotate90,
+        sfSymbol = "clock.arrow.trianglehead.counterclockwise.rotate.90",
     ),
     KeyboardArrowDown(
         material = Icons.Default::KeyboardArrowDown,
-        sfSymbol = SFSymbol.chevronDown,
+        sfSymbol = "chevron.down",
     ),
     KeyboardArrowUp(
         material = Icons.Default::KeyboardArrowUp,
-        sfSymbol = SFSymbol.chevronUp,
+        sfSymbol = "chevron.up",
     ),
     ListView(
         material = Icons.AutoMirrored.Filled::List,
-        sfSymbol = SFSymbol.listBullet,
+        sfSymbol = "list.bullet",
     ),
     LocalFireDepartment(
         material = Icons.Default::LocalFireDepartment,
-        sfSymbol = SFSymbol.flameFill,
+        sfSymbol = "flame.fill",
     ),
     Logout(
         material = Icons.AutoMirrored.Filled::Logout,
-        sfSymbol = SFSymbol.rectanglePortraitAndArrowRight,
+        sfSymbol = "rectangle.portrait.and.arrow.right",
     ),
     MenuBook(
         material = Icons.AutoMirrored.Filled::MenuBook,
-        sfSymbol = SFSymbol.book,
+        sfSymbol = "book",
     ),
     MilitaryTech(
         material = Icons.Default::MilitaryTech,
-        sfSymbol = SFSymbol.medalFill,
+        sfSymbol = "medal.fill",
     ),
     MoreVert(
         material = Icons.Default::MoreVert,
-        sfSymbol = SFSymbol.ellipsis,
+        sfSymbol = "ellipsis",
     ),
     OpenInNew(
         material = Icons.AutoMirrored.Filled::OpenInNew,
-        sfSymbol = SFSymbol.arrowUpRightSquare,
+        sfSymbol = "arrow.up.right.square",
     ),
     Palette(
         material = Icons.Default::Palette,
-        sfSymbol = SFSymbol.paintpalette,
+        sfSymbol = "paintpalette",
     ),
     PersonRemove(
         material = Icons.Default::PersonRemove,
-        sfSymbol = SFSymbol.personBadgeMinus,
+        sfSymbol = "person.badge.minus",
     ),
     PlayArrow(
         material = Icons.Default::PlayArrow,
-        sfSymbol = SFSymbol.playFill,
+        sfSymbol = "play.fill",
     ),
     RateReview(
         material = Icons.Default::RateReview,
-        sfSymbol = SFSymbol.starBubble,
+        sfSymbol = "star.bubble",
     ),
     Schedule(
         material = Icons.Default::Schedule,
-        sfSymbol = SFSymbol.clock,
+        sfSymbol = "clock",
     ),
     Search(
         material = Icons.Default::Search,
-        sfSymbol = SFSymbol.magnifyingglass,
+        sfSymbol = "magnifyingglass",
     ),
     Share(
         material = Icons.Default::Share,
-        sfSymbol = SFSymbol.squareAndArrowUp,
+        sfSymbol = "square.and.arrow.up",
     ),
     SortByAlpha(
         material = Icons.Default::SortByAlpha,
-        sfSymbol = SFSymbol.arrowUpArrowDown,
+        sfSymbol = "arrow.up.arrow.down",
     ),
     Star(
         material = Icons.Default::Star,
-        sfSymbol = SFSymbol.starFill,
+        sfSymbol = "star.fill",
     ),
     SupportAgent(
         material = Icons.Default::SupportAgent,
-        sfSymbol = SFSymbol.questionmarkBubble,
+        sfSymbol = "questionmark.bubble",
     ),
     Today(
         material = Icons.Default::Today,
-        sfSymbol = SFSymbol.calendar,
+        sfSymbol = "calendar",
     ),
     Translate(
         material = Icons.Default::Translate,
-        sfSymbol = SFSymbol.translate,
+        sfSymbol = "translate",
     ),
     TrendingUp(
         material = Icons.AutoMirrored.Filled::TrendingUp,
-        sfSymbol = SFSymbol.chartLineUptrendXyaxis,
+        sfSymbol = "chart.line.uptrend.xyaxis",
     ),
     Update(
         material = Icons.Default::Update,
-        sfSymbol = SFSymbol.arrowDownApp,
+        sfSymbol = "arrow.down.app",
     ),
 }

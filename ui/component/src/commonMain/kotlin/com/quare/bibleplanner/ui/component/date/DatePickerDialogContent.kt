@@ -8,16 +8,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
+import androidx.compose.material3.DatePickerState
+import androidx.compose.material3.DateRangePicker
+import androidx.compose.material3.DateRangePickerState
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.mohamedrejeb.calf.ui.datepicker.AdaptiveDatePicker
-import com.mohamedrejeb.calf.ui.datepicker.AdaptiveDatePickerState
-import com.mohamedrejeb.calf.ui.datepicker.AdaptiveDateRangePicker
-import com.mohamedrejeb.calf.ui.datepicker.AdaptiveDateRangePickerState
 
 private val containerWidth = 360.dp
 private val containerMaxHeight = 568.dp
@@ -27,9 +28,10 @@ private val buttonsPadding = PaddingValues(
 )
 private val buttonsSpacing = 8.dp
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DatePickerDialogContent(
-    state: AdaptiveDatePickerState,
+    state: DatePickerState,
     confirmButton: @Composable () -> Unit,
     dismissButton: @Composable () -> Unit,
 ) {
@@ -37,13 +39,14 @@ fun DatePickerDialogContent(
         confirmButton = confirmButton,
         dismissButton = dismissButton,
     ) {
-        AdaptiveDatePicker(state)
+        DatePicker(state = state)
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DateRangePickerDialogContent(
-    state: AdaptiveDateRangePickerState,
+    state: DateRangePickerState,
     confirmButton: @Composable () -> Unit,
     dismissButton: @Composable () -> Unit,
 ) {
@@ -51,7 +54,7 @@ fun DateRangePickerDialogContent(
         confirmButton = confirmButton,
         dismissButton = dismissButton,
     ) {
-        AdaptiveDateRangePicker(state = state)
+        DateRangePicker(state = state)
     }
 }
 

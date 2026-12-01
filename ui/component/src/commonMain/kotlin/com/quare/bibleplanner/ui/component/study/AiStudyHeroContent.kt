@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,7 +23,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 import com.quare.bibleplanner.ui.component.spacer.HorizontalSpacer
 import com.quare.bibleplanner.ui.component.spacer.VerticalSpacer
 
@@ -79,7 +79,7 @@ fun AiStudyHeroContent(
             shape = RoundedCornerShape(16.dp),
         ) {
             if (isLoading) {
-                AdaptiveCircularProgressIndicator(
+                CircularProgressIndicator(
                     modifier = Modifier.size(ButtonDefaults.IconSize),
                     color = MaterialTheme.colorScheme.onPrimary,
                     strokeWidth = 2.dp,

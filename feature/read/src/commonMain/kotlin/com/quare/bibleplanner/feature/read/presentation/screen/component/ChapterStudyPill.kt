@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -19,7 +20,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import bibleplanner.feature.read.generated.resources.Res
 import bibleplanner.feature.read.generated.resources.chapter_study_pill
-import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 import org.jetbrains.compose.resources.stringResource
 
 private const val CONTAINER_ALPHA = 0.14f
@@ -43,7 +43,7 @@ internal fun ChapterStudyPill(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (isLoading) {
-                AdaptiveCircularProgressIndicator(
+                CircularProgressIndicator(
                     modifier = Modifier.size(17.dp),
                     strokeWidth = 2.dp,
                     color = MaterialTheme.colorScheme.primary,

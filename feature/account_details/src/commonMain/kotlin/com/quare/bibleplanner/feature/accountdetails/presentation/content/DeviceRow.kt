@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.TabletMac
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -37,7 +38,6 @@ import bibleplanner.feature.account_details.generated.resources.account_details_
 import bibleplanner.feature.account_details.generated.resources.account_details_rename
 import bibleplanner.feature.account_details.generated.resources.account_details_sign_out
 import bibleplanner.feature.account_details.generated.resources.account_details_this_device
-import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 import com.quare.bibleplanner.core.devices.domain.model.DeviceFormFactor
 import com.quare.bibleplanner.feature.accountdetails.presentation.model.AccountDetailsUiEvent
 import com.quare.bibleplanner.feature.accountdetails.presentation.model.DeviceUiModel
@@ -158,7 +158,7 @@ private fun DeviceSignOutSpinner() {
         modifier = Modifier.size(48.dp),
         contentAlignment = Alignment.Center,
     ) {
-        AdaptiveCircularProgressIndicator(
+        CircularProgressIndicator(
             modifier = Modifier.size(18.dp),
             strokeWidth = 2.dp,
         )

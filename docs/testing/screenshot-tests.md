@@ -8,8 +8,8 @@ the checks behind Accessibility Scanner.
 
 They complement the [Compose UI tests](compose-ui-tests.md) rather than replace them: a UI test
 asserts what a screen shows and the events it sends, and a screenshot test catches how it looks.
-They only see the Android rendering: SF Symbols, the Calf components and the iOS insets are
-covered by the UI tests on the iOS simulator, not here.
+They only see the Android rendering: SF Symbols and the iOS insets are covered by the UI tests on
+the iOS simulator, not here.
 
 The setup follows TuneScout's, adapted to feature isolation: no module may depend on every
 feature, so each feature keeps its screenshot tests in its own `androidHostTest`, next to the

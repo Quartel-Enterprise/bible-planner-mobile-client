@@ -47,9 +47,6 @@ kotlin {
             implementation(libs.compose.ui)
             implementation(libs.compose.materialIconsExtended)
             implementation(libs.compose.components.resources)
-
-            // Calf
-            implementation(libs.calf.ui)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

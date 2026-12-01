@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -16,7 +17,6 @@ import bibleplanner.feature.chapter_study.generated.resources.chapter_study_phas
 import bibleplanner.feature.chapter_study.generated.resources.chapter_study_phase_questions
 import bibleplanner.feature.chapter_study.generated.resources.chapter_study_phase_reading
 import bibleplanner.feature.chapter_study.generated.resources.chapter_study_phase_summary
-import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 import com.quare.bibleplanner.core.books.util.verseReferenceLabel
 import com.quare.bibleplanner.feature.chapterstudy.presentation.component.ChapterStudyHeroContent
 import com.quare.bibleplanner.feature.chapterstudy.presentation.model.ChapterStudyContentUiState
@@ -38,7 +38,7 @@ internal fun ChapterStudyContent(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center,
             ) {
-                AdaptiveCircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
 
             is ChapterStudyContentUiState.NotGenerated -> ChapterStudyHeroContent(

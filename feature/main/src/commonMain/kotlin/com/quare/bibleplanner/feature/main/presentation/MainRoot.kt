@@ -1,10 +1,8 @@
 package com.quare.bibleplanner.feature.main.presentation
 
 import androidx.compose.animation.AnimatedContentScope
-import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.animation.core.Transition
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,7 +27,6 @@ import com.quare.bibleplanner.feature.main.presentation.screen.MainNavigationBar
 import com.quare.bibleplanner.feature.main.presentation.screen.MainNavigationRail
 import com.quare.bibleplanner.feature.main.presentation.viewmodel.MainScreenViewModel
 import com.quare.bibleplanner.ui.utils.ActionCollector
-import com.quare.bibleplanner.ui.utils.isNativeNavigationBar
 import com.quare.bibleplanner.ui.utils.transition.rememberNavigationTransitions
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -85,8 +82,6 @@ private fun MainRootContent(
                                     modifier = modifier,
                                     key = NAVIGATION_BAR_SHARED_KEY,
                                 ),
-                                isNativeBarVisible =
-                                    !isNativeNavigationBar || animatedContentScope.transition.isSettled(),
                                 selectedRoute = tabState.selectedTab,
                                 mainNavigationModels = mainNavigationModels,
                                 language = language,
@@ -123,14 +118,7 @@ private fun MainRootContent(
 private fun SharedTransitionScope.keepStillAcrossTabs(
     modifier: Modifier,
     key: String,
-): Modifier = if (isNativeNavigationBar) {
-    modifier
-} else {
-    modifier.sharedElement(
-        sharedContentState = rememberSharedContentState(key = key),
-        animatedVisibilityScope = LocalNavAnimatedContentScope.current,
-    )
-}
-
-private fun Transition<EnterExitState>.isSettled(): Boolean =
-    currentState == EnterExitState.Visible && targetState == EnterExitState.Visible
+): Modifier = modifier.sharedElement(
+    sharedContentState = rememberSharedContentState(key = key),
+    animatedVisibilityScope = LocalNavAnimatedContentScope.current,
+)

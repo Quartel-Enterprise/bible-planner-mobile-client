@@ -99,6 +99,12 @@ platform after each one.
 
 Shared repositories for what Bible Planner and Blitz Split have in common come after step 4.
 
+The shared Compose UI draws plain Material 3 on every platform: the native look on iOS comes from the SwiftUI
+screens, not from Compose. So it names no library without a macOS artifact: no adaptive component library (Calf was
+removed), and `Modifier.shimmer()` in `:ui:component` is drawn locally rather than by compose-shimmer, which only the
+native Android screens in `android/` still use. SF Symbol names stay plain strings (`AppIcon.sfSymbol`) for the iOS
+icon painter.
+
 ### Making a screen reachable from Swift
 
 A screen is ready for its SwiftUI version once Swift can create its ViewModel and watch it:

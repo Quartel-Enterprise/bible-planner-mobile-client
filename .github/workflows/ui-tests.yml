@@ -166,8 +166,7 @@ jobs:
           path: '**/build/reports/androidTests/**'
 
   # The same modules on the iOS simulator. The runner is free on a public repository, and the
-  # simulator is the only place where the UIKit side of the app's native components (Calf's switches,
-  # menus and pickers) is composed at all.
+  # simulator is the only place where the Compose UI runs on Kotlin/Native and Skia as the iOS app does.
   ios:
     needs: review-gate
     if: ${{ !cancelled() && needs.review-gate.outputs.proceed != 'false' }}

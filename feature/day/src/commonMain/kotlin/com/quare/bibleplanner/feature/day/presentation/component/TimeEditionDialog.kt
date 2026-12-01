@@ -4,14 +4,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import bibleplanner.feature.day.generated.resources.Res
 import bibleplanner.feature.day.generated.resources.cancel
 import bibleplanner.feature.day.generated.resources.next
 import bibleplanner.feature.day.generated.resources.ok
 import bibleplanner.feature.day.generated.resources.select_time
-import com.mohamedrejeb.calf.ui.datepicker.rememberAdaptiveDatePickerState
-import com.mohamedrejeb.calf.ui.timepicker.rememberAdaptiveTimePickerState
 import com.quare.bibleplanner.feature.day.domain.EditDaySelectableDates
 import com.quare.bibleplanner.feature.day.presentation.model.DatePickerUiState
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiEvent
@@ -29,11 +29,11 @@ internal fun TimeEditionDialog(
     onEvent: (DayUiEvent) -> Unit,
     datePickerUiState: DatePickerUiState,
 ) {
-    val datePickerState = rememberAdaptiveDatePickerState(
+    val datePickerState = rememberDatePickerState(
         initialSelectedDateMillis = datePickerUiState.initialTimestamp,
         selectableDates = datePickerUiState.selectableDates.toComposeSelectableDates(),
     )
-    val timePickerState = rememberAdaptiveTimePickerState(
+    val timePickerState = rememberTimePickerState(
         initialHour = datePickerUiState.initialHour,
         initialMinute = datePickerUiState.initialMinute,
         is24Hour = true,

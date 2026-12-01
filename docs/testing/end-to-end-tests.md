@@ -100,6 +100,6 @@ On a task emulator, install `shared/build/outputs/apk/androidTest/shared-android
 `desktop` and `android` jobs of `ui-tests` like every screen module, except that on Android it gets
 shard 0 to itself: the flows are by far the longest module on the device (see
 [CI](../ci.md#ui-tests)). The script leaves it out of the `ios` job, and the build filters the flows
-out of `iosSimulatorArm64Test`: they switch tabs, and on iOS the main tabs are Calf's native
-`UITabBar`, outside the Compose semantics tree. They still compile for iOS, so the iOS test source
-set has its own `E2ePlatform`.
+out of `iosSimulatorArm64Test`: they were written while the iOS tabs were a native `UITabBar`,
+outside the Compose semantics tree, and turning them on for the simulator is its own change. They
+still compile for iOS, so the iOS test source set has its own `E2ePlatform`.

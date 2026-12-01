@@ -1,7 +1,6 @@
 package com.quare.bibleplanner.feature.main.presentation.viewmodel
 
 import androidx.lifecycle.viewModelScope
-import com.mohamedrejeb.calf.sf.symbols.SFSymbol
 import com.quare.bibleplanner.core.model.route.MainNavRouteDestination
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.profile.domain.model.AvatarSource
@@ -11,7 +10,6 @@ import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.core.provider.language.domain.usecase.GetAppLanguageFlow
 import com.quare.bibleplanner.core.utils.locale.Language
 import com.quare.bibleplanner.feature.main.presentation.model.MainNavigationIcon
-import com.quare.bibleplanner.feature.main.presentation.model.MainNavigationIosIcon
 import com.quare.bibleplanner.feature.main.presentation.model.MainNavigationItemModel
 import com.quare.bibleplanner.feature.main.presentation.model.MainNavigationItemPresentationModel
 import com.quare.bibleplanner.feature.main.presentation.model.MainScreenUiAction
@@ -86,19 +84,11 @@ class MainScreenViewModel internal constructor(
         presentationModel = when (this) {
             MainNavRouteDestination.Plans -> MainNavigationItemPresentationModel(
                 icon = MainNavigationIcon.Default,
-                iosIcon = MainNavigationIosIcon(
-                    symbolName = SFSymbol.calendar,
-                    selectedSymbolName = SFSymbol.calendar,
-                ),
                 testTag = PLANS_TAB_TAG,
             )
 
             MainNavRouteDestination.Books -> MainNavigationItemPresentationModel(
                 icon = MainNavigationIcon.Default,
-                iosIcon = MainNavigationIosIcon(
-                    symbolName = SFSymbol.book,
-                    selectedSymbolName = SFSymbol.bookFill,
-                ),
                 testTag = BOOKS_TAB_TAG,
             )
 
@@ -106,10 +96,6 @@ class MainScreenViewModel internal constructor(
                 icon = MainNavigationIcon.Profile(
                     avatar = userProfile?.avatar ?: AvatarSource.None,
                     displayName = userProfile?.displayName,
-                ),
-                iosIcon = MainNavigationIosIcon(
-                    symbolName = SFSymbol.personCropCircle,
-                    selectedSymbolName = SFSymbol.personCropCircleFill,
                 ),
                 testTag = PROFILE_TAB_TAG,
             )

@@ -62,7 +62,7 @@ fun AppAlertDialog(
     textField: AppAlertDialogTextField? = null,
 ) {
     val resolution = remember { AlertDialogResolution() }
-    PlatformAlertDialog(
+    MaterialAlertDialog(
         title = title,
         text = text,
         actions = actions.map { action ->
