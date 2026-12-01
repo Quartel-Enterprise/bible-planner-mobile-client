@@ -1,12 +1,11 @@
 import Observation
 import Shared
 import SwiftUI
-import UIKit
 
 /// The PIX QR code image, read and decoded once for the sheet: drawn by the view and shared as it is.
 @Observable
 final class PixQrImage {
-    private(set) var image: UIImage?
+    private(set) var image: PlatformImage?
     @ObservationIgnored private var loading: Task<Void, Never>?
 
     /// Runs on the main actor, which Kotlin suspend functions called from Swift require.
@@ -19,7 +18,7 @@ final class PixQrImage {
         }
         let task = Task { @MainActor in
             if let data = try? await NativePixQrImage.shared.load() {
-                self.image = UIImage(data: data)
+                self.image = PlatformImage(data: data)
             }
         }
         loading = task
@@ -32,7 +31,7 @@ final class PixQrImage {
     func share(message: String) async {
         await load()
         if let image {
-            ShareUtils_iosKt.shareContent(message: message, image: image)
+            PlatformActions.share(message: message, image: image)
         } else {
             try? await PixQrCode.shared.share(message: message)
         }
@@ -63,14 +62,14 @@ struct PixQrView: View {
                 .frame(maxWidth: .infinity)
             }
             .navigationTitle(strings.text("pix_qr_title"))
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(strings.text("close")) {
                         onEvent(PixQrUiEventDismiss.shared)
                     }
                 }
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .leadingBar) {
                     Button {
                         onEvent(PixQrUiEventShare.shared)
                     } label: {
@@ -90,7 +89,7 @@ struct PixQrView: View {
         Group {
             if let image = qrImage.image {
                 // The code is a small bitmap; scaling it without smoothing keeps its modules sharp.
-                Image(uiImage: image)
+                Image(platformImage: image)
                     .interpolation(.none)
                     .resizable()
                     .scaledToFit()

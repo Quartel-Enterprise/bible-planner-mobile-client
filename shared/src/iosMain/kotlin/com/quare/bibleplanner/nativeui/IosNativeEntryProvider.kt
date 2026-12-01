@@ -41,7 +41,7 @@ import kotlin.coroutines.resume
 internal class IosNativeEntryProvider(
     private val screenFactory: NativeScreenFactory,
 ) : NativeEntryProvider {
-    private val sheetEntries = IosNativeSheetEntries(screenFactory)
+    private val sheetEntries = NativeSheetEntries(screenFactory)
 
     override fun entryFor(key: NavKey): NavEntry<NavKey>? = when (key) {
         is ReleaseNotesNavRoute -> NavEntry(key) {

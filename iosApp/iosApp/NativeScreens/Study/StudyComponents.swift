@@ -86,7 +86,7 @@ struct StudyBadge: View {
             .padding(.vertical, 2)
             .foregroundStyle(badge.isAccent ? Color.accentColor : Color.secondary)
             .background(
-                badge.isAccent ? Color.accentColor.opacity(0.12) : Color(.tertiarySystemFill),
+                badge.isAccent ? Color.accentColor.opacity(0.12) : Color(uiColor: .tertiarySystemFill),
                 in: RoundedRectangle(cornerRadius: 6)
             )
     }
@@ -228,7 +228,7 @@ struct StudyDisclaimer: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
     }
 }
 
@@ -328,7 +328,7 @@ struct StudyDisclosureCard: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
     }
 }
 

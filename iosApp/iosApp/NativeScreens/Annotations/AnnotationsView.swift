@@ -30,7 +30,18 @@ private struct AnnotationsContent: View {
     let model: AnnotationsScreenModel
     let strings: AnnotationsText
 
+    #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    #endif
+    /// A Mac window has no size class: it lays out as a regular width, like an iPad.
+    private var isRegularWidth: Bool {
+        #if os(iOS)
+        horizontalSizeClass == .regular
+        #else
+        true
+        #endif
+    }
+
     /// The removal the user already answered, so the alert doesn't come back before the ViewModel closes it.
     @State private var answeredRemovalKey: String?
     /// The removal alert's last title, kept while the alert animates away after its removal is answered.
@@ -53,7 +64,7 @@ private struct AnnotationsContent: View {
             }
         }
         .navigationTitle(strings.text("title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .toolbar { toolbarContent }
         .alert(removalTitle, isPresented: removalBinding, presenting: pendingRemoval) { item in
             Button(strings.text("remove"), role: .destructive) {
@@ -109,7 +120,7 @@ private struct AnnotationsContent: View {
                         ForEach(group.items, id: \.key) { item in
                             AnnotationRow(
                                 item: item,
-                                isWide: horizontalSizeClass == .regular,
+                                isWide: isRegularWidth,
                                 strings: strings,
                                 onEvent: model.send
                             )
@@ -118,7 +129,7 @@ private struct AnnotationsContent: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
+        .groupedList()
         .searchable(
             text: Binding(get: { model.searchText }, set: model.editSearch),
             isPresented: searchPresentedBinding,
@@ -146,7 +157,7 @@ private struct AnnotationsContent: View {
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
+        ToolbarItem(placement: .leadingBar) {
             Button {
                 model.send(AnnotationsUiEventOnBackClick.shared)
             } label: {
@@ -154,7 +165,7 @@ private struct AnnotationsContent: View {
             }
             .accessibilityLabel(strings.text("back"))
         }
-        ToolbarItem(placement: .topBarTrailing) {
+        ToolbarItem(placement: .trailingBar) {
             if let shownCount = model.content?.shownCount, shownCount > 0 {
                 Text(strings.itemCount(shownCount))
                     .font(.subheadline)

@@ -114,7 +114,7 @@ A screen is ready for its SwiftUI version once Swift can create its ViewModel an
 2. The ViewModel exposes `stateWatcher` and `actionWatcher`, `FlowWatcher`s over `uiState` and `uiAction` built with
    `viewModelScope`. The feature module takes `:core:presentation` as an `api` dependency.
 3. `:shared` exports the feature module in the `Shared` framework (with every module whose types its `UiState`,
-   `UiEvent` or `UiAction` use, such as `:core:model`, so Swift sees them without a module prefix), and `NativeViewModels` (in `iosMain`) gains a
+   `UiEvent` or `UiAction` use, such as `:core:model`, so Swift sees them without a module prefix), and `NativeViewModels` (in `appleMain`) gains a
    `create<Screen>()` function returning the screen's `ViewModelHolder`.
 
 Swift then keeps the holder for the screen's lifetime, calls `onEvent` on its ViewModel, and calls `clear()` when the
@@ -125,7 +125,7 @@ screen goes away.
 The Compose root (which `-useComposeRoot YES` still selects on iOS) hosts each SwiftUI screen in its place, and the
 SwiftUI root draws the same screens:
 
-- `NativeScreenFactory` (`:shared` `iosMain`) has one function per SwiftUI screen, which Swift implements
+- `NativeScreenFactory` (`:shared` `appleMain`) has one function per SwiftUI screen, which Swift implements
   (`SwiftUINativeScreenFactory`) and passes into `MainViewController`. Each returns a `NativeScreen`: the
   screen's `UIViewController` and a `dispose()` that clears its `ViewModelHolder`.
 - `NativeScreenContent` hosts that view controller and keeps the `NativeScreen` in the entry's
@@ -140,7 +140,7 @@ SwiftUI root draws the same screens:
   `NativeLocalization`, which follows the in-app language the app language screen sets at run time.
   `scripts/check_ios_translations.py` checks that every table has the same keys and format specifiers in `en`,
   `pt-BR` and `es`. Book names, book group titles and testament titles stay in the shared Compose resources until
-  step 4: Swift loads them through `NativeBookNames` (`:shared` `iosMain`), group titles keyed by
+  step 4: Swift loads them through `NativeBookNames` (`:shared` `appleMain`), group titles keyed by
   `NativeBookNames.getGroupKey` (a constant per group, `BookGroup.key`), since a sealed interface reaches Swift as a
   protocol.
 - The Plans tab (`ReadingPlan`) and the Books tab (`Books`) are drawn this way. Both follow the in-app language with
@@ -254,7 +254,7 @@ release, until the Compose root goes away. Only one of them runs, since only one
 
 The SwiftUI root draws the same `AppBackStack` with the same SwiftUI screens, without the Compose entries around them:
 
-- `NativeRootNavigation` (`:shared` `iosMain`, `nativeui.root`) is the iOS analogue of `RootAppNavDisplay` and the
+- `NativeRootNavigation` (`:shared` `appleMain`, `nativeui.root`) is the iOS analogue of `RootAppNavDisplay` and the
   web's `NavigationPresenter`: it has `AppBackStack` follow the commands and tracks each destination through the same
   `hostBackStack` (`:shared` `commonMain`) as the web, tracks each tab switch (not on the back stack), takes the root's width (`onWideLayoutChange`, wider than 700 points as in
   Compose, so a day or reader opened wide gets its study companion and a narrowed window drops it), and publishes a
@@ -559,7 +559,7 @@ open sheet. The photo background is left out: `ShareVerseViewModel` decodes the 
 ### SwiftUI sheets
 
 A route the shared UI draws as a sheet (`getSheetPane()`) is drawn on iOS as a UIKit page sheet instead:
-`IosNativeSheetEntries` keeps the route's sheet metadata, so it stays an overlay over the screens below, and its
+`NativeSheetEntries` keeps the route's sheet metadata, so it stays an overlay over the screens below, and its
 entry draws nothing in Compose. `NativeSheetContent` asks the Swift `NativeSheetScreen` to present itself while no
 Compose route is above it on the shared back stack (a Compose sheet or dialog opened from it would show behind the
 UIKit sheet otherwise), and to dismiss itself when the route is popped. It presents once its host is in a window and
@@ -573,7 +573,7 @@ only while that route is on top).
 The login sheet, the Bible version and pending Bible updates sheets and the study suggestion sheet are drawn this way,
 and so are a few dialog routes, with the same overlay entry: the login warning and the notification permission as
 system alerts with the `.dialog` style below, and the login sync nudge and the plan start date as small sheets. A route with arguments
-(`LoginWarningNavRoute`) is matched by type in `IosNativeSheetEntries.findScreenFactoryOrNull`, since each one is a
+(`LoginWarningNavRoute`) is matched by type in `NativeSheetEntries.findScreenFactoryOrNull`, since each one is a
 new key.
 The login sheet signs in without compose-auth on iOS. It sends `LoginUiEvent.SocialLoginClick(provider)`; on
 Android and iOS the sign-in starter answers `IN_UI`, so the `LoginViewModel` sends
@@ -610,9 +610,9 @@ The account screens (`Account`) take the same path for their dialog routes too: 
 system alert (sign out, delete all progress, rename device, edit name) and, while the ViewModel works, a progress card
 for each phase. Delete account is a page sheet (a form with the keyword to type) that refuses the swipe down while the
 account is being deleted. A route that carries values, like `RenameDeviceNavRoute`, is matched by type in
-`IosNativeSheetEntries`. A few shared routes close themselves or open the next route from their UI rather than their
+`NativeSheetEntries`. A few shared routes close themselves or open the next route from their UI rather than their
 ViewModel (edit profile's next route, the photo sheet); their SwiftUI versions do the same through `NativeNavigator`
-(`:shared` `iosMain`). Account details and edit profile close through their ViewModels' `OnClose`, which tracks the
+(`:shared` `appleMain`). Account details and edit profile close through their ViewModels' `OnClose`, which tracks the
 dismissal and pops the route with `navigateBackFrom`; without a ViewModel the sheet pops its own route the same way
 (`ViewModelConnection.send(orLeave:)`). The photo sheet closes through `RouteExit.leave(from:)`, which pops its route
 only while it is on top and doesn't latch, so a close that found another route on top still works once it is gone; a
@@ -650,14 +650,14 @@ goes through the same iOS `shareContent` as Compose, and saving through the same
 (`ShareImageGallery`, with the ViewModel's file name); the composer shows its messages over itself. It can only
 capture once the logo and fonts are loaded, and the share sheet opens it once until its route is gone.
 The reader appearance, day reading complete and update prompt sheets are page sheets this way too; the day reading
-complete and update prompt routes carry values, so `IosNativeSheetEntries` matches them by type, like
+complete and update prompt routes carry values, so `NativeSheetEntries` matches them by type, like
 `RenameDeviceNavRoute`. The focused verse option shows only on wide layouts, so `NativeSheetContent` hands the root's
 `LocalIsWideLayout` to a `NativeReaderAppearanceScreen`. Swift lists the fonts from `NativeReaderFonts.fonts`, since
 `ReaderFont`'s module isn't exported, and reads the size and ruler limits from `NativeReaderAppearanceLimits`
 (constants named `MIN` and `MAX` would meet the Objective-C macros). The day reading complete's "don't show again"
 confirmation goes to `NativeSnackbar`; its offline message is an alert in the sheet.
 
-The verse note editor (`VerseNote`) is a page sheet matched by type in `IosNativeSheetEntries`, opened from the
+The verse note editor (`VerseNote`) is a page sheet matched by type in `NativeSheetEntries`, opened from the
 annotations screen or the reader's selection panel. The editor keeps the saved note until the user types and then
 only what they type, as `VerseNoteViewModel` does for a note that loads late. A swipe down closes it without saving,
 like the shared sheet's close button, and the delete confirmation is a system alert. The free notes limit stays where
@@ -691,9 +691,38 @@ Kotlin side comes first:
   (`nonMobileMain` of `:core:provider:billing`, with `NSWorkspace` opening it and `NSNumberFormatter` pricing it),
   and in-app reviews report that nothing showed.
 - Login isn't available on macOS yet: compose-auth has no macOS artifact, and the browser flow needs a redirect the
-  app doesn't register yet, so `MacosSignInStarter` fails and the macOS app shows the login route as not available.
+  app doesn't register yet, so `MacosSignInStarter` fails and the macOS app's login sheet shows no sign-in button.
   The photo crop isn't either (`createAvatarImageCropper` fails as for an unreadable photo).
 
-The `macos-framework` job of the `ios-app` workflow links the framework on every pull request (see
-[CI](../ci.md#ios-app-build)). The macOS app target in the Xcode project, which reuses the SwiftUI screens and the
-SwiftUI root, follows in its own pull request.
+#### The macOS app
+
+The `macosApp` target of `iosApp/iosApp.xcodeproj` is the native Mac app. It compiles the `iosApp/iosApp` folder, the
+same SwiftUI screens and root as the iOS app, without what only iOS has: the app entry and its Compose root, the
+Firebase, AdMob and StoreKit services, the Live Activity, the Google and Apple sign-in flow, and the UIKit root,
+sheet presenter and notice (the target's membership exceptions list them). The `iosApp/macosApp` folder holds the Mac
+versions of those: `MacApp` (the app, which calls `initializeKoinForMacos()`), `NativeRootController` and
+`NativeRootPageController` (the root, drawn with AppKit), `NativeSheetPresenter` (a sheet of the window, or a clear
+layer over it for a dialog route) and `NativeNotice` (an `NSAlert`, plus the `NativeAlertView` that stands for a
+`UIAlertController`). Its "Compile Kotlin Framework" phase runs the same `embedAndSignAppleFrameworkForXcode` task as
+iOS's, which builds the `macosArm64` framework for the Mac SDK.
+
+- Kotlin hands Swift the platform's view controller: the screen bridges (`NativeScreen`, `NativeSheetScreen`) and
+  everything the SwiftUI root reads (`NativeRootNavigation`, `NativeViewModels`, the `Native*` helpers) are in
+  `appleMain` of `:shared`, and name `NativeViewController`, a typealias of `UIViewController` on iOS and of
+  `NSViewController` on macOS. Only the Compose root's interop (`IosNativeEntryProvider`, `NativeScreenContent`,
+  `NativeSheetContent`) and the iOS sign-in bridge stay in `iosMain`.
+- In Swift, `Platform.swift` names what differs: `PlatformViewController`, `PlatformHostingController`,
+  `PlatformImage` and `PlatformFont`, the UIKit colors the screens use (AppKit's closest on the Mac), the title, list
+  and toolbar placement modifiers, and `PlatformActions` (links, the clipboard, the share sheet). A screen hosted as a
+  page goes through `makePageController`: a `UINavigationController` on iOS, a hosting controller that hands its title
+  and toolbar items to the window on the Mac. The rest is `#if os(iOS)` where the Mac does without: the camera, the
+  sign-in buttons, the profile photo's library picker (the crop can't decode on the Mac yet), the size classes (a Mac
+  window lays out as a regular width).
+- The Mac root shows the page on top of the stack only, without a push animation, and has no back swipe: each
+  screen's back button, or Command-[ (the View menu's Back), pops it. Escape closes a sheet the way a swipe down does.
+
+The `macos-app` job of the `ios-app` workflow builds it on every pull request, Debug and unsigned (see
+[CI](../ci.md#ios-app-build)). Not on the Mac yet: Firebase analytics, crash reports and remote config, the Now
+Playing controls, the photo crop, StoreKit's review prompt, notifications, and the sign-in, which needs an OAuth
+redirect the app registers; and the JVM desktop app's users keep their data and anonymous RevenueCat id there until
+the desktop app is removed.

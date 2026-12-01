@@ -49,7 +49,7 @@ private struct DonationList: View {
                 .frame(maxWidth: .infinity)
             }
         }
-        .listStyle(.insetGrouped)
+        .groupedList()
         .animation(.default, value: state)
     }
 

@@ -1,7 +1,6 @@
 import Observation
 import Shared
 import SwiftUI
-import UIKit
 
 /// Keeps the delete Bible version ViewModel for the dialog's lifetime and follows its state.
 @Observable
@@ -10,7 +9,7 @@ final class DeleteVersionScreenModel {
     private var alertAnswer = AlertAnswer()
 
     /// The dialog's own controller, which presents the alert.
-    @ObservationIgnored weak var screenController: UIViewController?
+    @ObservationIgnored weak var screenController: PlatformViewController?
     @ObservationIgnored private let route: DeleteVersionNavRoute
     @ObservationIgnored private let connection: ViewModelConnection<DeleteVersionViewModel>
 
@@ -58,6 +57,10 @@ final class DeleteVersionScreenModel {
     /// UIKit drops an alert presented while the previous one is still being dismissed, which would leave the clear
     /// layer over the sheet with nothing to answer.
     private func reopenWhenAlertIsGone(runLoopTurnsLeft: Int) {
+        #if os(macOS)
+        // AppKit ends the alert's sheet at once, so the next turn of the run loop finds it gone.
+        DispatchQueue.main.async { [weak self] in self?.alertAnswer.reopen() }
+        #else
         guard let alert = screenController?.presentedViewController, runLoopTurnsLeft > 0 else {
             alertAnswer.reopen()
             return
@@ -72,6 +75,7 @@ final class DeleteVersionScreenModel {
                 self?.reopenWhenAlertIsGone(runLoopTurnsLeft: runLoopTurnsLeft - 1)
             }
         }
+        #endif
     }
 }
 

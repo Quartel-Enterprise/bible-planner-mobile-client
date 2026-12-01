@@ -23,9 +23,9 @@ struct BookDetailsView: View {
             }
         }
         .navigationTitle(strings.bookName)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
+            ToolbarItem(placement: .leadingBar) {
                 Button {
                     model.send(BookDetailsUiEventOnBackClick.shared)
                 } label: {
@@ -33,7 +33,7 @@ struct BookDetailsView: View {
                 }
                 .accessibilityLabel(strings.text("back"))
             }
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .trailingBar) {
                 if let success {
                     Button {
                         model.send(BookDetailsUiEventOnToggleFavorite.shared)
@@ -84,7 +84,7 @@ private struct BookDetailsList: View {
             synopsisSection
             chaptersSection
         }
-        .listStyle(.insetGrouped)
+        .groupedList()
         .contentMargins(.horizontal, max((contentWidth - regularContentMaxWidth) / 2, 0), for: .scrollContent)
         .onGeometryChange(for: CGFloat.self) { geometry in
             geometry.size.width

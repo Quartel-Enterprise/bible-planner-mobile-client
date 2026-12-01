@@ -154,12 +154,13 @@ jobs:
           ARCHS=arm64
           build
 
-  # The macOS framework the native macOS app will link: every module's main sources compile for macosArm64, so do
-  # :shared's tests (its macosTest actual), and :shared links the same exports as the iOS framework, so a macOS actual
-  # that is missing or no longer compiles fails the pull request. Other modules' tests aren't compiled: some of them
-  # use JVM-only APIs (synchronized, MutableList.replaceAll) and never compiled for an Apple target. A Debug link, for
-  # the same reason as above. See docs/ci.md, "iOS app build".
-  macos-framework:
+  # The native macOS app (the macosApp target of iosApp/iosApp.xcodeproj), which compiles the iOS app's SwiftUI screens
+  # for the Mac and links the macOS framework. First every module's main sources compile for macosArm64, so do
+  # :shared's tests (its macosTest actual), so a macOS actual that is missing or no longer compiles fails here with
+  # Gradle's error rather than inside the Xcode build. Other modules' tests aren't compiled: some of them use JVM-only
+  # APIs (synchronized, MutableList.replaceAll) and never compiled for an Apple target. Then the app builds Debug and
+  # unsigned, for the same reasons as xcode-build. See docs/ci.md, "iOS app build".
+  macos-app:
     needs: review-gate
     if: ${{ !cancelled() && needs.review-gate.outputs.proceed != 'false' }}
     runs-on: macos-latest
@@ -175,6 +176,8 @@ jobs:
         with:
           xcode-version: latest-stable
 
+      # The Xcode project's "Compile Kotlin Framework" build phase runs Gradle with this job's environment, as in
+      # xcode-build.
       - name: Setup Gradle
         uses: ./.github/actions/gradle
         with:
@@ -193,5 +196,17 @@ jobs:
           key: konan-macos-target-${{ runner.os }}-${{ steps.kotlin.outputs.version }}-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: konan-macos-target-${{ runner.os }}-${{ steps.kotlin.outputs.version }}
 
-      - name: Compile every module for macOS and link the framework
-        run: ./gradlew compileKotlinMacosArm64 :shared:compileTestKotlinMacosArm64 :shared:linkDebugFrameworkMacosArm64
+      - name: Compile every module for macOS
+        run: ./gradlew compileKotlinMacosArm64 :shared:compileTestKotlinMacosArm64
+
+      # No shared scheme is committed: xcodebuild creates the macosApp one from the target, as for iosApp above.
+      - name: Build the app for macOS
+        run: >-
+          xcodebuild
+          -project iosApp/iosApp.xcodeproj
+          -scheme macosApp
+          -configuration Debug
+          -destination 'generic/platform=macOS'
+          CODE_SIGNING_ALLOWED=NO
+          ARCHS=arm64
+          build

@@ -1,51 +1,16 @@
 import Shared
 import SwiftUI
+#if os(iOS)
 import UIKit
-
-/// One entry of the shared back stack as the SwiftUI root shows it, with the screen built for it once.
-final class RootEntryRecord {
-    let entry: NativeRootEntry
-    private(set) var screen: (any NativeScreen)?
-    /// The verse selection panel's height in points, home indicator included, as the panel reports it.
-    private(set) var panelHeight: CGFloat = 0
-    /// Whether the root asked its sheet to show, so it asks once per change, as `NativeSheetContent` does.
-    var isSheetPresented = false
-    /// The height of a bar at the screen's bottom (the reader's, the chat's composer) in points, measured from the
-    /// window's bottom edge, which the root's snackbar stays above.
-    private(set) var bottomOverlayHeight: CGFloat = 0
-    /// Runs when the panel reports a new height, so its page lays it out again.
-    var onPanelHeightChange: (() -> Void)?
-    /// Runs when the screen reports a new bottom bar height, so the root moves its snackbar.
-    var onBottomOverlayHeightChange: (() -> Void)?
-
-    init(entry: NativeRootEntry, isWide: Bool) {
-        self.entry = entry
-        screen = entry.createScreen(
-            isWide: isWide,
-            onPanelHeightChange: { [weak self] height in
-                self?.panelHeight = CGFloat(height.doubleValue)
-                self?.onPanelHeightChange?()
-                self?.onBottomOverlayHeightChange?()
-            },
-            onBottomOverlayHeightChange: { [weak self] height in
-                self?.bottomOverlayHeight = CGFloat(height.doubleValue)
-                self?.onBottomOverlayHeightChange?()
-            }
-        )
-        // Compose hands every screen that follows the width its first value too (`WideLayoutEffect`).
-        wideLayoutAware?.onWideLayoutChange(isWide: isWide)
-    }
-
-    var wideLayoutAware: (any NativeWideLayoutAware)? {
-        screen as? NativeWideLayoutAware
-    }
-}
+#else
+import AppKit
+#endif
 
 /// A page of the root's stack: an entry's screen, with on wide windows the study or the verse selection panel beside
 /// it, and on narrow ones the panel over its bottom, as `StudyPanelScene` and `VerseSelectionScene` lay them out.
-final class NativeRootPageController: UIViewController {
+final class NativeRootPageController: PlatformViewController {
     let main: RootEntryRecord
-    private let mainController: UIViewController
+    private let mainController: PlatformViewController
     private var detail: RootEntryRecord?
     private var panel: RootEntryRecord?
     private var isWide = false
@@ -59,9 +24,13 @@ final class NativeRootPageController: UIViewController {
 
     /// `content` stands in for the main entry's screen: the tab bar for the main route, or the page of a route the
     /// root can't draw yet.
-    init(main: RootEntryRecord, content: UIViewController?, onReadingFractionCommit: @escaping (CGFloat) -> Void) {
+    init(
+        main: RootEntryRecord,
+        content: PlatformViewController?,
+        onReadingFractionCommit: @escaping (CGFloat) -> Void
+    ) {
         self.main = main
-        mainController = content ?? main.screen?.viewController ?? UIViewController()
+        mainController = content ?? main.screen?.viewController ?? PlatformHostingController(rootView: EmptyView())
         self.onReadingFractionCommit = onReadingFractionCommit
         super.init(nibName: nil, bundle: nil)
     }
@@ -83,20 +52,38 @@ final class NativeRootPageController: UIViewController {
         return max(main.bottomOverlayHeight, detail?.bottomOverlayHeight ?? 0, panelHeight)
     }
 
-    /// The panel takes no back swipe: it closes through its own controls, which clear the selection, so a swipe
-    /// would pop the reader under it while the shared stack only drops the panel.
+    /// The panel takes no back swipe (nor the Mac's Back command): it closes through its own controls, which clear the
+    /// selection, so going back would pop the reader under it while the shared stack only drops the panel.
     var acceptsBackSwipe: Bool {
         panel == nil
     }
 
+    #if os(iOS)
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
-        divider.isHidden = true
-        divider.addGestureRecognizer(UIPanGestureRecognizer(target: self, action: #selector(dragDivider)))
-        view.addSubview(divider)
-        embed(mainController)
+        addDivider()
     }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        layoutPanes()
+    }
+    #else
+    override func loadView() {
+        view = FlippedView()
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        addDivider()
+    }
+
+    override func viewDidLayout() {
+        super.viewDidLayout()
+        layoutPanes()
+    }
+    #endif
 
     func update(
         detail: RootEntryRecord?,
@@ -113,23 +100,29 @@ final class NativeRootPageController: UIViewController {
             self.readingFraction = readingFraction
         }
         self.fractionRange = fractionRange
-        panel?.onPanelHeightChange = { [weak self] in self?.view.setNeedsLayout() }
+        panel?.onPanelHeightChange = { [weak self] in self?.view.invalidateLayout() }
         // Screens that left this page (a study no longer beside its day) go, unless another page took them already.
         let kept = [mainController, detail?.screen?.viewController, panel?.screen?.viewController].compactMap { $0 }
         for child in children where !kept.contains(where: { $0 === child }) {
             unembed(child)
         }
         if let detailScreen = detail?.screen {
-            embed(detailScreen.viewController)
+            embedPane(detailScreen.viewController)
         }
         if let panelScreen = panel?.screen {
-            embed(panelScreen.viewController)
+            embedPane(panelScreen.viewController)
         }
-        view.setNeedsLayout()
+        view.invalidateLayout()
     }
 
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
+    private func addDivider() {
+        divider.isHidden = true
+        divider.addGestureRecognizer(PlatformPanGestureRecognizer(target: self, action: #selector(dragDivider)))
+        view.addSubview(divider)
+        embedPane(mainController)
+    }
+
+    private func layoutPanes() {
         let bounds = view.bounds
         let detailController = detail?.screen?.viewController
         let panelController = panel?.screen?.viewController
@@ -158,8 +151,8 @@ final class NativeRootPageController: UIViewController {
     }
 
     /// Lays the panes out left to right, mirrored for a right-to-left language as Compose's `Row` does.
-    private func setFrame(of view: UIView, _ frame: CGRect) {
-        guard self.view.effectiveUserInterfaceLayoutDirection == .rightToLeft else {
+    private func setFrame(of view: PlatformView, _ frame: CGRect) {
+        guard self.view.isRightToLeft else {
             view.frame = frame
             return
         }
@@ -171,10 +164,10 @@ final class NativeRootPageController: UIViewController {
         )
     }
 
-    @objc private func dragDivider(_ gesture: UIPanGestureRecognizer) {
+    @objc private func dragDivider(_ gesture: PlatformPanGestureRecognizer) {
         let width = view.bounds.width
         guard width > 0 else { return }
-        let sign: CGFloat = view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? -1 : 1
+        let sign: CGFloat = view.isRightToLeft ? -1 : 1
         switch gesture.state {
         case .began:
             isDraggingDivider = true
@@ -182,7 +175,7 @@ final class NativeRootPageController: UIViewController {
         case .changed:
             let fraction = dragStartFraction + sign * gesture.translation(in: view).x / width
             readingFraction = min(max(fraction, fractionRange.lowerBound), fractionRange.upperBound)
-            view.setNeedsLayout()
+            view.invalidateLayout()
         case .ended, .cancelled, .failed:
             isDraggingDivider = false
             onReadingFractionCommit(readingFraction)
@@ -191,39 +184,40 @@ final class NativeRootPageController: UIViewController {
         }
     }
 
-    private func embed(_ child: UIViewController) {
+    /// Adds a pane under the divider, taking it from the page that showed it before.
+    private func embedPane(_ child: PlatformViewController) {
         guard child.parent !== self else { return }
         if child.parent != nil {
             unembed(child)
         }
-        addChild(child)
-        view.insertSubview(child.view, belowSubview: divider)
-        child.didMove(toParent: self)
-    }
-
-    private func unembed(_ child: UIViewController) {
-        child.willMove(toParent: nil)
-        child.view.removeFromSuperview()
-        child.removeFromParent()
+        embed(child, below: divider)
     }
 }
 
 /// The handle between the two panes, which the user drags to share the width, as `StudyPanelScene`'s divider.
-private final class PaneDividerView: UIView {
+private final class PaneDividerView: PlatformView {
     static let width: CGFloat = 20
 
-    private let line = UIView()
-    private let grip = UIView()
+    private let line = PlatformView()
+    private let grip = PlatformView()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        #if os(iOS)
         backgroundColor = .systemBackground
         line.backgroundColor = .separator
         grip.backgroundColor = .tertiaryLabel
         grip.layer.cornerRadius = 2
+        isAccessibilityElement = false
+        #else
+        wantsLayer = true
+        line.wantsLayer = true
+        grip.wantsLayer = true
+        grip.layer?.cornerRadius = 2
+        setAccessibilityElement(false)
+        #endif
         addSubview(line)
         addSubview(grip)
-        isAccessibilityElement = false
     }
 
     @available(*, unavailable)
@@ -231,29 +225,39 @@ private final class PaneDividerView: UIView {
         fatalError("init(coder:) is not supported")
     }
 
+    #if os(iOS)
     override func layoutSubviews() {
         super.layoutSubviews()
-        let scale = window?.screen.scale ?? 2
+        layoutHandle(scale: window?.screen.scale ?? 2)
+    }
+    #else
+    override var isFlipped: Bool {
+        true
+    }
+
+    override var wantsUpdateLayer: Bool {
+        true
+    }
+
+    /// The layers' colors follow the window's appearance, so they are set again whenever it changes.
+    override func updateLayer() {
+        layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
+        line.layer?.backgroundColor = NSColor.separatorColor.cgColor
+        grip.layer?.backgroundColor = NSColor.tertiaryLabelColor.cgColor
+    }
+
+    override func layout() {
+        super.layout()
+        layoutHandle(scale: window?.backingScaleFactor ?? 2)
+    }
+
+    override func resetCursorRects() {
+        addCursorRect(bounds, cursor: .resizeLeftRight)
+    }
+    #endif
+
+    private func layoutHandle(scale: CGFloat) {
         line.frame = CGRect(x: (bounds.width - 1 / scale) / 2, y: 0, width: 1 / scale, height: bounds.height)
         grip.frame = CGRect(x: (bounds.width - 4) / 2, y: (bounds.height - 32) / 2, width: 4, height: 32)
-    }
-}
-
-/// The page of a route the SwiftUI root can't draw yet, which the user can close.
-struct UnsupportedRouteView: View {
-    let close: () -> Void
-    @State private var localization = NativeLocalization.current()
-
-    var body: some View {
-        let strings = NativeRootText(localization: localization)
-        ContentUnavailableView {
-            Label(strings.text("unsupported_route_title"), systemImage: "hammer")
-        } description: {
-            Text(strings.text("unsupported_route_message"))
-        } actions: {
-            Button(strings.text("unsupported_route_close"), action: close)
-                .buttonStyle(.borderedProminent)
-        }
-        .followingAppLanguage($localization)
     }
 }

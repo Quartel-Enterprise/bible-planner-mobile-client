@@ -1,7 +1,6 @@
 import Observation
 import Shared
 import SwiftUI
-import UIKit
 
 /// Keeps the paywall's ViewModel for the screen's lifetime and follows its state and actions.
 @Observable
@@ -46,16 +45,13 @@ final class PaywallScreenModel {
 /// Hosts the SwiftUI paywall in place of the shared Paywall entry; Compose disposes it when the entry leaves the
 /// back stack.
 final class SwiftUIPaywallScreen: NativeScreen {
-    let viewController: UIViewController
+    let viewController: PlatformViewController
     private let model: PaywallScreenModel
 
     init(route: PaywallNavRoute) {
         let model = PaywallScreenModel(route: route)
         self.model = model
-        let hostingController = UIHostingController(rootView: PaywallView(model: model))
-        // A SwiftUI NavigationStack inside the Compose interop view gets a zero leading layout margin,
-        // which pins the toolbar to the screen edge; a UIKit navigation controller does not.
-        viewController = UINavigationController(rootViewController: hostingController)
+        viewController = makePageController(rootView: PaywallView(model: model))
     }
 
     func dispose() {

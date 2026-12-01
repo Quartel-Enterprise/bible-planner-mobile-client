@@ -11,11 +11,11 @@ struct ReleaseNotesView: View {
         let strings = ReleaseNotesText(localization: localization)
         ReleaseNotesContentView(state: model.state, strings: strings, onEvent: model.send)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color(.systemGroupedBackground))
+            .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle(strings.text("title"))
-            .navigationBarTitleDisplayMode(.large)
+            .largeNavigationTitle()
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .leadingBar) {
                     Button {
                         model.send(ReleaseNotesUiEventOnBackClicked.shared)
                     } label: {
@@ -23,7 +23,7 @@ struct ReleaseNotesView: View {
                     }
                     .accessibilityLabel(strings.text("back"))
                 }
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .trailingBar) {
                     Button {
                         model.send(ReleaseNotesUiEventOnGithubAllReleasesClicked.shared)
                     } label: {

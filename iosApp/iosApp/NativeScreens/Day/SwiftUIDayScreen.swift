@@ -1,7 +1,6 @@
 import Observation
 import Shared
 import SwiftUI
-import UIKit
 
 /// A snackbar of the shared screen, shown as an alert.
 enum DayAlert: Equatable {
@@ -99,17 +98,14 @@ final class DayScreenModel {
 
 /// Hosts the SwiftUI day in place of the shared Day entry; Compose disposes it when the entry leaves the back stack.
 final class SwiftUIDayScreen: NativeWideLayoutScreen {
-    let viewController: UIViewController
+    let viewController: PlatformViewController
     private let model: DayScreenModel
 
     /// `isWide` is the root's width as the screen is built, so a wide day never shows the card for a frame.
     init(route: DayNavRoute, isWide: Bool) {
         let model = DayScreenModel(route: route, isWide: isWide)
         self.model = model
-        let hostingController = UIHostingController(rootView: DayView(model: model))
-        // A SwiftUI NavigationStack inside the Compose interop view gets a zero leading layout margin,
-        // which pins the title to the screen edge; a UIKit navigation controller does not.
-        viewController = UINavigationController(rootViewController: hostingController)
+        viewController = makePageController(rootView: DayView(model: model))
     }
 
     func onWideLayoutChange(isWide: Bool) {

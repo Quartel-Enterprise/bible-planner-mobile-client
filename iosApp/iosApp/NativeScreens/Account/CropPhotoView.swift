@@ -1,14 +1,13 @@
 import Observation
 import Shared
 import SwiftUI
-import UIKit
 
 /// Keeps the crop screen's ViewModel for the screen's lifetime, follows its state, decodes the picked photo once, and
 /// shows the message it emits as it closes once the screen is gone and the sheet below it is back.
 @Observable
 final class CropPhotoScreenModel {
     private(set) var state: CropPhotoUiState? = nil
-    private(set) var photo: UIImage? = nil
+    private(set) var photo: PlatformImage? = nil
 
     @ObservationIgnored private let photoDecoder = EncodedPhotoDecoder()
     @ObservationIgnored private let connection: ViewModelConnection<CropPhotoViewModel>
@@ -131,7 +130,7 @@ struct CropPhotoView: View {
             let orientation = state.orientation
             ZStack {
                 if let photo = model.photo {
-                    Image(uiImage: photo)
+                    Image(platformImage: photo)
                         .resizable()
                         .frame(
                             width: CGFloat(loaded.image.width) * baseScale,
@@ -305,13 +304,13 @@ private struct CropCircleOverlay: View {
 /// Hosts the SwiftUI crop screen in place of the shared entry; Compose disposes it when the entry leaves the back
 /// stack.
 final class SwiftUICropPhotoScreen: NativeScreen {
-    let viewController: UIViewController
+    let viewController: PlatformViewController
     private let model: CropPhotoScreenModel
 
     init(route: CropPhotoNavRoute) {
         let model = CropPhotoScreenModel(route: route)
         self.model = model
-        viewController = UIHostingController(rootView: CropPhotoView(model: model))
+        viewController = PlatformHostingController(rootView: CropPhotoView(model: model))
     }
 
     func dispose() {

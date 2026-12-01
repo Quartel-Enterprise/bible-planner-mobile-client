@@ -146,7 +146,7 @@ struct ReadNoteMark: View {
                         .font(.system(size: Self.iconSize * 0.8))
                         .foregroundStyle(Color.accentColor.opacity(0.85))
                         .frame(width: Self.iconSize + 6, height: Self.iconSize + 6)
-                        .background(Color(.systemBackground), in: Circle())
+                        .background(Color(uiColor: .systemBackground), in: Circle())
                         .padding(.top, iconTop - 3)
                 }
             }

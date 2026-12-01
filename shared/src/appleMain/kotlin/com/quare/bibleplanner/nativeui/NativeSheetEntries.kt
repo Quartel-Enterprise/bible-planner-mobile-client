@@ -1,6 +1,5 @@
 package com.quare.bibleplanner.nativeui
 
-import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.core.model.route.AccountDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.AddNotesFreeWarningNavRoute
@@ -38,10 +37,12 @@ import com.quare.bibleplanner.core.model.route.StudyUnlockNavRoute
 import com.quare.bibleplanner.core.model.route.SubscriptionDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.ThemeNavRoute
 import com.quare.bibleplanner.core.model.route.VerseNoteNavRoute
-import com.quare.bibleplanner.core.model.route.getSheetPane
 
-// Why: the sheet and dialog routes drawn in SwiftUI, apart from IosNativeEntryProvider so each new one is a line here.
-internal class IosNativeSheetEntries(
+/*
+ * Why: the sheet and dialog routes drawn in SwiftUI, apart from IosNativeEntryProvider so each new one is a line here.
+ * Shared by the iOS Compose root (entryFor) and the SwiftUI roots of iOS and macOS (createSheetOrNull).
+ */
+internal class NativeSheetEntries(
     private val screenFactory: NativeScreenFactory,
 ) {
     private val sheets: Map<NavKey, () -> NativeSheetScreen> = mapOf(
@@ -71,28 +72,13 @@ internal class IosNativeSheetEntries(
         ExpandedPhotoNavRoute to screenFactory::createExpandedPhotoScreen,
     )
 
-    fun entryFor(key: NavKey): NavEntry<NavKey>? {
-        val createScreen = findScreenFactoryOrNull(key) ?: return null
-        // Why: the sheet metadata keeps the route an overlay scene, so the screens below it stay drawn.
-        return NavEntry(
-            key = key,
-            metadata = getSheetPane(),
-        ) {
-            NativeSheetContent(
-                route = key,
-                createScreen = createScreen,
-                isNativeSheet = ::hasSheet,
-            )
-        }
-    }
-
     // Why: the SwiftUI root presents these sheets itself.
     fun createSheetOrNull(key: NavKey): NativeSheetScreen? = findScreenFactoryOrNull(key)?.invoke()
 
     fun hasSheet(key: NavKey): Boolean = findScreenFactoryOrNull(key) != null
 
     // Why: a route that carries values can't be a key of the map, which matches routes by equality.
-    private fun findScreenFactoryOrNull(key: NavKey): (() -> NativeSheetScreen)? =
+    fun findScreenFactoryOrNull(key: NavKey): (() -> NativeSheetScreen)? =
         sheets[key] ?: findRouteScreenFactoryOrNull(key)
 
     private fun findRouteScreenFactoryOrNull(key: NavKey): (() -> NativeSheetScreen)? = when (key) {

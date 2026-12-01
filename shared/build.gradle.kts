@@ -20,6 +20,9 @@ kotlin {
         withHostTest {}
     }
 
+    // Why: NativeViewController is an expect class, the platform view controller the SwiftUI screen bridges name.
+    compilerOptions.freeCompilerArgs.add("-Xexpect-actual-classes")
+
     // Why: the native macOS app shares the iOS app's SwiftUI screens, so it links the same framework.
     listOf(
         iosArm64(),

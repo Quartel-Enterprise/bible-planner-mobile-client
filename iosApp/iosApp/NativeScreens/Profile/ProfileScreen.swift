@@ -1,7 +1,6 @@
 import Observation
 import Shared
 import SwiftUI
-import UIKit
 
 /// Keeps the profile's ViewModel for the tab's lifetime and follows its state and actions.
 @Observable
@@ -44,9 +43,9 @@ final class ProfileScreenModel {
         switch action {
         case let openLink as ProfileUiActionOpenLink:
             guard let url = URL(string: openLink.url) else { return }
-            UIApplication.shared.open(url)
+            PlatformActions.open(url)
         case let copy as ProfileUiActionCopy:
-            UIPasteboard.general.string = copy.text
+            PlatformActions.copy(copy.text)
         case let snackbar as ProfileUiActionShowSnackbar:
             alert = ProfileMessageKind(snackbar.message).map(ProfileAlert.message)
         case is ProfileUiActionShowNoProgressToDelete:

@@ -102,7 +102,7 @@ private struct ChapterStudyLoadedView: View {
                                 .font(.footnote)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 6)
-                                .overlay(Capsule().strokeBorder(Color(.separator)))
+                                .overlay(Capsule().strokeBorder(Color(uiColor: .separator)))
                         }
                     }
                 }
@@ -185,7 +185,7 @@ private struct ChapterStudyLoadedView: View {
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 11)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+            .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
             .contentShape(RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(.plain)
@@ -218,7 +218,7 @@ private struct ChapterStudyLoadedView: View {
         .padding(.horizontal, 18)
         .padding(.vertical, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
     }
 
     private func crossReferenceChip(_ reference: CrossReferenceModel) -> some View {
@@ -237,7 +237,7 @@ private struct ChapterStudyLoadedView: View {
             .foregroundStyle(Color.accentColor)
             .padding(.horizontal, 13)
             .padding(.vertical, 7)
-            .background(Color(.tertiarySystemFill), in: Capsule())
+            .background(Color(uiColor: .tertiarySystemFill), in: Capsule())
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -254,7 +254,7 @@ private struct ChapterStudyLoadedView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
     }
 }
 

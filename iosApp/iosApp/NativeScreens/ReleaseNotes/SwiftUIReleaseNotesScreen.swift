@@ -1,7 +1,6 @@
 import Observation
 import Shared
 import SwiftUI
-import UIKit
 
 /// The release notes' tabs, mirrored from `ReleaseNotesTab` by name to get exhaustive switches.
 enum ReleaseNotesTabKind: String {
@@ -70,7 +69,7 @@ final class ReleaseNotesScreenModel {
                 viewModel.actionWatcher.observe { action in
                     guard let openUrl = action as? ReleaseNotesUiActionOpenUrl,
                           let url = URL(string: openUrl.url) else { return }
-                    UIApplication.shared.open(url)
+                    PlatformActions.open(url)
                 },
             ]
         }
@@ -88,18 +87,13 @@ final class ReleaseNotesScreenModel {
 /// Hosts the SwiftUI release notes in place of the shared Release Notes entry; the root disposes it when the entry
 /// leaves the back stack.
 final class SwiftUIReleaseNotesScreen: NativeScreen {
-    let viewController: UIViewController
+    let viewController: PlatformViewController
     private let model: ReleaseNotesScreenModel
 
     init() {
         let model = ReleaseNotesScreenModel()
         self.model = model
-        let hostingController = UIHostingController(rootView: ReleaseNotesView(model: model))
-        // A SwiftUI NavigationStack inside the Compose interop view gets a zero leading layout margin,
-        // which pins the large title to the screen edge; a UIKit navigation controller does not.
-        let navigationController = UINavigationController(rootViewController: hostingController)
-        navigationController.navigationBar.prefersLargeTitles = true
-        viewController = navigationController
+        viewController = makePageController(rootView: ReleaseNotesView(model: model), prefersLargeTitles: true)
     }
 
     func dispose() {

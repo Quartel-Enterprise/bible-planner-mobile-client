@@ -1,0 +1,240 @@
+import Shared
+import SwiftUI
+#if os(iOS)
+import UIKit
+#else
+import AppKit
+#endif
+
+// The iOS and macOS apps compile the same SwiftUI screens: UIKit hosts them on iOS and AppKit on macOS. These names
+// stand for whichever one the app is built for, so a screen only branches where the two platforms differ in behavior.
+
+#if os(iOS)
+typealias PlatformViewController = UIViewController
+typealias PlatformHostingController<Content: View> = UIHostingController<Content>
+typealias PlatformView = UIView
+typealias PlatformPanGestureRecognizer = UIPanGestureRecognizer
+typealias PlatformImage = UIImage
+typealias PlatformFont = UIFont
+#else
+typealias PlatformViewController = NSViewController
+typealias PlatformHostingController<Content: View> = NSHostingController<Content>
+typealias PlatformView = NSView
+typealias PlatformPanGestureRecognizer = NSPanGestureRecognizer
+typealias PlatformImage = NSImage
+typealias PlatformFont = NSFont
+
+/// A view whose origin is its top left corner, as UIKit's, so the root lays its views out from the top down on both.
+final class FlippedView: NSView {
+    override var isFlipped: Bool {
+        true
+    }
+}
+
+extension NSFont {
+    /// UIKit's line height, which AppKit doesn't name: the distance between two baselines without extra spacing.
+    var lineHeight: CGFloat {
+        ascender - descender + leading
+    }
+}
+
+extension Color {
+    /// The shared screens name their backgrounds and fills by UIKit's semantic colors; these are AppKit's closest.
+    init(uiColor: NSColor) {
+        self.init(nsColor: uiColor)
+    }
+}
+
+extension NSColor {
+    static var systemBackground: NSColor { .windowBackgroundColor }
+    static var secondarySystemBackground: NSColor { .controlBackgroundColor }
+    static var systemGroupedBackground: NSColor { .windowBackgroundColor }
+    static var secondarySystemGroupedBackground: NSColor { .controlBackgroundColor }
+    static var separator: NSColor { .separatorColor }
+    static var tertiaryLabel: NSColor { .tertiaryLabelColor }
+}
+#endif
+
+extension PlatformViewController {
+    /// Adds `child` with its view, over the other subviews of `container` (this controller's view by default), or
+    /// below `sibling`.
+    func embed(_ child: PlatformViewController, in container: PlatformView? = nil, below sibling: PlatformView? = nil) {
+        addChild(child)
+        let container = container ?? view
+        #if os(iOS)
+        if let sibling {
+            container.insertSubview(child.view, belowSubview: sibling)
+        } else {
+            container.addSubview(child.view)
+        }
+        child.didMove(toParent: self)
+        #else
+        if let sibling {
+            container.addSubview(child.view, positioned: .below, relativeTo: sibling)
+        } else {
+            container.addSubview(child.view)
+        }
+        #endif
+    }
+
+    /// Removes a child `embed` added, with its view.
+    func unembed(_ child: PlatformViewController) {
+        #if os(iOS)
+        child.willMove(toParent: nil)
+        #endif
+        child.view.removeFromSuperview()
+        child.removeFromParent()
+    }
+}
+
+extension PlatformView {
+    /// Lays the view out again on the next pass.
+    func invalidateLayout() {
+        #if os(iOS)
+        setNeedsLayout()
+        #else
+        needsLayout = true
+        #endif
+    }
+
+    var isRightToLeft: Bool {
+        #if os(iOS)
+        effectiveUserInterfaceLayoutDirection == .rightToLeft
+        #else
+        userInterfaceLayoutDirection == .rightToLeft
+        #endif
+    }
+}
+
+extension Image {
+    init(platformImage: PlatformImage) {
+        #if os(iOS)
+        self.init(uiImage: platformImage)
+        #else
+        self.init(nsImage: platformImage)
+        #endif
+    }
+}
+
+extension View {
+    /// The navigation bar's small title. The Mac has no large titles: the window's toolbar shows the title.
+    func inlineNavigationTitle() -> some View {
+        #if os(iOS)
+        navigationBarTitleDisplayMode(.inline)
+        #else
+        self
+        #endif
+    }
+
+    func largeNavigationTitle() -> some View {
+        #if os(iOS)
+        navigationBarTitleDisplayMode(.large)
+        #else
+        self
+        #endif
+    }
+
+    /// iOS's inset grouped list; the Mac draws its inset list, which groups its sections the same way.
+    func groupedList() -> some View {
+        #if os(iOS)
+        listStyle(.insetGrouped)
+        #else
+        listStyle(.inset)
+        #endif
+    }
+}
+
+extension ToolbarItemPlacement {
+    /// The navigation bar's leading side on iOS, and the toolbar's leading side on the Mac.
+    static var leadingBar: ToolbarItemPlacement {
+        #if os(iOS)
+        .topBarLeading
+        #else
+        .navigation
+        #endif
+    }
+
+    /// The navigation bar's trailing side on iOS, and the toolbar's trailing side on the Mac.
+    static var trailingBar: ToolbarItemPlacement {
+        #if os(iOS)
+        .topBarTrailing
+        #else
+        .primaryAction
+        #endif
+    }
+}
+
+/// What the screens hand to the system: links, the clipboard and the share sheet.
+enum PlatformActions {
+    static func open(_ url: URL) {
+        #if os(iOS)
+        UIApplication.shared.open(url)
+        #else
+        NSWorkspace.shared.open(url)
+        #endif
+    }
+
+    static func copy(_ text: String) {
+        #if os(iOS)
+        UIPasteboard.general.string = text
+        #else
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+        #endif
+    }
+
+    /// The shared share sheet the Compose screens open, over the topmost screen.
+    static func share(message: String, imageBytes: KotlinByteArray?) {
+        #if os(iOS)
+        ShareUtils_iosKt.shareContent(message: message, imageBytes: imageBytes)
+        #else
+        ShareUtils_macosKt.shareContent(message: message, imageBytes: imageBytes)
+        #endif
+    }
+
+    /// Shares an image the screen already decoded, without reading and decoding it again.
+    static func share(message: String, image: PlatformImage) {
+        #if os(iOS)
+        ShareUtils_iosKt.shareContent(message: message, image: image)
+        #else
+        share(message: message, imageBytes: image.pngData().map { NativeBytes.shared.toByteArray(data: $0) })
+        #endif
+    }
+}
+
+#if os(macOS)
+extension NSImage {
+    /// UIKit's PNG encoding, which AppKit reaches through a bitmap of the image.
+    func pngData() -> Data? {
+        tiffRepresentation.flatMap(NSBitmapImageRep.init(data:))?.representation(using: .png, properties: [:])
+    }
+}
+#endif
+
+extension ImageRenderer {
+    /// The rendered image in the platform's image type.
+    @MainActor
+    var platformImage: PlatformImage? {
+        #if os(iOS)
+        uiImage
+        #else
+        nsImage
+        #endif
+    }
+}
+
+/// A SwiftUI screen the root shows as a page, with the screen's title and toolbar items in a bar. On iOS that is a
+/// UIKit navigation controller: a SwiftUI NavigationStack inside the Compose interop view gets a zero leading layout
+/// margin, which pins the title to the screen edge, and a UIKit navigation controller does not. On the Mac the window
+/// draws the bar: the hosting controller hands it the screen's title and toolbar items.
+func makePageController(rootView: some View, prefersLargeTitles: Bool = false) -> PlatformViewController {
+    #if os(iOS)
+    let navigationController = UINavigationController(rootViewController: UIHostingController(rootView: rootView))
+    navigationController.navigationBar.prefersLargeTitles = prefersLargeTitles
+    return navigationController
+    #else
+    let controller = NSHostingController(rootView: AnyView(NavigationStack { rootView }))
+    controller.sceneBridgingOptions = [.title, .toolbars]
+    return controller
+    #endif
+}

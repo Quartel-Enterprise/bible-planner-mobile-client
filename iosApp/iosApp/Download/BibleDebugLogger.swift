@@ -1,5 +1,7 @@
 import Foundation
+#if os(iOS)
 import UIKit
+#endif
 
 /// Writes timestamped log entries to Documents/bible_planner_debug.log
 /// and mirrors every entry to NSLog (visible in Xcode console + Console.app).
@@ -26,7 +28,11 @@ final class BibleDebugLogger {
         try? "".data(using: .utf8)?.write(to: fileURL, options: .atomic)
         log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
         log("App launched — log at: \(fileURL.path)")
+        #if os(iOS)
         log("iOS \(UIDevice.current.systemVersion) | \(UIDevice.current.model)")
+        #else
+        log("macOS \(ProcessInfo.processInfo.operatingSystemVersionString)")
+        #endif
         log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
     }
 

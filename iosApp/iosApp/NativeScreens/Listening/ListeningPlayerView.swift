@@ -27,7 +27,7 @@ struct ListeningPlayerView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(strings.text("done")) {
@@ -93,7 +93,7 @@ private struct ListeningPlayerList: View {
             }
             settings
         }
-        .listStyle(.insetGrouped)
+        .groupedList()
     }
 
     // MARK: Now reading

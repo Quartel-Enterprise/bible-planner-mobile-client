@@ -16,7 +16,7 @@ struct DayStudyCardSection: View {
                 } else {
                     let isLocked = DayStudyCardModeKind(card.mode) == .locked
                     idleRow(card: card, isLocked: isLocked)
-                        .listRowBackground(isLocked ? Color(.secondarySystemGroupedBackground) : Self.tintedBackground)
+                        .listRowBackground(isLocked ? Color(uiColor: .secondarySystemGroupedBackground) : Self.tintedBackground)
                 }
             } else {
                 skeletonRow

@@ -1,7 +1,6 @@
 import Observation
 import Shared
 import SwiftUI
-import UIKit
 
 /// Keeps the chat's ViewModel for the screen's lifetime, follows its state and actions, and owns the text of the
 /// composer and the history search.
@@ -86,16 +85,13 @@ final class ChatScreenModel {
 
 /// Hosts the SwiftUI chat in place of the shared Chat entry; Compose disposes it when the entry leaves the back stack.
 final class SwiftUIChatScreen: NativeScreen {
-    let viewController: UIViewController
+    let viewController: PlatformViewController
     private let model: ChatScreenModel
 
     init(route: ChatNavRoute, host: NativeBottomOverlayHost) {
         let model = ChatScreenModel(route: route, host: host)
         self.model = model
-        let hostingController = UIHostingController(rootView: ChatView(model: model))
-        // A SwiftUI NavigationStack inside the Compose interop view gets a zero leading layout margin,
-        // which pins the title to the screen edge; a UIKit navigation controller does not.
-        viewController = UINavigationController(rootViewController: hostingController)
+        viewController = makePageController(rootView: ChatView(model: model))
     }
 
     func dispose() {

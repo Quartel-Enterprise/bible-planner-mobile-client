@@ -1,7 +1,6 @@
 import Observation
 import Shared
 import SwiftUI
-import UIKit
 
 /// Keeps the reader's and its listening's ViewModels for the screen's lifetime, follows their state, keeps the day
 /// completion banner's model while the reader offers it, and tells the root around the screen the bottom bar's height,
@@ -132,16 +131,13 @@ struct ReadChapterKey: Hashable {
 
 /// Hosts the SwiftUI reader in place of the shared Read entry; the root disposes it when the entry leaves the back stack.
 final class SwiftUIReadScreen: NativeWideLayoutScreen {
-    let viewController: UIViewController
+    let viewController: PlatformViewController
     private let model: ReadScreenModel
 
     init(route: ReadNavRoute, host: NativeReadHost) {
         let model = ReadScreenModel(route: route, host: host)
         self.model = model
-        let hostingController = UIHostingController(rootView: ReadView(model: model))
-        // A SwiftUI NavigationStack inside the Compose interop view gets a zero leading layout margin,
-        // which pins the title to the screen edge; a UIKit navigation controller does not.
-        viewController = UINavigationController(rootViewController: hostingController)
+        viewController = makePageController(rootView: ReadView(model: model))
     }
 
     func onWideLayoutChange(isWide: Bool) {

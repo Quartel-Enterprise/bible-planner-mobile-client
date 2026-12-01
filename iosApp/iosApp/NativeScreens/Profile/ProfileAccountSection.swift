@@ -1,6 +1,5 @@
 import Shared
 import SwiftUI
-import UIKit
 
 /// The account at the top of the profile: who is signed in, or the way to sign in.
 struct ProfileAccountSection: View {
@@ -115,7 +114,7 @@ struct ProfileAvatarPhoto: View {
 
     var body: some View {
         if let image = photoDecoder.image(for: pendingPhotoBytes, onFailure: {}) {
-            Image(uiImage: image)
+            Image(platformImage: image)
                 .resizable()
                 .scaledToFill()
         } else if let profile,

@@ -30,7 +30,7 @@ struct ShareVerseImageView: View {
                 }
             }
             .navigationTitle(strings.text("share_verse_image_title"))
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(action: onClose) {
@@ -226,7 +226,7 @@ private struct BackgroundPicker: View {
     private let swatchSize: CGFloat = 32
 
     let state: ShareVerseUiState
-    let photo: UIImage?
+    let photo: PlatformImage?
     let strings: VerseText
     let onEvent: (any ShareVerseUiEvent) -> Void
 
@@ -281,7 +281,7 @@ private struct BackgroundPicker: View {
     private func photoSwatch(isPhoto: Bool) -> some View {
         if isPhoto, let photo {
             Color.clear.overlay {
-                Image(uiImage: photo)
+                Image(platformImage: photo)
                     .resizable()
                     .scaledToFill()
             }

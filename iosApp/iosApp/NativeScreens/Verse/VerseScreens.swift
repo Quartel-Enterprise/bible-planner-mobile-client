@@ -1,5 +1,8 @@
 import Shared
+import SwiftUI
+#if os(iOS)
 import UIKit
+#endif
 
 /// Builds the sheets and alerts around the verse selection panel, each with the model that keeps its ViewModel.
 enum VerseScreens {
@@ -24,6 +27,7 @@ enum VerseScreens {
                 )
             }
         }
+        #if os(iOS)
         let alert = UIAlertController(
             title: strings.text("delete_highlight_color_title"),
             message: strings.text("delete_highlight_color_message"),
@@ -43,6 +47,27 @@ enum VerseScreens {
             presenter: NativeSheetPresenter(viewController: alert),
             onDispose: model.clear
         )
+        #else
+        return SwiftUISheetScreen(
+            rootView: NativeAlertView(
+                title: strings.text("delete_highlight_color_title"),
+                message: strings.text("delete_highlight_color_message"),
+                buttons: [
+                    NativeAlertButton(title: strings.text("delete_color_keep_highlights")) {
+                        model.send(DeleteHighlightColorUiEventOnConfirmClick(shouldKeepHighlights: true))
+                    },
+                    NativeAlertButton(title: strings.text("delete_color_and_highlights"), role: .destructive) {
+                        model.send(DeleteHighlightColorUiEventOnConfirmClick(shouldKeepHighlights: false))
+                    },
+                    NativeAlertButton(title: strings.text("cancel"), role: .cancel) {
+                        model.send(DeleteHighlightColorUiEventOnCancelClick.shared)
+                    },
+                ]
+            ),
+            style: .dialog,
+            onDispose: model.clear
+        )
+        #endif
     }
 
     static func shareVerse(route: ShareVerseNavRoute) -> any NativeSheetScreen {
@@ -62,7 +87,7 @@ enum VerseScreens {
                 // The image actions come from the composer, which has its own ViewModel and screen model.
                 guard let shareText = action as? ShareVerseUiActionShareText else { return }
                 // The shared share sheet the Compose version opens, over the topmost controller (this sheet).
-                ShareUtils_iosKt.shareContent(message: shareText.content.shareText, imageBytes: nil)
+                PlatformActions.share(message: shareText.content.shareText, imageBytes: nil)
             }
         }
         return SwiftUISheetScreen(

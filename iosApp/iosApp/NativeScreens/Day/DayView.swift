@@ -59,7 +59,7 @@ private struct DayContent: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .toolbar { toolbarContent }
         .onChange(of: model.focusClearCount) {
             isNotesFocused = false
@@ -84,7 +84,7 @@ private struct DayContent: View {
             }
             notesSection
         }
-        .listStyle(.insetGrouped)
+        .groupedList()
         .scrollDismissesKeyboard(.interactively)
         .animation(.default, value: loaded.day.isRead)
         .sheet(isPresented: pickerBinding(loaded: loaded)) {
@@ -194,7 +194,7 @@ private struct DayContent: View {
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
+        ToolbarItem(placement: .leadingBar) {
             Button {
                 model.send(DayUiEventOnBackClick.shared)
             } label: {
@@ -202,7 +202,7 @@ private struct DayContent: View {
             }
             .accessibilityLabel(strings.text("back"))
         }
-        ToolbarItem(placement: .topBarTrailing) {
+        ToolbarItem(placement: .trailingBar) {
             if model.state is DayUiStateLoaded {
                 Button {
                     model.send(DayUiEventOnAskAiClick.shared)

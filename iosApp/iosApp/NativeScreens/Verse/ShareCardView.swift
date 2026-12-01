@@ -1,7 +1,6 @@
 import CoreText
 import Shared
 import SwiftUI
-import UIKit
 
 /// The verse card, drawn as the shared composer draws it: the preset, custom or photo background, the passage in the
 /// chosen font, its reference, and the streak and watermark footer. One view serves the preview and the image the
@@ -28,8 +27,8 @@ struct ShareCardView: View {
 
     let state: ShareVerseUiState
     /// The photo background, decoded by the composer once for the card and its swatch.
-    let photo: UIImage?
-    let logo: UIImage?
+    let photo: PlatformImage?
+    let logo: PlatformImage?
     /// The chosen font's PostScript name once registered; a serif stands in until then.
     let fontPostScriptName: String?
     let strings: VerseText
@@ -83,7 +82,7 @@ struct ShareCardView: View {
             ZStack {
                 if let photo {
                     Color.clear.overlay {
-                        Image(uiImage: photo)
+                        Image(platformImage: photo)
                             .resizable()
                             .scaledToFill()
                     }
@@ -113,7 +112,7 @@ struct ShareCardView: View {
                 if state.isWatermarkShown {
                     HStack(spacing: 8) {
                         if let logo {
-                            Image(uiImage: logo)
+                            Image(platformImage: logo)
                                 .resizable()
                                 .frame(width: Self.logoSize, height: Self.logoSize)
                                 .clipShape(RoundedRectangle(cornerRadius: 6))
@@ -146,11 +145,13 @@ struct ShareCardView: View {
 
     /// The font's own line height, which `lineSpacing` adds to, so each line ends up `quoteLineHeightRatio` tall.
     private func naturalLineHeight(size: CGFloat) -> CGFloat {
-        if let fontPostScriptName, let font = UIFont(name: fontPostScriptName, size: size) {
+        if let fontPostScriptName, let font = PlatformFont(name: fontPostScriptName, size: size) {
             return font.lineHeight
         }
-        let serif = UIFont.systemFont(ofSize: size).fontDescriptor.withDesign(.serif)
-        return serif.map { UIFont(descriptor: $0, size: size).lineHeight } ?? UIFont.systemFont(ofSize: size).lineHeight
+        let serif = PlatformFont.systemFont(ofSize: size).fontDescriptor.withDesign(.serif)
+        // AppKit may not build a font from a descriptor, which UIKit always does.
+        let serifFont: PlatformFont? = serif.flatMap { PlatformFont(descriptor: $0, size: size) }
+        return serifFont?.lineHeight ?? PlatformFont.systemFont(ofSize: size).lineHeight
     }
 
     /// The card's font at a fixed size, so the image doesn't follow Dynamic Type. Each share card font ships one

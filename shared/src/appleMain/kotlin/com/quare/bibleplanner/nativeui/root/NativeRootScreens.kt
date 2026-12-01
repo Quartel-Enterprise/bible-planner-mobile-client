@@ -13,11 +13,11 @@ import com.quare.bibleplanner.core.model.route.PaywallNavRoute
 import com.quare.bibleplanner.core.model.route.ReadNavRoute
 import com.quare.bibleplanner.core.model.route.ReleaseNotesNavRoute
 import com.quare.bibleplanner.core.model.route.VerseSelectionNavRoute
-import com.quare.bibleplanner.nativeui.IosNativeSheetEntries
 import com.quare.bibleplanner.nativeui.NativeBottomOverlayHost
 import com.quare.bibleplanner.nativeui.NativeReadHost
 import com.quare.bibleplanner.nativeui.NativeScreen
 import com.quare.bibleplanner.nativeui.NativeScreenFactory
+import com.quare.bibleplanner.nativeui.NativeSheetEntries
 import com.quare.bibleplanner.nativeui.NativeVerseSelectionHost
 
 /*
@@ -28,7 +28,7 @@ import com.quare.bibleplanner.nativeui.NativeVerseSelectionHost
 internal class NativeRootScreens(
     private val screenFactory: NativeScreenFactory,
 ) {
-    private val sheetEntries = IosNativeSheetEntries(screenFactory)
+    private val sheetEntries = NativeSheetEntries(screenFactory)
 
     // Why: the listening player presents its own sheet, so it is an overlay too, though not a NativeSheetScreen.
     fun isOverlay(route: NavKey): Boolean = route is ChapterListeningPlayerNavRoute || sheetEntries.hasSheet(route)

@@ -414,11 +414,12 @@ would merge and only fail the next release.
 - **No shared scheme.** The repository commits none, and `xcodebuild` creates the `iosApp` scheme
   from the target, as it does for fastlane's build in `release.yml`.
 
-The same workflow's `macos-framework` job compiles every module's main sources and `:shared`'s tests for
-`macosArm64` and links the debug `Shared` framework (`./gradlew compileKotlinMacosArm64
-:shared:compileTestKotlinMacosArm64 :shared:linkDebugFrameworkMacosArm64`), the framework the native macOS app
-links (see [the macOS target](architecture/native-ui-migration.md#the-macos-target)), so a macOS actual that is
-missing or no longer compiles fails the pull request. The other modules' tests stay JVM-only there: some use
+The same workflow's `macos-app` job builds the native macOS app (the `macosApp` target, see
+[the macOS app](architecture/native-ui-migration.md#the-macos-app)), Debug and unsigned, which compiles the SwiftUI
+screens for the Mac and links the debug `Shared` framework for `macosArm64`. Before it, `./gradlew
+compileKotlinMacosArm64 :shared:compileTestKotlinMacosArm64` compiles every module's main sources and `:shared`'s
+tests for the Mac, so a macOS actual that is missing or no longer compiles fails with Gradle's own error rather than
+inside the Xcode build. The other modules' tests stay JVM-only there: some use
 JVM-only APIs (`synchronized`, `MutableList.replaceAll`) and never compiled for an Apple target. The job keeps a
 `~/.konan` entry of its own (`konan-macos-target-…`), since the iOS jobs' entries hold library caches built for
 the simulator.

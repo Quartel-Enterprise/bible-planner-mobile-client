@@ -25,7 +25,7 @@ struct SubscriptionDetailsView: View {
                 }
             }
             .navigationTitle(strings.text("subscription_title"))
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(strings.text("close"), action: onClose)
@@ -75,7 +75,7 @@ struct SubscriptionDetailsView: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
+        .groupedList()
     }
 
     private func detailRow(title: String, value: String, systemImage: String) -> some View {

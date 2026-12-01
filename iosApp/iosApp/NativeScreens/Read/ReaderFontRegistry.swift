@@ -1,7 +1,6 @@
 import CoreText
 import Shared
 import SwiftUI
-import UIKit
 
 /// Registers the reader and share card fonts with Core Text from the files in the shared Compose resources, once per
 /// app run, and hands back each one's PostScript name. The files load on the main actor, as Kotlin suspend functions

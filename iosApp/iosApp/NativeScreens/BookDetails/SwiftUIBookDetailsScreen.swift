@@ -1,7 +1,6 @@
 import Observation
 import Shared
 import SwiftUI
-import UIKit
 
 /// Keeps the book details ViewModel for the screen's lifetime and follows its state.
 @Observable
@@ -30,16 +29,13 @@ final class BookDetailsScreenModel {
 /// Hosts the SwiftUI book details in place of the shared entry; Compose disposes it when the entry leaves the back
 /// stack.
 final class SwiftUIBookDetailsScreen: NativeScreen {
-    let viewController: UIViewController
+    let viewController: PlatformViewController
     private let model: BookDetailsScreenModel
 
     init(route: BookDetailsNavRoute) {
         let model = BookDetailsScreenModel(route: route)
         self.model = model
-        let hostingController = UIHostingController(rootView: BookDetailsView(model: model))
-        // A SwiftUI NavigationStack inside the Compose interop view gets a zero leading layout margin,
-        // which pins the title to the screen edge; a UIKit navigation controller does not.
-        viewController = UINavigationController(rootViewController: hostingController)
+        viewController = makePageController(rootView: BookDetailsView(model: model))
     }
 
     func dispose() {

@@ -102,7 +102,7 @@ struct PlanStartDateView: View {
                 }
             }
             .navigationTitle(strings.text("title"))
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(strings.text("cancel")) {

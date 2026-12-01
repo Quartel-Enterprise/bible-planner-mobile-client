@@ -1,7 +1,6 @@
 import Observation
 import Shared
 import SwiftUI
-import UIKit
 
 /// Keeps the books ViewModel for the screen's lifetime and follows its state and actions.
 @Observable

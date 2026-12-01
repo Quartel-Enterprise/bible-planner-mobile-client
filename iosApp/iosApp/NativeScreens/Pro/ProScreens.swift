@@ -1,5 +1,8 @@
 import Shared
+import SwiftUI
+#if os(iOS)
 import UIKit
+#endif
 
 /// Builds the paywall and the sheets around it, each with the model that keeps its ViewModel.
 enum ProScreens {
@@ -57,6 +60,7 @@ enum ProScreens {
             deliver: { viewModel, event in viewModel.onEvent(event: event) }
         )
         let strings = ProText(localization: NativeLocalization.current())
+        #if os(iOS)
         let alert = UIAlertController(
             title: strings.text("add_notes_title"),
             message: strings.addNotesMessage(route),
@@ -75,6 +79,24 @@ enum ProScreens {
             presenter: NativeSheetPresenter(viewController: alert),
             onDispose: model.clear
         )
+        #else
+        return SwiftUISheetScreen(
+            rootView: NativeAlertView(
+                title: strings.text("add_notes_title"),
+                message: strings.addNotesMessage(route),
+                buttons: [
+                    NativeAlertButton(title: strings.text("cancel"), role: .cancel) {
+                        model.send(AddNotesFreeWarningUiEventOnCancel.shared)
+                    },
+                    NativeAlertButton(title: strings.text("add_notes_see_plans")) {
+                        model.send(AddNotesFreeWarningUiEventOnSubscribeToPro.shared)
+                    },
+                ]
+            ),
+            style: .dialog,
+            onDispose: model.clear
+        )
+        #endif
     }
 
     static func subscriptionDetails() -> any NativeSheetScreen {

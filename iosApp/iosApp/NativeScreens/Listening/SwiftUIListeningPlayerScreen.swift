@@ -1,7 +1,9 @@
 import Observation
 import Shared
 import SwiftUI
+#if os(iOS)
 import UIKit
+#endif
 
 /// Keeps the listening player's ViewModel for the sheet's lifetime and follows its state.
 @Observable
@@ -43,7 +45,7 @@ final class ListeningPlayerScreenModel {
 /// Hosts the player sheet in place of the shared player entry. The entry takes no room: its view controller only
 /// presents the native sheet, and the shared sheet scene waits for `dismissSheet` before it lets the entry go.
 final class SwiftUIListeningPlayerScreen: NativeListeningPlayerScreen {
-    let viewController: UIViewController
+    let viewController: PlatformViewController
     private let presenter: ListeningPlayerPresenter
     private let model: ListeningPlayerScreenModel
 
@@ -68,6 +70,7 @@ final class SwiftUIListeningPlayerScreen: NativeListeningPlayerScreen {
     }
 }
 
+#if os(iOS)
 /// Presents the player as a page sheet once its point-sized view is on screen, and tells the ViewModel when the
 /// person swipes it away.
 private final class ListeningPlayerPresenter: UIViewController, UIAdaptivePresentationControllerDelegate {
@@ -162,3 +165,53 @@ private final class ListeningPlayerPresenter: UIViewController, UIAdaptivePresen
         }
     }
 }
+
+#else
+/// Presents the player as a sheet of the window once its point-sized view is on screen; the player closes it through
+/// its own controls, which reach the ViewModel.
+private final class ListeningPlayerPresenter: NSViewController {
+    private let model: ListeningPlayerScreenModel
+    private var sheet: NSViewController?
+    /// Whether the sheet should show: false from a dismissal on, until the shared sheet scene brings it back.
+    private var wantsSheet = true
+
+    init(model: ListeningPlayerScreenModel) {
+        self.model = model
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not supported")
+    }
+
+    override func loadView() {
+        view = NSView()
+    }
+
+    override func viewDidAppear() {
+        super.viewDidAppear()
+        if wantsSheet {
+            presentSheet()
+        }
+    }
+
+    func presentSheet() {
+        wantsSheet = true
+        guard sheet == nil, viewIfLoaded?.window != nil else { return }
+        let hostingController = NSHostingController(rootView: ListeningPlayerView(model: model))
+        sheet = hostingController
+        presentAsSheet(hostingController)
+    }
+
+    func dismissSheet(_ onDismissed: @escaping () -> Void) {
+        wantsSheet = false
+        if let sheet, sheet.presentingViewController != nil {
+            dismiss(sheet)
+        }
+        sheet = nil
+        // AppKit ends the sheet at once; the caller still hears of it on the next turn, as after UIKit's slide.
+        DispatchQueue.main.async(execute: onDismissed)
+    }
+}
+#endif

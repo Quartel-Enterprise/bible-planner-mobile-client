@@ -63,7 +63,9 @@ struct ChatComposer: View {
                 axis: .vertical
             )
             .lineLimit(1...5)
+            #if os(iOS)
             .textInputAutocapitalization(.sentences)
+            #endif
             .padding(.horizontal, 14)
             .padding(.vertical, 9)
             .background(

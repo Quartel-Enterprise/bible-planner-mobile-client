@@ -11,7 +11,7 @@ struct SheetNavigation<Content: View>: View {
         NavigationStack {
             content
                 .navigationTitle(title)
-                .navigationBarTitleDisplayMode(.inline)
+                .inlineNavigationTitle()
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button(doneTitle, action: onDone)

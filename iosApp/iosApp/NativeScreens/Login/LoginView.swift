@@ -1,7 +1,9 @@
 import AuthenticationServices
 import Shared
 import SwiftUI
+#if os(iOS)
 import UIKit
+#endif
 
 /// The sizes the Sign in with Apple button and the Google button share, so they read as one group.
 private enum SignInButtonMetrics {
@@ -20,9 +22,12 @@ struct LoginView: View {
         ScrollView {
             VStack(spacing: 16) {
                 if let state = model.state {
+                    // The Mac has no sign-in yet (it needs its own OAuth redirect), so the sheet only explains and closes.
+                    #if os(iOS)
                     ForEach(state.enabledProviders, id: \.self) { provider in
                         providerButton(provider, isLoading: state.loadingProvider == provider, strings: strings)
                     }
+                    #endif
                     if let error = state.error.flatMap({ LoginErrorKind($0) }) {
                         Text(strings.errorMessage(error))
                             .font(.callout)
@@ -66,6 +71,7 @@ struct LoginView: View {
         .followingAppLanguage($localization)
     }
 
+    #if os(iOS)
     @ViewBuilder
     private func providerButton(_ provider: LoginProvider, isLoading: Bool, strings: LoginText) -> some View {
         switch LoginProviderKind(provider) {
@@ -88,7 +94,10 @@ struct LoginView: View {
             EmptyView()
         }
     }
+    #endif
 }
+
+#if os(iOS)
 
 /// Apple's own Sign in with Apple button; a tap starts the shared sign-in flow, which runs the Apple request itself.
 private struct AppleSignInButton: View {
@@ -165,3 +174,4 @@ private struct GoogleSignInButton: View {
         .disabled(isLoading)
     }
 }
+#endif

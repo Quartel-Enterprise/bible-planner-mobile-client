@@ -1,7 +1,6 @@
 import Observation
 import Shared
 import SwiftUI
-import UIKit
 
 /// Keeps the login ViewModel for the sheet's lifetime, follows its state and runs the Apple or Google sign-in it asks for.
 @Observable
@@ -63,7 +62,12 @@ final class LoginScreenModel {
     /// included. A failure keeps the sheet open, which already shows the error.
     private func handle(_ action: LoginUiAction) {
         if let start = action as? LoginUiActionStartNativeSignIn {
+            #if os(iOS)
             signIn(with: start.provider)
+            #else
+            // No button starts a sign-in on the Mac yet; the ViewModel only asks after one.
+            _ = start
+            #endif
             return
         }
         guard notifiesResult,
@@ -73,6 +77,7 @@ final class LoginScreenModel {
         NativeNotice.show(title: strings.text("result_success"), buttonTitle: strings.text("ok"))
     }
 
+    #if os(iOS)
     private func signIn(with provider: LoginProvider) {
         guard signInTask == nil else { return }
         // Holds the model strongly: the root drops the sheet once its route pops, and the result must still arrive.
@@ -85,6 +90,7 @@ final class LoginScreenModel {
             }
         }
     }
+    #endif
 }
 
 /// Builds the login sheet and the dialogs that lead to it, each with its own ViewModel.
