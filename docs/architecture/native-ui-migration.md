@@ -234,8 +234,7 @@ The SwiftUI root draws the same `AppBackStack` with the same SwiftUI screens, wi
 
 - `NativeRootNavigation` (`:shared` `iosMain`, `nativeui.root`) is the iOS analogue of `RootAppNavDisplay` and the
   web's `NavigationPresenter`: it has `AppBackStack` follow the commands and tracks each destination through the same
-  `hostBackStack` (`:shared` `commonMain`) as the web, tracks (and each tab
-  switch, which isn't on the back stack), takes the root's width (`onWideLayoutChange`, wider than 700 points as in
+  `hostBackStack` (`:shared` `commonMain`) as the web, tracks each tab switch (not on the back stack), takes the root's width (`onWideLayoutChange`, wider than 700 points as in
   Compose, so a day or reader opened wide gets its study companion and a narrowed window drops it), and publishes a
   `NativeRootState` through `stateWatcher`. Each back stack entry is a `NativeRootEntry` that keeps its identity
   while its route stays, so Swift never sees a `NavKey`; `createScreen` builds its screen with the same
