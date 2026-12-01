@@ -15,6 +15,7 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationForwardHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.quare.bibleplanner.android.designsystem.action.ActionCollector
 import com.quare.bibleplanner.android.navigation.LocalMainEntryAnimatedContentScope
 import com.quare.bibleplanner.core.model.route.MainNavRoute
 import com.quare.bibleplanner.core.model.route.MainNavRouteDestination
@@ -24,7 +25,6 @@ import com.quare.bibleplanner.feature.main.presentation.model.MainScreenUiAction
 import com.quare.bibleplanner.feature.main.presentation.navhost.NavTabState
 import com.quare.bibleplanner.feature.main.presentation.navhost.rememberNavTabState
 import com.quare.bibleplanner.feature.main.presentation.viewmodel.MainScreenViewModel
-import com.quare.bibleplanner.ui.utils.ActionCollector
 import com.quare.bibleplanner.ui.utils.transition.rememberNavigationTransitions
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel

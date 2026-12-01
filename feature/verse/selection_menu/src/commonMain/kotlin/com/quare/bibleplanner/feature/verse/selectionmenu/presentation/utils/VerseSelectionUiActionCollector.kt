@@ -4,12 +4,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalClipboard
 import bibleplanner.feature.verse.selection_menu.generated.resources.Res
 import bibleplanner.feature.verse.selection_menu.generated.resources.copied_to_clipboard
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarController
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarMessage
 import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.VerseSelectionUiAction
 import com.quare.bibleplanner.ui.utils.ActionCollector
-import com.quare.bibleplanner.ui.utils.AppSnackbarController
-import com.quare.bibleplanner.ui.utils.model.AppSnackbarMessage
 import com.quare.bibleplanner.ui.utils.toClipEntry
 import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.getString
 import org.koin.compose.koinInject
 
 @Composable
@@ -23,7 +24,7 @@ internal fun VerseSelectionUiActionCollector(uiActionFlow: Flow<VerseSelectionUi
             VerseSelectionUiAction.NotifyCopied -> {
                 appSnackbarController.show(
                     AppSnackbarMessage.Resource(
-                        stringResource = Res.string.copied_to_clipboard,
+                        loadText = { getString(Res.string.copied_to_clipboard) },
                         isDismissible = true,
                     ),
                 )

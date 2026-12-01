@@ -4,11 +4,11 @@ import androidx.compose.runtime.Composable
 import bibleplanner.feature.delete_account.generated.resources.Res
 import bibleplanner.feature.delete_account.generated.resources.delete_account_error_message
 import bibleplanner.feature.delete_account.generated.resources.delete_account_success_message
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarController
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarMessage
 import com.quare.bibleplanner.feature.deleteaccount.presentation.model.DeleteAccountUiAction
 import com.quare.bibleplanner.ui.utils.ActionCollector
-import com.quare.bibleplanner.ui.utils.AppSnackbarController
 import com.quare.bibleplanner.ui.utils.LocalSnackbarHostState
-import com.quare.bibleplanner.ui.utils.model.AppSnackbarMessage
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.getString
 import org.koin.compose.koinInject
@@ -26,7 +26,7 @@ internal fun DeleteAccountUiActionCollector(uiActionFlow: Flow<DeleteAccountUiAc
 
             DeleteAccountUiAction.NotifySuccess -> appSnackbarController.show(
                 AppSnackbarMessage.Resource(
-                    stringResource = Res.string.delete_account_success_message,
+                    loadText = { getString(Res.string.delete_account_success_message) },
                     isDismissible = false,
                 ),
             )

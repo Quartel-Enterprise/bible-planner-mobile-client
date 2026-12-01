@@ -82,6 +82,14 @@ platform after each one.
    the site (see [The React web app](#the-react-web-app)).
 4. **Removing the old UI.** Compose Multiplatform leaves iOS and the web, and the JVM desktop app is deleted in
    favor of the macOS target.
+   First `android/*` stops depending on the shared Compose UI modules (`:ui:*`). The Compose helpers the native
+   screens only use themselves are copied into `android/designsystem` (`ActionCollector`, `TransitionScopes` and the
+   shared element modifiers, `asStable`, `toClipEntry`), since the shared screens still use the originals until
+   they are deleted. What isn't Compose goes down to `:core:presentation`: `AppSnackbarController` and
+   `AppSnackbarMessage`, whose `Resource` case holds a `loadText` lambda instead of a `StringResource`, so the
+   shared screens keep their own Compose strings and the root still reads them only as the message shows. What the
+   shared root still provides (`LocalIsWideLayout`, `LocalSharedTransitionScope`, the sheet exit animation, the
+   bottom overlay reservation) and `TrackedViewModel` stay in `:ui:utils` until the Android root is native.
 
 Shared repositories for what Bible Planner and Blitz Split have in common come after step 4.
 

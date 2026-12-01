@@ -5,13 +5,15 @@ import com.quare.bibleplanner.AppViewModel
 import com.quare.bibleplanner.core.model.NavigationCommand
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.navigation.AppBackStack
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarController
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarMessage
+import com.quare.bibleplanner.core.presentation.snackbar.resolveText
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackDestination
 import com.quare.bibleplanner.tools.agentcli.catalog.RouteCatalog
 import com.quare.bibleplanner.tools.agentcli.catalog.ScreenCatalog
 import com.quare.bibleplanner.tools.agentcli.json.StateEncoder
 import com.quare.bibleplanner.tools.agentcli.log.LogKind
 import com.quare.bibleplanner.tools.agentcli.log.SessionLog
-import com.quare.bibleplanner.ui.utils.AppSnackbarController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -96,8 +98,12 @@ class AgentSession(
                 log.record(
                     kind = LogKind.SNACKBAR,
                     source = "AppSnackbarController",
+                    // Why: a shared screen's message reads its copy only as it shows, so the log holds the text.
                     payload = encoder.encode(
-                        value = message,
+                        value = AppSnackbarMessage.Text(
+                            text = message.resolveText(),
+                            isDismissible = message.isDismissible,
+                        ),
                         maxItems = 0,
                     ),
                 )

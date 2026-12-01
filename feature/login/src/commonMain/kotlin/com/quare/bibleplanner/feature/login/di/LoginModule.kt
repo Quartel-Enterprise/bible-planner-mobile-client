@@ -1,11 +1,11 @@
 package com.quare.bibleplanner.feature.login.di
 
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarController
 import com.quare.bibleplanner.feature.login.domain.usecase.IsNewAccount
 import com.quare.bibleplanner.feature.login.domain.usecase.IsNewAccountUseCase
 import com.quare.bibleplanner.feature.login.presentation.LoginViewModel
 import com.quare.bibleplanner.feature.login.presentation.factory.LoginUiStateFactory
 import com.quare.bibleplanner.feature.login.presentation.mapper.ThrowableToLoginErrorMapper
-import com.quare.bibleplanner.ui.utils.AppSnackbarController
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf

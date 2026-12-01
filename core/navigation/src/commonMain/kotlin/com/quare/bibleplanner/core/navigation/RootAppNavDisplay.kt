@@ -42,21 +42,20 @@ import com.quare.bibleplanner.core.navigation.strategy.SheetSceneStrategy
 import com.quare.bibleplanner.core.navigation.strategy.StudyPanelSceneStrategy
 import com.quare.bibleplanner.core.navigation.strategy.VerseSelectionSceneStrategy
 import com.quare.bibleplanner.core.navigation.utils.rememberDisplayBackStack
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarController
+import com.quare.bibleplanner.core.presentation.snackbar.resolveText
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackDestination
 import com.quare.bibleplanner.feature.bibleversion.presentation.PendingBibleUpdatesPromptOverlay
 import com.quare.bibleplanner.feature.daystudy.presentation.component.DayStudyBackgroundGenerationOverlay
 import com.quare.bibleplanner.feature.daystudy.presentation.viewmodel.DayStudyPanelViewModel
 import com.quare.bibleplanner.feature.inappupdate.presentation.InAppUpdateDownloadOverlay
 import com.quare.bibleplanner.ui.utils.ActionCollector
-import com.quare.bibleplanner.ui.utils.AppSnackbarController
 import com.quare.bibleplanner.ui.utils.LocalIsWideLayout
 import com.quare.bibleplanner.ui.utils.LocalSnackbarHostState
 import com.quare.bibleplanner.ui.utils.bottomPadding
 import com.quare.bibleplanner.ui.utils.mainContentBottomInsetPx
-import com.quare.bibleplanner.ui.utils.model.AppSnackbarMessage
 import com.quare.bibleplanner.ui.utils.transition.LocalSharedTransitionScope
 import com.quare.bibleplanner.ui.utils.transition.rememberNavigationTransitions
-import org.jetbrains.compose.resources.getString
 import org.koin.compose.getKoin
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -89,10 +88,7 @@ fun RootAppNavDisplay(modifier: Modifier = Modifier) {
     )
     ActionCollector(appSnackbarController.messages) { message ->
         snackbarHostState.showSnackbar(
-            message = when (message) {
-                is AppSnackbarMessage.Resource -> getString(message.stringResource)
-                is AppSnackbarMessage.Text -> message.text
-            },
+            message = message.resolveText(),
             withDismissAction = message.isDismissible,
         )
     }

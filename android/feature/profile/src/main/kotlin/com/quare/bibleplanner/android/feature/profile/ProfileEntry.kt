@@ -11,20 +11,20 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
+import com.quare.bibleplanner.android.designsystem.action.ActionCollector
+import com.quare.bibleplanner.android.designsystem.clipboard.toClipEntry
 import com.quare.bibleplanner.android.designsystem.theme.ExpressiveTheme
+import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
 import com.quare.bibleplanner.android.navigation.LocalMainEntryAnimatedContentScope
 import com.quare.bibleplanner.core.model.route.MainNavRouteDestination
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarController
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarMessage
 import com.quare.bibleplanner.feature.profile.presentation.model.ProfileMessage
 import com.quare.bibleplanner.feature.profile.presentation.model.ProfileUiAction
 import com.quare.bibleplanner.feature.profile.presentation.viewmodel.ProfileViewModel
-import com.quare.bibleplanner.ui.utils.ActionCollector
-import com.quare.bibleplanner.ui.utils.AppSnackbarController
 import com.quare.bibleplanner.ui.utils.LocalHostedTabBarHeight
 import com.quare.bibleplanner.ui.utils.ReserveHostedTabBarHeightEffect
-import com.quare.bibleplanner.ui.utils.model.AppSnackbarMessage
-import com.quare.bibleplanner.ui.utils.toClipEntry
 import com.quare.bibleplanner.ui.utils.transition.LocalSharedTransitionScope
-import com.quare.bibleplanner.ui.utils.transition.TransitionScopes
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 

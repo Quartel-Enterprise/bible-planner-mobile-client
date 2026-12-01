@@ -8,12 +8,13 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.core.model.route.LoginNavRoute
 import com.quare.bibleplanner.core.model.route.getSheetPane
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarController
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarMessage
 import com.quare.bibleplanner.feature.login.presentation.model.LoginUiEvent
 import com.quare.bibleplanner.feature.login.presentation.utils.LoginUiActionCollector
-import com.quare.bibleplanner.ui.utils.AppSnackbarController
-import com.quare.bibleplanner.ui.utils.model.AppSnackbarMessage
 import com.quare.bibleplanner.ui.utils.sheet.SheetExitAnimationEffect
 import com.quare.bibleplanner.ui.utils.sheet.rememberSheetCloseGuard
+import org.jetbrains.compose.resources.getString
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -44,7 +45,7 @@ fun EntryProviderScope<NavKey>.loginRoot() {
                 if (notifyResultViaSnackbar) {
                     appSnackbarController.show(
                         AppSnackbarMessage.Resource(
-                            stringResource = message,
+                            loadText = { getString(message) },
                             isDismissible = false,
                         ),
                     )

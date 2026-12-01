@@ -4,6 +4,7 @@ import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.MainNavRoute
 import com.quare.bibleplanner.core.model.route.navigationSavedStateConfiguration
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarController
 import com.quare.bibleplanner.tools.agentcli.catalog.RouteCatalog
 import com.quare.bibleplanner.tools.agentcli.catalog.ScreenCatalog
 import com.quare.bibleplanner.tools.agentcli.catalog.ViewModelCatalog
@@ -15,7 +16,6 @@ import com.quare.bibleplanner.tools.agentcli.json.StateEncoder
 import com.quare.bibleplanner.tools.agentcli.log.SessionLog
 import com.quare.bibleplanner.tools.agentcli.session.AgentSession
 import com.quare.bibleplanner.tools.agentcli.session.EntryFactory
-import com.quare.bibleplanner.ui.utils.AppSnackbarController
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
