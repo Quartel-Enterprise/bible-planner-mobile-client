@@ -1,6 +1,5 @@
 package com.quare.bibleplanner.feature.readingplan.screenshots
 
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.core.model.theme.Theme
@@ -23,22 +22,21 @@ import org.junit.Test
 private const val BACKGROUND = 0xFF141C3D
 
 /**
- * One subclass per form factor. The Play ones render the screen here, under Robolectric; the Apple
- * ones pass [appleSlot] and frame the PNG ReadingPlanAppleScreenshotCaptures rendered on the iOS
- * simulator, so the App Store shows the screen as iOS draws it.
+ * The App Store's plan shots, one subclass per form factor: each frames the PNG
+ * ReadingPlanAppleScreenshotCaptures rendered on the iOS simulator, so the App Store shows the
+ * screen as iOS draws it. The Play shots come from the native Android screen, in
+ * :android:feature:reading_plan.
  */
 internal abstract class ReadingPlanScreenshots(
     private val outputSubdir: String? = null,
-    private val appleSlot: AppleScreenshotSlot? = null,
+    private val appleSlot: AppleScreenshotSlot,
     formFactor: FormFactor,
     canvas: ScreenshotCanvas? = null,
 ) : StoreScreenshotsTest(
         formFactor = formFactor,
         canvas = canvas,
-        // Robolectric renders the screen without the app's window insets, so reserve the status
-        // bar height instead of letting the header slide under the frame's clock. An iOS capture
-        // already leaves that room itself and fills the whole screen.
-        style = ScreenshotStyle(edgeToEdge = appleSlot != null),
+        // An iOS capture leaves the status bar's room itself and fills the whole screen.
+        style = ScreenshotStyle(edgeToEdge = true),
     ) {
     private val bannerCopy = mapOf(
         "en-US" to
@@ -83,8 +81,8 @@ internal abstract class ReadingPlanScreenshots(
             subdir = outputSubdir,
             fileName = READING_PLAN_SCREENSHOT,
         ) {
-            ScreenshotContent(
-                theme = Theme.DARK,
+            AppleScreenshotImage(
+                slot = appleSlot,
                 locale = locale,
                 fileName = READING_PLAN_SCREENSHOT,
             )
@@ -104,44 +102,18 @@ internal abstract class ReadingPlanScreenshots(
             // An iOS capture runs the light screen up under the status bar, as iOS does, so the
             // clock and icons turn dark to stay readable on it.
             style = ScreenshotStyle(
-                edgeToEdge = appleSlot != null,
-                statusBarContentDark = appleSlot != null,
+                edgeToEdge = true,
+                statusBarContentDark = true,
             ),
         ) {
-            ScreenshotContent(
-                theme = Theme.LIGHT,
+            AppleScreenshotImage(
+                slot = appleSlot,
                 locale = locale,
                 fileName = READING_PLAN_LIGHT_SCREENSHOT,
             )
         }
     }
-
-    @Composable
-    private fun ScreenshotContent(
-        theme: Theme,
-        locale: String,
-        fileName: String,
-    ) {
-        if (appleSlot == null) {
-            ReadingPlanScreenshotContent(
-                theme = theme,
-                statusBarHeight = 0.dp,
-            )
-        } else {
-            AppleScreenshotImage(
-                slot = appleSlot,
-                locale = locale,
-                fileName = fileName,
-            )
-        }
-    }
 }
-
-internal class PhoneReadingPlanScreenshots : ReadingPlanScreenshots(formFactor = FormFactor.Phone)
-
-internal class Tablet7ReadingPlanScreenshots : ReadingPlanScreenshots(formFactor = FormFactor.Tablet7)
-
-internal class Tablet10ReadingPlanScreenshots : ReadingPlanScreenshots(formFactor = FormFactor.Tablet10)
 
 internal class IPhone65ReadingPlanScreenshots :
     ReadingPlanScreenshots(

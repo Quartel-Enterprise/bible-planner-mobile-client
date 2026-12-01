@@ -1,0 +1,87 @@
+package com.quare.bibleplanner.android.feature.readingplan.screenshots
+
+import androidx.compose.ui.graphics.Color
+import com.quare.bibleplanner.core.model.theme.Theme
+import dev.lucianosantos.storescreenshots.FormFactor
+import dev.lucianosantos.storescreenshots.ScreenshotStyle
+import dev.lucianosantos.storescreenshots.StoreScreenshotsTest
+import org.junit.Test
+
+/** The Play listing's dark and light plan shots, one subclass per form factor. See docs/store-listing-screenshots.md. */
+internal abstract class ReadingPlanScreenshots(
+    formFactor: FormFactor,
+) : StoreScreenshotsTest(
+        formFactor = formFactor,
+        // Why: the screen renders without the app's window insets, so the frame reserves the status bar's height.
+        style = ScreenshotStyle(edgeToEdge = false),
+    ) {
+    private val bannerCopy = mapOf(
+        "en-US" to
+            (
+                "Your whole Bible, one day at a time" to
+                    "A plan that keeps its place, so you always know what to read next"
+            ),
+        "pt-BR" to
+            (
+                "A Bíblia inteira, um dia por vez" to
+                    "Um plano que guarda o seu lugar, para você sempre saber o que ler a seguir"
+            ),
+        "es" to
+            (
+                "La Biblia entera, un día a la vez" to
+                    "Un plan que guarda tu lugar, para que siempre sepas qué leer después"
+            ),
+    )
+    private val lightBannerCopy = mapOf(
+        "en-US" to (
+            "Light or dark, it follows you" to
+                "The same plan, in the theme you actually read in"
+        ),
+        "pt-BR" to (
+            "Claro ou escuro, ele acompanha" to
+                "O mesmo plano, no tema em que você realmente lê"
+        ),
+        "es" to (
+            "Claro u oscuro, te acompaña" to
+                "El mismo plan, en el tema en que de verdad lees"
+        ),
+    )
+
+    @Test
+    fun readingPlan() = bannerCopy.forEach { (locale, copy) ->
+        val (title, description) = copy
+        screenshot(
+            locales = listOf(locale),
+            title = title,
+            description = description,
+            backgroundColor = Color(BACKGROUND),
+            fileName = READING_PLAN_SCREENSHOT,
+        ) {
+            ReadingPlanStoreScreenshotContent(theme = Theme.DARK)
+        }
+    }
+
+    @Test
+    fun readingPlanLight() = lightBannerCopy.forEach { (locale, copy) ->
+        val (title, description) = copy
+        screenshot(
+            locales = listOf(locale),
+            title = title,
+            description = description,
+            backgroundColor = Color(BACKGROUND),
+            fileName = READING_PLAN_LIGHT_SCREENSHOT,
+        ) {
+            ReadingPlanStoreScreenshotContent(theme = Theme.LIGHT)
+        }
+    }
+
+    private companion object {
+        const val BACKGROUND = 0xFF141C3D
+    }
+}
+
+internal class PhoneReadingPlanScreenshots : ReadingPlanScreenshots(formFactor = FormFactor.Phone)
+
+internal class Tablet7ReadingPlanScreenshots : ReadingPlanScreenshots(formFactor = FormFactor.Tablet7)
+
+internal class Tablet10ReadingPlanScreenshots : ReadingPlanScreenshots(formFactor = FormFactor.Tablet10)

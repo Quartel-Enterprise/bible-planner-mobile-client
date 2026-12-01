@@ -12,9 +12,10 @@ The two stores are rendered differently, because the app is not drawn the same w
 - **Google Play** — the screen renders under Robolectric, inside the frame. Any machine can do it.
   The Android app draws its native screens (`android/*`, see
   [the native UI migration](architecture/native-ui-migration.md)), so the Play shots move to them
-  one screen at a time: the books shot already renders the native `BooksContent`, in the unit tests
-  of `:android:feature:books` (see [Play shots of a native screen](#play-shots-of-a-native-screen));
-  the others still render the shared Compose screen until they move too.
+  one screen at a time: the books and plan shots already render the native screens, in the unit
+  tests of `:android:feature:books` and `:android:feature:reading_plan` (see
+  [Play shots of a native screen](#play-shots-of-a-native-screen)); the others still render the
+  shared Compose screen until they move too.
 - **App Store** — the screen renders on the **iOS simulator** first, so it shows what iOS really
   draws: SF Symbols instead of Material icons, the San Francisco font, and the iPad's own wide
   layout. Robolectric then puts that PNG into the iPhone or iPad frame, with the
@@ -177,8 +178,8 @@ feature/<module>/src/
 The sample data and the content sit in `commonTest` so that Robolectric and the simulator render
 exactly the same screen; the Compose UI tests reuse the sample data too.
 
-Generators: `reading_plan`, `day`, `day_study`, `books` (App Store and README only, see
-[Play shots of a native screen](#play-shots-of-a-native-screen)), `read`, `chat`, and `book_details`
+Generators: `reading_plan` and `books` (App Store and README only, see
+[Play shots of a native screen](#play-shots-of-a-native-screen)), `day`, `day_study`, `read`, `chat`, and `book_details`
 for the README only. Adding a module means one new entry in `storeScreenshotModules` (or
 `readmeScreenshotModules`) in the root `build.gradle.kts` plus the same additions to the module's
 `build.gradle.kts` the others have (`withHostTest`, the `androidHostTest` dependencies, `:ui:theme`
