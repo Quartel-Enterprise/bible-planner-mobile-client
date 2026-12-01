@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,7 +58,6 @@ import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyBackgr
 import com.quare.bibleplanner.feature.daystudy.presentation.viewmodel.DayStudyBackgroundGenerationViewModel
 import com.quare.bibleplanner.ui.utils.HideMainFabEffect
 import com.quare.bibleplanner.ui.utils.bottomPadding
-import com.quare.bibleplanner.ui.utils.mainContentBottomInsetPx
 import org.koin.compose.viewmodel.koinViewModel
 
 private val wideCardWidth = DayStudyBackgroundCardLayout.WIDE_CARD_WIDTH_DP.dp
@@ -76,6 +76,7 @@ private const val PULSE_HALF_CYCLE_MILLIS = 950
 @Composable
 fun DayStudyBackgroundCardOverlay(
     isWide: Boolean,
+    bottomInsetPx: () -> Float,
     modifier: Modifier = Modifier,
 ) {
     val viewModel = koinViewModel<DayStudyBackgroundGenerationViewModel>()
@@ -90,7 +91,6 @@ fun DayStudyBackgroundCardOverlay(
             exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
         ) {
             HideMainFabEffect()
-            val bottomInsetPx = mainContentBottomInsetPx()
             val cardModifier = if (isWide) {
                 Modifier
                     .padding(wideEdgePadding)
@@ -124,7 +124,10 @@ private fun BackgroundCard(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant,
+        ),
         shadowElevation = 8.dp,
     ) {
         Column {
@@ -157,7 +160,7 @@ private fun MultiJobHeader(
     val done = jobs.count { it.status is DayStudyGenerationStatus.Done }
     val text = when {
         done >= total -> stringResource(R.string.day_study_background_header_done, total)
-        done > 0 -> stringResource(R.string.day_study_background_header_mixed, total, done)
+        done > 0 -> pluralStringResource(R.plurals.day_study_background_header_mixed, done, total, done)
         else -> stringResource(R.string.day_study_background_header_generating, total)
     }
     Row(
@@ -205,14 +208,22 @@ private fun JobRow(
         JobIcon(isDone = isDone)
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = jobTitle(job, isMulti, isDone),
+                text = jobTitle(
+                    job = job,
+                    isMulti = isMulti,
+                    isDone = isDone,
+                ),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = jobSubtitle(job, isMulti, isDone),
+                text = jobSubtitle(
+                    job = job,
+                    isMulti = isMulti,
+                    isDone = isDone,
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,

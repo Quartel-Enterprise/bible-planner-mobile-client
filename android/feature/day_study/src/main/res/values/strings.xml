@@ -36,7 +36,10 @@
     <string name="day_study_background_done_subtitle">Your analysis is ready.</string>
     <string name="day_study_background_open">Open</string>
     <string name="day_study_background_header_generating">Generating %1$d studies</string>
-    <string name="day_study_background_header_mixed">Generating %1$d studies · %2$d ready</string>
+    <plurals name="day_study_background_header_mixed">
+        <item quantity="one">Generating %1$d studies · %2$d ready</item>
+        <item quantity="other">Generating %1$d studies · %2$d ready</item>
+    </plurals>
     <string name="day_study_background_header_done">%1$d studies ready</string>
     <string name="day_study_background_multi_done_subtitle">Ready · tap Open</string>
     <string name="day_study_background_dismiss">Dismiss</string>

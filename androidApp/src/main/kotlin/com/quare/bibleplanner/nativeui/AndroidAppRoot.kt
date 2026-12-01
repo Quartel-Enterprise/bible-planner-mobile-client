@@ -101,7 +101,12 @@ internal class AndroidAppRoot(
             readingFractionRange = readingFractionRange,
             onReadingFractionCommit = dayStudyPanelViewModel::onReadingFractionChanged,
             modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
-            overlaysBelowSnackbar = { isWide, _ -> DayStudyBackgroundCardOverlay(isWide = isWide) },
+            overlaysBelowSnackbar = { isWide, bottomInsetPx ->
+                DayStudyBackgroundCardOverlay(
+                    isWide = isWide,
+                    bottomInsetPx = bottomInsetPx,
+                )
+            },
             overlaysAboveSnackbar = { _, bottomInsetPx ->
                 InAppUpdateDownloadOverlay(
                     modifier = Modifier
