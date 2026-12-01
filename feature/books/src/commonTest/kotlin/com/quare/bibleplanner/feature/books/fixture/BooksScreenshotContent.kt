@@ -99,7 +99,7 @@ internal fun BooksScreenshotContent(statusBarHeight: Dp) {
                 SharedTransitionLayout(modifier = Modifier.padding(top = statusBarHeight)) {
                     AnimatedVisibility(visible = true) {
                         BooksScreen(
-                            state = rememberBooksUiState(),
+                            state = sampleBooksUiState(),
                             isScrolled = false,
                             lazyGridStates = rememberBooksLazyGridStates(),
                             sharedTransitionScope = this@SharedTransitionLayout,
@@ -114,7 +114,7 @@ internal fun BooksScreenshotContent(statusBarHeight: Dp) {
 }
 
 @Composable
-private fun rememberBooksUiState(): BooksUiState.Success {
+private fun sampleBooksUiState(): BooksUiState.Success {
     val pentateuchBooks = pentateuch.map { it.toPresentationModel() }
     val historical = historicalBooks.map { it.toPresentationModel() }
     return BooksUiState.Success(

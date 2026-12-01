@@ -100,7 +100,7 @@ internal fun BooksStoreScreenshotContent() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,
                 ) {
-                    val state = rememberBooksUiState()
+                    val state = sampleBooksUiState()
                     BooksContent(
                         state = state,
                         isScrolled = false,
@@ -116,7 +116,7 @@ internal fun BooksStoreScreenshotContent() {
 }
 
 @Composable
-private fun rememberBooksUiState(): BooksUiState.Success {
+private fun sampleBooksUiState(): BooksUiState.Success {
     val pentateuchBooks = pentateuch.map { book -> book.toPresentationModel() }
     val historical = historicalBooks.map { book -> book.toPresentationModel() }
     return BooksUiState.Success(
