@@ -103,7 +103,9 @@ final class NativeRootTabsModel {
     /// The shown tab's bottom inset: the tab bar's height on narrow windows, only the home indicator where the tabs
     /// sit at the top.
     var bottomInset: CGFloat {
-        bottomInsets[selected] ?? 0
+        // Every tab sits over the same tab bar, so a tab shown for the first time takes another tab's inset until its
+        // own arrives.
+        bottomInsets[selected] ?? bottomInsets.values.first ?? 0
     }
 
     func reportBottomInset(_ inset: CGFloat, for tab: RootTab) {

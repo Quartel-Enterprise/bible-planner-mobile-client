@@ -5,7 +5,6 @@ import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.navigation.AppBackStack
 import com.quare.bibleplanner.core.model.navigation.toRootLayout
 import com.quare.bibleplanner.core.model.route.MainNavRouteDestination
-import com.quare.bibleplanner.core.model.route.PendingBibleUpdatesNavRoute
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.presentation.bridge.ViewModelHolder
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackDestination
@@ -14,11 +13,11 @@ import com.quare.bibleplanner.feature.daystudy.domain.model.DayStudyPanelRatio
 import com.quare.bibleplanner.feature.daystudy.presentation.viewmodel.DayStudyPanelViewModel
 import com.quare.bibleplanner.nativeui.NativeScreenFactory
 import com.quare.bibleplanner.navigation.hostBackStack
+import com.quare.bibleplanner.navigation.promptPendingBibleUpdates
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.launch
 import org.koin.mp.KoinPlatform
 
 /*
@@ -74,15 +73,10 @@ class NativeRootNavigation(
                 )
             },
         )
-        promptPendingBibleUpdates()
-    }
-
-    // Why: once per root, as the Compose root's overlay asks once per composition of the root.
-    private fun promptPendingBibleUpdates() {
-        val shouldShowBibleUpdatePrompt = koin.get<ShouldShowBibleUpdatePromptUseCase>()
-        scope.launch {
-            if (shouldShowBibleUpdatePrompt()) navigator.navigate(PendingBibleUpdatesNavRoute)
-        }
+        scope.promptPendingBibleUpdates(
+            shouldShowBibleUpdatePrompt = koin.get<ShouldShowBibleUpdatePromptUseCase>(),
+            navigator = navigator,
+        )
     }
 
     // Why: the width rule is RootAppNavDisplay's (wider than 700 points); a narrowed window drops the companion study.

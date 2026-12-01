@@ -31,8 +31,9 @@ struct ReleaseNoteCard: View {
                     }
                 }
                 Spacer()
-                if let tag = strings.tag(note.type) {
-                    tagLabel(tag, isUpcoming: note.type.name == "UPCOMING")
+                let kind = ReleaseVersionKind(note.type)
+                if let tag = strings.tag(kind) {
+                    tagLabel(tag, kind: kind)
                 }
             }
             VStack(alignment: .leading, spacing: 8) {
@@ -54,8 +55,12 @@ struct ReleaseNoteCard: View {
         .contentShape(RoundedRectangle(cornerRadius: 12))
     }
 
-    private func tagLabel(_ text: String, isUpcoming: Bool) -> some View {
-        let color: Color = isUpcoming ? .orange : .accentColor
+    private func tagLabel(_ text: String, kind: ReleaseVersionKind) -> some View {
+        let color: Color
+        switch kind {
+        case .upcoming: color = .orange
+        case .latest, .past: color = .accentColor
+        }
         return Text(text)
             .font(.caption2.bold())
             .foregroundStyle(color)

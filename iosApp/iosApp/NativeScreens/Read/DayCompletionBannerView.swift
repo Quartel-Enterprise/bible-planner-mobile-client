@@ -84,41 +84,19 @@ struct DayCompletionBannerView: View {
             }
             .redacted(reason: loaded == nil || readingLabel == nil ? .placeholder : [])
             .frame(maxWidth: .infinity, alignment: .leading)
-            Button {
+            FloatingBarCloseButton(label: strings.text("banner_dismiss")) {
                 model.send(DayReadingCompleteBannerUiEventOnDismissClick.shared)
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(strings.text("banner_dismiss"))
         }
         .padding(.leading, 14)
         .padding(.trailing, 4)
         .padding(.vertical, 8)
-        .background(
-            RoundedRectangle(cornerRadius: cornerRadius)
-                .fill(.regularMaterial)
-                .shadow(color: .black.opacity(0.15), radius: 8, y: 3)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: cornerRadius)
-                .strokeBorder(Color(.separator).opacity(0.5), lineWidth: 0.5)
-        )
+        .floatingBarBackground(cornerRadius: cornerRadius)
         .accessibilityElement(children: .contain)
         // Keyed by the language too, so the book names in the label follow an in-app language change.
         .task(id: loaded.map { DayReadingCompleteView.passageKeys($0) + [localization.languageTag] }) {
             guard let loaded else { return }
-            // Runs on the main actor, which Kotlin suspend functions called from Swift require.
-            do {
-                readingLabel = try await NativeBookNames.shared.loadReadingLabel(passages: loaded.passages)
-            } catch {
-                dlog("Failed to load the banner's reading label: \(error)", tag: "DAY_COMPLETION_BANNER")
-                readingLabel = DayReadingCompleteView.fallbackReadingLabel(loaded)
-            }
+            readingLabel = await DayReadingCompleteView.loadReadingLabel(loaded, logTag: "DAY_COMPLETION_BANNER")
         }
     }
 

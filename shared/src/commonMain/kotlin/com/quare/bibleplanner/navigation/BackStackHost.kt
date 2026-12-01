@@ -3,7 +3,9 @@ package com.quare.bibleplanner.navigation
 import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.navigation.AppBackStack
+import com.quare.bibleplanner.core.model.route.PendingBibleUpdatesNavRoute
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackDestination
+import com.quare.bibleplanner.feature.bibleversion.domain.usecase.ShouldShowBibleUpdatePromptUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -29,5 +31,18 @@ internal fun CoroutineScope.hostBackStack(
                 trackDestination(top)
                 onNewTop(top)
             }
+    }
+}
+
+/*
+ * Why: what PendingBibleUpdatesPromptOverlay does in the Compose root, for the hosts outside Compose: once per host,
+ * it opens the pending Bible updates prompt when there are new revisions to offer.
+ */
+internal fun CoroutineScope.promptPendingBibleUpdates(
+    shouldShowBibleUpdatePrompt: ShouldShowBibleUpdatePromptUseCase,
+    navigator: Navigator,
+) {
+    launch {
+        if (shouldShowBibleUpdatePrompt()) navigator.navigate(PendingBibleUpdatesNavRoute)
     }
 }

@@ -14,6 +14,17 @@ enum ReleaseNotesTabKind: String {
     }
 }
 
+/// The release versions' kinds, mirrored from `ReleaseVersionType` by name to get exhaustive switches.
+enum ReleaseVersionKind: String {
+    case latest = "LATEST"
+    case upcoming = "UPCOMING"
+    case past = "PAST"
+
+    init(_ type: ReleaseVersionType) {
+        self = ReleaseVersionKind(rawValue: type.name) ?? .past
+    }
+}
+
 /// Maps the release notes state to text in the in-app language.
 struct ReleaseNotesText: Equatable, LocalizedStringTable {
     static let table = "ReleaseNotes"
@@ -29,11 +40,11 @@ struct ReleaseNotesText: Equatable, LocalizedStringTable {
     }
 
     /// The tag beside a version: the latest one and the ones not out yet; past versions have none.
-    func tag(_ type: ReleaseVersionType) -> String? {
-        switch type.name {
-        case "LATEST": text("tag_latest")
-        case "UPCOMING": text("tag_upcoming")
-        default: nil
+    func tag(_ kind: ReleaseVersionKind) -> String? {
+        switch kind {
+        case .latest: text("tag_latest")
+        case .upcoming: text("tag_upcoming")
+        case .past: nil
         }
     }
 

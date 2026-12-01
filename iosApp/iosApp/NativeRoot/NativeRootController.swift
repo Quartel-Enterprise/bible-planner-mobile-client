@@ -89,13 +89,15 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        layoutOverlays()
         // RootAppNavDisplay's rule: wider than 700 points once the horizontal safe area is left out.
         let width = view.bounds.width - view.safeAreaInsets.left - view.safeAreaInsets.right
         let isWide = width > 700
-        guard isWide != self.isWide else { return }
-        self.isWide = isWide
-        navigation.onWideLayoutChange(isWide: isWide)
+        if isWide != self.isWide {
+            self.isWide = isWide
+            navigation.onWideLayoutChange(isWide: isWide)
+        }
+        // After the width class, so a rotation places the card for the new one at once.
+        layoutOverlays()
     }
 
     /// Ends the root: stops following the back stack and clears every screen and ViewModel it kept.
@@ -338,7 +340,7 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
         let isRightToLeft = view.effectiveUserInterfaceLayoutDirection == .rightToLeft
 
         // The card goes where the shared one does (`DayStudyBackgroundCardLayout`): bottom trailing on wide windows,
-        // across the width above the tab bar on narrow ones.
+        // across the width on narrow ones, above the tab bar or the screen's bottom bar on both.
         let cardView = overlays.card.viewController.view!
         let cardHost = overlays.cardHost
         cardView.isHidden = !cardHost.isHosted
@@ -352,7 +354,7 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
                 let width = min(CGFloat(layout.WIDE_CARD_WIDTH_DP), bounds.width - safeArea.left - safeArea.right - 2 * edge)
                 frame = CGRect(
                     x: bounds.width - safeArea.right - edge - width,
-                    y: bounds.height - safeArea.bottom - edge - height,
+                    y: bounds.height - bottomInset - edge - height,
                     width: width,
                     height: height
                 )

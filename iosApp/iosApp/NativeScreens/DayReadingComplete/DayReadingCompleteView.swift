@@ -46,20 +46,26 @@ struct DayReadingCompleteView: View {
         // Keyed by the language too, so the book names in the label follow an in-app language change.
         .task(id: loaded.map { Self.passageKeys($0) + [localization.languageTag] }) {
             guard let loaded else { return }
-            // Runs on the main actor, which Kotlin suspend functions called from Swift require.
-            do {
-                readingLabel = try await NativeBookNames.shared.loadReadingLabel(passages: loaded.passages)
-            } catch {
-                dlog("Failed to load the day's reading label: \(error)", tag: "DAY_READING_COMPLETE")
-                // The study button still shows, with the books by id, as the label reads without their names.
-                readingLabel = Self.fallbackReadingLabel(loaded)
-            }
+            readingLabel = await Self.loadReadingLabel(loaded, logTag: "DAY_READING_COMPLETE")
         }
         .followingAppLanguage($localization)
     }
 
     /// The label the shared one would build, with each book's id in place of its localized name ("GEN 1-3, MRK 1").
-    static func fallbackReadingLabel(_ state: DayReadingCompleteUiStateLoaded) -> String {
+    /// The day's reading label from the shared resources, also for the reader's banner. Runs on the main actor, which
+    /// Kotlin suspend functions called from Swift require.
+    @MainActor
+    static func loadReadingLabel(_ state: DayReadingCompleteUiStateLoaded, logTag: String) async -> String {
+        do {
+            return try await NativeBookNames.shared.loadReadingLabel(passages: state.passages)
+        } catch {
+            dlog("Failed to load the day's reading label: \(error)", tag: logTag)
+            // The study button still shows, with the books by id, as the label reads without their names.
+            return fallbackReadingLabel(state)
+        }
+    }
+
+    private static func fallbackReadingLabel(_ state: DayReadingCompleteUiStateLoaded) -> String {
         state.passages.map { passage -> String in
             guard let ranges = passage.chapterRanges, !ranges.isEmpty else { return passage.bookId.name }
             return "\(passage.bookId.name) \(ranges)"

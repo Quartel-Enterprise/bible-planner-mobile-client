@@ -114,12 +114,7 @@ struct NativeRootSnackbarView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .animation(.snappy, value: model.shown)
         .ignoresSafeArea()
-        .onChange(of: model.shown?.id) { _, id in
-            // A message read on another screen follows a language changed meanwhile.
-            if id != nil {
-                localization = NativeLocalization.current()
-            }
-        }
+        .followingAppLanguage($localization)
     }
 }
 
@@ -136,31 +131,16 @@ private struct SnackbarBar: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 14)
             if shown.isDismissible {
-                Button(action: onDismiss) {
-                    Image(systemName: "xmark")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(strings.text("snackbar_dismiss"))
+                FloatingBarCloseButton(label: strings.text("snackbar_dismiss"), action: onDismiss)
             }
         }
         .padding(.leading, 16)
         .padding(.trailing, shown.isDismissible ? 4 : 16)
-        .background(
-            RoundedRectangle(cornerRadius: 14)
-                .fill(.regularMaterial)
-                .shadow(color: .black.opacity(0.18), radius: 10, y: 4)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 14)
-                .strokeBorder(Color(.separator).opacity(0.5), lineWidth: 0.5)
-        )
+        .floatingBarBackground(cornerRadius: 14)
         .gesture(
             DragGesture(minimumDistance: 12).onEnded { value in
-                if value.translation.height > 20 {
+                // Only a message that offers its close button can be swiped away, as in the Compose root.
+                if shown.isDismissible, value.translation.height > 20 {
                     onDismiss()
                 }
             }

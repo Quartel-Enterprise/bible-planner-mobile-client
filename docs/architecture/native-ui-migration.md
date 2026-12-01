@@ -268,7 +268,7 @@ The SwiftUI root draws the same `AppBackStack` with the same SwiftUI screens, wi
   `AppSnackbarController` (`snackbarWatcher`, a string resource of a shared Compose screen read as it shows) and the
   background day study card with its `NativeOverlayCardHost`. `NativeRootController` draws them over the pages and
   under the sheets: the snackbar (`NativeRootSnackbar`, one message at a time, a few seconds each, announced to
-  VoiceOver, closed by its button or a swipe down) stays above the tab bar on the main page (the tab's safe area,
+  VoiceOver, a dismissible one closed by its button or a swipe down) stays above the tab bar on the main page (the tab's safe area,
   `NativeRootTabsModel.bottomInset`) and above the bar of the screen on top, which `NativeReadHost` and
   `NativeBottomOverlayHost` report to the root; the card sits where `DayStudyBackgroundCardLayout` puts it. Each view
   only takes the room its content reports, so the screens below keep their taps. `NativeRootNavigation` opens the
