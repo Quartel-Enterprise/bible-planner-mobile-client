@@ -1,6 +1,7 @@
 package com.quare.bibleplanner.feature.login.di
 
 import com.quare.bibleplanner.feature.login.presentation.AddGoogleAccountLauncher
+import com.quare.bibleplanner.feature.login.presentation.IdTokenSignIn
 import com.quare.bibleplanner.feature.login.presentation.IsGoogleCredentialUnavailable
 import com.quare.bibleplanner.feature.login.presentation.NativeSignInStarter
 import com.quare.bibleplanner.feature.login.presentation.NoPendingRedirectSignIn
@@ -13,4 +14,5 @@ val iosLoginModule = module {
     factory<PendingRedirectSignIn> { NoPendingRedirectSignIn }
     factory<IsGoogleCredentialUnavailable> { IsGoogleCredentialUnavailable { false } }
     factory<AddGoogleAccountLauncher> { AddGoogleAccountLauncher { } }
+    factory { IdTokenSignIn(get()) }
 }

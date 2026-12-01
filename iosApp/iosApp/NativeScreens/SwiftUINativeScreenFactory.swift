@@ -38,7 +38,7 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
         ProfileScreens.contactSupport()
     }
 
-    func createLoginScreen(route: LoginNavRoute) -> any NativeLoginScreen {
+    func createLoginScreen(route: LoginNavRoute) -> any NativeSheetScreen {
         LoginScreens.login(route: route)
     }
 

@@ -54,7 +54,7 @@ interface NativeScreenFactory {
 
     fun createContactSupportScreen(): NativeSheetScreen
 
-    fun createLoginScreen(route: LoginNavRoute): NativeLoginScreen
+    fun createLoginScreen(route: LoginNavRoute): NativeSheetScreen
 
     fun createLoginWarningScreen(route: LoginWarningNavRoute): NativeSheetScreen
 
