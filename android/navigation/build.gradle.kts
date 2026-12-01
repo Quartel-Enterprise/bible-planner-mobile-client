@@ -9,8 +9,7 @@ dependencies {
     implementation(projects.core.model)
     implementation(projects.core.presentation)
     implementation(projects.core.provider.analytics)
-    // Why: the screens still read the root's wide layout, shared transition scope and sheet exit animation there.
-    implementation(projects.ui.utils)
+    implementation(projects.android.designsystem)
     implementation(project.dependencies.platform(libs.koin.bom))
     implementation(libs.koin.compose)
     implementation(libs.navigation3.ui)

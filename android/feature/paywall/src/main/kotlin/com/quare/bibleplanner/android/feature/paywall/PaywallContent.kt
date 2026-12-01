@@ -31,10 +31,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.dialog.rememberAlertDialogResolution
+import com.quare.bibleplanner.android.designsystem.layout.ReserveBottomOverlayHeightEffect
 import com.quare.bibleplanner.feature.paywall.domain.model.SubscriptionPlanType
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiEvent
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiState
-import com.quare.bibleplanner.ui.utils.ReserveBottomOverlayHeightEffect
 
 private val landscapeMinWidth = 600.dp
 private val compactLandscapeMaxHeight = 480.dp

@@ -1,4 +1,4 @@
-package com.quare.bibleplanner.ui.utils
+package com.quare.bibleplanner.android.designsystem.layout
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

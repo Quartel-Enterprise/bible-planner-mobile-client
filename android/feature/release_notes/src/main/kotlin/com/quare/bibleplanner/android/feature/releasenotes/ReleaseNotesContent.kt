@@ -41,13 +41,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.date.dateRepresentationLabel
 import com.quare.bibleplanner.feature.releasenotes.domain.model.ReleaseNoteModel
 import com.quare.bibleplanner.feature.releasenotes.presentation.mapper.toVisibleNotes
 import com.quare.bibleplanner.feature.releasenotes.presentation.model.ReleaseNotesTab
 import com.quare.bibleplanner.feature.releasenotes.presentation.model.ReleaseNotesUiEvent
 import com.quare.bibleplanner.feature.releasenotes.presentation.model.ReleaseNotesUiState
 import com.quare.bibleplanner.feature.releasenotes.presentation.model.ReleaseVersionType
-import com.quare.bibleplanner.ui.utils.format
 
 private val contentMaxWidth = 800.dp
 
@@ -188,7 +188,7 @@ private fun ReleaseNoteCard(
                     )
                     note.dateRepresentation?.let { representation ->
                         Text(
-                            text = representation.format(),
+                            text = dateRepresentationLabel(representation),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

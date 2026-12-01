@@ -53,7 +53,6 @@ import com.quare.bibleplanner.ui.utils.LocalIsWideLayout
 import com.quare.bibleplanner.ui.utils.LocalSnackbarHostState
 import com.quare.bibleplanner.ui.utils.bottomPadding
 import com.quare.bibleplanner.ui.utils.mainContentBottomInsetPx
-import com.quare.bibleplanner.ui.utils.transition.LocalSharedTransitionScope
 import com.quare.bibleplanner.ui.utils.transition.rememberNavigationTransitions
 import org.koin.compose.getKoin
 import org.koin.compose.koinInject
@@ -127,38 +126,36 @@ fun RootAppNavDisplay(modifier: Modifier = Modifier) {
             LocalIsWideLayout provides isWide,
         ) {
             SharedTransitionLayout {
-                CompositionLocalProvider(LocalSharedTransitionScope provides this) {
-                    NavDisplay(
-                        backStack = displayBackStack,
-                        onBack = onNavigateBack,
-                        sceneStrategies = listOf(
-                            SheetSceneStrategy(),
-                            DialogSceneStrategy(),
-                            remember(isWide, dayStudyReadingFraction) {
-                                StudyPanelSceneStrategy(
-                                    isWide = isWide,
-                                    readingFraction = dayStudyReadingFraction,
-                                    onReadingFractionCommit = dayStudyPanelViewModel::onReadingFractionChanged,
-                                )
-                            },
-                            remember(isWide) { VerseSelectionSceneStrategy(isWide = isWide) },
-                        ),
-                        sharedTransitionScope = this@SharedTransitionLayout,
-                        transitionSpec = { navigationTransitions.createForwardTransition(scope = this) },
-                        popTransitionSpec = { navigationTransitions.createBackwardTransition(scope = this) },
-                        predictivePopTransitionSpec = { swipeEdge ->
-                            navigationTransitions.createPredictiveBackTransition(
-                                scope = this,
-                                swipeEdge = swipeEdge,
+                NavDisplay(
+                    backStack = displayBackStack,
+                    onBack = onNavigateBack,
+                    sceneStrategies = listOf(
+                        SheetSceneStrategy(),
+                        DialogSceneStrategy(),
+                        remember(isWide, dayStudyReadingFraction) {
+                            StudyPanelSceneStrategy(
+                                isWide = isWide,
+                                readingFraction = dayStudyReadingFraction,
+                                onReadingFractionCommit = dayStudyPanelViewModel::onReadingFractionChanged,
                             )
                         },
-                        entryDecorators = listOf(
-                            rememberSaveableStateHolderNavEntryDecorator(),
-                            rememberViewModelStoreNavEntryDecorator(),
-                        ),
-                        entryProvider = rootEntryProvider(),
-                    )
-                }
+                        remember(isWide) { VerseSelectionSceneStrategy(isWide = isWide) },
+                    ),
+                    sharedTransitionScope = this@SharedTransitionLayout,
+                    transitionSpec = { navigationTransitions.createForwardTransition(scope = this) },
+                    popTransitionSpec = { navigationTransitions.createBackwardTransition(scope = this) },
+                    predictivePopTransitionSpec = { swipeEdge ->
+                        navigationTransitions.createPredictiveBackTransition(
+                            scope = this,
+                            swipeEdge = swipeEdge,
+                        )
+                    },
+                    entryDecorators = listOf(
+                        rememberSaveableStateHolderNavEntryDecorator(),
+                        rememberViewModelStoreNavEntryDecorator(),
+                    ),
+                    entryProvider = rootEntryProvider(),
+                )
             }
         }
         DayStudyBackgroundOverlay(isWide = isWide)

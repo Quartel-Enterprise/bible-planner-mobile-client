@@ -43,6 +43,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.avatar.ProfileAvatarImage
+import com.quare.bibleplanner.android.designsystem.layout.LocalHostedTabBarHeight
+import com.quare.bibleplanner.android.designsystem.layout.LocalHostedTabBarHeightOffset
+import com.quare.bibleplanner.android.designsystem.layout.LocalRevealHostedTabBar
 import com.quare.bibleplanner.android.designsystem.theme.ExpressiveTheme
 import com.quare.bibleplanner.core.model.route.MainNavRouteDestination
 import com.quare.bibleplanner.core.profile.domain.model.photoBytes
@@ -50,9 +53,6 @@ import com.quare.bibleplanner.core.profile.domain.model.photoUrl
 import com.quare.bibleplanner.feature.main.presentation.model.MainNavigationIcon
 import com.quare.bibleplanner.feature.main.presentation.model.MainNavigationItemModel
 import com.quare.bibleplanner.feature.main.presentation.model.MainScreenUiEvent
-import com.quare.bibleplanner.ui.utils.LocalHostedTabBarHeight
-import com.quare.bibleplanner.ui.utils.LocalHostedTabBarHeightOffset
-import com.quare.bibleplanner.ui.utils.LocalRevealHostedTabBar
 
 // Why: the same breakpoint as the shared MainTabScaffold, so the rail shows up where it does today.
 private val wideScreenWidth = 600.dp

@@ -7,7 +7,6 @@ dependencies {
     implementation(projects.core.model)
     implementation(projects.core.date)
     implementation(projects.core.devices)
-    implementation(projects.ui.utils)
     implementation(libs.compose.materialIconsExtended)
     implementation(libs.kotlinx.datetime)
 }

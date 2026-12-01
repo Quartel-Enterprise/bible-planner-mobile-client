@@ -5,5 +5,4 @@ plugins {
 dependencies {
     implementation(projects.feature.logout)
     implementation(projects.core.model)
-    implementation(projects.ui.utils)
 }

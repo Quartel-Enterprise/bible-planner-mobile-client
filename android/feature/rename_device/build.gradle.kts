@@ -5,5 +5,4 @@ plugins {
 dependencies {
     implementation(projects.feature.accountDetails)
     implementation(projects.core.model)
-    implementation(projects.ui.utils)
 }

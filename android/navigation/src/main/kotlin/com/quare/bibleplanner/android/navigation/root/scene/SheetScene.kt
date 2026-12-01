@@ -5,8 +5,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.OverlayScene
-import com.quare.bibleplanner.ui.utils.sheet.LocalSheetExitAnimation
-import com.quare.bibleplanner.ui.utils.sheet.SheetExitAnimation
+import com.quare.bibleplanner.android.designsystem.sheet.LocalSheetExitAnimation
+import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimation
 
 /*
  * Why: a dialog scene leaves composition the moment its entry is popped, so a sheet closed by

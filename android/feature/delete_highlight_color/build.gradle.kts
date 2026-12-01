@@ -7,5 +7,4 @@ dependencies {
     implementation(projects.core.model)
     implementation(projects.core.verseAnnotations)
     implementation(projects.ui.component)
-    implementation(projects.ui.utils)
 }
