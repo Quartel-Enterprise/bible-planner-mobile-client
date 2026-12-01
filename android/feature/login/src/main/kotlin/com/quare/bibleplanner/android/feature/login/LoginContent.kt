@@ -36,15 +36,15 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.dialog.AppAlertDialog
+import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimationEffect
+import com.quare.bibleplanner.android.designsystem.sheet.blockPointerInput
+import com.quare.bibleplanner.android.designsystem.sheet.rememberSheetCloseGuard
 import com.quare.bibleplanner.android.designsystem.theme.isDark
 import com.quare.bibleplanner.core.model.legal.LegalUrl
 import com.quare.bibleplanner.feature.login.domain.model.LoginProvider
 import com.quare.bibleplanner.feature.login.presentation.model.LoginError
 import com.quare.bibleplanner.feature.login.presentation.model.LoginUiEvent
 import com.quare.bibleplanner.feature.login.presentation.model.LoginUiState
-import com.quare.bibleplanner.ui.utils.sheet.SheetExitAnimationEffect
-import com.quare.bibleplanner.ui.utils.sheet.blockPointerInput
-import com.quare.bibleplanner.ui.utils.sheet.rememberSheetCloseGuard
 
 private val progressSize = 20.dp
 private val progressStrokeWidth = 2.dp

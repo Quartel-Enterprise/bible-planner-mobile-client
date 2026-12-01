@@ -24,10 +24,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimationEffect
+import com.quare.bibleplanner.android.designsystem.sheet.blockPointerInput
+import com.quare.bibleplanner.android.designsystem.sheet.rememberSheetCloseGuard
 import com.quare.bibleplanner.feature.congrats.presentation.model.CongratsUiEvent
-import com.quare.bibleplanner.ui.utils.sheet.SheetExitAnimationEffect
-import com.quare.bibleplanner.ui.utils.sheet.blockPointerInput
-import com.quare.bibleplanner.ui.utils.sheet.rememberSheetCloseGuard
 
 private val horizontalPadding = 24.dp
 private val topPadding = 16.dp

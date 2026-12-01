@@ -21,10 +21,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimationEffect
+import com.quare.bibleplanner.android.designsystem.sheet.blockPointerInput
+import com.quare.bibleplanner.android.designsystem.sheet.rememberSheetCloseGuard
 import com.quare.bibleplanner.feature.editprofile.presentation.model.EditProfileUiEvent
-import com.quare.bibleplanner.ui.utils.sheet.SheetExitAnimationEffect
-import com.quare.bibleplanner.ui.utils.sheet.blockPointerInput
-import com.quare.bibleplanner.ui.utils.sheet.rememberSheetCloseGuard
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

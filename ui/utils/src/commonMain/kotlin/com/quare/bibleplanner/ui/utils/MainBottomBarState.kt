@@ -14,8 +14,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import kotlin.math.roundToInt
 
@@ -48,47 +46,6 @@ fun ReserveBottomOverlayHeightEffect(heightPx: () -> Float) {
     }
     LaunchedEffect(reservation) {
         snapshotFlow { currentHeightPx() }.collect { height -> reservation.heightPx = height }
-    }
-}
-
-/*
- * Why: a tab the native main screen hosts keeps snackbars and the bottom overlays above the visible part of the
- * host's navigation bar (zero beside a rail), which hides on scroll, plus whatever the tab draws over it, such as a
- * FAB.
- */
-@Composable
-fun ReserveHostedTabBarHeightEffect(extraHeight: () -> Dp = { 0.dp }) {
-    val visibleHostedTabBarClearancePx = rememberVisibleHostedTabBarClearancePx()
-    val density = LocalDensity.current
-    // Why: a lambda, so an animated FAB height is read by the reservation instead of recomposing the caller.
-    ReserveBottomOverlayHeightEffect {
-        visibleHostedTabBarClearancePx() + with(density) { extraHeight().toPx() }
-    }
-}
-
-/*
- * Why: read inside a layout, draw or snapshotFlow lambda, so the bar sliding away doesn't recompose the caller.
- * It is the visible part of the host's bar, and never less than the gesture bar it rests above once hidden.
- */
-@Composable
-fun rememberVisibleHostedTabBarClearancePx(): () -> Float {
-    val hostedTabBarHeightPx = with(LocalDensity.current) { (LocalHostedTabBarHeight.current ?: 0.dp).toPx() }
-    val heightOffset = LocalHostedTabBarHeightOffset.current
-    val navigationBarInsets = WindowInsets.navigationBars
-    val density = LocalDensity.current
-    val currentHeightPx by rememberUpdatedState(hostedTabBarHeightPx)
-    return remember(
-        heightOffset,
-        navigationBarInsets,
-        density,
-    ) {
-        {
-            getVisibleBarClearancePx(
-                barHeightPx = currentHeightPx,
-                heightOffsetPx = heightOffset(),
-                navigationBarBottomPx = navigationBarInsets.getBottom(density).toFloat(),
-            )
-        }
     }
 }
 

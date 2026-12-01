@@ -3,7 +3,6 @@ package com.quare.bibleplanner.nativeui
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -21,6 +20,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.quare.bibleplanner.AppViewModel
 import com.quare.bibleplanner.NativeAppRoot
+import com.quare.bibleplanner.android.designsystem.layout.LocalMainBottomBarState
+import com.quare.bibleplanner.android.designsystem.layout.LocalMainFabVisibilityState
+import com.quare.bibleplanner.android.designsystem.layout.MainBottomBarState
+import com.quare.bibleplanner.android.designsystem.layout.MainFabVisibilityState
+import com.quare.bibleplanner.android.designsystem.layout.bottomPadding
 import com.quare.bibleplanner.android.feature.bibleversion.PendingBibleUpdatesPromptEffect
 import com.quare.bibleplanner.android.feature.daystudy.background.DayStudyBackgroundCardOverlay
 import com.quare.bibleplanner.android.feature.inappupdate.InAppUpdateDownloadOverlay
@@ -31,19 +35,12 @@ import com.quare.bibleplanner.feature.daystudy.domain.model.DayStudyPanelRatio
 import com.quare.bibleplanner.feature.daystudy.presentation.viewmodel.DayStudyPanelViewModel
 import com.quare.bibleplanner.ui.theme.AppTheme
 import com.quare.bibleplanner.ui.theme.model.LocalTheme
-import com.quare.bibleplanner.ui.utils.LocalMainBottomBarState
-import com.quare.bibleplanner.ui.utils.LocalMainFabVisibilityState
-import com.quare.bibleplanner.ui.utils.LocalNavigationBarInsets
-import com.quare.bibleplanner.ui.utils.MainBottomBarState
-import com.quare.bibleplanner.ui.utils.MainFabVisibilityState
-import com.quare.bibleplanner.ui.utils.bottomPadding
 import org.koin.compose.viewmodel.koinViewModel
 
 /*
  * Why: Android's root, in place of the shared AppRoot: it follows the app's theme, language and foreground as AppRoot
- * does, and draws the native entries through AndroidRootNavDisplay. The colors and the locals the screens still read
- * come from :ui:theme and :ui:utils until they move to android/designsystem. Each native entry applies ExpressiveTheme
- * itself.
+ * does, and draws the native entries through AndroidRootNavDisplay. The colors and LocalTheme still come from
+ * :ui:theme until they move to android/designsystem. Each native entry applies ExpressiveTheme itself.
  */
 internal class AndroidAppRoot(
     private val nativeEntries: RequiredNativeEntryProvider,
@@ -72,7 +69,6 @@ internal class AndroidAppRoot(
         val mainFabVisibilityState = remember { MainFabVisibilityState() }
         CompositionLocalProvider(
             LocalTheme provides theme,
-            LocalNavigationBarInsets provides WindowInsets.navigationBars,
             LocalMainBottomBarState provides mainBottomBarState,
             LocalMainFabVisibilityState provides mainFabVisibilityState,
         ) {

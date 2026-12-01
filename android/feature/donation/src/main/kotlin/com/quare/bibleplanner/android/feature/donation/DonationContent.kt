@@ -54,15 +54,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.icon.SheetIconTile
+import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimationEffect
+import com.quare.bibleplanner.android.designsystem.sheet.blockPointerInput
+import com.quare.bibleplanner.android.designsystem.sheet.rememberSheetCloseGuard
 import com.quare.bibleplanner.feature.donation.presentation.DonationIcons
 import com.quare.bibleplanner.feature.donation.presentation.DonationSection
 import com.quare.bibleplanner.feature.donation.presentation.DonationType
 import com.quare.bibleplanner.feature.donation.presentation.DonationUiEvent
 import com.quare.bibleplanner.feature.donation.presentation.DonationUiState
 import com.quare.bibleplanner.feature.donation.presentation.address
-import com.quare.bibleplanner.ui.utils.sheet.SheetExitAnimationEffect
-import com.quare.bibleplanner.ui.utils.sheet.blockPointerInput
-import com.quare.bibleplanner.ui.utils.sheet.rememberSheetCloseGuard
 
 private val bitcoinColor = Color(0xFFF7931A)
 private val usdtColor = Color(0xFF44A186)

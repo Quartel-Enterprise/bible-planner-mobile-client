@@ -70,8 +70,8 @@ platform after each one.
      scrolling content's end by `LocalHostedTabBarHeight`, while `LocalHostedTabBarHeightOffset` says how far it
      slid away, so `ReserveHostedTabBarHeightEffect` keeps snackbars and FABs on its visible top. A tab that jumps
      its list in code calls `LocalRevealHostedTabBar` to bring the hidden bar back. A tab keeps its shared elements
-     toward root screens with `LocalSharedTransitionScope` and `LocalMainEntryAnimatedContentScope`
-     (`android/navigation`), the root entry's scope that the main screen provides, since the factory only gets the
+     toward root screens with `LocalSharedTransitionScope` (`android/designsystem`) and
+     `LocalMainEntryAnimatedContentScope` (`android/navigation`), the root entry's scope that the main screen provides, since the factory only gets the
      tab's key.
    - `assertModuleGraph` keeps them on top: nothing shared depends on `:android:*`, an Android feature never
      depends on another one, and none depends on `:shared`. jscpd doesn't scan `android/` while its screens
@@ -89,21 +89,28 @@ platform after each one.
    `:core:presentation`: `AppSnackbarController` and `AppSnackbarMessage`, whose `Resource` case holds the string's
    key and a `loadText` lambda instead of a `StringResource` (`StringResource.toSnackbarMessage` in `:ui:utils`
    builds one), so the shared screens keep their own Compose strings and the root still reads them only as the
-   message shows. `android/designsystem` still exposes `:ui:utils` as an `api` dependency until a later step
-   removes it: what the shared root still provides (`LocalIsWideLayout`, `LocalSharedTransitionScope`, the sheet
-   exit animation, the bottom overlay reservation) and `TrackedViewModel` stay in `:ui:utils` until the Android
-   root is native.
+   message shows.
    Android then gets its own root: `:androidApp` binds `NativeAppRoot` (`:shared` `androidMain`), which
    `MainActivity` draws in place of `AppRoot` (the shared end-to-end flows, which don't bind it, keep `AppRoot`).
    `AndroidAppRoot` follows the theme, language and foreground through `AppViewModel` as `AppRoot` does, and draws
    the native entries through `AndroidRootNavDisplay` (`android/navigation`), the native take on
    `RootAppNavDisplay`: it follows the `Navigator`, tracks destinations, keeps the stack across recreation, lays the
    entries out with its own sheet, study panel and verse selection scenes, shows `AppSnackbarController`'s messages,
-   and still provides the `:ui:utils` locals the screens read. Its scenes are copies of `:core:navigation`'s, which
-   leave with the Compose root. The colors still come from `:ui:theme`'s `AppTheme`. The day study background card
+   and provides the locals the screens read. Its scenes are copies of `:core:navigation`'s, which leave with the
+   Compose root. The colors still come from `:ui:theme`'s `AppTheme`. The day study background card
    (`android/feature/day_study`), the in-app update download card (`android/feature/in_app_update`) and the pending
    Bible updates prompt (`android/feature/bible_version`) are native, reusing the shared ViewModels, and the root
    draws the cards below and above the snackbar as the Compose root does.
+   Then `android/*` and `:androidApp` stop reading `:ui:utils`. The locals the native root provides and its screens
+   read (`LocalIsWideLayout`, the main screen's bottom bar and FAB states, the hosted tab bar's height, offset and
+   reveal, `LocalSharedTransitionScope`), the sheet's exit animation and close guard, and `highlightText` are copies
+   in `android/designsystem`, and the Material navigation transitions are a copy in `android/navigation`. The hosted
+   tab bar's height, offset and reveal and `LocalSharedTransitionScope` had no shared provider, so they left
+   `:ui:utils` (the shared reading plan stops calling the reveal, which did nothing), which keeps the bar clearance
+   math its shared `MainTabScaffold` reads. The month labels and relative dates read the `android/designsystem` date
+   labels instead of the shared Compose resources. `android/designsystem` still exposes `:ui:utils` as an `api`
+   dependency, only because the shared ViewModels extend its `TrackedViewModel` and `UiEvent`, until those move to
+   `:core:presentation`.
    On iOS it starts with a SwiftUI root that draws the shared back stack without Compose, the default now, with the
    Compose root still selectable for one release (see [The SwiftUI root](#the-swiftui-root)).
    The website switches to the React app, with placeholders for the few routes it doesn't draw yet: the `web-site`

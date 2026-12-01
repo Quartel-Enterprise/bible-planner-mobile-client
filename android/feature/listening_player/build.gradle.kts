@@ -8,6 +8,5 @@ dependencies {
     implementation(projects.core.books)
     implementation(projects.core.chapterListening)
     implementation(projects.ui.theme)
-    implementation(projects.ui.utils)
     implementation(libs.compose.materialIconsExtended)
 }

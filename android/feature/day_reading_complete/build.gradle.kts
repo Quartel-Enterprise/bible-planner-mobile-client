@@ -7,7 +7,6 @@ dependencies {
     implementation(projects.core.model)
     implementation(projects.core.books)
     implementation(projects.core.utils)
-    implementation(projects.ui.utils)
     implementation(libs.compose.materialIconsExtended)
     implementation(libs.compose.shimmer)
     implementation(libs.kotlinx.datetime)
