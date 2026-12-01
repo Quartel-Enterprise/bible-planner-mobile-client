@@ -105,10 +105,12 @@ platform after each one.
    read (`LocalIsWideLayout`, the main screen's bottom bar and FAB states, the hosted tab bar's height, offset and
    reveal, `LocalSharedTransitionScope`), the sheet's exit animation and close guard, and `highlightText` are copies
    in `android/designsystem`, and the Material navigation transitions are a copy in `android/navigation`. The hosted
-   tab bar's height and offset and `LocalSharedTransitionScope` had no shared reader, so they left `:ui:utils`,
-   which keeps the bar clearance math its shared `MainTabScaffold` reads. The month labels and relative dates read the `android/designsystem` date labels instead of the shared
-   Compose resources. `android/designsystem` still exposes `:ui:utils` as an `api` dependency, only because the
-   shared ViewModels extend its `TrackedViewModel` and `UiEvent`, until those move to `:core:presentation`.
+   tab bar's height, offset and reveal and `LocalSharedTransitionScope` had no shared provider, so they left
+   `:ui:utils` (the shared reading plan stops calling the reveal, which did nothing), which keeps the bar clearance
+   math its shared `MainTabScaffold` reads. The month labels and relative dates read the `android/designsystem` date
+   labels instead of the shared Compose resources. `android/designsystem` still exposes `:ui:utils` as an `api`
+   dependency, only because the shared ViewModels extend its `TrackedViewModel` and `UiEvent`, until those move to
+   `:core:presentation`.
    On iOS it starts with a SwiftUI root that draws the shared back stack without Compose, the default now, with the
    Compose root still selectable for one release (see [The SwiftUI root](#the-swiftui-root)).
    The website switches to the React app, with placeholders for the few routes it doesn't draw yet: the `web-site`
