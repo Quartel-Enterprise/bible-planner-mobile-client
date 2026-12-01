@@ -65,6 +65,7 @@ internal class AppSnackbarMessageTest {
 
         // When
         message = AppSnackbarMessage.Resource(
+            key = "key",
             loadText = loadText,
             isDismissible = false,
         )
@@ -156,6 +157,7 @@ internal class AppSnackbarMessageTest {
         isDismissible: Boolean = false,
     ) {
         message = AppSnackbarMessage.Resource(
+            key = "key",
             loadText = { loadedTexts[loadTextCalls++] },
             isDismissible = isDismissible,
         )

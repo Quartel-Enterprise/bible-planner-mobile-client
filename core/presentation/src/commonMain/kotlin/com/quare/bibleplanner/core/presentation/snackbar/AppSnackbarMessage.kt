@@ -6,9 +6,11 @@ sealed interface AppSnackbarMessage {
     /*
      * Why: the shared Compose screens read their copy from their own Compose resources, which only they can see,
      * and the root resolves it when the message shows, since the screen asking may have left composition by then
-     * (the login sheet closing on success). A lambda rather than a StringResource keeps this module free of Compose.
+     * (the login sheet closing on success). A lambda rather than a StringResource keeps this module free of Compose;
+     * key is the resource's own key, which names the message in logs (the agent CLI) without loading it.
      */
     class Resource(
+        val key: String,
         val loadText: suspend () -> String,
         override val isDismissible: Boolean,
     ) : AppSnackbarMessage

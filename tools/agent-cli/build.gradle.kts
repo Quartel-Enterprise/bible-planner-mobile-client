@@ -18,6 +18,7 @@ configureCoverage()
 
 dependencies {
     implementation(projects.shared)
+    implementation(projects.core.utils)
 
     implementation(project.dependencies.platform(libs.koin.bom))
     implementation(libs.koin.core)

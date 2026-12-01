@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.quare.bibleplanner.core.presentation.transition.SharedElementKeys
 
 object SharedTransitionModifierFactory {
     @Composable
@@ -13,7 +14,7 @@ object SharedTransitionModifierFactory {
         bookName: String,
     ): Modifier = with(sharedTransitionScope) {
         Modifier.sharedElement(
-            rememberSharedContentState(key = buildBookNameKey(bookName)),
+            rememberSharedContentState(key = SharedElementKeys.buildBookNameKey(bookName)),
             animatedVisibilityScope = animatedVisibilityScope,
         )
     }
@@ -26,7 +27,7 @@ object SharedTransitionModifierFactory {
     ): Modifier = Modifier.sharedElementWithRelayout(
         sharedTransitionScope = sharedTransitionScope,
         animatedVisibilityScope = animatedVisibilityScope,
-        key = buildBookNameKey(bookName),
+        key = SharedElementKeys.buildBookNameKey(bookName),
     )
 
     @Composable
@@ -37,10 +38,13 @@ object SharedTransitionModifierFactory {
         bookName: String,
     ): Modifier = with(sharedTransitionScope) {
         Modifier.sharedElement(
-            rememberSharedContentState(key = "read-top-bar-shared-transition-$bookName-$chapterNumber"),
+            rememberSharedContentState(
+                key = SharedElementKeys.buildReadTopBarBookChapterKey(
+                    bookName = bookName,
+                    chapterNumber = chapterNumber,
+                ),
+            ),
             animatedVisibilityScope = animatedVisibilityScope,
         )
     }
-
-    private fun buildBookNameKey(bookName: String): String = "title-$bookName"
 }

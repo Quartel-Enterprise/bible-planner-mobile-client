@@ -5,11 +5,11 @@ import bibleplanner.feature.logout.generated.resources.Res
 import bibleplanner.feature.logout.generated.resources.logout_error_message
 import bibleplanner.feature.logout.generated.resources.logout_success_message
 import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarController
-import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarMessage
 import com.quare.bibleplanner.feature.logout.presentation.model.LogoutError
 import com.quare.bibleplanner.feature.logout.presentation.model.LogoutUiAction
 import com.quare.bibleplanner.ui.utils.ActionCollector
 import com.quare.bibleplanner.ui.utils.LocalSnackbarHostState
+import com.quare.bibleplanner.ui.utils.toSnackbarMessage
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
@@ -27,10 +27,7 @@ internal fun LogoutUiActionCollector(uiActionFlow: Flow<LogoutUiAction>) {
             )
 
             LogoutUiAction.NotifySuccess -> appSnackbarController.show(
-                AppSnackbarMessage.Resource(
-                    loadText = { getString(Res.string.logout_success_message) },
-                    isDismissible = false,
-                ),
+                Res.string.logout_success_message.toSnackbarMessage(isDismissible = false),
             )
         }
     }

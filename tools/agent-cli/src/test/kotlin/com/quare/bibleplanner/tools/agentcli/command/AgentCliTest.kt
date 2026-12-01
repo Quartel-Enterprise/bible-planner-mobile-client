@@ -269,7 +269,7 @@ internal class AgentCliTest {
         // Then
         assertEquals(
             expected = Json.parseToJsonElement(
-                """{"@type": "Text", "text": "saved", "isDismissible": true}""",
+                """{"@type": "Resource", "@string": "saved", "text": "text of saved", "isDismissible": true}""",
             ),
             actual = response.log.single { it.kind == "snackbar" }.payload,
         )

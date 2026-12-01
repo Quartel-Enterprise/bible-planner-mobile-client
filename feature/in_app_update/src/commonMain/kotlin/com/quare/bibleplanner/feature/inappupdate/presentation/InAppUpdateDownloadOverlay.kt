@@ -7,11 +7,10 @@ import androidx.compose.ui.Modifier
 import bibleplanner.feature.in_app_update.generated.resources.Res
 import bibleplanner.feature.in_app_update.generated.resources.update_download_failed
 import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarController
-import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarMessage
 import com.quare.bibleplanner.feature.inappupdate.presentation.content.UpdateProgressSnackbar
 import com.quare.bibleplanner.feature.inappupdate.presentation.model.InAppUpdateDownloadUiAction
 import com.quare.bibleplanner.ui.utils.ActionCollector
-import org.jetbrains.compose.resources.getString
+import com.quare.bibleplanner.ui.utils.toSnackbarMessage
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -24,10 +23,7 @@ fun InAppUpdateDownloadOverlay(modifier: Modifier = Modifier) {
     ActionCollector(viewModel.uiAction) { action ->
         when (action) {
             InAppUpdateDownloadUiAction.ShowDownloadFailed -> appSnackbarController.show(
-                AppSnackbarMessage.Resource(
-                    loadText = { getString(Res.string.update_download_failed) },
-                    isDismissible = true,
-                ),
+                Res.string.update_download_failed.toSnackbarMessage(isDismissible = true),
             )
         }
     }

@@ -16,6 +16,7 @@ internal class AppSnackbarControllerTest {
         isDismissible = false,
     )
     private val secondMessage = AppSnackbarMessage.Resource(
+        key = "second",
         loadText = { "second" },
         isDismissible = true,
     )

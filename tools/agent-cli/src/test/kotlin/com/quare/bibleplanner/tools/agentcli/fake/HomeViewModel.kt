@@ -35,7 +35,8 @@ internal class HomeViewModel(
 
             HomeUiEvent.OnSnackbarClick -> snackbarController.show(
                 AppSnackbarMessage.Resource(
-                    loadText = { "saved" },
+                    key = "saved",
+                    loadText = { "text of saved" },
                     isDismissible = true,
                 ),
             )

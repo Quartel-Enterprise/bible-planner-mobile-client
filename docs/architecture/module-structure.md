@@ -8,7 +8,7 @@ androidApp/          # Android application module
 desktopApp/          # Desktop (JVM) application module
 iosApp/              # iOS application (Xcode project)
 android/             # Native Android UI on Material 3 Expressive (see native-ui-migration.md, step 2)
-├── designsystem/    # ExpressiveTheme, the components the native screens share, and their Compose helpers (ActionCollector, TransitionScopes)
+├── designsystem/    # ExpressiveTheme, the components the native screens share, and their Compose helpers (ActionCollector, TransitionScopes); still exposes :ui:utils until a later step
 ├── navigation/      # NativeEntryFactory, which each screen lists in META-INF/services for ServiceLoader
 └── feature/         # One module per migrated screen: <Name>Content, res strings, <Route>.toNavEntry()
 core/
@@ -17,7 +17,7 @@ core/
 ├── navigation/      # RootAppNavDisplay
 ├── plan/            # Plan data (JSON) domain + data
 │   └── testing/     # In-memory fakes of plan's interfaces, for other modules' tests
-├── presentation/    # Bridge that lets SwiftUI and React use the shared ViewModels (FlowWatcher, Watch, ViewModelHolder), and the app snackbar queue (AppSnackbarController)
+├── presentation/    # Bridge that lets SwiftUI and React use the shared ViewModels (FlowWatcher, Watch, ViewModelHolder), the app snackbar queue (AppSnackbarController) and SharedElementKeys
 ├── utils/           # Kotlin extension utilities
 └── provider/
     ├── koin/        # Koin initialization — register new modules here
