@@ -18,3 +18,9 @@
 "offline_message" = "Ahora mismo no tienes conexión, así que no es posible generar el estudio.";
 "never_show" = "No Mostrar de Nuevo";
 "never_show_confirmation" = "Ya no verás esta sugerencia. Puedes reactivarla en Perfil › Preferencias.";
+
+/* The banner over the reader once a plan day's reading is complete. */
+"banner_title_today" = "Lectura de hoy completada · %@";
+"banner_title_other_day" = "Lectura del %@ completada";
+"banner_cta_subscribe" = "El estudio del día es Pro · Suscribirse";
+"banner_dismiss" = "Descartar";

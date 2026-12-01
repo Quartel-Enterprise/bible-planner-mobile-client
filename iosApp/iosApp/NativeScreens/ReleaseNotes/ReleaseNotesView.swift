@@ -1,47 +1,39 @@
 import Shared
 import SwiftUI
 
+/// The app's versions by tab (the latest, the ones coming, the past ones), each with its changes, opening its GitHub
+/// release when tapped.
 struct ReleaseNotesView: View {
     let model: ReleaseNotesScreenModel
-    let onEvent: (ReleaseNotesUiEvent) -> Void
+    @State private var localization = NativeLocalization.current()
 
     var body: some View {
-        if let state = model.state {
-            screen(state: state)
-        }
-    }
-
-    private func screen(state: ReleaseNotesNativeState) -> some View {
-        let colors = state.colors
-        return ReleaseNotesContentView(
-            content: state.content,
-            tabsLabel: state.title,
-            colors: colors,
-            onEvent: onEvent
-        )
+        let strings = ReleaseNotesText(localization: localization)
+        ReleaseNotesContentView(state: model.state, strings: strings, onEvent: model.send)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color(kotlinArgb: colors.backgroundArgb))
-            .navigationTitle(state.title)
+            .background(Color(.systemGroupedBackground))
+            .navigationTitle(strings.text("title"))
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
-                        onEvent(ReleaseNotesUiEventOnBackClicked.shared)
+                        model.send(ReleaseNotesUiEventOnBackClicked.shared)
                     } label: {
                         Image(systemName: "chevron.backward")
                     }
-                    .accessibilityLabel(state.backButtonLabel)
+                    .accessibilityLabel(strings.text("back"))
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        onEvent(ReleaseNotesUiEventOnGithubAllReleasesClicked.shared)
+                        model.send(ReleaseNotesUiEventOnGithubAllReleasesClicked.shared)
                     } label: {
                         Image(systemName: "arrow.up.right.square")
                     }
-                    .accessibilityLabel(state.githubButtonLabel)
+                    .accessibilityLabel(strings.text("view_all_github"))
                 }
             }
-            .tint(Color(kotlinArgb: colors.primaryArgb))
+            .environment(\.locale, localization.locale)
+            .followingAppLanguage($localization)
     }
 }
 
@@ -49,19 +41,18 @@ private struct ReleaseNotesContentView: View {
     /// Same cap as the Compose `ResponsiveColumn`, so cards don't stretch across an iPad.
     private let maxContentWidth: CGFloat = 800
 
-    let content: ReleaseNotesNativeContent
-    let tabsLabel: String
-    let colors: ReleaseNotesNativeColors
-    let onEvent: (ReleaseNotesUiEvent) -> Void
+    let state: (any ReleaseNotesUiState)?
+    let strings: ReleaseNotesText
+    let onEvent: (any ReleaseNotesUiEvent) -> Void
 
     var body: some View {
-        if let success = content as? ReleaseNotesNativeContentSuccess {
+        if let success = state as? ReleaseNotesUiStateSuccess {
             ScrollView {
                 LazyVStack(spacing: 16) {
-                    tabPicker(tabs: success.tabs)
-                    ForEach(success.notes, id: \.version) { note in
-                        ReleaseNoteCard(note: note, colors: colors) {
-                            onEvent(ReleaseNotesUiEventOnGithubVersionClicked(version: note.version))
+                    tabPicker(success)
+                    ForEach(success.toVisibleNotes(), id: \.note.version) { visible in
+                        ReleaseNoteCard(note: visible, strings: strings) {
+                            onEvent(ReleaseNotesUiEventOnGithubVersionClicked(version: visible.note.version))
                         }
                     }
                 }
@@ -70,28 +61,29 @@ private struct ReleaseNotesContentView: View {
                 .frame(maxWidth: maxContentWidth)
                 .frame(maxWidth: .infinity)
             }
-        } else if let error = content as? ReleaseNotesNativeContentError {
-            Text(error.message)
-                .font(.callout)
-                .foregroundStyle(Color(kotlinArgb: colors.errorArgb))
-                .multilineTextAlignment(.center)
-                .padding(32)
+        } else if state is ReleaseNotesUiStateError {
+            ContentUnavailableView {
+                Label(strings.text("title"), systemImage: "exclamationmark.triangle")
+            } description: {
+                Text(strings.text("error_loading"))
+            }
         } else {
             ProgressView()
         }
     }
 
     @ViewBuilder
-    private func tabPicker(tabs: [ReleaseNotesNativeTab]) -> some View {
-        // Same fallback as the Compose tab row: with no selected tab, the first one is shown as selected.
-        if let selectedTab = (tabs.first(where: { $0.isSelected }) ?? tabs.first)?.tab {
+    private func tabPicker(_ state: ReleaseNotesUiStateSuccess) -> some View {
+        let tabs = state.availableTabs
+        // Same fallback as the Compose tab row: with no selected tab among them, the first one shows as selected.
+        if let selectedTab = tabs.first(where: { $0 == state.currentTab }) ?? tabs.first {
             let selection = Binding<ReleaseNotesTab>(
                 get: { selectedTab },
                 set: { tab in onEvent(ReleaseNotesUiEventOnTabSelected(tab: tab)) }
             )
-            Picker(tabsLabel, selection: selection) {
-                ForEach(tabs, id: \.tab) { tab in
-                    Text(tab.title).tag(tab.tab)
+            Picker(strings.text("title"), selection: selection) {
+                ForEach(tabs, id: \.self) { tab in
+                    Text(strings.tabTitle(tab)).tag(tab)
                 }
             }
             .pickerStyle(.segmented)

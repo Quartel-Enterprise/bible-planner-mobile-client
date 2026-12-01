@@ -1,0 +1,11 @@
+/* Strings of the SwiftUI release notes screen. */
+
+"title" = "Notas de Atualização";
+"view_all_github" = "Abrir no GitHub";
+"tab_latest" = "Última Atualização";
+"tab_upcoming" = "Versões Futuras";
+"tab_past" = "Versões Anteriores";
+"tag_latest" = "RECENTE";
+"tag_upcoming" = "NÃO DISPONÍVEL AINDA";
+"error_loading" = "Falha ao carregar as notas de atualização. Por favor, tente novamente mais tarde.";
+"back" = "Voltar";

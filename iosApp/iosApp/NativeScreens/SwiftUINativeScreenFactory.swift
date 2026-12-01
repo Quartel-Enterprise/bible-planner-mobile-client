@@ -14,7 +14,7 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
         SwiftUIDayScreen(route: route, isWide: isWide)
     }
 
-    func createReadScreen(route: ReadNavRoute, host: NativeReadHost) -> any NativeReadScreen {
+    func createReadScreen(route: ReadNavRoute, host: NativeReadHost) -> any NativeWideLayoutScreen {
         SwiftUIReadScreen(route: route, host: host)
     }
 
@@ -184,6 +184,10 @@ final class SwiftUINativeScreenFactory: NativeScreenFactory {
 
     func createAnnotationsScreen() -> any NativeScreen {
         SwiftUIAnnotationsScreen()
+    }
+
+    func createReleaseNotesScreen() -> any NativeScreen {
+        SwiftUIReleaseNotesScreen()
     }
 
     func createVerseNoteScreen(route: VerseNoteNavRoute) -> any NativeSheetScreen {

@@ -10,7 +10,6 @@ struct ComposeView: UIViewControllerRepresentable {
     let reviewRequester: StoreKitReviewRequester
     let rewardedAdDataSource: IosRewardedAdDataSource
     let adsConsentDataSource: IosAdsConsentDataSource
-    let releaseNotesScreenFactory: SwiftUIReleaseNotesScreenFactory
     let nativeScreenFactory: SwiftUINativeScreenFactory
 
     func makeUIViewController(context: Context) -> UIViewController {
@@ -22,7 +21,6 @@ struct ComposeView: UIViewControllerRepresentable {
             reviewRequester: reviewRequester,
             rewardedAdDataSource: rewardedAdDataSource,
             adsConsentDataSource: adsConsentDataSource,
-            releaseNotesScreenFactory: releaseNotesScreenFactory,
             nativeScreenFactory: nativeScreenFactory
         )
     }
@@ -38,7 +36,6 @@ struct ContentView: View {
     let reviewRequester: StoreKitReviewRequester
     let rewardedAdDataSource: IosRewardedAdDataSource
     let adsConsentDataSource: IosAdsConsentDataSource
-    let releaseNotesScreenFactory: SwiftUIReleaseNotesScreenFactory
     let nativeScreenFactory: SwiftUINativeScreenFactory
 
     var body: some View {
@@ -60,17 +57,16 @@ struct ContentView: View {
             reviewRequester: reviewRequester,
             rewardedAdDataSource: rewardedAdDataSource,
             adsConsentDataSource: adsConsentDataSource,
-            releaseNotesScreenFactory: releaseNotesScreenFactory,
             nativeScreenFactory: nativeScreenFactory
         )
         .ignoresSafeArea()
     }
 }
 
-/// Which root draws the app. The SwiftUI root (`NativeRootView`) draws the shared back stack, the tab bar and the wide
-/// panes, but the root overlays (snackbar, day completion banner, Bible updates prompt, background study card, in-app
-/// update progress), the login sheet and the release notes still need the Compose root, so Compose stays the default.
-/// Launching with the `-useSwiftUIRoot YES` argument opens the SwiftUI root instead.
+/// Which root draws the app. The SwiftUI root (`NativeRootView`) draws the shared back stack, the tab bar, the wide
+/// panes and the root's overlays (snackbar, background study card, Bible updates prompt), but the login sheet still
+/// needs the Compose root, so Compose stays the default. Launching with the `-useSwiftUIRoot YES` argument opens the
+/// SwiftUI root instead.
 enum AppRootKind {
     case compose
     case swiftUI

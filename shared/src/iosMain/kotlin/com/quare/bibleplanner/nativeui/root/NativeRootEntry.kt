@@ -25,11 +25,14 @@ class NativeRootEntry internal constructor(
 
     /*
      * Why: called once, when Swift first shows the entry; null for the main route and for the routes the SwiftUI root
-     * doesn't draw yet. isWide is the root's width as the screen is built, so its first frame lays out for it.
+     * doesn't draw yet. isWide is the root's width as the screen is built, so its first frame lays out for it. The
+     * verse selection panel reports its height through onPanelHeightChange, and a screen with a bar at its bottom
+     * (the reader, the chat) through onBottomOverlayHeightChange, both in points.
      */
     fun createScreen(
         isWide: Boolean,
         onPanelHeightChange: (Double) -> Unit,
+        onBottomOverlayHeightChange: (Double) -> Unit,
     ): NativeScreen? = if (isMain) {
         null
     } else {
@@ -37,6 +40,7 @@ class NativeRootEntry internal constructor(
             route = route,
             isWide = isWide,
             onPanelHeightChange = onPanelHeightChange,
+            onBottomOverlayHeightChange = onBottomOverlayHeightChange,
         )
     }
 

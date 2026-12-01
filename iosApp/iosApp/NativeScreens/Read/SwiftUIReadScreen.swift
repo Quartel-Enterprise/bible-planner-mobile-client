@@ -3,9 +3,9 @@ import Shared
 import SwiftUI
 import UIKit
 
-/// Keeps the reader's and its listening's ViewModels for the screen's lifetime, follows their state, and tells the
-/// Compose entry around the screen what only SwiftUI knows: the bottom bar's height and the day completion banner to
-/// draw over it.
+/// Keeps the reader's and its listening's ViewModels for the screen's lifetime, follows their state, keeps the day
+/// completion banner's model while the reader offers it, and tells the root around the screen the bottom bar's height,
+/// which only SwiftUI knows.
 @Observable
 final class ReadScreenModel {
     private(set) var state: ReadUiState? = nil
@@ -14,6 +14,8 @@ final class ReadScreenModel {
     private(set) var isWide = false
     /// Goes up by one on each `ShowSleepTimerEnded`, so the view shows its notice.
     private(set) var sleepTimerEndedCount = 0
+    /// The banner over the bottom bar once the chapter completes its plan day, for that day.
+    private(set) var dayCompletionBanner: DayCompletionBannerModel?
 
     @ObservationIgnored private let host: NativeReadHost
     @ObservationIgnored private var holder: ViewModelHolder<ReadViewModel>?
@@ -83,11 +85,24 @@ final class ReadScreenModel {
         holder = nil
         listeningHolder?.clear()
         listeningHolder = nil
+        dayCompletionBanner?.clear()
+        dayCompletionBanner = nil
     }
 
     private func receive(_ state: ReadUiState) {
         self.state = state
-        host.onDayCompletionBannerChange(day: state.dayCompletionBanner)
+        showDayCompletionBanner(for: state.dayCompletionBanner)
+    }
+
+    /// A banner for each day: a new day ends the previous banner's ViewModel, as the Compose banner keys it by day.
+    private func showDayCompletionBanner(for day: PlanDayLocationModel?) {
+        guard day?.description != dayCompletionBanner?.day.description else { return }
+        dayCompletionBanner?.clear()
+        dayCompletionBanner = day.map { day in
+            DayCompletionBannerModel(day: day) { [weak self] in
+                self?.send(ReadUiEventOnDayCompletionBannerDismissed.shared)
+            }
+        }
     }
 }
 
@@ -115,8 +130,8 @@ struct ReadChapterKey: Hashable {
     }
 }
 
-/// Hosts the SwiftUI reader in place of the shared Read entry; Compose disposes it when the entry leaves the back stack.
-final class SwiftUIReadScreen: NativeReadScreen {
+/// Hosts the SwiftUI reader in place of the shared Read entry; the root disposes it when the entry leaves the back stack.
+final class SwiftUIReadScreen: NativeWideLayoutScreen {
     let viewController: UIViewController
     private let model: ReadScreenModel
 
@@ -131,10 +146,6 @@ final class SwiftUIReadScreen: NativeReadScreen {
 
     func onWideLayoutChange(isWide: Bool) {
         model.setWideLayout(isWide)
-    }
-
-    func onDayCompletionBannerDismissed() {
-        model.send(ReadUiEventOnDayCompletionBannerDismissed.shared)
     }
 
     func dispose() {

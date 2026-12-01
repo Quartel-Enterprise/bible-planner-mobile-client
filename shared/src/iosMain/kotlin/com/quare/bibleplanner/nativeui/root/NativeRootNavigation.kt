@@ -8,10 +8,12 @@ import com.quare.bibleplanner.core.model.route.MainNavRouteDestination
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.presentation.bridge.ViewModelHolder
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackDestination
+import com.quare.bibleplanner.feature.bibleversion.domain.usecase.ShouldShowBibleUpdatePromptUseCase
 import com.quare.bibleplanner.feature.daystudy.domain.model.DayStudyPanelRatio
 import com.quare.bibleplanner.feature.daystudy.presentation.viewmodel.DayStudyPanelViewModel
 import com.quare.bibleplanner.nativeui.NativeScreenFactory
 import com.quare.bibleplanner.navigation.hostBackStack
+import com.quare.bibleplanner.navigation.promptPendingBibleUpdates
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,8 +24,9 @@ import org.koin.mp.KoinPlatform
  * Why: the SwiftUI root's host of the shared back stack, the iOS analogue of RootAppNavDisplay and of the web's
  * NavigationPresenter: it has AppBackStack follow the Navigator's commands, tracks each destination, reports the
  * root's width so the study companion opens beside the day or the reader, and lays the entries out as the scene
- * strategies do. Only one host per process follows the commands, so Swift keeps exactly one of these, and only while
- * the Compose root isn't drawing; dispose() stops it.
+ * strategies do. It also opens the pending Bible updates prompt when there are new revisions to offer, as the
+ * Compose root's PendingBibleUpdatesPromptOverlay does. Only one host per process follows the commands, so Swift keeps
+ * exactly one of these, and only while the Compose root isn't drawing; dispose() stops it.
  */
 class NativeRootNavigation(
     screenFactory: NativeScreenFactory,
@@ -69,6 +72,10 @@ class NativeRootNavigation(
                     isCollapsingCompanion = false,
                 )
             },
+        )
+        scope.promptPendingBibleUpdates(
+            shouldShowBibleUpdatePrompt = koin.get<ShouldShowBibleUpdatePromptUseCase>(),
+            navigator = navigator,
         )
     }
 

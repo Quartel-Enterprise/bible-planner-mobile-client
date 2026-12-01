@@ -9,14 +9,13 @@ import com.quare.bibleplanner.core.model.route.DeleteNotesRoute
 import com.quare.bibleplanner.core.model.route.LoginWarningNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
-import com.quare.bibleplanner.core.model.route.PendingBibleUpdatesNavRoute
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackDestination
 import com.quare.bibleplanner.feature.bibleversion.domain.usecase.ShouldShowBibleUpdatePromptUseCase
 import com.quare.bibleplanner.navigation.hostBackStack
+import com.quare.bibleplanner.navigation.promptPendingBibleUpdates
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
 import org.koin.mp.KoinPlatform
 
 /*
@@ -110,15 +109,10 @@ class NavigationPresenter {
             trackDestination = trackDestination,
             onNewTop = {},
         )
-        promptPendingBibleUpdates(navigator)
-    }
-
-    // Why: what PendingBibleUpdatesPromptOverlay does in the Compose root, once per page.
-    private fun promptPendingBibleUpdates(navigator: Navigator) {
-        val shouldShowBibleUpdatePrompt = koin.get<ShouldShowBibleUpdatePromptUseCase>()
-        scope.launch {
-            if (shouldShowBibleUpdatePrompt()) navigator.navigate(PendingBibleUpdatesNavRoute)
-        }
+        scope.promptPendingBibleUpdates(
+            shouldShowBibleUpdatePrompt = koin.get<ShouldShowBibleUpdatePromptUseCase>(),
+            navigator = navigator,
+        )
     }
 
     fun observeStack(onChange: (Array<JsRoute>) -> Unit): JsWatch {
