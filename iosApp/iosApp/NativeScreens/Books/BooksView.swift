@@ -20,7 +20,7 @@ struct BooksView: View {
         .navigationTitle(strings.text("title"))
         .searchable(
             text: $searchText,
-            placement: .navigationBarDrawer(displayMode: .always),
+            placement: .alwaysShown,
             prompt: Text(strings.text("search_prompt"))
         )
         .onChange(of: searchText) { _, query in

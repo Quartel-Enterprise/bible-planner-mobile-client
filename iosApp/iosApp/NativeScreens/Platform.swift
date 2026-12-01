@@ -164,6 +164,17 @@ extension ToolbarItemPlacement {
     }
 }
 
+extension SearchFieldPlacement {
+    /// Always shown under the navigation bar on iOS, and in the window's toolbar on the Mac.
+    static var alwaysShown: SearchFieldPlacement {
+        #if os(iOS)
+        .navigationBarDrawer(displayMode: .always)
+        #else
+        .toolbar
+        #endif
+    }
+}
+
 /// What the screens hand to the system: links, the clipboard and the share sheet.
 enum PlatformActions {
     static func open(_ url: URL) {

@@ -138,7 +138,7 @@ private struct AnnotationsContent: View {
         .searchable(
             text: Binding(get: { model.searchText }, set: model.editSearch),
             isPresented: searchPresentedBinding,
-            placement: .navigationBarDrawer(displayMode: .always),
+            placement: .alwaysShown,
             prompt: Text(strings.text("search_hint"))
         )
     }
