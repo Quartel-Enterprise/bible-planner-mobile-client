@@ -82,6 +82,8 @@ platform after each one.
    the site (see [The React web app](#the-react-web-app)).
 4. **Removing the old UI.** Compose Multiplatform leaves iOS and the web, and the JVM desktop app is deleted in
    favor of the macOS target.
+   On iOS it starts with a SwiftUI root that draws the shared back stack without Compose, selectable next to the
+   Compose root until it draws everything the Compose root does (see [The SwiftUI root](#the-swiftui-root)).
 
 Shared repositories for what Bible Planner and Blitz Split have in common come after step 4.
 
@@ -222,6 +224,58 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   opened from a row's swipe actions or context menu, so the row actions toggle (`OnConversationActionsToggle`), which
   only expands the Compose row, never comes from iOS. History section months come from the system calendar
   (`RelativeDateText.monthName`).
+
+### The SwiftUI root
+
+`ContentView` picks the root that draws the app on iOS (`AppRootKind`): the Compose root (`MainViewController`,
+the default) or the SwiftUI root (`NativeRootView`), which the `-useSwiftUIRoot YES` launch argument selects. Only
+one of them runs, since only one host per process follows the `Navigator`'s commands.
+
+The SwiftUI root draws the same `AppBackStack` with the same SwiftUI screens, without the Compose entries around them:
+
+- `NativeRootNavigation` (`:shared` `iosMain`, `nativeui.root`) is the iOS analogue of `RootAppNavDisplay` and the
+  web's `NavigationPresenter`: it has `AppBackStack` follow the commands and tracks each destination through the same
+  `hostBackStack` (`:shared` `commonMain`) as the web, tracks each tab switch (not on the back stack), takes the root's width (`onWideLayoutChange`, wider than 700 points as in
+  Compose, so a day or reader opened wide gets its study companion and a narrowed window drops it), and publishes a
+  `NativeRootState` through `stateWatcher`. Each back stack entry is a `NativeRootEntry` that keeps its identity
+  while its route stays, so Swift never sees a `NavKey`; `createScreen` builds its screen with the same
+  `NativeScreenFactory` functions as `IosNativeEntryProvider` (`NativeRootScreens`).
+- The state's layout comes from `toRootLayout` (`:core:model`), which lays the entries out as the Compose scene
+  strategies do: overlays (the sheet and dialog routes, shown only while nothing but overlays is above them, as
+  `NativeSheetContent` decides, so the listening player, which isn't a native sheet, hides the sheets below it) over
+  pages pushed one over another; on wide windows a page holds the day or the
+  reader with its study beside it (`StudyPanelScene`), and the verse selection panel joins its reader's page, over
+  its bottom on narrow windows and in the study's place on wide ones (`VerseSelectionScene`).
+- `NativeRootController` (`iosApp/NativeRoot`) shows the pages in a `UINavigationController` with its bar hidden,
+  since every screen brings its own navigation bar in a `UINavigationController`, which neither a SwiftUI
+  `NavigationStack` nor another navigation controller can push. A page (`NativeRootPageController`) lays out the
+  two panes with the divider the user drags (the share is `DayStudyPanelViewModel`'s, as in Compose) and sizes the
+  narrow panel to the height it reports (`NativeVerseSelectionHost`). The sheets present themselves through their
+  `NativeSheetScreen` (`present(host:popRoute:)` and `dismissSheet()`), and the listening player from its
+  point-sized view, as in the Compose root. Each screen is disposed once its entry leaves the back stack and its
+  page has slid away.
+- A back swipe the user finishes (an interactive pop, never a page count that differs) pops a page in UIKit and tells
+  `NativeRootNavigation.navigateBack()`, so the shared stack stays the
+  source of truth (the study beside a day leaves with it); a page with the verse selection panel takes no back
+  swipe, since the shared stack would only drop the panel.
+- The main route is a SwiftUI `TabView` (`NativeRootTabsView`) over the tabs' SwiftUI screens, each built the first
+  time its tab shows; a tap goes through `MainScreenViewModel` as in Compose, which tracks it.
+- `NativeAppSession` does what `AppRoot` does besides drawing: `AppViewModel` starts the app's content, follows the
+  foreground and background, and gives the theme the window follows.
+
+What still needs the Compose root, and moves to the SwiftUI root before it becomes the default:
+
+- The root overlays: the snackbar (`AppSnackbarController`, which `NativeSnackbar` and `NativeMessage` show
+  through), with the heights the reader's bar and the chat's composer reserve (`NativeReadHost`,
+  `NativeBottomOverlayHost`); the day completion banner over the reader (`RootDayCompletionBanner`); the pending
+  Bible updates prompt (`PendingBibleUpdatesPromptOverlay`); the background day study card
+  (`IosDayStudyBackgroundOverlay`, `NativeOverlayCardHost`); and the in-app update download progress
+  (`InAppUpdateDownloadOverlay`).
+- The login sheet, whose sign-in states compose-auth only starts from a composition (`NativeLoginContent`), and the
+  release notes screen, which `ReleaseNotesNativeRoot` still hosts in Compose. The SwiftUI root shows a page the user
+  can close for these routes (`UnsupportedRouteView`).
+- The profile tab's avatar in the tab bar (`NativeTabBarAvatarEffect`), going back to the first tab with the
+  forward history `NavTabState` keeps, and the pointer's back and forward buttons.
 
 ### Making a screen reachable from React
 

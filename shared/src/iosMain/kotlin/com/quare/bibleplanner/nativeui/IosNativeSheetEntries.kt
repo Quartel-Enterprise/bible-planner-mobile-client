@@ -89,6 +89,11 @@ internal class IosNativeSheetEntries(
 
     private fun isNativeSheet(key: NavKey): Boolean = key is LoginNavRoute || findScreenFactoryOrNull(key) != null
 
+    // Why: the SwiftUI root presents these sheets itself; the login isn't one, since it needs a composition.
+    fun createSheetOrNull(key: NavKey): NativeSheetScreen? = findScreenFactoryOrNull(key)?.invoke()
+
+    fun hasSheet(key: NavKey): Boolean = findScreenFactoryOrNull(key) != null
+
     // Why: a route that carries values can't be a key of the map, which matches routes by equality.
     private fun findScreenFactoryOrNull(key: NavKey): (() -> NativeSheetScreen)? =
         sheets[key] ?: findRouteScreenFactoryOrNull(key)

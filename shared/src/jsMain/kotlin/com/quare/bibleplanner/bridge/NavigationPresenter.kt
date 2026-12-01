@@ -13,10 +13,9 @@ import com.quare.bibleplanner.core.model.route.PendingBibleUpdatesNavRoute
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackDestination
 import com.quare.bibleplanner.feature.bibleversion.domain.usecase.ShouldShowBibleUpdatePromptUseCase
+import com.quare.bibleplanner.navigation.hostBackStack
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.koin.mp.KoinPlatform
 
@@ -105,13 +104,12 @@ class NavigationPresenter {
         backStack.restore(SignInReturnStack.take())
         val navigator = koin.get<Navigator>()
         val trackDestination = koin.get<TrackDestination>()
-        scope.launch { backStack.follow(navigator.commands) }
-        scope.launch {
-            backStack.entries
-                .map { entries -> entries.last() }
-                .distinctUntilChanged()
-                .collect(trackDestination::invoke)
-        }
+        scope.hostBackStack(
+            backStack = backStack,
+            navigator = navigator,
+            trackDestination = trackDestination,
+            onNewTop = {},
+        )
         promptPendingBibleUpdates(navigator)
     }
 

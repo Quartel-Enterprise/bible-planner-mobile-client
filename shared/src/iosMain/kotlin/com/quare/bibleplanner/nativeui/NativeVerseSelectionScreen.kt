@@ -14,12 +14,16 @@ interface NativeVerseSelectionScreen :
  * grow the selection; Compose sizes the panel's view to the height the SwiftUI panel reports here. Compose state, so
  * the entry follows each change without Swift holding a Compose type.
  */
-class NativeVerseSelectionHost internal constructor() {
+class NativeVerseSelectionHost internal constructor(
+    // Why: the SwiftUI root sizes the panel itself, so it follows the height without reading Compose state.
+    private val onPanelHeightReported: (Double) -> Unit = {},
+) {
     // Why: points, which are Compose's dp on iOS, home indicator included.
     internal var panelHeightPoints by mutableFloatStateOf(0f)
         private set
 
     fun onPanelHeightChange(heightPoints: Double) {
         panelHeightPoints = heightPoints.toFloat()
+        onPanelHeightReported(heightPoints)
     }
 }
