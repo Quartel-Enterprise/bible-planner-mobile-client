@@ -5,4 +5,6 @@
     <string name="in_app_update_dismiss">Not now</string>
     <string name="in_app_update_description">Google Play downloads the new version while you keep using the app.</string>
     <string name="in_app_update_action">Update</string>
+    <string name="in_app_update_downloading">Downloading update…</string>
+    <string name="in_app_update_download_failed">Failed to download the update. Please try again later.</string>
 </resources>

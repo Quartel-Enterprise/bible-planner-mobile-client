@@ -100,9 +100,10 @@ platform after each one.
    `RootAppNavDisplay`: it follows the `Navigator`, tracks destinations, keeps the stack across recreation, lays the
    entries out with its own sheet, study panel and verse selection scenes, shows `AppSnackbarController`'s messages,
    and still provides the `:ui:utils` locals the screens read. Its scenes are copies of `:core:navigation`'s, which
-   leave with the Compose root. The colors still come from `:ui:theme`'s `AppTheme`, and the day study background
-   card, the in-app update download overlay and the pending Bible updates prompt are still the shared composables,
-   drawn below and above the snackbar as before, until they get native versions.
+   leave with the Compose root. The colors still come from `:ui:theme`'s `AppTheme`. The day study background card
+   (`android/feature/day_study`), the in-app update download card (`android/feature/in_app_update`) and the pending
+   Bible updates prompt (`android/feature/bible_version`) are native, reusing the shared ViewModels, and the root
+   draws the cards below and above the snackbar as the Compose root does.
    On iOS it starts with a SwiftUI root that draws the shared back stack without Compose, the default now, with the
    Compose root still selectable for one release (see [The SwiftUI root](#the-swiftui-root)).
    The website switches to the React app, with placeholders for the few routes it doesn't draw yet: the `web-site`
