@@ -70,10 +70,25 @@ private struct ReadContent: View {
         )
         text(style: style)
             .overlay(alignment: .bottom) {
-                ReadListeningOverlay(model: model, state: state, rows: rows, strings: listeningStrings, follow: $follow)
-                    .frame(maxWidth: Self.readingColumnMaxWidth)
-                    .padding(.horizontal, 14)
-                    .padding(.bottom, 12)
+                VStack(spacing: 0) {
+                    ReadListeningOverlay(
+                        model: model,
+                        state: state,
+                        rows: rows,
+                        strings: listeningStrings,
+                        follow: $follow
+                    )
+                    if let banner = model.dayCompletionBanner {
+                        DayCompletionBannerView(model: banner, localization: strings.localization)
+                            .id(ObjectIdentifier(banner))
+                            .padding(.top, 12)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
+                }
+                .frame(maxWidth: Self.readingColumnMaxWidth)
+                .padding(.horizontal, 14)
+                .padding(.bottom, 12)
+                .animation(.snappy, value: model.dayCompletionBanner.map(ObjectIdentifier.init))
             }
             .navigationTitle(isTitleShown ? visibleChapterTitle : "")
             .navigationBarTitleDisplayMode(.inline)

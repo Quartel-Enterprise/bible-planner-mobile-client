@@ -114,7 +114,7 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
   and leaving the entry for good calls `dispose()`.
 - A main tab goes through `NativeTabContentProvider` (`:core:navigation`): the shared main screen still draws
   the tab bar, so `RootMainTabEntries` swaps only the tab's body inside `MainTabScaffold`. A root route goes
-  through `NativeEntryProvider`, like the release notes screen.
+  through `NativeEntryProvider`, like the annotations screen.
 - The SwiftUI screen keeps its `ViewModelHolder`, watches `stateWatcher` and `actionWatcher`, sends every
   `UiEvent` through `onEvent`, and lets the ViewModel navigate through the shared back stack. Its strings live
   in the app's `<lang>.lproj` tables (`ReadingPlan.strings`, plurals in `.stringsdict`), read through
@@ -153,10 +153,11 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
 - The reader (`Read`) is a root route too, built with the `getReaderPane()` metadata so the verse selection and
   study panel scenes still find it: tapping a verse selects it, and the shared selection panel (highlight, note,
   share, copy) opens over the SwiftUI text. `createReadScreen` also gets a `NativeReadHost`, through which the
-  screen tells the Compose entry around it what only SwiftUI knows: its bottom bar's height (zero in vertical
-  reading), which the entry reserves with `ReserveBottomOverlayHeightEffect` so snackbars stay above the bar, and
-  the day completion banner, which keeps its Compose version over the reader (the same `RootDayCompletionBanner`
-  slot the shared reader gets) and sends its dismissal back through `NativeReadScreen`. `ReadHeaderUiModel.loadedVersionAbbreviation` unwraps the `Loadable` the framework doesn't
+  screen tells the root around it what only SwiftUI knows: its bottom bar's height (zero in vertical reading), which
+  the Compose entry reserves with `ReserveBottomOverlayHeightEffect` and the SwiftUI root keeps its snackbar above.
+  The day completion banner over the bar is the reader's own SwiftUI view (`Read/DayCompletionBannerView`), over
+  `DayReadingCompleteBannerViewModel`, one per day the reader offers it (`ReadUiState.dayCompletionBanner`); its
+  dismissal goes to the reader as `OnDayCompletionBannerDismissed`. `ReadHeaderUiModel.loadedVersionAbbreviation` unwraps the `Loadable` the framework doesn't
   export. The reader fonts ship only in the Compose resources, so `NativeReaderFonts.load` hands Swift each font
   file's bytes (`ReaderFont.fontResource` maps the setting to its file) and `ReaderFontRegistry` registers them with
   Core Text off the main actor; the closest system design stands in only while a font loads or when its file fails to.
@@ -263,17 +264,24 @@ The SwiftUI root draws the same `AppBackStack` with the same SwiftUI screens, wi
 - `NativeAppSession` does what `AppRoot` does besides drawing: `AppViewModel` starts the app's content, follows the
   foreground and background, and gives the theme the window follows.
 
+- `NativeRootOverlays` gives the SwiftUI root what `RootAppNavDisplay` draws over the screens: the messages of
+  `AppSnackbarController` (`snackbarWatcher`, a string resource of a shared Compose screen read as it shows) and the
+  background day study card with its `NativeOverlayCardHost`. `NativeRootController` draws them over the pages and
+  under the sheets: the snackbar (`NativeRootSnackbar`, one message at a time, a few seconds each, announced to
+  VoiceOver, closed by its button or a swipe down) stays above the tab bar on the main page (the tab's safe area,
+  `NativeRootTabsModel.bottomInset`) and above the bar of the screen on top, which `NativeReadHost` and
+  `NativeBottomOverlayHost` report to the root; the card sits where `DayStudyBackgroundCardLayout` puts it. Each view
+  only takes the room its content reports, so the screens below keep their taps. `NativeRootNavigation` opens the
+  pending Bible updates prompt when there are new revisions to offer, as `PendingBibleUpdatesPromptOverlay` does. The
+  in-app update download progress (`InAppUpdateDownloadOverlay`) has no SwiftUI version: iOS updates through the App
+  Store, so its download never starts there.
+- The release notes are a SwiftUI screen over `ReleaseNotesViewModel` (`ReleaseNotes/SwiftUIReleaseNotesScreen`,
+  `createReleaseNotesScreen`), in both roots.
+
 What still needs the Compose root, and moves to the SwiftUI root before it becomes the default:
 
-- The root overlays: the snackbar (`AppSnackbarController`, which `NativeSnackbar` and `NativeMessage` show
-  through), with the heights the reader's bar and the chat's composer reserve (`NativeReadHost`,
-  `NativeBottomOverlayHost`); the day completion banner over the reader (`RootDayCompletionBanner`); the pending
-  Bible updates prompt (`PendingBibleUpdatesPromptOverlay`); the background day study card
-  (`IosDayStudyBackgroundOverlay`, `NativeOverlayCardHost`); and the in-app update download progress
-  (`InAppUpdateDownloadOverlay`).
-- The login sheet, whose sign-in states compose-auth only starts from a composition (`NativeLoginContent`), and the
-  release notes screen, which `ReleaseNotesNativeRoot` still hosts in Compose. The SwiftUI root shows a page the user
-  can close for these routes (`UnsupportedRouteView`).
+- The login sheet, whose sign-in states compose-auth only starts from a composition (`NativeLoginContent`). The
+  SwiftUI root shows a page the user can close for it (`UnsupportedRouteView`).
 - The profile tab's avatar in the tab bar (`NativeTabBarAvatarEffect`), going back to the first tab with the
   forward history `NavTabState` keeps, and the pointer's back and forward buttons.
 

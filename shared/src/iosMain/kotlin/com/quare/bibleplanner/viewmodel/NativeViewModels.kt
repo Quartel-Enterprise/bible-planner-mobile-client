@@ -1,5 +1,6 @@
 package com.quare.bibleplanner.viewmodel
 
+import com.quare.bibleplanner.core.model.plan.PlanDayLocationModel
 import com.quare.bibleplanner.core.model.route.AddNotesFreeWarningNavRoute
 import com.quare.bibleplanner.core.model.route.BookDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.ChapterStudyNavRoute
@@ -35,6 +36,7 @@ import com.quare.bibleplanner.feature.chat.presentation.viewmodel.ChatViewModel
 import com.quare.bibleplanner.feature.congrats.presentation.viewmodel.CongratsViewModel
 import com.quare.bibleplanner.feature.contactsupport.presentation.viewmodel.ContactSupportViewModel
 import com.quare.bibleplanner.feature.day.presentation.viewmodel.DayViewModel
+import com.quare.bibleplanner.feature.dayreadingcomplete.presentation.viewmodel.DayReadingCompleteBannerViewModel
 import com.quare.bibleplanner.feature.dayreadingcomplete.presentation.viewmodel.DayReadingCompleteViewModel
 import com.quare.bibleplanner.feature.daystudy.presentation.viewmodel.DayStudyBackgroundGenerationViewModel
 import com.quare.bibleplanner.feature.daystudy.presentation.viewmodel.DayStudyRouteViewModel
@@ -66,6 +68,7 @@ import com.quare.bibleplanner.feature.read.presentation.deletecolor.DeleteHighli
 import com.quare.bibleplanner.feature.read.presentation.listening.ReadListeningViewModel
 import com.quare.bibleplanner.feature.read.presentation.listening.player.ChapterListeningPlayerViewModel
 import com.quare.bibleplanner.feature.readingplan.presentation.viewmodel.ReadingPlanViewModel
+import com.quare.bibleplanner.feature.releasenotes.presentation.viewmodel.ReleaseNotesViewModel
 import com.quare.bibleplanner.feature.studysuggestion.presentation.viewmodel.StudySuggestionViewModel
 import com.quare.bibleplanner.feature.studyunlock.presentation.viewmodel.StudyUnlockViewModel
 import com.quare.bibleplanner.feature.subscriptiondetails.presentation.viewmodel.SubscriptionDetailsViewModel
@@ -295,6 +298,11 @@ object NativeViewModels {
     }
 
     @Throws(Exception::class)
+    fun createReleaseNotes(): ViewModelHolder<ReleaseNotesViewModel> = ViewModelHolder(ReleaseNotesViewModel::class) {
+        KoinPlatform.getKoin().get()
+    }
+
+    @Throws(Exception::class)
     fun createLogin(): ViewModelHolder<LoginViewModel> = ViewModelHolder(LoginViewModel::class) {
         KoinPlatform.getKoin().get()
     }
@@ -327,6 +335,13 @@ object NativeViewModels {
     fun createDayReadingComplete(route: DayReadingCompleteNavRoute): ViewModelHolder<DayReadingCompleteViewModel> =
         ViewModelHolder(DayReadingCompleteViewModel::class) {
             KoinPlatform.getKoin().get { parametersOf(route) }
+        }
+
+    // Why: the banner the reader shows once its plan day is read, for that day.
+    @Throws(Exception::class)
+    fun createDayReadingCompleteBanner(day: PlanDayLocationModel): ViewModelHolder<DayReadingCompleteBannerViewModel> =
+        ViewModelHolder(DayReadingCompleteBannerViewModel::class) {
+            KoinPlatform.getKoin().get { parametersOf(day) }
         }
 
     @Throws(Exception::class)

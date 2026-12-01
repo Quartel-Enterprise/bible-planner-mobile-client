@@ -59,7 +59,7 @@ struct DayReadingCompleteView: View {
     }
 
     /// The label the shared one would build, with each book's id in place of its localized name ("GEN 1-3, MRK 1").
-    private static func fallbackReadingLabel(_ state: DayReadingCompleteUiStateLoaded) -> String {
+    static func fallbackReadingLabel(_ state: DayReadingCompleteUiStateLoaded) -> String {
         state.passages.map { passage -> String in
             guard let ranges = passage.chapterRanges, !ranges.isEmpty else { return passage.bookId.name }
             return "\(passage.bookId.name) \(ranges)"
@@ -68,7 +68,7 @@ struct DayReadingCompleteView: View {
     }
 
     /// The passages by book and chapters, which a read state changing inside them keeps.
-    private static func passageKeys(_ state: DayReadingCompleteUiStateLoaded) -> [String] {
+    static func passageKeys(_ state: DayReadingCompleteUiStateLoaded) -> [String] {
         state.passages.map { "\($0.bookId.name) \($0.chapterRanges ?? "")" }
     }
 }

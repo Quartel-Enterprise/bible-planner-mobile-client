@@ -5,6 +5,10 @@ import UIKit
 /// Draws the shared back stack without Compose: each page of `NativeRootState` in a navigation stack, the main route
 /// as the tab bar, and the sheet and dialog routes presented over them by their own `NativeSheetScreen`s.
 ///
+/// Over the pages it draws what the Compose root draws over its screens: the snackbar every screen sends its messages
+/// to, kept above the tab bar or the screen's bottom bar, and the card that follows the day studies generating in the
+/// background.
+///
 /// The shared `AppBackStack` stays the source of truth: the stack only follows its state, and a back swipe that pops
 /// a page tells `NativeRootNavigation`, whose next state then matches the stack again. Each screen keeps its
 /// ViewModel until its entry leaves the back stack, as the Compose entry's `ViewModelStore` does.
@@ -13,6 +17,9 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
     private let navigation: NativeRootNavigation
     private let session = NativeAppSession()
     private let stack = UINavigationController()
+    private var overlays: NativeRootOverlays?
+    private let snackbar = NativeRootSnackbarModel()
+    private var snackbarController: UIViewController?
     /// Built with the main page, so a root torn down before its first page never builds the main ViewModel nor
     /// tracks a tab.
     private var tabsModel: NativeRootTabsModel?
@@ -53,6 +60,7 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
         stack.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(stack.view)
         stack.didMove(toParent: self)
+        addOverlays()
         observeLifecycle()
         watches = [
             navigation.readingFractionWatcher.observe { [weak self] fraction in
@@ -65,6 +73,9 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
             },
             navigation.stateWatcher.observe { [weak self] state in self?.render(state) },
         ]
+        if let overlays {
+            watches.append(overlays.snackbarWatcher.observe { [weak self] message in self?.snackbar.enqueue(message) })
+        }
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -78,6 +89,7 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        layoutOverlays()
         // RootAppNavDisplay's rule: wider than 700 points once the horizontal safe area is left out.
         let width = view.bounds.width - view.safeAreaInsets.left - view.safeAreaInsets.right
         let isWide = width > 700
@@ -98,6 +110,9 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
         leavingRecords = []
         tabsModel?.clear()
         tabsModel = nil
+        snackbar.clear()
+        overlays?.dispose()
+        overlays = nil
         navigation.dispose()
         session.clear()
     }
@@ -122,6 +137,8 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
         }
         entries.forEach { entry in _ = record(for: entry, isWide: state.isWide) }
         renderPages(state)
+        // The page on top decides how high the snackbar and the card sit.
+        view.setNeedsLayout()
         // After the pages, so a leaving page waits for their transition, and before the overlays, so a sheet that
         // replaces another one is presented once the leaving one started sliding away, not over it, where the leaving
         // sheet's dismissal (from its presenting controller) would take the new one with it.
@@ -133,6 +150,7 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
         let id = ObjectIdentifier(entry)
         if let record = records[id] { return record }
         let record = RootEntryRecord(entry: entry, isWide: isWide)
+        record.onBottomOverlayHeightChange = { [weak self] in self?.view.setNeedsLayout() }
         if record.screen == nil, !entry.isMain {
             dlog("No SwiftUI screen for \(entry.routeName) yet", tag: "NATIVE_ROOT")
         }
@@ -205,6 +223,7 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
         let model = NativeRootTabsModel(screenFactory: screenFactory) { [weak self] tab in
             self?.navigation.onTabSelected(tab: tab.destination)
         }
+        model.onBottomInsetChange = { [weak self] in self?.view.setNeedsLayout() }
         let controller = UIHostingController(rootView: NativeRootTabsView(model: model))
         tabsModel = model
         tabsController = controller
@@ -272,6 +291,99 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
         let leaving = leavingRecords
         leavingRecords = []
         leaving.forEach { $0.screen?.dispose() }
+    }
+
+    // MARK: Overlays
+
+    /// The card and the snackbar sit over the pages, under the sheets the root presents, as in the Compose root. Each
+    /// view only takes the room its content reports, so the screens below keep their taps.
+    private func addOverlays() {
+        let overlays = NativeRootOverlays(screenFactory: screenFactory) { [weak self] in
+            self?.view.setNeedsLayout()
+        }
+        self.overlays = overlays
+        embedOverlay(overlays.card.viewController)
+        snackbar.onLayoutChange = { [weak self] in self?.view.setNeedsLayout() }
+        let snackbarController = UIHostingController(rootView: NativeRootSnackbarView(model: snackbar))
+        snackbarController.view.backgroundColor = .clear
+        snackbarController.safeAreaRegions = []
+        embedOverlay(snackbarController)
+        self.snackbarController = snackbarController
+    }
+
+    private func embedOverlay(_ controller: UIViewController) {
+        addChild(controller)
+        controller.view.isHidden = true
+        view.addSubview(controller.view)
+        controller.didMove(toParent: self)
+    }
+
+    /// How far from the bottom edge the snackbar and the narrow card stay: above the tab bar on the main page, above
+    /// the bar of the screen on top (the reader's, the chat's composer), and above the home indicator.
+    private var overlayBottomInset: CGFloat {
+        let covered: CGFloat
+        if let top = pages.last {
+            covered = top.main.entry.isMain ? tabsModel?.bottomInset ?? 0 : top.bottomOverlayHeight
+        } else {
+            covered = 0
+        }
+        return max(view.safeAreaInsets.bottom, covered)
+    }
+
+    private func layoutOverlays() {
+        guard let overlays else { return }
+        let bounds = view.bounds
+        let safeArea = view.safeAreaInsets
+        let bottomInset = overlayBottomInset
+        let isRightToLeft = view.effectiveUserInterfaceLayoutDirection == .rightToLeft
+
+        // The card goes where the shared one does (`DayStudyBackgroundCardLayout`): bottom trailing on wide windows,
+        // across the width above the tab bar on narrow ones.
+        let cardView = overlays.card.viewController.view!
+        let cardHost = overlays.cardHost
+        cardView.isHidden = !cardHost.isHosted
+        if cardHost.isHosted {
+            let layout = DayStudyBackgroundCardLayout.shared
+            // At least a point until SwiftUI reports its height, so the hosted view is laid out to measure.
+            let height = max(CGFloat(cardHost.heightPoints), 1)
+            var frame: CGRect
+            if isWide {
+                let edge = CGFloat(layout.WIDE_EDGE_PADDING_DP)
+                let width = min(CGFloat(layout.WIDE_CARD_WIDTH_DP), bounds.width - safeArea.left - safeArea.right - 2 * edge)
+                frame = CGRect(
+                    x: bounds.width - safeArea.right - edge - width,
+                    y: bounds.height - safeArea.bottom - edge - height,
+                    width: width,
+                    height: height
+                )
+                if isRightToLeft {
+                    frame.origin.x = bounds.width - frame.maxX
+                }
+            } else {
+                let horizontal = CGFloat(layout.NARROW_HORIZONTAL_PADDING_DP)
+                frame = CGRect(
+                    x: safeArea.left + horizontal,
+                    y: bounds.height - bottomInset - CGFloat(layout.NARROW_BOTTOM_PADDING_DP) - height,
+                    width: bounds.width - safeArea.left - safeArea.right - 2 * horizontal,
+                    height: height
+                )
+            }
+            cardView.frame = frame
+        }
+
+        guard let snackbarView = snackbarController?.view else { return }
+        snackbarView.isHidden = !snackbar.isHosted
+        if snackbar.isHosted {
+            let margin: CGFloat = 12
+            let width = min(bounds.width - safeArea.left - safeArea.right - 2 * margin, 600)
+            let height = max(snackbar.height, 1)
+            snackbarView.frame = CGRect(
+                x: safeArea.left + (bounds.width - safeArea.left - safeArea.right - width) / 2,
+                y: bounds.height - bottomInset - margin - height,
+                width: width,
+                height: height
+            )
+        }
     }
 
     // MARK: Back swipe

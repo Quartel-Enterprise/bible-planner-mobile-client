@@ -61,6 +61,10 @@ final class NativeRootTabsModel {
     @ObservationIgnored private let screenFactory: NativeScreenFactory
     @ObservationIgnored private let onTabShown: (RootTab) -> Void
     @ObservationIgnored private var screens: [RootTab: any NativeScreen] = [:]
+    /// How far each tab's bottom is covered by the tab bar and the home indicator, in points.
+    @ObservationIgnored private var bottomInsets: [RootTab: CGFloat] = [:]
+    /// Runs when the shown tab's bottom inset changes, so the root moves its snackbar and card above the tab bar.
+    @ObservationIgnored var onBottomInsetChange: (() -> Void)?
 
     init(screenFactory: NativeScreenFactory, onTabShown: @escaping (RootTab) -> Void) {
         self.screenFactory = screenFactory
@@ -96,6 +100,20 @@ final class NativeRootTabsModel {
         return screen
     }
 
+    /// The shown tab's bottom inset: the tab bar's height on narrow windows, only the home indicator where the tabs
+    /// sit at the top.
+    var bottomInset: CGFloat {
+        bottomInsets[selected] ?? 0
+    }
+
+    func reportBottomInset(_ inset: CGFloat, for tab: RootTab) {
+        guard bottomInsets[tab] != inset else { return }
+        bottomInsets[tab] = inset
+        if tab == selected {
+            onBottomInsetChange?()
+        }
+    }
+
     func clear() {
         screens.values.forEach { $0.dispose() }
         screens = [:]
@@ -106,6 +124,7 @@ final class NativeRootTabsModel {
         guard tab != selected else { return }
         selected = tab
         onTabShown(tab)
+        onBottomInsetChange?()
     }
 }
 
@@ -126,8 +145,17 @@ struct NativeRootTabsView: View {
 
     private func tab(_ tab: RootTab, strings: NativeRootText) -> some TabContent<RootTab> {
         SwiftUI.Tab(strings.tabTitle(tab), systemImage: tab.symbol, value: tab) {
-            NativeTabScreenView(tab: tab, model: model)
+            ZStack {
+                // The tab's safe area ends above the tab bar, which the root's snackbar and card stay above.
+                GeometryReader { proxy in
+                    Color.clear.onChange(of: proxy.safeAreaInsets.bottom, initial: true) { _, inset in
+                        model.reportBottomInset(inset, for: tab)
+                    }
+                }
                 .ignoresSafeArea()
+                NativeTabScreenView(tab: tab, model: model)
+                    .ignoresSafeArea()
+            }
         }
     }
 

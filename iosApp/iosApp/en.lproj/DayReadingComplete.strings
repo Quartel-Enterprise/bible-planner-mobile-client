@@ -18,3 +18,9 @@
 "offline_message" = "You’re offline right now, so the study can’t be generated.";
 "never_show" = "Don’t Show Again";
 "never_show_confirmation" = "You won’t see this suggestion anymore. You can turn it back on in Profile › Preferences.";
+
+/* The banner over the reader once a plan day's reading is complete. */
+"banner_title_today" = "Today’s reading complete · %@";
+"banner_title_other_day" = "Reading for %@ complete";
+"banner_cta_subscribe" = "Daily study is Pro · Subscribe";
+"banner_dismiss" = "Dismiss";

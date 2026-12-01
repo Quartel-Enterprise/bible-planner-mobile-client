@@ -1,15 +1,17 @@
 import Shared
 import SwiftUI
 
+/// A version with its date, tag and changes; a released one opens its GitHub release when tapped.
 struct ReleaseNoteCard: View {
-    let note: ReleaseNotesNativeNote
-    let colors: ReleaseNotesNativeColors
+    let note: VisibleReleaseNote
+    let strings: ReleaseNotesText
     let onOpen: () -> Void
 
     var body: some View {
-        if note.isClickable {
+        if note.type.isClickable {
             Button(action: onOpen) { card }
                 .buttonStyle(.plain)
+                .accessibilityHint(strings.text("view_all_github"))
         } else {
             card
         }
@@ -19,27 +21,28 @@ struct ReleaseNoteCard: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(note.version)
+                    Text(note.note.version)
                         .font(.title2.bold())
-                        .foregroundStyle(Color(kotlinArgb: colors.onCardArgb))
-                    if let dateText = note.dateText {
-                        Text(dateText)
+                        .foregroundStyle(.primary)
+                    if let date = note.note.dateRepresentation {
+                        Text(strings.dates.dateRepresentation(date))
                             .font(.caption)
-                            .foregroundStyle(Color(kotlinArgb: colors.onCardVariantArgb))
+                            .foregroundStyle(.secondary)
                     }
                 }
                 Spacer()
-                if let tag = note.tag {
-                    tagLabel(tag)
+                if let tag = strings.tag(note.type) {
+                    tagLabel(tag, isUpcoming: note.type.name == "UPCOMING")
                 }
             }
             VStack(alignment: .leading, spacing: 8) {
-                ForEach(Array(note.changes.enumerated()), id: \.offset) { _, change in
+                ForEach(Array(note.note.changes.enumerated()), id: \.offset) { _, change in
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text("•")
-                            .foregroundStyle(Color(kotlinArgb: colors.primaryArgb))
+                        Text(verbatim: "•")
+                            .foregroundStyle(.tint)
+                            .accessibilityHidden(true)
                         Text(change)
-                            .foregroundStyle(Color(kotlinArgb: colors.onCardVariantArgb))
+                            .foregroundStyle(.secondary)
                     }
                     .font(.callout)
                 }
@@ -47,16 +50,17 @@ struct ReleaseNoteCard: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(kotlinArgb: colors.cardArgb), in: RoundedRectangle(cornerRadius: 12))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
         .contentShape(RoundedRectangle(cornerRadius: 12))
     }
 
-    private func tagLabel(_ tag: ReleaseNotesNativeTag) -> some View {
-        Text(tag.text)
+    private func tagLabel(_ text: String, isUpcoming: Bool) -> some View {
+        let color: Color = isUpcoming ? .orange : .accentColor
+        return Text(text)
             .font(.caption2.bold())
-            .foregroundStyle(Color(kotlinArgb: tag.contentArgb))
+            .foregroundStyle(color)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(Color(kotlinArgb: tag.backgroundArgb), in: RoundedRectangle(cornerRadius: 4))
+            .background(color.opacity(0.15), in: RoundedRectangle(cornerRadius: 4))
     }
 }

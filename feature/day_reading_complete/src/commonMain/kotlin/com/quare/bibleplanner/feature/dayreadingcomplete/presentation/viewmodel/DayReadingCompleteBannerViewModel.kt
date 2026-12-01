@@ -11,6 +11,7 @@ import com.quare.bibleplanner.core.model.route.LoginWarningNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallEntrySource
 import com.quare.bibleplanner.core.model.route.PaywallNavRoute
 import com.quare.bibleplanner.core.model.route.toDayStudyNavRoute
+import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.core.studyunlock.domain.store.StudyUnlockResultStore
@@ -31,7 +32,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import software.quare.connectivity.IsConnected
 
-internal class DayReadingCompleteBannerViewModel(
+class DayReadingCompleteBannerViewModel internal constructor(
     private val day: PlanDayLocationModel,
     private val observeAuthenticatedUserId: ObserveAuthenticatedUserId,
     private val isConnected: IsConnected,
@@ -47,6 +48,11 @@ internal class DayReadingCompleteBannerViewModel(
 
     val uiAction: SharedFlow<DayReadingCompleteBannerUiAction>
         field = MutableSharedFlow<DayReadingCompleteBannerUiAction>(extraBufferCapacity = 1)
+
+    // Why: Swift can't collect a Flow; the SwiftUI reader observes the banner through these, built only when it asks.
+    val stateWatcher: FlowWatcher<DayReadingCompleteUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
+
+    val actionWatcher: FlowWatcher<DayReadingCompleteBannerUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     private var passages: List<PassageModel> = emptyList()
     private var rewardedReadingLabel = ""
