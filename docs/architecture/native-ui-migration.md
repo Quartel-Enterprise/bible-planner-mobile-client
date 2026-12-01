@@ -89,7 +89,8 @@ Shared repositories for what Bible Planner and Blitz Split have in common come a
 
 Calf and compose-shimmer, which draw the Compose UI's adaptive iOS components and its loading shimmer, publish no macOS
 artifacts, so the macOS target can't compile a module that names them in common code. Only `:ui:component`'s `calfMain`
-(Android, iOS, the JVM and the web) names them, behind `expect` seams the features call instead:
+(Android, iOS, the JVM and the web) and the `iosMain` below it (`AppSwitch`, `PlatformAlertDialog`) name them, behind
+`expect` seams the features call instead:
 `AppCircularProgressIndicator` and `AppSlider` (`ui.component.adaptive`), the picker states
 (`rememberAppDatePickerState`, `rememberAppDateRangePickerState`, `rememberAppTimePickerState`) that
 `DatePickerDialogContent`, `DateRangePickerDialogContent` and `TimePickerDialogContent` draw, `AppAdaptiveNavigationBar`

@@ -14,7 +14,8 @@ kotlin {
 
     sourceSets {
         /*
-         * Why: Calf and compose-shimmer publish only for these targets, so only this source set names them: the
+         * Why: Calf and compose-shimmer publish only for these targets, so only this source set (and iosMain below
+         * it, for AppSwitch and PlatformAlertDialog) names them: the
          * components wrap them behind an expect (AppCircularProgressIndicator, AppSlider, the picker states,
          * AppAdaptiveNavigationBar, AppDropdownMenu, Modifier.shimmer), which a target they don't publish for
          * implements on its own.
