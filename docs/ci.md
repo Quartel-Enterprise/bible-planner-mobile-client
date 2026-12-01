@@ -499,16 +499,28 @@ compiling from linking. To measure the link again, run the task on its own with 
 ## React web app
 
 `web.yml` checks the React app in `web/` (see
-[native UI migration](architecture/native-ui-migration.md#the-react-web-app)): it builds the shared JS
-library with `./gradlew :shared:jsBrowserProductionLibraryDistribution`, then runs `npm ci`, lint,
-the typecheck, the Vitest tests and `vite build`. `web/package.json` depends on the library's build
-folder (`file:`), so the Gradle build has to come first. Any Kotlin change can change the library or
+[native UI migration](architecture/native-ui-migration.md#the-react-web-app)): it builds the site
+the way `web-site.yml` publishes it, with `scripts/build_web_site.sh` (the shared JS library with
+`./gradlew :shared:jsBrowserProductionLibraryDistribution`, then `npm ci` and `npm run build`, which
+typechecks before `vite build`), then runs lint and the Vitest tests. `web/package.json` depends on
+the library's build folder (`file:`), so the Gradle build has to come first. Any Kotlin change can change the library or
 its TypeScript definitions, so it runs on changes to the shared modules and the build as well as
 `web/`, and skips Markdown-only ones. It is not a required check; `merge-when-green` waits for it.
 Its job keeps the default cache switch (it writes on `main`, reads on pull requests) rather than
 `GRADLE_CACHE_READ_ONLY`, which is for jobs that barely use Gradle: it compiles every module's js
 target, which no other job's entry holds, so its own entry on `main` is what spares pull requests a
 cold build.
+
+`web-site.yml` builds the public website from `web/`: it runs only by hand (`workflow_dispatch`), in
+the `Production` environment, whose approval guards the `LOCAL_PROPERTIES` secret it writes to
+`local.properties` (BuildKonfig bakes those keys into the shared library). It calls
+`scripts/build_web_site.sh`, which builds the library, then `npm ci` and `npm run build`, and uploads
+`web/dist` as the `web-site` artifact. It deploys nothing: the site is published by uploading the
+artifact's files to the static host. `index.html` loads the hashed bundles in `assets/`, which a
+host can cache for good, and the library fetches its `composeResources/` files with relative URLs,
+so the site is served from the domain's root. The app never changes the URL, so it needs no
+rewrite of other paths to `index.html`. It reads `GRADLE_CACHE_READ_ONLY`: it builds the same js
+targets as `web.yml`'s job, whose entry on `main` it restores, and runs too rarely to earn its own.
 
 ## Adding a workflow
 

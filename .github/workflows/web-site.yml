@@ -1,0 +1,60 @@
+name: web-site
+
+# Builds the public website from the React app in web/ (scripts/build_web_site.sh) with the
+# production keys, and uploads it as the web-site artifact. It deploys nothing: whoever publishes
+# the site downloads the artifact and uploads its files to the static host, as the Compose web
+# app's build (webApp/build/dist/wasmJs/productionExecutable) was uploaded before.
+# Run it by hand from the Actions tab; the Production environment asks for its approval.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the site
+    runs-on: ubuntu-latest
+    # local.properties, with the keys BuildKonfig bakes into the shared library, lives only here.
+    environment: Production
+    # Reads main's Gradle cache without writing an entry of its own: it compiles the same js
+    # targets as web.yml's job, whose entry on main is the useful one.
+    env:
+      GRADLE_CACHE_READ_ONLY: true
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Setup Gradle
+        uses: ./.github/actions/gradle
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Decode local properties
+        env:
+          LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
+        run: printf '%s\n' "$LOCAL_PROPERTIES" > local.properties
+
+      - name: Build the site
+        run: ./scripts/build_web_site.sh
+
+      - name: Upload the site
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-site
+          path: web/dist/
+          if-no-files-found: error
+          retention-days: 30
