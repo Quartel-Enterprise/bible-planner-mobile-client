@@ -15,6 +15,7 @@ import com.quare.bibleplanner.di.androidModule
 import com.quare.bibleplanner.di.initializeKoin
 import com.quare.bibleplanner.feature.applanguage.di.androidAppLanguageModule
 import com.quare.bibleplanner.feature.login.di.androidLoginModule
+import com.quare.bibleplanner.nativeui.AndroidAppRoot
 import com.quare.bibleplanner.nativeui.AndroidNativeEntryProvider
 import com.quare.bibleplanner.notification.AndroidNotificationStringProvider
 import com.quare.bibleplanner.notification.NotificationStringProvider
@@ -30,6 +31,7 @@ class MainApplication :
     private val mainApplicationModule = module {
         singleOf(::AndroidNotificationStringProvider).bind<NotificationStringProvider>()
         single<RequiredNativeEntryProvider> { AndroidNativeEntryProvider(loadNativeEntryFactories()) }
+        single<NativeAppRoot> { AndroidAppRoot(nativeEntries = get()) }
     }
 
     override val workManagerConfiguration: Configuration = Configuration.Builder().build()

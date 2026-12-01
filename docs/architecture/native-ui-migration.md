@@ -59,7 +59,7 @@ platform after each one.
      The convention plugin fails the build when that file is missing or lists no factory from the module's own package.
    - `:androidApp` binds a `RequiredNativeEntryProvider` (`:core:navigation`) that asks the factories
      `ServiceLoader` finds and fails for a key none of them draws. Every route and main tab has a native screen, so
-     `RootAppNavDisplay` draws only these entries and never builds the shared ones on Android. iOS and the web bind
+     the native root (see step 4) draws only these entries and never builds the shared ones on Android. iOS and the web bind
      a `NativeEntryProvider` instead (or nothing), which `RootAppNavDisplay` asks first before falling back to the
      shared entry, until step 4. It is a Koin binding rather than a parameter, so the shared end-to-end flows, whose
      Koin graph binds neither, keep driving the shared screens through `MainActivity`. The shared ViewModel
@@ -94,6 +94,16 @@ platform after each one.
    removes it: what the shared root still provides (`LocalIsWideLayout`, `LocalSharedTransitionScope`, the sheet
    exit animation, the bottom overlay reservation) and `TrackedViewModel` stay in `:ui:utils` until the Android
    root is native.
+   Android then gets its own root: `:androidApp` binds `NativeAppRoot` (`:shared` `androidMain`), which
+   `MainActivity` draws in place of `AppRoot` (the shared end-to-end flows, which don't bind it, keep `AppRoot`).
+   `AndroidAppRoot` follows the theme, language and foreground through `AppViewModel` as `AppRoot` does, and draws
+   the native entries through `AndroidRootNavDisplay` (`android/navigation`), the native take on
+   `RootAppNavDisplay`: it follows the `Navigator`, tracks destinations, keeps the stack across recreation, lays the
+   entries out with its own sheet, study panel and verse selection scenes, shows `AppSnackbarController`'s messages,
+   and still provides the `:ui:utils` locals the screens read. Its scenes are copies of `:core:navigation`'s, which
+   leave with the Compose root. The colors still come from `:ui:theme`'s `AppTheme`, and the day study background
+   card, the in-app update download overlay and the pending Bible updates prompt are still the shared composables,
+   drawn below and above the snackbar as before, until they get native versions.
    On iOS it starts with a SwiftUI root that draws the shared back stack without Compose, the default now, with the
    Compose root still selectable for one release (see [The SwiftUI root](#the-swiftui-root)).
 

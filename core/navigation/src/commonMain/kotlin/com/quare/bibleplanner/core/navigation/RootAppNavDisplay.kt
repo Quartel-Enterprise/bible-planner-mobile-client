@@ -189,16 +189,12 @@ private fun DayStudyBackgroundOverlay(isWide: Boolean) {
 }
 
 /*
- * Why: an app that binds RequiredNativeEntryProvider draws every route natively, so the shared entries are never
- * built; the others ask their NativeEntryProvider first and fall back to them.
+ * Why: Android draws its own root (AndroidRootNavDisplay), so this one only runs on iOS, the web and in the shared
+ * end-to-end flows, which ask their NativeEntryProvider first and fall back to the shared entries.
  */
 @Composable
 private fun SharedTransitionScope.rootEntryProvider(): (NavKey) -> NavEntry<NavKey> {
     val koin = getKoin()
-    val requiredNativeEntries = remember(koin) { koin.getOrNull<RequiredNativeEntryProvider>() }
-    if (requiredNativeEntries != null) {
-        return remember(requiredNativeEntries) { requiredNativeEntries::entryFor }
-    }
     val mainTabEntries = remember(this, koin) {
         RootMainTabEntries(
             sharedTransitionScope = this,

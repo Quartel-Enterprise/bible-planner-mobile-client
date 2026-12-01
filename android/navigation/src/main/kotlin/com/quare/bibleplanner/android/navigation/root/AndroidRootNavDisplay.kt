@@ -1,0 +1,252 @@
+package com.quare.bibleplanner.android.navigation.root
+
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.isBackPressed
+import androidx.compose.ui.input.pointer.isForwardPressed
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.scene.DialogSceneStrategy
+import androidx.navigation3.ui.NavDisplay
+import androidx.navigationevent.DirectNavigationEventInput
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import androidx.navigationevent.compose.NavigationForwardHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
+import com.quare.bibleplanner.android.navigation.root.strategy.SheetSceneStrategy
+import com.quare.bibleplanner.android.navigation.root.strategy.StudyPanelSceneStrategy
+import com.quare.bibleplanner.android.navigation.root.strategy.VerseSelectionSceneStrategy
+import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.model.navigation.AppBackStack
+import com.quare.bibleplanner.core.model.route.MainNavRoute
+import com.quare.bibleplanner.core.model.route.navigationSavedStateConfiguration
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarController
+import com.quare.bibleplanner.core.presentation.snackbar.resolveText
+import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackDestination
+import com.quare.bibleplanner.ui.utils.LocalIsWideLayout
+import com.quare.bibleplanner.ui.utils.LocalSnackbarHostState
+import com.quare.bibleplanner.ui.utils.bottomPadding
+import com.quare.bibleplanner.ui.utils.mainContentBottomInsetPx
+import com.quare.bibleplanner.ui.utils.transition.LocalSharedTransitionScope
+import com.quare.bibleplanner.ui.utils.transition.rememberNavigationTransitions
+import org.koin.compose.koinInject
+
+// Why: the width the day or the reader needs before its study opens beside it instead of over it.
+private val studyPanelMinWidth = 700.dp
+
+/*
+ * Why: the native Android host of the shared back stack, which replaces RootAppNavDisplay on Android: it follows the
+ * Navigator's commands, tracks each destination, keeps the stack across activity recreation, lays the entries out as
+ * sheets, dialogs and the wide study and verse selection panes, and shows the app's snackbar. The screens come from
+ * entryFor, the native entries, and what sits over them (the study and update cards) from the two overlay slots, drawn
+ * below and above the snackbar as RootAppNavDisplay draws them.
+ */
+@Composable
+fun AndroidRootNavDisplay(
+    entryFor: (NavKey) -> NavEntry<NavKey>,
+    readingFraction: Float,
+    readingFractionRange: ClosedFloatingPointRange<Float>,
+    onReadingFractionCommit: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    overlaysBelowSnackbar: @Composable BoxScope.(isWide: Boolean, bottomInsetPx: () -> Float) -> Unit = { _, _ -> },
+    overlaysAboveSnackbar: @Composable BoxScope.(isWide: Boolean, bottomInsetPx: () -> Float) -> Unit = { _, _ -> },
+) {
+    val appBackStack = koinInject<AppBackStack>()
+    val savedBackStack = rememberNavBackStack(navigationSavedStateConfiguration, MainNavRoute)
+    SavedBackStackEffect(
+        appBackStack = appBackStack,
+        savedBackStack = savedBackStack,
+    )
+    val backStack by appBackStack.entries.collectAsState()
+    val canNavigateForward by appBackStack.canNavigateForward.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    // Why: the remembered study panel strategy keeps calling the latest commit, not the first one it was built with.
+    val currentOnReadingFractionCommit by rememberUpdatedState(onReadingFractionCommit)
+    TrackDestinationEffect(backStack.lastOrNull())
+    AppSnackbarEffect(snackbarHostState)
+    NavigationForwardHandler(
+        state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
+        isForwardEnabled = canNavigateForward,
+        onForwardCompleted = appBackStack::navigateForward,
+    )
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .mouseBackForwardNavigation(),
+    ) {
+        val isWide = maxWidth > studyPanelMinWidth
+        val displayBackStack = rememberDisplayBackStack(
+            isWide = isWide,
+            backStack = backStack,
+            appBackStack = appBackStack,
+        )
+        // Why: after rememberDisplayBackStack, so the stack knows this window's width before a command runs.
+        NavigationCommandCollector(appBackStack)
+        val displayedEntryCount = displayBackStack.size
+        /*
+         * Why: NavDisplay calls back once per entry the scene leaves, and navigateBack already pops the study with
+         * the entry beside it, so the later calls must pop nothing. The size is read from the StateFlow because the
+         * collected state only catches up after these synchronous calls.
+         */
+        val onNavigateBack: () -> Unit = {
+            if (appBackStack.entries.value.size >= displayedEntryCount) {
+                appBackStack.navigateBack()
+            }
+        }
+        val navigationTransitions = rememberNavigationTransitions()
+        val bottomInsetPx = mainContentBottomInsetPx()
+        CompositionLocalProvider(
+            LocalSnackbarHostState provides snackbarHostState,
+            LocalIsWideLayout provides isWide,
+        ) {
+            SharedTransitionLayout {
+                CompositionLocalProvider(LocalSharedTransitionScope provides this) {
+                    NavDisplay(
+                        backStack = displayBackStack,
+                        onBack = onNavigateBack,
+                        sceneStrategies = listOf(
+                            SheetSceneStrategy(),
+                            DialogSceneStrategy(),
+                            remember(isWide, readingFraction, readingFractionRange) {
+                                StudyPanelSceneStrategy(
+                                    isWide = isWide,
+                                    readingFraction = readingFraction,
+                                    readingFractionRange = readingFractionRange,
+                                    onReadingFractionCommit = { fraction -> currentOnReadingFractionCommit(fraction) },
+                                )
+                            },
+                            remember(isWide) { VerseSelectionSceneStrategy(isWide = isWide) },
+                        ),
+                        sharedTransitionScope = this@SharedTransitionLayout,
+                        transitionSpec = { navigationTransitions.createForwardTransition(scope = this) },
+                        popTransitionSpec = { navigationTransitions.createBackwardTransition(scope = this) },
+                        predictivePopTransitionSpec = { swipeEdge ->
+                            navigationTransitions.createPredictiveBackTransition(
+                                scope = this,
+                                swipeEdge = swipeEdge,
+                            )
+                        },
+                        entryDecorators = listOf(
+                            rememberSaveableStateHolderNavEntryDecorator(),
+                            rememberViewModelStoreNavEntryDecorator(),
+                        ),
+                        entryProvider = entryFor,
+                    )
+                }
+            }
+            overlaysBelowSnackbar(this@BoxWithConstraints, isWide, bottomInsetPx)
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .bottomPadding(heightPx = bottomInsetPx),
+            )
+            overlaysAboveSnackbar(this@BoxWithConstraints, isWide, bottomInsetPx)
+        }
+    }
+}
+
+@Composable
+private fun TrackDestinationEffect(currentNavKey: NavKey?) {
+    val trackDestination = koinInject<TrackDestination>()
+    LaunchedEffect(currentNavKey) {
+        currentNavKey?.let(trackDestination::invoke)
+    }
+}
+
+/*
+ * Why: collect, not ActionCollector's collectLatest, so a new message waits for the one showing instead of cancelling
+ * it, as AppSnackbarController's queue promises.
+ */
+@Composable
+private fun AppSnackbarEffect(snackbarHostState: SnackbarHostState) {
+    val appSnackbarController = koinInject<AppSnackbarController>()
+    LaunchedEffect(appSnackbarController, snackbarHostState) {
+        appSnackbarController.messages.collect { message ->
+            snackbarHostState.showSnackbar(
+                message = message.resolveText(),
+                withDismissAction = message.isDismissible,
+            )
+        }
+    }
+}
+
+@Composable
+private fun NavigationCommandCollector(appBackStack: AppBackStack) {
+    val navigator = koinInject<Navigator>()
+    LaunchedEffect(appBackStack, navigator) {
+        appBackStack.follow(navigator.commands)
+    }
+}
+
+/*
+ * Why: the shared back stack is a process-wide single, so each new composition starts from its own saved routes: a
+ * recreated activity gets its screens back, and a fresh one (even in a process that is still alive, such as one kept
+ * by the audio service) starts from MainNavRoute.
+ */
+@Composable
+private fun SavedBackStackEffect(
+    appBackStack: AppBackStack,
+    savedBackStack: MutableList<NavKey>,
+) {
+    // Why: restored during composition so the first frame already draws the saved screen.
+    remember(appBackStack, savedBackStack) {
+        appBackStack.restore(savedBackStack.toList())
+    }
+    LaunchedEffect(appBackStack, savedBackStack) {
+        appBackStack.entries.collect { routes ->
+            if (savedBackStack.toList() != routes) {
+                savedBackStack.clear()
+                savedBackStack.addAll(routes)
+            }
+        }
+    }
+}
+
+// Why: a mouse's back and forward buttons move through the stack, as on a desktop or a Chromebook.
+@Composable
+private fun Modifier.mouseBackForwardNavigation(): Modifier {
+    val dispatcherOwner = LocalNavigationEventDispatcherOwner.current
+    val navigationInput = remember { DirectNavigationEventInput() }
+    DisposableEffect(dispatcherOwner, navigationInput) {
+        val dispatcher = dispatcherOwner?.navigationEventDispatcher
+        dispatcher?.addInput(navigationInput)
+        onDispose { dispatcher?.removeInput(navigationInput) }
+    }
+    return pointerInput(dispatcherOwner) {
+        if (dispatcherOwner == null) return@pointerInput
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                if (event.type == PointerEventType.Press) {
+                    if (event.buttons.isBackPressed) {
+                        navigationInput.backCompleted()
+                    } else if (event.buttons.isForwardPressed) {
+                        navigationInput.forwardCompleted()
+                    }
+                }
+            }
+        }
+    }
+}
