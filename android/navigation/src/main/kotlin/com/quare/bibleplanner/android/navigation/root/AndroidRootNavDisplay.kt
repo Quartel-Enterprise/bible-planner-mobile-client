@@ -79,7 +79,6 @@ fun AndroidRootNavDisplay(
     val canNavigateForward by appBackStack.canNavigateForward.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     TrackDestinationEffect(backStack.lastOrNull())
-    NavigationCommandCollector(appBackStack)
     AppSnackbarEffect(snackbarHostState)
     NavigationForwardHandler(
         state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
@@ -97,6 +96,8 @@ fun AndroidRootNavDisplay(
             backStack = backStack,
             appBackStack = appBackStack,
         )
+        // Why: after rememberDisplayBackStack, so the stack knows this window's width before a command runs.
+        NavigationCommandCollector(appBackStack)
         val displayedEntryCount = displayBackStack.size
         /*
          * Why: NavDisplay calls back once per entry the scene leaves, and navigateBack already pops the study with

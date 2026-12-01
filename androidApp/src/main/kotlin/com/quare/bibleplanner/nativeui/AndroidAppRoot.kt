@@ -105,7 +105,12 @@ internal class AndroidAppRoot(
             readingFractionRange = readingFractionRange,
             onReadingFractionCommit = dayStudyPanelViewModel::onReadingFractionChanged,
             modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
-            overlays = { isWide, bottomInsetPx -> RootCardsOverlay(isWide, bottomInsetPx) },
+            overlays = { isWide, bottomInsetPx ->
+                RootCardsOverlay(
+                    isWide = isWide,
+                    bottomInsetPx = bottomInsetPx,
+                )
+            },
         )
     }
 

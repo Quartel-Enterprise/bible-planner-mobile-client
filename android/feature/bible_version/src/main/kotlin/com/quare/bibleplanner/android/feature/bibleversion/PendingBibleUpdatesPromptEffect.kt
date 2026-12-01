@@ -20,7 +20,7 @@ fun PendingBibleUpdatesPromptEffect() {
     val shouldShowBibleUpdatePrompt = koinInject<ShouldShowBibleUpdatePromptUseCase>()
     val navigator = koinInject<Navigator>()
     var hasChecked by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(hasChecked) {
+    LaunchedEffect(Unit) {
         if (hasChecked) return@LaunchedEffect
         val shouldPrompt = shouldShowBibleUpdatePrompt()
         hasChecked = true
