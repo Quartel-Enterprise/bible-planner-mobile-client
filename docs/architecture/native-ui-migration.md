@@ -578,8 +578,8 @@ new key.
 The login sheet signs in without compose-auth on iOS. It sends `LoginUiEvent.SocialLoginClick(provider)`; on
 Android and iOS the sign-in starter answers `IN_UI`, so the `LoginViewModel` sends
 `LoginUiAction.StartNativeSignIn(provider)`. The SwiftUI sheet (`Login/SocialSignInFlow`) then gets an ID token from
-the system: Sign in with Apple through `ASAuthorizationController`, with a nonce whose hash Apple signs into the token,
-and Google through Google Sign-In (`GIDSignIn`, with the app's `GIDClientID`). It hands the token to
+the system: Sign in with Apple through `ASAuthorizationController` and Google through Google Sign-In (`GIDSignIn`, with
+the app's `GIDClientID`), each with a nonce whose hash the provider signs into the token. It hands the token to
 `IdTokenSignIn` (`:feature:login` `iosMain`, from `NativeSocialSignIn` in `:shared`), which signs in to supabase with
 it, and sends the result back as a `SocialAuthResult`, the app's own `SocialSignInResult` (a cancelled sign-in is
 `ClosedByUser`). The ViewModel closes the sheet as soon as the session arrives, so `LoginScreenModel` keeps the

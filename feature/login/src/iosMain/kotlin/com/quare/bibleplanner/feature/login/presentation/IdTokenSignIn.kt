@@ -17,7 +17,7 @@ import io.github.jan.supabase.exceptions.HttpRequestException
 class IdTokenSignIn internal constructor(
     private val supabaseClient: SupabaseClient,
 ) {
-    // Why: Apple signs a hash of the nonce into the token, and supabase checks it against the raw one.
+    // Why: Apple and Google sign a hash of the nonce into the token, and supabase checks it against the raw one.
     suspend fun signInWithApple(
         idToken: String,
         rawNonce: String,
@@ -30,10 +30,12 @@ class IdTokenSignIn internal constructor(
     suspend fun signInWithGoogle(
         idToken: String,
         accessToken: String,
+        rawNonce: String,
     ): SocialSignInResult = signIn {
         this.idToken = idToken
         provider = Google
         this.accessToken = accessToken
+        nonce = rawNonce
     }
 
     private suspend fun signIn(config: IDToken.Config.() -> Unit): SocialSignInResult = suspendRunCatching {

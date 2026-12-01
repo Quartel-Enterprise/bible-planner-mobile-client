@@ -21,7 +21,8 @@ enum SocialSignInFlow {
                 let token = try await googleToken()
                 result = try await idTokenSignIn.signInWithGoogle(
                     idToken: token.idToken,
-                    accessToken: token.accessToken
+                    accessToken: token.accessToken,
+                    rawNonce: token.rawNonce
                 )
             case nil:
                 result = nil
@@ -38,13 +39,33 @@ enum SocialSignInFlow {
         }
     }
 
-    /// Google Sign-In reads the app's client ID from `GIDClientID` in Info.plist.
+    /// Google Sign-In reads the app's client ID from `GIDClientID` in Info.plist. Without a nonce of ours, Google
+    /// Sign-In puts one of its own in the token, which supabase can't check, so it gets the hash of ours, as Apple does.
     @MainActor
-    private static func googleToken() async throws -> (idToken: String, accessToken: String) {
+    private static func googleToken() async throws -> (idToken: String, accessToken: String, rawNonce: String) {
         guard let presenter = topViewController() else { throw SocialSignInError.noPresenter }
-        let result = try await GIDSignIn.sharedInstance.signIn(withPresenting: presenter)
+        let rawNonce = SignInNonce.random()
+        let result = try await GIDSignIn.sharedInstance.signIn(
+            withPresenting: presenter,
+            hint: nil,
+            additionalScopes: nil,
+            nonce: SignInNonce.hash(rawNonce)
+        )
         guard let idToken = result.user.idToken?.tokenString else { throw SocialSignInError.missingToken }
-        return (idToken, result.user.accessToken.tokenString)
+        return (idToken, result.user.accessToken.tokenString, rawNonce)
+    }
+}
+
+/// The token carries the SHA-256 hash of the nonce, and supabase hashes the raw one to compare them.
+private enum SignInNonce {
+    static func random(length: Int = 32) -> String {
+        let characters = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-._")
+        var generator = SystemRandomNumberGenerator()
+        return String((0..<length).map { _ in characters[Int.random(in: 0..<characters.count, using: &generator)] })
+    }
+
+    static func hash(_ rawNonce: String) -> String {
+        SHA256.hash(data: Data(rawNonce.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 }
 
@@ -63,17 +84,21 @@ private enum SocialSignInError: LocalizedError {
 /// One Sign in with Apple request: Apple signs a hash of the nonce into the token, and supabase checks the raw one.
 private final class AppleSignInRequest: NSObject, ASAuthorizationControllerDelegate,
     ASAuthorizationControllerPresentationContextProviding {
-    private let rawNonce = AppleSignInRequest.randomNonce()
+    private let rawNonce = SignInNonce.random()
     private var continuation: CheckedContinuation<String, Error>?
+    /// Kept until the request ends: the controller only holds its delegate weakly, and nothing else holds it.
+    private var controller: ASAuthorizationController?
 
     @MainActor
     func perform() async throws -> (idToken: String, rawNonce: String) {
         let request = ASAuthorizationAppleIDProvider().createRequest()
         request.requestedScopes = [.fullName, .email]
-        request.nonce = SHA256.hash(data: Data(rawNonce.utf8)).map { String(format: "%02x", $0) }.joined()
+        request.nonce = SignInNonce.hash(rawNonce)
         let controller = ASAuthorizationController(authorizationRequests: [request])
         controller.delegate = self
         controller.presentationContextProvider = self
+        self.controller = controller
+        defer { self.controller = nil }
         let idToken = try await withCheckedThrowingContinuation { continuation in
             self.continuation = continuation
             controller.performRequests()
@@ -98,18 +123,15 @@ private final class AppleSignInRequest: NSObject, ASAuthorizationControllerDeleg
         resume(with: .failure(error))
     }
 
+    /// The system asks on the main thread, so the main actor's `topViewController` is safe to call here.
     func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
-        topViewController()?.view.window ?? ASPresentationAnchor()
+        MainActor.assumeIsolated {
+            topViewController()?.view.window ?? ASPresentationAnchor()
+        }
     }
 
     private func resume(with result: Result<String, Error>) {
         continuation?.resume(with: result)
         continuation = nil
-    }
-
-    private static func randomNonce(length: Int = 32) -> String {
-        let characters = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-._")
-        var generator = SystemRandomNumberGenerator()
-        return String((0..<length).map { _ in characters[Int.random(in: 0..<characters.count, using: &generator)] })
     }
 }

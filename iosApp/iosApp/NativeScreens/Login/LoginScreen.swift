@@ -75,9 +75,9 @@ final class LoginScreenModel {
 
     private func signIn(with provider: LoginProvider) {
         guard signInTask == nil else { return }
-        signInTask = Task { @MainActor [weak self] in
+        // Holds the model strongly: the root drops the sheet once its route pops, and the result must still arrive.
+        signInTask = Task { @MainActor [self] in
             let result = await SocialSignInFlow.signIn(with: provider)
-            guard let self else { return }
             send(LoginUiEventSocialAuthResult(provider: provider, result: result))
             signInTask = nil
             if isCleared {
