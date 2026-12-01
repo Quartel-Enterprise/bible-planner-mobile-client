@@ -6,10 +6,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
-import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiEvent
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiState
 import com.quare.bibleplanner.feature.paywall.presentation.utils.selectedPlanPriceDescription
+import com.quare.bibleplanner.ui.component.adaptive.AppCircularProgressIndicator
 
 @Composable
 internal fun PaywallActionSectionComponent(
@@ -32,7 +32,7 @@ internal fun PaywallActionSectionComponent(
             modifier = modifier.fillMaxWidth(),
             contentAlignment = Alignment.Center,
         ) {
-            AdaptiveCircularProgressIndicator()
+            AppCircularProgressIndicator()
         }
 
         PaywallUiState.Error -> PaywallErrorCard(modifier = modifier)

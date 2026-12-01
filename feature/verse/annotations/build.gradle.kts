@@ -53,9 +53,6 @@ kotlin {
 
             // Date
             implementation(libs.kotlinx.datetime)
-
-            // Calf
-            implementation(libs.calf.ui)
         }
 
         commonTest.dependencies {

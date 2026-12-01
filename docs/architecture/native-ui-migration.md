@@ -87,6 +87,16 @@ platform after each one.
 
 Shared repositories for what Bible Planner and Blitz Split have in common come after step 4.
 
+Calf and compose-shimmer, which draw the Compose UI's adaptive iOS components and its loading shimmer, publish no macOS
+artifacts, so the macOS target can't compile a module that names them in common code. Only `:ui:component`'s `calfMain`
+(Android, iOS, the JVM and the web) names them, behind `expect` seams the features call instead:
+`AppCircularProgressIndicator` and `AppSlider` (`ui.component.adaptive`), the picker states
+(`rememberAppDatePickerState`, `rememberAppDateRangePickerState`, `rememberAppTimePickerState`) that
+`DatePickerDialogContent`, `DateRangePickerDialogContent` and `TimePickerDialogContent` draw, `AppAdaptiveNavigationBar`
+with its `AppTabBarItem`s (the main tab bar), `AppDropdownMenu` and `Modifier.shimmer()`. SF Symbol names are plain
+strings (`AppIcon.sfSymbol`), so `:ui:icons` doesn't depend on Calf either. A new target adds its own actuals of these
+seams.
+
 ### Making a screen reachable from Swift
 
 A screen is ready for its SwiftUI version once Swift can create its ViewModel and watch it:

@@ -42,10 +42,10 @@ import bibleplanner.feature.day_study.generated.resources.ai_study_quota_free
 import bibleplanner.feature.day_study.generated.resources.ai_study_title
 import bibleplanner.feature.day_study.generated.resources.ai_study_view
 import bibleplanner.feature.day_study.generated.resources.ai_study_view_hint
-import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyCardMode
 import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyCardUiModel
 import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyGenerationUiModel
+import com.quare.bibleplanner.ui.component.adaptive.AppCircularProgressIndicator
 import com.quare.bibleplanner.ui.component.shimmer.ShimmerBox
 import com.quare.bibleplanner.ui.component.spacer.VerticalSpacer
 import com.quare.bibleplanner.ui.component.study.AiStudyBadge
@@ -325,7 +325,7 @@ private fun CardButton(
         ),
     ) {
         if (isLoading) {
-            AdaptiveCircularProgressIndicator(
+            AppCircularProgressIndicator(
                 modifier = Modifier.size(16.dp),
                 color = MaterialTheme.colorScheme.onPrimary,
                 strokeWidth = 2.dp,

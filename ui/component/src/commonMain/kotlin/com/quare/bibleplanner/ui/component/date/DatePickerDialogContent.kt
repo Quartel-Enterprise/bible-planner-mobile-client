@@ -14,10 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.mohamedrejeb.calf.ui.datepicker.AdaptiveDatePicker
-import com.mohamedrejeb.calf.ui.datepicker.AdaptiveDatePickerState
-import com.mohamedrejeb.calf.ui.datepicker.AdaptiveDateRangePicker
-import com.mohamedrejeb.calf.ui.datepicker.AdaptiveDateRangePickerState
 
 private val containerWidth = 360.dp
 private val containerMaxHeight = 568.dp
@@ -29,7 +25,7 @@ private val buttonsSpacing = 8.dp
 
 @Composable
 fun DatePickerDialogContent(
-    state: AdaptiveDatePickerState,
+    state: AppDatePickerState,
     confirmButton: @Composable () -> Unit,
     dismissButton: @Composable () -> Unit,
 ) {
@@ -37,13 +33,13 @@ fun DatePickerDialogContent(
         confirmButton = confirmButton,
         dismissButton = dismissButton,
     ) {
-        AdaptiveDatePicker(state)
+        AppDatePicker(state)
     }
 }
 
 @Composable
 fun DateRangePickerDialogContent(
-    state: AdaptiveDateRangePickerState,
+    state: AppDateRangePickerState,
     confirmButton: @Composable () -> Unit,
     dismissButton: @Composable () -> Unit,
 ) {
@@ -51,7 +47,7 @@ fun DateRangePickerDialogContent(
         confirmButton = confirmButton,
         dismissButton = dismissButton,
     ) {
-        AdaptiveDateRangePicker(state = state)
+        AppDateRangePicker(state = state)
     }
 }
 

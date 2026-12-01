@@ -63,13 +63,13 @@ import bibleplanner.feature.edit_profile.generated.resources.edit_profile_crop_f
 import bibleplanner.feature.edit_profile.generated.resources.edit_profile_crop_hint
 import bibleplanner.feature.edit_profile.generated.resources.edit_profile_crop_rotate
 import bibleplanner.feature.edit_profile.generated.resources.edit_profile_crop_title
-import com.mohamedrejeb.calf.ui.slider.AdaptiveSlider
 import com.quare.bibleplanner.core.image.DecodedImage
 import com.quare.bibleplanner.core.image.getCircleCoverScale
 import com.quare.bibleplanner.core.image.rememberDecodedImage
 import com.quare.bibleplanner.feature.editprofile.presentation.model.CropPhotoUiEvent
 import com.quare.bibleplanner.feature.editprofile.presentation.model.CropPhotoUiState
 import com.quare.bibleplanner.feature.editprofile.presentation.model.ImageResult
+import com.quare.bibleplanner.ui.component.adaptive.AppSlider
 import org.jetbrains.compose.resources.stringResource
 
 private const val CIRCLE_WIDTH_RATIO = 0.9f
@@ -261,7 +261,7 @@ private fun ZoomControlColumn(
                 modifier = Modifier.size(smallZoomIconSize),
                 tint = zoomIconColor,
             )
-            AdaptiveSlider(
+            AppSlider(
                 value = zoom,
                 onValueChange = onZoomChange,
                 modifier = Modifier.weight(1f),

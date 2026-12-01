@@ -13,6 +13,20 @@ kotlin {
     jvm()
 
     sourceSets {
+        /*
+         * Why: Calf and compose-shimmer publish only for these targets, so only this source set names them: the
+         * components wrap them behind an expect (AppCircularProgressIndicator, AppSlider, the picker states,
+         * AppAdaptiveNavigationBar, AppDropdownMenu, Modifier.shimmer), which a target they don't publish for
+         * implements on its own.
+         */
+        val calfMain = create("calfMain") {
+            dependsOn(commonMain.get())
+            dependencies {
+                implementation(libs.calf.ui)
+                implementation(libs.compose.shimmer)
+            }
+        }
+
         // Why: Android and the non-mobile targets draw the Material components where iOS draws native ones.
         val nonIosMain = create("nonIosMain") {
             dependsOn(commonMain.get())
@@ -20,6 +34,7 @@ kotlin {
 
         androidMain {
             dependsOn(nonIosMain)
+            dependsOn(calfMain)
         }
 
         // Why: iOS and the non-mobile targets render with Skia, unlike Android.
@@ -34,14 +49,17 @@ kotlin {
 
         jvmMain {
             dependsOn(nonMobileMain)
+            dependsOn(calfMain)
         }
 
         webMain {
             dependsOn(nonMobileMain)
+            dependsOn(calfMain)
         }
 
         iosMain {
             dependsOn(skikoMain)
+            dependsOn(calfMain)
         }
         iosArm64Main {
             dependsOn(iosMain.get())
@@ -67,12 +85,6 @@ kotlin {
             implementation(libs.compose.ui)
             implementation(libs.compose.materialIconsExtended)
             implementation(libs.compose.components.resources)
-
-            // Calf (adaptive iOS components)
-            implementation(libs.calf.ui)
-
-            // Shimmer
-            implementation(libs.compose.shimmer)
 
             // Coil (image loading)
             implementation(libs.coil.compose)

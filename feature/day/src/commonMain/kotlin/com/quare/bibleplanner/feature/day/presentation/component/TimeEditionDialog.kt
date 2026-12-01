@@ -10,8 +10,6 @@ import bibleplanner.feature.day.generated.resources.cancel
 import bibleplanner.feature.day.generated.resources.next
 import bibleplanner.feature.day.generated.resources.ok
 import bibleplanner.feature.day.generated.resources.select_time
-import com.mohamedrejeb.calf.ui.datepicker.rememberAdaptiveDatePickerState
-import com.mohamedrejeb.calf.ui.timepicker.rememberAdaptiveTimePickerState
 import com.quare.bibleplanner.feature.day.domain.EditDaySelectableDates
 import com.quare.bibleplanner.feature.day.presentation.model.DatePickerUiState
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiEvent
@@ -20,6 +18,8 @@ import com.quare.bibleplanner.ui.component.date.DatePickerDialogContent
 import com.quare.bibleplanner.ui.component.date.PickerContentCrossfadeComponent
 import com.quare.bibleplanner.ui.component.date.PickerDialog
 import com.quare.bibleplanner.ui.component.date.TimePickerDialogContent
+import com.quare.bibleplanner.ui.component.date.rememberAppDatePickerState
+import com.quare.bibleplanner.ui.component.date.rememberAppTimePickerState
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -29,11 +29,11 @@ internal fun TimeEditionDialog(
     onEvent: (DayUiEvent) -> Unit,
     datePickerUiState: DatePickerUiState,
 ) {
-    val datePickerState = rememberAdaptiveDatePickerState(
+    val datePickerState = rememberAppDatePickerState(
         initialSelectedDateMillis = datePickerUiState.initialTimestamp,
         selectableDates = datePickerUiState.selectableDates.toComposeSelectableDates(),
     )
-    val timePickerState = rememberAdaptiveTimePickerState(
+    val timePickerState = rememberAppTimePickerState(
         initialHour = datePickerUiState.initialHour,
         initialMinute = datePickerUiState.initialMinute,
         is24Hour = true,

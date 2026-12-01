@@ -9,11 +9,11 @@ import androidx.compose.runtime.remember
 import bibleplanner.feature.verse.annotations.generated.resources.Res
 import bibleplanner.feature.verse.annotations.generated.resources.apply_range
 import bibleplanner.feature.verse.annotations.generated.resources.cancel
-import com.mohamedrejeb.calf.ui.datepicker.rememberAdaptiveDateRangePickerState
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationDateRange
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationsUiEvent
 import com.quare.bibleplanner.ui.component.date.DateRangePickerDialogContent
 import com.quare.bibleplanner.ui.component.date.PickerDialog
+import com.quare.bibleplanner.ui.component.date.rememberAppDateRangePickerState
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
@@ -34,7 +34,7 @@ internal fun CustomRangePickerDialog(
             override fun isSelectableYear(year: Int): Boolean = year <= today.year
         }
     }
-    val state = rememberAdaptiveDateRangePickerState(
+    val state = rememberAppDateRangePickerState(
         initialSelectedStartDateMillis = customRange?.start?.toUtcMillis(),
         initialSelectedEndDateMillis = customRange?.end?.toUtcMillis(),
         initialDisplayedMonthMillis = customRange?.start?.toUtcMillis() ?: todayUtcMillis,

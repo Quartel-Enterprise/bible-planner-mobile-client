@@ -1,7 +1,6 @@
 package com.quare.bibleplanner.feature.main.presentation.viewmodel
 
 import androidx.lifecycle.viewModelScope
-import com.mohamedrejeb.calf.sf.symbols.SFSymbol
 import com.quare.bibleplanner.core.model.route.MainNavRouteDestination
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.profile.domain.model.AvatarSource
@@ -87,8 +86,8 @@ class MainScreenViewModel internal constructor(
             MainNavRouteDestination.Plans -> MainNavigationItemPresentationModel(
                 icon = MainNavigationIcon.Default,
                 iosIcon = MainNavigationIosIcon(
-                    symbolName = SFSymbol.calendar,
-                    selectedSymbolName = SFSymbol.calendar,
+                    symbolName = "calendar",
+                    selectedSymbolName = "calendar",
                 ),
                 testTag = PLANS_TAB_TAG,
             )
@@ -96,8 +95,8 @@ class MainScreenViewModel internal constructor(
             MainNavRouteDestination.Books -> MainNavigationItemPresentationModel(
                 icon = MainNavigationIcon.Default,
                 iosIcon = MainNavigationIosIcon(
-                    symbolName = SFSymbol.book,
-                    selectedSymbolName = SFSymbol.bookFill,
+                    symbolName = "book",
+                    selectedSymbolName = "book.fill",
                 ),
                 testTag = BOOKS_TAB_TAG,
             )
@@ -108,8 +107,8 @@ class MainScreenViewModel internal constructor(
                     displayName = userProfile?.displayName,
                 ),
                 iosIcon = MainNavigationIosIcon(
-                    symbolName = SFSymbol.personCropCircle,
-                    selectedSymbolName = SFSymbol.personCropCircleFill,
+                    symbolName = "person.crop.circle",
+                    selectedSymbolName = "person.crop.circle.fill",
                 ),
                 testTag = PROFILE_TAB_TAG,
             )

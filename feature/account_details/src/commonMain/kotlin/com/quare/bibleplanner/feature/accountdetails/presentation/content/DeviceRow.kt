@@ -37,12 +37,12 @@ import bibleplanner.feature.account_details.generated.resources.account_details_
 import bibleplanner.feature.account_details.generated.resources.account_details_rename
 import bibleplanner.feature.account_details.generated.resources.account_details_sign_out
 import bibleplanner.feature.account_details.generated.resources.account_details_this_device
-import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 import com.quare.bibleplanner.core.devices.domain.model.DeviceFormFactor
 import com.quare.bibleplanner.feature.accountdetails.presentation.model.AccountDetailsUiEvent
 import com.quare.bibleplanner.feature.accountdetails.presentation.model.DeviceUiModel
 import com.quare.bibleplanner.ui.component.AppDropdownMenu
 import com.quare.bibleplanner.ui.component.AppDropdownMenuItem
+import com.quare.bibleplanner.ui.component.adaptive.AppCircularProgressIndicator
 import com.quare.bibleplanner.ui.component.spacer.HorizontalSpacer
 import com.quare.bibleplanner.ui.icons.AppIcon
 import com.quare.bibleplanner.ui.utils.format
@@ -158,7 +158,7 @@ private fun DeviceSignOutSpinner() {
         modifier = Modifier.size(48.dp),
         contentAlignment = Alignment.Center,
     ) {
-        AdaptiveCircularProgressIndicator(
+        AppCircularProgressIndicator(
             modifier = Modifier.size(18.dp),
             strokeWidth = 2.dp,
         )

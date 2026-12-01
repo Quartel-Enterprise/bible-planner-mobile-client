@@ -22,7 +22,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
+import com.quare.bibleplanner.ui.component.adaptive.AppCircularProgressIndicator
 import com.quare.bibleplanner.ui.component.spacer.HorizontalSpacer
 import com.quare.bibleplanner.ui.component.spacer.VerticalSpacer
 
@@ -79,7 +79,7 @@ fun AiStudyHeroContent(
             shape = RoundedCornerShape(16.dp),
         ) {
             if (isLoading) {
-                AdaptiveCircularProgressIndicator(
+                AppCircularProgressIndicator(
                     modifier = Modifier.size(ButtonDefaults.IconSize),
                     color = MaterialTheme.colorScheme.onPrimary,
                     strokeWidth = 2.dp,

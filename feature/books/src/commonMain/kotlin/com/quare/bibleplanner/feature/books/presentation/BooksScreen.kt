@@ -10,12 +10,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 import com.quare.bibleplanner.feature.books.presentation.component.BooksItemsComponent
 import com.quare.bibleplanner.feature.books.presentation.component.BooksTopBar
 import com.quare.bibleplanner.feature.books.presentation.model.BooksUiEvent
 import com.quare.bibleplanner.feature.books.presentation.model.BooksUiState
 import com.quare.bibleplanner.feature.books.presentation.utils.BooksLazyGridStates
+import com.quare.bibleplanner.ui.component.adaptive.AppCircularProgressIndicator
 import com.quare.bibleplanner.ui.utils.LocalMainPadding
 
 private const val BOOKS_CONTENT_TAG = "books_content"
@@ -48,7 +48,7 @@ fun BooksScreen(
                 .fillMaxSize(),
         ) {
             when (state) {
-                is BooksUiState.Loading -> AdaptiveCircularProgressIndicator(
+                is BooksUiState.Loading -> AppCircularProgressIndicator(
                     modifier = Modifier.align(Alignment.Center),
                 )
 

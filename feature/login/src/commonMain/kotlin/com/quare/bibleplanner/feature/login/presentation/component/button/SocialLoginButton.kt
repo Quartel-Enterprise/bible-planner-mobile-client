@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
+import com.quare.bibleplanner.ui.component.adaptive.AppCircularProgressIndicator
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
@@ -35,7 +35,7 @@ internal fun SocialLoginButton(
             contentAlignment = Alignment.Center,
         ) {
             if (isLoading) {
-                AdaptiveCircularProgressIndicator(
+                AppCircularProgressIndicator(
                     modifier = Modifier.size(20.dp),
                     strokeWidth = 2.dp,
                 )

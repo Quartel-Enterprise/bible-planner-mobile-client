@@ -10,7 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
+import com.quare.bibleplanner.ui.component.adaptive.AppCircularProgressIndicator
 
 private val scrimColor = Color.Black.copy(alpha = 0.35f)
 
@@ -27,6 +27,6 @@ internal fun CameraLaunchOverlay(modifier: Modifier = Modifier) {
             ),
         contentAlignment = Alignment.Center,
     ) {
-        AdaptiveCircularProgressIndicator(color = Color.White)
+        AppCircularProgressIndicator(color = Color.White)
     }
 }

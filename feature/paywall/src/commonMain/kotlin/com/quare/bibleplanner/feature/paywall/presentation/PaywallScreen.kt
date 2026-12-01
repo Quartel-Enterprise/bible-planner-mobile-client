@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import bibleplanner.feature.paywall.generated.resources.Res
 import bibleplanner.feature.paywall.generated.resources.choose_your_plan
 import bibleplanner.feature.paywall.generated.resources.what_you_unlock
-import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 import com.quare.bibleplanner.core.provider.platform.Platform
 import com.quare.bibleplanner.feature.paywall.presentation.component.PaywallActionSectionComponent
 import com.quare.bibleplanner.feature.paywall.presentation.component.PaywallErrorCard
@@ -51,6 +50,7 @@ import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallLandscap
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiEvent
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiState
 import com.quare.bibleplanner.feature.paywall.presentation.utils.selectedPlanPriceDescription
+import com.quare.bibleplanner.ui.component.adaptive.AppCircularProgressIndicator
 import com.quare.bibleplanner.ui.component.spacer.VerticalSpacer
 import com.quare.bibleplanner.ui.utils.ReserveBottomOverlayHeightEffect
 import org.jetbrains.compose.resources.stringResource
@@ -291,7 +291,7 @@ private fun PaywallLandscapePlanSection(
             modifier = contentModifier,
             contentAlignment = Alignment.Center,
         ) {
-            AdaptiveCircularProgressIndicator()
+            AppCircularProgressIndicator()
         }
 
         PaywallUiState.Error -> PaywallErrorCard(modifier = contentModifier)

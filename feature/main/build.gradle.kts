@@ -64,9 +64,6 @@ kotlin {
             implementation(libs.compose.components.resources)
             implementation(libs.compose.material3.adaptiveNavigationSuite)
 
-            // Calf
-            implementation(libs.calf.ui)
-
             // Navigation 3
             implementation(libs.navigation3.ui)
 

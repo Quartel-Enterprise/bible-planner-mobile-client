@@ -13,11 +13,11 @@ import bibleplanner.feature.profile.generated.resources.Res
 import bibleplanner.feature.profile.generated.resources.app_section
 import bibleplanner.feature.profile.generated.resources.check_for_updates_checking
 import bibleplanner.feature.profile.generated.resources.check_for_updates_subtitle
-import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 import com.quare.bibleplanner.feature.profile.presentation.factory.ProfileMenuOptionsFactory
 import com.quare.bibleplanner.feature.profile.presentation.model.ProfileOptionItemType
 import com.quare.bibleplanner.feature.profile.presentation.model.ProfileUiEvent
 import com.quare.bibleplanner.feature.profile.presentation.model.ProfileUiState
+import com.quare.bibleplanner.ui.component.adaptive.AppCircularProgressIndicator
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -49,7 +49,7 @@ internal fun AppSection(
                     },
                     trailingContent = if (state.isCheckingForUpdate) {
                         {
-                            AdaptiveCircularProgressIndicator(
+                            AppCircularProgressIndicator(
                                 modifier = Modifier.size(20.dp),
                                 strokeWidth = 2.dp,
                             )

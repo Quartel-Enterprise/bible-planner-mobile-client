@@ -23,11 +23,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
-import com.mohamedrejeb.calf.ui.ExperimentalCalfUiApi
-import com.mohamedrejeb.calf.ui.navigation.AdaptiveNavigationBar
-import com.mohamedrejeb.calf.ui.navigation.UIKitTabBarConfiguration
-import com.mohamedrejeb.calf.ui.navigation.UIKitUITabBarItem
-import com.mohamedrejeb.calf.ui.uikit.UIKitImage
 import com.quare.bibleplanner.core.model.route.MainNavRouteDestination
 import com.quare.bibleplanner.core.profile.domain.model.photoBytes
 import com.quare.bibleplanner.core.profile.domain.model.photoUrl
@@ -36,11 +31,12 @@ import com.quare.bibleplanner.feature.main.presentation.model.MainNavigationIcon
 import com.quare.bibleplanner.feature.main.presentation.model.MainNavigationItemModel
 import com.quare.bibleplanner.feature.main.presentation.model.MainScreenUiEvent
 import com.quare.bibleplanner.ui.component.ProfileAvatarImage
+import com.quare.bibleplanner.ui.component.adaptive.AppAdaptiveNavigationBar
+import com.quare.bibleplanner.ui.component.adaptive.AppTabBarItem
 import org.jetbrains.compose.resources.stringResource
 
 private val profileIconSize = 24.dp
 
-@OptIn(ExperimentalCalfUiApi::class)
 @Composable
 internal fun MainNavigationBar(
     modifier: Modifier,
@@ -66,16 +62,14 @@ internal fun MainNavigationBar(
         },
     ) {
         key(language) {
-            val iosItems = mainNavigationModels.map { it.toUIKitUITabBarItem() }
-            AdaptiveNavigationBar(
+            val iosItems = mainNavigationModels.map { it.toAppTabBarItem() }
+            AppAdaptiveNavigationBar(
                 iosItems = iosItems,
                 iosSelectedIndex = mainNavigationModels.indexOfFirst { it.route == selectedRoute },
                 iosOnItemSelected = { index ->
                     onEvent(MainScreenUiEvent.BottomNavItemClicked(mainNavigationModels[index].route))
                 },
-                iosConfiguration = UIKitTabBarConfiguration(
-                    selectedItemColor = MaterialTheme.colorScheme.primary,
-                ),
+                iosSelectedItemColor = MaterialTheme.colorScheme.primary,
             ) {
                 MainNavigationItemsComponent(
                     mainNavigationModels = mainNavigationModels,
@@ -100,12 +94,11 @@ internal fun MainNavigationBar(
 }
 
 @Composable
-private fun MainNavigationItemModel<MainNavRouteDestination>.toUIKitUITabBarItem(): UIKitUITabBarItem =
-    UIKitUITabBarItem(
-        title = stringResource(route.toTabTitle()),
-        image = UIKitImage.SystemName(presentationModel.iosIcon.symbolName),
-        selectedImage = UIKitImage.SystemName(presentationModel.iosIcon.selectedSymbolName),
-    )
+private fun MainNavigationItemModel<MainNavRouteDestination>.toAppTabBarItem(): AppTabBarItem = AppTabBarItem(
+    title = stringResource(route.toTabTitle()),
+    symbolName = presentationModel.iosIcon.symbolName,
+    selectedSymbolName = presentationModel.iosIcon.selectedSymbolName,
+)
 
 @Composable
 internal fun MainNavigationRail(

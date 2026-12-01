@@ -16,12 +16,12 @@ import bibleplanner.feature.chapter_study.generated.resources.chapter_study_phas
 import bibleplanner.feature.chapter_study.generated.resources.chapter_study_phase_questions
 import bibleplanner.feature.chapter_study.generated.resources.chapter_study_phase_reading
 import bibleplanner.feature.chapter_study.generated.resources.chapter_study_phase_summary
-import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 import com.quare.bibleplanner.core.books.util.verseReferenceLabel
 import com.quare.bibleplanner.feature.chapterstudy.presentation.component.ChapterStudyHeroContent
 import com.quare.bibleplanner.feature.chapterstudy.presentation.model.ChapterStudyContentUiState
 import com.quare.bibleplanner.feature.chapterstudy.presentation.model.ChapterStudyUiEvent
 import com.quare.bibleplanner.feature.chapterstudy.presentation.model.ChapterStudyUiState
+import com.quare.bibleplanner.ui.component.adaptive.AppCircularProgressIndicator
 import com.quare.bibleplanner.ui.component.study.AiStudyErrorContent
 import com.quare.bibleplanner.ui.component.study.AiStudyGeneratingContent
 import org.jetbrains.compose.resources.stringResource
@@ -38,7 +38,7 @@ internal fun ChapterStudyContent(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center,
             ) {
-                AdaptiveCircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                AppCircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
 
             is ChapterStudyContentUiState.NotGenerated -> ChapterStudyHeroContent(

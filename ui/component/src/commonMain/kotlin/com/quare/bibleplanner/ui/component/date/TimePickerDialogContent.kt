@@ -12,8 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.mohamedrejeb.calf.ui.timepicker.AdaptiveTimePicker
-import com.mohamedrejeb.calf.ui.timepicker.AdaptiveTimePickerState
 
 private val contentPadding = 24.dp
 private val buttonsSpacing = 8.dp
@@ -21,7 +19,7 @@ private val buttonsSpacing = 8.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TimePickerDialogContent(
-    state: AdaptiveTimePickerState,
+    state: AppTimePickerState,
     title: @Composable () -> Unit,
     confirmButton: @Composable () -> Unit,
     dismissButton: @Composable () -> Unit,
@@ -33,7 +31,7 @@ fun TimePickerDialogContent(
     ) {
         Column(modifier = Modifier.padding(contentPadding)) {
             title()
-            AdaptiveTimePicker(
+            AppTimePicker(
                 state = state,
                 modifier = Modifier.nativeTimePickerSize(),
             )

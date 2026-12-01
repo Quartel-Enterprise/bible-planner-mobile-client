@@ -28,9 +28,9 @@ import bibleplanner.feature.delete_progress.generated.resources.delete_all_progr
 import bibleplanner.feature.delete_progress.generated.resources.delete_all_progress_removes_chapters
 import bibleplanner.feature.delete_progress.generated.resources.delete_all_progress_removes_plans
 import bibleplanner.feature.delete_progress.generated.resources.delete_all_progress_title
-import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 import com.quare.bibleplanner.feature.deleteprogress.presentation.model.DeleteAllProgressUiEvent
 import com.quare.bibleplanner.feature.deleteprogress.presentation.model.DeleteAllProgressUiState
+import com.quare.bibleplanner.ui.component.adaptive.AppCircularProgressIndicator
 import com.quare.bibleplanner.ui.component.dialog.DialogConsequenceRow
 import com.quare.bibleplanner.ui.component.dialog.DialogConsequenceType
 import org.jetbrains.compose.resources.stringResource
@@ -152,7 +152,7 @@ private fun DeleteAllProgressStatusColumn(uiState: DeleteAllProgressUiState) {
                 tint = MaterialTheme.colorScheme.error,
             )
         } else {
-            AdaptiveCircularProgressIndicator(modifier = Modifier.size(progressIconSize))
+            AppCircularProgressIndicator(modifier = Modifier.size(progressIconSize))
         }
         Text(
             text = stringResource(

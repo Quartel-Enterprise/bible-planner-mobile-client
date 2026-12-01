@@ -26,7 +26,6 @@ import bibleplanner.feature.release_notes.generated.resources.release_notes_erro
 import bibleplanner.feature.release_notes.generated.resources.release_notes_screen_title
 import bibleplanner.feature.release_notes.generated.resources.release_notes_view_all_github
 import bibleplanner.ui.component.generated.resources.ic_github
-import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 import com.quare.bibleplanner.core.provider.platform.Platform
 import com.quare.bibleplanner.feature.releasenotes.presentation.component.ReleaseNoteCard
 import com.quare.bibleplanner.feature.releasenotes.presentation.mapper.toTitleResource
@@ -34,6 +33,7 @@ import com.quare.bibleplanner.feature.releasenotes.presentation.mapper.toVisible
 import com.quare.bibleplanner.feature.releasenotes.presentation.model.ReleaseNotesUiEvent
 import com.quare.bibleplanner.feature.releasenotes.presentation.model.ReleaseNotesUiState
 import com.quare.bibleplanner.ui.component.ResponsiveColumn
+import com.quare.bibleplanner.ui.component.adaptive.AppCircularProgressIndicator
 import com.quare.bibleplanner.ui.component.icon.BackIcon
 import com.quare.bibleplanner.ui.component.icon.CommonIconButton
 import com.quare.bibleplanner.ui.utils.transition.sharedElementWithRelayout
@@ -98,7 +98,7 @@ fun ReleaseNotesScreen(
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                AdaptiveCircularProgressIndicator()
+                                AppCircularProgressIndicator()
                             }
                         }
                     }

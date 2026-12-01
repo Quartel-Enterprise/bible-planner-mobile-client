@@ -18,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 import com.quare.bibleplanner.core.books.presentation.model.titleRes
 import com.quare.bibleplanner.core.books.util.toBookNameResource
 import com.quare.bibleplanner.core.provider.platform.Platform
@@ -30,6 +29,7 @@ import com.quare.bibleplanner.feature.bookdetails.presentation.model.BookDetails
 import com.quare.bibleplanner.feature.bookdetails.presentation.model.BookDetailsUiState
 import com.quare.bibleplanner.feature.bookdetails.presentation.utils.toSynopsisResource
 import com.quare.bibleplanner.ui.component.ResponsiveColumn
+import com.quare.bibleplanner.ui.component.adaptive.AppCircularProgressIndicator
 import com.quare.bibleplanner.ui.component.spacer.VerticalSpacer
 import org.jetbrains.compose.resources.stringResource
 
@@ -64,7 +64,7 @@ fun BookDetailsScreen(
                 .fillMaxSize(),
         ) {
             when (state) {
-                BookDetailsUiState.Loading -> AdaptiveCircularProgressIndicator(
+                BookDetailsUiState.Loading -> AppCircularProgressIndicator(
                     modifier = Modifier.align(Alignment.Center),
                 )
 

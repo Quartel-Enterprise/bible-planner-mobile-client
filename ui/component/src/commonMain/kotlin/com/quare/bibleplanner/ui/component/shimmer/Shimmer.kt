@@ -10,17 +10,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
-import com.valentinilk.shimmer.ShimmerBounds
-import com.valentinilk.shimmer.rememberShimmer
-import com.valentinilk.shimmer.shimmer as valentinilkShimmer
 
 private const val SHIMMER_CORNER_RADIUS = 8
 
+// Why: compose-shimmer's window-wide shimmer; the one seam over that library.
 @Composable
-fun Modifier.shimmer(): Modifier {
-    val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.Window)
-    return valentinilkShimmer(customShimmer = shimmer)
-}
+expect fun Modifier.shimmer(): Modifier
 
 @Composable
 fun ShimmerBox(

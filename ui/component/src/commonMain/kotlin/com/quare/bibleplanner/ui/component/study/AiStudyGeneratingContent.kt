@@ -36,7 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import bibleplanner.ui.component.generated.resources.Res
 import bibleplanner.ui.component.generated.resources.ai_study_generating_title
-import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
+import com.quare.bibleplanner.ui.component.adaptive.AppCircularProgressIndicator
 import com.quare.bibleplanner.ui.component.spacer.HorizontalSpacer
 import com.quare.bibleplanner.ui.component.spacer.VerticalSpacer
 import org.jetbrains.compose.resources.stringResource
@@ -198,7 +198,7 @@ private fun PhaseIndicator(
                 tint = MaterialTheme.colorScheme.onPrimary,
             )
 
-            isActive -> AdaptiveCircularProgressIndicator(
+            isActive -> AppCircularProgressIndicator(
                 modifier = Modifier.size(14.dp),
                 strokeWidth = 2.dp,
                 color = MaterialTheme.colorScheme.primary,

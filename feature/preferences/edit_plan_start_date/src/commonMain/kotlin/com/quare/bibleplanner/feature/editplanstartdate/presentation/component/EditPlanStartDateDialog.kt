@@ -7,10 +7,10 @@ import androidx.compose.runtime.Composable
 import bibleplanner.feature.preferences.edit_plan_start_date.generated.resources.Res
 import bibleplanner.feature.preferences.edit_plan_start_date.generated.resources.cancel
 import bibleplanner.feature.preferences.edit_plan_start_date.generated.resources.ok
-import com.mohamedrejeb.calf.ui.datepicker.rememberAdaptiveDatePickerState
 import com.quare.bibleplanner.feature.editplanstartdate.presentation.model.EditPlanStartDateUiEvent
 import com.quare.bibleplanner.ui.component.date.DatePickerDialogContent
 import com.quare.bibleplanner.ui.component.date.PickerDialogSceneContent
+import com.quare.bibleplanner.ui.component.date.rememberAppDatePickerState
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -19,7 +19,7 @@ internal fun EditPlanStartDateDialog(
     initialTimestamp: Long?,
     onEvent: (EditPlanStartDateUiEvent) -> Unit,
 ) {
-    val datePickerState = rememberAdaptiveDatePickerState(
+    val datePickerState = rememberAppDatePickerState(
         initialSelectedDateMillis = initialTimestamp,
     )
 

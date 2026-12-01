@@ -12,13 +12,13 @@ import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.toBitmap
-import com.mohamedrejeb.calf.ui.navigation.UIKitUITabBarItem
 import com.quare.bibleplanner.core.model.route.MainNavRouteDestination
 import com.quare.bibleplanner.core.profile.domain.model.AvatarSource
 import com.quare.bibleplanner.core.utils.toNSData
 import com.quare.bibleplanner.feature.main.presentation.model.MainNavigationIcon
 import com.quare.bibleplanner.feature.main.presentation.model.MainNavigationIosIcon
 import com.quare.bibleplanner.feature.main.presentation.model.MainNavigationItemModel
+import com.quare.bibleplanner.ui.component.adaptive.AppTabBarItem
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.useContents
 import org.jetbrains.skia.EncodedImageFormat
@@ -42,7 +42,7 @@ private const val AVATAR_DECODE_SIZE_PIXELS = 128
 @Composable
 internal actual fun NativeTabBarAvatarEffect(
     mainNavigationModels: List<MainNavigationItemModel<MainNavRouteDestination>>,
-    tabBarItems: List<UIKitUITabBarItem>,
+    tabBarItems: List<AppTabBarItem>,
 ) {
     val viewController = LocalUIViewController.current
     val platformContext = LocalPlatformContext.current

@@ -45,12 +45,12 @@ import bibleplanner.feature.delete_account.generated.resources.delete_account_re
 import bibleplanner.feature.delete_account.generated.resources.delete_account_servers_note
 import bibleplanner.feature.delete_account.generated.resources.delete_account_subscription_warning
 import bibleplanner.feature.delete_account.generated.resources.delete_account_title
-import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 import com.quare.bibleplanner.feature.deleteaccount.domain.usecase.DeleteAccountPhase
 import com.quare.bibleplanner.feature.deleteaccount.presentation.mapper.toStoreNameResource
 import com.quare.bibleplanner.feature.deleteaccount.presentation.model.DeleteAccountUiEvent
 import com.quare.bibleplanner.feature.deleteaccount.presentation.model.DeleteAccountUiState
 import com.quare.bibleplanner.feature.deleteaccount.presentation.model.DeleteAccountUiStatus
+import com.quare.bibleplanner.ui.component.adaptive.AppCircularProgressIndicator
 import com.quare.bibleplanner.ui.component.dialog.DialogConsequenceRow
 import com.quare.bibleplanner.ui.component.dialog.DialogConsequenceType
 import org.jetbrains.compose.resources.StringResource
@@ -245,7 +245,7 @@ private fun DeleteAccountStatusContent(phase: DeleteAccountPhase?) {
                 tint = MaterialTheme.colorScheme.error,
             )
         } else {
-            AdaptiveCircularProgressIndicator(modifier = Modifier.size(progressIconSize))
+            AppCircularProgressIndicator(modifier = Modifier.size(progressIconSize))
         }
         Text(
             text = stringResource(phase.toMessageRes()),

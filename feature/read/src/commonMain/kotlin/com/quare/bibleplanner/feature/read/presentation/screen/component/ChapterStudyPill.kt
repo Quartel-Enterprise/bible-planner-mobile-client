@@ -19,7 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import bibleplanner.feature.read.generated.resources.Res
 import bibleplanner.feature.read.generated.resources.chapter_study_pill
-import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
+import com.quare.bibleplanner.ui.component.adaptive.AppCircularProgressIndicator
 import org.jetbrains.compose.resources.stringResource
 
 private const val CONTAINER_ALPHA = 0.14f
@@ -43,7 +43,7 @@ internal fun ChapterStudyPill(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (isLoading) {
-                AdaptiveCircularProgressIndicator(
+                AppCircularProgressIndicator(
                     modifier = Modifier.size(17.dp),
                     strokeWidth = 2.dp,
                     color = MaterialTheme.colorScheme.primary,
