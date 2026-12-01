@@ -94,8 +94,8 @@ platform after each one.
    removes it: what the shared root still provides (`LocalIsWideLayout`, `LocalSharedTransitionScope`, the sheet
    exit animation, the bottom overlay reservation) and `TrackedViewModel` stay in `:ui:utils` until the Android
    root is native.
-   On iOS it starts with a SwiftUI root that draws the shared back stack without Compose, selectable next to the
-   Compose root until it draws everything the Compose root does (see [The SwiftUI root](#the-swiftui-root)).
+   On iOS it starts with a SwiftUI root that draws the shared back stack without Compose, the default now, with the
+   Compose root still selectable for one release (see [The SwiftUI root](#the-swiftui-root)).
 
 Shared repositories for what Bible Planner and Blitz Split have in common come after step 4.
 
@@ -122,7 +122,8 @@ screen goes away.
 
 ### Drawing a screen in SwiftUI
 
-Until step 4, the Compose root keeps drawing the app on iOS and hosts each SwiftUI screen in its place:
+The Compose root (which `-useComposeRoot YES` still selects on iOS) hosts each SwiftUI screen in its place, and the
+SwiftUI root draws the same screens:
 
 - `NativeScreenFactory` (`:shared` `iosMain`) has one function per SwiftUI screen, which Swift implements
   (`SwiftUINativeScreenFactory`) and passes into `MainViewController`. Each returns a `NativeScreen`: the
@@ -246,9 +247,10 @@ Until step 4, the Compose root keeps drawing the app on iOS and hosts each Swift
 
 ### The SwiftUI root
 
-`ContentView` picks the root that draws the app on iOS (`AppRootKind`): the Compose root (`MainViewController`,
-the default) or the SwiftUI root (`NativeRootView`), which the `-useSwiftUIRoot YES` launch argument selects. Only
-one of them runs, since only one host per process follows the `Navigator`'s commands.
+`ContentView` picks the root that draws the app on iOS (`AppRootKind`): the SwiftUI root (`NativeRootView`, the
+default) or the Compose root (`MainViewController`), which the `-useComposeRoot YES` launch argument selects for one
+release, until the Compose root goes away. Only one of them runs, since only one host per process follows the
+`Navigator`'s commands.
 
 The SwiftUI root draws the same `AppBackStack` with the same SwiftUI screens, without the Compose entries around them:
 
@@ -296,12 +298,13 @@ The SwiftUI root draws the same `AppBackStack` with the same SwiftUI screens, wi
 - The release notes are a SwiftUI screen over `ReleaseNotesViewModel` (`ReleaseNotes/SwiftUIReleaseNotesScreen`,
   `createReleaseNotesScreen`), in both roots.
 
-What still needs the Compose root, and moves to the SwiftUI root before it becomes the default:
+What the SwiftUI root doesn't do yet that the Compose root does:
 
-- The login sheet, whose sign-in states compose-auth only starts from a composition (`NativeLoginContent`). The
-  SwiftUI root shows a page the user can close for it (`UnsupportedRouteView`).
-- The profile tab's avatar in the tab bar (`NativeTabBarAvatarEffect`), going back to the first tab with the
-  forward history `NavTabState` keeps, and the pointer's back and forward buttons.
+- The profile tab shows the system symbol, not the user's photo or initials (`MainNavigationIcon.Profile`).
+- Going back to the first tab with the forward history `NavTabState` keeps, and the pointer's back and forward
+  buttons.
+
+A route the SwiftUI root can't draw shows a page the user can close (`UnsupportedRouteView`).
 
 ### Making a screen reachable from React
 
@@ -572,17 +575,19 @@ and so are a few dialog routes, with the same overlay entry: the login warning a
 system alerts with the `.dialog` style below, and the login sync nudge and the plan start date as small sheets. A route with arguments
 (`LoginWarningNavRoute`) is matched by type in `IosNativeSheetEntries.findScreenFactoryOrNull`, since each one is a
 new key.
-compose-auth starts a native sign-in only from a state remembered in a composition, so the login entry
-(`NativeLoginContent`) remembers the Google and Apple states in the Compose root with `rememberNativeSignInLauncher`
-(`:feature:login` `mobileMain`) and hands the SwiftUI sheet (`NativeLoginScreen`) their `NativeSignInLauncher`. The
-sheet sends `LoginUiEvent.SocialLoginClick(provider)`; on Android and iOS the sign-in starter answers `IN_UI`, so the
-`LoginViewModel` sends `LoginUiAction.StartNativeSignIn(provider)`, which the sheet that owns the states (the SwiftUI
-one through the launcher, the Compose ones directly) starts, and each result comes back as a `SocialAuthResult`. The
-login API names no compose-auth type (`SocialSignInResult` is the app's own), so compose-auth stays in the Android
-and iOS source sets of `:feature:login` and `:core:provider:supabase`, which install it with `installNativeSignIn`. Sign in with Apple is Apple's
-own `ASAuthorizationAppleIDButton` starting that shared flow. The login entry stays composed until the sheet has slid
-away (`SheetExitAnimationEffect` waiting on `dismissSheet(onDismissed:)`), so a result that arrives as the route pops
-still reaches the ViewModel. A message that outlives its sheet (the login success) shows as a system alert from a window
+The login sheet signs in without compose-auth on iOS. It sends `LoginUiEvent.SocialLoginClick(provider)`; on
+Android and iOS the sign-in starter answers `IN_UI`, so the `LoginViewModel` sends
+`LoginUiAction.StartNativeSignIn(provider)`. The SwiftUI sheet (`Login/SocialSignInFlow`) then gets an ID token from
+the system: Sign in with Apple through `ASAuthorizationController` and Google through Google Sign-In (`GIDSignIn`, with
+the app's `GIDClientID`), each with a nonce whose hash the provider signs into the token. It hands the token to
+`IdTokenSignIn` (`:feature:login` `iosMain`, from `NativeSocialSignIn` in `:shared`), which signs in to supabase with
+it, and sends the result back as a `SocialAuthResult`, the app's own `SocialSignInResult` (a cancelled sign-in is
+`ClosedByUser`). Apple shares the user's name only on the first sign-in and never in the token, so `IdTokenSignIn`
+saves it as `full_name` in the user's metadata, where the profile reads it, unless the metadata already has a name. The ViewModel closes the sheet as soon as the session arrives, so `LoginScreenModel` keeps the
+ViewModel past the sheet until the result has reached it, to track it and report it. Android still starts the sign-in
+from compose-auth's states (`rememberNativeSignInLauncher`, `:feature:login` `mobileMain`), which
+`:core:provider:supabase` installs with `installNativeSignIn`. Sign in with Apple is Apple's own
+`ASAuthorizationAppleIDButton`. A message that outlives its sheet (the login success) shows as a system alert from a window
 of its own (`NativeNotice`), since the Compose root's snackbar would sit under any native sheet still on screen;
 `NativeMessage.show` picks `NativeNotice` whenever another controller is presented and `NativeSnackbar` otherwise.
 The delete notes dialog the day opens (`DeleteNotesRoute`) and the delete Bible version dialog the Bible version sheet

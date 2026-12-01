@@ -1,6 +1,7 @@
 import SwiftUI
 import FirebaseCore
 import FirebaseRemoteConfig
+import GoogleSignIn
 import UserNotifications
 import Shared
 
@@ -58,6 +59,8 @@ struct iOSApp: App {
                 nativeScreenFactory: nativeScreenFactory
             )
             .onOpenURL { url in
+                // The Google sign-in the login sheet starts comes back through the app's Google URL scheme.
+                if GIDSignIn.sharedInstance.handle(url) { return }
                 guard url.scheme == "bibleplanner" else { return }
                 if url.host == "download" {
                     let parts = url.pathComponents.filter { $0 != "/" }

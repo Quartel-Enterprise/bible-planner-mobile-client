@@ -40,8 +40,6 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
     /// Pops this sheet's route, from the host that presents it.
     private var popRoute: () -> Void = {}
     private var isWanted = false
-    /// Waiting for the sheet to finish sliding away, or to be gone already.
-    private var dismissCallbacks: [() -> Void] = []
     /// Waits for a view to reach or leave a window, while the host or the controller on top is off screen (the app in
     /// the background, or a back stack restored before its window).
     private var windowObserver: WindowChangeObserver?
@@ -150,12 +148,6 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
         actions.forEach { $0() }
     }
 
-    /// Dismisses it and calls `onDismissed` once it is off screen, at once when it isn't shown.
-    func dismiss(onDismissed: @escaping () -> Void) {
-        dismissCallbacks.append(onDismissed)
-        dismiss()
-    }
-
     /// A sheet whose work can't be left halfway (an account being deleted) refuses the swipe down.
     func presentationControllerShouldDismiss(_ presentationController: UIPresentationController) -> Bool {
         canUserDismiss()
@@ -165,7 +157,6 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
         // Compose already asked it to go (its route popped, or a Compose route above it): popping again would
         // remove another route.
         presentation.isOnScreen = false
-        finishDismissal()
         guard isWanted else { return }
         isWanted = false
         if let onUserDismiss {
@@ -225,10 +216,7 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
     /// nobody dismisses would stay on screen over a cleared ViewModel.
     private func dismissWhenReady() {
         // Shown again before it went away, or already gone: nothing is left to wait for.
-        guard !isWanted, let presenting = viewController.presentingViewController else {
-            finishDismissal()
-            return
-        }
+        guard !isWanted, let presenting = viewController.presentingViewController else { return }
         // An interactive swipe also reports isBeingDismissed, and the user may still cancel it.
         guard !viewController.isBeingPresented, !viewController.isBeingDismissed else {
             afterTransition(of: viewController) { self.dismissWhenReady() }
@@ -236,13 +224,7 @@ final class NativeSheetPresenter: NSObject, UIAdaptivePresentationControllerDele
         }
         presentation.isOnScreen = false
         // From the presenting controller, so a sheet stacked on this one goes away with it.
-        presenting.dismiss(animated: true) { self.finishDismissal() }
-    }
-
-    private func finishDismissal() {
-        let callbacks = dismissCallbacks
-        dismissCallbacks = []
-        callbacks.forEach { $0() }
+        presenting.dismiss(animated: true)
     }
 
     /// Runs `action` once the transition moving `controller` ends, a swipe the user cancels included. Without a
@@ -340,8 +322,7 @@ private final class WindowChangeObserver: UIView {
 }
 
 /// A shared sheet route drawn in SwiftUI: Compose presents and dismisses it, and disposes it when the route is gone.
-/// Open for a sheet that Kotlin also talks to, such as the login's.
-class SwiftUISheetScreen: NativeSheetScreen {
+final class SwiftUISheetScreen: NativeSheetScreen {
     private let presenter: NativeSheetPresenter
     private let onDispose: () -> Void
 
@@ -379,12 +360,6 @@ class SwiftUISheetScreen: NativeSheetScreen {
 
     func dismissSheet() {
         presenter.dismiss()
-    }
-
-    /// For Kotlin to keep the route's entry until the sheet has slid away. `@objc` because only `NativeLoginScreen`
-    /// asks for it, and a subclass doesn't expose a method to an `@objc` protocol on its own.
-    @objc func dismissSheet(onDismissed: @escaping () -> Void) {
-        presenter.dismiss(onDismissed: onDismissed)
     }
 
     func dispose() {

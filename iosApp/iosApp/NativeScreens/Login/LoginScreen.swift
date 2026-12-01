@@ -3,7 +3,7 @@ import Shared
 import SwiftUI
 import UIKit
 
-/// Keeps the login ViewModel for the sheet's lifetime, follows its state and starts the shared sign-in flow.
+/// Keeps the login ViewModel for the sheet's lifetime, follows its state and runs the Apple or Google sign-in it asks for.
 @Observable
 final class LoginScreenModel {
     private(set) var state: LoginUiState? = nil
@@ -11,10 +11,10 @@ final class LoginScreenModel {
     private(set) var isClosing = false
 
     @ObservationIgnored private let notifiesResult: Bool
-    /// Starts the native sign-in from the states Kotlin remembers in the login entry's composition.
-    @ObservationIgnored private var signInLauncher: NativeSignInLauncher? = nil
-    /// A provider the ViewModel asked to start before the launcher arrived, started as soon as it does.
-    @ObservationIgnored private var pendingProvider: LoginProvider? = nil
+    /// The running sign-in. The ViewModel closes the sheet as soon as the session arrives, so the sheet can go before
+    /// the result does; the ViewModel stays until then, to track the result and report it.
+    @ObservationIgnored private var signInTask: Task<Void, Never>? = nil
+    @ObservationIgnored private var isCleared = false
     @ObservationIgnored private let connection = ViewModelConnection<LoginViewModel> {
         try NativeViewModels.shared.createLogin()
     }
@@ -33,17 +33,9 @@ final class LoginScreenModel {
         // The ViewModel marks the provider as loading as soon as it gets the click, so a second tap is dropped. Read
         // from the ViewModel itself: the watched copy arrives a moment later, and a quick second tap would pass it.
         let current = connection.viewModel?.state.value as? LoginUiState
-        guard !isClosing, current?.loadingProvider != provider else { return }
-        // The ViewModel answers with StartNativeSignIn, which starts the flow through the entry's launcher.
+        guard !isClosing, signInTask == nil, current?.loadingProvider != provider else { return }
+        // The ViewModel answers with StartNativeSignIn, which runs the system sign-in below.
         send(LoginUiEventSocialLoginClick(provider: provider))
-    }
-
-    func onSignInReady(_ launcher: NativeSignInLauncher) {
-        signInLauncher = launcher
-        if let provider = pendingProvider {
-            pendingProvider = nil
-            launcher.start(provider: provider)
-        }
     }
 
     func close(with event: LoginUiEvent) {
@@ -61,18 +53,17 @@ final class LoginScreenModel {
     }
 
     func clear() {
-        connection.clear()
+        isCleared = true
+        if signInTask == nil {
+            connection.clear()
+        }
     }
 
     /// The sheet closes as soon as the user signs in, so the success shows over whatever stays on screen, native sheets
     /// included. A failure keeps the sheet open, which already shows the error.
     private func handle(_ action: LoginUiAction) {
         if let start = action as? LoginUiActionStartNativeSignIn {
-            if let signInLauncher {
-                signInLauncher.start(provider: start.provider)
-            } else {
-                pendingProvider = start.provider
-            }
+            signIn(with: start.provider)
             return
         }
         guard notifiesResult,
@@ -81,40 +72,32 @@ final class LoginScreenModel {
         let strings = LoginText(localization: .current())
         NativeNotice.show(title: strings.text("result_success"), buttonTitle: strings.text("ok"))
     }
-}
 
-/// The login sheet, which Kotlin hands the launcher of the native sign-in its entry remembers and the results it reports.
-final class SwiftUILoginScreen: SwiftUISheetScreen, NativeLoginScreen {
-    private let model: LoginScreenModel
-
-    init(route: LoginNavRoute) {
-        let model = LoginScreenModel(notifiesResult: route.notifyResultViaSnackbar)
-        self.model = model
-        // The designated init, since a subclass can't call the convenience one that builds the presenter.
-        super.init(
-            presenter: NativeSheetPresenter(
-                rootView: LoginView(model: model),
-                onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
-                    model.close(with: LoginUiEventDismissClick.shared)
-                }
-            ),
-            onDispose: model.clear
-        )
-    }
-
-    func onSignInReady(launcher: NativeSignInLauncher) {
-        model.onSignInReady(launcher)
-    }
-
-    func onSignInResult(event: LoginUiEvent) {
-        model.send(event)
+    private func signIn(with provider: LoginProvider) {
+        guard signInTask == nil else { return }
+        // Holds the model strongly: the root drops the sheet once its route pops, and the result must still arrive.
+        signInTask = Task { @MainActor [self] in
+            let result = await SocialSignInFlow.signIn(with: provider)
+            send(LoginUiEventSocialAuthResult(provider: provider, result: result))
+            signInTask = nil
+            if isCleared {
+                connection.clear()
+            }
+        }
     }
 }
 
 /// Builds the login sheet and the dialogs that lead to it, each with its own ViewModel.
 enum LoginScreens {
-    static func login(route: LoginNavRoute) -> any NativeLoginScreen {
-        SwiftUILoginScreen(route: route)
+    static func login(route: LoginNavRoute) -> any NativeSheetScreen {
+        let model = LoginScreenModel(notifiesResult: route.notifyResultViaSnackbar)
+        return SwiftUISheetScreen(
+            rootView: LoginView(model: model),
+            onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
+                model.close(with: LoginUiEventDismissClick.shared)
+            },
+            onDispose: model.clear
+        )
     }
 
     /// The shared UI draws it as a dialog, so it is a system alert over a clear layer here.

@@ -63,15 +63,13 @@ struct ContentView: View {
     }
 }
 
-/// Which root draws the app. The SwiftUI root (`NativeRootView`) draws the shared back stack, the tab bar, the wide
-/// panes and the root's overlays (snackbar, background study card, Bible updates prompt), but the login sheet still
-/// needs the Compose root, so Compose stays the default. Launching with the `-useSwiftUIRoot YES` argument opens the
-/// SwiftUI root instead.
+/// Which root draws the app: the SwiftUI root (`NativeRootView`) by default. Launching with the `-useComposeRoot YES`
+/// argument opens the Compose root (`MainViewController`) instead, kept for one release to compare the two.
 enum AppRootKind {
     case compose
     case swiftUI
 
     static var current: AppRootKind {
-        UserDefaults.standard.bool(forKey: "useSwiftUIRoot") ? .swiftUI : .compose
+        UserDefaults.standard.bool(forKey: "useComposeRoot") ? .compose : .swiftUI
     }
 }

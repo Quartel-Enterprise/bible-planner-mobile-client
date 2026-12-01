@@ -72,7 +72,6 @@ internal class IosNativeSheetEntries(
     )
 
     fun entryFor(key: NavKey): NavEntry<NavKey>? {
-        if (key is LoginNavRoute) return createLoginEntry(key)
         val createScreen = findScreenFactoryOrNull(key) ?: return null
         // Why: the sheet metadata keeps the route an overlay scene, so the screens below it stay drawn.
         return NavEntry(
@@ -82,14 +81,12 @@ internal class IosNativeSheetEntries(
             NativeSheetContent(
                 route = key,
                 createScreen = createScreen,
-                isNativeSheet = ::isNativeSheet,
+                isNativeSheet = ::hasSheet,
             )
         }
     }
 
-    private fun isNativeSheet(key: NavKey): Boolean = key is LoginNavRoute || findScreenFactoryOrNull(key) != null
-
-    // Why: the SwiftUI root presents these sheets itself; the login isn't one, since it needs a composition.
+    // Why: the SwiftUI root presents these sheets itself.
     fun createSheetOrNull(key: NavKey): NativeSheetScreen? = findScreenFactoryOrNull(key)?.invoke()
 
     fun hasSheet(key: NavKey): Boolean = findScreenFactoryOrNull(key) != null
@@ -102,6 +99,9 @@ internal class IosNativeSheetEntries(
         is RenameDeviceNavRoute -> { -> screenFactory.createRenameDeviceScreen(key) }
 
         is LoginWarningNavRoute -> { -> screenFactory.createLoginWarningScreen(key) }
+
+        // Why: SwiftUI starts the Apple and Google sign-in itself (NativeSocialSignIn), so it needs no composition.
+        is LoginNavRoute -> { -> screenFactory.createLoginScreen(key) }
 
         is PaywallTeaserNavRoute -> { -> screenFactory.createPaywallTeaserScreen(key) }
 
@@ -130,17 +130,5 @@ internal class IosNativeSheetEntries(
         is VerseNoteNavRoute -> { -> screenFactory.createVerseNoteScreen(key) }
 
         else -> null
-    }
-
-    // Why: the login entry also remembers the native sign-in states, whose launcher the SwiftUI sheet starts.
-    private fun createLoginEntry(route: LoginNavRoute): NavEntry<NavKey> = NavEntry<NavKey>(
-        key = route,
-        metadata = getSheetPane(),
-    ) {
-        NativeLoginContent(
-            route = route,
-            createScreen = { screenFactory.createLoginScreen(route) },
-            isNativeSheet = ::isNativeSheet,
-        )
     }
 }
