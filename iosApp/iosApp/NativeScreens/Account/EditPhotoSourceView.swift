@@ -403,12 +403,17 @@ enum PickedPhotoFile {
     /// NSImage's size is in points from the file's resolution (a 144 dpi photo reads at half its pixels).
     private static func pixelSize(of image: PlatformImage) -> CGSize {
         #if os(iOS)
-        image.size
+        return image.size
         #else
-        image.representations
-            .map { CGSize(width: $0.pixelsWide, height: $0.pixelsHigh) }
-            .max { $0.width * $0.height < $1.width * $1.height }
-            .flatMap { $0.width > 0 && $0.height > 0 ? $0 : nil } ?? image.size
+        var largest = CGSize.zero
+        for representation in image.representations {
+            let width = CGFloat(representation.pixelsWide)
+            let height = CGFloat(representation.pixelsHigh)
+            if width * height > largest.width * largest.height {
+                largest = CGSize(width: width, height: height)
+            }
+        }
+        return largest.width > 0 && largest.height > 0 ? largest : image.size
         #endif
     }
 
