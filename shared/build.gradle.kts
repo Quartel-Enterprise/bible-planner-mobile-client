@@ -201,6 +201,10 @@ kotlin {
         jvmMain.dependencies {
             implementation(libs.androidx.sqlite.bundled)
         }
+        jvmTest.dependencies {
+            // Why: the end-to-end flows' ViewModels need a Dispatchers.Main, which Calf used to bring in on the JVM.
+            implementation(libs.kotlinx.coroutines.swing)
+        }
         commonMain.dependencies {
             // Feature
             api(projects.feature.materialYou)
