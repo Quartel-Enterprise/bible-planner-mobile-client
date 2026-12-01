@@ -6,17 +6,13 @@ import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.Apple
 import io.github.jan.supabase.auth.providers.Google
-import io.github.jan.supabase.compose.auth.composable.NativeSignInState
 import kotlinx.browser.window
 
 internal class WebSignInStarter(
     private val supabaseClient: SupabaseClient,
     private val pendingRedirectSignIn: PendingRedirectSignIn,
 ) : SignInStarter {
-    override suspend fun invoke(
-        provider: LoginProvider,
-        nativeSignInState: NativeSignInState,
-    ): Result<Unit> = suspendRunCatching {
+    override suspend fun invoke(provider: LoginProvider): Result<Unit> = suspendRunCatching {
         val redirectUrl = window.location.origin
         pendingRedirectSignIn.save(provider)
         when (provider) {

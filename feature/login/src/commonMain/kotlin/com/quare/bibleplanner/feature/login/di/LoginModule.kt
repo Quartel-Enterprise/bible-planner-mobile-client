@@ -3,6 +3,7 @@ package com.quare.bibleplanner.feature.login.di
 import com.quare.bibleplanner.feature.login.domain.usecase.IsNewAccount
 import com.quare.bibleplanner.feature.login.domain.usecase.IsNewAccountUseCase
 import com.quare.bibleplanner.feature.login.presentation.LoginViewModel
+import com.quare.bibleplanner.feature.login.presentation.NativeSignInFlows
 import com.quare.bibleplanner.feature.login.presentation.factory.LoginUiStateFactory
 import com.quare.bibleplanner.feature.login.presentation.mapper.ThrowableToLoginErrorMapper
 import com.quare.bibleplanner.ui.utils.AppSnackbarController
@@ -17,5 +18,6 @@ val loginModule = module {
     factoryOf(::LoginUiStateFactory)
     factoryOf(::ThrowableToLoginErrorMapper)
     singleOf(::AppSnackbarController)
+    singleOf(::NativeSignInFlows)
     viewModelOf(::LoginViewModel)
 }

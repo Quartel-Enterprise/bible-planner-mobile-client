@@ -1,9 +1,9 @@
+import com.bibleplanner.buildlogic.dependWebTargetsOnWebMain
 import com.codingfeline.buildkonfig.compiler.FieldSpec
 import java.util.Properties
 
 plugins {
     alias(libs.plugins.bibleplanner.kotlin.multiplatform)
-    alias(libs.plugins.bibleplanner.kotlin.composeMultiplatform)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.buildkonfig)
 }
@@ -28,8 +28,6 @@ kotlin {
             // Supabase
             implementation(project.dependencies.platform(libs.supabase.bom))
             implementation(libs.supabase.auth)
-            implementation(libs.supabase.compose.auth)
-            implementation(libs.supabase.compose.authUi)
             implementation(libs.supabase.storage)
             implementation(libs.supabase.postgrest)
             implementation(libs.supabase.realtime)
@@ -58,11 +56,31 @@ kotlin {
             implementation(projects.core.provider.supabase.testing)
         }
 
-        androidMain.dependencies {
-            implementation(libs.ktor.client.okhttp)
+        // Why: compose-auth's native Google and Apple sign-in only exists on Android and iOS (installNativeSignIn).
+        val mobileMain = create("mobileMain") {
+            dependsOn(commonMain.get())
+            dependencies {
+                implementation(project.dependencies.platform(libs.supabase.bom))
+                implementation(libs.supabase.compose.auth)
+            }
         }
-        iosMain.dependencies {
-            implementation(libs.ktor.client.darwin)
+        androidMain {
+            dependsOn(mobileMain)
+            dependencies {
+                implementation(libs.ktor.client.okhttp)
+            }
+        }
+        iosMain {
+            dependsOn(mobileMain)
+            dependencies {
+                implementation(libs.ktor.client.darwin)
+            }
+        }
+        iosArm64Main {
+            dependsOn(iosMain.get())
+        }
+        iosSimulatorArm64Main {
+            dependsOn(iosMain.get())
         }
         webMain.dependencies {
             implementation(libs.ktor.client.js)
@@ -71,6 +89,9 @@ kotlin {
             implementation(libs.ktor.client.cio)
         }
     }
+
+    // Why: the dependsOn edges above turn off the default hierarchy.
+    dependWebTargetsOnWebMain()
 }
 
 buildkonfig {

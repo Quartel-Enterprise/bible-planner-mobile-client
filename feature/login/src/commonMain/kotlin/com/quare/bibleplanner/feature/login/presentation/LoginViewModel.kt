@@ -16,12 +16,9 @@ import com.quare.bibleplanner.feature.login.presentation.model.LoginResultMessag
 import com.quare.bibleplanner.feature.login.presentation.model.LoginUiAction
 import com.quare.bibleplanner.feature.login.presentation.model.LoginUiEvent
 import com.quare.bibleplanner.feature.login.presentation.model.LoginUiState
+import com.quare.bibleplanner.feature.login.presentation.model.SocialSignInResult
 import com.quare.bibleplanner.ui.utils.observe
 import com.quare.bibleplanner.ui.utils.presentation.TrackedViewModel
-import io.github.jan.supabase.SupabaseClient
-import io.github.jan.supabase.compose.auth.ComposeAuth
-import io.github.jan.supabase.compose.auth.composable.NativeSignInResult
-import io.github.jan.supabase.compose.auth.composeAuth
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -36,13 +33,11 @@ class LoginViewModel internal constructor(
     private val addGoogleAccountLauncher: AddGoogleAccountLauncher,
     private val isNewAccount: IsNewAccount,
     private val navigator: Navigator,
-    supabaseClient: SupabaseClient,
     observeAuthenticatedUserId: ObserveAuthenticatedUserId,
     uiStateFactory: LoginUiStateFactory,
     pendingRedirectSignIn: PendingRedirectSignIn,
     trackEvent: TrackEvent,
 ) : TrackedViewModel<LoginUiEvent>(trackEvent) {
-    val composeAuth: ComposeAuth = supabaseClient.composeAuth
     val state: StateFlow<LoginUiState>
         field = MutableStateFlow<LoginUiState>(uiStateFactory.create())
 
@@ -78,10 +73,7 @@ class LoginViewModel internal constructor(
                     )
                 }
                 viewModelScope.launch {
-                    signInStarter(
-                        provider = uiEvent.provider,
-                        nativeSignInState = uiEvent.nativeSignInState,
-                    ).onFailure { throwable ->
+                    signInStarter(uiEvent.provider).onFailure { throwable ->
                         val error = throwableToLoginErrorMapper(throwable)
                         trackLoginFailed(
                             provider = uiEvent.provider,
@@ -101,7 +93,7 @@ class LoginViewModel internal constructor(
                 trackAuthResult(uiEvent)
                 state.update {
                     val result = uiEvent.result
-                    if (result is NativeSignInResult.Success) {
+                    if (result is SocialSignInResult.Success) {
                         it
                     } else {
                         it.copy(
@@ -128,9 +120,9 @@ class LoginViewModel internal constructor(
 
     private fun trackAuthResult(uiEvent: LoginUiEvent.SocialAuthResult) {
         when (val result = uiEvent.result) {
-            is NativeSignInResult.Success -> trackSignInSuccess(uiEvent.provider)
+            is SocialSignInResult.Success -> trackSignInSuccess(uiEvent.provider)
 
-            is NativeSignInResult.ClosedByUser -> trackLoginEvent(
+            is SocialSignInResult.ClosedByUser -> trackLoginEvent(
                 name = AnalyticsEventNames.LOGIN_CANCELLED,
                 provider = uiEvent.provider,
             )
@@ -151,20 +143,20 @@ class LoginViewModel internal constructor(
         }
     }
 
-    private fun findLoginErrorOrNull(result: NativeSignInResult): LoginError? = when (result) {
-        is NativeSignInResult.Success, is NativeSignInResult.ClosedByUser -> null
+    private fun findLoginErrorOrNull(result: SocialSignInResult): LoginError? = when (result) {
+        is SocialSignInResult.Success, is SocialSignInResult.ClosedByUser -> null
 
-        is NativeSignInResult.NetworkError -> LoginError.CONNECTION
+        is SocialSignInResult.NetworkError -> LoginError.CONNECTION
 
-        is NativeSignInResult.Error -> if (isGoogleCredentialUnavailable(result.exception)) {
+        is SocialSignInResult.Error -> if (isGoogleCredentialUnavailable(result.exception)) {
             null
         } else {
             throwableToLoginErrorMapper(result.exception)
         }
     }
 
-    private fun NativeSignInResult.hasNoGoogleCredential(): Boolean =
-        this is NativeSignInResult.Error && isGoogleCredentialUnavailable(exception)
+    private fun SocialSignInResult.hasNoGoogleCredential(): Boolean =
+        this is SocialSignInResult.Error && isGoogleCredentialUnavailable(exception)
 
     private fun trackLoginEvent(
         name: String,
@@ -195,9 +187,9 @@ class LoginViewModel internal constructor(
     private val LoginError.reasonParam: String
         get() = name.lowercase()
 
-    private fun notifyLoginResult(result: NativeSignInResult) {
+    private fun notifyLoginResult(result: SocialSignInResult) {
         val message = when {
-            result is NativeSignInResult.Success -> LoginResultMessage.SUCCESS
+            result is SocialSignInResult.Success -> LoginResultMessage.SUCCESS
             findLoginErrorOrNull(result) != null -> LoginResultMessage.ERROR
             else -> null
         } ?: return

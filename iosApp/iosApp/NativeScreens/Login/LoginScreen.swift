@@ -10,7 +10,6 @@ final class LoginScreenModel {
     /// Set once "Not now" or a swipe closes the sheet, so a second one doesn't pop another route.
     private(set) var isClosing = false
 
-    @ObservationIgnored private var signIn: NativeLoginSignIn? = nil
     @ObservationIgnored private let notifiesResult: Bool
     @ObservationIgnored private let connection = ViewModelConnection<LoginViewModel> {
         try NativeViewModels.shared.createLogin()
@@ -26,22 +25,13 @@ final class LoginScreenModel {
         }
     }
 
-    /// The sign-in states Kotlin remembers in the login entry's composition, ready once that entry composes.
-    func onSignInReady(_ signIn: NativeLoginSignIn) {
-        self.signIn = signIn
-    }
-
     func start(_ provider: LoginProvider) {
         // The ViewModel marks the provider as loading as soon as it gets the click, so a second tap is dropped. Read
         // from the ViewModel itself: the watched copy arrives a moment later, and a quick second tap would pass it.
         let current = connection.viewModel?.state.value as? LoginUiState
-        guard !isClosing,
-              current?.loadingProvider != provider,
-              let event = signIn?.createClickEvent(provider: provider)
-        else {
-            return
-        }
-        send(event)
+        guard !isClosing, current?.loadingProvider != provider else { return }
+        // The ViewModel starts the native flow the login entry's composition keeps ready (NativeSignInEffect).
+        send(LoginUiEventSocialLoginClick(provider: provider))
     }
 
     func close(with event: LoginUiEvent) {
@@ -73,7 +63,7 @@ final class LoginScreenModel {
     }
 }
 
-/// The login sheet, which Kotlin hands the sign-in states it remembers and the results they report.
+/// The login sheet, which Kotlin hands the results of the native sign-in its entry keeps ready.
 final class SwiftUILoginScreen: SwiftUISheetScreen, NativeLoginScreen {
     private let model: LoginScreenModel
 
@@ -90,10 +80,6 @@ final class SwiftUILoginScreen: SwiftUISheetScreen, NativeLoginScreen {
             ),
             onDispose: model.clear
         )
-    }
-
-    func onSignInReady(signIn: NativeLoginSignIn) {
-        model.onSignInReady(signIn)
     }
 
     func onSignInResult(event: LoginUiEvent) {

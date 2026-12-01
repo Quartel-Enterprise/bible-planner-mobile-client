@@ -31,7 +31,7 @@ fun EntryProviderScope<NavKey>.loginRoot() {
                 viewModel.onEvent(event)
             }
         }
-        val nativeSignInStates = rememberNativeSignInStates(onResult = onEvent)
+        NativeSignInEffect(onResult = onEvent)
         val sheetState = rememberModalBottomSheetState()
         val state by viewModel.state.collectAsState()
         SheetExitAnimationEffect(
@@ -56,9 +56,7 @@ fun EntryProviderScope<NavKey>.loginRoot() {
             isClosing = sheetCloseGuard.isClosing,
             onEvent = onEvent,
             onProviderClick = { provider ->
-                nativeSignInStates[provider]?.let { nativeSignInState ->
-                    onEvent(LoginUiEvent.SocialLoginClick(provider, nativeSignInState))
-                }
+                onEvent(LoginUiEvent.SocialLoginClick(provider))
             },
             enableProviders = state.enabledProviders,
             loadingProvider = state.loadingProvider,

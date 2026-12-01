@@ -10,17 +10,14 @@ import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.android.designsystem.theme.ExpressiveTheme
 import com.quare.bibleplanner.core.model.route.LoginNavRoute
 import com.quare.bibleplanner.core.model.route.getSheetPane
-import com.quare.bibleplanner.feature.login.domain.model.LoginProvider
 import com.quare.bibleplanner.feature.login.presentation.LoginViewModel
+import com.quare.bibleplanner.feature.login.presentation.NativeSignInEffect
 import com.quare.bibleplanner.feature.login.presentation.model.LoginResultMessage
 import com.quare.bibleplanner.feature.login.presentation.model.LoginUiAction
 import com.quare.bibleplanner.feature.login.presentation.model.LoginUiEvent
 import com.quare.bibleplanner.ui.utils.ActionCollector
 import com.quare.bibleplanner.ui.utils.AppSnackbarController
 import com.quare.bibleplanner.ui.utils.model.AppSnackbarMessage
-import io.github.jan.supabase.compose.auth.composable.GoogleDialogType
-import io.github.jan.supabase.compose.auth.composable.rememberSignInWithApple
-import io.github.jan.supabase.compose.auth.composable.rememberSignInWithGoogle
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -39,28 +36,7 @@ internal fun LoginNavRoute.toNavEntry(): NavEntry<NavKey> = NavEntry(
             }
         }
     }
-    val composeAuth = viewModel.composeAuth
-    val googleSignInState = composeAuth.rememberSignInWithGoogle(
-        onResult = { result ->
-            viewModel.onEvent(
-                LoginUiEvent.SocialAuthResult(
-                    provider = LoginProvider.GOOGLE,
-                    result = result,
-                ),
-            )
-        },
-        type = GoogleDialogType.BOTTOM_SHEET,
-    )
-    val appleSignInState = composeAuth.rememberSignInWithApple(
-        onResult = { result ->
-            viewModel.onEvent(
-                LoginUiEvent.SocialAuthResult(
-                    provider = LoginProvider.APPLE,
-                    result = result,
-                ),
-            )
-        },
-    )
+    NativeSignInEffect(onResult = viewModel::onEvent)
     ExpressiveTheme {
         LoginContent(
             uiState = uiState,
@@ -72,15 +48,7 @@ internal fun LoginNavRoute.toNavEntry(): NavEntry<NavKey> = NavEntry(
                  */
                 val isAlreadyStarting = viewModel.state.value.loadingProvider == provider
                 if (!isAlreadyStarting) {
-                    viewModel.onEvent(
-                        LoginUiEvent.SocialLoginClick(
-                            provider = provider,
-                            nativeSignInState = when (provider) {
-                                LoginProvider.GOOGLE -> googleSignInState
-                                LoginProvider.APPLE -> appleSignInState
-                            },
-                        ),
-                    )
+                    viewModel.onEvent(LoginUiEvent.SocialLoginClick(provider))
                 }
             },
         )

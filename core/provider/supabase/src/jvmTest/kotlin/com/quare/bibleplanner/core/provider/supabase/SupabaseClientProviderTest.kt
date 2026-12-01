@@ -4,7 +4,6 @@ import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.MemorySessionManager
 import io.github.jan.supabase.auth.auth
-import io.github.jan.supabase.compose.auth.ComposeAuth
 import io.github.jan.supabase.functions.Functions
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.realtime.Realtime
@@ -60,7 +59,6 @@ internal class SupabaseClientProviderTest {
 
         // Then
         assertNotNull(pluginManager.getPluginOrNull(Auth))
-        assertNotNull(pluginManager.getPluginOrNull(ComposeAuth))
         assertNotNull(pluginManager.getPluginOrNull(Storage))
         assertNotNull(pluginManager.getPluginOrNull(Postgrest))
         assertNotNull(pluginManager.getPluginOrNull(Functions))
