@@ -32,8 +32,8 @@ The listings' words are versioned instead of generated — see
 ./gradlew collectStoreScreenshots       # both
 ```
 
-Each one runs the six generators, **deletes its platform's folder in `store_listings/` and rewrites
-it**, so a renamed or removed screen cannot leave a stale image behind. The folder is git-ignored;
+Each one runs the generators its store needs (the six shared modules, plus the native ones for
+Play), **deletes its platform's folder in `store_listings/` and rewrites it**, so a renamed or removed screen cannot leave a stale image behind. The folder is git-ignored;
 regenerate as often as you like. The App Store run also builds the iOS test binaries, so its first
 run on a machine takes a while. The layout is made for eyeballing:
 

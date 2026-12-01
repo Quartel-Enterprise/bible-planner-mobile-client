@@ -269,7 +269,10 @@ tasks.register("nativeAndroidUnitTests") {
     )
 }
 
-private val storeScreenshotTasks = storeScreenshotModules.map { modulePath -> "$modulePath:testAndroidHostTest" } +
+// The App Store shots come from the shared modules alone; the native modules only render Play ones,
+// so the App Store tasks, which run on the release's Mac, leave them out.
+private val appStoreScreenshotTasks = storeScreenshotModules.map { modulePath -> "$modulePath:testAndroidHostTest" }
+private val playStoreScreenshotTasks = appStoreScreenshotTasks +
     nativePlayScreenshotModules.map { modulePath -> "$modulePath:testDebugUnitTest" }
 
 // The generators all write into one shared directory and never clean it, so a screen that gets
@@ -278,14 +281,13 @@ private val clearGeneratedStoreScreenshots = tasks.register<Delete>("clearGenera
     delete(layout.buildDirectory.dir("outputs/store-screenshots"))
 }
 
-readmeScreenshotModules.forEach { modulePath ->
-    project(modulePath).tasks.matching { task -> task.name == "testAndroidHostTest" }.configureEach {
-        dependsOn(clearGeneratedStoreScreenshots)
-    }
-}
+// Each generator module paired with the test task that renders its shots.
+private val screenshotGeneratorTasks =
+    readmeScreenshotModules.map { modulePath -> modulePath to "testAndroidHostTest" } +
+        nativePlayScreenshotModules.map { modulePath -> modulePath to "testDebugUnitTest" }
 
-nativePlayScreenshotModules.forEach { modulePath ->
-    project(modulePath).tasks.matching { task -> task.name == "testDebugUnitTest" }.configureEach {
+screenshotGeneratorTasks.forEach { (modulePath, taskName) ->
+    project(modulePath).tasks.matching { task -> task.name == taskName }.configureEach {
         dependsOn(clearGeneratedStoreScreenshots)
     }
 }
@@ -295,10 +297,11 @@ private fun registerCollectStoreScreenshots(
     storeDescription: String,
     platform: String,
     devices: Map<String, String>,
+    generatorTasks: List<String>,
 ): TaskProvider<Task> = tasks.register(name) {
     group = "store-screenshots"
     description = "Regenerates the $storeDescription screenshots and collects them into store_listings/$platform/."
-    dependsOn(storeScreenshotTasks)
+    dependsOn(generatorTasks)
     val generatedDir = layout.buildDirectory.dir("outputs/store-screenshots")
     val platformDir = layout.projectDirectory.dir("store_listings/$platform")
     val locales = storeScreenshotLocales
@@ -334,6 +337,7 @@ private val collectPlayStoreScreenshots = registerCollectStoreScreenshots(
     storeDescription = "Google Play",
     platform = "android",
     devices = playScreenshotDevices,
+    generatorTasks = playStoreScreenshotTasks,
 )
 
 private val collectAppStoreScreenshots = registerCollectStoreScreenshots(
@@ -341,6 +345,7 @@ private val collectAppStoreScreenshots = registerCollectStoreScreenshots(
     storeDescription = "App Store",
     platform = "ios",
     devices = appleScreenshotDevices,
+    generatorTasks = appStoreScreenshotTasks,
 )
 
 tasks.register("collectStoreScreenshots") {
@@ -373,7 +378,7 @@ private val playStoreDevices = mapOf(
 tasks.register("stagePlayStoreScreenshots") {
     group = "store-screenshots"
     description = "Regenerates the Google Play screenshots into the layout fastlane uploads from."
-    dependsOn(storeScreenshotTasks)
+    dependsOn(playStoreScreenshotTasks)
     val generatedDir = layout.buildDirectory.dir("outputs/store-screenshots")
     val playDir = layout.projectDirectory.dir("fastlane/metadata/android")
     val playLocales = playStoreLocales
@@ -410,7 +415,7 @@ tasks.register("stagePlayStoreScreenshots") {
 tasks.register("stageAppStoreScreenshots") {
     group = "store-screenshots"
     description = "Regenerates the App Store screenshots into the layout fastlane uploads from. Needs a Mac."
-    dependsOn(storeScreenshotTasks)
+    dependsOn(appStoreScreenshotTasks)
     val generatedDir = layout.buildDirectory.dir("outputs/store-screenshots")
     val appleDir = layout.projectDirectory.dir("fastlane/screenshots")
     val appleLocales = appStoreLocales

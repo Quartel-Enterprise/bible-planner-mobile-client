@@ -15,6 +15,7 @@ private const val STORE_SCREENSHOTS_ROOT = "outputs/store-screenshots"
 private const val OUTPUT_ROOT_PROPERTY = "storeScreenshots.outputRoot"
 private const val ROBORAZZI_RECORD_PROPERTY = "roborazzi.test.record"
 private const val TEST_HEAP = "4g"
+private const val SCREENSHOT_TESTING_MODULE = ":ui:screenshots:testing"
 
 fun Project.configurePlayStoreScreenshots(screenshotsName: String) {
     extensions.configure<LibraryExtension> {
@@ -23,16 +24,13 @@ fun Project.configurePlayStoreScreenshots(screenshotsName: String) {
     }
 
     dependencies {
-        add("testImplementation", libs.findLibrary("storeScreenshots-library").get())
-        // Why: the same Robolectric, Roborazzi and Compose test versions the shared modules' generators
-        // resolve through :ui:screenshots:testing, newer than the library's own.
         listOf(
-            "robolectric",
-            "roborazzi",
-            "roborazzi-compose",
-            "androidx-compose-ui-testJunit4Android",
+            "storeScreenshots-library",
+            "androidx-compose-ui-testManifest",
         ).forEach { alias -> add("testImplementation", libs.findLibrary(alias).get()) }
-        add("testImplementation", libs.findLibrary("androidx-compose-ui-testManifest").get())
+        // Why: the same Robolectric, Roborazzi and Compose test versions the shared modules' generators
+        // resolve, newer than the library's own.
+        add("testImplementation", project(SCREENSHOT_TESTING_MODULE))
     }
 
     // Each module owns its own directory, so the generators never overlap. Declared as an output so
