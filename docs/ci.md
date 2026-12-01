@@ -511,16 +511,21 @@ Its job keeps the default cache switch (it writes on `main`, reads on pull reque
 target, which no other job's entry holds, so its own entry on `main` is what spares pull requests a
 cold build.
 
-`web-site.yml` builds the public website from `web/`: it runs only by hand (`workflow_dispatch`), in
-the `Production` environment, whose approval guards the `LOCAL_PROPERTIES` secret it writes to
-`local.properties` (BuildKonfig bakes those keys into the shared library). It calls
-`scripts/build_web_site.sh`, which builds the library, then `npm ci` and `npm run build`, and uploads
-`web/dist` as the `web-site` artifact. It deploys nothing: the site is published by uploading the
-artifact's files to the static host. `index.html` loads the hashed bundles in `assets/`, which a
-host can cache for good, and the library fetches its `composeResources/` files with relative URLs,
-so the site is served from the domain's root. The app never changes the URL, so it needs no
-rewrite of other paths to `index.html`. It reads `GRADLE_CACHE_READ_ONLY`: it builds the same js
-targets as `web.yml`'s job, whose entry on `main` it restores, and runs too rarely to earn its own.
+`web-site.yml` builds the public website from `web/`: it runs only by hand (`workflow_dispatch`),
+only on `main`, in the `Production` environment, whose approval guards the `LOCAL_PROPERTIES` secret.
+BuildKonfig bakes local.properties' keys into the shared library as plain strings that anyone can
+read in the published bundle, so the job writes only the keys a browser may see
+(`scripts/build_web_site.sh --write-properties`, which keeps its `BROWSER_KEYS`), and fails on an
+empty secret; the build itself stops when local.properties holds a server secret (`GH_TOKEN`,
+`GA_MEASUREMENT_API_SECRET`). It then runs `scripts/build_web_site.sh` (the library, `npm ci` and
+`npm run build`), lint and the Vitest tests, and uploads `web/dist` as the `web-site` artifact. It
+deploys nothing: the site is published by uploading the artifact's files to the static host.
+`index.html` loads the hashed bundles in `assets/`, which a host can cache for good, and the library
+fetches its `composeResources/` files with relative URLs, so the site is served from the domain's
+root. The app never changes the URL, so it needs no rewrite of other paths to `index.html`. Its job
+is named `react` like `web.yml`'s, since the Gradle cache is keyed by the job id: it restores that
+job's entry on `main`, which holds the same js targets, and reads `GRADLE_CACHE_READ_ONLY` so it
+never writes over it.
 
 ## Adding a workflow
 

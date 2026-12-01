@@ -122,8 +122,9 @@ the library's build folder. The other scripts are the checks CI runs: `npm run l
 `npm run typecheck`, `npm test` (Vitest) and `npm run build`.
 
 The public website is the React app's production build. `./scripts/build_web_site.sh` builds it
-into `web/dist`, with the keys from `local.properties`; the `web-site` workflow does the same with
-the production keys and uploads it as an artifact (see [CI](ci.md#react-web-app)).
+into `web/dist`, with the keys from `local.properties`, and refuses to when it holds a server secret
+the bundle would publish (`GH_TOKEN`, `GA_MEASUREMENT_API_SECRET`); the `web-site` workflow builds it
+with the production keys a browser may see and uploads it as an artifact (see [CI](ci.md#react-web-app)).
 
 ## Build and run the iOS app
 

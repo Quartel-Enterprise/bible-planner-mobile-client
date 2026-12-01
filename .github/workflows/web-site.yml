@@ -1,10 +1,11 @@
 name: web-site
 
 # Builds the public website from the React app in web/ (scripts/build_web_site.sh) with the
-# production keys, and uploads it as the web-site artifact. It deploys nothing: whoever publishes
+# production keys a browser may see, and uploads it as the web-site artifact. It deploys nothing: whoever publishes
 # the site downloads the artifact and uploads its files to the static host, as the Compose web
-# app's build (webApp/build/dist/wasmJs/productionExecutable) was uploaded before.
-# Run it by hand from the Actions tab; the Production environment asks for its approval.
+# app's build (webApp/build/dist/wasmJs/productionExecutable) was.
+# Run it by hand from the Actions tab on main; the Production environment asks for its approval.
+# It also runs lint and the Vitest tests, so a site that fails them is never published.
 on:
   workflow_dispatch:
 
@@ -16,13 +17,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  # Named like web.yml's job, since setup-gradle keys the Gradle cache by the job id: it restores
+  # that job's entry on main, which holds the same js targets.
+  react:
     name: Build the site
+    # Only main's code is published with the production keys.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    # local.properties, with the keys BuildKonfig bakes into the shared library, lives only here.
+    # LOCAL_PROPERTIES, with the keys BuildKonfig bakes into the shared library, lives only here.
     environment: Production
-    # Reads main's Gradle cache without writing an entry of its own: it compiles the same js
-    # targets as web.yml's job, whose entry on main is the useful one.
+    # Reads web.yml's Gradle cache entry on main without writing over it.
     env:
       GRADLE_CACHE_READ_ONLY: true
     steps:
@@ -43,13 +47,28 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
 
-      - name: Decode local properties
+      # Only the keys a browser may see: the secret also holds server secrets (GH_TOKEN, the
+      # Measurement Protocol API secret) the published bundle would show to anyone.
+      - name: Write the browser-safe local properties
         env:
           LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
-        run: printf '%s\n' "$LOCAL_PROPERTIES" > local.properties
+        run: |
+          if [ -z "$LOCAL_PROPERTIES" ]; then
+            echo "::error::The LOCAL_PROPERTIES secret is empty: the site would build without its keys."
+            exit 1
+          fi
+          printf '%s\n' "$LOCAL_PROPERTIES" | ./scripts/build_web_site.sh --write-properties
 
       - name: Build the site
         run: ./scripts/build_web_site.sh
+
+      - name: Lint
+        working-directory: web
+        run: npm run lint
+
+      - name: Unit tests
+        working-directory: web
+        run: npm test
 
       - name: Upload the site
         uses: actions/upload-artifact@v7
