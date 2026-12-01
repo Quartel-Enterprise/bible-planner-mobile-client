@@ -1,16 +1,27 @@
 package com.quare.bibleplanner.di
 
+import androidx.room3.RoomDatabase
 import com.quare.bibleplanner.AppViewModel
+import com.quare.bibleplanner.core.books.domain.BibleVersionDownloadNotifier
+import com.quare.bibleplanner.core.books.domain.BibleVersionDownloaderFacade
+import com.quare.bibleplanner.core.provider.crashlytics.configure
+import com.quare.bibleplanner.core.provider.crashlytics.domain.service.CrashReporter
 import com.quare.bibleplanner.core.provider.koin.commonKoinInitializer
+import com.quare.bibleplanner.core.provider.room.db.AppDatabase
 import com.quare.bibleplanner.domain.usecase.InitializeAppContent
 import com.quare.bibleplanner.domain.usecase.impl.InitializeAppContentUseCase
+import com.quare.bibleplanner.feature.bibleversion.domain.InProcessBibleVersionDownloader
+import com.quare.bibleplanner.feature.bibleversion.domain.InProcessBibleVersionDownloaderFacade
 import com.quare.bibleplanner.feature.bibleversion.domain.usecase.ObserveSelectedVersionUseCase
+import com.quare.bibleplanner.notification.SilentBibleVersionDownloadNotifier
 import org.koin.core.KoinApplication
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import org.koin.mp.KoinPlatform
 
 private val appModule = module {
     factoryOf(::ObserveSelectedVersionUseCase)
@@ -26,4 +37,24 @@ fun initializeKoin(
         platformModules = listOf(appModule) + platformModules,
         config = config,
     )
+}
+
+/*
+ * Why: the web and the macOS app start the same graph around their own platform modules: Bible versions download in
+ * process, with no system notification for them, and crash reports follow the build type.
+ */
+fun initializeInProcessKoin(
+    platformModules: List<Module>,
+    databaseBuilder: () -> RoomDatabase.Builder<AppDatabase>,
+    isDebug: Boolean,
+) {
+    initializeKoin(
+        platformModules = platformModules + module {
+            single { databaseBuilder() }
+            singleOf(::SilentBibleVersionDownloadNotifier).bind<BibleVersionDownloadNotifier>()
+            singleOf(::InProcessBibleVersionDownloader)
+            singleOf(::InProcessBibleVersionDownloaderFacade).bind<BibleVersionDownloaderFacade>()
+        },
+    )
+    KoinPlatform.getKoin().get<CrashReporter>().configure(isDebug = isDebug)
 }

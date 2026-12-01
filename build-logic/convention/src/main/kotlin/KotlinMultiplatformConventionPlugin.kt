@@ -38,6 +38,10 @@ class KotlinMultiplatformConventionPlugin : Plugin<Project> {
                     }
                 }
 
+                // Why: the native macOS app shares the iOS app's SwiftUI screens over the same Kotlin modules. Apple
+                // silicon only: several of the libraries the modules use publish no macosX64 variant.
+                macosArm64()
+
                 // Why: Kotlin/Wasm can't export generic classes, fun interfaces or lambdas, so the React web
                 // app reaches the ViewModels through the js target; wasmJs keeps the Compose web app running.
                 js {

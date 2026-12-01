@@ -125,6 +125,19 @@ own, since the typecheck already ran).
 Use the run configuration in your IDE's run widget, or open [/iosApp](../iosApp) in Xcode and run it
 from there.
 
+## Build the macOS framework
+
+The native macOS app (see [native UI migration](architecture/native-ui-migration.md#the-macos-target))
+links the same `Shared` framework as the iOS app, built for `macosArm64`. Its Xcode target isn't in the
+project yet, so for now build the framework on its own, on an Apple silicon Mac:
+
+```shell
+./gradlew :shared:linkDebugFrameworkMacosArm64
+```
+
+The klibs compile on Linux too (`./gradlew :shared:compileKotlinMacosArm64`), which catches a missing
+or broken macOS actual without a Mac; only the link needs Xcode.
+
 ## Next steps
 
 - [Architecture guide](ai_agents.md) — the conventions every module follows, and the checklist a new

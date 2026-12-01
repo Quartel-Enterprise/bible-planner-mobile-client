@@ -41,6 +41,15 @@ kotlin {
             dependsOn(nonMobileMain)
         }
 
+        // Why: AdMob has no macOS SDK, so macOS takes the fallback that never loads an ad.
+        macosMain {
+            dependsOn(nonMobileMain)
+        }
+
+        macosArm64Main {
+            dependsOn(macosMain.get())
+        }
+
         webMain {
             dependsOn(nonMobileMain)
         }

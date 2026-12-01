@@ -1,7 +1,7 @@
 package com.quare.bibleplanner.core.chapterlistening.di
 
 import com.quare.bibleplanner.core.chapterlistening.data.model.ChapterAudioCacheDirectory
-import com.quare.bibleplanner.core.chapterlistening.data.service.IosChapterAudioPlayer
+import com.quare.bibleplanner.core.chapterlistening.data.service.AppleChapterAudioPlayer
 import com.quare.bibleplanner.core.chapterlistening.data.service.IosListeningMediaSession
 import com.quare.bibleplanner.core.chapterlistening.domain.service.ChapterAudioPlayer
 import com.quare.bibleplanner.core.chapterlistening.domain.service.ListeningMediaSession
@@ -23,6 +23,6 @@ internal actual val platformChapterListeningModule: Module = module {
         ).first() as String
         ChapterAudioCacheDirectory(Path(caches, CHAPTER_AUDIO_DIRECTORY))
     }
-    singleOf(::IosChapterAudioPlayer).bind<ChapterAudioPlayer>()
+    singleOf(::AppleChapterAudioPlayer).bind<ChapterAudioPlayer>()
     singleOf(::IosListeningMediaSession).bind<ListeningMediaSession>()
 }

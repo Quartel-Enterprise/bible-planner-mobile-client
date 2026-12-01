@@ -85,8 +85,18 @@ kotlin {
             implementation(libs.javazoom.jlayer)
         }
 
-        iosMain {
+        // Why: AVFoundation plays the chapter audio on iOS and macOS alike; only the audio session is iOS's own.
+        appleMain {
             dependsOn(commonMain.get())
+        }
+        iosMain {
+            dependsOn(appleMain.get())
+        }
+        macosMain {
+            dependsOn(appleMain.get())
+        }
+        macosArm64Main {
+            dependsOn(macosMain.get())
         }
         iosArm64Main {
             dependsOn(iosMain.get())
