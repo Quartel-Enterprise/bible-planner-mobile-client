@@ -582,7 +582,8 @@ the system: Sign in with Apple through `ASAuthorizationController` and Google th
 the app's `GIDClientID`), each with a nonce whose hash the provider signs into the token. It hands the token to
 `IdTokenSignIn` (`:feature:login` `iosMain`, from `NativeSocialSignIn` in `:shared`), which signs in to supabase with
 it, and sends the result back as a `SocialAuthResult`, the app's own `SocialSignInResult` (a cancelled sign-in is
-`ClosedByUser`). The ViewModel closes the sheet as soon as the session arrives, so `LoginScreenModel` keeps the
+`ClosedByUser`). Apple shares the user's name only on the first sign-in and never in the token, so `IdTokenSignIn`
+saves it as `full_name` in the user's metadata, where the profile reads it, unless the metadata already has a name. The ViewModel closes the sheet as soon as the session arrives, so `LoginScreenModel` keeps the
 ViewModel past the sheet until the result has reached it, to track it and report it. Android still starts the sign-in
 from compose-auth's states (`rememberNativeSignInLauncher`, `:feature:login` `mobileMain`), which
 `:core:provider:supabase` installs with `installNativeSignIn`. Sign in with Apple is Apple's own

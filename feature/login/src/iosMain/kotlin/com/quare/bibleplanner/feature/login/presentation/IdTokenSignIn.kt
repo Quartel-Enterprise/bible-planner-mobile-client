@@ -8,6 +8,7 @@ import io.github.jan.supabase.auth.providers.Apple
 import io.github.jan.supabase.auth.providers.Google
 import io.github.jan.supabase.auth.providers.builtin.IDToken
 import io.github.jan.supabase.exceptions.HttpRequestException
+import kotlinx.serialization.json.put
 
 /*
  * Why: SwiftUI gets the ID token from Sign in with Apple or Google Sign-In itself, so no Compose composition holds the
@@ -21,10 +22,17 @@ class IdTokenSignIn internal constructor(
     suspend fun signInWithApple(
         idToken: String,
         rawNonce: String,
-    ): SocialSignInResult = signIn {
-        this.idToken = idToken
-        provider = Apple
-        nonce = rawNonce
+        fullName: String?,
+    ): SocialSignInResult {
+        val result = signIn {
+            this.idToken = idToken
+            provider = Apple
+            nonce = rawNonce
+        }
+        if (result is SocialSignInResult.Success && !fullName.isNullOrBlank()) {
+            saveAppleName(fullName)
+        }
+        return result
     }
 
     suspend fun signInWithGoogle(
@@ -52,4 +60,23 @@ class IdTokenSignIn internal constructor(
             }
         },
     )
+
+    /*
+     * Why: Apple's token carries no name and Apple shares it only on the first sign-in, so it goes to the user's
+     * metadata, where the profile reads full_name. A failure keeps the session: the user can still set a name.
+     */
+    private suspend fun saveAppleName(fullName: String) {
+        val metadata = supabaseClient.auth.currentUserOrNull()?.userMetadata
+        if (metadata?.get(KEY_NAME) != null || metadata?.get(KEY_FULL_NAME) != null) return
+        suspendRunCatching {
+            supabaseClient.auth.updateUser {
+                data { put(KEY_FULL_NAME, fullName) }
+            }
+        }
+    }
+
+    private companion object {
+        const val KEY_NAME = "name"
+        const val KEY_FULL_NAME = "full_name"
+    }
 }

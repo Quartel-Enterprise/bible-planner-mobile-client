@@ -16,7 +16,11 @@ enum SocialSignInFlow {
             switch LoginProviderKind(provider) {
             case .apple:
                 let token = try await AppleSignInRequest().perform()
-                result = try await idTokenSignIn.signInWithApple(idToken: token.idToken, rawNonce: token.rawNonce)
+                result = try await idTokenSignIn.signInWithApple(
+                    idToken: token.idToken,
+                    rawNonce: token.rawNonce,
+                    fullName: token.fullName
+                )
             case .google:
                 let token = try await googleToken()
                 result = try await idTokenSignIn.signInWithGoogle(
@@ -30,9 +34,11 @@ enum SocialSignInFlow {
             return result ?? SocialSignInResultError(exception: nil)
         } catch let error as ASAuthorizationError where error.code == .canceled {
             return SocialSignInResultClosedByUser.shared
+        } catch let error as URLError where error.code == .cancelled {
+            return SocialSignInResultClosedByUser.shared
         } catch let error as GIDSignInError where error.code == .canceled {
             return SocialSignInResultClosedByUser.shared
-        } catch let error as URLError where error.code != .cancelled {
+        } catch is URLError {
             return SocialSignInResultNetworkError.shared
         } catch {
             return SocialSignInResultError(exception: KotlinThrowable(message: error.localizedDescription))
@@ -85,12 +91,12 @@ private enum SocialSignInError: LocalizedError {
 private final class AppleSignInRequest: NSObject, ASAuthorizationControllerDelegate,
     ASAuthorizationControllerPresentationContextProviding {
     private let rawNonce = SignInNonce.random()
-    private var continuation: CheckedContinuation<String, Error>?
+    private var continuation: CheckedContinuation<ASAuthorizationAppleIDCredential, Error>?
     /// Kept until the request ends: the controller only holds its delegate weakly, and nothing else holds it.
     private var controller: ASAuthorizationController?
 
     @MainActor
-    func perform() async throws -> (idToken: String, rawNonce: String) {
+    func perform() async throws -> (idToken: String, rawNonce: String, fullName: String?) {
         let request = ASAuthorizationAppleIDProvider().createRequest()
         request.requestedScopes = [.fullName, .email]
         request.nonce = SignInNonce.hash(rawNonce)
@@ -99,24 +105,28 @@ private final class AppleSignInRequest: NSObject, ASAuthorizationControllerDeleg
         controller.presentationContextProvider = self
         self.controller = controller
         defer { self.controller = nil }
-        let idToken = try await withCheckedThrowingContinuation { continuation in
+        let credential = try await withCheckedThrowingContinuation { continuation in
             self.continuation = continuation
             controller.performRequests()
         }
-        return (idToken, rawNonce)
+        guard let tokenData = credential.identityToken,
+              let idToken = String(data: tokenData, encoding: .utf8) else { throw SocialSignInError.missingToken }
+        // Apple shares the name only the first time the user signs in to the app, and never in the token.
+        let fullName = credential.fullName
+            .map { PersonNameComponentsFormatter().string(from: $0) }
+            .flatMap { $0.isEmpty ? nil : $0 }
+        return (idToken, rawNonce, fullName)
     }
 
     func authorizationController(
         controller: ASAuthorizationController,
         didCompleteWithAuthorization authorization: ASAuthorization
     ) {
-        guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
-              let tokenData = credential.identityToken,
-              let idToken = String(data: tokenData, encoding: .utf8) else {
+        guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential else {
             resume(with: .failure(SocialSignInError.missingToken))
             return
         }
-        resume(with: .success(idToken))
+        resume(with: .success(credential))
     }
 
     func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
@@ -130,7 +140,7 @@ private final class AppleSignInRequest: NSObject, ASAuthorizationControllerDeleg
         }
     }
 
-    private func resume(with result: Result<String, Error>) {
+    private func resume(with result: Result<ASAuthorizationAppleIDCredential, Error>) {
         continuation?.resume(with: result)
         continuation = nil
     }
