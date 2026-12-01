@@ -43,4 +43,5 @@
     <string name="day_study_background_header_done">%1$d estudios listos</string>
     <string name="day_study_background_multi_done_subtitle">Listo · toca Abrir</string>
     <string name="day_study_background_dismiss">Descartar</string>
+    <string name="day_study_background_dismiss_all">Descartar todo</string>
 </resources>

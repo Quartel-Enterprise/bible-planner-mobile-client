@@ -12,7 +12,9 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /*
  * Why: the native root's pending Bible updates prompt. The shared ViewModel checks once per activity whether there
- * are new revisions to offer, and the effect opens the prompt then.
+ * are new revisions to offer, and the effect opens the prompt then. It copies the shared Compose root's
+ * PendingBibleUpdatesPromptOverlay (feature/preferences/bible_version), which leaves with that root, so Android
+ * keeps no dependency on it: apply a timing or ordering fix to both.
  */
 @Composable
 fun PendingBibleUpdatesPromptEffect() {

@@ -15,24 +15,30 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.action.ActionCollector
+import com.quare.bibleplanner.android.designsystem.theme.ExpressiveTheme
 import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarController
 import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarMessage
 import com.quare.bibleplanner.feature.inappupdate.presentation.InAppUpdateDownloadViewModel
 import com.quare.bibleplanner.feature.inappupdate.presentation.model.InAppUpdateDownloadUiAction
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import java.text.NumberFormat
 
 private const val PERCENT_MAX = 100f
 
 /*
  * Why: the download keeps going after the update sheet closes, so its progress card floats over
- * every screen of the root rather than living in the sheet's entry.
+ * every screen of the root rather than living in the sheet's entry. It copies the shared Compose
+ * root's InAppUpdateDownloadOverlay and UpdateProgressSnackbar (feature/in_app_update) until that
+ * root goes: apply a layout or behavior fix to both.
  */
 @Composable
 fun InAppUpdateDownloadOverlay(modifier: Modifier = Modifier) {
@@ -53,10 +59,12 @@ fun InAppUpdateDownloadOverlay(modifier: Modifier = Modifier) {
     }
 
     downloadProgress?.let { progress ->
-        DownloadProgressCard(
-            progress = progress,
-            modifier = modifier,
-        )
+        ExpressiveTheme {
+            DownloadProgressCard(
+                progress = progress,
+                modifier = modifier,
+            )
+        }
     }
 }
 
@@ -65,6 +73,8 @@ private fun DownloadProgressCard(
     progress: Int,
     modifier: Modifier = Modifier,
 ) {
+    val locale = LocalConfiguration.current.locales[0]
+    val percentFormat = remember(locale) { NumberFormat.getPercentInstance(locale) }
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -89,7 +99,7 @@ private fun DownloadProgressCard(
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Text(
-                    text = "$progress%",
+                    text = percentFormat.format(progress / PERCENT_MAX),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
                 )

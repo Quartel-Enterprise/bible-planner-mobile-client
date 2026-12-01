@@ -49,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.theme.ExpressiveTheme
 import com.quare.bibleplanner.android.feature.daystudy.R
 import com.quare.bibleplanner.core.daystudy.domain.model.DayStudyGenerationJob
 import com.quare.bibleplanner.core.daystudy.domain.model.DayStudyGenerationStatus
@@ -71,7 +72,9 @@ private const val PULSE_HALF_CYCLE_MILLIS = 950
 
 /*
  * Why: the card follows the study while it generates in the background, so it floats over every
- * screen of the root rather than living in one entry.
+ * screen of the root rather than living in one entry. It copies the shared Compose root's
+ * DayStudyBackgroundGenerationOverlay (feature/day_study) until that root goes: apply a layout or
+ * behavior fix to both.
  */
 @Composable
 fun DayStudyBackgroundCardOverlay(
@@ -82,32 +85,34 @@ fun DayStudyBackgroundCardOverlay(
     val viewModel = koinViewModel<DayStudyBackgroundGenerationViewModel>()
     val uiState by viewModel.uiState.collectAsState()
 
-    Box(modifier = modifier.fillMaxSize()) {
-        val cardAlignment = if (isWide) Alignment.BottomEnd else Alignment.BottomCenter
-        AnimatedVisibility(
-            visible = uiState.isVisible,
-            modifier = Modifier.align(cardAlignment),
-            enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
-            exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
-        ) {
-            HideMainFabEffect()
-            val cardModifier = if (isWide) {
-                Modifier
-                    .padding(wideEdgePadding)
-                    .width(wideCardWidth)
-            } else {
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = narrowHorizontalPadding)
-                    .bottomPadding(heightPx = bottomInsetPx)
-                    .padding(bottom = narrowBottomPadding)
+    ExpressiveTheme {
+        Box(modifier = modifier.fillMaxSize()) {
+            val cardAlignment = if (isWide) Alignment.BottomEnd else Alignment.BottomCenter
+            AnimatedVisibility(
+                visible = uiState.isVisible,
+                modifier = Modifier.align(cardAlignment),
+                enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+                exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
+            ) {
+                HideMainFabEffect()
+                val cardModifier = if (isWide) {
+                    Modifier
+                        .padding(wideEdgePadding)
+                        .width(wideCardWidth)
+                } else {
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = narrowHorizontalPadding)
+                        .bottomPadding(heightPx = bottomInsetPx)
+                        .padding(bottom = narrowBottomPadding)
+                }
+                BackgroundCard(
+                    jobs = uiState.jobs,
+                    modifier = cardModifier,
+                    onOpen = { job -> viewModel.onEvent(DayStudyBackgroundGenerationUiEvent.OnOpenClick(job)) },
+                    onDismiss = { keys -> viewModel.onEvent(DayStudyBackgroundGenerationUiEvent.OnDismissClick(keys)) },
+                )
             }
-            BackgroundCard(
-                jobs = uiState.jobs,
-                modifier = cardModifier,
-                onOpen = { job -> viewModel.onEvent(DayStudyBackgroundGenerationUiEvent.OnOpenClick(job)) },
-                onDismiss = { keys -> viewModel.onEvent(DayStudyBackgroundGenerationUiEvent.OnDismissClick(keys)) },
-            )
         }
     }
 }
@@ -180,7 +185,10 @@ private fun MultiJobHeader(
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
         )
-        CloseButton(onClick = onDismissAll)
+        CloseButton(
+            onClick = onDismissAll,
+            contentDescription = stringResource(R.string.day_study_background_dismiss_all),
+        )
     }
 }
 
@@ -247,10 +255,10 @@ private fun JobRow(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 OpenButton(onClick = onOpen)
-                CloseButton(onClick = onDismiss)
+                RowCloseButton(onClick = onDismiss)
             }
 
-            !isMulti -> CloseButton(onClick = onDismiss)
+            !isMulti -> RowCloseButton(onClick = onDismiss)
         }
     }
 }
@@ -354,7 +362,18 @@ private fun OpenButton(onClick: () -> Unit) {
 }
 
 @Composable
-private fun CloseButton(onClick: () -> Unit) {
+private fun RowCloseButton(onClick: () -> Unit) {
+    CloseButton(
+        onClick = onClick,
+        contentDescription = stringResource(R.string.day_study_background_dismiss),
+    )
+}
+
+@Composable
+private fun CloseButton(
+    onClick: () -> Unit,
+    contentDescription: String,
+) {
     Box(
         modifier = Modifier
             .size(30.dp)
@@ -364,7 +383,7 @@ private fun CloseButton(onClick: () -> Unit) {
     ) {
         Icon(
             imageVector = Icons.Rounded.Close,
-            contentDescription = stringResource(R.string.day_study_background_dismiss),
+            contentDescription = contentDescription,
             modifier = Modifier.size(18.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
