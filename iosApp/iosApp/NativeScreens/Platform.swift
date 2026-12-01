@@ -60,7 +60,7 @@ extension PlatformViewController {
     /// below `sibling`.
     func embed(_ child: PlatformViewController, in container: PlatformView? = nil, below sibling: PlatformView? = nil) {
         addChild(child)
-        let container = container ?? view
+        let container: PlatformView = container ?? view
         #if os(iOS)
         if let sibling {
             container.insertSubview(child.view, belowSubview: sibling)
