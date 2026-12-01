@@ -58,6 +58,11 @@ ktlint_quare_injected-realtime = disabled
 ktlint_quare_test-name-given-when-then = disabled
 ktlint_quare_test-body-sections = disabled
 
+# The same for a native Android module's unit tests, where the Play store screenshot generators live.
+[**/src/test/kotlin/**/screenshots/{*ScreenshotTest,*Screenshots}.kt]
+ktlint_quare_test-name-given-when-then = disabled
+ktlint_quare_test-body-sections = disabled
+
 [**/testing/src/**]
 ktlint_quare_comments-say-why = disabled
 ktlint_quare_injected-realtime = disabled
