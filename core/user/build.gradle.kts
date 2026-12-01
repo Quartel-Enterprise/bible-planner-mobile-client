@@ -24,8 +24,6 @@ kotlin {
             // Supabase
             implementation(project.dependencies.platform(libs.supabase.bom))
             implementation(libs.supabase.auth)
-            implementation(libs.supabase.compose.auth)
-            implementation(libs.supabase.compose.authUi)
 
             // Koin
             implementation(project.dependencies.platform(libs.koin.bom))

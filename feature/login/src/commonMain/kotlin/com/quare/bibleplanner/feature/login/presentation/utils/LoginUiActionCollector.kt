@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import bibleplanner.feature.login.generated.resources.Res
 import bibleplanner.feature.login.generated.resources.login_result_error
 import bibleplanner.feature.login.generated.resources.login_result_success
+import com.quare.bibleplanner.feature.login.domain.model.LoginProvider
 import com.quare.bibleplanner.feature.login.presentation.model.LoginResultMessage
 import com.quare.bibleplanner.feature.login.presentation.model.LoginUiAction
 import com.quare.bibleplanner.ui.utils.ActionCollector
@@ -14,10 +15,12 @@ import org.jetbrains.compose.resources.StringResource
 internal fun LoginUiActionCollector(
     uiActionFlow: Flow<LoginUiAction>,
     onLoginResult: (StringResource) -> Unit,
+    onStartNativeSignIn: (LoginProvider) -> Unit,
 ) {
     ActionCollector(uiActionFlow) { uiAction ->
         when (uiAction) {
             is LoginUiAction.NotifyLoginResult -> onLoginResult(uiAction.message.toStringResource())
+            is LoginUiAction.StartNativeSignIn -> onStartNativeSignIn(uiAction.provider)
         }
     }
 }

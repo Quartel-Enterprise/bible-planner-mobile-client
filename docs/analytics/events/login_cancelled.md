@@ -10,7 +10,7 @@ The user dismisses the native Google/Apple sign-in sheet without completing it.
 
 ## Trigger source
 
-`feature/login/.../LoginViewModel.kt` — `LoginUiEvent.SocialAuthResult` with `NativeSignInResult.ClosedByUser`
+`feature/login/.../LoginViewModel.kt` — `LoginUiEvent.SocialAuthResult` with `SocialSignInResult.ClosedByUser`
 
 ## Parameters
 
