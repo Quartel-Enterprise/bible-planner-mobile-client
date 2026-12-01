@@ -56,15 +56,15 @@ final class NativeSheetPresenter: NSObject {
         onUserDismiss: (() -> Void)? = nil
     ) {
         let presentation = NativePresentation()
-        let controller = SheetHostingController(rootView: AnyView(rootView.environment(presentation)))
+        let controller: SheetHostingController
         switch style {
         case let .sheet(detents):
-            let height = detents.map(\.height).max() ?? SheetDetent.large().height
-            controller.sizingOptions = []
-            controller.preferredContentSize = CGSize(width: Self.sheetWidth, height: height)
-            // The window draws the screen's Done and Cancel buttons from its toolbar items.
-            controller.sceneBridgingOptions = [.toolbars]
+            controller = SheetHostingController.sheet(
+                rootView: rootView.environment(presentation),
+                height: detents.map(\.height).max() ?? SheetDetent.large().height
+            )
         case .dialog:
+            controller = SheetHostingController(rootView: AnyView(rootView.environment(presentation)))
             controller.sizingOptions = []
         }
         viewController = controller
@@ -96,7 +96,6 @@ final class NativeSheetPresenter: NSObject {
         DispatchQueue.main.async(execute: action)
     }
 
-    private static let sheetWidth: CGFloat = 520
     /// Tries while the root's view hasn't reached its window yet (the app still launching).
     private static let maxAttempts = 50
 
@@ -139,8 +138,22 @@ final class NativeSheetPresenter: NSObject {
 }
 
 /// Hands Escape to the presenter, which closes the sheet the way a swipe down does on iOS.
-private final class SheetHostingController: NSHostingController<AnyView> {
+final class SheetHostingController: NSHostingController<AnyView> {
     var onCancel: (() -> Void)?
+
+    private static var sheetWidth: CGFloat {
+        520
+    }
+
+    /// A sheet of the window at a fixed size, whose toolbar items the window draws.
+    static func sheet(rootView: some View, height: CGFloat) -> SheetHostingController {
+        let controller = SheetHostingController(rootView: AnyView(rootView))
+        controller.sizingOptions = []
+        controller.preferredContentSize = CGSize(width: sheetWidth, height: height)
+        // The window draws the screen's Done and Cancel buttons from its toolbar items.
+        controller.sceneBridgingOptions = [.toolbars]
+        return controller
+    }
 
     override func cancelOperation(_ sender: Any?) {
         onCancel?()

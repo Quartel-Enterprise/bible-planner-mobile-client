@@ -15,7 +15,9 @@ struct MacApp: App {
     }
 
     var body: some Scene {
-        WindowGroup {
+        // One window: each root hosts the shared back stack (`NativeRootNavigation`), which only one host per process
+        // may follow, so a second window (File > New Window) would apply every navigation command twice.
+        Window(Text(verbatim: "Bible Planner"), id: "main") {
             NativeRootView(nativeScreenFactory: nativeScreenFactory)
                 .frame(minWidth: 420, minHeight: 560)
         }

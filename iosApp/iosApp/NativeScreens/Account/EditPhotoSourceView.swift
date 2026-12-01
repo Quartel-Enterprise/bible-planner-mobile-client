@@ -391,11 +391,25 @@ enum PickedPhotoFile {
     }
 
     static func write(image: PlatformImage) -> URL? {
-        let longestSide = max(image.size.width, image.size.height)
+        let pixels = pixelSize(of: image)
+        let longestSide = max(pixels.width, pixels.height)
         guard longestSide > 0 else { return nil }
         let scale = min(1, maxDimension / longestSide)
-        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        let size = CGSize(width: pixels.width * scale, height: pixels.height * scale)
         return jpegData(of: image, size: size).flatMap(save)
+    }
+
+    /// The photo's size in pixels. A UIImage read from data has a scale of 1, so its size is in pixels already; an
+    /// NSImage's size is in points from the file's resolution (a 144 dpi photo reads at half its pixels).
+    private static func pixelSize(of image: PlatformImage) -> CGSize {
+        #if os(iOS)
+        image.size
+        #else
+        image.representations
+            .map { CGSize(width: $0.pixelsWide, height: $0.pixelsHigh) }
+            .max { $0.width * $0.height < $1.width * $1.height }
+            .flatMap { $0.width > 0 && $0.height > 0 ? $0 : nil } ?? image.size
+        #endif
     }
 
     #if os(iOS)

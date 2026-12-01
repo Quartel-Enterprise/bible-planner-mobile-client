@@ -212,13 +212,13 @@ extension NSImage {
 #endif
 
 extension ImageRenderer {
-    /// The rendered image in the platform's image type.
+    /// The rendered image as PNG. AppKit encodes the rendered bitmap directly, without a TIFF of it first.
     @MainActor
-    var platformImage: PlatformImage? {
+    var pngData: Data? {
         #if os(iOS)
-        uiImage
+        uiImage?.pngData()
         #else
-        nsImage
+        cgImage.flatMap { NSBitmapImageRep(cgImage: $0).representation(using: .png, properties: [:]) }
         #endif
     }
 }

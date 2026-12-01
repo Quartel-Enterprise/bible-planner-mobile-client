@@ -75,7 +75,7 @@ final class ShareVerseImageScreenModel {
         )
         let renderer = ImageRenderer(content: card)
         renderer.scale = scale
-        guard let data = renderer.platformImage?.pngData() else { return }
+        guard let data = renderer.pngData else { return }
         send(toEvent(NativeBytes.shared.toByteArray(data: data)))
     }
 
@@ -149,6 +149,10 @@ final class ShareVerseImageScreenModel {
 
     /// Saves through the same FileKit gallery save as the Compose composer, with the ViewModel's file name.
     private func saveToPhotos(_ save: ShareVerseUiActionSaveImage) {
+        #if os(macOS)
+        // `ShareImageGallery` is iOS-only Kotlin; the macOS image saver reports a failure too (`ImageSaver.macos`).
+        show(.saveFailed)
+        #else
         Task { @MainActor [weak self] in
             let result = try? await ShareImageGallery.shared.save(imageBytes: save.imageBytes, fileName: save.fileName)
             // A cancelled save says nothing, as in Compose.
@@ -158,6 +162,7 @@ final class ShareVerseImageScreenModel {
                 self?.show(.saveFailed)
             }
         }
+        #endif
     }
 
     private func show(_ message: ShareImageMessage) {

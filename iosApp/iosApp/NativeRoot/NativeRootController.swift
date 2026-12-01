@@ -272,10 +272,12 @@ final class NativeRootController: PlatformViewController {
     private func show(_ newPages: [NativeRootPageController]) {
         let previousTop = pages.last
         pages = newPages
-        guard let top = newPages.last, top !== previousTop else { return }
+        let top = newPages.last
+        guard top !== previousTop else { return }
         if let previousTop, previousTop.parent === self {
             unembed(previousTop)
         }
+        guard let top else { return }
         top.view.frame = pagesView.bounds
         top.view.autoresizingMask = [.width, .height]
         embed(top, in: pagesView)
@@ -525,9 +527,12 @@ final class NativeRootController: PlatformViewController {
         ]
     }
 
-    /// The Back command: the shared stack pops its top page, as a back swipe does on iOS.
+    /// The Back command: the shared stack pops its top page, as a back swipe does on iOS. Not while a sheet or dialog
+    /// route is on top, which closes through its own controls or Escape (and may refuse to, as delete account does).
     private func goBack() {
-        guard pages.count > 1, pages.last?.acceptsBackSwipe == true else { return }
+        guard pages.count > 1, pages.last?.acceptsBackSwipe == true,
+              lastState?.overlays.contains(where: { $0.isShown }) != true
+        else { return }
         navigation.navigateBack()
     }
     #endif

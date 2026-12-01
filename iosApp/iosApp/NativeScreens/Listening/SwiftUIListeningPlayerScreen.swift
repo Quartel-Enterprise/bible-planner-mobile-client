@@ -168,7 +168,7 @@ private final class ListeningPlayerPresenter: UIViewController, UIAdaptivePresen
 
 #else
 /// Presents the player as a sheet of the window once its point-sized view is on screen; the player closes it through
-/// its own controls, which reach the ViewModel.
+/// its own Done button or Escape, which reach the ViewModel.
 private final class ListeningPlayerPresenter: NSViewController {
     private let model: ListeningPlayerScreenModel
     private var sheet: NSViewController?
@@ -199,7 +199,16 @@ private final class ListeningPlayerPresenter: NSViewController {
     func presentSheet() {
         wantsSheet = true
         guard sheet == nil, viewIfLoaded?.window != nil else { return }
-        let hostingController = NSHostingController(rootView: ListeningPlayerView(model: model))
+        // Sized and with its toolbar bridged as the other sheets, so its Done button shows.
+        let hostingController = SheetHostingController.sheet(
+            rootView: ListeningPlayerView(model: model),
+            height: SheetDetent.large().height
+        )
+        // Escape closes it the way a swipe down does on iOS.
+        hostingController.onCancel = { [weak self] in
+            guard let self, self.wantsSheet else { return }
+            self.model.send(ChapterListeningPlayerUiEventOnDismiss.shared)
+        }
         sheet = hostingController
         presentAsSheet(hostingController)
     }

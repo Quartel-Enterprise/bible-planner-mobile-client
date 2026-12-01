@@ -22,8 +22,15 @@ final class BibleDebugLogger {
     }()
 
     private init() {
-        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        fileURL = docs.appendingPathComponent("bible_planner_debug.log")
+        #if os(iOS)
+        let directory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        #else
+        // The Mac app isn't sandboxed: its Documents is the user's own, which asks for permission and fills with logs.
+        let directory = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Logs", isDirectory: true)
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        #endif
+        fileURL = directory.appendingPathComponent("bible_planner_debug.log")
         // Reset the file on every app launch so each log is a clean session.
         try? "".data(using: .utf8)?.write(to: fileURL, options: .atomic)
         log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
