@@ -123,6 +123,7 @@ dependencies {
 
     // Native Android UI
     implementation(projects.android.navigation)
+    implementation(projects.android.designsystem)
     // Why: settings.gradle.kts includes every native screen module, so adding one edits no shared file.
     rootProject.subprojects
         .filter { module -> module.path.startsWith(":android:feature:") }
@@ -137,6 +138,8 @@ dependencies {
     implementation(projects.feature.deleteProgress)
     implementation(projects.feature.preferences.editPlanStartDate)
     implementation(projects.feature.login)
+    implementation(projects.feature.dayStudy)
+    implementation(projects.feature.inAppUpdate)
 
     // Core
     implementation(projects.core.books)
@@ -162,6 +165,7 @@ dependencies {
     // Koin
     implementation(project.dependencies.platform(libs.koin.bom))
     implementation(libs.koin.android)
+    implementation(libs.koin.compose.viewmodel)
 
     // WorkManager
     implementation(libs.androidx.work.runtime.ktx)
@@ -175,6 +179,7 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.components.resources)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtimeCompose)
 
     // Unit tests
     testImplementation(libs.kotlin.test.junit)
