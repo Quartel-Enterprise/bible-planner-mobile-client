@@ -15,22 +15,20 @@ import org.junit.Test
 private const val BACKGROUND = 0xFF141C3D
 
 /**
- * One subclass per form factor. The Play ones render the screen here, under Robolectric; the Apple
- * ones pass [appleSlot] and frame the PNG BooksAppleScreenshotCaptures rendered on the iOS
- * simulator, so the App Store shows the screen as iOS draws it.
+ * The App Store's books shot, one subclass per form factor: each frames the PNG
+ * BooksAppleScreenshotCaptures rendered on the iOS simulator, so the App Store shows the screen as
+ * iOS draws it. The Play shots come from the native Android screen, in :android:feature:books.
  */
 internal abstract class BooksScreenshots(
     private val outputSubdir: String? = null,
-    private val appleSlot: AppleScreenshotSlot? = null,
+    private val appleSlot: AppleScreenshotSlot,
     formFactor: FormFactor,
     canvas: ScreenshotCanvas? = null,
 ) : StoreScreenshotsTest(
         formFactor = formFactor,
         canvas = canvas,
-        // The screen renders without the app's window insets, so reserve the status bar height
-        // instead of letting the search field slide under the frame's clock. An iOS capture
-        // already leaves that room itself and fills the whole screen.
-        style = ScreenshotStyle(edgeToEdge = appleSlot != null),
+        // An iOS capture leaves the status bar's room itself and fills the whole screen.
+        style = ScreenshotStyle(edgeToEdge = true),
     ) {
     private val bannerCopy = mapOf(
         "en-US" to (
@@ -58,24 +56,14 @@ internal abstract class BooksScreenshots(
             subdir = outputSubdir,
             fileName = BOOKS_SCREENSHOT,
         ) {
-            if (appleSlot == null) {
-                BooksScreenshotContent(statusBarHeight = 0.dp)
-            } else {
-                AppleScreenshotImage(
-                    slot = appleSlot,
-                    locale = locale,
-                    fileName = BOOKS_SCREENSHOT,
-                )
-            }
+            AppleScreenshotImage(
+                slot = appleSlot,
+                locale = locale,
+                fileName = BOOKS_SCREENSHOT,
+            )
         }
     }
 }
-
-internal class PhoneBooksScreenshots : BooksScreenshots(formFactor = FormFactor.Phone)
-
-internal class Tablet7BooksScreenshots : BooksScreenshots(formFactor = FormFactor.Tablet7)
-
-internal class Tablet10BooksScreenshots : BooksScreenshots(formFactor = FormFactor.Tablet10)
 
 internal class IPhone65BooksScreenshots :
     BooksScreenshots(

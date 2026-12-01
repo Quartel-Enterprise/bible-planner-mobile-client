@@ -53,8 +53,9 @@ ktlint_quare_max-file-length = disabled
 ktlint_quare_injected-realtime = disabled
 
 # Screenshot tests and the store screenshot generators are one render per state, named after the image
-# they produce, with no Given / When / Then (docs/testing/screenshot-tests.md).
-[**/src/*Test/kotlin/**/screenshots/{*ScreenshotTest,*Screenshots,*ScreenshotCaptures}.kt]
+# they produce, with no Given / When / Then (docs/testing/screenshot-tests.md). src/test is a native
+# Android module's unit tests, where its Play store screenshot generators live.
+[**/src/{*Test,test}/kotlin/**/screenshots/{*ScreenshotTest,*Screenshots,*ScreenshotCaptures}.kt]
 ktlint_quare_test-name-given-when-then = disabled
 ktlint_quare_test-body-sections = disabled
 
