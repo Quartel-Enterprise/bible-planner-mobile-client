@@ -6,6 +6,6 @@ import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
-val iosAppLanguageModule = module {
+val appleAppLanguageModule = module {
     factoryOf(::AppleApplyLocale).bind<ApplyLocale>()
 }

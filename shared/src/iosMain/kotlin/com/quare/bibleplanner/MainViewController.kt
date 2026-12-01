@@ -14,13 +14,13 @@ import com.quare.bibleplanner.core.provider.analytics.domain.service.AnalyticsSe
 import com.quare.bibleplanner.core.provider.billing.configureRevenueCat
 import com.quare.bibleplanner.core.provider.crashlytics.configure
 import com.quare.bibleplanner.core.provider.crashlytics.domain.service.CrashReporter
-import com.quare.bibleplanner.core.provider.language.di.iosLanguageProviderModule
+import com.quare.bibleplanner.core.provider.language.di.appleLanguageProviderModule
 import com.quare.bibleplanner.core.provider.language.di.languageProviderModule
 import com.quare.bibleplanner.core.provider.platform.domain.usecase.RequestInAppReview
 import com.quare.bibleplanner.core.provider.room.db.getDatabaseBuilder
 import com.quare.bibleplanner.core.remoteconfig.domain.service.RemoteConfigDataSource
 import com.quare.bibleplanner.di.initializeKoin
-import com.quare.bibleplanner.feature.applanguage.di.iosAppLanguageModule
+import com.quare.bibleplanner.feature.applanguage.di.appleAppLanguageModule
 import com.quare.bibleplanner.feature.bibleversion.domain.InProcessBibleVersionDownloader
 import com.quare.bibleplanner.feature.bibleversion.domain.InProcessBibleVersionDownloaderFacade
 import com.quare.bibleplanner.feature.login.di.iosLoginModule
@@ -64,8 +64,8 @@ fun initializeKoinForIos(
     try {
         initializeKoin(
             platformModules = listOf(
-                iosAppLanguageModule,
-                iosLanguageProviderModule,
+                appleAppLanguageModule,
+                appleLanguageProviderModule,
                 iosLoginModule,
                 languageProviderModule,
                 module {

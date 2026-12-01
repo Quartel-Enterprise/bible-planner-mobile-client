@@ -1,21 +1,11 @@
 package com.quare.bibleplanner
 
-import com.quare.bibleplanner.core.books.domain.BibleVersionDownloadNotifier
-import com.quare.bibleplanner.core.books.domain.BibleVersionDownloaderFacade
-import com.quare.bibleplanner.core.provider.crashlytics.configure
-import com.quare.bibleplanner.core.provider.crashlytics.domain.service.CrashReporter
+import com.quare.bibleplanner.core.provider.language.di.appleLanguageProviderModule
 import com.quare.bibleplanner.core.provider.language.di.languageProviderModule
-import com.quare.bibleplanner.core.provider.language.di.macosLanguageProviderModule
 import com.quare.bibleplanner.core.provider.room.db.getDatabaseBuilder
-import com.quare.bibleplanner.di.initializeKoin
-import com.quare.bibleplanner.feature.applanguage.di.macosAppLanguageModule
-import com.quare.bibleplanner.feature.bibleversion.domain.InProcessBibleVersionDownloader
-import com.quare.bibleplanner.feature.bibleversion.domain.InProcessBibleVersionDownloaderFacade
+import com.quare.bibleplanner.di.initializeInProcessKoin
+import com.quare.bibleplanner.feature.applanguage.di.appleAppLanguageModule
 import com.quare.bibleplanner.feature.login.di.macosLoginModule
-import com.quare.bibleplanner.notification.SilentBibleVersionDownloadNotifier
-import org.koin.core.module.dsl.singleOf
-import org.koin.dsl.bind
-import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
 import kotlin.experimental.ExperimentalNativeApi
 
@@ -26,19 +16,14 @@ import kotlin.experimental.ExperimentalNativeApi
 @OptIn(ExperimentalNativeApi::class)
 fun initializeKoinForMacos() {
     if (KoinPlatform.getKoinOrNull() != null) return
-    initializeKoin(
+    initializeInProcessKoin(
         platformModules = listOf(
-            macosAppLanguageModule,
-            macosLanguageProviderModule,
+            appleAppLanguageModule,
+            appleLanguageProviderModule,
             macosLoginModule,
             languageProviderModule,
-            module {
-                single { getDatabaseBuilder() }
-                singleOf(::SilentBibleVersionDownloadNotifier).bind<BibleVersionDownloadNotifier>()
-                singleOf(::InProcessBibleVersionDownloader)
-                singleOf(::InProcessBibleVersionDownloaderFacade).bind<BibleVersionDownloaderFacade>()
-            },
         ),
+        databaseBuilder = ::getDatabaseBuilder,
+        isDebug = Platform.isDebugBinary,
     )
-    KoinPlatform.getKoin().get<CrashReporter>().configure(isDebug = Platform.isDebugBinary)
 }

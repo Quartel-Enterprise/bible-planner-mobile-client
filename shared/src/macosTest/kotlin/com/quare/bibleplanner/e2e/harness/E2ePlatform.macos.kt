@@ -11,10 +11,10 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.room3.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.quare.bibleplanner.AppRoot
+import com.quare.bibleplanner.core.provider.language.di.appleLanguageProviderModule
 import com.quare.bibleplanner.core.provider.language.di.languageProviderModule
-import com.quare.bibleplanner.core.provider.language.di.macosLanguageProviderModule
 import com.quare.bibleplanner.core.provider.room.db.AppDatabase
-import com.quare.bibleplanner.feature.applanguage.di.macosAppLanguageModule
+import com.quare.bibleplanner.feature.applanguage.di.appleAppLanguageModule
 import com.quare.bibleplanner.feature.login.di.macosLoginModule
 import com.quare.bibleplanner.ui.testing.setUiTestContent
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -30,8 +30,8 @@ internal actual val e2ePlatform: E2ePlatform = MacosE2ePlatform
 
 private object MacosE2ePlatform : E2ePlatform {
     override val modules: List<Module> = listOf(
-        macosAppLanguageModule,
-        macosLanguageProviderModule,
+        appleAppLanguageModule,
+        appleLanguageProviderModule,
         macosLoginModule,
         languageProviderModule,
         module {

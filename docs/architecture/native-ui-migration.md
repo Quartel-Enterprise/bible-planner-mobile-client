@@ -668,20 +668,23 @@ Kotlin side comes first:
   FileKit, Coil, `software.quare`) publish no `macosX64` variant. The Compose code in the shared modules compiles for
   macOS too (`org.jetbrains.compose.experimental.macos.enabled`), though the macOS app never shows it.
 - `:shared` builds the same `Shared` framework for macOS as for iOS, with the same exports, and
-  `initializeKoinForMacos()` (`macosMain`) starts the same graph as `initializeKoinForWeb()`: the in-process Bible
-  version downloader, and the macOS modules for the app language, the language provider and login.
+  `initializeKoinForMacos()` (`macosMain`) starts the same graph as `initializeKoinForWeb()` through
+  `initializeInProcessKoin` (the in-process Bible version downloader, with no system notification for it), with the
+  Apple modules for the app language and the language provider and the macOS login module.
 - What both Apple platforms can run moved from `iosMain` to `appleMain` (see
-  [Apple source sets](module-structure.md#apple-source-sets)): the language provider and the app locale, chapter audio
-  playback (`AppleChapterAudioPlayer`), the notification permission, the Darwin HTTP engine and session storage of
-  Supabase, `toNSData()`, and the Koin bindings that were already the same. `macosMain` holds what differs: files in
-  the app's own Application Support and Caches folders (`resolveAppDataDirectory`, named after the bundle, since an app
-  that isn't sandboxed shares those folders), the device name from `NSHost`, the sharing picker for `shareContent`, and
+  [Apple source sets](module-structure.md#apple-source-sets)): the language provider and the app locale with their
+  Koin modules (`appleLanguageProviderModule`, `appleAppLanguageModule`), chapter audio playback
+  (`AppleChapterAudioPlayer`), the Darwin HTTP engine and session storage of Supabase, `toNSData()`, and the Koin
+  bindings that were already the same. `macosMain` holds what differs: files in the app's own Application Support
+  and Caches folders (`resolveAppDataDirectory`, named after the bundle, since an app that isn't sandboxed shares
+  those folders), the computer name from the system configuration store, the sharing picker for `shareContent`, and
   `Platform.Desktop.MacOs`, so the shared code treats the Mac as the desktop it replaces.
 - What the iOS app gets from Swift or from a mobile SDK takes the desktop and web fallback: analytics and crash
-  reports go nowhere yet (`MacosAnalyticsService`, `MacosCrashReporter`), remote config is read from the Supabase
-  proxy, ads are unsupported, in-app updates are left to the Mac App Store, purchases go through the RevenueCat web
-  checkout (`nonMobileMain` of `:core:provider:billing`, with `NSWorkspace` opening it and `NSNumberFormatter` pricing
-  it), and in-app reviews report that nothing showed.
+  reports go nowhere yet (`SilentAnalyticsService`, shared with the web, and `MacosCrashReporter`), remote config is
+  read from the Supabase proxy, ads are unsupported, the notification permission is never asked (the app posts none
+  yet), in-app updates are left to the Mac App Store, purchases go through the RevenueCat web checkout
+  (`nonMobileMain` of `:core:provider:billing`, with `NSWorkspace` opening it and `NSNumberFormatter` pricing it),
+  and in-app reviews report that nothing showed.
 - Login isn't available on macOS yet: compose-auth has no macOS artifact, and the browser flow needs a redirect the
   app doesn't register yet, so `MacosSignInStarter` fails and the macOS app shows the login route as not available.
   The photo crop isn't either (`createAvatarImageCropper` fails as for an unreadable photo).

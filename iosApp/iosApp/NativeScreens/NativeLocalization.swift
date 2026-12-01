@@ -37,7 +37,7 @@ struct NativeLocalization: Equatable {
         return resolved
     }
 
-    /// The same mapping as Kotlin's `IosLanguageProvider`, so a language the app doesn't have (such as "pt-PT" or
+    /// The same mapping as Kotlin's `AppleLanguageProvider`, so a language the app doesn't have (such as "pt-PT" or
     /// "fr") shows English here as it does on every Compose screen, instead of whatever `Bundle.main` matches.
     private static func appLanguageFolder(for languageTag: String) -> String {
         let parts = languageTag.replacingOccurrences(of: "_", with: "-").split(separator: "-")
