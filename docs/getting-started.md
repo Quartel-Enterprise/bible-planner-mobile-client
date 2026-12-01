@@ -82,9 +82,11 @@ Use the run configuration in your IDE's run widget, or run it from the terminal:
   .\gradlew.bat :desktopApp:run
   ```
 
-## Build and run the web app
+## Build and run the Compose web app
 
-The web app is the same Compose Multiplatform UI compiled to Kotlin/Wasm. Run it from the terminal:
+The Compose web app in [/webApp](../webApp) is the Compose Multiplatform UI compiled to Kotlin/Wasm.
+It no longer builds the public website, which the React app below does, and leaves with the Compose UI
+(see [native UI migration](architecture/native-ui-migration.md)). Run it from the terminal:
 
 - on macOS/Linux
   ```shell
@@ -117,8 +119,12 @@ npm run dev
 Then open the address Vite prints (http://localhost:5173). Rebuild the library after a Kotlin
 change and restart `npm run dev`; `npm install` isn't needed again, since `node_modules` links to
 the library's build folder. The other scripts are the checks CI runs: `npm run lint`,
-`npm run typecheck`, `npm test` (Vitest) and `npm run build` (CI runs its `vite build` half on its
-own, since the typecheck already ran).
+`npm run typecheck`, `npm test` (Vitest) and `npm run build`.
+
+The public website is the React app's production build. `./scripts/build_web_site.sh` builds it
+into `web/dist`, with the keys from `local.properties`, and refuses to when it holds a server secret
+the bundle would publish (`GH_TOKEN`, `GA_MEASUREMENT_API_SECRET`); the `web-site` workflow builds it
+with the production keys a browser may see and uploads it as an artifact (see [CI](ci.md#react-web-app)).
 
 ## Build and run the iOS app
 

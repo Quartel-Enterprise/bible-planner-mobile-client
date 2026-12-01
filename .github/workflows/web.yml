@@ -12,6 +12,7 @@ on:
       - ready_for_review
     paths:
       - '.github/workflows/web.yml'
+      - 'scripts/build_web_site.sh'
       - '.github/actions/gradle/action.yml'
       - 'web/**'
       - 'shared/**'
@@ -29,6 +30,7 @@ on:
       - main
     paths:
       - '.github/workflows/web.yml'
+      - 'scripts/build_web_site.sh'
       - '.github/actions/gradle/action.yml'
       - 'web/**'
       - 'shared/**'
@@ -83,11 +85,6 @@ jobs:
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
-      # web/package.json depends on the library's folder (file:), so it has to exist before npm ci.
-      - name: Build the shared JS library
-        working-directory: .
-        run: ./gradlew :shared:jsBrowserProductionLibraryDistribution
-
       - name: Setup Node
         uses: actions/setup-node@v5
         with:
@@ -95,17 +92,15 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
 
-      - name: Install dependencies
-        run: npm ci
+      # The same build the web-site workflow publishes, without the production keys: the shared JS
+      # library first, since web/package.json depends on its folder (file:), then npm ci and
+      # npm run build, which typechecks (tsc -b) before vite build.
+      - name: Build the site
+        working-directory: .
+        run: ./scripts/build_web_site.sh
 
       - name: Lint
         run: npm run lint
 
-      - name: Typecheck
-        run: npm run typecheck
-
       - name: Unit tests
         run: npm test
-
-      - name: Build
-        run: npx vite build

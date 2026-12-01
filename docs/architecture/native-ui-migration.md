@@ -77,9 +77,8 @@ platform after each one.
      depends on another one, and none depends on `:shared`. jscpd doesn't scan `android/` while its screens
      still duplicate the Compose Multiplatform ones they replace.
 3. **SwiftUI and React**, one feature at a time, starting with the reading flow (main, reading plan, day, read,
-   books). Until a screen is migrated, iOS shows its Compose version. The web switches over once every screen is
-   native: until then the React app lives in `web/`, next to the Compose one in `webApp/`, which keeps serving
-   the site (see [The React web app](#the-react-web-app)).
+   books). Until a screen is migrated, iOS shows its Compose version. The React app lives in `web/`, next to the
+   Compose one in `webApp/` (see [The React web app](#the-react-web-app)).
 4. **Removing the old UI.** Compose Multiplatform leaves iOS and the web, and the JVM desktop app is deleted in
    favor of the macOS target.
    First `android/*` stops depending on the shared Compose UI modules (`:ui:*`). `android/designsystem` now owns
@@ -106,6 +105,10 @@ platform after each one.
    drawn below and above the snackbar as before, until they get native versions.
    On iOS it starts with a SwiftUI root that draws the shared back stack without Compose, the default now, with the
    Compose root still selectable for one release (see [The SwiftUI root](#the-swiftui-root)).
+   The website switches to the React app, with placeholders for the few routes it doesn't draw yet: the `web-site`
+   workflow builds `web/` with the production keys (`scripts/build_web_site.sh`) for the static host, in place of
+   `:webApp`'s wasm build (see [CI](../ci.md#react-web-app)). `webApp/` and the `wasmJs` targets stay until the
+   React site is live, and leave in a later change.
 
 Shared repositories for what Bible Planner and Blitz Split have in common come after step 4.
 
