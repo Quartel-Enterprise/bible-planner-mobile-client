@@ -115,13 +115,17 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
         let entries = state.pages.flatMap { page in [page.main, page.detail, page.panel].compactMap { $0 } } +
             state.overlays.map { $0.entry }
         let leaving = retireRecords(keeping: entries)
-        entries.forEach { entry in _ = record(for: entry, isWide: state.isWide) }
+        // Before the new records, which are handed the width as they are built.
         if previousIsWide != nil, previousIsWide != state.isWide {
             records.values.forEach { $0.wideLayoutAware?.onWideLayoutChange(isWide: state.isWide) }
         }
+        entries.forEach { entry in _ = record(for: entry, isWide: state.isWide) }
         renderPages(state)
-        renderOverlays(state.overlays)
+        // After the pages, so a leaving page waits for their transition, and before the overlays, so a sheet that
+        // replaces another one is presented once the leaving one started sliding away, not over it, where the leaving
+        // sheet's dismissal (from its presenting controller) would take the new one with it.
         leaving.forEach(retire)
+        renderOverlays(state.overlays)
     }
 
     private func record(for entry: NativeRootEntry, isWide: Bool) -> RootEntryRecord {
@@ -164,14 +168,10 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
 
     private func renderPages(_ state: NativeRootState) {
         var newPages: [NativeRootPageController] = []
-        for (index, page) in state.pages.enumerated() {
+        for page in state.pages {
             guard let main = records[ObjectIdentifier(page.main)] else { continue }
-            let pageController: NativeRootPageController
-            if index < pages.count, pages[index].main === main {
-                pageController = pages[index]
-            } else {
-                pageController = makePage(main: main)
-            }
+            // Found by its entry, not its index, so a page keeps its controller when a page below it leaves.
+            let pageController = pages.first { $0.main === main } ?? makePage(main: main)
             pageController.update(
                 detail: page.detail.flatMap { records[ObjectIdentifier($0)] },
                 panel: page.panel.flatMap { records[ObjectIdentifier($0)] },

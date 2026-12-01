@@ -439,6 +439,21 @@ internal class RootLayoutTest {
         assertEquals(listOf(page(main), page(read), page(verseSelection)), layout.pages)
     }
 
+    @Test
+    fun `GIVEN a sheet between a reader and its study WHEN a verse selection opens THEN keeps the selection a page`() {
+        // Given
+        val entries = listOf(main, read, themeSheet, chapterStudy, verseSelection)
+
+        // When
+        val layout = entries.layout(isWide = false)
+
+        // Then
+        assertEquals(
+            listOf(page(main), page(read), page(chapterStudy), page(verseSelection)),
+            layout.pages,
+        )
+    }
+
     private fun List<Entry>.layout(isWide: Boolean): RootLayout<Entry> = toRootLayout(
         isWide = isWide,
         routeOf = Entry::route,

@@ -38,11 +38,14 @@ class NativeRootNavigation(
     private val scope = MainScope()
     private val panelHolder = ViewModelHolder(DayStudyPanelViewModel::class) { koin.get() }
     private val isWide = MutableStateFlow(false)
-    private var wasWide = false
     private var entries: List<NativeRootEntry> = emptyList()
 
     val stateWatcher: FlowWatcher<NativeRootState> = FlowWatcher(
-        flow = combine(backStack.entries, isWide, ::toState),
+        flow = combine(
+            flow = backStack.entries,
+            flow2 = isWide,
+            transform = ::toState,
+        ),
         scope = scope,
     )
 
@@ -75,13 +78,12 @@ class NativeRootNavigation(
 
     // Why: the width rule is RootAppNavDisplay's (wider than 700 points); a narrowed window drops the companion study.
     fun onWideLayoutChange(isWide: Boolean) {
-        if (isWide == wasWide && isWide == this.isWide.value) return
-        val isCollapsingCompanion = !isWide && wasWide && backStack.hasStudyCompanionOnTop
+        val wasWide = this.isWide.value
+        if (isWide == wasWide) return
         backStack.updateLayout(
             isWide = isWide,
-            isCollapsingCompanion = isCollapsingCompanion,
+            isCollapsingCompanion = wasWide && backStack.hasStudyCompanionOnTop,
         )
-        wasWide = isWide
         this.isWide.value = isWide
     }
 

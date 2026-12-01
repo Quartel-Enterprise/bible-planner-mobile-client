@@ -23,22 +23,24 @@ fun <T : Any> List<T>.toRootLayout(
     routeOf: (T) -> NavKey,
     isOverlay: (NavKey) -> Boolean,
 ): RootLayout<T> {
+    val isOverlayAt = map { entry -> isOverlay(routeOf(entry)) }
+    val topPageIndex = isOverlayAt.lastIndexOf(false)
     val pages = mutableListOf<RootPage<T>>()
     val overlays = mutableListOf<RootOverlay<T>>()
     forEachIndexed { index, entry ->
-        if (isOverlay(routeOf(entry))) {
-            val isShown = drop(index + 1).all { above -> isOverlay(routeOf(above)) }
+        if (isOverlayAt[index]) {
             overlays += RootOverlay(
                 entry = entry,
-                isShown = isShown,
+                isShown = index > topPageIndex,
             )
         } else {
-            // Why: as the scene strategies, which only pair an entry with the one right below it.
-            val isRightAboveLastPage = index > 0 && !isOverlay(routeOf(get(index - 1)))
+            // Why: as the scene strategies, which only pair an entry with the ones right below it.
+            val isRightAboveLastPage = index > 0 && !isOverlayAt[index - 1]
             pages.addPageEntry(
                 entry = entry,
                 isWide = isWide,
                 canJoinLastPage = isRightAboveLastPage,
+                canJoinPageBelowLast = isRightAboveLastPage && index > 1 && !isOverlayAt[index - 2],
                 routeOf = routeOf,
             )
         }
@@ -53,6 +55,7 @@ private fun <T : Any> MutableList<RootPage<T>>.addPageEntry(
     entry: T,
     isWide: Boolean,
     canJoinLastPage: Boolean,
+    canJoinPageBelowLast: Boolean,
     routeOf: (T) -> NavKey,
 ) {
     val route = routeOf(entry)
@@ -64,7 +67,11 @@ private fun <T : Any> MutableList<RootPage<T>>.addPageEntry(
     when {
         besideLast != null && isStudyOfLast -> this[lastIndex] = besideLast.copy(detail = entry)
 
-        route is VerseSelectionNavRoute && canJoinLastPage && addSelectionPanel(entry, routeOf) -> Unit
+        route is VerseSelectionNavRoute && canJoinLastPage && addSelectionPanel(
+            panel = entry,
+            canSkipStudy = canJoinPageBelowLast,
+            routeOf = routeOf,
+        ) -> Unit
 
         else -> add(
             RootPage(
@@ -78,10 +85,13 @@ private fun <T : Any> MutableList<RootPage<T>>.addPageEntry(
 
 /*
  * Why: the panel belongs to the reader under it; a chapter study between them (left by a narrowed window) joins the
- * reader's page, hidden under the panel, as VerseSelectionSceneStrategy skips it to find the reader.
+ * reader's page, hidden under the panel, as VerseSelectionSceneStrategy skips it to find the reader. That strategy
+ * only looks at the two entries right below the panel, so an overlay between the study and the reader keeps them
+ * apart.
  */
 private fun <T : Any> MutableList<RootPage<T>>.addSelectionPanel(
     panel: T,
+    canSkipStudy: Boolean,
     routeOf: (T) -> NavKey,
 ): Boolean {
     val last = lastOrNull() ?: return false
@@ -91,7 +101,7 @@ private fun <T : Any> MutableList<RootPage<T>>.addSelectionPanel(
         this[lastIndex] = last.copy(panel = panel)
         return true
     }
-    val reader = getOrNull(lastIndex - 1) ?: return false
+    val reader = getOrNull(lastIndex - 1)?.takeIf { canSkipStudy } ?: return false
     val isStudyOverReader = lastMain is ChapterStudyNavRoute &&
         last.detail == null &&
         routeOf(reader.main) is ReadNavRoute &&
