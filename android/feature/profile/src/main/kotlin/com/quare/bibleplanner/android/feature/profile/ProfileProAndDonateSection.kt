@@ -28,12 +28,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.theme.isDark
+import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
+import com.quare.bibleplanner.android.designsystem.transition.sharedElementWithRelayoutOf
 import com.quare.bibleplanner.core.provider.billing.domain.model.SubscriptionStatus
 import com.quare.bibleplanner.feature.profile.presentation.model.ProfileOptionItemType
 import com.quare.bibleplanner.feature.profile.presentation.model.ProfileUiEvent
 import com.quare.bibleplanner.feature.profile.presentation.model.ProfileUiState
-import com.quare.bibleplanner.ui.utils.transition.TransitionScopes
-import com.quare.bibleplanner.ui.utils.transition.sharedElementWithRelayoutOf
 import software.quare.loadable.Loadable
 import software.quare.loadable.valueOrNull
 

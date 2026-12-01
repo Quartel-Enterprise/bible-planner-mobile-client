@@ -35,11 +35,11 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.insets.asStable
+import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
 import com.quare.bibleplanner.feature.day.presentation.model.DayPassageRow
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiEvent
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiState
-import com.quare.bibleplanner.ui.utils.asStable
-import com.quare.bibleplanner.ui.utils.transition.TransitionScopes
 
 // Why: the same width caps as the shared screen's ResponsiveColumn and landscape column.
 private val narrowContentMaxWidth = 800.dp

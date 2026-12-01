@@ -54,13 +54,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
+import com.quare.bibleplanner.android.designsystem.transition.sharedElementOf
 import com.quare.bibleplanner.core.books.util.toReadingLabel
 import com.quare.bibleplanner.core.model.plan.DayModel
 import com.quare.bibleplanner.core.utils.SharedTransitionAnimationUtils
 import com.quare.bibleplanner.feature.readingplan.presentation.model.DayPlanPresentationModel
 import com.quare.bibleplanner.feature.readingplan.presentation.model.ReadingPlanUiEvent
-import com.quare.bibleplanner.ui.utils.transition.TransitionScopes
-import com.quare.bibleplanner.ui.utils.transition.sharedElementOf
 import kotlinx.datetime.LocalDate
 
 // Why: baseline profile journeys (tools/baseline-profile) open a day through this tag.

@@ -37,9 +37,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.transition.SharedTransitionModifierFactory
+import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
 import com.quare.bibleplanner.core.model.book.BookChapterModel
-import com.quare.bibleplanner.ui.utils.SharedTransitionModifierFactory
-import com.quare.bibleplanner.ui.utils.transition.TransitionScopes
 
 // Why: 50dp fits six chapters per row with the spacing.
 private val chapterItemWidth = 50.dp

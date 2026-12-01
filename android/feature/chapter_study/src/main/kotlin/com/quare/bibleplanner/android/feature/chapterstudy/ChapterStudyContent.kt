@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import com.quare.bibleplanner.android.designsystem.insets.asStable
 import com.quare.bibleplanner.android.designsystem.study.AiStudyBadge
 import com.quare.bibleplanner.android.designsystem.study.AiStudyErrorContent
 import com.quare.bibleplanner.android.designsystem.study.AiStudyGeneratingContent
@@ -34,7 +35,6 @@ import com.quare.bibleplanner.feature.chapterstudy.presentation.model.ChapterStu
 import com.quare.bibleplanner.feature.chapterstudy.presentation.model.ChapterStudyHeroUiModel
 import com.quare.bibleplanner.feature.chapterstudy.presentation.model.ChapterStudyUiEvent
 import com.quare.bibleplanner.feature.chapterstudy.presentation.model.ChapterStudyUiState
-import com.quare.bibleplanner.ui.utils.asStable
 import com.quare.bibleplanner.android.designsystem.R as DesignSystemR
 
 @OptIn(ExperimentalMaterial3Api::class)

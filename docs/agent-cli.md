@@ -89,6 +89,9 @@ Every command answers one JSON object:
 In `state`, a data class is an object, a sealed subtype adds `"@type"`, an object is its name, a
 `StringResource` is `{"@string": key, "text": ...}` resolved in the app language, and lambdas show as
 `"<function>"`.
+A `snackbar` entry from a shared Compose screen is a `Resource` logged the same way,
+`{"@type": "Resource", "@string": key, "text": ..., "isDismissible": ...}`, its text read as it shows; one from a
+native screen is a `Text` with the text it already resolved.
 
 ## What is real and what is not
 

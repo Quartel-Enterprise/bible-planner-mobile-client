@@ -7,13 +7,13 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.core.model.route.DayReadingCompleteNavRoute
 import com.quare.bibleplanner.core.model.route.getSheetPane
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarController
 import com.quare.bibleplanner.feature.dayreadingcomplete.presentation.model.DayReadingCompleteUiAction
 import com.quare.bibleplanner.feature.dayreadingcomplete.presentation.model.DayReadingCompleteUiEvent
 import com.quare.bibleplanner.feature.dayreadingcomplete.presentation.viewmodel.DayReadingCompleteViewModel
 import com.quare.bibleplanner.ui.component.ResponsiveDialogSheet
 import com.quare.bibleplanner.ui.utils.ActionCollector
-import com.quare.bibleplanner.ui.utils.AppSnackbarController
-import com.quare.bibleplanner.ui.utils.model.AppSnackbarMessage
+import com.quare.bibleplanner.ui.utils.toSnackbarMessage
 import kotlinx.coroutines.flow.Flow
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -44,10 +44,7 @@ private fun DayReadingCompleteUiActionCollector(uiActionFlow: Flow<DayReadingCom
         when (action) {
             is DayReadingCompleteUiAction.ShowSnackBar -> {
                 appSnackbarController.show(
-                    AppSnackbarMessage.Resource(
-                        stringResource = action.message.toStringResource(),
-                        isDismissible = true,
-                    ),
+                    action.message.toStringResource().toSnackbarMessage(isDismissible = true),
                 )
             }
         }

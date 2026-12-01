@@ -5,18 +5,22 @@ import com.quare.bibleplanner.AppViewModel
 import com.quare.bibleplanner.core.model.NavigationCommand
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.navigation.AppBackStack
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarController
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarMessage
+import com.quare.bibleplanner.core.presentation.snackbar.resolveText
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackDestination
+import com.quare.bibleplanner.core.utils.suspendRunCatching
 import com.quare.bibleplanner.tools.agentcli.catalog.RouteCatalog
 import com.quare.bibleplanner.tools.agentcli.catalog.ScreenCatalog
 import com.quare.bibleplanner.tools.agentcli.json.StateEncoder
 import com.quare.bibleplanner.tools.agentcli.log.LogKind
 import com.quare.bibleplanner.tools.agentcli.log.SessionLog
-import com.quare.bibleplanner.ui.utils.AppSnackbarController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlin.time.Duration
@@ -96,10 +100,7 @@ class AgentSession(
                 log.record(
                     kind = LogKind.SNACKBAR,
                     source = "AppSnackbarController",
-                    payload = encoder.encode(
-                        value = message,
-                        maxItems = 0,
-                    ),
+                    payload = encodeSnackbar(message),
                 )
             }
         }
@@ -191,4 +192,26 @@ class AgentSession(
         }
         entries += created
     }
+
+    /*
+     * Why: a shared screen's message carries its resource key and reads its copy only as it shows, so it is logged
+     * like a StringResource in a state: its key and the text it resolves to.
+     */
+    private suspend fun encodeSnackbar(message: AppSnackbarMessage): JsonElement = when (message) {
+        is AppSnackbarMessage.Resource -> buildJsonObject {
+            put("@type", JsonPrimitive("Resource"))
+            put("@string", JsonPrimitive(message.key))
+            put("text", JsonPrimitive(message.resolveTextOrError()))
+            put("isDismissible", JsonPrimitive(message.isDismissible))
+        }
+
+        is AppSnackbarMessage.Text -> encoder.encode(
+            value = message,
+            maxItems = 0,
+        )
+    }
+
+    // Why: a copy that fails to load is logged as the error, like the encoder does, instead of ending the collector.
+    private suspend fun AppSnackbarMessage.resolveTextOrError(): String = suspendRunCatching { resolveText() }
+        .getOrElse { error -> "<error: $error>" }
 }

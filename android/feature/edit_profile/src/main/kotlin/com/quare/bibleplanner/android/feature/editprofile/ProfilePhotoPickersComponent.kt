@@ -16,13 +16,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.NavKey
+import com.quare.bibleplanner.android.designsystem.action.ActionCollector
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarController
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarMessage
 import com.quare.bibleplanner.feature.editprofile.presentation.content.rememberCameraPicker
 import com.quare.bibleplanner.feature.editprofile.presentation.model.ProfilePhotoUiAction
 import com.quare.bibleplanner.feature.editprofile.presentation.model.ProfilePhotoUiEvent
 import com.quare.bibleplanner.feature.editprofile.presentation.viewmodel.ProfilePhotoViewModel
-import com.quare.bibleplanner.ui.utils.ActionCollector
-import com.quare.bibleplanner.ui.utils.AppSnackbarController
-import com.quare.bibleplanner.ui.utils.model.AppSnackbarMessage
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher

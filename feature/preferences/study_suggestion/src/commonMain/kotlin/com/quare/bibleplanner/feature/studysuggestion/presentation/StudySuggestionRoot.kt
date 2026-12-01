@@ -12,14 +12,14 @@ import bibleplanner.feature.preferences.study_suggestion.generated.resources.stu
 import bibleplanner.feature.preferences.study_suggestion.generated.resources.study_suggestion_title
 import com.quare.bibleplanner.core.model.route.StudySuggestionNavRoute
 import com.quare.bibleplanner.core.model.route.getSheetPane
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarController
 import com.quare.bibleplanner.feature.studysuggestion.presentation.model.StudySuggestionMessage
 import com.quare.bibleplanner.feature.studysuggestion.presentation.model.StudySuggestionUiAction
 import com.quare.bibleplanner.feature.studysuggestion.presentation.model.StudySuggestionUiEvent
 import com.quare.bibleplanner.feature.studysuggestion.presentation.viewmodel.StudySuggestionViewModel
 import com.quare.bibleplanner.ui.component.ResponsiveDialogSheet
 import com.quare.bibleplanner.ui.utils.ActionCollector
-import com.quare.bibleplanner.ui.utils.AppSnackbarController
-import com.quare.bibleplanner.ui.utils.model.AppSnackbarMessage
+import com.quare.bibleplanner.ui.utils.toSnackbarMessage
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -52,10 +52,7 @@ private fun StudySuggestionUiActionCollector(uiActionFlow: Flow<StudySuggestionU
         when (action) {
             is StudySuggestionUiAction.ShowSnackbar -> {
                 appSnackbarController.show(
-                    AppSnackbarMessage.Resource(
-                        stringResource = action.message.toStringResource(),
-                        isDismissible = true,
-                    ),
+                    action.message.toStringResource().toSnackbarMessage(isDismissible = true),
                 )
             }
         }

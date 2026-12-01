@@ -41,6 +41,7 @@ import bibleplanner.feature.day_reading_complete.generated.resources.day_reading
 import bibleplanner.ui.component.generated.resources.ai_study_unlock
 import com.quare.bibleplanner.core.books.util.toReadingLabel
 import com.quare.bibleplanner.core.model.plan.PlanDayLocationModel
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarController
 import com.quare.bibleplanner.feature.dayreadingcomplete.domain.model.DayTimingState
 import com.quare.bibleplanner.feature.dayreadingcomplete.domain.model.StudyCtaState
 import com.quare.bibleplanner.feature.dayreadingcomplete.presentation.model.DayReadingCompleteBannerUiAction
@@ -49,8 +50,7 @@ import com.quare.bibleplanner.feature.dayreadingcomplete.presentation.model.DayR
 import com.quare.bibleplanner.feature.dayreadingcomplete.presentation.viewmodel.DayReadingCompleteBannerViewModel
 import com.quare.bibleplanner.ui.component.shimmer.ShimmerBox
 import com.quare.bibleplanner.ui.utils.ActionCollector
-import com.quare.bibleplanner.ui.utils.AppSnackbarController
-import com.quare.bibleplanner.ui.utils.model.AppSnackbarMessage
+import com.quare.bibleplanner.ui.utils.toSnackbarMessage
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -135,10 +135,7 @@ private fun DayReadingCompleteBannerUiActionCollector(
         when (action) {
             is DayReadingCompleteBannerUiAction.ShowSnackBar -> {
                 appSnackbarController.show(
-                    AppSnackbarMessage.Resource(
-                        stringResource = action.message.toStringResource(),
-                        isDismissible = true,
-                    ),
+                    action.message.toStringResource().toSnackbarMessage(isDismissible = true),
                 )
             }
 

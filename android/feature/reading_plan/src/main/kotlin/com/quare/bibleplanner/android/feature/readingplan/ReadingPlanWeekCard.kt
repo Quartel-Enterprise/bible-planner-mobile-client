@@ -40,12 +40,12 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
+import com.quare.bibleplanner.android.designsystem.transition.sharedElementOf
 import com.quare.bibleplanner.core.utils.SharedTransitionAnimationUtils
 import com.quare.bibleplanner.feature.readingplan.presentation.model.ReadingPlanUiEvent
 import com.quare.bibleplanner.feature.readingplan.presentation.model.WeekGroup
 import com.quare.bibleplanner.feature.readingplan.presentation.model.WeekPlanPresentationModel
-import com.quare.bibleplanner.ui.utils.transition.TransitionScopes
-import com.quare.bibleplanner.ui.utils.transition.sharedElementOf
 
 private const val PROGRESS_ANIMATION_MILLIS = 400
 private const val EXPANDED_ARROW_ROTATION = 180f

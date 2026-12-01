@@ -14,10 +14,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
+import com.quare.bibleplanner.android.designsystem.transition.sharedElementOf
 import com.quare.bibleplanner.core.books.presentation.model.BookGroup
 import com.quare.bibleplanner.core.books.presentation.model.titleRes
-import com.quare.bibleplanner.ui.utils.transition.TransitionScopes
-import com.quare.bibleplanner.ui.utils.transition.sharedElementOf
 import org.jetbrains.compose.resources.stringResource as sharedStringResource
 
 @Composable

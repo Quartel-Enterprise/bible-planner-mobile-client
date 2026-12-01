@@ -30,9 +30,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.quare.bibleplanner.ui.utils.transition.TransitionScopes
-import com.quare.bibleplanner.ui.utils.transition.sharedBoundsOf
-import com.quare.bibleplanner.ui.utils.transition.sharedElementOf
+import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
+import com.quare.bibleplanner.android.designsystem.transition.sharedBoundsOf
+import com.quare.bibleplanner.android.designsystem.transition.sharedElementOf
 
 private const val COUNT_ANIMATION_MILLIS = 300
 

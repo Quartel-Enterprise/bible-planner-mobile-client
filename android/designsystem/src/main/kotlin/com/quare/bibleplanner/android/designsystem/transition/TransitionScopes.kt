@@ -1,4 +1,4 @@
-package com.quare.bibleplanner.ui.utils.transition
+package com.quare.bibleplanner.android.designsystem.transition
 
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.SharedTransitionScope
