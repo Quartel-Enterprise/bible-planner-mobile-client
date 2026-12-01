@@ -1,15 +1,14 @@
 package com.quare.bibleplanner.nativeui.root
 
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
+import com.quare.bibleplanner.core.presentation.snackbar.AppSnackbarController
+import com.quare.bibleplanner.core.presentation.snackbar.resolveText
 import com.quare.bibleplanner.nativeui.NativeOverlayCardHost
 import com.quare.bibleplanner.nativeui.NativeScreen
 import com.quare.bibleplanner.nativeui.NativeScreenFactory
-import com.quare.bibleplanner.ui.utils.AppSnackbarController
-import com.quare.bibleplanner.ui.utils.model.AppSnackbarMessage
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.map
-import org.jetbrains.compose.resources.getString
 import org.koin.mp.KoinPlatform
 
 // Why: a message of the root's snackbar, its text already in the in-app language.
@@ -43,10 +42,7 @@ class NativeRootOverlays(
     val snackbarWatcher: FlowWatcher<NativeSnackbarMessage> = FlowWatcher(
         flow = KoinPlatform.getKoin().get<AppSnackbarController>().messages.map { message ->
             NativeSnackbarMessage(
-                text = when (message) {
-                    is AppSnackbarMessage.Resource -> getString(message.stringResource)
-                    is AppSnackbarMessage.Text -> message.text
-                },
+                text = message.resolveText(),
                 isDismissible = message.isDismissible,
             )
         },
