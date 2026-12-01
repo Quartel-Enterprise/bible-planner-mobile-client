@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.loginwarning.LoginWarningReason
 import com.quare.bibleplanner.core.model.route.LoginWarningNavRoute
+import com.quare.bibleplanner.core.presentation.TrackedViewModel
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.core.utils.locale.Language
@@ -13,7 +14,6 @@ import com.quare.bibleplanner.feature.applanguage.presentation.factory.AppLangua
 import com.quare.bibleplanner.feature.applanguage.presentation.model.AppLanguageUiAction
 import com.quare.bibleplanner.feature.applanguage.presentation.model.AppLanguageUiEvent
 import com.quare.bibleplanner.feature.applanguage.presentation.model.AppLanguageUiState
-import com.quare.bibleplanner.ui.utils.presentation.TrackedViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted

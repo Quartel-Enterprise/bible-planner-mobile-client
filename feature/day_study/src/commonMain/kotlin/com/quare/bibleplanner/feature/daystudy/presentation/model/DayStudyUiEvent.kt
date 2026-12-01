@@ -2,9 +2,9 @@ package com.quare.bibleplanner.feature.daystudy.presentation.model
 
 import com.quare.bibleplanner.core.model.plan.PassageModel
 import com.quare.bibleplanner.core.model.route.DayNavRoute
+import com.quare.bibleplanner.core.presentation.UiEvent
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.EventAnalytics
-import com.quare.bibleplanner.ui.utils.presentation.UiEvent
 
 sealed interface DayStudyUiEvent : UiEvent {
     data class OnStart(

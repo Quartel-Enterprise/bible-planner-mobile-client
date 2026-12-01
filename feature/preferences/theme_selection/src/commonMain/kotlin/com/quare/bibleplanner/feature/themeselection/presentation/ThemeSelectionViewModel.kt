@@ -11,12 +11,12 @@ import com.quare.bibleplanner.core.preferences.materialyou.domain.usecase.SetIsD
 import com.quare.bibleplanner.core.preferences.themeselection.domain.usecase.SetContrastType
 import com.quare.bibleplanner.core.preferences.themeselection.domain.usecase.SetThemeOption
 import com.quare.bibleplanner.core.preferences.themeselection.domain.usecase.SetThemeSyncEnabled
+import com.quare.bibleplanner.core.presentation.TrackedViewModel
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.feature.themeselection.presentation.factory.ThemeSelectionUiStateFactory
 import com.quare.bibleplanner.feature.themeselection.presentation.model.ThemeSelectionUiEvent
 import com.quare.bibleplanner.feature.themeselection.presentation.model.ThemeSelectionUiState
-import com.quare.bibleplanner.ui.utils.presentation.TrackedViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn

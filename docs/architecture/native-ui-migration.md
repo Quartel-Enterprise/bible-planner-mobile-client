@@ -91,8 +91,9 @@ platform after each one.
    builds one), so the shared screens keep their own Compose strings and the root still reads them only as the
    message shows. `android/designsystem` still exposes `:ui:utils` as an `api` dependency until a later step
    removes it: what the shared root still provides (`LocalIsWideLayout`, `LocalSharedTransitionScope`, the sheet
-   exit animation, the bottom overlay reservation) and `TrackedViewModel` stay in `:ui:utils` until the Android
-   root is native.
+   exit animation, the bottom overlay reservation) stay in `:ui:utils` until the Android root is native.
+   `TrackedViewModel` and `UiEvent`, which every shared ViewModel and its events extend, moved to
+   `:core:presentation` too, so the native screens can call those ViewModels without `:ui:utils`.
    Android then gets its own root: `:androidApp` binds `NativeAppRoot` (`:shared` `androidMain`), which
    `MainActivity` draws in place of `AppRoot` (the shared end-to-end flows, which don't bind it, keep `AppRoot`).
    `AndroidAppRoot` follows the theme, language and foreground through `AppViewModel` as `AppRoot` does, and draws

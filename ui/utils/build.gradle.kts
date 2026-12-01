@@ -17,9 +17,6 @@ kotlin {
             implementation(projects.core.date)
             implementation(projects.core.presentation)
 
-            // Analytics
-            api(projects.core.provider.analytics)
-
             // Lifecycle
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.androidx.lifecycle.viewmodelCompose)

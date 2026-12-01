@@ -3,6 +3,7 @@ package com.quare.bibleplanner.feature.editprofile.presentation.viewmodel
 import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.EditNameNavRoute
+import com.quare.bibleplanner.core.presentation.TrackedViewModel
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.profile.domain.usecase.ObserveUserProfile
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
@@ -11,7 +12,6 @@ import com.quare.bibleplanner.feature.editprofile.domain.usecase.UpdateDisplayNa
 import com.quare.bibleplanner.feature.editprofile.presentation.model.EditNameUiAction
 import com.quare.bibleplanner.feature.editprofile.presentation.model.EditNameUiEvent
 import com.quare.bibleplanner.feature.editprofile.presentation.model.EditNameUiState
-import com.quare.bibleplanner.ui.utils.presentation.TrackedViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted

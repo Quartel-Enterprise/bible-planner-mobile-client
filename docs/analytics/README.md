@@ -16,7 +16,7 @@ Events flow through the `AnalyticsService` abstraction in `core/provider/analyti
 
 ### Compile-time enforcement: every `UiEvent` declares its analytics decision
 
-A user action can only ship without analytics if someone consciously decides so — the compiler enforces it. Every `XxxUiEvent` (the user-intent type each ViewModel receives via `onEvent`) implements the `UiEvent` marker (`ui/utils/.../presentation/UiEvent.kt`), which has one abstract member:
+A user action can only ship without analytics if someone consciously decides so — the compiler enforces it. Every `XxxUiEvent` (the user-intent type each ViewModel receives via `onEvent`) implements the `UiEvent` marker (`core/presentation/.../UiEvent.kt`), which has one abstract member:
 
 ```kotlin
 interface UiEvent {
@@ -38,7 +38,7 @@ navigation" opt-out: a click that opens a screen/dialog/sheet gets its own `Trac
 addition to whatever `screen_view` also logs. This applies uniformly, including bottom-tab/
 nav-rail clicks (`bottom_tab_clicked`).
 
-ViewModels that receive user intents extend `TrackedViewModel<XxxUiEvent>` (`ui/utils/.../presentation/TrackedViewModel.kt`), passing `TrackEvent` to the base and implementing `handleEvent` instead of `onEvent`. The base reads `event.analytics`, auto-emits any `Track.Automatic`, then delegates to `handleEvent`.
+ViewModels that receive user intents extend `TrackedViewModel<XxxUiEvent>` (`core/presentation/.../TrackedViewModel.kt`), passing `TrackEvent` to the base and implementing `handleEvent` instead of `onEvent`. The base reads `event.analytics`, auto-emits any `Track.Automatic`, then delegates to `handleEvent`.
 
 ### Automated enforcement: `Track.Manual` names must actually be wired
 

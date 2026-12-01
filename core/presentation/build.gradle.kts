@@ -12,6 +12,8 @@ kotlin {
         commonMain.dependencies {
             api(libs.androidx.lifecycle.viewmodel)
             api(libs.kotlinx.coroutines.core)
+            // Why: UiEvent carries its EventAnalytics, and TrackedViewModel tracks it through TrackEvent.
+            api(projects.core.provider.analytics)
             implementation(libs.kermit)
         }
         commonTest.dependencies {

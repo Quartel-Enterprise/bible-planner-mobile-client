@@ -8,6 +8,7 @@ import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.AccountDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.LogoutNavRoute
 import com.quare.bibleplanner.core.model.route.RenameDeviceNavRoute
+import com.quare.bibleplanner.core.presentation.TrackedViewModel
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
@@ -22,7 +23,6 @@ import com.quare.bibleplanner.feature.accountdetails.presentation.model.AccountD
 import com.quare.bibleplanner.feature.accountdetails.presentation.model.AccountInfo
 import com.quare.bibleplanner.feature.accountdetails.presentation.model.DeviceUiModel
 import com.quare.bibleplanner.feature.accountdetails.presentation.model.LoginMethod
-import com.quare.bibleplanner.ui.utils.presentation.TrackedViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow

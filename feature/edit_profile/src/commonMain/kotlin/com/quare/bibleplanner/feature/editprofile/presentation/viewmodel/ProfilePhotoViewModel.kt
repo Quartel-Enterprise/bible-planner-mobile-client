@@ -3,6 +3,7 @@ package com.quare.bibleplanner.feature.editprofile.presentation.viewmodel
 import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.image.MAX_AVATAR_SOURCE_BYTES
 import com.quare.bibleplanner.core.model.route.CropPhotoNavRoute
+import com.quare.bibleplanner.core.presentation.TrackedViewModel
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.profile.domain.usecase.ObserveUserProfile
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
@@ -14,7 +15,6 @@ import com.quare.bibleplanner.feature.editprofile.presentation.model.EditProfile
 import com.quare.bibleplanner.feature.editprofile.presentation.model.ProfilePhotoUiAction
 import com.quare.bibleplanner.feature.editprofile.presentation.model.ProfilePhotoUiEvent
 import com.quare.bibleplanner.feature.editprofile.presentation.model.ProfilePhotoUiState
-import com.quare.bibleplanner.ui.utils.presentation.TrackedViewModel
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.size
 import kotlinx.coroutines.flow.MutableSharedFlow

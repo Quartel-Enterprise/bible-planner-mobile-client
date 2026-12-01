@@ -3,6 +3,7 @@ package com.quare.bibleplanner.feature.deleteaccount.presentation.viewmodel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.presentation.TrackedViewModel
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
@@ -17,7 +18,6 @@ import com.quare.bibleplanner.feature.deleteaccount.presentation.model.DeleteAcc
 import com.quare.bibleplanner.feature.deleteaccount.presentation.model.DeleteAccountUiState
 import com.quare.bibleplanner.feature.deleteaccount.presentation.model.DeleteAccountUiStatus
 import com.quare.bibleplanner.feature.deleteaccount.presentation.provider.GetConfirmationKeyword
-import com.quare.bibleplanner.ui.utils.presentation.TrackedViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow

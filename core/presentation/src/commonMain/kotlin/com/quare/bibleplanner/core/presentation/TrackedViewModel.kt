@@ -1,4 +1,4 @@
-package com.quare.bibleplanner.ui.utils.presentation
+package com.quare.bibleplanner.core.presentation
 
 import androidx.lifecycle.ViewModel
 import com.quare.bibleplanner.core.provider.analytics.domain.model.EventAnalytics

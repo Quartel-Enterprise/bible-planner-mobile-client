@@ -35718,7 +35718,7 @@ SPLcom/quare/bibleplanner/feature/readingplan/presentation/viewmodel/ReadingPlan
 SPLcom/quare/bibleplanner/feature/readingplan/presentation/viewmodel/ReadingPlanViewModel;->handleEvent$lambda$4(Lcom/quare/bibleplanner/feature/readingplan/presentation/model/ReadingPlanUiEvent;Lcom/quare/bibleplanner/feature/readingplan/presentation/model/ReadingPlanUiState;)Lcom/quare/bibleplanner/feature/readingplan/presentation/model/ReadingPlanUiState;
 SPLcom/quare/bibleplanner/feature/readingplan/presentation/viewmodel/ReadingPlanViewModel;->handleEvent$lambda$5(Lcom/quare/bibleplanner/feature/readingplan/presentation/model/ReadingPlanUiState;)Lcom/quare/bibleplanner/feature/readingplan/presentation/model/ReadingPlanUiState;
 SPLcom/quare/bibleplanner/feature/readingplan/presentation/viewmodel/ReadingPlanViewModel;->handleEvent(Lcom/quare/bibleplanner/feature/readingplan/presentation/model/ReadingPlanUiEvent;)V
-SPLcom/quare/bibleplanner/feature/readingplan/presentation/viewmodel/ReadingPlanViewModel;->handleEvent(Lcom/quare/bibleplanner/ui/utils/presentation/UiEvent;)V
+SPLcom/quare/bibleplanner/feature/readingplan/presentation/viewmodel/ReadingPlanViewModel;->handleEvent(Lcom/quare/bibleplanner/core/presentation/UiEvent;)V
 SPLcom/quare/bibleplanner/feature/readingplan/presentation/viewmodel/ReadingPlanViewModel;->mapToPresentation(Ljava/util/List;)Ljava/util/List;
 SPLcom/quare/bibleplanner/feature/readingplan/presentation/viewmodel/ReadingPlanViewModel;->reconcileReadOverrides(Lcom/quare/bibleplanner/core/model/plan/PlansModel;)V
 SPLcom/quare/bibleplanner/feature/readingplan/presentation/viewmodel/ReadingPlanViewModel;->updateState(Lkotlin/jvm/functions/Function1;)V
@@ -36651,11 +36651,11 @@ Lcom/quare/bibleplanner/ui/utils/WindowBlurController;
 SPLcom/quare/bibleplanner/ui/utils/WindowBlurController;-><clinit>()V
 SPLcom/quare/bibleplanner/ui/utils/WindowBlurController;-><init>()V
 SPLcom/quare/bibleplanner/ui/utils/WindowBlurController;->getRadius-D9Ej5fM()F
-Lcom/quare/bibleplanner/ui/utils/presentation/TrackedViewModel;
-SPLcom/quare/bibleplanner/ui/utils/presentation/TrackedViewModel;-><clinit>()V
-SPLcom/quare/bibleplanner/ui/utils/presentation/TrackedViewModel;-><init>(Lcom/quare/bibleplanner/core/provider/analytics/domain/usecase/TrackEvent;)V
-SPLcom/quare/bibleplanner/ui/utils/presentation/TrackedViewModel;->onEvent(Lcom/quare/bibleplanner/ui/utils/presentation/UiEvent;)V
-Lcom/quare/bibleplanner/ui/utils/presentation/UiEvent;
+Lcom/quare/bibleplanner/core/presentation/TrackedViewModel;
+SPLcom/quare/bibleplanner/core/presentation/TrackedViewModel;-><clinit>()V
+SPLcom/quare/bibleplanner/core/presentation/TrackedViewModel;-><init>(Lcom/quare/bibleplanner/core/provider/analytics/domain/usecase/TrackEvent;)V
+SPLcom/quare/bibleplanner/core/presentation/TrackedViewModel;->onEvent(Lcom/quare/bibleplanner/core/presentation/UiEvent;)V
+Lcom/quare/bibleplanner/core/presentation/UiEvent;
 Lcom/quare/bibleplanner/ui/utils/transition/MaterialNavigationTransitions;
 SPLcom/quare/bibleplanner/ui/utils/transition/MaterialNavigationTransitions;-><clinit>()V
 SPLcom/quare/bibleplanner/ui/utils/transition/MaterialNavigationTransitions;-><init>(Landroidx/compose/ui/unit/Density;)V

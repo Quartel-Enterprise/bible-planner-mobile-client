@@ -1,9 +1,9 @@
 package com.quare.bibleplanner.feature.paywall.presentation.model
 
+import com.quare.bibleplanner.core.presentation.UiEvent
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.EventAnalytics
 import com.quare.bibleplanner.feature.paywall.domain.model.SubscriptionPlanType
-import com.quare.bibleplanner.ui.utils.presentation.UiEvent
 
 sealed interface PaywallUiEvent : UiEvent {
     data object OnBackClick : PaywallUiEvent {

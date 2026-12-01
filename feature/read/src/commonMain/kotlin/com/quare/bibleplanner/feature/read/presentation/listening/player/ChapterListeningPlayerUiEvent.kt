@@ -1,12 +1,12 @@
 package com.quare.bibleplanner.feature.read.presentation.listening.player
 
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningSleepTimerOption
+import com.quare.bibleplanner.core.presentation.UiEvent
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.model.EventAnalytics
 import com.quare.bibleplanner.feature.read.presentation.listening.model.ListeningControl
 import com.quare.bibleplanner.feature.read.presentation.listening.model.ListeningSurface
-import com.quare.bibleplanner.ui.utils.presentation.UiEvent
 
 // Why: a skip goes through the unlock gate, which may hand out the day's free chapter.
 private val chapterSkipAnalytics: EventAnalytics = EventAnalytics.Track.Manual(
