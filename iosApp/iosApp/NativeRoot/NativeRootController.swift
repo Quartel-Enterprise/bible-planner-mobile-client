@@ -13,10 +13,10 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
     private let navigation: NativeRootNavigation
     private let session = NativeAppSession()
     private let stack = UINavigationController()
-    private lazy var tabsModel = NativeRootTabsModel(screenFactory: screenFactory) { [weak self] tab in
-        self?.navigation.onTabSelected(tab: tab.destination)
-    }
-    private lazy var tabsController = UIHostingController(rootView: NativeRootTabsView(model: tabsModel))
+    /// Built with the main page, so a root torn down before its first page never builds the main ViewModel nor
+    /// tracks a tab.
+    private var tabsModel: NativeRootTabsModel?
+    private var tabsController: UIViewController?
     private var watches: [any Watch] = []
     private var records: [ObjectIdentifier: RootEntryRecord] = [:]
     /// The pages the stack shows, in order; a back swipe leaves the stack with fewer than these.
@@ -96,7 +96,8 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
         records = [:]
         leavingRecords.forEach { $0.screen?.dispose() }
         leavingRecords = []
-        tabsModel.clear()
+        tabsModel?.clear()
+        tabsModel = nil
         navigation.dispose()
         session.clear()
     }
@@ -185,17 +186,35 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
             zip(newPages, stack.viewControllers).allSatisfy { $0 === $1 }
         pages = newPages
         guard !isUnchanged else { return }
-        let isAnimated = view.window != nil && !stack.viewControllers.isEmpty
+        // A page whose screen now sits beside the page below it (a study joining its day as the window widens) would
+        // slide away empty, so it leaves at once.
+        let leavingPages = stack.viewControllers.compactMap { $0 as? NativeRootPageController }
+            .filter { leavingPage in !newPages.contains { $0 === leavingPage } }
+        let joinsPageBelow = leavingPages.contains { leavingPage in
+            newPages.contains { $0.shows(leavingPage.main) }
+        }
+        let isAnimated = view.window != nil && !stack.viewControllers.isEmpty && !joinsPageBelow
         stack.setViewControllers(newPages, animated: isAnimated)
         if !isAnimated {
             disposeLeavingRecordsIfSettled()
         }
     }
 
+    private func makeTabsController() -> UIViewController {
+        if let tabsController { return tabsController }
+        let model = NativeRootTabsModel(screenFactory: screenFactory) { [weak self] tab in
+            self?.navigation.onTabSelected(tab: tab.destination)
+        }
+        let controller = UIHostingController(rootView: NativeRootTabsView(model: model))
+        tabsModel = model
+        tabsController = controller
+        return controller
+    }
+
     private func makePage(main: RootEntryRecord) -> NativeRootPageController {
         let content: UIViewController?
         if main.entry.isMain {
-            content = tabsController
+            content = makeTabsController()
         } else if main.screen == nil {
             let entry = main.entry
             content = UIHostingController(rootView: UnsupportedRouteView(close: entry.popRoute))
@@ -263,22 +282,36 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
         return (stack.topViewController as? NativeRootPageController)?.acceptsBackSwipe ?? false
     }
 
+    /// Only a back swipe the user finishes pops the shared stack: the stack never drops a page on its own otherwise,
+    /// so a page count that differs for any other reason (a call UIKit ignored mid-transition) changes nothing.
+    func navigationController(
+        _ navigationController: UINavigationController,
+        willShow viewController: UIViewController,
+        animated: Bool
+    ) {
+        guard let coordinator = navigationController.transitionCoordinator, coordinator.isInteractive,
+              let leavingPage = coordinator.viewController(forKey: .from) as? NativeRootPageController
+        else { return }
+        coordinator.animate(alongsideTransition: nil) { [weak self] context in
+            guard !context.isCancelled else { return }
+            self?.finishBackSwipe(leaving: leavingPage)
+        }
+    }
+
     func navigationController(
         _ navigationController: UINavigationController,
         didShow viewController: UIViewController,
         animated: Bool
     ) {
-        // Fewer pages than the state's: the user swiped back, so the shared stack pops what the page showed (the study
-        // beside a day leaves with it), and its next state matches the stack again.
-        let shown = navigationController.viewControllers.compactMap { $0 as? NativeRootPageController }
-        let poppedCount = pages.count - shown.count
-        if poppedCount > 0 {
-            pages = shown
-            for _ in 0..<poppedCount {
-                navigation.navigateBack()
-            }
-        }
         disposeLeavingRecordsIfSettled()
+    }
+
+    /// The shared stack pops what the page showed (the study beside a day leaves with it), and its next state matches
+    /// the stack again.
+    private func finishBackSwipe(leaving leavingPage: NativeRootPageController) {
+        guard pages.contains(where: { $0 === leavingPage }) else { return }
+        pages.removeAll { $0 === leavingPage }
+        navigation.navigateBack()
     }
 
     // MARK: App

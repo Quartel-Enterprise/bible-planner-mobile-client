@@ -1,8 +1,5 @@
-/* Strings of the SwiftUI root (NativeRootView): the tab bar and the page shown for a route it can't draw yet. */
+/* Strings of the SwiftUI root (NativeRootView): the page shown for a route it can't draw yet. */
 
-"tab_plans" = "Plans";
-"tab_books" = "Books";
-"tab_profile" = "Profile";
 "unsupported_route_title" = "Not available yet";
 "unsupported_route_message" = "This screen isn't available in the new interface yet.";
 "unsupported_route_close" = "Close";

@@ -22,16 +22,25 @@ fun <T : Any> List<T>.toRootLayout(
     isWide: Boolean,
     routeOf: (T) -> NavKey,
     isOverlay: (NavKey) -> Boolean,
+    hidesOverlaysBelow: (NavKey) -> Boolean,
 ): RootLayout<T> {
     val isOverlayAt = map { entry -> isOverlay(routeOf(entry)) }
     val topPageIndex = isOverlayAt.lastIndexOf(false)
+    /*
+     * Why: an overlay that isn't a native sheet (the listening player, which presents itself) hides the sheets below
+     * it, as NativeSheetContent's isShownOnTop only lets native sheets stack.
+     */
+    val topHidingOverlayIndex = indices.lastOrNull { index ->
+        isOverlayAt[index] && hidesOverlaysBelow(routeOf(get(index)))
+    } ?: -1
+    val lowestShownIndex = maxOf(topPageIndex + 1, topHidingOverlayIndex)
     val pages = mutableListOf<RootPage<T>>()
     val overlays = mutableListOf<RootOverlay<T>>()
     forEachIndexed { index, entry ->
         if (isOverlayAt[index]) {
             overlays += RootOverlay(
                 entry = entry,
-                isShown = index > topPageIndex,
+                isShown = index >= lowestShownIndex,
             )
         } else {
             // Why: as the scene strategies, which only pair an entry with the ones right below it.

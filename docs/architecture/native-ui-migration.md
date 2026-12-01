@@ -233,7 +233,8 @@ one of them runs, since only one host per process follows the `Navigator`'s comm
 The SwiftUI root draws the same `AppBackStack` with the same SwiftUI screens, without the Compose entries around them:
 
 - `NativeRootNavigation` (`:shared` `iosMain`, `nativeui.root`) is the iOS analogue of `RootAppNavDisplay` and the
-  web's `NavigationPresenter`: it has `AppBackStack` follow the commands, tracks each destination (and each tab
+  web's `NavigationPresenter`: it has `AppBackStack` follow the commands and tracks each destination through the same
+  `hostBackStack` (`:shared` `commonMain`) as the web, tracks (and each tab
   switch, which isn't on the back stack), takes the root's width (`onWideLayoutChange`, wider than 700 points as in
   Compose, so a day or reader opened wide gets its study companion and a narrowed window drops it), and publishes a
   `NativeRootState` through `stateWatcher`. Each back stack entry is a `NativeRootEntry` that keeps its identity
@@ -241,7 +242,8 @@ The SwiftUI root draws the same `AppBackStack` with the same SwiftUI screens, wi
   `NativeScreenFactory` functions as `IosNativeEntryProvider` (`NativeRootScreens`).
 - The state's layout comes from `toRootLayout` (`:core:model`), which lays the entries out as the Compose scene
   strategies do: overlays (the sheet and dialog routes, shown only while nothing but overlays is above them, as
-  `NativeSheetContent` decides) over pages pushed one over another; on wide windows a page holds the day or the
+  `NativeSheetContent` decides, so the listening player, which isn't a native sheet, hides the sheets below it) over
+  pages pushed one over another; on wide windows a page holds the day or the
   reader with its study beside it (`StudyPanelScene`), and the verse selection panel joins its reader's page, over
   its bottom on narrow windows and in the study's place on wide ones (`VerseSelectionScene`).
 - `NativeRootController` (`iosApp/NativeRoot`) shows the pages in a `UINavigationController` with its bar hidden,
@@ -252,7 +254,8 @@ The SwiftUI root draws the same `AppBackStack` with the same SwiftUI screens, wi
   `NativeSheetScreen` (`present(host:popRoute:)` and `dismissSheet()`), and the listening player from its
   point-sized view, as in the Compose root. Each screen is disposed once its entry leaves the back stack and its
   page has slid away.
-- The back swipe pops a page in UIKit and tells `NativeRootNavigation.navigateBack()`, so the shared stack stays the
+- A back swipe the user finishes (an interactive pop, never a page count that differs) pops a page in UIKit and tells
+  `NativeRootNavigation.navigateBack()`, so the shared stack stays the
   source of truth (the study beside a day leaves with it); a page with the verse selection panel takes no back
   swipe, since the shared stack would only drop the panel.
 - The main route is a SwiftUI `TabView` (`NativeRootTabsView`) over the tabs' SwiftUI screens, each built the first

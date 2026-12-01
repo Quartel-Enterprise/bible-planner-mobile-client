@@ -41,11 +41,12 @@ struct NativeRootText: LocalizedStringTable {
 
     let localization: NativeLocalization
 
+    /// Each tab is named by its screen's title, so the tab bar and the screen never disagree.
     func tabTitle(_ tab: RootTab) -> String {
         switch tab {
-        case .plans: text("tab_plans")
-        case .books: text("tab_books")
-        case .profile: text("tab_profile")
+        case .plans: localization.text("title", table: "ReadingPlan")
+        case .books: localization.text("title", table: "Books")
+        case .profile: localization.text("title", table: "Profile")
         }
     }
 }

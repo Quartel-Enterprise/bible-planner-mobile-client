@@ -11,13 +11,11 @@ import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackDestin
 import com.quare.bibleplanner.feature.daystudy.domain.model.DayStudyPanelRatio
 import com.quare.bibleplanner.feature.daystudy.presentation.viewmodel.DayStudyPanelViewModel
 import com.quare.bibleplanner.nativeui.NativeScreenFactory
+import com.quare.bibleplanner.navigation.hostBackStack
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 import org.koin.mp.KoinPlatform
 
 /*
@@ -60,20 +58,18 @@ class NativeRootNavigation(
     val maxReadingFraction: Float = DayStudyPanelRatio.MAX
 
     init {
-        scope.launch { backStack.follow(navigator.commands) }
-        scope.launch {
-            backStack.entries
-                .map { routes -> routes.last() }
-                .distinctUntilChanged()
-                .collect { top ->
-                    trackDestination(top)
-                    // Why: as RootAppNavDisplay does on each new top, so a day or reader opened wide gets its study.
-                    backStack.updateLayout(
-                        isWide = isWide.value,
-                        isCollapsingCompanion = false,
-                    )
-                }
-        }
+        scope.hostBackStack(
+            backStack = backStack,
+            navigator = navigator,
+            trackDestination = trackDestination,
+            // Why: as RootAppNavDisplay does on each new top, so a day or reader opened wide gets its study.
+            onNewTop = {
+                backStack.updateLayout(
+                    isWide = isWide.value,
+                    isCollapsingCompanion = false,
+                )
+            },
+        )
     }
 
     // Why: the width rule is RootAppNavDisplay's (wider than 700 points); a narrowed window drops the companion study.
@@ -115,6 +111,7 @@ class NativeRootNavigation(
             isWide = isWide,
             routeOf = NativeRootEntry::route,
             isOverlay = screens::isOverlay,
+            hidesOverlaysBelow = screens::isHidingOverlaysBelow,
         )
         return NativeRootState(
             pages = layout.pages,

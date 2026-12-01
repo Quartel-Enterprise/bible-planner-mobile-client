@@ -33,6 +33,9 @@ internal class NativeRootScreens(
     // Why: the listening player presents its own sheet, so it is an overlay too, though not a NativeSheetScreen.
     fun isOverlay(route: NavKey): Boolean = route is ChapterListeningPlayerNavRoute || sheetEntries.hasSheet(route)
 
+    // Why: the player presents from its own view, which UIKit refuses while a sheet below it is still presented.
+    fun isHidingOverlaysBelow(route: NavKey): Boolean = route is ChapterListeningPlayerNavRoute
+
     fun create(
         route: NavKey,
         isWide: Boolean,

@@ -1,6 +1,7 @@
 package com.quare.bibleplanner.core.model.navigation
 
 import androidx.navigation3.runtime.NavKey
+import com.quare.bibleplanner.core.model.route.ChapterListeningPlayerNavRoute
 import com.quare.bibleplanner.core.model.route.ChapterStudyNavRoute
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.DayStudyNavRoute
@@ -15,7 +16,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 internal class RootLayoutTest {
-    private val overlayRoutes: Set<NavKey> = setOf(ThemeNavRoute, LogoutNavRoute)
+    private val hidingOverlayRoute: NavKey = ChapterListeningPlayerNavRoute
+    private val overlayRoutes: Set<NavKey> = setOf(ThemeNavRoute, LogoutNavRoute, hidingOverlayRoute)
 
     private val main = Entry(route = MainNavRoute)
     private val day = Entry(
@@ -51,6 +53,7 @@ internal class RootLayoutTest {
     private val verseSelection = Entry(route = VerseSelectionNavRoute)
     private val themeSheet = Entry(route = ThemeNavRoute)
     private val logoutDialog = Entry(route = LogoutNavRoute)
+    private val listeningPlayer = Entry(route = ChapterListeningPlayerNavRoute)
     private val paywall = Entry(route = PaywallNavRoute(source = PaywallEntrySource.PROFILE_MENU))
 
     @Test
@@ -454,10 +457,59 @@ internal class RootLayoutTest {
         )
     }
 
+    @Test
+    fun `GIVEN a sheet under an overlay that hides the ones below WHEN laying out THEN hides only the sheet`() {
+        // Given
+        val entries = listOf(main, read, themeSheet, listeningPlayer)
+
+        // When
+        val layout = entries.layout(isWide = false)
+
+        // Then
+        assertEquals(
+            listOf(
+                RootOverlay(
+                    entry = themeSheet,
+                    isShown = false,
+                ),
+                RootOverlay(
+                    entry = listeningPlayer,
+                    isShown = true,
+                ),
+            ),
+            layout.overlays,
+        )
+    }
+
+    @Test
+    fun `GIVEN a sheet over an overlay that hides the ones below WHEN laying out THEN shows both`() {
+        // Given
+        val entries = listOf(main, read, listeningPlayer, themeSheet)
+
+        // When
+        val layout = entries.layout(isWide = false)
+
+        // Then
+        assertEquals(
+            listOf(
+                RootOverlay(
+                    entry = listeningPlayer,
+                    isShown = true,
+                ),
+                RootOverlay(
+                    entry = themeSheet,
+                    isShown = true,
+                ),
+            ),
+            layout.overlays,
+        )
+    }
+
     private fun List<Entry>.layout(isWide: Boolean): RootLayout<Entry> = toRootLayout(
         isWide = isWide,
         routeOf = Entry::route,
         isOverlay = { route -> route in overlayRoutes },
+        hidesOverlaysBelow = { route -> route == hidingOverlayRoute },
     )
 
     private fun page(

@@ -39,6 +39,8 @@ final class NativeRootPageController: UIViewController {
     private var readingFraction: CGFloat = 0.4
     private var fractionRange: ClosedRange<CGFloat> = 0.3...0.6
     private var dragStartFraction: CGFloat = 0
+    /// While the user drags the divider, the page keeps the drag's share instead of the committed one a render brings.
+    private var isDraggingDivider = false
     private let divider = PaneDividerView()
     private let onReadingFractionCommit: (CGFloat) -> Void
 
@@ -54,6 +56,11 @@ final class NativeRootPageController: UIViewController {
     @available(*, unavailable)
     required init?(coder: NSCoder) {
         fatalError("init(coder:) is not supported")
+    }
+
+    /// Whether this page shows the entry's screen, as its main entry, its study or its panel.
+    func shows(_ record: RootEntryRecord) -> Bool {
+        main === record || detail === record || panel === record
     }
 
     /// The panel takes no back swipe: it closes through its own controls, which clear the selection, so a swipe
@@ -82,7 +89,9 @@ final class NativeRootPageController: UIViewController {
         self.detail = detail
         self.panel = panel
         self.isWide = isWide
-        self.readingFraction = readingFraction
+        if !isDraggingDivider {
+            self.readingFraction = readingFraction
+        }
         self.fractionRange = fractionRange
         panel?.onPanelHeightChange = { [weak self] in self?.view.setNeedsLayout() }
         // Screens that left this page (a study no longer beside its day) go, unless another page took them already.
@@ -148,12 +157,14 @@ final class NativeRootPageController: UIViewController {
         let sign: CGFloat = view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? -1 : 1
         switch gesture.state {
         case .began:
+            isDraggingDivider = true
             dragStartFraction = readingFraction
         case .changed:
             let fraction = dragStartFraction + sign * gesture.translation(in: view).x / width
             readingFraction = min(max(fraction, fractionRange.lowerBound), fractionRange.upperBound)
             view.setNeedsLayout()
-        case .ended, .cancelled:
+        case .ended, .cancelled, .failed:
+            isDraggingDivider = false
             onReadingFractionCommit(readingFraction)
         default:
             break
