@@ -41,7 +41,8 @@ kotlin {
             implementation(libs.sentry)
         }
 
-        iosMain.dependencies {
+        // Why: the iOS and Mac apps both report through Firebase Crashlytics, which their Swift code configures.
+        appleMain.dependencies {
             implementation(libs.crashkios.crashlytics)
         }
     }

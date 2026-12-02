@@ -459,7 +459,8 @@ tests for the Mac, so a macOS actual that is missing or no longer compiles fails
 inside the Xcode build. The other modules' tests stay JVM-only there: some use
 JVM-only APIs (`synchronized`, `MutableList.replaceAll`) and never compiled for an Apple target. The job keeps a
 `~/.konan` entry of its own (`konan-macos-target-…`), since the iOS jobs' entries hold library caches built for
-the simulator.
+the simulator. As `xcode-build` does for iOS, it writes a placeholder `iosApp/macosApp/GoogleService-Info.plist`
+with made-up values before the Xcode build, for the "Upload Crashlytics dSYMs" phase; it is never committed.
 
 It runs only when a pull request touches `iosApp/`, `shared/`, `feature/`, `core/`, `ui/`,
 `build-logic/`, the Gradle files, `.github/actions/gradle/`, `version.xcconfig` (which `Config.xcconfig` includes) or the
