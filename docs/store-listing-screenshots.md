@@ -207,8 +207,8 @@ Things that bite:
 
 ## The README grid
 
-The [README](../README.md)'s ten images come out of the same generators, from the same fixtures, as
-a second variant:
+The [README](../README.md)'s ten images come out of the native Play generators in `android/feature/*`,
+from the same fixtures, as a second variant, so the README shows the screens the Android app draws:
 
 ```bash
 ./gradlew updateReadmeScreenshots
@@ -229,8 +229,9 @@ What the variant does differently:
   shots, 1200px for the landscape one — in halving steps, since a single draw from 1242px leaves
   hairlines ragged. All ten weigh about 750 KB.
 
-The classes are named `Readme*Screenshots` and sit in the same file as the listing generators for
-that screen. Two of the screens have no listing counterpart — the book details, and the chapter with
+The classes are named `Readme*Screenshots` and sit in the same file as the native Play generators
+for that screen; `README_SCREENSHOTS_SUBDIR` and `README_SCREENSHOTS_LOCALE` (`:ui:screenshots:testing`)
+name their folder and locale. Two of the screens have no listing counterpart — the book details, and the chapter with
 its verses highlighted:
 
 | File | Generator | Note |
@@ -243,8 +244,8 @@ its verses highlighted:
 | `reader.png`, `highlights.png` | `read` | `highlights` is the same chapter with `areVersesHighlighted`. |
 | `chat.png` | `chat` | |
 
-`:feature:book_details` is therefore in `readmeScreenshotModules` but not in `storeScreenshotModules`
-in the root `build.gradle.kts`; every other generator feeds both.
+`:android:feature:book_details` is therefore in `readmeScreenshotModules` but not in
+`nativePlayScreenshotModules` in the root `build.gradle.kts`; every other native generator feeds both.
 
 ## How they reach the stores
 

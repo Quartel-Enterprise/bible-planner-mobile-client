@@ -1,16 +1,17 @@
-package com.quare.bibleplanner.feature.bookdetails.screenshots
+package com.quare.bibleplanner.android.feature.bookdetails.screenshots
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Modifier
+import com.quare.bibleplanner.android.designsystem.theme.AppTheme
+import com.quare.bibleplanner.android.designsystem.theme.ExpressiveTheme
+import com.quare.bibleplanner.android.feature.bookdetails.BookDetailsContent
+import com.quare.bibleplanner.core.model.theme.ContrastType
 import com.quare.bibleplanner.core.model.theme.Theme
-import com.quare.bibleplanner.core.provider.platform.Platform
-import com.quare.bibleplanner.feature.bookdetails.fixture.bookDetailsUiState
-import com.quare.bibleplanner.feature.bookdetails.presentation.BookDetailsScreen
-import com.quare.bibleplanner.ui.theme.AppTheme
-import com.quare.bibleplanner.ui.theme.model.LocalTheme
+import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_SUBDIR
+import com.quare.bibleplanner.ui.screenshots.testing.StoreScreenshotBackground
 import dev.lucianosantos.storescreenshots.DeviceMockup
 import dev.lucianosantos.storescreenshots.FormFactor
 import dev.lucianosantos.storescreenshots.MockupOrientation
@@ -18,9 +19,6 @@ import dev.lucianosantos.storescreenshots.ScreenshotCanvas
 import dev.lucianosantos.storescreenshots.ScreenshotStyle
 import dev.lucianosantos.storescreenshots.StoreScreenshotsTest
 import org.junit.Test
-
-private const val BACKGROUND = 0xFF141C3D
-private const val README_SUBDIR = "readme"
 
 /** The README grid's book shot. See docs/store-listing-screenshots.md for the variant. */
 internal class ReadmeBookDetailsScreenshots :
@@ -30,13 +28,11 @@ internal class ReadmeBookDetailsScreenshots :
     ) {
     @Test
     fun book() = screenshot(
-        backgroundColor = Color(BACKGROUND),
-        subdir = README_SUBDIR,
+        backgroundColor = StoreScreenshotBackground,
+        subdir = README_SCREENSHOTS_SUBDIR,
         fileName = "book",
     ) {
-        CompositionLocalProvider(LocalTheme provides Theme.DARK) {
-            AppTheme { BookDetailsContent() }
-        }
+        BookDetailsStoreScreenshotContent()
     }
 }
 
@@ -62,27 +58,32 @@ internal class ReadmeBookDetailsWideScreenshots :
     ) {
     @Test
     fun bookWide() = screenshot(
-        backgroundColor = Color(BACKGROUND),
-        subdir = README_SUBDIR,
+        backgroundColor = StoreScreenshotBackground,
+        subdir = README_SCREENSHOTS_SUBDIR,
         fileName = "wide_book",
     ) {
-        CompositionLocalProvider(LocalTheme provides Theme.DARK) {
-            AppTheme { BookDetailsContent() }
-        }
+        BookDetailsStoreScreenshotContent()
     }
 }
 
+/** The native book details, dark, in the app's colors like the app root draws it. */
 @Composable
-private fun BookDetailsContent() {
-    SharedTransitionLayout {
-        AnimatedVisibility(visible = true) {
-            BookDetailsScreen(
-                platform = Platform.Android,
-                state = bookDetailsUiState(),
-                sharedTransitionScope = this@SharedTransitionLayout,
-                animatedVisibilityScope = this@AnimatedVisibility,
-                onEvent = {},
-            )
+private fun BookDetailsStoreScreenshotContent() {
+    AppTheme(
+        theme = Theme.DARK,
+        contrastType = ContrastType.Standard,
+    ) {
+        ExpressiveTheme {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background,
+            ) {
+                BookDetailsContent(
+                    state = sampleBookDetailsUiState(),
+                    transitionScopes = null,
+                    onEvent = {},
+                )
+            }
         }
     }
 }

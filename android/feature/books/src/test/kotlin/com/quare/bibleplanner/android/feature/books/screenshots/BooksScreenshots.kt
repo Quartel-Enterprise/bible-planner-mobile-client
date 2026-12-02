@@ -1,5 +1,6 @@
 package com.quare.bibleplanner.android.feature.books.screenshots
 
+import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_SUBDIR
 import com.quare.bibleplanner.ui.screenshots.testing.StoreScreenshotBackground
 import dev.lucianosantos.storescreenshots.FormFactor
 import dev.lucianosantos.storescreenshots.ScreenshotStyle
@@ -49,3 +50,19 @@ internal class PhoneBooksScreenshots : BooksScreenshots(formFactor = FormFactor.
 internal class Tablet7BooksScreenshots : BooksScreenshots(formFactor = FormFactor.Tablet7)
 
 internal class Tablet10BooksScreenshots : BooksScreenshots(formFactor = FormFactor.Tablet10)
+
+/** The README grid's books shot. See docs/store-listing-screenshots.md for the variant. */
+internal class ReadmeBooksScreenshots :
+    StoreScreenshotsTest(
+        formFactor = FormFactor.Phone,
+        style = ScreenshotStyle(edgeToEdge = false),
+    ) {
+    @Test
+    fun books() = screenshot(
+        backgroundColor = StoreScreenshotBackground,
+        subdir = README_SCREENSHOTS_SUBDIR,
+        fileName = "books",
+    ) {
+        BooksStoreScreenshotContent()
+    }
+}
