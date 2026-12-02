@@ -2,6 +2,8 @@ package com.bibleplanner.buildlogic
 
 import com.android.build.api.dsl.LibraryExtension
 import org.gradle.api.Project
+import org.gradle.api.services.BuildService
+import org.gradle.api.services.BuildServiceParameters
 import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
@@ -16,6 +18,11 @@ private const val OUTPUT_ROOT_PROPERTY = "storeScreenshots.outputRoot"
 private const val ROBORAZZI_RECORD_PROPERTY = "roborazzi.test.record"
 private const val TEST_HEAP = "4g"
 private const val SCREENSHOT_TESTING_MODULE = ":ui:screenshots:testing"
+private const val RENDER_SLOT_SERVICE = "playStoreScreenshotRenderSlot"
+
+// Why: each generator forks a Robolectric JVM with a 4 GB heap. Several at once, next to the Gradle
+// and Kotlin daemons and R8 in CI's build job, ran the 16 GB runner out of memory, so they take turns.
+internal abstract class PlayStoreScreenshotRenderSlot : BuildService<BuildServiceParameters.None>
 
 fun Project.configurePlayStoreScreenshots(screenshotsName: String) {
     extensions.configure<LibraryExtension> {
@@ -39,7 +46,14 @@ fun Project.configurePlayStoreScreenshots(screenshotsName: String) {
         .dir("$STORE_SCREENSHOTS_ROOT/$screenshotsName")
         .get()
         .asFile
+    val renderSlot = gradle.sharedServices.registerIfAbsent(
+        RENDER_SLOT_SERVICE,
+        PlayStoreScreenshotRenderSlot::class.java,
+    ) {
+        maxParallelUsages.set(1)
+    }
     tasks.withType<Test>().configureEach {
+        usesService(renderSlot)
         maxHeapSize = TEST_HEAP
         systemProperty(OUTPUT_ROOT_PROPERTY, screenshotsDir.absolutePath)
         systemProperty(ROBORAZZI_RECORD_PROPERTY, "true")

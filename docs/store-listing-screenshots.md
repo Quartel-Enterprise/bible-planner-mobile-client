@@ -118,7 +118,9 @@ see. The content draws the screen in the shared theme's colors (dark, or the the
 for) under `ExpressiveTheme`, as the app root does. `configurePlayStoreScreenshots(screenshotsName = "android_<module>")` from
 `build-logic`, at the end of the module's `build.gradle.kts`, adds the store-screenshots library and
 the Robolectric and Roborazzi versions the shared generators use, and points the unit tests at their
-own folder under `build/outputs/store-screenshots/`. The module goes in
+own folder under `build/outputs/store-screenshots/`. It also makes the generators run one module at
+a time: each forks a Robolectric JVM with a 4 GB heap, and several at once, next to the Gradle and
+Kotlin daemons and R8 in CI's `build` job, ran the runner out of memory. The module goes in
 `nativePlayScreenshotModules` in the root `build.gradle.kts`, and its `Phone`, `Tablet7` and
 `Tablet10` classes leave the shared module's `<Screen>Screenshots`, so no screen is shot twice.
 
