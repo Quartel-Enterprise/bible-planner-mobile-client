@@ -99,7 +99,8 @@ then draws the native root. `E2eTestRunner` starts the app with `E2eTestApplicat
 Koin, since `E2eApp` starts a graph per flow. The native screens' layout differs from the shared ones
 (the day lists a chapter as one "Genesis 1" headline, for instance), so each flow there is a copy
 of `:shared`'s, `Native*FlowUiTest`, with its own matchers; `:shared`'s device flows go once every
-flow has its native copy. So far: `NativePlanReadingFlowUiTest`.
+flow has its native copy. So far: `NativePlanReadingFlowUiTest`, `NativeBookChapterFlowUiTest` and
+`NativeVerseNoteFlowUiTest`.
 
 The test names are backticked sentences, which D8 dexes only from API 30 on, so a build that asks
 for one of `:androidApp`'s `*AndroidTest` tasks raises its minSdk to the catalog's `android-deviceTestMinSdk` (30), as build-logic does for the
