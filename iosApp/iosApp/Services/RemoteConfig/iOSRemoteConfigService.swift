@@ -10,6 +10,7 @@ class IosRemoteConfigService: RemoteConfigDataSource {
     private let isInitialized = OSAllocatedUnfairLock(initialState: false)
     private let updateListeners = OSAllocatedUnfairLock(uncheckedState: [UUID: () -> Void]())
     private let initializationTimeout: Duration = .seconds(5)
+    private let releaseMinimumFetchInterval: TimeInterval = 60 * 60
 
     init(remoteConfig: RemoteConfig) {
         self.remoteConfig = remoteConfig
@@ -23,7 +24,7 @@ class IosRemoteConfigService: RemoteConfigDataSource {
         #if DEBUG
         settings.minimumFetchInterval = 0
         #else
-        settings.minimumFetchInterval = 3600
+        settings.minimumFetchInterval = releaseMinimumFetchInterval
         #endif
         remoteConfig.configSettings = settings
         
@@ -63,7 +64,10 @@ class IosRemoteConfigService: RemoteConfigDataSource {
         let id = UUID()
         updateListeners.withLockUnchecked { $0[id] = onUpdate }
         let registration = remoteConfig.addOnConfigUpdateListener { [weak self] _, error in
-            guard error == nil else { return }
+            if let error {
+                print("RemoteConfig: config update listener failed: \(error.localizedDescription)")
+                return
+            }
             self?.remoteConfig.activate { _, _ in
                 onUpdate()
             }
