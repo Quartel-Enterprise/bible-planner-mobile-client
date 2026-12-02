@@ -56,10 +56,15 @@ the ruleset jar, each keyed by its own version.
 
 The workflows that write a Gradle cache on `main` (`build-and-test`, `ui-tests`, `ios-app`,
 `screenshot-tests` and `web`) each have one `concurrency` group per ref, which cancels a run in
-progress only on a pull request (`cancel-in-progress: ${{ github.event_name == 'pull_request' }}`). On `main` a run always finishes, since a cancelled run saves no cache, but the
-runs of one workflow wait for each other, and while one runs a newer push replaces the one waiting:
-a burst of merges runs the first commit and the last one, and skips those in between, which the last
-run covers anyway.
+progress only on a pull request (`cancel-in-progress: ${{ github.event_name == 'pull_request' }}`).
+On `main` a run always finishes: pull requests restore `main`'s entries, and a cancelled run saves
+none, so the next pull requests would recompile from scratch. The runs of one workflow wait for each
+other instead, and while one runs a newer push replaces the one waiting: a burst of merges runs the
+first commit and the last one, and skips those in between, which the last run covers anyway.
+
+A replaced run shows as cancelled on its commit in `main`'s history. It means a newer push took its
+place, not that it failed. When the last run of a burst fails, the cause can be any commit since the
+previous run: re-run the workflow on the commits in between to find which one.
 
 Before this every commit had a group of its own. Merges came every 20 to 40 minutes during the
 native UI migration while `ios-app` took 25 to 40, so two or three runs of `main` were often going at

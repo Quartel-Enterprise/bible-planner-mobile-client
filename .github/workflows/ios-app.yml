@@ -51,11 +51,9 @@ on:
 permissions:
   contents: read
 
-# A new push to a pull request cancels the run of the previous one. On main a run is never cancelled,
-# since a cancelled run saves no Gradle cache, but runs wait for each other: while one runs, a newer
-# push replaces the one still waiting, so a burst of merges runs the first and the last commit only.
-# A run of a commit the next run covers anyway takes macOS runners from pull requests and saves
-# entries that push used ones out of the cache budget. See docs/ci.md, "Concurrency on main".
+# A new push to a pull request cancels the run of the previous one. On main a run always finishes, since
+# pull requests restore main's Gradle cache and a cancelled run saves none, but a newer push replaces the
+# run still waiting. See docs/ci.md, "Concurrency on main".
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
