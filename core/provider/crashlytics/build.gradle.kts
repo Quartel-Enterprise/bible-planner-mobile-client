@@ -41,13 +41,9 @@ kotlin {
             implementation(libs.sentry)
         }
 
-        iosMain.dependencies {
+        // Why: the iOS and Mac apps both report through Firebase Crashlytics, which their Swift code configures.
+        appleMain.dependencies {
             implementation(libs.crashkios.crashlytics)
-        }
-
-        // Why: the Mac app reports to the desktop app's Sentry project; the macosApp target links Sentry Cocoa.
-        macosMain.dependencies {
-            implementation(libs.sentryKotlinMultiplatform)
         }
     }
 }
@@ -71,19 +67,15 @@ buildkonfig {
     }
 }
 
-// Only the JVM and macOS targets read SENTRY_DSN, so the warning belongs to those compilations
+// Only the JVM target reads SENTRY_DSN, so the warning belongs to that compilation
 // instead of firing on every Android and iOS build that configures this module.
-listOf("compileKotlinJvm", "compileKotlinMacosArm64").forEach { taskName ->
-    tasks.named(taskName) {
-        // Copied into a local so doFirst captures the flag, not the enclosing build script,
-        // which the configuration cache cannot serialize.
-        val isSentryDsnMissing = sentryDsn.isBlank()
-        doFirst {
-            if (isSentryDsnMissing) {
-                logger.warn(
-                    "⚠️ SENTRY_DSN not found in local.properties. Desktop and macOS crash reporting will be disabled.",
-                )
-            }
+tasks.named("compileKotlinJvm") {
+    // Copied into a local so doFirst captures the flag, not the enclosing build script,
+    // which the configuration cache cannot serialize.
+    val isSentryDsnMissing = sentryDsn.isBlank()
+    doFirst {
+        if (isSentryDsnMissing) {
+            logger.warn("⚠️ SENTRY_DSN not found in local.properties. Desktop crash reporting will be disabled.")
         }
     }
 }

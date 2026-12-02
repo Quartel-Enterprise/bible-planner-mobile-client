@@ -19,12 +19,16 @@ import org.koin.mp.KoinPlatform
 import kotlin.experimental.ExperimentalNativeApi
 
 /*
- * Why: the macOS app starts Koin before its first window. Of what the iOS app hands in from Swift, only StoreKit's
- * review prompt has a macOS version yet; Firebase and AdMob modules bind their desktop fallbacks. A second call is
- * ignored.
+ * Why: the macOS app starts Koin before its first window. Of what the iOS app hands in from Swift, StoreKit's review
+ * prompt and the Crashlytics reporter have a macOS version yet; the other Firebase and AdMob modules bind their desktop
+ * fallbacks. The reporter is null when the build has no GoogleService-Info.plist, as in a fresh checkout: crash
+ * reporting then stays off, as in a debug build. A second call is ignored.
  */
 @OptIn(ExperimentalNativeApi::class)
-fun initializeKoinForMacos(reviewRequester: AppleReviewRequester) {
+fun initializeKoinForMacos(
+    reviewRequester: AppleReviewRequester,
+    crashReporter: CrashReporter?,
+) {
     if (KoinPlatform.getKoinOrNull() != null) return
     // Why: before Koin, so Room, DataStore and the ids open what the desktop app left.
     var importFailure: Throwable? = null
@@ -36,13 +40,16 @@ fun initializeKoinForMacos(reviewRequester: AppleReviewRequester) {
             appleLoginModule,
             languageProviderModule,
             createAppleReviewModule(reviewRequester),
+            module {
+                single<CrashReporter> { crashReporter ?: DisabledCrashReporter }
+            },
         ),
         databaseBuilder = ::getDatabaseBuilder,
-        isDebug = Platform.isDebugBinary,
+        isDebug = Platform.isDebugBinary || crashReporter == null,
         downloadNotifierModule = module {
             singleOf(::MacosBibleVersionDownloadNotifier).bind<BibleVersionDownloadNotifier>()
         },
     )
-    // Why: Sentry starts with Koin, after the import, so the import's failure is reported only now.
+    // Why: crash reporting starts with Koin, after the import, so the import's failure is reported only now.
     importFailure?.let(KoinPlatform.getKoin().get<CrashReporter>()::recordException)
 }

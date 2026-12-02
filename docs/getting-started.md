@@ -18,6 +18,7 @@ maintainer for them before the first build:
 | `local.properties` | The Android SDK path plus every secret the app reads: Supabase, RevenueCat, the GA4 desktop stream, the Sentry DSN and the donation keys. |
 | `androidApp/google-services.json` | Firebase for Android — Crashlytics, Analytics and Remote Config. |
 | `iosApp/iosApp/GoogleService-Info.plist` | The same, for iOS. |
+| `iosApp/macosApp/GoogleService-Info.plist` | Firebase for the native Mac app (`com.quare.bibleplanner.macos`): Crashlytics only. Optional: without it the Mac app runs with crash reporting off. |
 
 The keys in `local.properties` reach the code through BuildKonfig. A missing one is a warning at
 configuration time, not an error: it compiles to an empty string, and the feature that needs it
@@ -136,8 +137,9 @@ from there.
 The native macOS app (see [the macOS app](architecture/native-ui-migration.md#the-macos-app)) is the
 `macosApp` target of `iosApp/iosApp.xcodeproj`, on an Apple silicon Mac with macOS 15 or later. Open the
 project in Xcode, pick the `macosApp` scheme and "My Mac", and run: its "Compile Kotlin Framework" phase
-builds the `Shared` framework for `macosArm64` first, as the iOS target does for the simulator. It needs
-no `GoogleService-Info.plist`, since the Mac app has no Firebase yet. It signs with the team's
+builds the `Shared` framework for `macosArm64` first, as the iOS target does for the simulator. Its
+`GoogleService-Info.plist` (gitignored, in `iosApp/macosApp`) is optional: without it the app skips Firebase, so
+crash reporting stays off, and the "Upload Crashlytics dSYMs" phase skips the upload. It signs with the team's
 "Apple Development" identity and the Sign in with Apple entitlement, so running it needs an Xcode account
 in that team. Without one, override `CODE_SIGN_IDENTITY` to `-` (ad hoc) and clear `CODE_SIGN_ENTITLEMENTS`
 locally, without committing it: the app then runs, but signing in to it doesn't work.

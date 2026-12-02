@@ -707,7 +707,7 @@ Kotlin side comes first:
   FileKit, Coil, `software.quare`) publish no `macosX64` variant. The Compose code in the shared modules compiles for
   macOS too (`org.jetbrains.compose.experimental.macos.enabled`), though the macOS app never shows it.
 - `:shared` builds the same `Shared` framework for macOS as for iOS, with the same exports, and
-  `initializeKoinForMacos(reviewRequester)` (`macosMain`) starts the same graph as `initializeKoinForWeb()` through
+  `initializeKoinForMacos(reviewRequester, crashReporter)` (`macosMain`) starts the same graph as `initializeKoinForWeb()` through
   `initializeInProcessKoin` (the in-process Bible version downloader, with `MacosBibleVersionDownloadNotifier` posting
   a system notification when a download ends or fails, where the web posts none), with the Apple modules for the app
   language, the language provider and the login (`appleLoginModule`, shared with iOS).
@@ -723,10 +723,8 @@ Kotlin side comes first:
   `Platform.Desktop.MacOs`, so the shared code treats the Mac as the desktop it replaces.
 - What the iOS app gets from Swift or from a mobile SDK takes the desktop and web fallback: analytics go to GA4
   through the Measurement Protocol as the desktop app's do (`measurementProtocolMain` of `:core:provider:analytics`,
-  with the same `GA_MEASUREMENT_ID` and `GA_MEASUREMENT_API_SECRET`), crash reports go to the desktop app's
-  Sentry project with the same `SENTRY_DSN` (`SentryCrashReporter` over `MacosSentryClient`, through
-  sentry-kotlin-multiplatform, with the macosApp target linking Sentry Cocoa from Swift Package Manager), remote
-  config is read from the Supabase proxy, ads are unsupported, in-app updates are left to the Mac App Store, and purchases go through the RevenueCat web checkout (`nonMobileMain` of
+  with the same `GA_MEASUREMENT_ID` and `GA_MEASUREMENT_API_SECRET`), remote config is read from the Supabase proxy, ads are unsupported, in-app updates are left
+  to the Mac App Store, and purchases go through the RevenueCat web checkout (`nonMobileMain` of
   `:core:provider:billing`, with `NSWorkspace` opening it and `NSNumberFormatter` pricing it). The in-app review is StoreKit's, as on iOS (`createAppleReviewModule`).
 - The macOS app signs in as the iOS app does, without compose-auth (which has no macOS artifact): the sign-in starter
   answers `IN_UI` and the SwiftUI sheet gets the Apple or Google ID token itself (see the login sheet above). The
@@ -736,9 +734,9 @@ Kotlin side comes first:
 
 The `macosApp` target of `iosApp/iosApp.xcodeproj` is the native Mac app. It compiles the `iosApp/iosApp` folder, the
 same SwiftUI screens and root as the iOS app, without what only iOS has: the app entry and its Compose root, the
-Firebase, AdMob and StoreKit services, the Live Activity, and the UIKit root,
+Firebase services other than Crashlytics, the AdMob and StoreKit services, the Live Activity, and the UIKit root,
 sheet presenter and notice (the target's membership exceptions list them). The `iosApp/macosApp` folder holds the Mac
-versions of those: `MacApp` (the app, which calls `initializeKoinForMacos(reviewRequester:)`), `NativeRootController` and
+versions of those: `MacApp` (the app, which calls `initializeKoinForMacos(reviewRequester:crashReporter:)`), `NativeRootController` and
 `NativeRootPageController` (the root, drawn with AppKit), `NativeSheetPresenter` (a sheet of the window, or a clear
 layer over it for a dialog route) and `NativeNotice` (an `NSAlert`, plus the `NativeAlertView` that stands for a
 `UIAlertController`). Its "Compile Kotlin Framework" phase runs the same `embedAndSignAppleFrameworkForXcode` task as
@@ -762,7 +760,16 @@ iOS's, which builds the `macosArm64` framework for the Mac SDK.
 The `macos-app` job of the `ios-app` workflow builds it on every pull request, Debug and unsigned (see
 [CI](../ci.md#ios-app-build)). The Now Playing controls (`NowPlayingControls` in `appleMain` of
 `:core:chapter_listening`, which both media sessions share) and StoreKit's review prompt (`StoreKitReviewRequester`,
-handed to `initializeKoinForMacos`) work on the Mac as on iOS. Not on the Mac yet: the Firebase SDKs (the Mac app sends the desktop app's Measurement Protocol events and reads remote config from the proxy).
+handed to `initializeKoinForMacos`) work on the Mac as on iOS, and so do crash reports: the target links Firebase's
+`FirebaseCore` and `FirebaseCrashlytics` products and compiles the iOS app's `IosCrashReporter`, and crashkios
+(`appleMain` of `:core:provider:crashlytics`) installs the hook for unhandled Kotlin exceptions on both. `MacApp`
+configures Firebase only when the bundle has a `GoogleService-Info.plist` (`iosApp/macosApp`, gitignored like iOS's,
+for the `com.quare.bibleplanner.macos` Firebase app); without one it hands Kotlin no reporter, which binds
+`DisabledCrashReporter` and keeps reporting off as in a debug build. `NSApplicationCrashOnExceptions` in the Mac
+`Info.plist` makes an uncaught `NSException` crash the app, so Crashlytics records it, where AppKit would log it and
+carry on. The build uploads its dSYMs with Crashlytics' run script, as iOS does, and skips it without the
+plist. Not on the Mac yet: the other Firebase SDKs (the Mac app sends the desktop app's Measurement Protocol events
+and reads remote config from the proxy).
 
 On its first launch, the Mac app takes over what the JVM desktop app left on the same Mac
 (`importDesktopAppDataOnce`, in `macosMain` of `:shared`, before Koin starts):

@@ -2,7 +2,6 @@ import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryExtension
 import com.bibleplanner.buildlogic.configureCoverage
 import com.bibleplanner.buildlogic.configureKotlinJvmTarget
 import com.bibleplanner.buildlogic.getAndroidSdkVersions
-import com.bibleplanner.buildlogic.linkSentryCocoaIntoTests
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.plugins.ExtensionAware
@@ -42,7 +41,7 @@ class KotlinMultiplatformConventionPlugin : Plugin<Project> {
 
                 // Why: the native macOS app shares the iOS app's SwiftUI screens over the same Kotlin modules. Apple
                 // silicon only: several of the libraries the modules use publish no macosX64 variant.
-                macosArm64().linkSentryCocoaIntoTests()
+                macosArm64()
 
                 // Why: Kotlin/Wasm can't export generic classes, fun interfaces or lambdas, so the React web
                 // app reaches the ViewModels through the js target; wasmJs keeps the Compose web app running.

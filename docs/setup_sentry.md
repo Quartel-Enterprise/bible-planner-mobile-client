@@ -1,13 +1,10 @@
-# Sentry Setup Guide (Desktop and macOS Crash Reporting)
+# Sentry Setup Guide (Desktop Crash Reporting)
 
 The desktop (JVM) target reports crashes to [Sentry](https://sentry.io) instead of Firebase Crashlytics,
 because Crashlytics has no JVM SDK and no public ingestion API — it only ships SDKs for Android, Apple,
 Flutter, Unity and C++, and its REST API is read-only (`list`/`batchGet`).
 
-Android and iOS keep using Crashlytics. The desktop app and the native Mac app share one `CrashReporter`,
-`SentryCrashReporter` (`commonMain`), over a `SentryClient` per platform: `JvmSentryClient` (the Java SDK, `jvmMain`)
-and `MacosSentryClient` (sentry-kotlin-multiplatform, `macosMain`). Both use the same `SENTRY_DSN`; the Mac's
-events carry the release `com.quare.bibleplanner.macos@<version>`, so they can be told apart from the JVM app's.
+Android and iOS keep using Crashlytics. Only the `jvmMain` `CrashReporter` implementation talks to Sentry.
 
 ## 1. Create a Sentry project
 
@@ -29,7 +26,7 @@ SENTRY_DSN=your_dsn_here
 3. Save the file.
 
 Leaving the key out (or blank) is supported: crash reporting is simply disabled and the build prints
-`⚠️ SENTRY_DSN not found in local.properties. Desktop and macOS crash reporting will be disabled.`
+`⚠️ SENTRY_DSN not found in local.properties. Desktop crash reporting will be disabled.`
 
 ## 3. Sync Project
 
@@ -57,19 +54,6 @@ from scratch on every change, with no way to diff against what is already there.
 If the secret is unset, the workflow appends a blank value, which disables reporting instead of failing the
 build.
 
-The Mac app has no release job yet. Its `CrashlyticsBuildKonfig` comes from the `local.properties` of the
-checkout that runs the Xcode build (the macosApp target's "Compile Kotlin Framework" phase), so a Mac build
-reports only when `SENTRY_DSN` is in that file. A Mac release job will need to append the secret the way
-`desktop-build` does.
-
-### Mac symbols (dSYMs)
-
-The macosApp target's "Upload Sentry dSYMs" build phase uploads the Release build's dSYMs, which also hold
-the Kotlin code (the Shared framework is static), so Mac stack traces are symbolicated. It runs only in the
-Release configuration, and only when `sentry-cli` is installed and `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and
-`SENTRY_PROJECT` are set; otherwise it prints a note and skips, so Debug, CI and local builds never need a
-token.
-
 ## Debug vs production
 
 Collection is enabled only when the app runs from a packaged distribution. `Main.kt` treats the presence
@@ -84,34 +68,15 @@ never goes through the Gradle `run` task, so a task-based flag would have left i
 This property is not mentioned in the jpackage documentation, so it was verified empirically against a real
 `createDistributable` build: the packaged launcher reports the path, `./gradlew run` reports `null`.
 
-The Mac app follows its Kotlin build type instead (`Platform.isDebugBinary`, handed to
-`initializeInProcessKoin`): the Xcode Debug configuration builds a debug framework and stays silent; Release
-reports.
-
 ## What gets reported
 
 - Uncaught exceptions, via Sentry's default `UncaughtExceptionHandler` integration (`handled: false`).
 - Every `Logger.e(throwable)` call site, via the existing kermit `CrashReporterLogWriter` bridge — the same
   mechanism that feeds non-fatals to Crashlytics on mobile.
 - Events are tagged with `release = com.quare.bibleplanner@<versionName>`, which drives Sentry's release
-  health and crash-free metrics. The Mac app's are tagged `com.quare.bibleplanner.macos@<versionName>`.
+  health and crash-free metrics.
 
-On the JVM, `isAttachServerName` is disabled so the user's machine hostname is never sent.
-
-On the Mac (`MacosSentryClient`):
-
-- Unhandled Kotlin exceptions, through the hook `Sentry.init` installs, and crashes Sentry Cocoa catches
-  (signals, Mach exceptions). `NSApplicationCrashOnExceptions` in the macosApp's `Info.plist` makes an
-  uncaught `NSException` crash the app, and so reach Sentry, where AppKit would otherwise log it and carry on.
-- `Logger.e(throwable)` call sites, as on the JVM, and a failure of the one-time desktop data import
-  (`importDesktopAppDataOnce` runs before Sentry starts, so `initializeKoinForMacos` reports it after).
-- A `beforeSend` clears `serverName`, matching the JVM's hostname opt-out. Sentry Cocoa 9.35.0 doesn't put
-  the computer's name in its device context, and `sendDefaultPii` stays off.
-- App Hang tracking is off, so main-thread stalls don't send "App Hanging" events to the project the JVM app
-  shares.
-
-The macOS test executables link the Sentry Cocoa framework Xcode resolved into DerivedData
-(`linkSentryCocoaIntoTests` in build-logic), so build the macosApp scheme once before running macOS tests.
+`isAttachServerName` is disabled so the user's machine hostname is never sent.
 
 ## Switching backends
 

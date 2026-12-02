@@ -46,6 +46,7 @@ prefs.preferences_pb.tmp
 # Firebase
 androidApp/google-services.json
 iosApp/iosApp/GoogleService-Info.plist
+iosApp/macosApp/GoogleService-Info.plist
 
 # SwiftPM (local package build artifacts)
 iosApp/exportedNativeBridge/.build/
