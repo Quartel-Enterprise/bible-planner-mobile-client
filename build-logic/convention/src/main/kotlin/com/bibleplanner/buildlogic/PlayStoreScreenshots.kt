@@ -8,6 +8,7 @@ import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.withType
+import java.time.Duration
 
 // The Google Play screenshots of a native Android screen: the module's unit tests render its
 // android/* screen under Robolectric, inside the store-screenshots frame, like the shared modules'
@@ -16,12 +17,18 @@ import org.gradle.kotlin.dsl.withType
 private const val STORE_SCREENSHOTS_ROOT = "outputs/store-screenshots"
 private const val OUTPUT_ROOT_PROPERTY = "storeScreenshots.outputRoot"
 private const val ROBORAZZI_RECORD_PROPERTY = "roborazzi.test.record"
-private const val TEST_HEAP = "4g"
+
+// Why: one module's shots fit in 2 GB, and CI's build job shares its 16 GB runner with the Gradle (8 GB)
+// and Kotlin (4 GB) daemons.
+private const val TEST_HEAP = "2g"
+
+// Why: a render that never goes idle fails the build here instead of running until the runner dies.
+private val RENDER_TIMEOUT = Duration.ofMinutes(15)
 private const val SCREENSHOT_TESTING_MODULE = ":ui:screenshots:testing"
 private const val RENDER_SLOT_SERVICE = "playStoreScreenshotRenderSlot"
 
-// Why: each generator forks a Robolectric JVM with a 4 GB heap. Several at once, next to the Gradle
-// and Kotlin daemons and R8 in CI's build job, ran the 16 GB runner out of memory, so they take turns.
+// Why: each generator forks a Robolectric JVM. Several at once, next to the Gradle and Kotlin daemons
+// and R8 in CI's build job, ran the 16 GB runner out of memory, so they take turns.
 internal abstract class PlayStoreScreenshotRenderSlot : BuildService<BuildServiceParameters.None>
 
 fun Project.configurePlayStoreScreenshots(screenshotsName: String) {
@@ -55,6 +62,7 @@ fun Project.configurePlayStoreScreenshots(screenshotsName: String) {
     tasks.withType<Test>().configureEach {
         usesService(renderSlot)
         maxHeapSize = TEST_HEAP
+        timeout.set(RENDER_TIMEOUT)
         systemProperty(OUTPUT_ROOT_PROPERTY, screenshotsDir.absolutePath)
         systemProperty(ROBORAZZI_RECORD_PROPERTY, "true")
         outputs.dir(screenshotsDir)

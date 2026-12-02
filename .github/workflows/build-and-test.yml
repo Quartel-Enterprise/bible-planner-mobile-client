@@ -132,8 +132,13 @@ jobs:
       # Android; the jvm target and the desktop app are compiled by unit-tests. The app's own unit
       # tests run here, since only this job has the placeholder google-services.json: they check
       # that every route has a native Android screen. They run on debug, the only variant AGP
-      # creates unit tests for by default (testBuildType). The native screens' unit tests run here
-      # too: they render the Play listing shots of the screens that moved to android/* (see
-      # docs/store-listing-screenshots.md), so a shot that stops rendering fails the pull request.
+      # creates unit tests for by default (testBuildType).
       - name: Assemble the Android release and run the app's unit tests
-        run: ./gradlew :androidApp:assembleRelease :androidApp:testDebugUnitTest nativeAndroidUnitTests
+        run: ./gradlew :androidApp:assembleRelease :androidApp:testDebugUnitTest
+
+      # The native screens' unit tests render the Play listing shots of the screens that moved to
+      # android/* (see docs/store-listing-screenshots.md), so a shot that stops rendering fails the
+      # pull request. A step of their own, after R8: a Robolectric JVM next to R8 and the daemons
+      # ran the 16 GB runner out of memory.
+      - name: Run the native screens' unit tests
+        run: ./gradlew nativeAndroidUnitTests

@@ -119,8 +119,9 @@ for) under `ExpressiveTheme`, as the app root does. `configurePlayStoreScreensho
 `build-logic`, at the end of the module's `build.gradle.kts`, adds the store-screenshots library and
 the Robolectric and Roborazzi versions the shared generators use, and points the unit tests at their
 own folder under `build/outputs/store-screenshots/`. It also makes the generators run one module at
-a time: each forks a Robolectric JVM with a 4 GB heap, and several at once, next to the Gradle and
-Kotlin daemons and R8 in CI's `build` job, ran the runner out of memory. The module goes in
+a time, with a 2 GB heap and a 15-minute timeout: several Robolectric JVMs at once, next to the
+Gradle and Kotlin daemons and R8 in CI's `build` job, ran the runner out of memory, and CI runs them
+in a step of their own after R8. The module goes in
 `nativePlayScreenshotModules` in the root `build.gradle.kts`, and its `Phone`, `Tablet7` and
 `Tablet10` classes leave the shared module's `<Screen>Screenshots`, so no screen is shot twice.
 
