@@ -3,9 +3,9 @@ package com.quare.bibleplanner.core.image
 import com.quare.bibleplanner.core.utils.toByteArray
 import com.quare.bibleplanner.core.utils.toNSData
 import kotlinx.cinterop.ExperimentalForeignApi
-import platform.AppKit.NSBitmapImageFileTypeJPEG
+import platform.AppKit.NSBitmapImageFileType
 import platform.AppKit.NSBitmapImageRep
-import platform.AppKit.NSCompositingOperationCopy
+import platform.AppKit.NSCompositingOperation
 import platform.AppKit.NSDeviceRGBColorSpace
 import platform.AppKit.NSGraphicsContext
 import platform.AppKit.NSImage
@@ -33,7 +33,7 @@ internal class MacosAvatarImageCropper : AvatarImageCropper {
         params: CropParams,
     ): ByteArray {
         val crop = computeCropRect(params)
-        val decoded = NSBitmapImageRep.imageRepWithData(source.toNSData()) as? NSBitmapImageRep
+        val decoded = NSBitmapImageRep.imageRepWithData(source.toNSData())
             ?: throw UnsupportedImageFormatException()
         val decodedWidth = decoded.pixelsWide.toDouble()
         val decodedHeight = decoded.pixelsHigh.toDouble()
@@ -53,14 +53,14 @@ internal class MacosAvatarImageCropper : AvatarImageCropper {
             createImage(oriented, width, height).drawInRect(
                 NSMakeRect(-crop.left * width * scale, -crop.top * height * scale, width * scale, height * scale),
                 fromRect = NSMakeRect(0.0, 0.0, 0.0, 0.0),
-                operation = NSCompositingOperationCopy,
+                operation = NSCompositingOperation.NSCompositingOperationCopy,
                 fraction = 1.0,
                 respectFlipped = true,
                 hints = null,
             )
         }
         val jpeg = cropped.representationUsingType(
-            NSBitmapImageFileTypeJPEG,
+            NSBitmapImageFileType.NSBitmapImageFileTypeJPEG,
             properties = mapOf<Any?, Any?>(NSImageCompressionFactor to NSNumber(AVATAR_JPEG_QUALITY / QUALITY_SCALE)),
         ) ?: throw UnsupportedImageFormatException()
         return jpeg.toByteArray()
@@ -86,7 +86,7 @@ internal class MacosAvatarImageCropper : AvatarImageCropper {
             image.drawInRect(
                 NSMakeRect(-width / HALF, -height / HALF, width, height),
                 fromRect = NSMakeRect(0.0, 0.0, 0.0, 0.0),
-                operation = NSCompositingOperationCopy,
+                operation = NSCompositingOperation.NSCompositingOperationCopy,
                 fraction = 1.0,
                 respectFlipped = true,
                 hints = null,
