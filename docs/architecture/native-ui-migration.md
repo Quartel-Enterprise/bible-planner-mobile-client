@@ -91,7 +91,8 @@ platform after each one.
    builds one), so the shared screens keep their own Compose strings and the root still reads them only as the
    message shows.
    Android then gets its own root: `:androidApp` binds `NativeAppRoot` (`:shared` `androidMain`), which
-   `MainActivity` draws in place of `AppRoot` (the shared end-to-end flows, which don't bind it, keep `AppRoot`).
+   `MainActivity` draws in place of `AppRoot` (the shared end-to-end flows, which don't bind it, keep `AppRoot`;
+   `:androidApp`'s device flows bind it, see [End-to-end flows](../testing/end-to-end-tests.md#on-the-native-android-root)).
    `AndroidAppRoot` follows the theme, language and foreground through `AppViewModel` as `AppRoot` does, and draws
    the native entries through `AndroidRootNavDisplay` (`android/navigation`), the native take on
    `RootAppNavDisplay`: it follows the `Navigator`, tracks destinations, keeps the stack across recreation, lays the

@@ -352,7 +352,9 @@ new one joins without editing the workflow. `unit-tests` in `build-and-test` pas
   modules to `unit-tests`. Only the modules with UI tests and what they depend on compile here.
 
 - **`android`** runs in shards, three today, and each boots its own API 35 `x86_64` emulator with
-  KVM. Shard 0 runs `:shared` alone, and the script deals the screen modules round-robin to the
+  KVM. Shard 0 runs `:shared` with no screen module, only `:androidApp`'s end-to-end flows on the native root
+  (its `androidTest`, which needs the placeholder `google-services.json` the job writes), and the
+  script deals the screen modules round-robin to the
   other shards; to add one, add the next index to `matrix.shard`, since the workflow passes the
   size of the matrix (`strategy.job-total`) to the script as the count. `:shared` is on its own
   because its [end-to-end flows](testing/end-to-end-tests.md) drive the whole app from launch and

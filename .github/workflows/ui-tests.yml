@@ -77,9 +77,10 @@ jobs:
           path: '**/build/reports/tests/jvmTest/**'
 
   # The device runs one module's tests at a time, so that phase grows with every module and is the
-  # longest part of this job. Each shard boots its own emulator. Shard 0 runs :shared alone, whose
-  # end-to-end flows are by far the longest module on the device, so no layout finishes sooner than
-  # :shared alone takes; the other shards deal the screen modules between them, which together take
+  # longest part of this job. Each shard boots its own emulator. Shard 0 runs :shared with no screen
+  # module, together with :androidApp's end-to-end flows on the native root: :shared's end-to-end
+  # flows are by far the longest module on the device, so no layout finishes sooner than :shared
+  # alone takes; the other shards deal the screen modules between them, which together take
   # longer than :shared, so three shards is the minimum that pays. scripts/ui_test_shard.sh does
   # the dealing and runs Gradle, so nothing here needs editing when a module is added. To add a
   # shard, add the next index to matrix.shard: SHARD_COUNT is strategy.job-total, the size of the
@@ -113,6 +114,13 @@ jobs:
         uses: ./.github/actions/gradle
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      # Shard 0 also builds :androidApp, for its end-to-end flows on the native root, and the
+      # google-services plugin refuses to build without its file. The flows fake Firebase's services
+      # through Koin, so placeholder values do, as in build-and-test.
+      - name: Write a placeholder google-services.json
+        if: matrix.shard == 0
+        run: ./scripts/write_placeholder_google_services.sh
 
       # Compiling before the emulator exists gives Gradle all four cores, and a compilation error
       # fails the job without paying for the SDK download and the boot.

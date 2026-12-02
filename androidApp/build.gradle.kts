@@ -24,6 +24,22 @@ val releaseKeystorePath: String? = System.getenv("ANDROID_KEYSTORE_PATH")
  */
 val admobAppId = "ca-app-pub-9748272108340789~1160645135"
 
+/*
+ * The end-to-end flows on the native root (src/androidTest) are named with backticked sentences, and D8 accepts a
+ * space in a method name only from the DEX format of API 30 on. So a build that asks for the device tests raises the
+ * minSdk, as build-logic does for the shared modules' device tests (ComposeUiTests.kt). Only that build: the app
+ * still supports the lower minSdk everywhere else. Only this module's tasks count: the benchmarks
+ * (:tools:baseline-profile:connectedBenchmarkReleaseAndroidTest) must measure the app at its shipped minSdk.
+ */
+val isBuildingDeviceTests = gradle.startParameter.taskNames.any { taskName ->
+    val isThisModulesTask = !taskName.startsWith(":") || taskName.startsWith("${project.path}:")
+    isThisModulesTask && taskName.endsWith("AndroidTest")
+}
+// The same catalog entry build-logic raises the shared modules' device tests to.
+val deviceTestMinSdk = libs.versions.android.deviceTestMinSdk
+    .get()
+    .toInt()
+
 android {
     namespace = "com.quare.bibleplanner"
     compileSdk = libs.versions.android.compileSdk
@@ -31,15 +47,21 @@ android {
         .toInt()
     defaultConfig {
         applicationId = "com.quare.bibleplanner"
-        minSdk = libs.versions.android.minSdk
-            .get()
-            .toInt()
+        minSdk = if (isBuildingDeviceTests) {
+            deviceTestMinSdk
+        } else {
+            libs.versions.android.minSdk
+                .get()
+                .toInt()
+        }
         targetSdk = libs.versions.android.targetSdk
             .get()
             .toInt()
         versionCode = project.property("versionCode").toString().toInt()
         versionName = project.property("versionName").toString()
         manifestPlaceholders["admobAppId"] = admobAppId
+        // Why: MainApplication starts Koin itself, and each end-to-end flow starts its own graph.
+        testInstrumentationRunner = "com.quare.bibleplanner.e2e.E2eTestRunner"
     }
 
     // Why: the JVM target of the shared and android/* modules (build-logic's JvmTarget.kt), so their inline
@@ -187,6 +209,19 @@ dependencies {
     // Unit tests
     testImplementation(libs.kotlin.test.junit)
     testImplementation(libs.kotlin.reflect)
+
+    // The end-to-end flows on the native root, on a device (src/androidTest, docs/testing/end-to-end-tests.md)
+    androidTestImplementation(projects.shared.testing)
+    androidTestImplementation(libs.kotlin.test.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    // Why: Compose's ui-test pulls an Espresso that calls InputManager.getInstance, which Android 16 removed.
+    androidTestImplementation(libs.androidx.test.espresso.core)
+    androidTestImplementation(libs.androidx.compose.ui.testJunit4Android)
+    // Why: E2eTestApplication turns Crashlytics' collection off, as MainApplication does on a debug build.
+    androidTestImplementation(project.dependencies.platform(libs.firebase.bom))
+    androidTestImplementation(libs.firebase.crashlytics)
+    // Why: runComposeUiTest hosts its content in this manifest's ComponentActivity, which must be in the app under test.
+    debugImplementation(libs.androidx.compose.ui.testManifest)
 }
 
 tasks.withType<KotlinJvmCompile>().configureEach {
