@@ -35,7 +35,10 @@ fun AppTheme(
     SideEffect { onThemeResolved(isDarkTheme) }
     CompositionLocalProvider(LocalDynamicColorScheme provides getSpecificColors) {
         MaterialTheme(
-            colorScheme = getSpecificColors(isDarkTheme) ?: getColorScheme(isDarkTheme, contrastType),
+            colorScheme = getSpecificColors(isDarkTheme) ?: getColorScheme(
+                isDarkTheme = isDarkTheme,
+                contrastType = contrastType,
+            ),
             content = content,
         )
     }

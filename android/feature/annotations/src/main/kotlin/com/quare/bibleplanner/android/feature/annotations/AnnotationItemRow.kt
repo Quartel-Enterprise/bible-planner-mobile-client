@@ -35,9 +35,8 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.quare.bibleplanner.android.designsystem.theme.toFontFamily
+import com.quare.bibleplanner.android.designsystem.theme.displaySerifFontFamily
 import com.quare.bibleplanner.core.books.util.verseReferenceLabel
-import com.quare.bibleplanner.core.model.font.ReaderFont
 import com.quare.bibleplanner.core.verseannotations.domain.model.AnnotatedPassage
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationItemUiModel
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationsUiEvent
@@ -97,7 +96,7 @@ internal fun AnnotationItemRow(
                 Text(
                     text = item.text,
                     style = MaterialTheme.typography.bodyMedium,
-                    fontFamily = ReaderFont.LORA.toFontFamily(),
+                    fontFamily = displaySerifFontFamily,
                     maxLines = if (isWide) Int.MAX_VALUE else TEXT_MAX_LINES,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 3.dp),
