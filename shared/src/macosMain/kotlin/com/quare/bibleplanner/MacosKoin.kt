@@ -7,6 +7,7 @@ import com.quare.bibleplanner.core.provider.crashlytics.domain.service.CrashRepo
 import com.quare.bibleplanner.core.provider.language.di.appleLanguageProviderModule
 import com.quare.bibleplanner.core.provider.language.di.languageProviderModule
 import com.quare.bibleplanner.core.provider.room.db.getDatabaseBuilder
+import com.quare.bibleplanner.core.remoteconfig.domain.service.RemoteConfigDataSource
 import com.quare.bibleplanner.di.initializeInProcessKoin
 import com.quare.bibleplanner.feature.applanguage.di.appleAppLanguageModule
 import com.quare.bibleplanner.feature.login.di.appleLoginModule
@@ -22,16 +23,17 @@ import kotlin.experimental.ExperimentalNativeApi
 
 /*
  * Why: the macOS app starts Koin before its first window. Of what the iOS app hands in from Swift, StoreKit's review
- * prompt and the Firebase Crashlytics and Analytics services have a macOS version yet; the other Firebase and AdMob
- * modules bind their desktop fallbacks. The Firebase services are null when the build has no GoogleService-Info.plist,
- * as in a fresh checkout: crash reporting then stays off, as in a debug build, and events go nowhere. A second call is
- * ignored.
+ * prompt and the Firebase Crashlytics, Analytics and Remote Config services have a macOS version; the AdMob modules
+ * bind their desktop fallbacks. The Firebase services are null when the build has no GoogleService-Info.plist, as in a
+ * fresh checkout: crash reporting then stays off, as in a debug build, events go nowhere, and remote config keeps the
+ * Supabase proxy that :core:remote_config binds for the desktop. A second call is ignored.
  */
 @OptIn(ExperimentalNativeApi::class)
 fun initializeKoinForMacos(
     reviewRequester: AppleReviewRequester,
     crashReporter: CrashReporter?,
     analyticsService: AnalyticsService?,
+    remoteConfigDataSource: RemoteConfigDataSource?,
 ) {
     if (KoinPlatform.getKoinOrNull() != null) return
     // Why: before Koin, so Room, DataStore and the ids open what the desktop app left.
@@ -47,6 +49,8 @@ fun initializeKoinForMacos(
             module {
                 single<CrashReporter> { crashReporter ?: DisabledCrashReporter }
                 single<AnalyticsService> { analyticsService ?: SilentAnalyticsService }
+                // Why: replaces the proxy's binding, since these modules load after :core:remote_config's.
+                remoteConfigDataSource?.let { dataSource -> single<RemoteConfigDataSource> { dataSource } }
             },
         ),
         databaseBuilder = ::getDatabaseBuilder,
