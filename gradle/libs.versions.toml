@@ -22,6 +22,9 @@ jvmTarget = "21"
 android-minSdk = "26"
 android-compileSdk = "37"
 android-targetSdk = "37"
+# The device tests' minSdk: D8 accepts a space in a method name (the backticked test names) only from DEX 30 on.
+# build-logic's ComposeUiTests.kt and :androidApp both read it.
+android-deviceTestMinSdk = "30"
 
 # AndroidX
 androidx-activity = "1.13.0"

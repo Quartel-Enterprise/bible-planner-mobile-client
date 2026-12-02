@@ -35,7 +35,10 @@ val isBuildingDeviceTests = gradle.startParameter.taskNames.any { taskName ->
     val isThisModulesTask = !taskName.startsWith(":") || taskName.startsWith("${project.path}:")
     isThisModulesTask && taskName.endsWith("AndroidTest")
 }
-val deviceTestMinSdk = 30
+// The same catalog entry build-logic raises the shared modules' device tests to.
+val deviceTestMinSdk = libs.versions.android.deviceTestMinSdk
+    .get()
+    .toInt()
 
 android {
     namespace = "com.quare.bibleplanner"

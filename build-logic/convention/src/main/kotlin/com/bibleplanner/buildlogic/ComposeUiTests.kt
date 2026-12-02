@@ -20,7 +20,6 @@ private const val UI_TESTING_MODULE = ":ui:testing"
 private const val DEVICE_TEST_SOURCE_SET = "androidDeviceTest"
 private const val INSTRUMENTATION_RUNNER = "androidx.test.runner.AndroidJUnitRunner"
 private const val DEVICE_TEST_TASK_SUFFIX = "AndroidDeviceTest"
-private const val DEVICE_TEST_MIN_SDK = 30
 private const val UI_TESTS_PROPERTY = "uiTests"
 private const val UI_TESTS_EXCLUDED = "exclude"
 private const val UI_TESTS_ONLY = "only"
@@ -31,6 +30,14 @@ private val Project.hasDeviceTests: Boolean
 
 private val Project.uiTestsSelection: String?
     get() = providers.gradleProperty(UI_TESTS_PROPERTY).orNull
+
+// Shared with :androidApp's device tests through the version catalog.
+private val Project.deviceTestMinSdk: Int
+    get() = libs
+        .findVersion("android-deviceTestMinSdk")
+        .get()
+        .requiredVersion
+        .toInt()
 
 private val Project.isBuildingDeviceTests: Boolean
     get() = gradle.startParameter.taskNames.any { taskName -> taskName.endsWith(DEVICE_TEST_TASK_SUFFIX) }
@@ -78,8 +85,9 @@ fun Project.configureComposeUiTests() {
             // module's own build script, so a module that sets its minSdk there (as :shared does)
             // doesn't put it back.
             if (isBuildingDeviceTests) {
+                val minSdk = deviceTestMinSdk
                 project.extensions.getByType<KotlinMultiplatformAndroidComponentsExtension>().finalizeDsl { android ->
-                    android.minSdk = DEVICE_TEST_MIN_SDK
+                    android.minSdk = minSdk
                 }
             }
             sourceSets.matching { sourceSet -> sourceSet.name == DEVICE_TEST_SOURCE_SET }.configureEach {
