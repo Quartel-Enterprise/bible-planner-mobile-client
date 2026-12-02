@@ -259,6 +259,8 @@ private val readmeScreenshotModules = storeScreenshotModules + ":feature:book_de
 private val nativePlayScreenshotModules = listOf(
     ":android:feature:books",
     ":android:feature:reading_plan",
+    ":android:feature:day",
+    ":android:feature:chat",
 )
 
 // The unit tests of every native Android module, which the build job of CI runs next to the app's.
@@ -275,8 +277,15 @@ tasks.register("nativeAndroidUnitTests") {
 // The App Store shots come from the shared modules alone; the native modules only render Play ones,
 // so the App Store tasks, which run on the release's Mac, leave them out.
 private val appStoreScreenshotTasks = storeScreenshotModules.map { modulePath -> "$modulePath:testAndroidHostTest" }
-private val playStoreScreenshotTasks = appStoreScreenshotTasks +
-    nativePlayScreenshotModules.map { modulePath -> "$modulePath:testDebugUnitTest" }
+
+// A shared module whose screen has a native Play generator renders no Play shot any more, so the Play
+// tasks leave it out instead of running its README and unit tests for nothing.
+private val sharedPlayScreenshotModules = storeScreenshotModules.filterNot { modulePath ->
+    ":android$modulePath" in nativePlayScreenshotModules
+}
+private val playStoreScreenshotTasks =
+    sharedPlayScreenshotModules.map { modulePath -> "$modulePath:testAndroidHostTest" } +
+        nativePlayScreenshotModules.map { modulePath -> "$modulePath:testDebugUnitTest" }
 
 // The generators all write into one shared directory and never clean it, so a screen that gets
 // renamed would otherwise leave its old file there and be collected forever.

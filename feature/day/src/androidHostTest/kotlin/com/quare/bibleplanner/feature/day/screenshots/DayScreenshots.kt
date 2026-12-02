@@ -16,23 +16,22 @@ import org.junit.Test
 private const val BACKGROUND = 0xFF141C3D
 
 /**
- * One subclass per form factor. The Play ones render the screen here, under Robolectric; the Apple
- * ones pass [appleSlot] and frame the PNG DayAppleScreenshotCaptures rendered on the iOS
- * simulator, so the App Store shows the screen as iOS draws it.
+ * The App Store's day shot, one subclass per form factor: each frames the PNG
+ * DayAppleScreenshotCaptures rendered on the iOS simulator, so the App Store shows the screen as
+ * iOS draws it. The Play shots come from the native Android screen, in :android:feature:day.
  */
 internal abstract class DayScreenshots(
     private val outputSubdir: String? = null,
-    private val appleSlot: AppleScreenshotSlot? = null,
+    private val appleSlot: AppleScreenshotSlot,
     formFactor: FormFactor,
     canvas: ScreenshotCanvas? = null,
 ) : StoreScreenshotsTest(
         formFactor = formFactor,
         canvas = canvas,
-        // Robolectric renders the screen without the app's window insets, so reserve the status
-        // bar height instead of letting the header slide under the frame's clock. An iOS capture
-        // already leaves that room itself and fills the whole screen.
-        style = ScreenshotStyle(edgeToEdge = appleSlot != null),
+        // An iOS capture already leaves the status bar's room itself and fills the whole screen.
+        style = ScreenshotStyle(edgeToEdge = true),
     ) {
+    // Keep in sync with the Play copy in :android:feature:day (test DayScreenshots): the two listings show the same slot.
     private val bannerCopy = mapOf(
         "en-US" to (
             "Tick off today's reading, chapter by chapter" to
@@ -59,28 +58,14 @@ internal abstract class DayScreenshots(
             subdir = outputSubdir,
             fileName = DAY_SCREENSHOT,
         ) {
-            if (appleSlot == null) {
-                DayScreenshotContent(
-                    locale = locale,
-                    platform = Platform.Android,
-                    statusBarHeight = 0.dp,
-                )
-            } else {
-                AppleScreenshotImage(
-                    slot = appleSlot,
-                    locale = locale,
-                    fileName = DAY_SCREENSHOT,
-                )
-            }
+            AppleScreenshotImage(
+                slot = appleSlot,
+                locale = locale,
+                fileName = DAY_SCREENSHOT,
+            )
         }
     }
 }
-
-internal class PhoneDayScreenshots : DayScreenshots(formFactor = FormFactor.Phone)
-
-internal class Tablet7DayScreenshots : DayScreenshots(formFactor = FormFactor.Tablet7)
-
-internal class Tablet10DayScreenshots : DayScreenshots(formFactor = FormFactor.Tablet10)
 
 internal class IPhone65DayScreenshots :
     DayScreenshots(

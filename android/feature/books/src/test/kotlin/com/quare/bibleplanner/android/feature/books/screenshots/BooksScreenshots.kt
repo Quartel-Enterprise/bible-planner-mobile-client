@@ -1,6 +1,6 @@
 package com.quare.bibleplanner.android.feature.books.screenshots
 
-import androidx.compose.ui.graphics.Color
+import com.quare.bibleplanner.ui.screenshots.testing.StoreScreenshotBackground
 import dev.lucianosantos.storescreenshots.FormFactor
 import dev.lucianosantos.storescreenshots.ScreenshotStyle
 import dev.lucianosantos.storescreenshots.StoreScreenshotsTest
@@ -36,15 +36,11 @@ internal abstract class BooksScreenshots(
             locales = listOf(locale),
             title = title,
             description = description,
-            backgroundColor = Color(BACKGROUND),
+            backgroundColor = StoreScreenshotBackground,
             fileName = BOOKS_SCREENSHOT,
         ) {
             BooksStoreScreenshotContent()
         }
-    }
-
-    private companion object {
-        const val BACKGROUND = 0xFF141C3D
     }
 }
 

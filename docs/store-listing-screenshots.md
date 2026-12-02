@@ -12,10 +12,10 @@ The two stores are rendered differently, because the app is not drawn the same w
 - **Google Play** — the screen renders under Robolectric, inside the frame. Any machine can do it.
   The Android app draws its native screens (`android/*`, see
   [the native UI migration](architecture/native-ui-migration.md)), so the Play shots move to them
-  one screen at a time: the books and plan shots already render the native screens, in the unit
-  tests of `:android:feature:books` and `:android:feature:reading_plan` (see
-  [Play shots of a native screen](#play-shots-of-a-native-screen)); the others still render the
-  shared Compose screen until they move too.
+  one screen at a time: the books, plan, day and chat shots already render the native screens, in
+  the unit tests of their `:android:feature:*` modules (see
+  [Play shots of a native screen](#play-shots-of-a-native-screen)); the day study and the reader
+  still render the shared Compose screen until they move too.
 - **App Store** — the screen renders on the **iOS simulator** first, so it shows what iOS really
   draws: SF Symbols instead of Material icons, the San Francisco font, and the iPad's own wide
   layout. Robolectric then puts that PNG into the iPhone or iPad frame, with the
@@ -33,8 +33,8 @@ The listings' words are versioned instead of generated — see
 ./gradlew collectStoreScreenshots       # both
 ```
 
-Each one runs the generators its store needs (the six shared modules, plus the native ones for
-Play), **deletes its platform's folder in `store_listings/` and rewrites it**, so a renamed or removed screen cannot leave a stale image behind. The folder is git-ignored;
+Each one runs the generators its store needs (the six shared modules for the App Store; for Play,
+the native modules plus the shared ones whose Play shots have not moved yet), **deletes its platform's folder in `store_listings/` and rewrites it**, so a renamed or removed screen cannot leave a stale image behind. The folder is git-ignored;
 regenerate as often as you like. The App Store run also builds the iOS test binaries, so its first
 run on a machine takes a while. The layout is made for eyeballing:
 
@@ -48,8 +48,8 @@ ios/{en,pt_br,es}/{iphone_6_5,iphone_6_7,ipad_11,ipad_13}
 Two variations:
 
 - **One screen changed** and you want a fast look — run that module's generator alone, e.g.
-  `./gradlew :feature:day:testAndroidHostTest` (about 20 seconds). It writes the Play shots to
-  `build/outputs/store-screenshots/day/`; on its own it leaves the iPhone and iPad classes out
+  `./gradlew :feature:read:testAndroidHostTest` (about 20 seconds). It writes the Play shots to
+  `build/outputs/store-screenshots/read/`; on its own it leaves the iPhone and iPad classes out
   (see [below](#how-the-app-store-half-works)). Mind that every generator first wipes the whole
   `build/outputs/store-screenshots/` directory, so a `collect*` straight after only collects that
   one module — for the full `store_listings/`, run one of the commands above.
@@ -118,7 +118,10 @@ see. The content draws the screen in `android/designsystem`'s `AppTheme` (dark, 
 asks for) under `ExpressiveTheme`, as the app root does. `configurePlayStoreScreenshots(screenshotsName = "android_<module>")` from
 `build-logic`, at the end of the module's `build.gradle.kts`, adds the store-screenshots library and
 the Robolectric and Roborazzi versions the shared generators use, and points the unit tests at their
-own folder under `build/outputs/store-screenshots/`. The module goes in
+own folder under `build/outputs/store-screenshots/`. It also makes the generators run one module at
+a time, with a 2 GB heap and a 15-minute timeout: several Robolectric JVMs at once, next to the
+Gradle and Kotlin daemons and R8 in CI's `build` job, ran the runner out of memory, and CI runs them
+in a step of their own after R8. The module goes in
 `nativePlayScreenshotModules` in the root `build.gradle.kts`, and its `Phone`, `Tablet7` and
 `Tablet10` classes leave the shared module's `<Screen>Screenshots`, so no screen is shot twice.
 
@@ -179,9 +182,9 @@ feature/<module>/src/
 The sample data and the content sit in `commonTest` so that Robolectric and the simulator render
 exactly the same screen; the Compose UI tests reuse the sample data too.
 
-Generators: `reading_plan` and `books` (App Store and README only, see
-[Play shots of a native screen](#play-shots-of-a-native-screen)), `day`, `day_study`, `read`, `chat`, and `book_details`
-for the README only. Adding a module means one new entry in `storeScreenshotModules` (or
+Generators: `reading_plan`, `books`, `day` and `chat` (App Store and README only, see
+[Play shots of a native screen](#play-shots-of-a-native-screen)), `day_study` and `read` (both
+stores and README), and `book_details` (README only). Adding a module means one new entry in `storeScreenshotModules` (or
 `readmeScreenshotModules`) in the root `build.gradle.kts` plus the same additions to the module's
 `build.gradle.kts` the others have (`withHostTest`, the `androidHostTest` dependencies, `:ui:theme`
 in `commonTest`, the `Test` task's output directory, and the `configureAppleStoreScreenshots` call).

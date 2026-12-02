@@ -12,6 +12,8 @@ import com.quare.bibleplanner.feature.day.presentation.model.DayUiState
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 
+// The Play shots render a copy of dayUiState in :android:feature:day (test DaySampleData). Keep both in sync.
+
 /**
  * The day the screenshots open on: Genesis 1-3, every chapter ticked off, carrying a note of the
  * kind a reader actually writes, one per language — the screen ships with an empty field and a
