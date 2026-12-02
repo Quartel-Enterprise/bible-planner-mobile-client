@@ -61,8 +61,8 @@ jobs:
       # serves (runtime-desktop, kermit-jvm, supabase-kt-jvm...) were missing, after a run in which
       # Maven Central answered 404. Gradle trusted that cached result, so every run failed with
       # "Could not find <jar>" without downloading anything, and saved the same home again, since
-      # setup-gradle saves a failed job's cache too. When a run fails with "Could not find" (a jar, a
-      # POM or any other artifact), it runs once more with --refresh-dependencies, which checks the
+      # setup-gradle saves a failed job's cache too. When a run fails with "Could not find" for a
+      # dependency (a jar, a POM or any other artifact of a group:name:version), it runs once more with --refresh-dependencies, which checks the
       # repositories again and heals the home the job then saves. Any other failure is not retried,
       # nor a run where a test failed too, and a run that resolves fine pays nothing.
       - name: Run the tests on the JVM
@@ -73,7 +73,7 @@ jobs:
             exit 0
           fi
           # A test that failed keeps the step red: a retry could pass a flaky test and hide it.
-          if ! grep -qE 'Could not find [^ ]+' desktop.log \
+          if ! grep -qE 'Could not find .*[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+:[0-9]' desktop.log \
             || grep -qE 'There were failing tests|tests completed, [0-9]+ failed' desktop.log; then
             exit 1
           fi
