@@ -27,22 +27,23 @@ private val javaPreferences = listOf(
  * preferences (the com.quare.bibleplanner domain). On the Mac app's first launch, this copies them over, so a desktop
  * user keeps their plans, settings, anonymous Pro purchase and analytics identity. The desktop app's files stay as
  * they were. The file names are the ones both apps use (DatabaseUtils.PATH, and createCommonDataStore's, which
- * :core:provider:data_store keeps private), and the keys are the ones the Mac app reads too (ClientIdProvider,
- * AnonymousAppUserIdProvider). The Supabase session isn't copied: two apps refreshing the same rotating token
+ * :core:provider:data_store keeps private), and the keys are the ones the desktop app writes (ClientIdProvider,
+ * AnonymousAppUserIdProvider); the Mac app reads RevenueCat's today, and the analytics id waits for Mac analytics.
+ * The DataStore comes over only with the database, so the Mac app never pairs one app's settings and sync state
+ * with the other's data. The Supabase session isn't copied: two apps refreshing the same rotating token
  * would sign each other out, so a signed-in user signs in again and gets their data back from the server.
  */
 internal fun importDesktopAppDataOnce() {
     val defaults = NSUserDefaults.standardUserDefaults
     if (defaults.boolForKey(IMPORTED_KEY)) return
     findDesktopDataDirectory()?.let { desktopDirectory ->
-        importDatabase(desktopDirectory)
-        importFileIfAbsent(
-            fileName = DATA_STORE_FILE_NAME,
-            desktopDirectory = desktopDirectory,
-        )
+        importDatabaseAndDataStore(desktopDirectory)
     }
     importJavaPreferences(defaults)
-    defaults.setBool(true, forKey = IMPORTED_KEY)
+    defaults.setBool(
+        value = true,
+        forKey = IMPORTED_KEY,
+    )
 }
 
 @OptIn(ExperimentalForeignApi::class)
@@ -60,13 +61,32 @@ private fun findDesktopDataDirectory(): String? {
     return directory.takeIf(NSFileManager.defaultManager::fileExistsAtPath)
 }
 
-// Why: the database copies with its WAL and shared-memory files, or not at all, so SQLite never opens half of it.
 @OptIn(ExperimentalForeignApi::class)
-private fun importDatabase(desktopDirectory: String) {
+private fun importDatabaseAndDataStore(desktopDirectory: String) {
     val fileManager = NSFileManager.defaultManager
     val macDirectory = resolveAppDataDirectory()
+    val macDatabase = "$macDirectory/$DATABASE_FILE_NAME"
+    if (fileManager.fileExistsAtPath(macDatabase)) return
+    importDatabase(
+        desktopDirectory = desktopDirectory,
+        macDirectory = macDirectory,
+    )
+    if (fileManager.fileExistsAtPath(macDatabase)) {
+        importDataStore(
+            desktopDirectory = desktopDirectory,
+            macDirectory = macDirectory,
+        )
+    }
+}
+
+// Why: the database copies with its WAL and shared-memory files, or not at all, so SQLite never opens half of it.
+@OptIn(ExperimentalForeignApi::class)
+private fun importDatabase(
+    desktopDirectory: String,
+    macDirectory: String,
+) {
+    val fileManager = NSFileManager.defaultManager
     if (!fileManager.fileExistsAtPath("$desktopDirectory/$DATABASE_FILE_NAME")) return
-    if (fileManager.fileExistsAtPath("$macDirectory/$DATABASE_FILE_NAME")) return
     val names = databaseFileSuffixes
         .map { suffix -> DATABASE_FILE_NAME + suffix }
         .filter { name -> fileManager.fileExistsAtPath("$desktopDirectory/$name") }
@@ -79,18 +99,23 @@ private fun importDatabase(desktopDirectory: String) {
     }
     if (!isCopied) {
         Logger.w { "Couldn't copy the desktop app's database; the Mac app starts with an empty one" }
-        names.forEach { name -> fileManager.removeItemAtPath("$macDirectory/$name", error = null) }
+        names.forEach { name ->
+            fileManager.removeItemAtPath(
+                path = "$macDirectory/$name",
+                error = null,
+            )
+        }
     }
 }
 
 @OptIn(ExperimentalForeignApi::class)
-private fun importFileIfAbsent(
-    fileName: String,
+private fun importDataStore(
     desktopDirectory: String,
+    macDirectory: String,
 ) {
     val fileManager = NSFileManager.defaultManager
-    val source = "$desktopDirectory/$fileName"
-    val target = "${resolveAppDataDirectory()}/$fileName"
+    val source = "$desktopDirectory/$DATA_STORE_FILE_NAME"
+    val target = "$macDirectory/$DATA_STORE_FILE_NAME"
     if (!fileManager.fileExistsAtPath(source) || fileManager.fileExistsAtPath(target)) return
     val isCopied = fileManager.copyItemAtPath(
         srcPath = source,
@@ -98,7 +123,7 @@ private fun importFileIfAbsent(
         error = null,
     )
     if (!isCopied) {
-        Logger.w { "Couldn't copy the desktop app's $fileName" }
+        Logger.w { "Couldn't copy the desktop app's $DATA_STORE_FILE_NAME" }
     }
 }
 
@@ -113,7 +138,10 @@ private fun importJavaPreferences(defaults: NSUserDefaults) {
     javaPreferences.forEach { (node, key) ->
         val value = (javaRoot[node] as? Map<*, *>)?.get(key) as? String
         if (value != null && defaults.stringForKey(key) == null) {
-            defaults.setObject(value, forKey = key)
+            defaults.setObject(
+                value = value,
+                forKey = key,
+            )
         }
     }
 }

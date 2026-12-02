@@ -764,8 +764,8 @@ and remote config.
 
 On its first launch, the Mac app takes over what the JVM desktop app left on the same Mac
 (`importDesktopAppDataOnce`, in `macosMain` of `:shared`, before Koin starts). It copies the Room database (with its WAL
-and shared-memory files) and the DataStore file from `Application Support/com.quare.bibleplanner`, unless the Mac app
-already has its own. From Java's preferences (the `com.quare.bibleplanner` domain) it copies the analytics client id
+and shared-memory files) and, only once the database came over, the DataStore file from
+`Application Support/com.quare.bibleplanner`, unless the Mac app already has its own database. From Java's preferences (the `com.quare.bibleplanner` domain) it copies the analytics client id
 and RevenueCat's anonymous id. The desktop app's files stay as they were, and a flag in the Mac app's defaults keeps
 the import to one run. The Supabase session isn't copied: two apps refreshing the same rotating refresh token would
 sign each other out. The import reads outside the Mac app's own folders, which works because the app isn't sandboxed.
