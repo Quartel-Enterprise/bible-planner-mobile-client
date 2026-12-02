@@ -69,7 +69,7 @@ struct iOSApp: App {
                 } else if url.host == "navigate" {
                     let path = url.pathComponents.filter { $0 != "/" }.first
                     if path == "bible-versions" {
-                        NotificationTapRouter.shared.routeToBibleVersions()
+                        NotificationTapRouter.shared.routeToBibleVersions(notificationId: nil)
                     }
                 }
             }

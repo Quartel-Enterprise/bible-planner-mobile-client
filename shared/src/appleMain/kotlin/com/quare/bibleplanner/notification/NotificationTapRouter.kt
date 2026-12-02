@@ -12,14 +12,23 @@ import org.koin.mp.KoinPlatform
  * Koin, whose buffered commands wait for the root to follow them.
  */
 object NotificationTapRouter {
-    fun routeToBibleVersions() {
+    // Why: `notificationId` tells a failed download's notification from a finished one; null for the Live Activity.
+    fun routeToBibleVersions(notificationId: String?) {
         val koin = KoinPlatform.getKoinOrNull() ?: return
         val navigator = koin.getOrNull<Navigator>() ?: return
         val trackEvent = koin.get<TrackEvent>()
         trackEvent(
             name = AnalyticsEventNames.NOTIFICATION_OPENED,
-            params = mapOf(AnalyticsParams.TYPE to NotificationAnalyticsType.VERSION_DOWNLOAD_COMPLETE),
+            params = mapOf(AnalyticsParams.TYPE to analyticsType(notificationId)),
         )
         navigator.navigate(BibleVersionSelectorRoute)
+    }
+
+    private fun analyticsType(notificationId: String?): String = if (
+        notificationId != null && DownloadResultNotifications.isError(notificationId)
+    ) {
+        NotificationAnalyticsType.VERSION_DOWNLOAD_ERROR
+    } else {
+        NotificationAnalyticsType.VERSION_DOWNLOAD_COMPLETE
     }
 }

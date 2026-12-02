@@ -18,6 +18,8 @@ internal class DownloadResultNotifications {
         versionId: String,
         versionName: String,
     ) {
+        // A download that failed before and was resumed leaves its error behind, which the success replaces.
+        removeNotifications(listOf(getErrorId(versionId)))
         post(
             identifier = getCompleteId(versionId),
             title = getString(Res.string.notification_complete_title, versionName),
@@ -37,7 +39,10 @@ internal class DownloadResultNotifications {
     }
 
     fun remove(versionId: String) {
-        val identifiers = listOf(getProgressId(versionId), getCompleteId(versionId), getErrorId(versionId))
+        removeNotifications(listOf(getCompleteId(versionId), getErrorId(versionId)))
+    }
+
+    private fun removeNotifications(identifiers: List<String>) {
         center.removePendingNotificationRequestsWithIdentifiers(identifiers)
         center.removeDeliveredNotificationsWithIdentifiers(identifiers)
     }
@@ -55,9 +60,14 @@ internal class DownloadResultNotifications {
         center.addNotificationRequest(request, withCompletionHandler = null)
     }
 
-    private fun getProgressId(versionId: String): String = "${versionId}_progress"
+    private fun getCompleteId(versionId: String): String = "${versionId}$COMPLETE_SUFFIX"
 
-    private fun getCompleteId(versionId: String): String = "${versionId}_complete"
+    private fun getErrorId(versionId: String): String = "${versionId}$ERROR_SUFFIX"
 
-    private fun getErrorId(versionId: String): String = "${versionId}_error"
+    companion object {
+        private const val COMPLETE_SUFFIX = "_complete"
+        private const val ERROR_SUFFIX = "_error"
+
+        fun isError(notificationId: String): Boolean = notificationId.endsWith(ERROR_SUFFIX)
+    }
 }
