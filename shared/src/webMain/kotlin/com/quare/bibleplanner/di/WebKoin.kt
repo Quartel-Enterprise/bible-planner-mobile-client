@@ -2,8 +2,8 @@ package com.quare.bibleplanner.di
 
 import com.quare.bibleplanner.core.provider.language.di.languageProviderModule
 import com.quare.bibleplanner.core.provider.language.di.webLanguageProviderModule
-import com.quare.bibleplanner.core.provider.platform.isDebugBuild
 import com.quare.bibleplanner.core.provider.room.db.getDatabaseBuilder
+import com.quare.bibleplanner.core.utils.isDebugBuild
 import com.quare.bibleplanner.feature.applanguage.di.webAppLanguageModule
 import com.quare.bibleplanner.feature.login.di.webLoginModule
 import org.koin.mp.KoinPlatform

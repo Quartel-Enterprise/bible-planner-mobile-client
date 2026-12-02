@@ -1,4 +1,4 @@
-package com.quare.bibleplanner.core.provider.platform
+package com.quare.bibleplanner.core.utils
 
 private val localHostnames = setOf("localhost", "127.0.0.1")
 

@@ -71,6 +71,7 @@ kotlin {
             implementation(projects.core.user)
             implementation(libs.kotlinx.datetime)
             implementation(projects.core.date)
+            implementation(projects.core.utils)
         }
 
         commonTest.dependencies {
@@ -87,7 +88,6 @@ kotlin {
             dependencies {
                 api(libs.revenuecat.core)
                 api(libs.revenuecat.result)
-                implementation(projects.core.provider.platform)
             }
         }
 
@@ -118,8 +118,6 @@ kotlin {
                 implementation(libs.ktor.serialization.kotlinxJson)
                 implementation(libs.kotlinx.serialization.json)
                 implementation(libs.kermit)
-                implementation(projects.core.utils)
-                implementation(projects.core.provider.platform)
             }
         }
 

@@ -1,4 +1,4 @@
-package com.quare.bibleplanner.core.provider.platform
+package com.quare.bibleplanner.core.utils
 
 import kotlin.test.AfterTest
 import kotlin.test.Test

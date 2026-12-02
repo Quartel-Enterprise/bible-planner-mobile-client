@@ -1,6 +1,6 @@
 package com.quare.bibleplanner.core.provider.billing.domain.usecase
 
-import com.quare.bibleplanner.core.provider.platform.domain.usecase.IsDebugBuild
+import com.quare.bibleplanner.core.utils.IsDebugBuild
 import com.revenuecat.purchases.kmp.Purchases
 import com.revenuecat.purchases.kmp.models.CustomPaywallImpressionParams
 
