@@ -22,11 +22,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.colorpicker.HueLightnessPicker
+import com.quare.bibleplanner.android.designsystem.highlight.toSwatchColor
 import com.quare.bibleplanner.core.verseannotations.domain.model.HighlightColor
 import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.CustomColorUiModel
 import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.VerseSelectionUiEvent
-import com.quare.bibleplanner.ui.component.colorpicker.HueLightnessPicker
-import com.quare.bibleplanner.ui.component.highlight.toSwatchColor
 
 private const val MIN_LIGHTNESS = 30
 private const val MAX_LIGHTNESS = 85

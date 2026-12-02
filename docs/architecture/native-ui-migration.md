@@ -111,6 +111,10 @@ platform after each one.
    labels instead of the shared Compose resources. `android/designsystem` still exposes `:ui:utils` as an `api`
    dependency, only because the shared ViewModels extend its `TrackedViewModel` and `UiEvent`, until those move to
    `:core:presentation`.
+   Then `android/*` and `:androidApp` drop `:ui:component`. The highlight swatch and background colors, the hue and
+   lightness color picker and `megabytesText` are copies in `android/designsystem`, the last one reading its format
+   from Android res; each copy and its `:ui:component` original say to keep them in sync until `:ui:component` is
+   deleted.
    On iOS it starts with a SwiftUI root that draws the shared back stack without Compose, the default now, with the
    Compose root still selectable for one release (see [The SwiftUI root](#the-swiftui-root)).
    The website switches to the React app, with placeholders for the few routes it doesn't draw yet: the `web-site`

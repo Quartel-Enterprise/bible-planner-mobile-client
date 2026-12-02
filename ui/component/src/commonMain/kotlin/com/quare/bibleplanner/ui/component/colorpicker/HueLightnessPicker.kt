@@ -8,6 +8,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
+// Why: keep in sync with android/designsystem/.../colorpicker/HueLightnessPicker.kt, its native Android copy, until :ui:component is deleted.
+
 private const val MIN_HUE = 0f
 private const val MAX_HUE = 360f
 private const val PERCENT = 100f

@@ -38,13 +38,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.colorpicker.HueLightnessPicker
+import com.quare.bibleplanner.android.designsystem.colorpicker.hueColorStops
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardBackground
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardBackgroundUiModel
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardCustomColor
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareVerseUiEvent
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareVerseUiState
-import com.quare.bibleplanner.ui.component.colorpicker.HueLightnessPicker
-import com.quare.bibleplanner.ui.component.colorpicker.hueColorStops
 
 private const val LOCKED_SWATCH_ALPHA = 0.45f
 private val swatchSize = 32.dp

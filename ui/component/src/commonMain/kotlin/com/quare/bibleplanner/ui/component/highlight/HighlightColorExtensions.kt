@@ -4,6 +4,8 @@ import androidx.compose.ui.graphics.Color
 import com.quare.bibleplanner.core.verseannotations.domain.model.HighlightColor
 import com.quare.bibleplanner.core.verseannotations.domain.model.PresetHighlightColor
 
+// Why: keep in sync with android/designsystem/.../highlight/HighlightColorExtensions.kt, its native Android copy, until :ui:component is deleted.
+
 private const val CUSTOM_SATURATION = 0.8f
 private const val CUSTOM_BACKGROUND_ALPHA = 0.35f
 private const val PERCENT = 100f
