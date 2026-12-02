@@ -4,9 +4,9 @@ The reader lets the user pick the typeface the bible text is set in, and the sha
 offers a second, display-oriented list. Both ship with the app so they work offline and render the
 same on every platform.
 
-The files live in `../src/commonMain/composeResources/font/` and are wired up by `ReaderFont` and
+The files live in `ui/theme/src/commonMain/composeResources/font/` and are wired up by `ReaderFont` and
 `ShareCardFont` (`core/model/src/commonMain/kotlin/.../font/`) through `FontFamilies.kt`
-(`../src/commonMain/kotlin/.../font/`). The native Android screens read a copy of each file from
+(`ui/theme/src/commonMain/kotlin/.../font/`). The native Android screens read a copy of each file from
 `android/designsystem/src/main/res/font/` through `android/designsystem/.../theme/FontFamilies.kt`, so a
 refreshed file goes to both places until the shared Compose UI leaves Android.
 

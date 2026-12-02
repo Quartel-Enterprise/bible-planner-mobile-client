@@ -14,10 +14,17 @@ import com.quare.bibleplanner.core.model.font.ShareCardFont
  */
 val displaySerifFontFamily: FontFamily = FontFamily(Font(R.font.lora))
 
-fun ReaderFont.toFontFamily(): FontFamily = toFontRes()?.let { fontRes -> FontFamily(Font(fontRes)) }
-    ?: FontFamily.SansSerif
+// Why: one FontFamily per font, built once, since the reader asks for one on every verse it draws.
+private val readerFontFamilies: Map<ReaderFont, FontFamily> = ReaderFont.entries.associateWith { font ->
+    font.toFontRes()?.let { fontRes -> FontFamily(Font(fontRes)) } ?: FontFamily.SansSerif
+}
+private val shareCardFontFamilies: Map<ShareCardFont, FontFamily> = ShareCardFont.entries.associateWith { font ->
+    FontFamily(Font(font.toFontRes()))
+}
 
-fun ShareCardFont.toFontFamily(): FontFamily = FontFamily(Font(toFontRes()))
+fun ReaderFont.toFontFamily(): FontFamily = readerFontFamilies.getValue(this)
+
+fun ShareCardFont.toFontFamily(): FontFamily = shareCardFontFamilies.getValue(this)
 
 @FontRes
 private fun ReaderFont.toFontRes(): Int? = when (this) {

@@ -2,6 +2,8 @@ package com.quare.bibleplanner.android.designsystem.theme.color
 
 import androidx.compose.ui.graphics.Color
 
+// Why: keep in sync with ui/theme/.../color/Color.kt, which this copies for the native screens, until :ui:theme is deleted.
+
 internal val primaryLight = Color(0xFF4C5C92)
 internal val onPrimaryLight = Color(0xFFFFFFFF)
 internal val primaryContainerLight = Color(0xFFDCE1FF)
