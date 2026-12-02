@@ -13,12 +13,12 @@ private const val LIGHT_SCREEN_MIN_LUMINANCE = 0.6f
 private const val DARK_SCREEN_MAX_LUMINANCE = 0.25f
 
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.awaitLightScreen() {
+fun ComposeUiTest.awaitLightScreen() {
     waitUntil(timeoutMillis = TIMEOUT_MILLIS) { averageLuminance() > LIGHT_SCREEN_MIN_LUMINANCE }
 }
 
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.awaitDarkScreen() {
+fun ComposeUiTest.awaitDarkScreen() {
     waitUntil(timeoutMillis = TIMEOUT_MILLIS) { averageLuminance() < DARK_SCREEN_MAX_LUMINANCE }
 }
 
