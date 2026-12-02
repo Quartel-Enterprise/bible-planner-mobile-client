@@ -1,8 +1,7 @@
+import com.bibleplanner.buildlogic.configureKotlinJvmTarget
 import com.bibleplanner.buildlogic.getAndroidSdkVersions
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeTest
-import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -322,12 +321,7 @@ compose.resources {
     publicResClass = true
 }
 
-// Ensure resources from library modules are included
-tasks.named<KotlinJvmCompile>("compileKotlinJvm") {
-    compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_21)
-    }
-}
+configureKotlinJvmTarget()
 
 // The end-to-end flows run on the JVM and on Android only: they were written while the iOS tabs were a
 // native UITabBar a Compose test couldn't reach, and turning them on for the simulator and the Mac is its own change.

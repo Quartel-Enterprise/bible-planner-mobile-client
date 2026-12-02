@@ -1,5 +1,5 @@
 import com.bibleplanner.buildlogic.configureCoverage
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import com.bibleplanner.buildlogic.configureKotlinJvmTarget
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
@@ -8,11 +8,7 @@ plugins {
 
 // A headless driver for coding agents: it runs the app's real ViewModels, Koin graph and Room
 // database on the JVM without a window, simulator or emulator. See docs/agent-cli.md.
-kotlin {
-    compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_21)
-    }
-}
+configureKotlinJvmTarget()
 
 configureCoverage()
 

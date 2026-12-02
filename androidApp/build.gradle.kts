@@ -42,10 +42,11 @@ android {
         manifestPlaceholders["admobAppId"] = admobAppId
     }
 
-    // Why: the app builds for JVM 21 like the shared and android/* modules, so it can inline their functions.
+    // Why: the JVM target of the shared and android/* modules (build-logic's JvmTarget.kt), so their inline
+    // functions inline here.
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+        sourceCompatibility = JavaVersion.toVersion(libs.versions.jvmTarget.get())
+        targetCompatibility = JavaVersion.toVersion(libs.versions.jvmTarget.get())
     }
 
     testOptions {
@@ -189,5 +190,5 @@ dependencies {
 }
 
 tasks.withType<KotlinJvmCompile>().configureEach {
-    compilerOptions.jvmTarget.set(JvmTarget.JVM_21)
+    compilerOptions.jvmTarget.set(JvmTarget.fromTarget(libs.versions.jvmTarget.get()))
 }
