@@ -376,7 +376,8 @@ new one joins without editing the workflow. `unit-tests` in `build-and-test` pas
   cancelled, writes the free memory, the kernel's
   out-of-memory kills and the end of the connected run to the job's summary, which a hung job
   still keeps, and kills any emulator left behind; the run's whole output is also uploaded with
-  the reports when the job fails. The tests run with `--max-workers=1`, so one
+  the reports when the job fails, and each failed test's name and stack trace go to the job log, since
+  the connected run itself only says that tests failed. The tests run with `--max-workers=1`, so one
   module at a time drives the emulator and the log stays readable. The step has a 25-minute
   timeout, under the job's 45: a hung run then still uploads its reports.
 - **`ios`** runs the same modules on the iOS simulator of a `macos-latest` runner, which costs

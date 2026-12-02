@@ -214,6 +214,24 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           pkill -9 -f qemu-system || true
 
+      # The connected run only says that tests failed, so each failure's test and stack trace go
+      # to the job log, readable without downloading the reports.
+      - name: Print the failed tests
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import glob
+          import xml.etree.ElementTree as ElementTree
+
+          pattern = "**/build/outputs/androidTest-results/connected/**/*.xml"
+          for path in glob.glob(pattern, recursive=True):
+              for case in ElementTree.parse(path).getroot().iter("testcase"):
+                  for failure in list(case.iter("failure")) + list(case.iter("error")):
+                      print(f"::group::FAILED {case.get('classname')} > {case.get('name')}")
+                      print("\n".join((failure.text or failure.get("message") or "").splitlines()[:80]))
+                      print("::endgroup::")
+          PY
+
       - name: Upload the test reports
         if: failure()
         uses: actions/upload-artifact@v7
