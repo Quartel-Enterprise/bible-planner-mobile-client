@@ -8,8 +8,8 @@ private const val BYTES_IN_MEGABYTE = 1_000_000
 private const val DECIMAL_PLACE = 10
 
 /*
- * Why: keep in sync with ui/component/.../text/MegabytesText.kt and its megabytes_size strings, which this copies for the
- * native screens, until :ui:component is deleted.
+ * Why: keep in sync with ui/component/.../text/MegabytesText.kt and its megabytes_size strings, which this
+ * copies for the native screens, until :ui:component is deleted.
  */
 @Composable
 fun megabytesText(bytes: Long): String = stringResource(
