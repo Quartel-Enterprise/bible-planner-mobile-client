@@ -24,10 +24,29 @@ private const val TEST_HEAP = "2g"
 private const val RENDER_TIMEOUT_MINUTES = 15L
 private const val SCREENSHOT_TESTING_MODULE = ":ui:screenshots:testing"
 private const val RENDER_SLOT_SERVICE = "playStoreScreenshotRenderSlot"
+private const val README_CLASS_PATTERN = "*.Readme*"
+private const val README_TASK = "updateReadmeScreenshots"
+private const val PLAY_STORE_TASK_SUFFIX = "PlayStoreScreenshots"
+private const val ALL_STORE_SCREENSHOTS_TASK = "collectStoreScreenshots"
 
 // Why: each generator forks a Robolectric JVM. Several at once, next to the Gradle and Kotlin daemons
 // and R8 in CI's build job, ran the 16 GB runner out of memory, so they take turns.
 internal abstract class PlayStoreScreenshotRenderSlot : BuildService<BuildServiceParameters.None>
+
+// Like the App Store's iPhone and iPad classes (see AppleStoreScreenshots.kt), decided from the tasks
+// the build was asked for: the README classes run only for updateReadmeScreenshots, and a build that
+// asks for that task alone runs nothing else, so neither the README nor the listings render the
+// other's shots.
+private val Project.requestedTaskNames: List<String>
+    get() = gradle.startParameter.taskNames.map { requested -> requested.substringAfterLast(':') }
+
+private val Project.isGeneratingReadmeScreenshots: Boolean
+    get() = README_TASK in requestedTaskNames
+
+private val Project.isGeneratingPlayStoreScreenshots: Boolean
+    get() = requestedTaskNames.any { taskName ->
+        taskName.endsWith(PLAY_STORE_TASK_SUFFIX) || taskName == ALL_STORE_SCREENSHOTS_TASK
+    }
 
 fun Project.configurePlayStoreScreenshots(screenshotsName: String) {
     extensions.configure<LibraryExtension> {
@@ -57,7 +76,16 @@ fun Project.configurePlayStoreScreenshots(screenshotsName: String) {
     ) {
         maxParallelUsages.set(1)
     }
+    val generatesReadmeScreenshots = isGeneratingReadmeScreenshots
+    val generatesPlayStoreScreenshots = isGeneratingPlayStoreScreenshots
     tasks.withType<Test>().configureEach {
+        if (!generatesReadmeScreenshots) {
+            filter.excludeTestsMatching(README_CLASS_PATTERN)
+            // Why: a README-only module such as :android:feature:book_details is left with no test to run.
+            failOnNoDiscoveredTests.set(false)
+        } else if (!generatesPlayStoreScreenshots) {
+            filter.includeTestsMatching(README_CLASS_PATTERN)
+        }
         usesService(renderSlot)
         maxHeapSize = TEST_HEAP
         timeout.set(Duration.ofMinutes(RENDER_TIMEOUT_MINUTES))

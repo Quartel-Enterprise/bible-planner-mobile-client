@@ -35,7 +35,6 @@ private const val FREE_LIMIT = 3
 @Composable
 internal fun DayScreenshotContent(
     locale: String,
-    platform: Platform,
     statusBarHeight: Dp,
 ) {
     CompositionLocalProvider(LocalTheme provides Theme.DARK) {
@@ -49,7 +48,7 @@ internal fun DayScreenshotContent(
                 SharedTransitionLayout(modifier = Modifier.padding(top = statusBarHeight)) {
                     AnimatedContent(targetState = Unit) {
                         DayScreen(
-                            platform = platform,
+                            platform = Platform.Ios,
                             uiState = dayUiState(locale),
                             snackbarHostState = SnackbarHostState(),
                             sharedTransitionScope = this@SharedTransitionLayout,

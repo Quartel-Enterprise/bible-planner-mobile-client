@@ -10,6 +10,7 @@ import com.quare.bibleplanner.android.designsystem.theme.ExpressiveTheme
 import com.quare.bibleplanner.android.feature.bookdetails.BookDetailsContent
 import com.quare.bibleplanner.core.model.theme.ContrastType
 import com.quare.bibleplanner.core.model.theme.Theme
+import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_LOCALE
 import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_SUBDIR
 import com.quare.bibleplanner.ui.screenshots.testing.StoreScreenshotBackground
 import dev.lucianosantos.storescreenshots.DeviceMockup
@@ -29,6 +30,7 @@ internal class ReadmeBookDetailsScreenshots :
     @Test
     fun book() = screenshot(
         backgroundColor = StoreScreenshotBackground,
+        locales = listOf(README_SCREENSHOTS_LOCALE),
         subdir = README_SCREENSHOTS_SUBDIR,
         fileName = "book",
     ) {
@@ -59,6 +61,7 @@ internal class ReadmeBookDetailsWideScreenshots :
     @Test
     fun bookWide() = screenshot(
         backgroundColor = StoreScreenshotBackground,
+        locales = listOf(README_SCREENSHOTS_LOCALE),
         subdir = README_SCREENSHOTS_SUBDIR,
         fileName = "wide_book",
     ) {

@@ -1,8 +1,8 @@
 package com.quare.bibleplanner.feature.readingplan.screenshots
 
-import androidx.compose.ui.graphics.Color
 import com.quare.bibleplanner.feature.readingplan.fixture.READING_PLAN_LIGHT_SCREENSHOT
 import com.quare.bibleplanner.feature.readingplan.fixture.READING_PLAN_SCREENSHOT
+import com.quare.bibleplanner.ui.screenshots.testing.StoreScreenshotBackground
 import com.quare.bibleplanner.ui.testing.screenshots.AppleScreenshotImage
 import com.quare.bibleplanner.ui.testing.screenshots.AppleScreenshotSlot
 import dev.lucianosantos.storescreenshots.FormFactor
@@ -68,7 +68,7 @@ internal abstract class ReadingPlanScreenshots(
             locales = listOf(locale),
             title = title,
             description = description,
-            backgroundColor = Color(BACKGROUND),
+            backgroundColor = StoreScreenshotBackground,
             subdir = outputSubdir,
             fileName = READING_PLAN_SCREENSHOT,
         ) {
@@ -87,7 +87,7 @@ internal abstract class ReadingPlanScreenshots(
             locales = listOf(locale),
             title = title,
             description = description,
-            backgroundColor = Color(BACKGROUND),
+            backgroundColor = StoreScreenshotBackground,
             subdir = outputSubdir,
             fileName = READING_PLAN_LIGHT_SCREENSHOT,
             // An iOS capture runs the light screen up under the status bar, as iOS does, so the
@@ -103,15 +103,6 @@ internal abstract class ReadingPlanScreenshots(
                 fileName = READING_PLAN_LIGHT_SCREENSHOT,
             )
         }
-    }
-
-    private companion object {
-        /**
-         * The logo's blue, dimmed to a depth the app's own accents can still outshine. The full-strength
-         * #4A6CF7 separates a dark device beautifully but is the same blue the day card, the progress ring
-         * and the checks are painted in, so it out-glows the product it is framing.
-         */
-        const val BACKGROUND = 0xFF141C3D
     }
 }
 

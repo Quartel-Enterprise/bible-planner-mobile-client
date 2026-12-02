@@ -232,8 +232,11 @@ What the variant does differently:
 
 The classes are named `Readme*Screenshots` and sit in the same file as the native Play generators
 for that screen; `README_SCREENSHOTS_SUBDIR` and `README_SCREENSHOTS_LOCALE` (`:ui:screenshots:testing`)
-name their folder and locale. Two of the screens have no listing counterpart — the book details, and the chapter with
-its verses highlighted:
+name their folder and locale. `configurePlayStoreScreenshots` runs them only in a build that asks
+for `updateReadmeScreenshots`, and such a build runs nothing else unless it also asks for a Play
+task, so neither the listings nor CI's `nativeAndroidUnitTests` render the README shots, and the
+README never renders the listings'. Two of the screens have no listing counterpart — the book
+details, and the chapter with its verses highlighted:
 
 | File | Generator | Note |
 |---|---|---|

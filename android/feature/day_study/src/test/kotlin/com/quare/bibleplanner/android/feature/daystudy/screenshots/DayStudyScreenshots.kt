@@ -133,6 +133,7 @@ internal class ReadmeDayStudyScreenshots :
     @Test
     fun study() = screenshot(
         backgroundColor = StoreScreenshotBackground,
+        locales = listOf(README_SCREENSHOTS_LOCALE),
         subdir = README_SCREENSHOTS_SUBDIR,
         fileName = "study",
     ) {

@@ -1,7 +1,7 @@
 package com.quare.bibleplanner.feature.read.screenshots
 
-import androidx.compose.ui.graphics.Color
 import com.quare.bibleplanner.feature.read.fixture.READ_SCREENSHOT
+import com.quare.bibleplanner.ui.screenshots.testing.StoreScreenshotBackground
 import com.quare.bibleplanner.ui.testing.screenshots.AppleScreenshotImage
 import com.quare.bibleplanner.ui.testing.screenshots.AppleScreenshotSlot
 import dev.lucianosantos.storescreenshots.FormFactor
@@ -49,7 +49,7 @@ internal abstract class ReadScreenshots(
             locales = listOf(locale),
             title = title,
             description = description,
-            backgroundColor = Color(BACKGROUND),
+            backgroundColor = StoreScreenshotBackground,
             subdir = outputSubdir,
             fileName = READ_SCREENSHOT,
         ) {
@@ -59,10 +59,6 @@ internal abstract class ReadScreenshots(
                 fileName = READ_SCREENSHOT,
             )
         }
-    }
-
-    private companion object {
-        const val BACKGROUND = 0xFF141C3D
     }
 }
 

@@ -62,6 +62,7 @@ kotlin {
         }
 
         getByName("androidHostTest").dependencies {
+            implementation(projects.ui.screenshots.testing)
             implementation(libs.storeScreenshots.library)
             implementation(libs.androidx.compose.ui.testManifest)
         }

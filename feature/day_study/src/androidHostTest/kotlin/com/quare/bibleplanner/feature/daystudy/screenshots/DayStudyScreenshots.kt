@@ -1,10 +1,10 @@
 package com.quare.bibleplanner.feature.daystudy.screenshots
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import com.quare.bibleplanner.feature.daystudy.fixture.DAY_STUDY_CONTEXT_SCREENSHOT
 import com.quare.bibleplanner.feature.daystudy.fixture.DAY_STUDY_QUESTIONS_SCREENSHOT
 import com.quare.bibleplanner.feature.daystudy.fixture.DAY_STUDY_SCREENSHOT
+import com.quare.bibleplanner.ui.screenshots.testing.StoreScreenshotBackground
 import com.quare.bibleplanner.ui.testing.screenshots.AppleScreenshotImage
 import com.quare.bibleplanner.ui.testing.screenshots.AppleScreenshotSlot
 import dev.lucianosantos.storescreenshots.FormFactor
@@ -81,7 +81,7 @@ internal abstract class DayStudyScreenshots(
             locales = listOf(locale),
             title = title,
             description = description,
-            backgroundColor = Color(BACKGROUND),
+            backgroundColor = StoreScreenshotBackground,
             subdir = outputSubdir,
             fileName = DAY_STUDY_SCREENSHOT,
         ) {
@@ -106,7 +106,7 @@ internal abstract class DayStudyScreenshots(
                 locales = listOf(locale),
                 title = title,
                 description = description,
-                backgroundColor = Color(BACKGROUND),
+                backgroundColor = StoreScreenshotBackground,
                 subdir = outputSubdir,
                 fileName = DAY_STUDY_CONTEXT_SCREENSHOT,
             ) {
@@ -125,7 +125,7 @@ internal abstract class DayStudyScreenshots(
             locales = listOf(locale),
             title = title,
             description = description,
-            backgroundColor = Color(BACKGROUND),
+            backgroundColor = StoreScreenshotBackground,
             subdir = outputSubdir,
             fileName = DAY_STUDY_QUESTIONS_SCREENSHOT,
             // The iOS capture opened the first question on the simulator already.
@@ -147,10 +147,6 @@ internal abstract class DayStudyScreenshots(
             locale = locale,
             fileName = fileName,
         )
-    }
-
-    private companion object {
-        const val BACKGROUND = 0xFF141C3D
     }
 }
 

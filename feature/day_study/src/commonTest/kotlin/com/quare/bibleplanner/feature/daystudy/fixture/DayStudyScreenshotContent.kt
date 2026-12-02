@@ -34,7 +34,6 @@ internal const val DAY_STUDY_QUESTIONS_SCREENSHOT = "08_day_study_questions"
 @Composable
 internal fun DayStudyScreenshotContent(
     locale: String,
-    platform: Platform,
     isWide: Boolean,
     statusBarHeight: Dp,
 ) {
@@ -50,7 +49,7 @@ internal fun DayStudyScreenshotContent(
                     DayStudyScreen(
                         uiState = dayStudyUiState(
                             locale = locale,
-                            platform = platform,
+                            platform = Platform.Ios,
                         ),
                         isWide = isWide,
                         snackbarHostState = SnackbarHostState(),

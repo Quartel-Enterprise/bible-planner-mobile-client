@@ -25,15 +25,14 @@ internal const val READ_SCREENSHOT = "02_read"
  * The reader as the shared screenshots show it: the iOS simulator captures for the App Store. The
  * Play shots and the README's render the native Android screen instead, in :android:feature:read.
  *
- * The screen branches on [platform] — the back arrow is a chevron on Apple and a left arrow
- * elsewhere — so each side passes the platform its store belongs to.
+ * The screen branches on its platform — the back arrow is a chevron on Apple and a left arrow
+ * elsewhere — so it is drawn as iOS, the only store these captures feed.
  *
  * [statusBarHeight] is the room the frame's status bar takes at the top: an iOS capture fills the
  * whole screen and passes its slot's.
  */
 @Composable
 internal fun ReadScreenshotContent(
-    platform: Platform,
     locale: String,
     statusBarHeight: Dp,
 ) {
@@ -45,7 +44,7 @@ internal fun ReadScreenshotContent(
             ) {
                 Box(modifier = Modifier.padding(top = statusBarHeight)) {
                     ReadNarrowScreen(
-                        platform = platform,
+                        platform = Platform.Ios,
                         state = readUiState(locale = locale),
                         listening = listeningUiState(locale),
                         onEvent = {},

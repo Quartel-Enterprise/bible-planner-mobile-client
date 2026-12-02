@@ -77,6 +77,7 @@ internal class ReadmeReadScreenshots :
     ) {
         screenshot(
             backgroundColor = StoreScreenshotBackground,
+            locales = listOf(README_SCREENSHOTS_LOCALE),
             subdir = README_SCREENSHOTS_SUBDIR,
             fileName = fileName,
         ) {

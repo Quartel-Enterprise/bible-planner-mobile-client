@@ -1,6 +1,7 @@
 package com.quare.bibleplanner.android.feature.readingplan.screenshots
 
 import com.quare.bibleplanner.core.model.theme.Theme
+import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_LOCALE
 import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_SUBDIR
 import com.quare.bibleplanner.ui.screenshots.testing.StoreScreenshotBackground
 import dev.lucianosantos.storescreenshots.FormFactor
@@ -98,6 +99,7 @@ internal class ReadmeReadingPlanScreenshots :
     @Test
     fun plan() = screenshot(
         backgroundColor = StoreScreenshotBackground,
+        locales = listOf(README_SCREENSHOTS_LOCALE),
         subdir = README_SCREENSHOTS_SUBDIR,
         fileName = "plan",
     ) {
@@ -107,6 +109,7 @@ internal class ReadmeReadingPlanScreenshots :
     @Test
     fun planLight() = screenshot(
         backgroundColor = StoreScreenshotBackground,
+        locales = listOf(README_SCREENSHOTS_LOCALE),
         subdir = README_SCREENSHOTS_SUBDIR,
         fileName = "plan_light",
     ) {

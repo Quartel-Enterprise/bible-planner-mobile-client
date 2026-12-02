@@ -1,5 +1,6 @@
 package com.quare.bibleplanner.android.feature.books.screenshots
 
+import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_LOCALE
 import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_SUBDIR
 import com.quare.bibleplanner.ui.screenshots.testing.StoreScreenshotBackground
 import dev.lucianosantos.storescreenshots.FormFactor
@@ -60,6 +61,7 @@ internal class ReadmeBooksScreenshots :
     @Test
     fun books() = screenshot(
         backgroundColor = StoreScreenshotBackground,
+        locales = listOf(README_SCREENSHOTS_LOCALE),
         subdir = README_SCREENSHOTS_SUBDIR,
         fileName = "books",
     ) {
