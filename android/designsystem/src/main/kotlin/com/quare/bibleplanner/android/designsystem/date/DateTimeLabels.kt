@@ -27,6 +27,7 @@ private const val SHORT_DATE_SKELETON = "dMMM"
 private const val SHORT_DATE_YEAR_SKELETON = "dMMMy"
 private const val ANY_YEAR = 2000
 private const val FIRST_DAY = 1
+private const val SHORT_MONTH_LENGTH = 3
 
 // Why: the app language can differ from the system's, and the configuration carries the one the app shows.
 @Composable
@@ -95,6 +96,13 @@ fun rememberMonthLabel(
         ).replaceFirstChar { it.titlecase(locale) }
     }
 }
+
+// Why: the plans tab and the day screen fly this label between them, so both must cut the month the same way.
+@Composable
+fun rememberShortMonthLabel(month: Month): String = rememberMonthLabel(
+    month = month,
+    year = null,
+).take(SHORT_MONTH_LENGTH)
 
 @Composable
 fun rememberShortDateLabel(

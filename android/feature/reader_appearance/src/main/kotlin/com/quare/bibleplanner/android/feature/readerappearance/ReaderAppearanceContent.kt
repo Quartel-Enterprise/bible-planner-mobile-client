@@ -56,6 +56,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimationEffect
+import com.quare.bibleplanner.android.designsystem.sheet.blockPointerInput
+import com.quare.bibleplanner.android.designsystem.sheet.rememberSheetCloseGuard
 import com.quare.bibleplanner.feature.read.domain.model.ReaderFocusAid
 import com.quare.bibleplanner.feature.read.domain.model.ReaderFontSize
 import com.quare.bibleplanner.feature.read.domain.model.ReaderRulerLines
@@ -64,9 +67,6 @@ import com.quare.bibleplanner.feature.read.presentation.appearance.ReaderAppeara
 import com.quare.bibleplanner.ui.theme.font.ReaderFont
 import com.quare.bibleplanner.ui.theme.font.displaySerifFontFamily
 import com.quare.bibleplanner.ui.theme.font.toFontFamily
-import com.quare.bibleplanner.ui.utils.sheet.SheetExitAnimationEffect
-import com.quare.bibleplanner.ui.utils.sheet.blockPointerInput
-import com.quare.bibleplanner.ui.utils.sheet.rememberSheetCloseGuard
 
 private const val FONT_TILE_WIDTH_FRACTION = 0.3f
 private const val EXPANDED_ARROW_DEGREES = 180f

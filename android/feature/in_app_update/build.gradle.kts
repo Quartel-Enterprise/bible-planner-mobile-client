@@ -5,6 +5,5 @@ plugins {
 dependencies {
     implementation(projects.feature.inAppUpdate)
     implementation(projects.core.model)
-    implementation(projects.ui.utils)
     implementation(libs.compose.materialIconsExtended)
 }

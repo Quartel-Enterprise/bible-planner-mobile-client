@@ -24,10 +24,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.quare.bibleplanner.ui.utils.LocalHostedTabBarHeight
-import com.quare.bibleplanner.ui.utils.LocalMainFabVisibilityState
-import com.quare.bibleplanner.ui.utils.ReserveHostedTabBarHeightEffect
-import com.quare.bibleplanner.ui.utils.rememberVisibleHostedTabBarClearancePx
+import com.quare.bibleplanner.android.designsystem.layout.LocalHostedTabBarHeight
+import com.quare.bibleplanner.android.designsystem.layout.LocalMainFabVisibilityState
+import com.quare.bibleplanner.android.designsystem.layout.ReserveHostedTabBarHeightEffect
+import com.quare.bibleplanner.android.designsystem.layout.rememberVisibleHostedTabBarClearancePx
 
 private val fabBottomSpacing = 16.dp
 

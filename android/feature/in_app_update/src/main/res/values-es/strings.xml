@@ -5,4 +5,6 @@
     <string name="in_app_update_dismiss">Ahora no</string>
     <string name="in_app_update_description">Google Play descarga la nueva versión mientras sigues usando la app.</string>
     <string name="in_app_update_action">Actualizar</string>
+    <string name="in_app_update_downloading">Descargando actualización…</string>
+    <string name="in_app_update_download_failed">No se pudo descargar la actualización. Inténtalo de nuevo más tarde.</string>
 </resources>

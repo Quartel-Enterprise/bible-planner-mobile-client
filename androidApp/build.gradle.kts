@@ -122,6 +122,7 @@ dependencies {
     implementation(projects.shared)
 
     // Native Android UI
+    implementation(projects.android.designsystem)
     implementation(projects.android.navigation)
     // Why: settings.gradle.kts includes every native screen module, so adding one edits no shared file.
     rootProject.subprojects
@@ -138,8 +139,6 @@ dependencies {
     implementation(projects.feature.preferences.editPlanStartDate)
     implementation(projects.feature.login)
     implementation(projects.feature.dayStudy)
-    implementation(projects.feature.inAppUpdate)
-    implementation(projects.feature.preferences.bibleVersion)
 
     // Core
     implementation(projects.core.books)
@@ -156,8 +155,6 @@ dependencies {
 
     // UI
     implementation(projects.ui.theme)
-    implementation(projects.ui.utils)
-    implementation(projects.ui.component)
 
     // DB
     implementation(libs.androidx.room.runtime)

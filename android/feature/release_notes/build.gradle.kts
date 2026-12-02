@@ -6,5 +6,4 @@ dependencies {
     implementation(projects.feature.releaseNotes)
     implementation(projects.core.model)
     implementation(projects.core.date)
-    implementation(projects.ui.utils)
 }

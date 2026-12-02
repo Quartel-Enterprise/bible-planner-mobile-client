@@ -1,12 +1,12 @@
 package com.quare.bibleplanner.android.feature.read
 
 import androidx.compose.runtime.Composable
+import com.quare.bibleplanner.android.designsystem.layout.LocalIsWideLayout
 import com.quare.bibleplanner.feature.read.presentation.listening.model.ReadListeningUiEvent
 import com.quare.bibleplanner.feature.read.presentation.listening.model.ReadListeningUiState
 import com.quare.bibleplanner.feature.read.presentation.model.ReadContentUiState
 import com.quare.bibleplanner.feature.read.presentation.model.ReadUiEvent
 import com.quare.bibleplanner.feature.read.presentation.model.ReadUiState
-import com.quare.bibleplanner.ui.utils.LocalIsWideLayout
 
 @Composable
 internal fun ReadContent(

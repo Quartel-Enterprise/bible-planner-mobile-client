@@ -45,11 +45,11 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.quare.bibleplanner.android.designsystem.highlight.toBackgroundColor
 import com.quare.bibleplanner.core.verseannotations.domain.model.HighlightColor
 import com.quare.bibleplanner.feature.read.domain.model.ReaderSettingsModel
 import com.quare.bibleplanner.feature.read.presentation.model.VerseNoteMarkUiModel
 import com.quare.bibleplanner.feature.read.presentation.model.VerseUiModel
-import com.quare.bibleplanner.ui.component.highlight.toBackgroundColor
 import com.quare.bibleplanner.ui.theme.font.displaySerifFontFamily
 import com.quare.bibleplanner.ui.theme.font.toFontFamily
 

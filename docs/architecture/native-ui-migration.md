@@ -70,16 +70,15 @@ platform after each one.
      scrolling content's end by `LocalHostedTabBarHeight`, while `LocalHostedTabBarHeightOffset` says how far it
      slid away, so `ReserveHostedTabBarHeightEffect` keeps snackbars and FABs on its visible top. A tab that jumps
      its list in code calls `LocalRevealHostedTabBar` to bring the hidden bar back. A tab keeps its shared elements
-     toward root screens with `LocalSharedTransitionScope` and `LocalMainEntryAnimatedContentScope`
-     (`android/navigation`), the root entry's scope that the main screen provides, since the factory only gets the
+     toward root screens with `LocalSharedTransitionScope` (`android/designsystem`) and
+     `LocalMainEntryAnimatedContentScope` (`android/navigation`), the root entry's scope that the main screen provides, since the factory only gets the
      tab's key.
    - `assertModuleGraph` keeps them on top: nothing shared depends on `:android:*`, an Android feature never
      depends on another one, and none depends on `:shared`. jscpd doesn't scan `android/` while its screens
      still duplicate the Compose Multiplatform ones they replace.
 3. **SwiftUI and React**, one feature at a time, starting with the reading flow (main, reading plan, day, read,
-   books). Until a screen is migrated, iOS shows its Compose version. The web switches over once every screen is
-   native: until then the React app lives in `web/`, next to the Compose one in `webApp/`, which keeps serving
-   the site (see [The React web app](#the-react-web-app)).
+   books). Until a screen is migrated, iOS shows its Compose version. The React app lives in `web/`, next to the
+   Compose one in `webApp/` (see [The React web app](#the-react-web-app)).
 4. **Removing the old UI.** Compose Multiplatform leaves iOS and the web, and the JVM desktop app is deleted in
    favor of the macOS target.
    First `android/*` stops depending on the shared Compose UI modules (`:ui:*`). `android/designsystem` now owns
@@ -90,22 +89,38 @@ platform after each one.
    `:core:presentation`: `AppSnackbarController` and `AppSnackbarMessage`, whose `Resource` case holds the string's
    key and a `loadText` lambda instead of a `StringResource` (`StringResource.toSnackbarMessage` in `:ui:utils`
    builds one), so the shared screens keep their own Compose strings and the root still reads them only as the
-   message shows. `android/designsystem` still exposes `:ui:utils` as an `api` dependency until a later step
-   removes it: what the shared root still provides (`LocalIsWideLayout`, `LocalSharedTransitionScope`, the sheet
-   exit animation, the bottom overlay reservation) and `TrackedViewModel` stay in `:ui:utils` until the Android
-   root is native.
+   message shows.
    Android then gets its own root: `:androidApp` binds `NativeAppRoot` (`:shared` `androidMain`), which
    `MainActivity` draws in place of `AppRoot` (the shared end-to-end flows, which don't bind it, keep `AppRoot`).
    `AndroidAppRoot` follows the theme, language and foreground through `AppViewModel` as `AppRoot` does, and draws
    the native entries through `AndroidRootNavDisplay` (`android/navigation`), the native take on
    `RootAppNavDisplay`: it follows the `Navigator`, tracks destinations, keeps the stack across recreation, lays the
    entries out with its own sheet, study panel and verse selection scenes, shows `AppSnackbarController`'s messages,
-   and still provides the `:ui:utils` locals the screens read. Its scenes are copies of `:core:navigation`'s, which
-   leave with the Compose root. The colors still come from `:ui:theme`'s `AppTheme`, and the day study background
-   card, the in-app update download overlay and the pending Bible updates prompt are still the shared composables,
-   drawn below and above the snackbar as before, until they get native versions.
+   and provides the locals the screens read. Its scenes are copies of `:core:navigation`'s, which leave with the
+   Compose root. The colors still come from `:ui:theme`'s `AppTheme`. The day study background card
+   (`android/feature/day_study`), the in-app update download card (`android/feature/in_app_update`) and the pending
+   Bible updates prompt (`android/feature/bible_version`) are native, reusing the shared ViewModels, and the root
+   draws the cards below and above the snackbar as the Compose root does.
+   Then `android/*` and `:androidApp` stop reading `:ui:utils`. The locals the native root provides and its screens
+   read (`LocalIsWideLayout`, the main screen's bottom bar and FAB states, the hosted tab bar's height, offset and
+   reveal, `LocalSharedTransitionScope`), the sheet's exit animation and close guard, and `highlightText` are copies
+   in `android/designsystem`, and the Material navigation transitions are a copy in `android/navigation`. The hosted
+   tab bar's height, offset and reveal and `LocalSharedTransitionScope` had no shared provider, so they left
+   `:ui:utils` (the shared reading plan stops calling the reveal, which did nothing), which keeps the bar clearance
+   math its shared `MainTabScaffold` reads. The month labels and relative dates read the `android/designsystem` date
+   labels instead of the shared Compose resources. `android/designsystem` still exposes `:ui:utils` as an `api`
+   dependency, only because the shared ViewModels extend its `TrackedViewModel` and `UiEvent`, until those move to
+   `:core:presentation`.
+   Then `android/*` and `:androidApp` drop `:ui:component`, and `assertModuleGraph` keeps them off it. The highlight swatch and background colors, the hue and
+   lightness color picker and `megabytesText` are copies in `android/designsystem`, the last one reading its format
+   from Android res; each copy and its `:ui:component` original say to keep them in sync until `:ui:component` is
+   deleted.
    On iOS it starts with a SwiftUI root that draws the shared back stack without Compose, the default now, with the
    Compose root still selectable for one release (see [The SwiftUI root](#the-swiftui-root)).
+   The website switches to the React app, with placeholders for the few routes it doesn't draw yet: the `web-site`
+   workflow builds `web/` with the production keys (`scripts/build_web_site.sh`) for the static host, in place of
+   `:webApp`'s wasm build (see [CI](../ci.md#react-web-app)). `webApp/` and the `wasmJs` targets stay until the
+   React site is live, and leave in a later change.
 
 Shared repositories for what Bible Planner and Blitz Split have in common come after step 4.
 

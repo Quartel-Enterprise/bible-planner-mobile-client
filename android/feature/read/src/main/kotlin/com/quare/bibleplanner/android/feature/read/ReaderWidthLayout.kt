@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.dp
-import com.quare.bibleplanner.ui.utils.LocalIsWideLayout
+import com.quare.bibleplanner.android.designsystem.layout.LocalIsWideLayout
 
 private val wideReaderMinWidth = 520.dp
 

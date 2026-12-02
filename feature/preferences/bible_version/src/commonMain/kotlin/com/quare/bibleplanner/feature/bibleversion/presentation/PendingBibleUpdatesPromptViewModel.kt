@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-internal class PendingBibleUpdatesPromptViewModel(
+class PendingBibleUpdatesPromptViewModel internal constructor(
     shouldShowBibleUpdatePrompt: ShouldShowBibleUpdatePromptUseCase,
 ) : ViewModel() {
     val shouldPrompt: StateFlow<Boolean>

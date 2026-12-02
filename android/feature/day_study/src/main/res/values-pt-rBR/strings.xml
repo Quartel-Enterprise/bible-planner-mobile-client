@@ -31,4 +31,17 @@
     <string name="day_study_chat_entry_title">Pergunte sobre esta leitura</string>
     <string name="day_study_chat_entry_placeholder">Pergunte qualquer coisa sobre %1$s…</string>
     <string name="day_study_chat_entry_hint">O chat já conhece o contexto de hoje</string>
+    <string name="day_study_background_generating_title">Gerando estudo — %1$s</string>
+    <string name="day_study_background_done_title">Estudo pronto — %1$s</string>
+    <string name="day_study_background_done_subtitle">Sua análise já está disponível.</string>
+    <string name="day_study_background_open">Abrir</string>
+    <string name="day_study_background_header_generating">Gerando %1$d estudos</string>
+    <plurals name="day_study_background_header_mixed">
+        <item quantity="one">Gerando %1$d estudos · %2$d pronto</item>
+        <item quantity="other">Gerando %1$d estudos · %2$d prontos</item>
+    </plurals>
+    <string name="day_study_background_header_done">%1$d estudos prontos</string>
+    <string name="day_study_background_multi_done_subtitle">Pronto · toque em Abrir</string>
+    <string name="day_study_background_dismiss">Dispensar</string>
+    <string name="day_study_background_dismiss_all">Dispensar todos</string>
 </resources>

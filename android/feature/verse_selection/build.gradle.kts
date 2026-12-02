@@ -7,7 +7,5 @@ dependencies {
     implementation(projects.core.model)
     implementation(projects.core.books)
     implementation(projects.core.verseAnnotations)
-    implementation(projects.ui.component)
-    implementation(projects.ui.utils)
     implementation(libs.compose.materialIconsExtended)
 }

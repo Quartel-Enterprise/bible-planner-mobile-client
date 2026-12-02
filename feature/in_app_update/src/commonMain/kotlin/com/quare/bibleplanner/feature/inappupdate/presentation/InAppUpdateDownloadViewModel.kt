@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
-internal class InAppUpdateDownloadViewModel(
+class InAppUpdateDownloadViewModel internal constructor(
     private val installDownloadedUpdate: InstallDownloadedUpdate,
     private val trackEvent: TrackEvent,
     observeUpdateDownloadState: ObserveUpdateDownloadState,

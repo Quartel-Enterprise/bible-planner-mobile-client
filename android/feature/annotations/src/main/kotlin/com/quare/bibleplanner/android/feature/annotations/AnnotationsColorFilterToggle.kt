@@ -21,8 +21,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.highlight.toSwatchColor
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.ColorFilterUiModel
-import com.quare.bibleplanner.ui.component.highlight.toSwatchColor
 
 private const val EMPTY_ALPHA = 0.25f
 private const val UNSELECTED_ALPHA = 0.45f

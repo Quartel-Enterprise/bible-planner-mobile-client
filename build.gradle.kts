@@ -75,6 +75,8 @@ moduleGraphAssert {
         ":android:feature:.* -X> :android:feature:.*",
         ":(?!(android:|androidApp )).* -X> :android:.*",
         ":android:.* -X> :shared",
+        // The native screens and the app no longer read the shared Compose components (step 4).
+        ":(android:.*|androidApp) -X> :ui:component",
     )
 }
 
@@ -251,14 +253,44 @@ private val storeScreenshotModules = listOf(
 // for the README task alone; every other generator produces both sets from the same fixtures.
 private val readmeScreenshotModules = storeScreenshotModules + ":feature:book_details"
 
+// The screens whose Play shots come from the native Android screen: their unit tests render it (see
+// configurePlayStoreScreenshots in build-logic), while the shared module above keeps only its App
+// Store and README shots.
+private val nativePlayScreenshotModules = listOf(
+    ":android:feature:books",
+    ":android:feature:reading_plan",
+)
+
+// The unit tests of every native Android module, which the build job of CI runs next to the app's.
+tasks.register("nativeAndroidUnitTests") {
+    group = "verification"
+    description = "Runs the unit tests of every android/* module, including the native Play screenshot generators."
+    dependsOn(
+        subprojects
+            .filter { module -> module.path.startsWith(":android:") && module.subprojects.isEmpty() }
+            .map { module -> "${module.path}:testDebugUnitTest" },
+    )
+}
+
+// The App Store shots come from the shared modules alone; the native modules only render Play ones,
+// so the App Store tasks, which run on the release's Mac, leave them out.
+private val appStoreScreenshotTasks = storeScreenshotModules.map { modulePath -> "$modulePath:testAndroidHostTest" }
+private val playStoreScreenshotTasks = appStoreScreenshotTasks +
+    nativePlayScreenshotModules.map { modulePath -> "$modulePath:testDebugUnitTest" }
+
 // The generators all write into one shared directory and never clean it, so a screen that gets
 // renamed would otherwise leave its old file there and be collected forever.
 private val clearGeneratedStoreScreenshots = tasks.register<Delete>("clearGeneratedStoreScreenshots") {
     delete(layout.buildDirectory.dir("outputs/store-screenshots"))
 }
 
-readmeScreenshotModules.forEach { modulePath ->
-    project(modulePath).tasks.matching { task -> task.name == "testAndroidHostTest" }.configureEach {
+// Each generator module paired with the test task that renders its shots.
+private val screenshotGeneratorTasks =
+    readmeScreenshotModules.map { modulePath -> modulePath to "testAndroidHostTest" } +
+        nativePlayScreenshotModules.map { modulePath -> modulePath to "testDebugUnitTest" }
+
+screenshotGeneratorTasks.forEach { (modulePath, taskName) ->
+    project(modulePath).tasks.matching { task -> task.name == taskName }.configureEach {
         dependsOn(clearGeneratedStoreScreenshots)
     }
 }
@@ -268,10 +300,11 @@ private fun registerCollectStoreScreenshots(
     storeDescription: String,
     platform: String,
     devices: Map<String, String>,
+    generatorTasks: List<String>,
 ): TaskProvider<Task> = tasks.register(name) {
     group = "store-screenshots"
     description = "Regenerates the $storeDescription screenshots and collects them into store_listings/$platform/."
-    dependsOn(storeScreenshotModules.map { modulePath -> "$modulePath:testAndroidHostTest" })
+    dependsOn(generatorTasks)
     val generatedDir = layout.buildDirectory.dir("outputs/store-screenshots")
     val platformDir = layout.projectDirectory.dir("store_listings/$platform")
     val locales = storeScreenshotLocales
@@ -307,6 +340,7 @@ private val collectPlayStoreScreenshots = registerCollectStoreScreenshots(
     storeDescription = "Google Play",
     platform = "android",
     devices = playScreenshotDevices,
+    generatorTasks = playStoreScreenshotTasks,
 )
 
 private val collectAppStoreScreenshots = registerCollectStoreScreenshots(
@@ -314,6 +348,7 @@ private val collectAppStoreScreenshots = registerCollectStoreScreenshots(
     storeDescription = "App Store",
     platform = "ios",
     devices = appleScreenshotDevices,
+    generatorTasks = appStoreScreenshotTasks,
 )
 
 tasks.register("collectStoreScreenshots") {
@@ -346,7 +381,7 @@ private val playStoreDevices = mapOf(
 tasks.register("stagePlayStoreScreenshots") {
     group = "store-screenshots"
     description = "Regenerates the Google Play screenshots into the layout fastlane uploads from."
-    dependsOn(storeScreenshotModules.map { modulePath -> "$modulePath:testAndroidHostTest" })
+    dependsOn(playStoreScreenshotTasks)
     val generatedDir = layout.buildDirectory.dir("outputs/store-screenshots")
     val playDir = layout.projectDirectory.dir("fastlane/metadata/android")
     val playLocales = playStoreLocales
@@ -383,7 +418,7 @@ tasks.register("stagePlayStoreScreenshots") {
 tasks.register("stageAppStoreScreenshots") {
     group = "store-screenshots"
     description = "Regenerates the App Store screenshots into the layout fastlane uploads from. Needs a Mac."
-    dependsOn(storeScreenshotModules.map { modulePath -> "$modulePath:testAndroidHostTest" })
+    dependsOn(appStoreScreenshotTasks)
     val generatedDir = layout.buildDirectory.dir("outputs/store-screenshots")
     val appleDir = layout.projectDirectory.dir("fastlane/screenshots")
     val appleLocales = appStoreLocales

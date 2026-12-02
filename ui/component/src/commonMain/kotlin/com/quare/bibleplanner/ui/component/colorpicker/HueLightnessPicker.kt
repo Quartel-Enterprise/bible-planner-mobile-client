@@ -3,10 +3,16 @@ package com.quare.bibleplanner.ui.component.colorpicker
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+
+/*
+ * Why: keep in sync with android/designsystem/.../colorpicker/HueLightnessPicker.kt, its native Android copy,
+ * until :ui:component is deleted.
+ */
 
 private const val MIN_HUE = 0f
 private const val MAX_HUE = 360f
@@ -37,6 +43,18 @@ fun HueLightnessPicker(
     onColorChange: (hue: Int, lightness: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Why: dragging recomposes on every frame, while the track only changes with the hue and the range.
+    val lightnessBrush = remember(hue, lightnessRange, lightnessTrackEnd, saturation) {
+        Brush.horizontalGradient(
+            listOf(lightnessRange.first, lightnessTrackEnd).map { stop ->
+                Color.hsl(
+                    hue = hue.toFloat(),
+                    saturation = saturation,
+                    lightness = stop / PERCENT,
+                )
+            },
+        )
+    }
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(sliderSpacing),
@@ -50,15 +68,7 @@ fun HueLightnessPicker(
         ColorPickerSlider(
             value = lightness.toFloat(),
             valueRange = lightnessRange.first.toFloat()..lightnessRange.last.toFloat(),
-            trackBrush = Brush.horizontalGradient(
-                listOf(lightnessRange.first, lightnessTrackEnd).map { stop ->
-                    Color.hsl(
-                        hue = hue.toFloat(),
-                        saturation = saturation,
-                        lightness = stop / PERCENT,
-                    )
-                },
-            ),
+            trackBrush = lightnessBrush,
             onValueChange = { newLightness -> onColorChange(hue, newLightness.toInt()) },
         )
     }
