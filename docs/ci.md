@@ -397,25 +397,26 @@ bypass, so this applies to admins too.
 ## UI tests
 
 The `ui-tests` workflow runs the [Compose UI tests](testing/compose-ui-tests.md) of every module
-that has a `src/androidDeviceTest` directory. `scripts/ui_test_shard.sh` finds those modules, so a
-new one joins without editing the workflow. `unit-tests` in `build-and-test` passes
+that has a `src/androidDeviceTest` directory, and the [end-to-end flows](testing/end-to-end-tests.md):
+`:shared`'s on the JVM and `:androidApp`'s on the device. `scripts/ui_test_shard.sh` finds those
+modules, so a new one joins without editing the workflow. `unit-tests` in `build-and-test` passes
 `-PuiTests=exclude` and leaves them to this workflow, so each job reports one kind of test.
 
 - **`desktop`** runs them on the JVM with `-PuiTests=only`, which leaves the unit tests of the same
   modules to `unit-tests`. Only the modules with UI tests and what they depend on compile here.
 
 - **`android`** runs in shards, three today, and each boots its own API 35 `x86_64` emulator with
-  KVM. Shard 0 runs `:shared` with no screen module, only `:androidApp`'s end-to-end flows on the native root
-  (its `androidTest`, which needs the placeholder `google-services.json` the job writes), and the
+  KVM. Shard 0 runs `:androidApp`'s end-to-end flows on the native root with no screen module (its
+  `androidTest`, which needs the placeholder `google-services.json` the job writes), and the
   script deals the screen modules round-robin to the
   other shards; to add one, add the next index to `matrix.shard`, since the workflow passes the
-  size of the matrix (`strategy.job-total`) to the script as the count. `:shared` is on its own
-  because its [end-to-end flows](testing/end-to-end-tests.md) drive the whole app from launch and
-  are by far the longest module on the device, several times any screen module, so no layout can
-  make the job finish sooner than `:shared` alone takes. The screen modules together take longer
-  than `:shared`, so the layout needs at least three shards to pay: measured in October 2026,
-  `:shared` took 3 to 4 minutes, the nine screen modules about 6 together, and the shard that held
-  `:shared` with four of them ran 2 to 3 minutes longer than the other one on every run. The
+  size of the matrix (`strategy.job-total`) to the script as the count. The flows are on their own
+  because they drive the whole app from launch and are by far the longest module on the device,
+  several times any screen module, so no layout can make the job finish sooner than they alone
+  take. The screen modules together take longer than the flows, so the layout needs at least
+  three shards to pay: measured in October 2026, when the flows were `:shared`'s, they took 3 to 4
+  minutes, the nine screen modules about 6 together, and the shard that held the flows with four
+  of them ran 2 to 3 minutes longer than the other one on every run. The
   script runs Gradle itself and fails on a shard with no module: `./gradlew` with no task would
   run `help` and pass without a test. A shard assembles its test APKs before the emulator boots:
   that gives Gradle all four cores, and a compile error fails the job before the SDK download and
@@ -445,9 +446,9 @@ new one joins without editing the workflow. `unit-tests` in `build-and-test` pas
 The device jobs run the rest of `commonTest` too, since `androidDeviceTest` and `iosTest` depend on
 all of it. Every job uploads its test reports when it fails.
 
-`:shared` joins the `desktop` and `android` jobs with the
-[end-to-end flows](testing/end-to-end-tests.md), and the script leaves it out of `ios`: the flows
-switch tabs, which on iOS are a native `UITabBar`.
+`:shared` has no `src/androidDeviceTest`: the script adds it to the `desktop` job alone, for its
+[end-to-end flows](testing/end-to-end-tests.md) on the JVM. Android draws its native root, whose
+flows are `:androidApp`'s, and the flows switch tabs, which on iOS are a native `UITabBar`.
 
 `:tools:baseline-profile` is in no workflow. Its tests sit in `src/main`, as a `com.android.test`
 module's do, so the script never finds it, and they are the macrobenchmarks: they run by hand on a

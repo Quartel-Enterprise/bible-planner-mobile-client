@@ -6,20 +6,19 @@
 # their src/androidDeviceTest directory, the same one that makes build-logic run their commonTest
 # on a device, so a new module joins a shard without anyone editing the workflow.
 #
-# On Android (assemble, connected) shard 0 is :shared's. Its end-to-end flows drive the whole app
-# from launch and are by far the longest module on the device, several times any screen module, so
-# no layout can make the job finish sooner than :shared alone takes. :androidApp's end-to-end flows,
-# which drive the native root (src/androidTest), run in shard 0 too, next to :shared's. The screen modules are dealt
-# round-robin over the other shards; together they take longer than :shared, so the layout pays
-# off from three shards on. With a single shard, everything runs in it. On the JVM and on iOS,
-# where :shared is not the slow module (iOS does not run it at all), every module is dealt
-# round-robin.
+# On Android (assemble, connected) shard 0 is :androidApp's: its end-to-end flows drive the native root
+# from launch (src/androidTest) and are by far the longest module on the device, several times any
+# screen module, so no layout can make the job finish sooner than they alone take. The screen
+# modules are dealt round-robin over the other shards; together they take longer than the flows, so
+# the layout pays off from three shards on. With a single shard, everything runs in it. On the JVM
+# and on iOS every module is dealt round-robin. :shared joins the JVM ones: it has no
+# src/androidDeviceTest, since its end-to-end flows drive the shared AppRoot, which Android no longer
+# draws, but they still run on the JVM, the desktop app's root. iOS does not run them.
 #
 #   desktop    runs the shard's tests on the JVM; pass -PuiTests=only to keep only the UI ones
 #   assemble   builds the test APKs of the shard, so it can run before the emulator exists
 #   connected  runs the shard's tests on the connected device
-#   ios        runs the shard's tests on the iOS simulator, except :shared's, whose end-to-end
-#              flows are filtered out of the simulator and leave iOS nothing to run
+#   ios        runs the shard's tests on the iOS simulator
 #
 # The script hands Gradle the tasks itself rather than printing them: a shard with no module is an
 # error, and a command substitution around a printed list would hide it from ./gradlew, which then
@@ -58,17 +57,19 @@ ALL_MODULE_DIRS=$(cd "$PROJECT_ROOT" && find . -type d -path '*/src/androidDevic
     | sed -E 's#^\./##; s#/src/androidDeviceTest$##' \
     | LC_ALL=C sort)
 
-# How each mode treats the end-to-end module: alone in shard 0, dealt like the rest, or skipped.
+# :shared runs its end-to-end flows on the JVM only, so only the desktop mode adds it.
+if [ "$MODE" = desktop ]; then
+    ALL_MODULE_DIRS=$(printf '%s\n%s\n' "$ALL_MODULE_DIRS" "$END_TO_END_DIR" | LC_ALL=C sort)
+fi
+
+# On Android shard 0 is left to :androidApp's end-to-end flows, added below, and the modules are
+# dealt over the other shards.
 case "$MODE" in
-    assemble | connected) E2E_ALONE=1; SKIPPED="" ;;
-    ios) E2E_ALONE=0; SKIPPED="$END_TO_END_DIR" ;;
-    *) E2E_ALONE=0; SKIPPED="" ;;
+    assemble | connected) APP_ALONE=1 ;;
+    *) APP_ALONE=0 ;;
 esac
-MODULE_DIRS=$(awk -v e2e="$END_TO_END_DIR" -v alone="$E2E_ALONE" -v skipped="$SKIPPED" \
-    -v shard="$SHARD_INDEX" -v count="$SHARD_COUNT" '
-    $0 == skipped { next }
+MODULE_DIRS=$(awk -v alone="$APP_ALONE" -v shard="$SHARD_INDEX" -v count="$SHARD_COUNT" '
     count == 1 { print; next }
-    alone && $0 == e2e { if (shard == 0) print; next }
     alone { dealt++; if (shard > 0 && (dealt - 1) % (count - 1) == shard - 1) print; next }
     { dealt++; if ((dealt - 1) % count == shard) print }
 ' <<< "$ALL_MODULE_DIRS")

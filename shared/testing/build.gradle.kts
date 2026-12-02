@@ -4,8 +4,8 @@ plugins {
 }
 
 // Test-only: the end-to-end harness, the whole app with only the outside world faked through Koin. :shared's
-// flows drive the shared AppRoot with it; it is a module of its own so that :androidApp's device tests can drive
-// the native Android root with it next. Depend on it from a test source set. See docs/testing/end-to-end-tests.md.
+// flows drive the shared AppRoot with it on the JVM, and :androidApp's device tests the native Android root. Depend
+// on it from a test source set. See docs/testing/end-to-end-tests.md.
 kotlin {
     android {
         namespace = "com.quare.bibleplanner.shared.testing"

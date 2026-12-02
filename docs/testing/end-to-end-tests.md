@@ -3,7 +3,10 @@
 The end-to-end flows drive the whole app from launch, the way a user would: the real navigation,
 ViewModels, use cases, Room and DataStore, with only the outside world replaced. They are Compose UI
 tests too, written with `runComposeUiTest` (JetBrains has no separate end-to-end tool for Compose
-Multiplatform), and they live in `shared/src/commonTest/kotlin/com/quare/bibleplanner/e2e`.
+Multiplatform). The flows on the shared root live in
+`shared/src/commonTest/kotlin/com/quare/bibleplanner/e2e` and run on the JVM; Android draws its
+native root, so its copies of them live in `:androidApp` (see
+[On the native Android root](#on-the-native-android-root)).
 
 The harness they run on (`E2eApp`, `e2eKoinModule`, `FakeSupabaseServer`, the helpers in
 `E2eInteractions.kt`) is in the test-only module `:shared:testing`, so the Android app's device tests
@@ -11,7 +14,8 @@ drive the native root with it too (see [On the native Android root](#on-the-nati
 Each target hands `E2eApp` its `E2ePlatform`: the JVM, iOS and macOS ones sit in `:shared`'s test
 source sets, and the Android one, `AndroidE2ePlatform`, is in `:shared:testing`'s `androidMain`. It
 starts the graph `MainApplication` starts, from `:shared`'s `androidPlatformModules`, plus the
-modules it is handed: `:shared`'s flows hand it none, so `MainActivity` draws the shared `AppRoot`.
+modules it is handed: `:androidApp`'s flows hand it `androidAppModule`, so `MainActivity` draws the
+native root.
 
 | Flow | Test |
 | --- | --- |
@@ -58,8 +62,7 @@ What outlives a test is put back by the platform:
 
 - **JVM**: the desktop app applies its language with `Locale.setDefault`, so every test starts in
   English and restores the machine's locale at the end.
-- **Android**: the flows launch the app's own `MainActivity` (declared in
-  `src/androidDeviceTest/AndroidManifest.xml`), because only that activity reads the language back
+- **Android**: the flows launch the app's own `MainActivity`, because only that activity reads the language back
   after a change recreates it. It reads it from `app_prefs`, which the test sets to English and
   clears at the end.
 
@@ -100,11 +103,9 @@ The Android app draws its native screens (see
 then draws the native root. `E2eTestRunner` starts the app with `E2eTestApplication`, which starts no
 Koin, since `E2eApp` starts a graph per flow. The native screens' layout differs from the shared ones
 (the day lists a chapter as one "Genesis 1" headline, for instance), so each flow there is a copy
-of `:shared`'s, `Native*FlowUiTest`, with its own matchers; `:shared`'s device flows go once every
-flow has its native copy. Every flow has one now (`NativePlanReadingFlowUiTest`,
+of `:shared`'s, `Native*FlowUiTest`, with its own matchers: `NativePlanReadingFlowUiTest`,
 `NativeBookChapterFlowUiTest`, `NativeVerseNoteFlowUiTest`, `NativePreferencesFlowUiTest` and
-`NativeAnnotationsFlowUiTest`), so removing `:shared`'s device flows is the next step; until then
-both copies run on the device.
+`NativeAnnotationsFlowUiTest`. `:shared`'s own flows no longer run on Android, only on the JVM.
 
 The test names are backticked sentences, which D8 dexes only from API 30 on, so a build that asks
 for one of `:androidApp`'s `*AndroidTest` tasks raises its minSdk to the catalog's `android-deviceTestMinSdk` (30), as build-logic does for the
@@ -125,17 +126,13 @@ D8 rejects them, as for the shared modules' device tests.
 ```
 
 ```bash
-./gradlew :shared:connectedAndroidDeviceTest
+./gradlew :androidApp:connectedDebugAndroidTest
 ```
 
-On a task emulator, install `shared/build/outputs/apk/androidTest/shared-androidTest.apk` and run
-`com.quare.bibleplanner.shared.test/androidx.test.runner.AndroidJUnitRunner`, as
-[task-emulator.md](../../.claude/skills/task-emulator.md) describes.
-
-`:shared` has a `src/androidDeviceTest` directory, so `scripts/ui_test_shard.sh` puts it in the
-`desktop` and `android` jobs of `ui-tests` like every screen module, except that on Android it gets
-shard 0 to itself, with `:androidApp`'s native flows next to it: the flows are by far the longest module on the device (see
-[CI](../ci.md#ui-tests)). The script leaves it out of the `ios` job, and the build filters the flows
-out of `iosSimulatorArm64Test`: they were written while the iOS tabs were a native `UITabBar`,
-outside the Compose semantics tree, and turning them on for the simulator is its own change. They
-still compile for iOS, so the iOS test source set has its own `E2ePlatform`.
+`scripts/ui_test_shard.sh` adds `:shared` to the `desktop` job of `ui-tests`, and gives
+`:androidApp`'s flows shard 0 of the `android` job to themselves: they are by far the longest module
+on the device (see [CI](../ci.md#ui-tests)). `:shared` has no `src/androidDeviceTest`, so no device
+job runs its flows, and the build filters them out of `iosSimulatorArm64Test`: they were written
+while the iOS tabs were a native `UITabBar`, outside the Compose semantics tree, and turning them on
+for the simulator is its own change. They still compile for iOS and the Android host, so those test
+source sets have their own `E2ePlatform`.

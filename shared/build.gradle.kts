@@ -319,8 +319,9 @@ compose.resources {
 
 configureKotlinJvmTarget()
 
-// The end-to-end flows run on the JVM and on Android only: they were written while the iOS tabs were a
-// native UITabBar a Compose test couldn't reach, and turning them on for the simulator and the Mac is its own change.
+// The end-to-end flows run on the JVM only (Android draws its native root, whose copies of the flows are
+// :androidApp's): they were written while the iOS tabs were a native UITabBar a Compose test couldn't reach, and
+// turning them on for the simulator and the Mac is its own change.
 tasks.withType<KotlinNativeTest>().configureEach {
     filter.excludeTestsMatching("com.quare.bibleplanner.e2e.*")
 }
