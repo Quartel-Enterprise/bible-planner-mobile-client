@@ -29,9 +29,12 @@ permissions:
 
 # A new push to a pull request cancels the run of the previous one. On main a run always finishes, since
 # pull requests restore main's Gradle cache and a cancelled run saves none, but a newer push replaces the
-# run still waiting. See docs/ci.md, "Concurrency on main".
+# run still waiting. A re-run on main gets a group of its own, so it never replaces the newest push.
+# See docs/ci.md, "Concurrency on main".
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: >-
+    ${{ github.workflow }}-${{ github.event.pull_request.number ||
+    (github.run_attempt == 1 && github.ref) || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
