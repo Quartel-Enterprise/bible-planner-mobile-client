@@ -3,10 +3,11 @@ package com.quare.bibleplanner.core.provider.analytics
 import java.util.prefs.Preferences
 import kotlin.uuid.Uuid
 
-internal actual class ClientIdProvider {
+// Why: the Measurement Protocol needs one client id per install, kept in Java's preferences.
+internal class ClientIdProvider {
     private val preferences = Preferences.userRoot().node(PREFERENCES_NODE)
 
-    actual fun getClientId(): String = preferences.get(CLIENT_ID_KEY, null) ?: createClientId()
+    fun getClientId(): String = preferences.get(CLIENT_ID_KEY, null) ?: createClientId()
 
     private fun createClientId(): String = Uuid.random().toString().also { clientId ->
         preferences.put(CLIENT_ID_KEY, clientId)

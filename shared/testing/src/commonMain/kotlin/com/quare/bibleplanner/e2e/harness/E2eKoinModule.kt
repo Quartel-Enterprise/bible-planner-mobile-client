@@ -6,6 +6,7 @@ import com.quare.bibleplanner.core.books.domain.BibleVersionDownloadNotifier
 import com.quare.bibleplanner.core.books.domain.BibleVersionDownloaderFacade
 import com.quare.bibleplanner.core.datastore.createCommonDataStore
 import com.quare.bibleplanner.core.date.CurrentTimestampProvider
+import com.quare.bibleplanner.core.provider.analytics.SilentAnalyticsService
 import com.quare.bibleplanner.core.provider.analytics.domain.service.AnalyticsService
 import com.quare.bibleplanner.core.provider.billing.domain.model.SubscriptionStatus
 import com.quare.bibleplanner.core.provider.billing.domain.usecase.BillingUserAccount
@@ -77,7 +78,7 @@ internal fun e2eKoinModule(
         HttpClient(MockEngine { respondError(HttpStatusCode.NotFound) })
     }
 
-    single<AnalyticsService> { NoOpAnalyticsService() }
+    single<AnalyticsService> { SilentAnalyticsService }
     single<CrashReporter> { NoOpCrashReporter() }
     single<RemoteConfigDataSource> { DefaultValuesRemoteConfigDataSource() }
 
