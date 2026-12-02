@@ -2,8 +2,8 @@ import Shared
 import SwiftUI
 
 /// The native Mac app: the iOS app's SwiftUI screens and root, over the Shared framework built for macOS. Firebase,
-/// AdMob, StoreKit's review prompt, notifications and the Apple and Google sign-in have no Mac version yet: Kotlin binds
-/// its desktop fallbacks for them (`initializeKoinForMacos`), and the screens hide what can't work here.
+/// AdMob, StoreKit's review prompt and notifications have no Mac version yet: Kotlin binds its desktop fallbacks for
+/// them (`initializeKoinForMacos`), and the screens hide what can't work here.
 @main
 struct MacApp: App {
     private let nativeScreenFactory: SwiftUINativeScreenFactory

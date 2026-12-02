@@ -609,8 +609,8 @@ and so are a few dialog routes, with the same overlay entry: the login warning a
 system alerts with the `.dialog` style below, and the login sync nudge and the plan start date as small sheets. A route with arguments
 (`LoginWarningNavRoute`) is matched by type in `NativeSheetEntries.findScreenFactoryOrNull`, since each one is a
 new key.
-The login sheet signs in without compose-auth on iOS. It sends `LoginUiEvent.SocialLoginClick(provider)`; on
-Android and iOS the sign-in starter answers `IN_UI`, so the `LoginViewModel` sends
+The login sheet signs in without compose-auth on iOS and macOS. It sends `LoginUiEvent.SocialLoginClick(provider)`;
+on Android, iOS and macOS the sign-in starter answers `IN_UI`, so the `LoginViewModel` sends
 `LoginUiAction.StartNativeSignIn(provider)`. The SwiftUI sheet (`Login/SocialSignInFlow`) then gets an ID token from
 the system: Sign in with Apple through `ASAuthorizationController` and Google through Google Sign-In (`GIDSignIn`, with
 the app's `GIDClientID`), each with a nonce whose hash the provider signs into the token. It hands the token to
@@ -748,8 +748,9 @@ iOS's, which builds the `macosArm64` framework for the Mac SDK.
   `PlatformImage` and `PlatformFont`, the UIKit colors the screens use (AppKit's closest on the Mac), the title, list
   and toolbar placement modifiers, and `PlatformActions` (links, the clipboard, the share sheet). A screen hosted as a
   page goes through `makePageController`: a `UINavigationController` on iOS, a hosting controller that hands its title
-  and toolbar items to the window on the Mac. The rest is `#if os(iOS)` where the Mac does without: the camera, the profile photo's library picker (the crop can't decode on the Mac yet), the size classes (a Mac
-  window lays out as a regular width).
+  and toolbar items to the window on the Mac. The rest is `#if os(iOS)` where the Mac does without: the camera, the
+  profile photo's library picker (the crop can't decode on the Mac yet), the size classes (a Mac window lays out as a
+  regular width).
 - The Mac root shows the page on top of the stack only, without a push animation, and has no back swipe: each
   screen's back button, or Command-[ (the View menu's Back), pops it. Escape closes a sheet the way a swipe down does.
 

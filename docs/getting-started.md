@@ -137,7 +137,10 @@ The native macOS app (see [the macOS app](architecture/native-ui-migration.md#th
 `macosApp` target of `iosApp/iosApp.xcodeproj`, on an Apple silicon Mac with macOS 15 or later. Open the
 project in Xcode, pick the `macosApp` scheme and "My Mac", and run: its "Compile Kotlin Framework" phase
 builds the `Shared` framework for `macosArm64` first, as the iOS target does for the simulator. It needs
-no `GoogleService-Info.plist`, since the Mac app has no Firebase yet.
+no `GoogleService-Info.plist`, since the Mac app has no Firebase yet. It signs with the team's
+"Apple Development" identity and the Sign in with Apple entitlement, so running it needs an Xcode account
+in that team. Without one, override `CODE_SIGN_IDENTITY` to `-` (ad hoc) and clear `CODE_SIGN_ENTITLEMENTS`
+locally, without committing it: the app then runs, but signing in to it doesn't work.
 
 The klibs compile on Linux too (`./gradlew :shared:compileKotlinMacosArm64`), which catches a missing
 or broken macOS actual without a Mac; only the link and the Swift build need Xcode.
