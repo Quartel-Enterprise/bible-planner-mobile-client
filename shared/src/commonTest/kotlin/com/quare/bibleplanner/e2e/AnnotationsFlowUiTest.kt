@@ -2,7 +2,6 @@ package com.quare.bibleplanner.e2e
 
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -24,6 +23,7 @@ import com.quare.bibleplanner.core.verseannotations.domain.usecase.ToggleSavedVe
 import com.quare.bibleplanner.e2e.harness.E2eApp
 import com.quare.bibleplanner.e2e.harness.E2eWindow
 import com.quare.bibleplanner.e2e.harness.FakeBibles
+import com.quare.bibleplanner.e2e.harness.awaitDisplayed
 import com.quare.bibleplanner.e2e.harness.awaitGone
 import com.quare.bibleplanner.e2e.harness.awaitNode
 import com.quare.bibleplanner.e2e.harness.awaitText
@@ -57,7 +57,7 @@ internal class AnnotationsFlowUiTest {
 
             // Then
             awaitText("Mark as Read")
-            awaitText(HIGHLIGHTED_VERSE).assertIsDisplayed()
+            awaitDisplayed(hasText(HIGHLIGHTED_VERSE))
         }
 
     @Test
@@ -71,7 +71,7 @@ internal class AnnotationsFlowUiTest {
 
             // Then
             awaitText("Mark as Read")
-            awaitText(HIGHLIGHTED_VERSE).assertIsDisplayed()
+            awaitDisplayed(hasText(HIGHLIGHTED_VERSE))
         }
 
     @Test

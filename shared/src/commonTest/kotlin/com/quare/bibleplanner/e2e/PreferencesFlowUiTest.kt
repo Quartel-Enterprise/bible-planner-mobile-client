@@ -2,6 +2,7 @@ package com.quare.bibleplanner.e2e
 
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.quare.bibleplanner.core.model.theme.Theme
@@ -9,6 +10,7 @@ import com.quare.bibleplanner.core.preferences.themeselection.domain.usecase.Set
 import com.quare.bibleplanner.e2e.harness.E2eApp
 import com.quare.bibleplanner.e2e.harness.E2eWindow
 import com.quare.bibleplanner.e2e.harness.awaitDarkScreen
+import com.quare.bibleplanner.e2e.harness.awaitGone
 import com.quare.bibleplanner.e2e.harness.awaitLightScreen
 import com.quare.bibleplanner.e2e.harness.awaitNode
 import com.quare.bibleplanner.e2e.harness.awaitText
@@ -153,6 +155,8 @@ internal class PreferencesFlowUiTest {
         awaitNode(hasText("King James Version") and hasText("Downloaded"))
         clickText("King James Version")
         clickDescription("Close")
+        // The sheet's own row matches too until the sheet is gone.
+        awaitGone(hasContentDescription("Close"))
         awaitText("King James Version")
     }
 

@@ -83,6 +83,8 @@ disk for the next one.
   down to bring the bar back, as the user would, but never inside a sheet or a dialog, which a swipe
   down can dismiss. A node that still has no size fails the flow right there instead of taking a
   click that lands nowhere. When a node doesn't show up, the error lists every text on screen.
+  To check where a screen opened, such as the verse the reader lands on, use `awaitDisplayed`: it
+  waits for the node on screen and never scrolls to it.
 - Assert what the user sees. A matcher that waits for a state (`isOn()`, a text that only appears
   afterwards) is better than asserting right after a click.
 - The screens' strings live in each feature module's `Res`, which is internal, so the flows use the
