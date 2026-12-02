@@ -1,8 +1,8 @@
 package com.quare.bibleplanner.core.provider.analytics
 
 import com.quare.bibleplanner.core.provider.analytics.domain.service.AnalyticsService
+import com.quare.bibleplanner.core.utils.ioDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlin.uuid.Uuid
@@ -10,7 +10,7 @@ import kotlin.uuid.Uuid
 internal class DesktopAnalyticsService(
     private val measurementProtocolClient: MeasurementProtocolClient,
 ) : AnalyticsService {
-    private val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val coroutineScope = CoroutineScope(ioDispatcher + SupervisorJob())
     private val sessionId = Uuid.random().toString()
     private val userProperties = mutableMapOf<String, String?>()
 

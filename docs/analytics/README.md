@@ -10,7 +10,7 @@ Events flow through the `AnalyticsService` abstraction in `core/provider/analyti
 
 - **Android**: `AndroidAnalyticsService` delegates to the Firebase Analytics SDK.
 - **iOS**: `IosAnalyticsService.swift` delegates to the Firebase iOS SDK (linked via SPM), injected through Koin.
-- **Desktop (JVM)**: `DesktopAnalyticsService` posts directly to GA4 via the Measurement Protocol (`MeasurementProtocolClient`), since Firebase has no JVM SDK.
+- **Desktop (JVM) and the native macOS app**: `DesktopAnalyticsService` posts directly to GA4 via the Measurement Protocol (`MeasurementProtocolClient`, in `measurementProtocolMain`), since Firebase has no JVM SDK and the Mac app has no `GoogleService-Info.plist`. Both send `platform = desktop`, since the Mac app replaces the desktop app there.
 
 `AnalyticsService` exposes `setUserProperty` and `logEvent(name, params)`. ViewModels never touch `AnalyticsService` directly — they go through the `TrackEvent` use case (`core/provider/analytics/.../domain/usecase/TrackEvent.kt`). This folder is the source of truth for *what* to track; the sections below describe *how* tracking is enforced in code.
 

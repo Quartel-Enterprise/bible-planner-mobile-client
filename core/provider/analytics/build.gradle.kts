@@ -1,3 +1,4 @@
+import com.bibleplanner.buildlogic.dependWebTargetsOnWebMain
 import com.codingfeline.buildkonfig.compiler.FieldSpec
 import org.gradle.api.tasks.PathSensitivity
 import java.util.Properties
@@ -37,11 +38,48 @@ kotlin {
             implementation(libs.koin.android)
         }
 
-        jvmMain.dependencies {
-            implementation(libs.ktor.client.core)
-            implementation(libs.ktor.client.cio)
-            implementation(libs.kermit)
-            implementation(projects.core.utils)
+        // Why: the desktop app and the native macOS app send GA4 events through the Measurement Protocol.
+        val measurementProtocolMain = create("measurementProtocolMain") {
+            dependsOn(commonMain.get())
+            dependencies {
+                implementation(libs.ktor.client.core)
+                implementation(libs.kermit)
+                implementation(projects.core.utils)
+            }
+        }
+
+        jvmMain {
+            dependsOn(measurementProtocolMain)
+            dependencies {
+                implementation(libs.ktor.client.cio)
+            }
+        }
+
+        macosMain {
+            dependsOn(measurementProtocolMain)
+            dependencies {
+                implementation(libs.ktor.client.darwin)
+            }
+        }
+
+        macosArm64Main {
+            dependsOn(macosMain.get())
+        }
+
+        iosMain {
+            dependsOn(commonMain.get())
+        }
+
+        iosArm64Main {
+            dependsOn(iosMain.get())
+        }
+
+        iosSimulatorArm64Main {
+            dependsOn(iosMain.get())
+        }
+
+        webMain {
+            dependsOn(commonMain.get())
         }
 
         commonTest.dependencies {
@@ -53,6 +91,9 @@ kotlin {
             implementation(libs.ktor.client.mock)
         }
     }
+
+    // Why: the dependsOn edges above turn off the default hierarchy.
+    dependWebTargetsOnWebMain()
 }
 
 tasks.withType<Test>().configureEach {
