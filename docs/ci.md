@@ -55,8 +55,8 @@ the ruleset jar, each keyed by its own version.
 ### Concurrency on main
 
 The workflows that write a Gradle cache on `main` (`build-and-test`, `ui-tests`, `ios-app`,
-`screenshot-tests` and `web`) share one `concurrency` group per ref, which cancels a run in progress
-only on a pull request. On `main` a run always finishes, since a cancelled run saves no cache, but the
+`screenshot-tests` and `web`) each have one `concurrency` group per ref, which cancels a run in
+progress only on a pull request (`cancel-in-progress: ${{ github.event_name == 'pull_request' }}`). On `main` a run always finishes, since a cancelled run saves no cache, but the
 runs of one workflow wait for each other, and while one runs a newer push replaces the one waiting:
 a burst of merges runs the first commit and the last one, and skips those in between, which the last
 run covers anyway.
@@ -552,7 +552,9 @@ never writes over it.
 - Scope it with `paths` or `paths-ignore`, so a docs-only change doesn't run a build — unless it is
   a required check, which GitHub never reports for a workflow skipped by path filtering.
 - Use per-ref `concurrency` groups, and on `main` never cancel a run in progress if it writes a
-  Gradle cache: a cancelled run saves no cache (see [Concurrency on main](#concurrency-on-main)).
+  Gradle cache: a cancelled run saves no cache. Pull requests still cancel theirs, so such a
+  workflow sets `cancel-in-progress: ${{ github.event_name == 'pull_request' }}` rather than `false`
+  (see [Concurrency on main](#concurrency-on-main)).
 - If it builds or tests the app on pull requests, start it with the `review-gate` job, with the
   same `pull_request` types and `if` as the other callers, and make its other jobs need it (see
   [Fixes and the review gate](#fixes-and-the-review-gate)). Add it to both lists of
