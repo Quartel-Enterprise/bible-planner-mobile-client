@@ -15,7 +15,6 @@ internal class ReadAppleScreenshotCaptures {
         ReadScreenshotContent(
             platform = Platform.Ios,
             locale = locale,
-            areVersesHighlighted = false,
             statusBarHeight = slot.statusBarHeight,
         )
     }

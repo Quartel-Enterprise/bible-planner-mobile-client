@@ -26,12 +26,11 @@ internal const val DAY_SCREENSHOT = "03_day"
 private const val FREE_LIMIT = 3
 
 /**
- * The day screen as the shared screenshots show it: the iOS simulator captures for the App Store
- * and the README's Robolectric shot. The Play shots render the native Android screen instead, in
- * :android:feature:day.
+ * The day screen as the shared screenshots show it: the iOS simulator captures for the App Store.
+ * The Play shots and the README's render the native Android screen instead, in :android:feature:day.
  *
- * [statusBarHeight] is the room the frame's status bar takes at the top. The README frame reserves
- * it itself, so it passes zero; an iOS capture fills the whole screen and passes its slot's.
+ * [statusBarHeight] is the room the frame's status bar takes at the top: an iOS capture fills the
+ * whole screen and passes its slot's.
  */
 @Composable
 internal fun DayScreenshotContent(

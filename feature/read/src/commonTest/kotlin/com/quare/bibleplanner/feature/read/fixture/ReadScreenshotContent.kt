@@ -22,20 +22,19 @@ import com.quare.bibleplanner.ui.theme.model.LocalTheme
 internal const val READ_SCREENSHOT = "02_read"
 
 /**
- * The reader as the store screenshots show it, on every platform that renders them: the
- * Robolectric generators for Play and the iOS simulator captures for the App Store.
+ * The reader as the shared screenshots show it: the iOS simulator captures for the App Store. The
+ * Play shots and the README's render the native Android screen instead, in :android:feature:read.
  *
  * The screen branches on [platform] — the back arrow is a chevron on Apple and a left arrow
  * elsewhere — so each side passes the platform its store belongs to.
  *
- * [statusBarHeight] is the room the frame's status bar takes at the top. The Play frames reserve
- * it themselves, so they pass zero; an iOS capture fills the whole screen and passes its slot's.
+ * [statusBarHeight] is the room the frame's status bar takes at the top: an iOS capture fills the
+ * whole screen and passes its slot's.
  */
 @Composable
 internal fun ReadScreenshotContent(
     platform: Platform,
     locale: String,
-    areVersesHighlighted: Boolean,
     statusBarHeight: Dp,
 ) {
     CompositionLocalProvider(LocalTheme provides Theme.DARK) {
@@ -47,10 +46,7 @@ internal fun ReadScreenshotContent(
                 Box(modifier = Modifier.padding(top = statusBarHeight)) {
                     ReadNarrowScreen(
                         platform = platform,
-                        state = readUiState(
-                            locale = locale,
-                            areVersesHighlighted = areVersesHighlighted,
-                        ),
+                        state = readUiState(locale = locale),
                         listening = listeningUiState(locale),
                         onEvent = {},
                         onListeningEvent = {},

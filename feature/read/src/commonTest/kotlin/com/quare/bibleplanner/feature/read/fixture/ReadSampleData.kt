@@ -3,8 +3,6 @@ package com.quare.bibleplanner.feature.read.fixture
 import com.quare.bibleplanner.core.model.book.BookId
 import com.quare.bibleplanner.core.model.book.ChapterRef
 import com.quare.bibleplanner.core.model.font.ReaderFont
-import com.quare.bibleplanner.core.verseannotations.domain.model.HighlightColor
-import com.quare.bibleplanner.core.verseannotations.domain.model.PresetHighlightColor
 import com.quare.bibleplanner.feature.read.domain.model.ReadNavigationSuggestionModel
 import com.quare.bibleplanner.feature.read.domain.model.ReadNavigationSuggestionsModel
 import com.quare.bibleplanner.feature.read.domain.model.ReaderFontSize
@@ -29,11 +27,6 @@ import software.quare.loadable.Loadable
  * wording a Portuguese user reads; only the layout is representative.
  */
 private const val CHAPTER = 1
-private val highlightsByVerse = mapOf(
-    1 to HighlightColor.Preset(PresetHighlightColor.YELLOW),
-    3 to HighlightColor.Preset(PresetHighlightColor.TEAL),
-    10 to HighlightColor.Preset(PresetHighlightColor.GREEN),
-)
 private val versionByLocale = mapOf(
     "en-US" to "WEB",
     "pt-BR" to "ACF",
@@ -105,15 +98,7 @@ private val versesByLocale = mapOf(
     ),
 )
 
-/**
- * [areVersesHighlighted] paints the three verses in [highlightsByVerse]. The README's highlights shot
- * now comes from :android:feature:read, which keeps its own copy of this fixture; the listing shot
- * leaves the chapter clean.
- */
-internal fun readUiState(
-    locale: String,
-    areVersesHighlighted: Boolean = false,
-): ReadUiState = ReadUiState(
+internal fun readUiState(locale: String): ReadUiState = ReadUiState(
     header = ReadHeaderUiModel(
         bookId = BookId.GEN,
         chapterNumber = CHAPTER,
@@ -143,7 +128,7 @@ internal fun readUiState(
                         heading = null,
                         text = text,
                         isSelected = false,
-                        highlightColor = highlightsByVerse[index + 1].takeIf { areVersesHighlighted },
+                        highlightColor = null,
                         isSaved = false,
                         noteMark = null,
                     )

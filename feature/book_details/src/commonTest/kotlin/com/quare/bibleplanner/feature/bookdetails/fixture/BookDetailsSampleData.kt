@@ -6,9 +6,8 @@ import com.quare.bibleplanner.core.model.book.BookId
 import com.quare.bibleplanner.feature.bookdetails.presentation.model.BookDetailsUiState
 
 /**
- * Psalms, half read, with the synopsis open. The book is picked for its 150 chapters: on the
- * landscape shot the grid fills its whole column, where a short book leaves the bottom half of the
- * tablet empty.
+ * Psalms, half read, with the synopsis open, for the shared screen's UI tests. The README shots
+ * render the native screen from a copy of this fixture in :android:feature:book_details.
  */
 private const val BOOK_CHAPTERS = 150
 private const val READ_CHAPTERS = 76
