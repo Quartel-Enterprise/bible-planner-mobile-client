@@ -7,7 +7,7 @@ import org.koin.core.module.Module
 import org.koin.dsl.module
 
 internal actual val platformDebugBuildModule: Module = module {
-    factory<IsDebugBuild> {
+    single<IsDebugBuild> {
         val context = androidContext()
         IsDebugBuild(context::isDebuggable)
     }

@@ -6,5 +6,5 @@ import org.koin.core.module.Module
 import org.koin.dsl.module
 
 internal actual val platformDebugBuildModule: Module = module {
-    factory<IsDebugBuild> { IsDebugBuild(::isDebugBuild) }
+    single<IsDebugBuild> { IsDebugBuild(::isDebugBuild) }
 }

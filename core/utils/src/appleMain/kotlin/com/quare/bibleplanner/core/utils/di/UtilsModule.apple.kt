@@ -8,5 +8,5 @@ import kotlin.native.Platform
 
 @OptIn(ExperimentalNativeApi::class)
 internal actual val platformDebugBuildModule: Module = module {
-    factory<IsDebugBuild> { IsDebugBuild { Platform.isDebugBinary } }
+    single<IsDebugBuild> { IsDebugBuild { Platform.isDebugBinary } }
 }
