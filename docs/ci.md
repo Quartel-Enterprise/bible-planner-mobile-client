@@ -369,10 +369,12 @@ new one joins without editing the workflow. `unit-tests` in `build-and-test` pas
   stops the Gradle and Kotlin daemons the assemble left behind (up to 12 GB of heap between them):
   with them resident, the emulator on the 16 GB runner died within a minute of starting in
   December 2026, and the runner hung until the job timed out, which uploads no log. The connected
-  run starts a fresh daemon whose heap stays small, since every task is up to date. A step after
-  the emulator's, which runs whatever happened, writes the free memory, the kernel's
+  run starts fresh daemons with their heaps capped (3 GB for Gradle, 1 GB for Kotlin), since every
+  task is up to date by then. A step after the emulator's, which runs unless the run was
+  cancelled, writes the free memory, the kernel's
   out-of-memory kills and the end of the connected run to the job's summary, which a hung job
-  still keeps, and kills any emulator left behind. The tests run with `--max-workers=1`, so one
+  still keeps, and kills any emulator left behind; the run's whole output is also uploaded with
+  the reports when the job fails. The tests run with `--max-workers=1`, so one
   module at a time drives the emulator and the log stays readable. The step has a 25-minute
   timeout, under the job's 45: a hung run then still uploads its reports.
 - **`ios`** runs the same modules on the iOS simulator of a `macos-latest` runner, which costs

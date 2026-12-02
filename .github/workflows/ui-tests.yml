@@ -141,12 +141,17 @@ jobs:
       # Kotlin daemon (4 GB) resident, and the emulator boots next to them on a 16 GB runner. On the
       # shard that compiles the most, the emulator then died within a minute of starting and the
       # runner hung until the job's timeout, which uploads no log. Stopping them leaves the connected
-      # run a fresh daemon, whose heap stays small since every task is up to date by then. CI only:
+      # run fresh daemons, whose heaps the emulator step caps (3 GB and 1 GB). CI only:
       # on a developer's machine, other builds share these daemons.
       - name: Free the build's memory before the emulator boots
         run: |
           ./gradlew --stop
           pkill -f KotlinCompileDaemon || true
+          # Unlike --stop, pkill returns before the daemon has exited and handed its memory back.
+          for _ in $(seq 30); do
+            pgrep -f KotlinCompileDaemon > /dev/null || break
+            sleep 1
+          done
           {
             echo '### Memory before the emulator boots'
             echo '```'
@@ -172,16 +177,18 @@ jobs:
           # otherwise installs and drives several test APKs on it at once, which interleaves the
           # log past the point of telling which module is stuck.
           # The output also goes to a file, for the next step's summary. The runner runs each script
-          # line with sh, which has no pipefail, hence bash.
+          # line with sh, which has no pipefail, hence bash. The connected run's daemons get small
+          # heaps: every task is up to date by then, and the emulator needs the memory.
           script: >-
             bash -o pipefail -c "./scripts/ui_test_shard.sh connected ${{ matrix.shard }} $SHARD_COUNT
-            --continue --max-workers=1 2>&1 | tee ui-tests-connected.log"
+            --continue --max-workers=1 '-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8'
+            -Pkotlin.daemon.jvmargs=-Xmx1g 2>&1 | tee ui-tests-connected.log"
 
       # A runner that hangs after the emulator step uploads no log for the job, but it keeps the
       # summary of every step that ended. So the memory left, the kernel's OOM kills and the end of
       # the connected run go there, and a leftover emulator is killed before the job ends.
       - name: Write the emulator run to the summary
-        if: always()
+        if: ${{ !cancelled() }}
         run: |
           {
             echo '### Memory after the emulator step'
@@ -204,7 +211,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: android-test-reports-shard-${{ matrix.shard }}
-          path: '**/build/reports/androidTests/**'
+          path: |
+            **/build/reports/androidTests/**
+            ui-tests-connected.log
 
   # The same modules on the iOS simulator. The runner is free on a public repository, and the
   # simulator is the only place where the Compose UI runs on Kotlin/Native and Skia as the iOS app does.
