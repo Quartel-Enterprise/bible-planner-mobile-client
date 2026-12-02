@@ -10,6 +10,7 @@ import platform.AppKit.NSDeviceRGBColorSpace
 import platform.AppKit.NSGraphicsContext
 import platform.AppKit.NSImage
 import platform.AppKit.NSImageCompressionFactor
+import platform.AppKit.representationUsingType
 import platform.CoreGraphics.CGContextRef
 import platform.CoreGraphics.CGContextRotateCTM
 import platform.CoreGraphics.CGContextScaleCTM
