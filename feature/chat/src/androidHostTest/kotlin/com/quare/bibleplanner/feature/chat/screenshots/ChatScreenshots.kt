@@ -15,21 +15,22 @@ import org.junit.Test
 private const val BACKGROUND = 0xFF141C3D
 
 /**
- * One subclass per form factor. The Play ones render the screen here, under Robolectric; the Apple
- * ones pass [appleSlot] and frame the PNG ChatAppleScreenshotCaptures rendered on the iOS
- * simulator, so the App Store shows the screen as iOS draws it.
+ * The App Store's chat shot, one subclass per form factor: each frames the PNG
+ * ChatAppleScreenshotCaptures rendered on the iOS simulator, so the App Store shows the screen as
+ * iOS draws it. The Play shots come from the native Android screen, in :android:feature:chat.
  */
 internal abstract class ChatScreenshots(
     private val outputSubdir: String? = null,
-    private val appleSlot: AppleScreenshotSlot? = null,
+    private val appleSlot: AppleScreenshotSlot,
     formFactor: FormFactor,
     canvas: ScreenshotCanvas? = null,
 ) : StoreScreenshotsTest(
         formFactor = formFactor,
         canvas = canvas,
         // An iOS capture already leaves the status bar's room itself and fills the whole screen.
-        style = ScreenshotStyle(edgeToEdge = appleSlot != null),
+        style = ScreenshotStyle(edgeToEdge = true),
     ) {
+    // Keep in sync with the Play copy in :android:feature:chat (test ChatScreenshots): the two listings show the same slot.
     private val bannerCopy = mapOf(
         "en-US" to (
             "Ask anything about today's reading" to
@@ -56,27 +57,14 @@ internal abstract class ChatScreenshots(
             subdir = outputSubdir,
             fileName = CHAT_SCREENSHOT,
         ) {
-            if (appleSlot == null) {
-                ChatScreenshotContent(
-                    locale = locale,
-                    statusBarHeight = 0.dp,
-                )
-            } else {
-                AppleScreenshotImage(
-                    slot = appleSlot,
-                    locale = locale,
-                    fileName = CHAT_SCREENSHOT,
-                )
-            }
+            AppleScreenshotImage(
+                slot = appleSlot,
+                locale = locale,
+                fileName = CHAT_SCREENSHOT,
+            )
         }
     }
 }
-
-internal class PhoneChatScreenshots : ChatScreenshots(formFactor = FormFactor.Phone)
-
-internal class Tablet7ChatScreenshots : ChatScreenshots(formFactor = FormFactor.Tablet7)
-
-internal class Tablet10ChatScreenshots : ChatScreenshots(formFactor = FormFactor.Tablet10)
 
 internal class IPhone65ChatScreenshots :
     ChatScreenshots(
