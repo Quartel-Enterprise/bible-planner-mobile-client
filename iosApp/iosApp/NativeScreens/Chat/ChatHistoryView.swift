@@ -20,7 +20,7 @@ struct ChatHistoryView: View {
                     prompt: Text(strings.text("search_conversations"))
                 )
                 .navigationTitle(strings.text("conversations"))
-                .navigationBarTitleDisplayMode(.inline)
+                .inlineNavigationTitle()
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(strings.text("close")) {
@@ -72,7 +72,7 @@ struct ChatHistoryView: View {
                     }
                 }
             }
-            .listStyle(.insetGrouped)
+            .groupedList()
         } else if history.hasConversations {
             ContentUnavailableView(strings.text("no_conversations_found"), systemImage: "magnifyingglass")
         } else {

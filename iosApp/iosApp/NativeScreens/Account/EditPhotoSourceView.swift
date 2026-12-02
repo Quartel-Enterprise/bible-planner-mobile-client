@@ -2,7 +2,11 @@ import Observation
 import PhotosUI
 import Shared
 import SwiftUI
+#if os(iOS)
 import UIKit
+#else
+import AppKit
+#endif
 import UniformTypeIdentifiers
 
 /// What differs between the two screens over the profile photo ViewModel, passed in as the shared entries pass their
@@ -16,7 +20,7 @@ struct PhotoScreenStrategy {
     let openCrop: (_ action: ProfilePhotoUiActionOpenCrop, _ exit: RouteExit) -> Void
     let onPhotoChanged: (_ exit: RouteExit) -> Void
     /// Shows a message that outlives the screen, given the screen's own controller; nil shows it in the screen.
-    let showClosingMessage: ((_ text: String, _ screen: UIViewController?) -> Void)?
+    let showClosingMessage: ((_ text: String, _ screen: PlatformViewController?) -> Void)?
 
     static let photoSource = PhotoScreenStrategy(
         route: EditPhotoSourceNavRoute.shared,
@@ -54,7 +58,7 @@ final class EditPhotoSourceScreenModel {
     @ObservationIgnored private var isPickerOnScreen = false
     @ObservationIgnored private var pendingMessage: EditProfileMessageKind? = nil
     /// The dialog's or sheet's own controller, which a message sent as it closes doesn't count as covering the root.
-    @ObservationIgnored weak var screenController: UIViewController?
+    @ObservationIgnored weak var screenController: PlatformViewController?
     @ObservationIgnored private let routeExit = RouteExit()
     @ObservationIgnored private let strategy: PhotoScreenStrategy
 
@@ -80,9 +84,23 @@ final class EditPhotoSourceScreenModel {
         state.flatMap { NativeLoadable.shared.valueOrNull(loadable: $0.profile) as? UserProfile }
     }
 
-    /// The ViewModel offers the camera on every phone; a device without one (the simulator) hides it.
+    /// The ViewModel offers the camera on every phone; a device without one (the simulator, a Mac) hides it.
     var isCameraOffered: Bool {
+        #if os(iOS)
         (state?.isCameraAvailable ?? false) && UIImagePickerController.isSourceTypeAvailable(.camera)
+        #else
+        false
+        #endif
+    }
+
+    /// A picked photo goes to the crop screen, which the Mac can't decode yet (`AvatarImageCropper`), so the Mac only
+    /// offers the account provider's photo and removing it.
+    var isGalleryOffered: Bool {
+        #if os(iOS)
+        true
+        #else
+        false
+        #endif
     }
 
     /// Whether the message's alert shows; the alert's own dismissal clears it.
@@ -110,6 +128,7 @@ final class EditPhotoSourceScreenModel {
         }
     }
 
+    #if os(iOS)
     func receiveCameraPhoto(_ image: UIImage?) {
         isCameraShown = false
         guard let image else { return }
@@ -118,6 +137,7 @@ final class EditPhotoSourceScreenModel {
             DispatchQueue.main.async { self?.sendPicked(url) }
         }
     }
+    #endif
 
     /// A picker finished sliding away: the message that came while it moved can show now.
     func pickerDidDismiss() {
@@ -191,8 +211,10 @@ struct EditPhotoSourceView: View {
                         model.send(ProfilePhotoUiEventOnUseProviderPhotoClick.shared)
                     }
                 }
-                sourceButton(strings.text("edit_profile_photo_gallery"), systemImage: "photo.on.rectangle") {
-                    model.send(ProfilePhotoUiEventOnPickFromGalleryClick.shared)
+                if model.isGalleryOffered {
+                    sourceButton(strings.text("edit_profile_photo_gallery"), systemImage: "photo.on.rectangle") {
+                        model.send(ProfilePhotoUiEventOnPickFromGalleryClick.shared)
+                    }
                 }
                 if model.isCameraOffered {
                     sourceButton(strings.text("edit_profile_photo_camera"), systemImage: "camera") {
@@ -241,10 +263,12 @@ private struct ProfilePhotoPickers: ViewModifier {
                 PhotoLibraryPicker(onFinish: model.receiveLibraryPhoto)
                     .ignoresSafeArea()
             }
+            #if os(iOS)
             .fullScreenCover(isPresented: $model.isCameraShown, onDismiss: model.pickerDidDismiss) {
                 CameraPicker(onFinish: model.receiveCameraPhoto)
                     .ignoresSafeArea()
             }
+            #endif
             // Waits for the screen to be on screen: a message from the crop screen arrives as it slides back in.
             .dialogAlert(model.message.map(strings.editProfileMessage) ?? "", isPresented: $model.isMessageShown) {
                 Button(strings.text("ok"), role: .cancel) {}
@@ -256,38 +280,59 @@ private struct ProfilePhotoPickers: ViewModifier {
     }
 }
 
-/// The system photo picker for one image, returning its item provider or nil when cancelled.
+// The system photo picker for one image, returning its item provider or nil when cancelled.
+#if os(iOS)
 struct PhotoLibraryPicker: UIViewControllerRepresentable {
     let onFinish: (NSItemProvider?) -> Void
 
     func makeUIViewController(context: Context) -> PHPickerViewController {
-        var configuration = PHPickerConfiguration()
-        configuration.filter = .images
-        configuration.selectionLimit = 1
-        let picker = PHPickerViewController(configuration: configuration)
-        picker.delegate = context.coordinator
-        return picker
+        PhotoLibraryPickerCoordinator.makePicker(delegate: context.coordinator)
     }
 
     func updateUIViewController(_ uiViewController: PHPickerViewController, context: Context) {}
 
-    func makeCoordinator() -> Coordinator {
-        Coordinator(onFinish: onFinish)
+    func makeCoordinator() -> PhotoLibraryPickerCoordinator {
+        PhotoLibraryPickerCoordinator(onFinish: onFinish)
+    }
+}
+#else
+struct PhotoLibraryPicker: NSViewControllerRepresentable {
+    let onFinish: (NSItemProvider?) -> Void
+
+    func makeNSViewController(context: Context) -> PHPickerViewController {
+        PhotoLibraryPickerCoordinator.makePicker(delegate: context.coordinator)
     }
 
-    final class Coordinator: NSObject, PHPickerViewControllerDelegate {
-        private let onFinish: (NSItemProvider?) -> Void
+    func updateNSViewController(_ nsViewController: PHPickerViewController, context: Context) {}
 
-        init(onFinish: @escaping (NSItemProvider?) -> Void) {
-            self.onFinish = onFinish
-        }
+    func makeCoordinator() -> PhotoLibraryPickerCoordinator {
+        PhotoLibraryPickerCoordinator(onFinish: onFinish)
+    }
+}
+#endif
 
-        func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
-            onFinish(results.first?.itemProvider)
-        }
+final class PhotoLibraryPickerCoordinator: NSObject, PHPickerViewControllerDelegate {
+    private let onFinish: (NSItemProvider?) -> Void
+
+    init(onFinish: @escaping (NSItemProvider?) -> Void) {
+        self.onFinish = onFinish
+    }
+
+    static func makePicker(delegate: PhotoLibraryPickerCoordinator) -> PHPickerViewController {
+        var configuration = PHPickerConfiguration()
+        configuration.filter = .images
+        configuration.selectionLimit = 1
+        let picker = PHPickerViewController(configuration: configuration)
+        picker.delegate = delegate
+        return picker
+    }
+
+    func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
+        onFinish(results.first?.itemProvider)
     }
 }
 
+#if os(iOS)
 /// The system camera, front-facing like the shared screen's, returning the photo or nil when cancelled.
 struct CameraPicker: UIViewControllerRepresentable {
     let onFinish: (UIImage?) -> Void
@@ -328,6 +373,8 @@ struct CameraPicker: UIViewControllerRepresentable {
     }
 }
 
+#endif
+
 /// Writes a picked photo to a temporary JPEG the crop screen and the share composer can read: upright, and no larger
 /// than the crop screen decodes, so an HEIC or a rotated camera photo reads the same as on the other platforms.
 enum PickedPhotoFile {
@@ -336,26 +383,71 @@ enum PickedPhotoFile {
     private static let jpegQuality: CGFloat = 0.9
 
     static func write(data: Data) -> URL? {
-        if let image = UIImage(data: data), let url = write(image: image) {
+        if let image = PlatformImage(data: data), let url = write(image: image) {
             return url
         }
         // Not an image UIKit reads: the shared screens report it as unreadable.
         return save(data)
     }
 
-    static func write(image: UIImage) -> URL? {
-        let longestSide = max(image.size.width, image.size.height)
+    static func write(image: PlatformImage) -> URL? {
+        let pixels = pixelSize(of: image)
+        let longestSide = max(pixels.width, pixels.height)
         guard longestSide > 0 else { return nil }
         let scale = min(1, maxDimension / longestSide)
-        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        let size = CGSize(width: pixels.width * scale, height: pixels.height * scale)
+        return jpegData(of: image, size: size).flatMap(save)
+    }
+
+    /// The photo's size in pixels. A UIImage read from data has a scale of 1, so its size is in pixels already; an
+    /// NSImage's size is in points from the file's resolution (a 144 dpi photo reads at half its pixels).
+    private static func pixelSize(of image: PlatformImage) -> CGSize {
+        #if os(iOS)
+        return image.size
+        #else
+        var largest = CGSize.zero
+        for representation in image.representations {
+            let width = CGFloat(representation.pixelsWide)
+            let height = CGFloat(representation.pixelsHigh)
+            if width * height > largest.width * largest.height {
+                largest = CGSize(width: width, height: height)
+            }
+        }
+        return largest.width > 0 && largest.height > 0 ? largest : image.size
+        #endif
+    }
+
+    #if os(iOS)
+    private static func jpegData(of image: UIImage, size: CGSize) -> Data? {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         // Drawing applies the photo's orientation, so the pixels come out upright.
         let upright = UIGraphicsImageRenderer(size: size, format: format).image { _ in
             image.draw(in: CGRect(origin: .zero, size: size))
         }
-        return upright.jpegData(compressionQuality: jpegQuality).flatMap(save)
+        return upright.jpegData(compressionQuality: jpegQuality)
     }
+    #else
+    private static func jpegData(of image: NSImage, size: CGSize) -> Data? {
+        guard let bitmap = NSBitmapImageRep(
+            bitmapDataPlanes: nil,
+            pixelsWide: Int(size.width),
+            pixelsHigh: Int(size.height),
+            bitsPerSample: 8,
+            samplesPerPixel: 4,
+            hasAlpha: true,
+            isPlanar: false,
+            colorSpaceName: .deviceRGB,
+            bytesPerRow: 0,
+            bitsPerPixel: 0
+        ) else { return nil }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
+        image.draw(in: CGRect(origin: .zero, size: size))
+        NSGraphicsContext.restoreGraphicsState()
+        return bitmap.representation(using: .jpeg, properties: [.compressionFactor: jpegQuality])
+    }
+    #endif
 
     private static let filePrefix = "profile-photo-"
 

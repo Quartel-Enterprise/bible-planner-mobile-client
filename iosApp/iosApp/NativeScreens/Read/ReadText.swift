@@ -1,6 +1,5 @@
 import Shared
 import SwiftUI
-import UIKit
 
 /// Maps the reader's state to text in the in-app language.
 struct ReadText: Equatable, LocalizedStringTable {
@@ -43,15 +42,15 @@ struct ReadTextStyle: Equatable {
     let design: Font.Design
     let faces: ReaderFaces
     /// The space SwiftUI adds between lines to reach `lineHeight`; measured once here, since every verse row reads it
-    /// on each render and measuring builds a `UIFont`.
+    /// on each render and measuring builds a `PlatformFont`.
     let lineSpacing: CGFloat
 
     init(fontSize: CGFloat, design: Font.Design, faces: ReaderFaces) {
         self.fontSize = fontSize
         self.design = design
         self.faces = faces
-        let font = faces.textPostScriptName.flatMap { UIFont(name: $0, size: fontSize) }
-            ?? UIFont.systemFont(ofSize: fontSize)
+        let font = faces.textPostScriptName.flatMap { PlatformFont(name: $0, size: fontSize) }
+            ?? PlatformFont.systemFont(ofSize: fontSize)
         lineSpacing = max(0, fontSize * Self.lineHeightRatio - font.lineHeight)
     }
 

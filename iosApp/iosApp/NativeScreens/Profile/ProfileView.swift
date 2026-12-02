@@ -74,7 +74,7 @@ private struct ProfileList: View {
                 ProfileLegalFooter(state: state, strings: strings, onSelect: model.select)
             }
         }
-        .listStyle(.insetGrouped)
+        .groupedList()
         .contentMargins(.horizontal, max((contentWidth - regularContentMaxWidth) / 2, 0), for: .scrollContent)
         .onGeometryChange(for: CGFloat.self) { geometry in
             geometry.size.width

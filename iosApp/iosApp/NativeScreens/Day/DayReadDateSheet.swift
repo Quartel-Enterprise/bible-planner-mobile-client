@@ -38,7 +38,7 @@ struct DayReadDateSheet: View {
                 .padding(.horizontal)
                 .frame(maxHeight: .infinity, alignment: .top)
                 .navigationTitle(strings.text(picker == .date ? "completed_date" : "select_time"))
-                .navigationBarTitleDisplayMode(.inline)
+                .inlineNavigationTitle()
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(strings.text("cancel")) {
@@ -67,7 +67,11 @@ struct DayReadDateSheet: View {
             .datePickerStyle(.graphical)
         case .time:
             DatePicker(strings.text("select_time"), selection: $time, displayedComponents: .hourAndMinute)
+                #if os(iOS)
                 .datePickerStyle(.wheel)
+                #else
+                .datePickerStyle(.stepperField)
+                #endif
                 .labelsHidden()
         }
     }

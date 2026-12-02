@@ -1,7 +1,6 @@
 import Observation
 import Shared
 import SwiftUI
-import UIKit
 
 /// Keeps the contact support ViewModel for the sheet's lifetime and follows its state and actions.
 @Observable
@@ -38,9 +37,9 @@ final class ContactSupportScreenModel {
     private func handle(_ action: ContactSupportUiAction) {
         if let openLink = action as? ContactSupportUiActionOpenLink {
             guard let url = URL(string: openLink.url) else { return }
-            UIApplication.shared.open(url)
+            PlatformActions.open(url)
         } else if let copy = action as? ContactSupportUiActionCopy {
-            UIPasteboard.general.string = copy.text
+            PlatformActions.copy(copy.text)
         } else if action is ContactSupportUiActionNotifyEmailCopied {
             emailCopiedCount += 1
         }

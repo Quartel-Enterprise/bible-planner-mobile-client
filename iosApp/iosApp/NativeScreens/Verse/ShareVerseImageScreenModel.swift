@@ -1,7 +1,6 @@
 import Observation
 import Shared
 import SwiftUI
-import UIKit
 import UniformTypeIdentifiers
 
 /// A message the composer shows over itself, as the Compose composer shows a snackbar in its sheet.
@@ -19,8 +18,8 @@ final class ShareVerseImageScreenModel {
 
     private(set) var state: ShareVerseUiState? = nil
     /// The photo background decoded once, for the card and its swatch.
-    private(set) var photo: UIImage? = nil
-    private(set) var logo: UIImage? = nil
+    private(set) var photo: PlatformImage? = nil
+    private(set) var logo: PlatformImage? = nil
     /// Each share card font's PostScript name once registered, by `ShareCardFont` name.
     private(set) var fontPostScriptNames: [String: String] = [:]
     private(set) var message: ShareImageMessage? = nil
@@ -76,7 +75,7 @@ final class ShareVerseImageScreenModel {
         )
         let renderer = ImageRenderer(content: card)
         renderer.scale = scale
-        guard let data = renderer.uiImage?.pngData() else { return }
+        guard let data = renderer.pngData else { return }
         send(toEvent(NativeBytes.shared.toByteArray(data: data)))
     }
 
@@ -106,7 +105,7 @@ final class ShareVerseImageScreenModel {
             await loadFont(selectedName)
         }
         if let data = try? await NativeShareCard.shared.loadLogo() {
-            logo = UIImage(data: data)
+            logo = PlatformImage(data: data)
         }
         for name in names where name != selectedName {
             await loadFont(name)
@@ -135,7 +134,7 @@ final class ShareVerseImageScreenModel {
         switch action {
         case let share as ShareVerseUiActionShareImage:
             // The shared share sheet the Compose composer opens, over the topmost controller (this sheet).
-            ShareUtils_iosKt.shareContent(message: share.content.shareText, imageBytes: share.imageBytes)
+            PlatformActions.share(message: share.content.shareText, imageBytes: share.imageBytes)
         case let save as ShareVerseUiActionSaveImage:
             saveToPhotos(save)
         case is ShareVerseUiActionLaunchPhotoPicker:
@@ -150,6 +149,10 @@ final class ShareVerseImageScreenModel {
 
     /// Saves through the same FileKit gallery save as the Compose composer, with the ViewModel's file name.
     private func saveToPhotos(_ save: ShareVerseUiActionSaveImage) {
+        #if os(macOS)
+        // `ShareImageGallery` is iOS-only Kotlin; the macOS image saver reports a failure too (`ImageSaver.macos`).
+        show(.saveFailed)
+        #else
         Task { @MainActor [weak self] in
             let result = try? await ShareImageGallery.shared.save(imageBytes: save.imageBytes, fileName: save.fileName)
             // A cancelled save says nothing, as in Compose.
@@ -159,6 +162,7 @@ final class ShareVerseImageScreenModel {
                 self?.show(.saveFailed)
             }
         }
+        #endif
     }
 
     private func show(_ message: ShareImageMessage) {

@@ -1,7 +1,6 @@
 import Observation
 import Shared
 import SwiftUI
-import UIKit
 
 /// Keeps the annotations ViewModel for the screen's lifetime, follows its state and actions, and owns the search text.
 @Observable
@@ -69,16 +68,13 @@ final class AnnotationsScreenModel {
 /// Hosts the SwiftUI annotations in place of the shared Annotations entry; Compose disposes it when the entry leaves
 /// the back stack.
 final class SwiftUIAnnotationsScreen: NativeScreen {
-    let viewController: UIViewController
+    let viewController: PlatformViewController
     private let model: AnnotationsScreenModel
 
     init() {
         let model = AnnotationsScreenModel()
         self.model = model
-        let hostingController = UIHostingController(rootView: AnnotationsView(model: model))
-        // A SwiftUI NavigationStack inside the Compose interop view gets a zero leading layout margin,
-        // which pins the title to the screen edge; a UIKit navigation controller does not.
-        viewController = UINavigationController(rootViewController: hostingController)
+        viewController = makePageController(rootView: AnnotationsView(model: model))
     }
 
     func dispose() {

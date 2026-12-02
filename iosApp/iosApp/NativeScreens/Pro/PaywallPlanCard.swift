@@ -39,11 +39,11 @@ struct PaywallPlanCard: View {
                 }
             }
             .padding(16)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: cornerRadius))
+            .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: cornerRadius))
             .overlay(
                 RoundedRectangle(cornerRadius: cornerRadius)
                     .strokeBorder(
-                        plan.isSelected ? Color.accentColor : Color(.separator),
+                        plan.isSelected ? Color.accentColor : Color(uiColor: .separator),
                         lineWidth: plan.isSelected ? 2 : 1
                     )
             )

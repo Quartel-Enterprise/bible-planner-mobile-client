@@ -78,7 +78,7 @@ struct PendingBibleUpdatesView: View {
                 }
             }
             .navigationTitle(strings.text(items.count > 1 ? "updates_available" : "update_available"))
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(strings.text("cancel"), action: model.dismiss)

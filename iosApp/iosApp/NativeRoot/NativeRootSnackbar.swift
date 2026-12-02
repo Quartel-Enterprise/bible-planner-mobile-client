@@ -1,7 +1,11 @@
 import Observation
 import Shared
 import SwiftUI
+#if os(iOS)
 import UIKit
+#else
+import AppKit
+#endif
 
 /// The root's snackbar: shows the messages every screen sends to `AppSnackbarController` one at a time, each for a few
 /// seconds, as the Compose root's `SnackbarHost` does. It tells the root whether its view is hosted and how tall it is,
@@ -73,7 +77,12 @@ final class NativeRootSnackbarModel {
         onLayoutChange?()
         shown = Shown(id: nextId, text: message.text, isDismissible: message.isDismissible)
         AccessibilityNotification.Announcement(message.text).post()
-        let duration = UIAccessibility.isVoiceOverRunning ? Self.voiceOverDuration : Self.duration
+        #if os(iOS)
+        let isVoiceOverRunning = UIAccessibility.isVoiceOverRunning
+        #else
+        let isVoiceOverRunning = NSWorkspace.shared.isVoiceOverEnabled
+        #endif
+        let duration = isVoiceOverRunning ? Self.voiceOverDuration : Self.duration
         timer = Task { @MainActor [weak self] in
             try? await Task.sleep(for: duration)
             guard !Task.isCancelled else { return }

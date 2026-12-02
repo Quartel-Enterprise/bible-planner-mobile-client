@@ -93,7 +93,7 @@ struct VerseNoteView: View {
                 }
             }
             .navigationTitle(strings.text(model.state?.isExisting == true ? "edit_title" : "title"))
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(strings.text("delete_cancel")) {

@@ -1,7 +1,6 @@
 import Observation
 import Shared
 import SwiftUI
-import UIKit
 
 /// Keeps the selection panel's ViewModel for the panel's lifetime, follows its state, acts on its copy actions, and
 /// tells the Compose entry around the panel how tall it is on narrow screens.
@@ -54,7 +53,7 @@ final class VerseSelectionScreenModel {
     @MainActor
     private static func perform(_ action: any VerseSelectionUiAction) {
         if let copy = action as? VerseSelectionUiActionCopyToClipboard {
-            UIPasteboard.general.string = copy.text
+            PlatformActions.copy(copy.text)
         } else if action is VerseSelectionUiActionNotifyCopied {
             // The root's snackbar, as the Compose panel shows it.
             let strings = VerseText(localization: NativeLocalization.current())
@@ -65,15 +64,17 @@ final class VerseSelectionScreenModel {
 
 /// Hosts the SwiftUI selection panel in place of the shared one; Compose disposes it when the panel's route is gone.
 final class SwiftUIVerseSelectionScreen: NativeVerseSelectionScreen {
-    let viewController: UIViewController
+    let viewController: PlatformViewController
     private let model: VerseSelectionScreenModel
 
     init(host: NativeVerseSelectionHost) {
         let model = VerseSelectionScreenModel(host: host)
         self.model = model
-        let hostingController = UIHostingController(rootView: VerseSelectionView(model: model))
-        // The reader shows around the panel's rounded top on narrow screens.
+        let hostingController = PlatformHostingController(rootView: VerseSelectionView(model: model))
+        // The reader shows around the panel's rounded top on narrow screens; an AppKit hosting view is clear already.
+        #if os(iOS)
         hostingController.view.backgroundColor = .clear
+        #endif
         viewController = hostingController
     }
 

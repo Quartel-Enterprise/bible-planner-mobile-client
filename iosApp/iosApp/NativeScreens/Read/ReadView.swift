@@ -91,7 +91,7 @@ private struct ReadContent: View {
                 .animation(.snappy, value: model.dayCompletionBanner.map { ObjectIdentifier($0) })
             }
             .navigationTitle(isTitleShown ? visibleChapterTitle : "")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar { toolbarContent }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 ReadBottomStack(
@@ -311,7 +311,7 @@ private struct ReadContent: View {
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
+        ToolbarItem(placement: .leadingBar) {
             Button {
                 model.send(ReadUiEventOnArrowBackClick.shared)
             } label: {
@@ -319,7 +319,7 @@ private struct ReadContent: View {
             }
             .accessibilityLabel(strings.text("back"))
         }
-        ToolbarItemGroup(placement: .topBarTrailing) {
+        ToolbarItemGroup(placement: .trailingBar) {
             // Laid out wide, the listen button moves up here, for the chapter at the top of the text.
             if model.isWide {
                 ReadToolbarListenButton(model: model, chapter: visibleChapter, strings: listeningStrings)

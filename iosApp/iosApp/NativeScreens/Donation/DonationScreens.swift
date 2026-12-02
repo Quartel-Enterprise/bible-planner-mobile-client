@@ -1,5 +1,4 @@
 import Shared
-import UIKit
 
 /// Builds the donation sheet and the PIX QR code sheet, each with the model that keeps its ViewModel.
 enum DonationScreens {
@@ -49,9 +48,9 @@ enum DonationScreens {
     @MainActor
     private static func perform(_ action: any DonationUiAction) {
         if let copy = action as? DonationUiActionCopy {
-            UIPasteboard.general.string = copy.text
+            PlatformActions.copy(copy.text)
         } else if let openUrl = action as? DonationUiActionOpenUrl, let url = URL(string: openUrl.url) {
-            UIApplication.shared.open(url)
+            PlatformActions.open(url)
         }
     }
 }

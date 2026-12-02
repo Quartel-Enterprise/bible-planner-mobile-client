@@ -197,7 +197,7 @@ private struct DayStudyTabsView: View {
         .padding(.horizontal, 18)
         .padding(.vertical, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
     }
 
     private var context: some View {
@@ -221,7 +221,7 @@ private struct DayStudyTabsView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 14)
-                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+                .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
                 .padding(.top, 4)
             }
         }
@@ -288,7 +288,7 @@ private struct DayStudyTabsView: View {
                 }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 11)
-                .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 12))
+                .background(Color(uiColor: .systemBackground), in: RoundedRectangle(cornerRadius: 12))
                 Label(strings.text("day_chat_entry_hint"), systemImage: "bolt.fill")
                     .font(.caption)
             }

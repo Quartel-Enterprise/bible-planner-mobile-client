@@ -1,6 +1,10 @@
 import Shared
 import SwiftUI
+#if os(iOS)
 import UIKit
+#else
+import AppKit
+#endif
 
 /// Draws the shared back stack without Compose: each page of `NativeRootState` in a navigation stack, the main route
 /// as the tab bar, and the sheet and dialog routes presented over them by their own `NativeSheetScreen`s.
@@ -12,18 +16,26 @@ import UIKit
 /// The shared `AppBackStack` stays the source of truth: the stack only follows its state, and a back swipe that pops
 /// a page tells `NativeRootNavigation`, whose next state then matches the stack again. Each screen keeps its
 /// ViewModel until its entry leaves the back stack, as the Compose entry's `ViewModelStore` does.
-final class NativeRootController: UIViewController, UINavigationControllerDelegate, UIGestureRecognizerDelegate {
+///
+/// On the Mac the page on top of the stack fills the window, without a push animation, and there is no back swipe:
+/// each screen's back button, or the app's Back command (Command-[), goes back.
+final class NativeRootController: PlatformViewController {
     private let screenFactory: SwiftUINativeScreenFactory
     private let navigation: NativeRootNavigation
     private let session = NativeAppSession()
+    #if os(iOS)
     private let stack = UINavigationController()
+    #else
+    /// Holds the view of the page on top, under the overlays.
+    private let pagesView = FlippedView()
+    #endif
     private var overlays: NativeRootOverlays?
     private let snackbar = NativeRootSnackbarModel()
-    private var snackbarController: UIViewController?
+    private var snackbarController: PlatformViewController?
     /// Built with the main page, so a root torn down before its first page never builds the main ViewModel nor
     /// tracks a tab.
     private var tabsModel: NativeRootTabsModel?
-    private var tabsController: UIViewController?
+    private var tabsController: PlatformViewController?
     private var watches: [any Watch] = []
     private var records: [ObjectIdentifier: RootEntryRecord] = [:]
     /// The pages the stack shows, in order; a back swipe leaves the stack with fewer than these.
@@ -48,8 +60,15 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
         fatalError("init(coder:) is not supported")
     }
 
+    #if os(macOS)
+    override func loadView() {
+        view = FlippedView()
+    }
+    #endif
+
     override func viewDidLoad() {
         super.viewDidLoad()
+        #if os(iOS)
         view.backgroundColor = .systemBackground
         stack.setNavigationBarHidden(true, animated: false)
         stack.delegate = self
@@ -60,6 +79,11 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
         stack.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(stack.view)
         stack.didMove(toParent: self)
+        #else
+        pagesView.frame = view.bounds
+        pagesView.autoresizingMask = [.width, .height]
+        view.addSubview(pagesView)
+        #endif
         addOverlays()
         observeLifecycle()
         watches = [
@@ -78,8 +102,29 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
         }
     }
 
+    #if os(iOS)
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        didAppear()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        didLayout()
+    }
+    #else
+    override func viewDidAppear() {
+        super.viewDidAppear()
+        didAppear()
+    }
+
+    override func viewDidLayout() {
+        super.viewDidLayout()
+        didLayout()
+    }
+    #endif
+
+    private func didAppear() {
         applyTheme()
         if !hasForegrounded {
             hasForegrounded = true
@@ -87,8 +132,7 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
         }
     }
 
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
+    private func didLayout() {
         // RootAppNavDisplay's rule: wider than 700 points once the horizontal safe area is left out.
         let width = view.bounds.width - view.safeAreaInsets.left - view.safeAreaInsets.right
         let isWide = width > 700
@@ -140,7 +184,7 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
         entries.forEach { entry in _ = record(for: entry, isWide: state.isWide) }
         renderPages(state)
         // The page on top decides how high the snackbar and the card sit.
-        view.setNeedsLayout()
+        view.invalidateLayout()
         // After the pages, so a leaving page waits for their transition, and before the overlays, so a sheet that
         // replaces another one is presented once the leaving one started sliding away, not over it, where the leaving
         // sheet's dismissal (from its presenting controller) would take the new one with it.
@@ -152,7 +196,7 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
         let id = ObjectIdentifier(entry)
         if let record = records[id] { return record }
         let record = RootEntryRecord(entry: entry, isWide: isWide)
-        record.onBottomOverlayHeightChange = { [weak self] in self?.view.setNeedsLayout() }
+        record.onBottomOverlayHeightChange = { [weak self] in self?.view.invalidateLayout() }
         if record.screen == nil, !entry.isMain {
             dlog("No SwiftUI screen for \(entry.routeName) yet", tag: "NATIVE_ROOT")
         }
@@ -175,10 +219,8 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
             // Its dispose also dismisses the sheet, which slides away on its own.
             sheet.dispose()
         case let player as NativeListeningPlayerScreen:
-            player.dismissSheet {
-                player.viewController.willMove(toParent: nil)
-                player.viewController.view.removeFromSuperview()
-                player.viewController.removeFromParent()
+            player.dismissSheet { [weak self] in
+                self?.unembed(player.viewController)
                 player.dispose()
             }
         default:
@@ -202,6 +244,11 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
             )
             newPages.append(pageController)
         }
+        show(newPages)
+    }
+
+    #if os(iOS)
+    private func show(_ newPages: [NativeRootPageController]) {
         let isUnchanged = newPages.count == stack.viewControllers.count &&
             zip(newPages, stack.viewControllers).allSatisfy { $0 === $1 }
         pages = newPages
@@ -220,25 +267,43 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
         }
     }
 
-    private func makeTabsController() -> UIViewController {
+    #else
+    /// Only the page on top is in the window, so only its screens hand their title and toolbar to the window.
+    private func show(_ newPages: [NativeRootPageController]) {
+        let previousTop = pages.last
+        pages = newPages
+        let top = newPages.last
+        guard top !== previousTop else { return }
+        if let previousTop, previousTop.parent === self {
+            unembed(previousTop)
+        }
+        guard let top else { return }
+        top.view.frame = pagesView.bounds
+        top.view.autoresizingMask = [.width, .height]
+        embed(top, in: pagesView)
+        disposeLeavingRecordsIfSettled()
+    }
+    #endif
+
+    private func makeTabsController() -> PlatformViewController {
         if let tabsController { return tabsController }
         let model = NativeRootTabsModel(screenFactory: screenFactory) { [weak self] tab in
             self?.navigation.onTabSelected(tab: tab.destination)
         }
-        model.onBottomInsetChange = { [weak self] in self?.view.setNeedsLayout() }
-        let controller = UIHostingController(rootView: NativeRootTabsView(model: model))
+        model.onBottomInsetChange = { [weak self] in self?.view.invalidateLayout() }
+        let controller = PlatformHostingController(rootView: NativeRootTabsView(model: model))
         tabsModel = model
         tabsController = controller
         return controller
     }
 
     private func makePage(main: RootEntryRecord) -> NativeRootPageController {
-        let content: UIViewController?
+        let content: PlatformViewController?
         if main.entry.isMain {
             content = makeTabsController()
         } else if main.screen == nil {
             let entry = main.entry
-            content = UIHostingController(rootView: UnsupportedRouteView(close: entry.popRoute))
+            content = PlatformHostingController(rootView: UnsupportedRouteView(close: entry.popRoute))
         } else {
             content = nil
         }
@@ -267,11 +332,11 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
                 let controller = player.viewController
                 if controller.parent == nil {
                     // It presents its sheet once its view is on screen, unless asked to step aside first.
-                    addChild(controller)
                     controller.view.frame = CGRect(x: 0, y: 0, width: 1, height: 1)
+                    #if os(iOS)
                     controller.view.isUserInteractionEnabled = false
-                    view.addSubview(controller.view)
-                    controller.didMove(toParent: self)
+                    #endif
+                    embed(controller)
                     record.isSheetPresented = true
                 }
                 // Steps aside under a page pushed over it and comes back, as `SheetExitAnimationEffect` has it.
@@ -289,7 +354,9 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
     }
 
     private func disposeLeavingRecordsIfSettled() {
+        #if os(iOS)
         guard stack.transitionCoordinator == nil else { return }
+        #endif
         let leaving = leavingRecords
         leavingRecords = []
         leaving.forEach { $0.screen?.dispose() }
@@ -301,23 +368,23 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
     /// view only takes the room its content reports, so the screens below keep their taps.
     private func addOverlays() {
         let overlays = NativeRootOverlays(screenFactory: screenFactory) { [weak self] in
-            self?.view.setNeedsLayout()
+            self?.view.invalidateLayout()
         }
         self.overlays = overlays
         embedOverlay(overlays.card.viewController)
-        snackbar.onLayoutChange = { [weak self] in self?.view.setNeedsLayout() }
-        let snackbarController = UIHostingController(rootView: NativeRootSnackbarView(model: snackbar))
+        snackbar.onLayoutChange = { [weak self] in self?.view.invalidateLayout() }
+        let snackbarController = PlatformHostingController(rootView: NativeRootSnackbarView(model: snackbar))
+        #if os(iOS)
         snackbarController.view.backgroundColor = .clear
+        #endif
         snackbarController.safeAreaRegions = []
         embedOverlay(snackbarController)
         self.snackbarController = snackbarController
     }
 
-    private func embedOverlay(_ controller: UIViewController) {
-        addChild(controller)
+    private func embedOverlay(_ controller: PlatformViewController) {
         controller.view.isHidden = true
-        view.addSubview(controller.view)
-        controller.didMove(toParent: self)
+        embed(controller)
     }
 
     /// How far from the bottom edge the snackbar and the narrow card stay: above the tab bar on the main page, above
@@ -337,11 +404,11 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
         let bounds = view.bounds
         let safeArea = view.safeAreaInsets
         let bottomInset = overlayBottomInset
-        let isRightToLeft = view.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        let isRightToLeft = view.isRightToLeft
 
         // The card goes where the shared one does (`DayStudyBackgroundCardLayout`): bottom trailing on wide windows,
         // across the width on narrow ones, above the tab bar or the screen's bottom bar on both.
-        let cardView = overlays.card.viewController.view!
+        let cardView: PlatformView = overlays.card.viewController.view
         let cardHost = overlays.cardHost
         cardView.isHidden = !cardHost.isHosted
         if cardHost.isHosted {
@@ -388,6 +455,91 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
         }
     }
 
+    // MARK: App
+
+    #if os(iOS)
+    /// The window follows the in-app theme, as `MainViewController` has it follow Compose's.
+    private func applyTheme() {
+        guard let theme else { return }
+        let style: UIUserInterfaceStyle
+        switch theme.name {
+        case "LIGHT": style = .light
+        case "DARK": style = .dark
+        default: style = .unspecified
+        }
+        overrideUserInterfaceStyle = style
+        view.window?.overrideUserInterfaceStyle = style
+    }
+
+    /// The app's foreground and background, which `AppRoot` follows through the Compose lifecycle.
+    private func observeLifecycle() {
+        let center = NotificationCenter.default
+        lifecycleObservers = [
+            center.addObserver(
+                forName: UIApplication.willEnterForegroundNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                self?.session.onForegrounded()
+            },
+            center.addObserver(
+                forName: UIApplication.didEnterBackgroundNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                self?.session.onBackgrounded()
+            },
+        ]
+    }
+    #else
+    /// The app follows the in-app theme.
+    private func applyTheme() {
+        guard let theme else { return }
+        switch theme.name {
+        case "LIGHT": NSApplication.shared.appearance = NSAppearance(named: .aqua)
+        case "DARK": NSApplication.shared.appearance = NSAppearance(named: .darkAqua)
+        default: NSApplication.shared.appearance = nil
+        }
+    }
+
+    /// The app becoming active or not, which `AppRoot` follows through the Compose lifecycle, and the Back command.
+    private func observeLifecycle() {
+        let center = NotificationCenter.default
+        lifecycleObservers = [
+            center.addObserver(
+                forName: NSApplication.didBecomeActiveNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                guard let self, self.hasForegrounded else { return }
+                self.session.onForegrounded()
+            },
+            center.addObserver(
+                forName: NSApplication.didResignActiveNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                self?.session.onBackgrounded()
+            },
+            center.addObserver(forName: .nativeRootGoBack, object: nil, queue: .main) { [weak self] _ in
+                self?.goBack()
+            },
+        ]
+    }
+
+    /// The Back command: the shared stack pops its top page, as a back swipe does on iOS. Not while a sheet or dialog
+    /// route is on top, which closes through its own controls or Escape (and may refuse to, as delete account does).
+    private func goBack() {
+        guard pages.count > 1, pages.last?.acceptsBackSwipe == true,
+              lastState?.overlays.contains(where: { $0.isShown }) != true
+        else { return }
+        navigation.navigateBack()
+    }
+    #endif
+}
+
+#if os(iOS)
+extension NativeRootController: UINavigationControllerDelegate, UIGestureRecognizerDelegate {
     // MARK: Back swipe
 
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
@@ -427,44 +579,15 @@ final class NativeRootController: UIViewController, UINavigationControllerDelega
         pages.removeAll { $0 === leavingPage }
         navigation.navigateBack()
     }
-
-    // MARK: App
-
-    /// The window follows the in-app theme, as `MainViewController` has it follow Compose's.
-    private func applyTheme() {
-        guard let theme else { return }
-        let style: UIUserInterfaceStyle
-        switch theme.name {
-        case "LIGHT": style = .light
-        case "DARK": style = .dark
-        default: style = .unspecified
-        }
-        overrideUserInterfaceStyle = style
-        view.window?.overrideUserInterfaceStyle = style
-    }
-
-    /// The app's foreground and background, which `AppRoot` follows through the Compose lifecycle.
-    private func observeLifecycle() {
-        let center = NotificationCenter.default
-        lifecycleObservers = [
-            center.addObserver(
-                forName: UIApplication.willEnterForegroundNotification,
-                object: nil,
-                queue: .main
-            ) { [weak self] _ in
-                self?.session.onForegrounded()
-            },
-            center.addObserver(
-                forName: UIApplication.didEnterBackgroundNotification,
-                object: nil,
-                queue: .main
-            ) { [weak self] _ in
-                self?.session.onBackgrounded()
-            },
-        ]
-    }
 }
+#else
+extension Notification.Name {
+    /// Posted by the Mac app's Back command, which the root on screen follows.
+    static let nativeRootGoBack = Notification.Name("NativeRootGoBack")
+}
+#endif
 
+#if os(iOS)
 /// The SwiftUI root of the app, drawing the shared back stack with `NativeRootController` instead of Compose.
 struct NativeRootView: UIViewControllerRepresentable {
     let nativeScreenFactory: SwiftUINativeScreenFactory
@@ -479,3 +602,19 @@ struct NativeRootView: UIViewControllerRepresentable {
         uiViewController.dispose()
     }
 }
+#else
+/// The SwiftUI root of the Mac app, drawing the shared back stack with `NativeRootController`.
+struct NativeRootView: NSViewControllerRepresentable {
+    let nativeScreenFactory: SwiftUINativeScreenFactory
+
+    func makeNSViewController(context: Context) -> NativeRootController {
+        NativeRootController(screenFactory: nativeScreenFactory)
+    }
+
+    func updateNSViewController(_ nsViewController: NativeRootController, context: Context) {}
+
+    static func dismantleNSViewController(_ nsViewController: NativeRootController, coordinator: ()) {
+        nsViewController.dispose()
+    }
+}
+#endif

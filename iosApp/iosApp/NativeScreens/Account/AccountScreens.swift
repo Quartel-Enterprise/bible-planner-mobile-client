@@ -114,7 +114,7 @@ enum AccountScreens {
 
 /// A message an account screen sends as it closes, shown where the user can see it (see `NativeMessage`).
 enum AccountMessage {
-    static func show(_ text: String, isDismissible: Bool, besides screen: UIViewController?) {
+    static func show(_ text: String, isDismissible: Bool, besides screen: PlatformViewController?) {
         let strings = AccountText(localization: NativeLocalization.current())
         NativeMessage.show(text, isDismissible: isDismissible, buttonTitle: strings.text("ok"), besides: screen)
     }

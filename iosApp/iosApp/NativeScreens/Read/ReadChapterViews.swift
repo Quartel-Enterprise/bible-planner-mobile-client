@@ -66,7 +66,7 @@ struct ReadChapterStudyCard: View {
                 DisclosureChevron()
             }
             .padding(16)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
+            .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
             .overlay {
                 RoundedRectangle(cornerRadius: 16)
                     .strokeBorder(Color.accentColor.opacity(0.3))

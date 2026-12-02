@@ -1,6 +1,8 @@
 import Shared
 import SwiftUI
+#if os(iOS)
 import UIKit
+#endif
 
 /// The chapter study's ViewModel needs nothing beyond its state and events; the host sends its width.
 typealias ChapterStudyScreenModel =
@@ -35,8 +37,7 @@ enum StudyScreens {
 
 /// Hosts a SwiftUI study in place of its shared entry; Compose disposes it when the entry leaves the back stack.
 final class SwiftUIStudyScreen: NativeWideLayoutScreen {
-    let viewController: UIViewController
-    private let navigationController: UINavigationController
+    let viewController: PlatformViewController
     private let onWideLayout: (Bool) -> Void
     private let onDispose: () -> Void
 
@@ -47,11 +48,8 @@ final class SwiftUIStudyScreen: NativeWideLayoutScreen {
         onWideLayoutChange: @escaping (Bool) -> Void,
         onDispose: @escaping () -> Void
     ) {
-        // A SwiftUI NavigationStack inside the Compose interop view gets a zero leading layout margin,
-        // which pins the title to the screen edge; a UIKit navigation controller does not.
-        navigationController = UINavigationController(rootViewController: UIHostingController(rootView: rootView))
-        navigationController.setNavigationBarHidden(isWide, animated: false)
-        viewController = navigationController
+        viewController = makePageController(rootView: rootView)
+        Self.setBarHidden(isWide, of: viewController)
         onWideLayout = onWideLayoutChange
         self.onDispose = onDispose
     }
@@ -59,8 +57,18 @@ final class SwiftUIStudyScreen: NativeWideLayoutScreen {
     /// Beside the reader or the day, what the study explains is already in sight and back leaves both panes, so the
     /// bar goes away.
     func onWideLayoutChange(isWide: Bool) {
-        navigationController.setNavigationBarHidden(isWide, animated: false)
+        Self.setBarHidden(isWide, of: viewController)
         onWideLayout(isWide)
+    }
+
+    /// On the Mac the pane beside the reader or the day leaves the window's bar to that screen.
+    private static func setBarHidden(_ isHidden: Bool, of controller: PlatformViewController) {
+        #if os(iOS)
+        (controller as? UINavigationController)?.setNavigationBarHidden(isHidden, animated: false)
+        #else
+        (controller as? NSHostingController<AnyView>)?.sceneBridgingOptions =
+            isHidden ? [] : [.title, .toolbars]
+        #endif
     }
 
     func dispose() {

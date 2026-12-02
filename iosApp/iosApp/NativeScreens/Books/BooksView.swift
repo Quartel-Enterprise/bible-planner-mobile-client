@@ -20,7 +20,7 @@ struct BooksView: View {
         .navigationTitle(strings.text("title"))
         .searchable(
             text: $searchText,
-            placement: .navigationBarDrawer(displayMode: .always),
+            placement: .alwaysShown,
             prompt: Text(strings.text("search_prompt"))
         )
         .onChange(of: searchText) { _, query in
@@ -125,7 +125,7 @@ private struct BooksContent: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
+        .groupedList()
         .contentMargins(.horizontal, listHorizontalMargin, for: .scrollContent)
         .onGeometryChange(for: CGFloat.self) { geometry in
             geometry.size.width
@@ -231,7 +231,7 @@ private struct BooksContent: View {
 
     @ToolbarContentBuilder
     private func toolbarContent(state: BooksUiStateSuccess) -> some ToolbarContent {
-        ToolbarItemGroup(placement: .topBarTrailing) {
+        ToolbarItemGroup(placement: .trailingBar) {
             filterMenu(state: state)
             viewOptionsMenu(state: state)
         }

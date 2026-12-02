@@ -1,5 +1,5 @@
 import Shared
-import UIKit
+import SwiftUI
 
 /// Builds the paywall and the sheets around it, each with the model that keeps its ViewModel.
 enum ProScreens {
@@ -57,22 +57,17 @@ enum ProScreens {
             deliver: { viewModel, event in viewModel.onEvent(event: event) }
         )
         let strings = ProText(localization: NativeLocalization.current())
-        let alert = UIAlertController(
+        return SwiftUISheetScreen.alert(
             title: strings.text("add_notes_title"),
             message: strings.addNotesMessage(route),
-            preferredStyle: .alert
-        )
-        alert.addAction(UIAlertAction(title: strings.text("cancel"), style: .cancel) { _ in
-            model.send(AddNotesFreeWarningUiEventOnCancel.shared)
-        })
-        let seePlans = UIAlertAction(title: strings.text("add_notes_see_plans"), style: .default) { _ in
-            model.send(AddNotesFreeWarningUiEventOnSubscribeToPro.shared)
-        }
-        alert.addAction(seePlans)
-        alert.preferredAction = seePlans
-        // An alert can't be swiped away: it only closes through its buttons, which reach the ViewModel.
-        return SwiftUISheetScreen(
-            presenter: NativeSheetPresenter(viewController: alert),
+            buttons: [
+                NativeAlertButton(title: strings.text("cancel"), role: .cancel) {
+                    model.send(AddNotesFreeWarningUiEventOnCancel.shared)
+                },
+                NativeAlertButton(title: strings.text("add_notes_see_plans"), isPreferred: true) {
+                    model.send(AddNotesFreeWarningUiEventOnSubscribeToPro.shared)
+                },
+            ],
             onDispose: model.clear
         )
     }

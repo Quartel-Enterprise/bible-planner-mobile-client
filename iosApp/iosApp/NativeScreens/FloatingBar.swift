@@ -30,7 +30,7 @@ extension View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: cornerRadius)
-                .strokeBorder(Color(.separator).opacity(0.5), lineWidth: 0.5)
+                .strokeBorder(Color(uiColor: .separator).opacity(0.5), lineWidth: 0.5)
         )
     }
 }

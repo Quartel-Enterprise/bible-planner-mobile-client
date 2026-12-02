@@ -6,7 +6,7 @@ The project uses a multi-module Gradle setup. Every new feature gets its own mod
 shared/              # Kotlin Multiplatform library with the shared code (UI + logic)
 androidApp/          # Android application module
 desktopApp/          # Desktop (JVM) application module
-iosApp/              # iOS application (Xcode project); the native macOS app will share its SwiftUI screens
+iosApp/              # iOS and native macOS apps (Xcode project); macosApp/ holds the Mac-only Swift files
 android/             # Native Android UI on Material 3 Expressive (see native-ui-migration.md, step 2)
 ├── designsystem/    # ExpressiveTheme, the components the native screens share, and their Compose helpers (ActionCollector, TransitionScopes, the root's locals, the sheet's close guard), the highlight colors and the color picker, AppTheme with the app's color schemes, and the reader and share card fonts in res/font
 ├── navigation/      # NativeEntryFactory, which each screen lists in META-INF/services for ServiceLoader, and AndroidRootNavDisplay

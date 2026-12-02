@@ -1,6 +1,5 @@
 import Shared
 import SwiftUI
-import UIKit
 
 /// The profile photo enlarged over the blurred screens below, with shortcuts to the account provider's photo, the
 /// camera, the photo library and removing it. A tap outside the photo or the close button closes it.
@@ -78,14 +77,16 @@ struct ExpandedPhotoView: View {
                     Image(systemName: "camera.fill").foregroundStyle(.white)
                 }
             }
-            PhotoShortcutButton(
-                label: strings.text("edit_profile_photo_short_gallery"),
-                background: Self.neutralShortcut,
-                labelColor: .white
-            ) {
-                model.send(ProfilePhotoUiEventOnPickFromGalleryClick.shared)
-            } icon: {
-                Image(systemName: "photo.on.rectangle").foregroundStyle(.white)
+            if model.isGalleryOffered {
+                PhotoShortcutButton(
+                    label: strings.text("edit_profile_photo_short_gallery"),
+                    background: Self.neutralShortcut,
+                    labelColor: .white
+                ) {
+                    model.send(ProfilePhotoUiEventOnPickFromGalleryClick.shared)
+                } icon: {
+                    Image(systemName: "photo.on.rectangle").foregroundStyle(.white)
+                }
             }
             if model.profile?.hasVisiblePhoto == true {
                 PhotoShortcutButton(

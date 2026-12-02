@@ -11,9 +11,9 @@ struct PaywallView: View {
     var body: some View {
         let strings = ProText(localization: localization)
         PaywallContent(state: model.state, strings: strings, onEvent: model.send)
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .leadingBar) {
                     Button {
                         model.send(PaywallUiEventOnBackClick.shared)
                     } label: {
@@ -56,7 +56,7 @@ private struct PaywallContent: View {
             .frame(maxWidth: maxContentWidth)
             .frame(maxWidth: .infinity)
         }
-        .background(Color(.systemGroupedBackground))
+        .background(Color(uiColor: .systemGroupedBackground))
         .safeAreaInset(edge: .bottom) {
             if let success = state as? PaywallUiStateSuccess {
                 PaywallFooter(state: success, strings: strings, onEvent: onEvent)
@@ -106,7 +106,7 @@ private struct PaywallContent: View {
             .foregroundStyle(.red)
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+            .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.red, lineWidth: 1))
     }
 }

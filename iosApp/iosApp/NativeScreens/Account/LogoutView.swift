@@ -9,7 +9,7 @@ final class LogoutScreenModel {
     private var alertAnswer = AlertAnswer()
 
     /// The dialog's or sheet's own controller, which a message sent as it closes doesn't count as covering the root.
-    @ObservationIgnored weak var screenController: UIViewController?
+    @ObservationIgnored weak var screenController: PlatformViewController?
     @ObservationIgnored private let connection = ViewModelConnection<LogoutViewModel> {
         try NativeViewModels.shared.createLogout()
     }

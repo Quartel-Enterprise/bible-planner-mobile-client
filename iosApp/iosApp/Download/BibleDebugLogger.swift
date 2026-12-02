@@ -1,5 +1,7 @@
 import Foundation
+#if os(iOS)
 import UIKit
+#endif
 
 /// Writes timestamped log entries to Documents/bible_planner_debug.log
 /// and mirrors every entry to NSLog (visible in Xcode console + Console.app).
@@ -20,13 +22,24 @@ final class BibleDebugLogger {
     }()
 
     private init() {
-        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        fileURL = docs.appendingPathComponent("bible_planner_debug.log")
+        #if os(iOS)
+        let directory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        #else
+        // The Mac app isn't sandboxed: its Documents is the user's own, which asks for permission and fills with logs.
+        let directory = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Logs", isDirectory: true)
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        #endif
+        fileURL = directory.appendingPathComponent("bible_planner_debug.log")
         // Reset the file on every app launch so each log is a clean session.
         try? "".data(using: .utf8)?.write(to: fileURL, options: .atomic)
         log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
         log("App launched — log at: \(fileURL.path)")
+        #if os(iOS)
         log("iOS \(UIDevice.current.systemVersion) | \(UIDevice.current.model)")
+        #else
+        log("macOS \(ProcessInfo.processInfo.operatingSystemVersionString)")
+        #endif
         log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
     }
 

@@ -18,7 +18,7 @@ struct ChatView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .toolbar { toolbarContent(strings: strings) }
         .sheet(isPresented: historyBinding) {
             if let history = model.state?.history {
@@ -31,7 +31,7 @@ struct ChatView: View {
 
     @ToolbarContentBuilder
     private func toolbarContent(strings: ChatText) -> some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
+        ToolbarItem(placement: .leadingBar) {
             Button {
                 model.navigateBack()
             } label: {
@@ -45,7 +45,7 @@ struct ChatView: View {
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
         }
-        ToolbarItemGroup(placement: .topBarTrailing) {
+        ToolbarItemGroup(placement: .trailingBar) {
             Button {
                 model.send(ChatUiEventOnNewConversationClick.shared)
             } label: {

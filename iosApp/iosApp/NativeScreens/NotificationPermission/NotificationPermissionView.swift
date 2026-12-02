@@ -1,7 +1,9 @@
 import Observation
 import Shared
 import SwiftUI
+#if os(iOS)
 import UIKit
+#endif
 import UserNotifications
 
 /// Maps the notification permission alert to text in the in-app language.
@@ -57,8 +59,15 @@ final class NotificationPermissionScreenModel {
         case is NotificationPermissionUiActionRequestSystemPermission:
             requestSystemPermission()
         case is NotificationPermissionUiActionOpenNotificationSettings:
+            #if os(iOS)
             guard let url = URL(string: UIApplication.openNotificationSettingsURLString) else { return }
-            UIApplication.shared.open(url)
+            #else
+            // The Mac's Notifications settings pane; the app has no page of its own there until it asks once.
+            guard let url = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension") else {
+                return
+            }
+            #endif
+            PlatformActions.open(url)
         default:
             break
         }

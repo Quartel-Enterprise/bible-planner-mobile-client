@@ -9,7 +9,7 @@ final class DeleteAccountScreenModel {
     var isErrorShown = false
 
     /// The dialog's or sheet's own controller, which a message sent as it closes doesn't count as covering the root.
-    @ObservationIgnored weak var screenController: UIViewController?
+    @ObservationIgnored weak var screenController: PlatformViewController?
     @ObservationIgnored private let connection = ViewModelConnection<DeleteAccountViewModel> {
         try NativeViewModels.shared.createDeleteAccount()
     }
@@ -74,7 +74,7 @@ struct DeleteAccountView: View {
                 }
             }
             .navigationTitle(strings.text("delete_account_title"))
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 if model.isIdle {
                     ToolbarItem(placement: .cancellationAction) {
@@ -125,7 +125,9 @@ private struct DeleteAccountForm: View {
             if let keyword = state.confirmationKeyword {
                 Section {
                     TextField(keyword, text: $confirmationText)
+                        #if os(iOS)
                         .textInputAutocapitalization(.characters)
+                        #endif
                         .autocorrectionDisabled()
                         .submitLabel(.done)
                 } header: {

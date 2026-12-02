@@ -9,7 +9,7 @@ final class EditNameScreenModel {
     private(set) var initialName: String? = nil
 
     /// The dialog's or sheet's own controller, which a message sent as it closes doesn't count as covering the root.
-    @ObservationIgnored weak var screenController: UIViewController?
+    @ObservationIgnored weak var screenController: PlatformViewController?
     @ObservationIgnored private let routeExit = RouteExit()
     @ObservationIgnored private let connection = ViewModelConnection<EditNameViewModel> {
         try NativeViewModels.shared.createEditName()
@@ -73,7 +73,9 @@ struct EditNameView: View {
         DialogLayer(progress: nil)
             .dialogAlert(strings.text("edit_profile_name_title"), isPresented: isAlertShown) {
                 TextField(strings.text("edit_profile_name_placeholder"), text: $name)
+                    #if os(iOS)
                     .textContentType(.name)
+                    #endif
                 Button(strings.text("edit_profile_save")) {
                     alertAnswer.answer()
                     model.save(name)

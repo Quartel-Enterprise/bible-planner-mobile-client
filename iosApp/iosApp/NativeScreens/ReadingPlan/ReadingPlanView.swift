@@ -45,17 +45,29 @@ private struct ReadingPlanContent: View {
     let strings: ReadingPlanText
     let onEvent: (ReadingPlanUiEvent) -> Void
 
+    #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    #else
+    @State private var isWideWindow = false
+    #endif
     @StateObject private var rowVisibility = ReadingPlanRowVisibility()
 
+    /// A Mac window has no size class: it lays out as a regular width, like an iPad, once wider than 700 points.
     private var isSplit: Bool {
+        #if os(iOS)
         horizontalSizeClass == .regular
+        #else
+        isWideWindow
+        #endif
     }
 
     var body: some View {
         if let state {
             ScrollViewReader { proxy in
                 lists(state: state)
+                    #if os(macOS)
+                    .readsRegularWidth($isWideWindow)
+                    #endif
                     .onChange(of: state.scrollToWeekNumber, initial: true) { _, weekNumber in
                         scrollToWeek(weekNumber, state: state, proxy: proxy)
                     }
@@ -82,13 +94,13 @@ private struct ReadingPlanContent: View {
                     .frame(maxWidth: overviewMaxWidth)
                 List { weekSections(state: state) }
             }
-            .listStyle(.insetGrouped)
+            .groupedList()
         } else {
             List {
                 overviewSections(state: state)
                 weekSections(state: state)
             }
-            .listStyle(.insetGrouped)
+            .groupedList()
         }
     }
 
@@ -206,7 +218,7 @@ private struct ReadingPlanContent: View {
 
     @ToolbarContentBuilder
     private func toolbarContent(state: any ReadingPlanUiState) -> some ToolbarContent {
-        ToolbarItemGroup(placement: .topBarTrailing) {
+        ToolbarItemGroup(placement: .trailingBar) {
             if let loaded = state as? ReadingPlanUiStateLoaded, !loaded.isActiveRowVisible {
                 activeDayShortcut(mode: PlanModeKind(loaded.planStatus.mode))
             }

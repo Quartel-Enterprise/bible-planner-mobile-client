@@ -1,5 +1,5 @@
 import Shared
-import UIKit
+import SwiftUI
 
 /// Builds the sheets and alerts around the verse selection panel, each with the model that keeps its ViewModel.
 enum VerseScreens {
@@ -24,23 +24,20 @@ enum VerseScreens {
                 )
             }
         }
-        let alert = UIAlertController(
+        return SwiftUISheetScreen.alert(
             title: strings.text("delete_highlight_color_title"),
             message: strings.text("delete_highlight_color_message"),
-            preferredStyle: .alert
-        )
-        alert.addAction(UIAlertAction(title: strings.text("delete_color_keep_highlights"), style: .default) { _ in
-            model.send(DeleteHighlightColorUiEventOnConfirmClick(shouldKeepHighlights: true))
-        })
-        alert.addAction(UIAlertAction(title: strings.text("delete_color_and_highlights"), style: .destructive) { _ in
-            model.send(DeleteHighlightColorUiEventOnConfirmClick(shouldKeepHighlights: false))
-        })
-        alert.addAction(UIAlertAction(title: strings.text("cancel"), style: .cancel) { _ in
-            model.send(DeleteHighlightColorUiEventOnCancelClick.shared)
-        })
-        // An alert can't be swiped away: it only closes through its buttons, which reach the ViewModel.
-        return SwiftUISheetScreen(
-            presenter: NativeSheetPresenter(viewController: alert),
+            buttons: [
+                NativeAlertButton(title: strings.text("delete_color_keep_highlights")) {
+                    model.send(DeleteHighlightColorUiEventOnConfirmClick(shouldKeepHighlights: true))
+                },
+                NativeAlertButton(title: strings.text("delete_color_and_highlights"), role: .destructive) {
+                    model.send(DeleteHighlightColorUiEventOnConfirmClick(shouldKeepHighlights: false))
+                },
+                NativeAlertButton(title: strings.text("cancel"), role: .cancel) {
+                    model.send(DeleteHighlightColorUiEventOnCancelClick.shared)
+                },
+            ],
             onDispose: model.clear
         )
     }
@@ -62,7 +59,7 @@ enum VerseScreens {
                 // The image actions come from the composer, which has its own ViewModel and screen model.
                 guard let shareText = action as? ShareVerseUiActionShareText else { return }
                 // The shared share sheet the Compose version opens, over the topmost controller (this sheet).
-                ShareUtils_iosKt.shareContent(message: shareText.content.shareText, imageBytes: nil)
+                PlatformActions.share(message: shareText.content.shareText, imageBytes: nil)
             }
         }
         return SwiftUISheetScreen(

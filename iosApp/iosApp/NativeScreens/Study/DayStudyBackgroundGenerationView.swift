@@ -1,7 +1,6 @@
 import Observation
 import Shared
 import SwiftUI
-import UIKit
 
 /// Keeps the ViewModel of the day studies generating in the background for the app's lifetime, follows its state, and
 /// tells the Compose root around the card whether it shows and how tall it is.
@@ -49,15 +48,17 @@ final class DayStudyBackgroundGenerationModel {
 
 /// Hosts the SwiftUI card in place of the shared overlay's; it lives as long as the Compose root.
 final class SwiftUIDayStudyBackgroundGenerationScreen: NativeScreen {
-    let viewController: UIViewController
+    let viewController: PlatformViewController
     private let model: DayStudyBackgroundGenerationModel
 
     init(host: NativeOverlayCardHost) {
         let model = DayStudyBackgroundGenerationModel(host: host)
         self.model = model
-        let hostingController = UIHostingController(rootView: DayStudyBackgroundGenerationView(model: model))
-        // The screen below shows around the card's rounded corners and shadow.
+        let hostingController = PlatformHostingController(rootView: DayStudyBackgroundGenerationView(model: model))
+        // The screen below shows around the card's rounded corners and shadow; an AppKit hosting view is clear already.
+        #if os(iOS)
         hostingController.view.backgroundColor = .clear
+        #endif
         // Compose places the view above the tab bar or the screen's edge, so the card keeps no safe area of its own.
         hostingController.safeAreaRegions = []
         viewController = hostingController

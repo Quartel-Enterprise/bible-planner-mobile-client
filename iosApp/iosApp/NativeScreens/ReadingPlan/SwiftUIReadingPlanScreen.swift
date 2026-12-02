@@ -1,7 +1,6 @@
 import Observation
 import Shared
 import SwiftUI
-import UIKit
 
 /// Keeps the reading plan's ViewModel for the screen's lifetime and follows its state and actions.
 @Observable
@@ -35,7 +34,7 @@ final class ReadingPlanScreenModel {
         if action is ReadingPlanUiActionShowNoProgressToDelete {
             isShowingNoProgressAlert = true
         } else if let openLink = action as? ReadingPlanUiActionOpenLink, let url = URL(string: openLink.url) {
-            UIApplication.shared.open(url)
+            PlatformActions.open(url)
         }
     }
 }

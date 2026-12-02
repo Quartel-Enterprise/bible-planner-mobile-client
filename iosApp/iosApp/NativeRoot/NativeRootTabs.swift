@@ -1,7 +1,11 @@
 import Observation
 import Shared
 import SwiftUI
+#if os(iOS)
 import UIKit
+#else
+import AppKit
+#endif
 
 /// The main route's tabs, mirrored from `MainNavRouteDestination` so each maps to its text and SF Symbol.
 enum RootTab: Hashable {
@@ -169,6 +173,7 @@ struct NativeRootTabsView: View {
     }
 }
 
+#if os(iOS)
 /// Hosts a tab's screen, built when its view is first needed; the model keeps and disposes it.
 private struct NativeTabScreenView: UIViewControllerRepresentable {
     let tab: RootTab
@@ -180,3 +185,16 @@ private struct NativeTabScreenView: UIViewControllerRepresentable {
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
 }
+#else
+/// Hosts a tab's screen in AppKit, as above.
+private struct NativeTabScreenView: NSViewControllerRepresentable {
+    let tab: RootTab
+    let model: NativeRootTabsModel
+
+    func makeNSViewController(context: Context) -> NSViewController {
+        model.screen(for: tab).viewController
+    }
+
+    func updateNSViewController(_ nsViewController: NSViewController, context: Context) {}
+}
+#endif

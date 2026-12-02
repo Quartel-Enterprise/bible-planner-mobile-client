@@ -1,7 +1,6 @@
 import Observation
 import Shared
 import SwiftUI
-import UIKit
 
 /// Keeps the reader appearance ViewModel for the sheet's lifetime and follows its state.
 @Observable
@@ -42,7 +41,7 @@ final class SwiftUIReaderAppearanceScreen: NativeReaderAppearanceScreen {
     private let model: ReaderAppearanceScreenModel
     private let sheet: SwiftUISheetScreen
 
-    var viewController: UIViewController {
+    var viewController: PlatformViewController {
         sheet.viewController
     }
 
@@ -62,7 +61,7 @@ final class SwiftUIReaderAppearanceScreen: NativeReaderAppearanceScreen {
         model.setWideLayout(isWide)
     }
 
-    func present(host: UIViewController, popRoute: @escaping () -> Void) {
+    func present(host: PlatformViewController, popRoute: @escaping () -> Void) {
         sheet.present(host: host, popRoute: popRoute)
     }
 

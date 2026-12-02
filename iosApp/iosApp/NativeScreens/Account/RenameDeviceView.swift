@@ -6,7 +6,7 @@ import SwiftUI
 final class RenameDeviceScreenModel {
     let currentName: String
     /// The dialog's own controller, which a message sent as it closes doesn't count as covering the root.
-    weak var screenController: UIViewController?
+    weak var screenController: PlatformViewController?
     private let connection: ViewModelConnection<RenameDeviceViewModel>
 
     init(route: RenameDeviceNavRoute) {

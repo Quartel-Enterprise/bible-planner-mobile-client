@@ -186,7 +186,7 @@ struct AnnotationsRangePicker: View {
                 DatePicker(strings.text("range_end"), selection: $end, in: start...today, displayedComponents: .date)
             }
             .navigationTitle(strings.text("period_custom"))
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(strings.text("cancel")) {
