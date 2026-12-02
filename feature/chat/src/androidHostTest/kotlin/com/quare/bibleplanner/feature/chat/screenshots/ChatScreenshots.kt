@@ -1,9 +1,7 @@
 package com.quare.bibleplanner.feature.chat.screenshots
 
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.feature.chat.fixture.CHAT_SCREENSHOT
-import com.quare.bibleplanner.feature.chat.fixture.ChatScreenshotContent
+import com.quare.bibleplanner.ui.screenshots.testing.StoreScreenshotBackground
 import com.quare.bibleplanner.ui.testing.screenshots.AppleScreenshotImage
 import com.quare.bibleplanner.ui.testing.screenshots.AppleScreenshotSlot
 import dev.lucianosantos.storescreenshots.FormFactor
@@ -11,8 +9,6 @@ import dev.lucianosantos.storescreenshots.ScreenshotCanvas
 import dev.lucianosantos.storescreenshots.ScreenshotStyle
 import dev.lucianosantos.storescreenshots.StoreScreenshotsTest
 import org.junit.Test
-
-private const val BACKGROUND = 0xFF141C3D
 
 /**
  * The App Store's chat shot, one subclass per form factor: each frames the PNG
@@ -53,7 +49,7 @@ internal abstract class ChatScreenshots(
             locales = listOf(locale),
             title = title,
             description = description,
-            backgroundColor = Color(BACKGROUND),
+            backgroundColor = StoreScreenshotBackground,
             subdir = outputSubdir,
             fileName = CHAT_SCREENSHOT,
         ) {
@@ -93,27 +89,3 @@ internal class IPad11ChatScreenshots :
         outputSubdir = "ipad11",
         canvas = ScreenshotCanvas.px(1668, 2388),
     )
-
-/** The README grid's chat shot. See docs/store-listing-screenshots.md for the variant. */
-internal class ReadmeChatScreenshots :
-    StoreScreenshotsTest(
-        formFactor = FormFactor.Phone,
-        style = ScreenshotStyle(edgeToEdge = false),
-    ) {
-    @Test
-    fun chat() = screenshot(
-        backgroundColor = Color(BACKGROUND),
-        subdir = README_SUBDIR,
-        fileName = "chat",
-    ) {
-        ChatScreenshotContent(
-            locale = README_LOCALE,
-            statusBarHeight = 0.dp,
-        )
-    }
-
-    private companion object {
-        const val README_SUBDIR = "readme"
-        const val README_LOCALE = "en-US"
-    }
-}

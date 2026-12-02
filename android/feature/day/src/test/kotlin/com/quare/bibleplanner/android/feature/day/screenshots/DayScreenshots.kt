@@ -1,5 +1,7 @@
 package com.quare.bibleplanner.android.feature.day.screenshots
 
+import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_LOCALE
+import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_SUBDIR
 import com.quare.bibleplanner.ui.screenshots.testing.StoreScreenshotBackground
 import dev.lucianosantos.storescreenshots.FormFactor
 import dev.lucianosantos.storescreenshots.ScreenshotStyle
@@ -50,3 +52,20 @@ internal class PhoneDayScreenshots : DayScreenshots(formFactor = FormFactor.Phon
 internal class Tablet7DayScreenshots : DayScreenshots(formFactor = FormFactor.Tablet7)
 
 internal class Tablet10DayScreenshots : DayScreenshots(formFactor = FormFactor.Tablet10)
+
+/** The README grid's day shot, in English. See docs/store-listing-screenshots.md for the variant. */
+internal class ReadmeDayScreenshots :
+    StoreScreenshotsTest(
+        formFactor = FormFactor.Phone,
+        style = ScreenshotStyle(edgeToEdge = false),
+    ) {
+    @Test
+    fun day() = screenshot(
+        backgroundColor = StoreScreenshotBackground,
+        locales = listOf(README_SCREENSHOTS_LOCALE),
+        subdir = README_SCREENSHOTS_SUBDIR,
+        fileName = "day",
+    ) {
+        DayStoreScreenshotContent(locale = README_SCREENSHOTS_LOCALE)
+    }
+}

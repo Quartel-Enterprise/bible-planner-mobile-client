@@ -7,7 +7,6 @@ import androidx.compose.ui.test.performClick
 import bibleplanner.feature.day_study.generated.resources.Res
 import bibleplanner.feature.day_study.generated.resources.ai_tab_context
 import bibleplanner.feature.day_study.generated.resources.ai_tab_questions
-import com.quare.bibleplanner.core.provider.platform.Platform
 import com.quare.bibleplanner.feature.daystudy.fixture.DAY_STUDY_CONTEXT_SCREENSHOT
 import com.quare.bibleplanner.feature.daystudy.fixture.DAY_STUDY_QUESTIONS_SCREENSHOT
 import com.quare.bibleplanner.feature.daystudy.fixture.DAY_STUDY_SCREENSHOT
@@ -66,7 +65,6 @@ internal class DayStudyAppleScreenshotCaptures {
     ) {
         DayStudyScreenshotContent(
             locale = locale,
-            platform = Platform.Ios,
             isWide = slot == AppleScreenshotSlot.IPAD_13,
             statusBarHeight = slot.statusBarHeight,
         )

@@ -1,10 +1,7 @@
 package com.quare.bibleplanner.feature.day.screenshots
 
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
-import com.quare.bibleplanner.core.provider.platform.Platform
 import com.quare.bibleplanner.feature.day.fixture.DAY_SCREENSHOT
-import com.quare.bibleplanner.feature.day.fixture.DayScreenshotContent
+import com.quare.bibleplanner.ui.screenshots.testing.StoreScreenshotBackground
 import com.quare.bibleplanner.ui.testing.screenshots.AppleScreenshotImage
 import com.quare.bibleplanner.ui.testing.screenshots.AppleScreenshotSlot
 import dev.lucianosantos.storescreenshots.FormFactor
@@ -12,8 +9,6 @@ import dev.lucianosantos.storescreenshots.ScreenshotCanvas
 import dev.lucianosantos.storescreenshots.ScreenshotStyle
 import dev.lucianosantos.storescreenshots.StoreScreenshotsTest
 import org.junit.Test
-
-private const val BACKGROUND = 0xFF141C3D
 
 /**
  * The App Store's day shot, one subclass per form factor: each frames the PNG
@@ -54,7 +49,7 @@ internal abstract class DayScreenshots(
             locales = listOf(locale),
             title = title,
             description = description,
-            backgroundColor = Color(BACKGROUND),
+            backgroundColor = StoreScreenshotBackground,
             subdir = outputSubdir,
             fileName = DAY_SCREENSHOT,
         ) {
@@ -94,28 +89,3 @@ internal class IPad11DayScreenshots :
         outputSubdir = "ipad11",
         canvas = ScreenshotCanvas.px(1668, 2388),
     )
-
-/** The README grid's day shot. See docs/store-listing-screenshots.md for the variant. */
-internal class ReadmeDayScreenshots :
-    StoreScreenshotsTest(
-        formFactor = FormFactor.Phone,
-        style = ScreenshotStyle(edgeToEdge = false),
-    ) {
-    @Test
-    fun day() = screenshot(
-        backgroundColor = Color(BACKGROUND),
-        subdir = README_SUBDIR,
-        fileName = "day",
-    ) {
-        DayScreenshotContent(
-            locale = README_LOCALE,
-            platform = Platform.Android,
-            statusBarHeight = 0.dp,
-        )
-    }
-
-    private companion object {
-        const val README_SUBDIR = "readme"
-        const val README_LOCALE = "en-US"
-    }
-}

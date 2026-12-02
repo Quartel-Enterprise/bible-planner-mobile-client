@@ -1,11 +1,8 @@
 package com.quare.bibleplanner.feature.readingplan.screenshots
 
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
-import com.quare.bibleplanner.core.model.theme.Theme
 import com.quare.bibleplanner.feature.readingplan.fixture.READING_PLAN_LIGHT_SCREENSHOT
 import com.quare.bibleplanner.feature.readingplan.fixture.READING_PLAN_SCREENSHOT
-import com.quare.bibleplanner.feature.readingplan.fixture.ReadingPlanScreenshotContent
+import com.quare.bibleplanner.ui.screenshots.testing.StoreScreenshotBackground
 import com.quare.bibleplanner.ui.testing.screenshots.AppleScreenshotImage
 import com.quare.bibleplanner.ui.testing.screenshots.AppleScreenshotSlot
 import dev.lucianosantos.storescreenshots.FormFactor
@@ -13,13 +10,6 @@ import dev.lucianosantos.storescreenshots.ScreenshotCanvas
 import dev.lucianosantos.storescreenshots.ScreenshotStyle
 import dev.lucianosantos.storescreenshots.StoreScreenshotsTest
 import org.junit.Test
-
-/**
- * The logo's blue, dimmed to a depth the app's own accents can still outshine. The full-strength
- * #4A6CF7 separates a dark device beautifully but is the same blue the day card, the progress ring
- * and the checks are painted in, so it out-glows the product it is framing.
- */
-private const val BACKGROUND = 0xFF141C3D
 
 /**
  * The App Store's plan shots, one subclass per form factor: each frames the PNG
@@ -78,7 +68,7 @@ internal abstract class ReadingPlanScreenshots(
             locales = listOf(locale),
             title = title,
             description = description,
-            backgroundColor = Color(BACKGROUND),
+            backgroundColor = StoreScreenshotBackground,
             subdir = outputSubdir,
             fileName = READING_PLAN_SCREENSHOT,
         ) {
@@ -97,7 +87,7 @@ internal abstract class ReadingPlanScreenshots(
             locales = listOf(locale),
             title = title,
             description = description,
-            backgroundColor = Color(BACKGROUND),
+            backgroundColor = StoreScreenshotBackground,
             subdir = outputSubdir,
             fileName = READING_PLAN_LIGHT_SCREENSHOT,
             // An iOS capture runs the light screen up under the status bar, as iOS does, so the
@@ -143,38 +133,3 @@ internal class IPad11ReadingPlanScreenshots :
         outputSubdir = "ipad11",
         canvas = ScreenshotCanvas.px(1668, 2388),
     )
-
-/** The README grid's two plan shots. See docs/store-listing-screenshots.md for the variant. */
-internal class ReadmeReadingPlanScreenshots :
-    StoreScreenshotsTest(
-        formFactor = FormFactor.Phone,
-        style = ScreenshotStyle(edgeToEdge = false),
-    ) {
-    @Test
-    fun plan() = screenshot(
-        backgroundColor = Color(BACKGROUND),
-        subdir = README_SUBDIR,
-        fileName = "plan",
-    ) {
-        ReadingPlanScreenshotContent(
-            theme = Theme.DARK,
-            statusBarHeight = 0.dp,
-        )
-    }
-
-    @Test
-    fun planLight() = screenshot(
-        backgroundColor = Color(BACKGROUND),
-        subdir = README_SUBDIR,
-        fileName = "plan_light",
-    ) {
-        ReadingPlanScreenshotContent(
-            theme = Theme.LIGHT,
-            statusBarHeight = 0.dp,
-        )
-    }
-
-    private companion object {
-        const val README_SUBDIR = "readme"
-    }
-}
