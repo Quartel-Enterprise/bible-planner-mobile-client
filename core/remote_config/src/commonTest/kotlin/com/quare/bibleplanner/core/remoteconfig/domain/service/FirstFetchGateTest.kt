@@ -82,7 +82,7 @@ internal class FirstFetchGateTest {
     fun `GIVEN a removed listener WHEN the first fetch lands THEN does not notify it`() {
         // Given
         var notifications = 0
-        val listener = { notifications++ }
+        val listener: () -> Unit = { notifications++ }
         gate.addListener(listener)
         gate.removeListener(listener)
 
