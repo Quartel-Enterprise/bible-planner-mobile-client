@@ -81,8 +81,9 @@ fun Project.configurePlayStoreScreenshots(screenshotsName: String) {
     tasks.withType<Test>().configureEach {
         if (!generatesReadmeScreenshots) {
             filter.excludeTestsMatching(README_CLASS_PATTERN)
-            // Why: a README-only module such as :android:feature:book_details is left with no test to run.
-            failOnNoDiscoveredTests.set(false)
+            // Why: a README-only module such as :android:feature:book_details is left with no test to
+            // match, which the filter otherwise fails as "No tests found for given includes".
+            filter.isFailOnNoMatchingTests = false
         } else if (!generatesPlayStoreScreenshots) {
             filter.includeTestsMatching(README_CLASS_PATTERN)
         }
