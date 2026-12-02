@@ -760,8 +760,17 @@ The `macos-app` job of the `ios-app` workflow builds it on every pull request, D
 [CI](../ci.md#ios-app-build)). The Now Playing controls (`NowPlayingControls` in `appleMain` of
 `:core:chapter_listening`, which both media sessions share) and StoreKit's review prompt (`StoreKitReviewRequester`,
 handed to `initializeKoinForMacos`) work on the Mac as on iOS. Not on the Mac yet: Firebase analytics, crash reports
-and remote config; and the JVM desktop app's users keep their data and anonymous RevenueCat id there until the desktop
-app is removed.
+and remote config.
+
+On its first launch, the Mac app takes over what the JVM desktop app left on the same Mac
+(`importDesktopAppDataOnce`, in `macosMain` of `:shared`, before Koin starts). It copies the Room database (with its WAL
+and shared-memory files) and the DataStore file from `Application Support/com.quare.bibleplanner`, unless the Mac app
+already has its own. From Java's preferences (the `com.quare.bibleplanner` domain) it copies the analytics client id
+and RevenueCat's anonymous id. The desktop app's files stay as they were, and a flag in the Mac app's defaults keeps
+the import to one run. The Supabase session isn't copied: two apps refreshing the same rotating refresh token would
+sign each other out. The import reads outside the Mac app's own folders, which works because the app isn't sandboxed.
+A sandboxed build, as the Mac App Store requires, would need read-only temporary exceptions for that folder and those
+preference domains, or it would find nothing to import.
 
 The Mac app signs in with the iOS app's Google client (`GOOGLE_CLIENT` in `Config.xcconfig`, which both apps'
 `Info.plist` read for `GIDClientID` and the callback scheme that Google Sign-In opens in an

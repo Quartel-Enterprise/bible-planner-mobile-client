@@ -132,6 +132,7 @@ kotlin {
 
         appleMain.dependencies {
             implementation(libs.androidx.sqlite.bundled)
+            implementation(libs.kermit)
             implementation(libs.quare.loadable)
 
             // Why: the SwiftUI Profile tab and the contact support sheet reach their ViewModels through the framework.
