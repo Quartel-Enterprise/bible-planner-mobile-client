@@ -49,7 +49,9 @@ ui/
   fails on a production edge to one. See [Shared fakes](../testing/fakes-and-coroutines.md#shared-fakes).
 - The native Android modules (`:android:*`) sit on top of the shared ones: nothing in `core`, `feature`,
   `ui` or `shared` depends on them, an `:android:feature:*` module never depends on another one, and
-  none of them depends on `:shared`. Only `:androidApp` wires them in.
+  none of them depends on `:shared`. Only `:androidApp` wires them in. Neither they nor `:androidApp`
+  depend on a `:ui:*` module: the native screens draw with `android/designsystem`, not the shared
+  Compose UI.
 - Core never depends on `:ui:*`, and `:ui:*` never depends on features. `:ui:*` may depend on core,
   which is why domain types a screen also draws, like `Theme`, `ContrastType`, `ReaderFont` and
   `ShareCardFont`, live in `core/model` and not in `ui/theme`.

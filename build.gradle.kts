@@ -75,8 +75,8 @@ moduleGraphAssert {
         ":android:feature:.* -X> :android:feature:.*",
         ":(?!(android:|androidApp )).* -X> :android:.*",
         ":android:.* -X> :shared",
-        // The native screens and the app no longer read the shared Compose components (step 4).
-        ":(android:.*|androidApp) -X> :ui:component",
+        // The native screens and the app no longer read any shared Compose UI module (step 4).
+        ":(android:.*|androidApp) -X> :ui:.*",
     )
 }
 
