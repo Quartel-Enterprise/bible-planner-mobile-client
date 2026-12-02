@@ -1,4 +1,6 @@
 import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
 plugins {
     alias(libs.plugins.android.application)
@@ -38,6 +40,12 @@ android {
         versionCode = project.property("versionCode").toString().toInt()
         versionName = project.property("versionName").toString()
         manifestPlaceholders["admobAppId"] = admobAppId
+    }
+
+    // Why: the app builds for JVM 21 like the shared and android/* modules, so it can inline their functions.
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
     }
 
     testOptions {
@@ -178,4 +186,8 @@ dependencies {
     // Unit tests
     testImplementation(libs.kotlin.test.junit)
     testImplementation(libs.kotlin.reflect)
+}
+
+tasks.withType<KotlinJvmCompile>().configureEach {
+    compilerOptions.jvmTarget.set(JvmTarget.JVM_21)
 }

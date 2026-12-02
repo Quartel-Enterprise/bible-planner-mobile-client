@@ -1,10 +1,14 @@
 import com.android.build.api.dsl.LibraryExtension
 import com.bibleplanner.buildlogic.getAndroidSdkVersions
 import com.bibleplanner.buildlogic.libs
+import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
+import org.gradle.kotlin.dsl.withType
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
 /*
  * Why: the native Android UI lives in :android:* library modules (Blitz Split's layout), apart from the
@@ -31,6 +35,14 @@ class AndroidComposeConventionPlugin : Plugin<Project> {
                 defaultConfig {
                     minSdk = sdkVersions.minSdk
                 }
+                // Why: the shared modules build for JVM 21, and their inline functions only inline into code built for 21.
+                compileOptions {
+                    sourceCompatibility = JavaVersion.VERSION_21
+                    targetCompatibility = JavaVersion.VERSION_21
+                }
+            }
+            tasks.withType<KotlinJvmCompile>().configureEach {
+                compilerOptions.jvmTarget.set(JvmTarget.JVM_21)
             }
 
             dependencies {
