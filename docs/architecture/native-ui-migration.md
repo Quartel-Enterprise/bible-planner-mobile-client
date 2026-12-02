@@ -706,7 +706,7 @@ Kotlin side comes first:
   FileKit, Coil, `software.quare`) publish no `macosX64` variant. The Compose code in the shared modules compiles for
   macOS too (`org.jetbrains.compose.experimental.macos.enabled`), though the macOS app never shows it.
 - `:shared` builds the same `Shared` framework for macOS as for iOS, with the same exports, and
-  `initializeKoinForMacos()` (`macosMain`) starts the same graph as `initializeKoinForWeb()` through
+  `initializeKoinForMacos(reviewRequester)` (`macosMain`) starts the same graph as `initializeKoinForWeb()` through
   `initializeInProcessKoin` (the in-process Bible version downloader, with no system notification for it), with the
   Apple modules for the app language and the language provider and the macOS login module.
 - What both Apple platforms can run moved from `iosMain` to `appleMain` (see
@@ -733,7 +733,7 @@ The `macosApp` target of `iosApp/iosApp.xcodeproj` is the native Mac app. It com
 same SwiftUI screens and root as the iOS app, without what only iOS has: the app entry and its Compose root, the
 Firebase, AdMob and StoreKit services, the Live Activity, the Google and Apple sign-in flow, and the UIKit root,
 sheet presenter and notice (the target's membership exceptions list them). The `iosApp/macosApp` folder holds the Mac
-versions of those: `MacApp` (the app, which calls `initializeKoinForMacos()`), `NativeRootController` and
+versions of those: `MacApp` (the app, which calls `initializeKoinForMacos(reviewRequester:)`), `NativeRootController` and
 `NativeRootPageController` (the root, drawn with AppKit), `NativeSheetPresenter` (a sheet of the window, or a clear
 layer over it for a dialog route) and `NativeNotice` (an `NSAlert`, plus the `NativeAlertView` that stands for a
 `UIAlertController`). Its "Compile Kotlin Framework" phase runs the same `embedAndSignAppleFrameworkForXcode` task as
@@ -749,13 +749,14 @@ iOS's, which builds the `macosArm64` framework for the Mac SDK.
   and toolbar placement modifiers, and `PlatformActions` (links, the clipboard, the share sheet). A screen hosted as a
   page goes through `makePageController`: a `UINavigationController` on iOS, a hosting controller that hands its title
   and toolbar items to the window on the Mac. The rest is `#if os(iOS)` where the Mac does without: the camera, the
-  sign-in buttons, the profile photo's library picker (the crop can't decode on the Mac yet), the size classes (a Mac
-  window lays out as a regular width).
+  sign-in buttons, the size classes (a Mac window lays out as a regular width). The profile photo's library picker
+  shows on both: `MacosAvatarImageCropper` decodes, orients and crops the picked image with AppKit.
 - The Mac root shows the page on top of the stack only, without a push animation, and has no back swipe: each
   screen's back button, or Command-[ (the View menu's Back), pops it. Escape closes a sheet the way a swipe down does.
 
 The `macos-app` job of the `ios-app` workflow builds it on every pull request, Debug and unsigned (see
-[CI](../ci.md#ios-app-build)). Not on the Mac yet: Firebase analytics, crash reports and remote config, the Now
-Playing controls, the photo crop, StoreKit's review prompt, notifications, and the sign-in, which needs an OAuth
-redirect the app registers; and the JVM desktop app's users keep their data and anonymous RevenueCat id there until
+[CI](../ci.md#ios-app-build)). The Now Playing controls (`NowPlayingControls` in `appleMain` of
+`:core:chapter_listening`, which both media sessions share) and StoreKit's review prompt (`StoreKitReviewRequester`,
+handed to `initializeKoinForMacos`) work on the Mac as on iOS. Not on the Mac yet: Firebase analytics, crash reports
+and remote config, notifications, and the sign-in, which needs an OAuth redirect the app registers; and the JVM desktop app's users keep their data and anonymous RevenueCat id there until
 the desktop app is removed.

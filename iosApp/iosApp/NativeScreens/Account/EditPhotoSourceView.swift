@@ -93,16 +93,6 @@ final class EditPhotoSourceScreenModel {
         #endif
     }
 
-    /// A picked photo goes to the crop screen, which the Mac can't decode yet (`AvatarImageCropper`), so the Mac only
-    /// offers the account provider's photo and removing it.
-    var isGalleryOffered: Bool {
-        #if os(iOS)
-        true
-        #else
-        false
-        #endif
-    }
-
     /// Whether the message's alert shows; the alert's own dismissal clears it.
     var isMessageShown: Bool {
         get { message != nil }
@@ -211,10 +201,8 @@ struct EditPhotoSourceView: View {
                         model.send(ProfilePhotoUiEventOnUseProviderPhotoClick.shared)
                     }
                 }
-                if model.isGalleryOffered {
-                    sourceButton(strings.text("edit_profile_photo_gallery"), systemImage: "photo.on.rectangle") {
-                        model.send(ProfilePhotoUiEventOnPickFromGalleryClick.shared)
-                    }
+                sourceButton(strings.text("edit_profile_photo_gallery"), systemImage: "photo.on.rectangle") {
+                    model.send(ProfilePhotoUiEventOnPickFromGalleryClick.shared)
                 }
                 if model.isCameraOffered {
                     sourceButton(strings.text("edit_profile_photo_camera"), systemImage: "camera") {

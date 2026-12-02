@@ -2,17 +2,19 @@ import Shared
 import SwiftUI
 
 /// The native Mac app: the iOS app's SwiftUI screens and root, over the Shared framework built for macOS. Firebase,
-/// AdMob, StoreKit's review prompt, notifications and the Apple and Google sign-in have no Mac version yet: Kotlin binds
-/// its desktop fallbacks for them (`initializeKoinForMacos`), and the screens hide what can't work here.
+/// AdMob, notifications and the Apple and Google sign-in have no Mac version yet: Kotlin binds its desktop fallbacks
+/// for them (`initializeKoinForMacos`), and the screens hide what can't work here.
 @main
 struct MacApp: App {
     private let nativeScreenFactory: SwiftUINativeScreenFactory
+    private let reviewRequester: StoreKitReviewRequester
     /// The menu's language, which the window follows for it as the screens follow theirs.
     @State private var localization = NativeLocalization.current()
 
     init() {
         // Before any window, so the screens find their ViewModels.
-        MacosKoinKt.initializeKoinForMacos()
+        reviewRequester = StoreKitReviewRequester()
+        MacosKoinKt.initializeKoinForMacos(reviewRequester: reviewRequester)
         nativeScreenFactory = SwiftUINativeScreenFactory()
     }
 
