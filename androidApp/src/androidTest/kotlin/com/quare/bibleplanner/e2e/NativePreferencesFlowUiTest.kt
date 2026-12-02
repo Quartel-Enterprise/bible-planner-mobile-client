@@ -164,6 +164,7 @@ internal class NativePreferencesFlowUiTest {
     private fun ComposeUiTest.readTheFirstChapterOfGenesis() {
         clickText("Books")
         clickText("Genesis")
+        awaitNode(bookReadCount(readChapters = 0))
         click(hasText("1") and hasClickAction())
     }
 
