@@ -154,6 +154,7 @@ jobs:
         with:
           path: iosApp/build/SourcePackages
           key: spm-${{ runner.os }}-${{ hashFiles('iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-
 
       - name: Restore the Swift packages
         if: github.ref != 'refs/heads/main'
@@ -161,6 +162,7 @@ jobs:
         with:
           path: iosApp/build/SourcePackages
           key: spm-${{ runner.os }}-${{ hashFiles('iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-
 
       # No shared scheme is committed: xcodebuild creates the iosApp one from the target, as it does
       # for fastlane's build in release.yml. COMPILER_INDEX_STORE_ENABLE=NO skips the index store that
@@ -230,6 +232,7 @@ jobs:
         with:
           path: iosApp/build/SourcePackages
           key: spm-${{ runner.os }}-${{ hashFiles('iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-
 
       - name: Compile every module for macOS
         run: ./gradlew compileKotlinMacosArm64 :shared:compileTestKotlinMacosArm64

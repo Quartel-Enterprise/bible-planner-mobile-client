@@ -72,7 +72,7 @@ first commit and the last one, and skips those in between, which the last run co
 
 A replaced run shows as cancelled on its commit in `main`'s history. It means a newer push took its
 place, not that it failed. When the last run of a burst fails, the cause can be any commit since the
-previous run: re-run the workflow on the commits in between to find which one. A re-run of a run
+previous run: re-run the workflow on the commits in between to find which one. On a pull request a re-run stays in the pull request's group, so re-running an older commit's run cancels the newest commit's run in progress. A re-run of a run
 on `main` (`github.run_attempt` above 1) gets a group of its own, its run id: in `main`'s group it
 would replace the push waiting in the queue, the newest commit, which no run would then check.
 
@@ -100,7 +100,7 @@ daemon.
 Only `main` saves the macOS jobs' other caches, `~/.konan` and the Swift packages; a pull request
 restores `main`'s entry and saves nothing. An entry a pull request saves is readable by that pull
 request alone, and each `~/.konan` copy (half a gigabyte or more) pushed `main`'s entries out of the
-budget, so that the next pull requests found none. The release jobs only restore it too. A `~/.konan`
+budget, so that the next pull requests found none. The release jobs only restore it too. The cost is on a pull request that bumps the version catalog: every push restores `main`'s older entry and compiles the bumped libraries' caches again, until it merges. The Swift packages fall back to the last entry when `Package.resolved` changes, so only the changed packages are fetched. A `~/.konan`
 entry is saved after the job succeeds, and only when the restore was not an exact hit: a key that
 exists is never overwritten, so the entry is refreshed when the version catalog changes, not when a
 module starts depending on a library already in it, whose cache the links then compile each run.
