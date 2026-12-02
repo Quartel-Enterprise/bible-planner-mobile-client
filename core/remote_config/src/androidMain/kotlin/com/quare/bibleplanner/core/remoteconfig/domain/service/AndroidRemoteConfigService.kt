@@ -1,6 +1,7 @@
 package com.quare.bibleplanner.core.remoteconfig.domain.service
 
 import co.touchlab.kermit.Logger
+import com.google.firebase.remoteconfig.ConfigUpdateListenerRegistration
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigValue
 import com.google.firebase.remoteconfig.remoteConfigSettings
@@ -10,6 +11,9 @@ internal class AndroidRemoteConfigService(
     isDebugBuild: Boolean,
 ) : RemoteConfigDataSource {
     private val firstFetch = FirstFetchGate()
+    private val updateListenersLock = Any()
+    private val updateListeners = mutableListOf<() -> Unit>()
+    private var updateRegistration: ConfigUpdateListenerRegistration? = null
 
     init {
         firebaseRemoteConfig
@@ -66,20 +70,41 @@ internal class AndroidRemoteConfigService(
         return call(firebaseRemoteConfig)
     }
 
+    /*
+     * Why: one Firebase listener activates each server update once and fans it out, as on iOS, rather than one
+     * listener and one activation per collector. It is removed with the last listener, so the realtime connection is
+     * open only while something observes a flag.
+     */
     override fun addConfigUpdateListener(onUpdate: () -> Unit): Cancellable {
         // Why: a lambda of its own, so cancelling removes this registration even if onUpdate is registered twice.
-        val firstFetchListener = { onUpdate() }
-        firstFetch.addListener(firstFetchListener)
-        val registration = firebaseRemoteConfig.addOnConfigUpdateListener(
-            RemoteConfigUpdateListener(
-                firebaseRemoteConfig = firebaseRemoteConfig,
-                onConfigUpdated = onUpdate,
-            ),
-        )
-        return Cancellable {
-            registration.remove()
-            firstFetch.removeListener(firstFetchListener)
+        val listener = { onUpdate() }
+        firstFetch.addListener(listener)
+        synchronized(updateListenersLock) {
+            updateListeners += listener
+            if (updateRegistration == null) {
+                updateRegistration = firebaseRemoteConfig.addOnConfigUpdateListener(
+                    RemoteConfigUpdateListener(
+                        firebaseRemoteConfig = firebaseRemoteConfig,
+                        onConfigUpdated = ::notifyUpdateListeners,
+                    ),
+                )
+            }
         }
+        return Cancellable {
+            firstFetch.removeListener(listener)
+            synchronized(updateListenersLock) {
+                updateListeners.removeAll { registered -> registered === listener }
+                if (updateListeners.isEmpty()) {
+                    updateRegistration?.remove()
+                    updateRegistration = null
+                }
+            }
+        }
+    }
+
+    private fun notifyUpdateListeners() {
+        val listeners = synchronized(updateListenersLock) { updateListeners.toList() }
+        listeners.forEach { listener -> listener() }
     }
 
     companion object {
