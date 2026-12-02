@@ -50,6 +50,13 @@ Koin jars, without asking Maven Central, which serves them. The bundles are foun
 entry, so a new home starts them over too. `scripts/prune_pr_caches.sh` strips the prefix before it
 reads a key.
 
+A bump clears the bad homes only once. setup-gradle saves a job's home even when the job failed, so
+a job that fails with "Could not find" keeps saving the home that makes it fail: the `desktop` job of
+`ui-tests` did from the run of #781 on, after Maven Central answered 404 for `kotlin-stdlib:2.4.10`.
+That job now retries once with `--refresh-dependencies` when its run fails with "Could not find" and
+no test failed, which makes Gradle ask the repositories again and saves a healthy home. Copy that
+step before bumping the prefix again if another job gets stuck the same way.
+
 The `GRADLE_ENCRYPTION_KEY` secret encrypts the configuration cache. Without it the configuration
 cache is dropped between runs and every job configures the build from scratch.
 
@@ -443,6 +450,8 @@ new one joins without editing the workflow. `unit-tests` in `build-and-test` pas
 
 - **`desktop`** runs them on the JVM with `-PuiTests=only`, which leaves the unit tests of the same
   modules to `unit-tests`. Only the modules with UI tests and what they depend on compile here.
+  A run that fails with "Could not find" and no failed test is retried once with
+  `--refresh-dependencies` (see [Gradle cache](#gradle-cache)).
 
 - **`android`** runs in shards, three today, and each boots its own API 35 `x86_64` emulator with
   KVM. Shard 0 runs `:shared` with no screen module, only `:androidApp`'s end-to-end flows on the native root
