@@ -57,8 +57,15 @@ jobs:
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
+      # --refresh-dependencies: since 2026-12-02 this job's Gradle home entry on main says that jars
+      # Maven Central serves (runtime-desktop, kermit-jvm, supabase-kt-jvm...) are missing, so
+      # every run failed with "Could not find <jar>" without downloading them, and saved the same
+      # home again, since setup-gradle saves a failed job's cache too. Refreshing makes Gradle check
+      # the repositories again instead of trusting those cached results; it re-downloads only what
+      # changed or is missing. The job runs nightly, not on every pull request, so the extra
+      # requests cost little.
       - name: Run the tests on the JVM
-        run: ./scripts/ui_test_shard.sh desktop 0 1 -PuiTests=only --continue
+        run: ./scripts/ui_test_shard.sh desktop 0 1 -PuiTests=only --continue --refresh-dependencies
 
       - name: Upload the test reports
         if: failure()
