@@ -106,7 +106,7 @@ Neither path reverses a refund, so GA4 revenue runs high by whatever was refunde
 
 ## screen_view strategy
 
-Firebase's automatic screen tracking is useless in a Compose Multiplatform single-activity app — it reports `MainActivity` as the `screen_class` and never sets `screen_name` at all — so it is **disabled** on both platforms (`google_analytics_automatic_screen_reporting_enabled=false` in the Android manifest, `FirebaseAutomaticScreenReportingEnabled=false` in the iOS and Mac `Info.plist`). `screen_view` is emitted manually instead, centrally, by observing the Navigation 3 back stacks:
+Firebase's automatic screen tracking is useless in a Compose Multiplatform single-activity app — it reports `MainActivity` as the `screen_class` and never sets `screen_name` at all — so it is **disabled** on Android, iOS and the Mac (`google_analytics_automatic_screen_reporting_enabled=false` in the Android manifest, `FirebaseAutomaticScreenReportingEnabled=false` in the iOS and Mac `Info.plist`). `screen_view` is emitted manually instead, centrally, by observing the Navigation 3 back stacks:
 
 - the **root** back stack in `core/navigation/.../RootAppNavDisplay.kt`, and
 - the **per-tab** back stacks in `feature/main/.../navhost/BottomNavTabState.kt` (each bottom tab owns its own stack).

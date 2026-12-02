@@ -707,7 +707,7 @@ Kotlin side comes first:
   FileKit, Coil, `software.quare`) publish no `macosX64` variant. The Compose code in the shared modules compiles for
   macOS too (`org.jetbrains.compose.experimental.macos.enabled`), though the macOS app never shows it.
 - `:shared` builds the same `Shared` framework for macOS as for iOS, with the same exports, and
-  `initializeKoinForMacos(reviewRequester, crashReporter)` (`macosMain`) starts the same graph as `initializeKoinForWeb()` through
+  `initializeKoinForMacos(reviewRequester, crashReporter, analyticsService)` (`macosMain`) starts the same graph as `initializeKoinForWeb()` through
   `initializeInProcessKoin` (the in-process Bible version downloader, with `MacosBibleVersionDownloadNotifier` posting
   a system notification when a download ends or fails, where the web posts none), with the Apple modules for the app
   language, the language provider and the login (`appleLoginModule`, shared with iOS).
@@ -733,9 +733,9 @@ Kotlin side comes first:
 
 The `macosApp` target of `iosApp/iosApp.xcodeproj` is the native Mac app. It compiles the `iosApp/iosApp` folder, the
 same SwiftUI screens and root as the iOS app, without what only iOS has: the app entry and its Compose root, the
-Firebase services other than Crashlytics, the AdMob and StoreKit services, the Live Activity, and the UIKit root,
+Firebase services other than Crashlytics and Analytics, the AdMob and StoreKit services, the Live Activity, and the UIKit root,
 sheet presenter and notice (the target's membership exceptions list them). The `iosApp/macosApp` folder holds the Mac
-versions of those: `MacApp` (the app, which calls `initializeKoinForMacos(reviewRequester:crashReporter:)`), `NativeRootController` and
+versions of those: `MacApp` (the app, which calls `initializeKoinForMacos(reviewRequester:crashReporter:analyticsService:)`), `NativeRootController` and
 `NativeRootPageController` (the root, drawn with AppKit), `NativeSheetPresenter` (a sheet of the window, or a clear
 layer over it for a dialog route) and `NativeNotice` (an `NSAlert`, plus the `NativeAlertView` that stands for a
 `UIAlertController`). Its "Compile Kotlin Framework" phase runs the same `embedAndSignAppleFrameworkForXcode` task as
