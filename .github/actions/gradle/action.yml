@@ -8,6 +8,14 @@ inputs:
       configuration cache is discarded between runs, so every job pays full configuration time.
     required: false
     default: ''
+  fit-macos-runner:
+    description: >-
+      'true' for a job on a standard macOS runner that compiles Kotlin/Native for a debug build or
+      tests: caps the Gradle and Kotlin daemons to the runner's 7 GB. Left out by the release jobs,
+      whose release link needs a far larger heap (see docs/ci.md, "iOS release link") and whose
+      desktop build compiles the whole JVM app in the Kotlin daemon.
+    required: false
+    default: 'false'
 
 runs:
   using: "composite"
@@ -17,6 +25,15 @@ runs:
       with:
         java-version: '21'
         distribution: 'temurin'
+
+    # Bumping the prefix starts every Gradle entry afresh. v2 since 2026-12-02: from #778 on, main's
+    # entries made every JVM job fail with "Could not find foundation-desktop-1.12.2.jar" (and other
+    # Compose desktop and Koin jars) without asking Maven Central, which serves them: the restored
+    # Gradle home recorded them as missing. Set through GITHUB_ENV rather than on the step, so the post
+    # step that saves the cache reads it too.
+    - name: Set the Gradle cache key prefix
+      shell: bash
+      run: echo "GRADLE_BUILD_ACTION_CACHE_KEY_PREFIX=v2-" >> "$GITHUB_ENV"
 
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v6
@@ -54,6 +71,24 @@ runs:
         # what is missing. cleanup-pr-caches prunes a pull request's entries after each green push
         # instead, and deletes them when it closes.
         cache-cleanup: ${{ github.event_name == 'pull_request' && 'never' || 'on-success' }}
+
+    # A hosted macOS runner has 3 cores and 7 GB of memory, less than gradle.properties' 8 GB Gradle
+    # heap plus its 4 GB Kotlin daemon. Kotlin/Native compiles and links inside the Gradle daemon, so
+    # it gets most of the memory, and two workers keep at most two links in that heap at once; in the
+    # jobs that ask for this, the Kotlin daemon only compiles the JVM build logic.
+    # ~/.gradle/gradle.properties wins over the project's, and the Gradle run of Xcode's "Compile
+    # Kotlin Framework" build phase reads it too. It replaces the whole jvmargs line, so it repeats the
+    # project's other flags (see the note in gradle.properties). See docs/ci.md, "macOS runners".
+    - name: Fit Gradle to the macOS runner
+      if: runner.os == 'macOS' && inputs.fit-macos-runner == 'true'
+      shell: bash
+      run: |
+        mkdir -p ~/.gradle
+        {
+          echo 'org.gradle.jvmargs=-Xmx4608M -Dfile.encoding=UTF-8'
+          echo 'kotlin.daemon.jvmargs=-Xmx1024M'
+          echo 'org.gradle.workers.max=2'
+        } >> ~/.gradle/gradle.properties
 
     - name: Make gradlew executable
       shell: bash
