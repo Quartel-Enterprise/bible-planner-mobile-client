@@ -75,6 +75,8 @@ moduleGraphAssert {
         ":android:feature:.* -X> :android:feature:.*",
         ":(?!(android:|androidApp )).* -X> :android:.*",
         ":android:.* -X> :shared",
+        // The native screens and the app no longer read the shared Compose components (step 4).
+        ":(android:.*|androidApp) -X> :ui:component",
     )
 }
 
@@ -256,6 +258,7 @@ private val readmeScreenshotModules = storeScreenshotModules + ":feature:book_de
 // Store and README shots.
 private val nativePlayScreenshotModules = listOf(
     ":android:feature:books",
+    ":android:feature:reading_plan",
 )
 
 // The unit tests of every native Android module, which the build job of CI runs next to the app's.

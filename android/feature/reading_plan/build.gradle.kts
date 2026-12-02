@@ -1,3 +1,5 @@
+import com.bibleplanner.buildlogic.configurePlayStoreScreenshots
+
 plugins {
     alias(libs.plugins.bibleplanner.android.compose)
 }
@@ -12,4 +14,9 @@ dependencies {
     implementation(libs.compose.shimmer)
     // Book names stay in the shared Compose resources instead of being duplicated.
     implementation(libs.compose.components.resources)
+
+    // Why: the sample plan numbers its days the way the plan does.
+    testImplementation(projects.core.plan)
 }
+
+configurePlayStoreScreenshots(screenshotsName = "android_reading_plan")

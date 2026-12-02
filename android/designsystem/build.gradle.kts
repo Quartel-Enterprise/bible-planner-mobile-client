@@ -14,6 +14,7 @@ dependencies {
     implementation(projects.core.presentation)
     implementation(libs.compose.materialIconsExtended)
     implementation(projects.core.date)
+    implementation(projects.core.verseAnnotations)
     implementation(libs.coil.compose)
     implementation(libs.kotlinx.datetime)
 

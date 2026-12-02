@@ -111,6 +111,10 @@ platform after each one.
    labels instead of the shared Compose resources. `android/designsystem` still exposes `:ui:utils` as an `api`
    dependency, only because the shared ViewModels extend its `TrackedViewModel` and `UiEvent`, until those move to
    `:core:presentation`.
+   Then `android/*` and `:androidApp` drop `:ui:component`, and `assertModuleGraph` keeps them off it. The highlight swatch and background colors, the hue and
+   lightness color picker and `megabytesText` are copies in `android/designsystem`, the last one reading its format
+   from Android res; each copy and its `:ui:component` original say to keep them in sync until `:ui:component` is
+   deleted.
    Then `android/*` and `:androidApp` drop `:ui:theme`. `android/designsystem` has a copy of `AppTheme` and its six
    color schemes, which takes the app's `Theme` as a parameter since no native screen reads `LocalTheme`, and of
    `LocalDynamicColorScheme`, which the theme picker reads to preview Material You. The reader and share card fonts

@@ -19,5 +19,4 @@
     <string name="bible_version_updates_available">Atualizações disponíveis</string>
     <string name="bible_version_updates_description">Novas revisões para versões que você baixou. Escolha quais atualizar.</string>
     <string name="bible_version_update_count">Atualizar (%1$d)</string>
-    <string name="bible_version_megabytes">%1$d,%2$d MB</string>
 </resources>
