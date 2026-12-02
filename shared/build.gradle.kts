@@ -132,7 +132,6 @@ kotlin {
 
         appleMain.dependencies {
             implementation(libs.androidx.sqlite.bundled)
-            implementation(libs.kermit)
             implementation(libs.quare.loadable)
 
             // Why: the SwiftUI Profile tab and the contact support sheet reach their ViewModels through the framework.
@@ -157,6 +156,12 @@ kotlin {
             api(projects.feature.deleteVersion)
             // Why: the SwiftUI crop screen reads the picked photo's size and the cropper's cover scale (NativeCropPhoto).
             implementation(projects.core.image)
+        }
+
+        // Why: the desktop app data import edits the copied DataStore and logs what it couldn't copy.
+        macosMain.dependencies {
+            implementation(projects.core.provider.dataStore)
+            implementation(libs.kermit)
         }
 
         // Why: the bridge package exports the presenters React uses, see docs/architecture/native-ui-migration.md.

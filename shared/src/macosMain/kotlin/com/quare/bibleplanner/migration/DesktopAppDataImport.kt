@@ -1,24 +1,46 @@
 package com.quare.bibleplanner.migration
 
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.driver.bundled.SQLITE_OPEN_READWRITE
+import androidx.sqlite.execSQL
 import co.touchlab.kermit.Logger
+import com.quare.bibleplanner.core.datastore.DATA_STORE_FILE_NAME
 import com.quare.bibleplanner.core.provider.room.utils.DatabaseUtils
+import com.quare.bibleplanner.core.utils.DESKTOP_APP_DIRECTORY_NAME
 import com.quare.bibleplanner.core.utils.resolveAppDataDirectory
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.runBlocking
+import okio.Path.Companion.toPath
 import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDefaults
 import platform.Foundation.NSUserDomainMask
 
 private const val IMPORTED_KEY = "desktop_app_data_imported"
-private const val DESKTOP_APP_DIRECTORY_NAME = "com.quare.bibleplanner"
+private const val ATTEMPTS_KEY = "desktop_app_data_import_attempts"
+private const val MAX_ATTEMPTS = 3
 private const val JAVA_PREFERENCES_DOMAIN = "com.quare.bibleplanner"
 private const val JAVA_PREFERENCES_ROOT_KEY = "/com/quare/bibleplanner/"
-private const val DATABASE_FILE_NAME = DatabaseUtils.PATH
-private const val DATA_STORE_FILE_NAME = "prefs.preferences_pb"
-private val databaseFileSuffixes = listOf("", "-wal", "-shm")
+private const val JAVA_USER_ROOT_DOMAIN = "com.apple.java.util.prefs"
+private const val JAVA_USER_ROOT_KEY = "/"
+private const val SUPABASE_SESSION_KEY = "session"
 private val javaPreferences = listOf(
     "analytics/" to "ga_client_id",
     "billing/" to "rc_anonymous_app_user_id",
+)
+private val perInstallPreferenceKeys = listOf(
+    stringPreferencesKey("device_installation_id"),
+    longPreferencesKey("supabase_session_last_saved_at"),
+    booleanPreferencesKey("install_attribution_reported"),
 )
 
 /*
@@ -26,24 +48,25 @@ private val javaPreferences = listOf(
  * Application Support/com.quare.bibleplanner, and the analytics client id and RevenueCat's anonymous id in Java's
  * preferences (the com.quare.bibleplanner domain). On the Mac app's first launch, this copies them over, so a desktop
  * user keeps their plans, settings, anonymous Pro purchase and analytics identity. The desktop app's files stay as
- * they were. The file names are the ones both apps use (DatabaseUtils.PATH, and createCommonDataStore's, which
- * :core:provider:data_store keeps private), and the keys are the ones the desktop app writes (ClientIdProvider,
- * AnonymousAppUserIdProvider); the Mac app reads RevenueCat's today, and the analytics id waits for Mac analytics.
- * The DataStore comes over only with the database, so the Mac app never pairs one app's settings and sync state
- * with the other's data. The Supabase session isn't copied: two apps refreshing the same rotating token
- * would sign each other out, so a signed-in user signs in again and gets their data back from the server.
+ * they were. A step that fails leaves the flag unset, so the next launch tries again, up to MAX_ATTEMPTS launches.
  */
 internal fun importDesktopAppDataOnce() {
     val defaults = NSUserDefaults.standardUserDefaults
     if (defaults.boolForKey(IMPORTED_KEY)) return
-    findDesktopDataDirectory()?.let { desktopDirectory ->
-        importDatabaseAndDataStore(desktopDirectory)
-    }
+    val attempt = defaults.integerForKey(ATTEMPTS_KEY) + 1
+    val isDataImported = findDesktopDataDirectory()?.let(::isDatabaseAndDataStoreImported) ?: true
     importJavaPreferences(defaults)
-    defaults.setBool(
-        value = true,
-        forKey = IMPORTED_KEY,
-    )
+    if (isDataImported || attempt >= MAX_ATTEMPTS) {
+        defaults.setBool(
+            value = true,
+            forKey = IMPORTED_KEY,
+        )
+    } else {
+        defaults.setInteger(
+            value = attempt,
+            forKey = ATTEMPTS_KEY,
+        )
+    }
 }
 
 @OptIn(ExperimentalForeignApi::class)
@@ -61,62 +84,71 @@ private fun findDesktopDataDirectory(): String? {
     return directory.takeIf(NSFileManager.defaultManager::fileExistsAtPath)
 }
 
-@OptIn(ExperimentalForeignApi::class)
-private fun importDatabaseAndDataStore(desktopDirectory: String) {
+/*
+ * Why: only a signed-out desktop user's database is theirs alone: a signed-in user's holds their account's data,
+ * which would show in a Mac app that starts signed out (the session isn't copied, since two apps refreshing the same
+ * rotating token would sign each other out). They sign in and the server restores it. The DataStore comes over only
+ * with the database, so the Mac app never pairs one app's settings and sync state with the other's data. Returns
+ * whether nothing is left to retry.
+ */
+private fun isDatabaseAndDataStoreImported(desktopDirectory: String): Boolean {
     val fileManager = NSFileManager.defaultManager
     val macDirectory = resolveAppDataDirectory()
-    val macDatabase = "$macDirectory/$DATABASE_FILE_NAME"
-    if (fileManager.fileExistsAtPath(macDatabase)) return
-    importDatabase(
+    val desktopDatabase = "$desktopDirectory/${DatabaseUtils.PATH}"
+    val macDatabase = "$macDirectory/${DatabaseUtils.PATH}"
+    if (fileManager.fileExistsAtPath(macDatabase) || !fileManager.fileExistsAtPath(desktopDatabase)) return true
+    if (isDesktopUserSignedIn()) return true
+    val isDatabaseCopied = copyDatabase(
+        from = desktopDatabase,
+        to = macDatabase,
+    )
+    if (!isDatabaseCopied) return false
+    return isDataStoreImported(
         desktopDirectory = desktopDirectory,
         macDirectory = macDirectory,
     )
-    if (fileManager.fileExistsAtPath(macDatabase)) {
-        importDataStore(
-            desktopDirectory = desktopDirectory,
-            macDirectory = macDirectory,
-        )
-    }
 }
 
-// Why: the database copies with its WAL and shared-memory files, or not at all, so SQLite never opens half of it.
+// Why: Java's user root node keeps supabase-kt's SettingsSessionManager session under "session" while signed in.
+private fun isDesktopUserSignedIn(): Boolean = NSUserDefaults(suiteName = JAVA_USER_ROOT_DOMAIN)
+    .dictionaryForKey(JAVA_USER_ROOT_KEY)
+    ?.get(SUPABASE_SESSION_KEY) != null
+
+/*
+ * Why: VACUUM INTO writes one consistent snapshot of the database and its WAL, even while the desktop app is
+ * running and writing, where copying the three files one after another could pair different moments.
+ */
 @OptIn(ExperimentalForeignApi::class)
-private fun importDatabase(
-    desktopDirectory: String,
-    macDirectory: String,
-) {
-    val fileManager = NSFileManager.defaultManager
-    if (!fileManager.fileExistsAtPath("$desktopDirectory/$DATABASE_FILE_NAME")) return
-    val names = databaseFileSuffixes
-        .map { suffix -> DATABASE_FILE_NAME + suffix }
-        .filter { name -> fileManager.fileExistsAtPath("$desktopDirectory/$name") }
-    val isCopied = names.all { name ->
-        fileManager.copyItemAtPath(
-            srcPath = "$desktopDirectory/$name",
-            toPath = "$macDirectory/$name",
-            error = null,
-        )
+private fun copyDatabase(
+    from: String,
+    to: String,
+): Boolean = runCatching {
+    val connection = BundledSQLiteDriver().open(
+        fileName = from,
+        flags = SQLITE_OPEN_READWRITE,
+    )
+    try {
+        connection.execSQL("VACUUM INTO '${to.replace("'", "''")}'")
+    } finally {
+        connection.close()
     }
-    if (!isCopied) {
-        Logger.w { "Couldn't copy the desktop app's database; the Mac app starts with an empty one" }
-        names.forEach { name ->
-            fileManager.removeItemAtPath(
-                path = "$macDirectory/$name",
-                error = null,
-            )
-        }
-    }
-}
+}.onFailure { throwable ->
+    Logger.w(throwable) { "Couldn't copy the desktop app's database" }
+    NSFileManager.defaultManager.removeItemAtPath(
+        path = to,
+        error = null,
+    )
+}.isSuccess
 
 @OptIn(ExperimentalForeignApi::class)
-private fun importDataStore(
+private fun isDataStoreImported(
     desktopDirectory: String,
     macDirectory: String,
-) {
+): Boolean {
     val fileManager = NSFileManager.defaultManager
     val source = "$desktopDirectory/$DATA_STORE_FILE_NAME"
     val target = "$macDirectory/$DATA_STORE_FILE_NAME"
-    if (!fileManager.fileExistsAtPath(source) || fileManager.fileExistsAtPath(target)) return
+    if (!fileManager.fileExistsAtPath(source) || fileManager.fileExistsAtPath(target)) return true
     val isCopied = fileManager.copyItemAtPath(
         srcPath = source,
         toPath = target,
@@ -124,12 +156,37 @@ private fun importDataStore(
     )
     if (!isCopied) {
         Logger.w { "Couldn't copy the desktop app's $DATA_STORE_FILE_NAME" }
+        return false
     }
+    return removePerInstallKeys(target)
+}
+
+/*
+ * Why: the device id, the session audit's last save and the install attribution flag describe the desktop install.
+ * Kept, the Mac app would register as the desktop's device (and unregister it on logout), report a lost session and
+ * never report its own install. The DataStore opened here is closed before Koin opens the same file.
+ */
+private fun removePerInstallKeys(dataStorePath: String): Boolean = runBlocking {
+    val job = Job()
+    val dataStore = PreferenceDataStoreFactory.createWithPath(
+        scope = CoroutineScope(Dispatchers.Default + job),
+        produceFile = { dataStorePath.toPath() },
+    )
+    val result = runCatching {
+        dataStore.edit { preferences ->
+            perInstallPreferenceKeys.forEach { key -> preferences.remove(key) }
+        }
+    }
+    job.cancelAndJoin()
+    result
+        .onFailure { throwable -> Logger.w(throwable) { "Couldn't clear the desktop install's keys" } }
+        .isSuccess
 }
 
 /*
  * Why: Java keeps a user node like /com/quare/bibleplanner/analytics in the preferences domain named after its first
- * three components, as a dictionary under "/com/quare/bibleplanner/" with one nested dictionary per child node.
+ * three components, as a dictionary under "/com/quare/bibleplanner/" with one nested dictionary per child node. The
+ * keys are the ones the desktop app writes and the Mac app reads (ClientIdProvider, AnonymousAppUserIdProvider).
  */
 private fun importJavaPreferences(defaults: NSUserDefaults) {
     val javaRoot = NSUserDefaults(suiteName = JAVA_PREFERENCES_DOMAIN)
