@@ -283,8 +283,11 @@ jobs:
         id: kotlin
         run: echo "version=$(sed -nE 's/^kotlin = "(.*)"$/\1/p' gradle/libs.versions.toml)" >> "$GITHUB_OUTPUT"
 
-      - name: Cache the Kotlin/Native toolchain
-        uses: actions/cache@v6
+      # Restore only: only main's CI jobs save it (docs/ci.md, "macOS runners"). This job would save
+      # the exact key with no library caches in it, and the jobs that compile them would then find an
+      # exact hit and never save theirs.
+      - name: Restore the Kotlin/Native toolchain
+        uses: actions/cache/restore@v6
         with:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ steps.kotlin.outputs.version }}-${{ hashFiles('gradle/libs.versions.toml') }}
@@ -437,8 +440,9 @@ jobs:
         id: kotlin
         run: echo "version=$(sed -nE 's/^kotlin = "(.*)"$/\1/p' gradle/libs.versions.toml)" >> "$GITHUB_OUTPUT"
 
-      - name: Cache the Kotlin/Native toolchain and library caches
-        uses: actions/cache@v6
+      # Restore only, as in ios-build: only main's CI jobs save it.
+      - name: Restore the Kotlin/Native toolchain and library caches
+        uses: actions/cache/restore@v6
         with:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ steps.kotlin.outputs.version }}-${{ hashFiles('gradle/libs.versions.toml') }}

@@ -83,23 +83,27 @@ requests queued behind those runs for up to 22 minutes before their `xcode-build
 `macos-framework` job even started. Each of those runs also saved hundreds of MB per job, entries the
 next run replaced minutes later, which pushed older but still used entries such as the `~/.konan`
 ones out of the 10 GB budget, so the next pull request rebuilt the Kotlin/Native library caches cold.
-Blitz Split's `apple` workflow queues `main` the same way, for the same reason.
 
 ### macOS runners
 
 A hosted macOS runner has 3 cores and 7 GB of memory, less than `gradle.properties`' 8 GB Gradle heap
-plus its 4 GB Kotlin daemon. On a macOS runner `./.github/actions/gradle` appends
+plus its 4 GB Kotlin daemon. In the jobs that pass `fit-macos-runner: 'true'` (`xcode-build`, `macos-app`
+and the `ios` job of `ui-tests`), `./.github/actions/gradle` appends
 `org.gradle.jvmargs=-Xmx4608M`, `kotlin.daemon.jvmargs=-Xmx1024M` and `org.gradle.workers.max=2` to
 `~/.gradle/gradle.properties`, which wins over the project's and which the Gradle run of Xcode's
 `Compile Kotlin Framework` build phase reads too. Kotlin/Native compiles and links inside the Gradle
 daemon, so it gets most of the memory, and two workers keep at most two links in that heap at once.
-Blitz Split's macOS jobs run with the same values.
+The release jobs leave it out: the release link needs a far larger heap (see
+[iOS release link](#ios-release-link)), and the desktop build compiles the whole JVM app in the Kotlin
+daemon.
 
 Only `main` saves the macOS jobs' other caches, `~/.konan` and the Swift packages; a pull request
 restores `main`'s entry and saves nothing. An entry a pull request saves is readable by that pull
 request alone, and each `~/.konan` copy (half a gigabyte or more) pushed `main`'s entries out of the
-budget, so that the next pull requests found none. A `~/.konan` entry is saved after the job's link,
-and only when the restore was not an exact hit.
+budget, so that the next pull requests found none. The release jobs only restore it too. A `~/.konan`
+entry is saved after the job succeeds, and only when the restore was not an exact hit: a key that
+exists is never overwritten, so the entry is refreshed when the version catalog changes, not when a
+module starts depending on a library already in it, whose cache the links then compile each run.
 
 ## Merge when green
 
@@ -481,7 +485,7 @@ would merge and only fail the next release.
 - **Swift packages.** `xcodebuild` clones the packages into `iosApp/build/SourcePackages`
   (`-clonedSourcePackagesDirPath`), cached under a key from `Package.resolved`: fetching them took 1 to
   2.5 minutes per job. Only this job saves the entry, on `main`; `macos-app` and pull requests restore
-  it, as Blitz Split's `apple-app` does.
+  it.
 
 The same workflow's `macos-app` job builds the native macOS app (the `macosApp` target, see
 [the macOS app](architecture/native-ui-migration.md#the-macos-app)), Debug and unsigned, which compiles the SwiftUI

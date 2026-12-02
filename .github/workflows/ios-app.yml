@@ -102,6 +102,7 @@ jobs:
         uses: ./.github/actions/gradle
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          fit-macos-runner: 'true'
 
       # Restores the entry the ios job of ui-tests saves: the debug framework links against the same
       # compiled library caches as the simulator test binaries, which take about 15 minutes to build
@@ -206,6 +207,7 @@ jobs:
         uses: ./.github/actions/gradle
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          fit-macos-runner: 'true'
 
       # An entry of its own: the iOS jobs' entries hold library caches built for the simulator, which the macOS link
       # can't use. The key follows the version catalog, as the ios job of ui-tests does.

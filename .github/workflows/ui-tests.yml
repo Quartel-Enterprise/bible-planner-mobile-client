@@ -269,6 +269,7 @@ jobs:
         uses: ./.github/actions/gradle
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          fit-macos-runner: 'true'
 
       # ~/.konan holds the Kotlin/Native toolchain and, more expensive, the compiled cache of every
       # library the test binaries link. A cold run spends about 15 minutes building that cache on

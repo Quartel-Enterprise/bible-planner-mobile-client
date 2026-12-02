@@ -8,6 +8,14 @@ inputs:
       configuration cache is discarded between runs, so every job pays full configuration time.
     required: false
     default: ''
+  fit-macos-runner:
+    description: >-
+      'true' for a job on a standard macOS runner that compiles Kotlin/Native for a debug build or
+      tests: caps the Gradle and Kotlin daemons to the runner's 7 GB. Left out by the release jobs,
+      whose release link needs a far larger heap (see docs/ci.md, "iOS release link") and whose
+      desktop build compiles the whole JVM app in the Kotlin daemon.
+    required: false
+    default: 'false'
 
 runs:
   using: "composite"
@@ -66,12 +74,13 @@ runs:
 
     # A hosted macOS runner has 3 cores and 7 GB of memory, less than gradle.properties' 8 GB Gradle
     # heap plus its 4 GB Kotlin daemon. Kotlin/Native compiles and links inside the Gradle daemon, so
-    # it gets most of the memory, and two workers keep at most two links in that heap at once; the
-    # Kotlin daemon only compiles the JVM build logic there. ~/.gradle/gradle.properties wins over the
-    # project's, and the Gradle run of Xcode's "Compile Kotlin Framework" build phase reads it too.
-    # Blitz Split's macOS jobs run with the same values. See docs/ci.md, "macOS runners".
+    # it gets most of the memory, and two workers keep at most two links in that heap at once; in the
+    # jobs that ask for this, the Kotlin daemon only compiles the JVM build logic.
+    # ~/.gradle/gradle.properties wins over the project's, and the Gradle run of Xcode's "Compile
+    # Kotlin Framework" build phase reads it too. It replaces the whole jvmargs line, so it repeats the
+    # project's other flags (see the note in gradle.properties). See docs/ci.md, "macOS runners".
     - name: Fit Gradle to the macOS runner
-      if: runner.os == 'macOS'
+      if: runner.os == 'macOS' && inputs.fit-macos-runner == 'true'
       shell: bash
       run: |
         mkdir -p ~/.gradle
