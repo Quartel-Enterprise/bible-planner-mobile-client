@@ -4,9 +4,9 @@ import SwiftUI
 import UserNotifications
 
 /// The native Mac app: the iOS app's SwiftUI screens and root, over the Shared framework built for macOS. Crash reports
-/// go to Firebase Crashlytics through the iOS app's `IosCrashReporter`; the other Firebase SDKs and AdMob have no Mac
-/// version yet: Kotlin binds its desktop fallbacks for them (`initializeKoinForMacos`), and the screens hide what can't
-/// work here.
+/// and events go to Firebase Crashlytics and Analytics through the iOS app's `IosCrashReporter` and
+/// `IosAnalyticsService`; the other Firebase SDKs and AdMob have no Mac version yet: Kotlin binds its desktop fallbacks
+/// for them (`initializeKoinForMacos`), and the screens hide what can't work here.
 @main
 struct MacApp: App {
     private let nativeScreenFactory: SwiftUINativeScreenFactory
@@ -15,22 +15,24 @@ struct MacApp: App {
 
     init() {
         // Before any window, so the screens find their ViewModels.
+        let isFirebaseConfigured = MacApp.configureFirebase()
         MacosKoinKt.initializeKoinForMacos(
             reviewRequester: StoreKitReviewRequester(),
-            crashReporter: MacApp.makeCrashReporter()
+            crashReporter: isFirebaseConfigured ? IosCrashReporter() : nil,
+            analyticsService: isFirebaseConfigured ? IosAnalyticsService() : nil
         )
         nativeScreenFactory = SwiftUINativeScreenFactory()
         // A download's notification shows while the app is in front too, and a tap opens the Bible versions.
         UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
     }
 
-    /// Crashlytics needs Firebase configured from the gitignored GoogleService-Info.plist, which only a machine set up
-    /// for the Mac's Firebase app has. Without it, as in a fresh checkout, the app runs with crash reporting off instead of failing in
-    /// `FirebaseApp.configure()`.
-    private static func makeCrashReporter() -> CrashReporter? {
-        guard Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil else { return nil }
+    /// Firebase is configured from the gitignored GoogleService-Info.plist, which only a machine set up for the Mac's
+    /// Firebase app has. Without it, as in a fresh checkout, the app runs with crash reporting and analytics off instead
+    /// of failing in `FirebaseApp.configure()`.
+    private static func configureFirebase() -> Bool {
+        guard Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil else { return false }
         FirebaseApp.configure()
-        return IosCrashReporter()
+        return true
     }
 
     var body: some Scene {

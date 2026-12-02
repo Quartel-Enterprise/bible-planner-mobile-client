@@ -38,7 +38,7 @@ kotlin {
             implementation(libs.koin.android)
         }
 
-        // Why: the desktop app and the native macOS app send GA4 events through the Measurement Protocol.
+        // Why: Firebase has no JVM SDK, so the desktop app sends GA4 events through the Measurement Protocol.
         val measurementProtocolMain = create("measurementProtocolMain") {
             dependsOn(commonMain.get())
             dependencies {
@@ -56,10 +56,7 @@ kotlin {
         }
 
         macosMain {
-            dependsOn(measurementProtocolMain)
-            dependencies {
-                implementation(libs.ktor.client.darwin)
-            }
+            dependsOn(commonMain.get())
         }
 
         macosArm64Main {
@@ -132,7 +129,7 @@ buildkonfig {
             val propertyValue = properties.getProperty(propertyKey).orEmpty()
             if (propertyValue.isBlank()) {
                 logger.warn(
-                    "⚠️ $propertyKey not found in local.properties. Desktop and macOS analytics will be disabled.",
+                    "⚠️ $propertyKey not found in local.properties. Desktop analytics will be disabled.",
                 )
             }
             buildConfigField(FieldSpec.Type.STRING, propertyKey, propertyValue)

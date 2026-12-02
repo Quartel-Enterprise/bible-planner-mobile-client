@@ -721,10 +721,9 @@ Kotlin side comes first:
   and Caches folders (`resolveAppDataDirectory`, named after the bundle, since an app that isn't sandboxed shares
   those folders), the computer name from the system configuration store, the sharing picker for `shareContent`, and
   `Platform.Desktop.MacOs`, so the shared code treats the Mac as the desktop it replaces.
-- What the iOS app gets from Swift or from a mobile SDK takes the desktop and web fallback: analytics go to GA4
-  through the Measurement Protocol as the desktop app's do (`measurementProtocolMain` of `:core:provider:analytics`,
-  with the same `GA_MEASUREMENT_ID` and `GA_MEASUREMENT_API_SECRET`), remote config is read from the Supabase proxy, ads are unsupported, in-app updates are left
-  to the Mac App Store, and purchases go through the RevenueCat web checkout (`nonMobileMain` of
+- Firebase Crashlytics and Analytics come from Swift as on iOS (see below). The rest of what the iOS app gets from
+  Swift or from a mobile SDK takes the desktop and web fallback: remote config is read from the Supabase proxy, ads
+  are unsupported, in-app updates are left to the Mac App Store, and purchases go through the RevenueCat web checkout (`nonMobileMain` of
   `:core:provider:billing`, with `NSWorkspace` opening it and `NSNumberFormatter` pricing it). The in-app review is StoreKit's, as on iOS (`createAppleReviewModule`).
 - The macOS app signs in as the iOS app does, without compose-auth (which has no macOS artifact): the sign-in starter
   answers `IN_UI` and the SwiftUI sheet gets the Apple or Google ID token itself (see the login sheet above). The
@@ -760,16 +759,16 @@ iOS's, which builds the `macosArm64` framework for the Mac SDK.
 The `macos-app` job of the `ios-app` workflow builds it on every pull request, Debug and unsigned (see
 [CI](../ci.md#ios-app-build)). The Now Playing controls (`NowPlayingControls` in `appleMain` of
 `:core:chapter_listening`, which both media sessions share) and StoreKit's review prompt (`StoreKitReviewRequester`,
-handed to `initializeKoinForMacos`) work on the Mac as on iOS, and so do crash reports: the target links Firebase's
-`FirebaseCore` and `FirebaseCrashlytics` products and compiles the iOS app's `IosCrashReporter`, and crashkios
+handed to `initializeKoinForMacos`) work on the Mac as on iOS, and so do crash reports and analytics: the target links
+Firebase's `FirebaseCore`, `FirebaseCrashlytics` and `FirebaseAnalyticsCore` products and compiles the iOS app's
+`IosCrashReporter` and `IosAnalyticsService`, and crashkios
 (`appleMain` of `:core:provider:crashlytics`) installs the hook for unhandled Kotlin exceptions on both. `MacApp`
 configures Firebase only when the bundle has a `GoogleService-Info.plist` (`iosApp/macosApp`, gitignored like iOS's,
-for the `com.quare.bibleplanner.macos` Firebase app); without one it hands Kotlin no reporter, which binds
-`DisabledCrashReporter` and keeps reporting off as in a debug build. `NSApplicationCrashOnExceptions` in the Mac
+for the `com.quare.bibleplanner.macos` Firebase app); without one it hands Kotlin neither service, which binds
+`DisabledCrashReporter`, keeping crash reporting off as in a debug build, and `SilentAnalyticsService`. `NSApplicationCrashOnExceptions` in the Mac
 `Info.plist` makes an uncaught `NSException` crash the app, so Crashlytics records it, where AppKit would log it and
 carry on. The build uploads its dSYMs with Crashlytics' run script, as iOS does, and skips it without the
-plist. Not on the Mac yet: the other Firebase SDKs (the Mac app sends the desktop app's Measurement Protocol events
-and reads remote config from the proxy).
+plist. Not on the Mac yet: Firebase Remote Config (the Mac app reads remote config from the proxy).
 
 On its first launch, the Mac app takes over what the JVM desktop app left on the same Mac
 (`importDesktopAppDataOnce`, in `macosMain` of `:shared`, before Koin starts):
@@ -782,8 +781,8 @@ On its first launch, the Mac app takes over what the JVM desktop app left on the
   The Mac app starts signed out, so it mustn't show that account's data, and the session isn't copied, since two
   apps refreshing the same rotating refresh token would sign each other out. The user signs in and the server
   restores their data.
-- From Java's preferences (the `com.quare.bibleplanner` domain) it copies the analytics client id and RevenueCat's
-  anonymous id.
+- From Java's preferences (the `com.quare.bibleplanner` domain) it copies RevenueCat's anonymous id. The analytics
+  client id stays behind, since the Mac app reports through Firebase Analytics, under its own app instance id.
 
 The desktop app's files stay as they were. A flag in the Mac app's defaults marks the import done once every step
 succeeded, or after three launches. The import reads outside the Mac app's own folders, which works because the app
