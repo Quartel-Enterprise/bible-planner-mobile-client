@@ -38,28 +38,21 @@ kotlin {
             implementation(libs.koin.android)
         }
 
-        // Why: the desktop app and the native macOS app send GA4 events through the Measurement Protocol.
-        val measurementProtocolMain = create("measurementProtocolMain") {
-            dependsOn(commonMain.get())
-            dependencies {
-                implementation(libs.ktor.client.core)
-                implementation(libs.kermit)
-                implementation(projects.core.utils)
-            }
+        // Why: Firebase has no JVM SDK, so the desktop app sends GA4 events through the Measurement Protocol.
+        jvmMain.dependencies {
+            implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.cio)
+            implementation(libs.kermit)
+            implementation(projects.core.utils)
         }
 
-        jvmMain {
-            dependsOn(measurementProtocolMain)
-            dependencies {
-                implementation(libs.ktor.client.cio)
-            }
+        // Why: the iOS and Mac apps both hand Koin their Swift Firebase analytics service.
+        val appleMain = maybeCreate("appleMain").apply {
+            dependsOn(commonMain.get())
         }
 
         macosMain {
-            dependsOn(measurementProtocolMain)
-            dependencies {
-                implementation(libs.ktor.client.darwin)
-            }
+            dependsOn(appleMain)
         }
 
         macosArm64Main {
@@ -67,7 +60,7 @@ kotlin {
         }
 
         iosMain {
-            dependsOn(commonMain.get())
+            dependsOn(appleMain)
         }
 
         iosArm64Main {
@@ -132,7 +125,7 @@ buildkonfig {
             val propertyValue = properties.getProperty(propertyKey).orEmpty()
             if (propertyValue.isBlank()) {
                 logger.warn(
-                    "⚠️ $propertyKey not found in local.properties. Desktop and macOS analytics will be disabled.",
+                    "⚠️ $propertyKey not found in local.properties. Desktop analytics will be disabled.",
                 )
             }
             buildConfigField(FieldSpec.Type.STRING, propertyKey, propertyValue)

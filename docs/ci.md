@@ -40,6 +40,14 @@ When the pull request closes, the `cleanup` job cancels its runs that are still 
 for them, since a cancelled job still saves its cache in the post step, and then runs the script
 with `--closed`, which deletes the entries of every closed pull request.
 
+`./.github/actions/gradle` sets `GRADLE_BUILD_ACTION_CACHE_KEY_PREFIX` for the whole job, which
+setup-gradle puts in front of every home entry's key. Bumping it (`v2-` since 2026-12-02) makes every
+job start from an empty Gradle home once, for a cache that went bad: after #778, `main`'s homes made
+every JVM job fail with "Could not find foundation-desktop-1.12.2.jar" and other Compose desktop and
+Koin jars, without asking Maven Central, which serves them. The bundles are found through a home
+entry, so a new home starts them over too. `scripts/prune_pr_caches.sh` strips the prefix before it
+reads a key.
+
 The `GRADLE_ENCRYPTION_KEY` secret encrypts the configuration cache. Without it the configuration
 cache is dropped between runs and every job configures the build from scratch.
 
@@ -64,7 +72,9 @@ first commit and the last one, and skips those in between, which the last run co
 
 A replaced run shows as cancelled on its commit in `main`'s history. It means a newer push took its
 place, not that it failed. When the last run of a burst fails, the cause can be any commit since the
-previous run: re-run the workflow on the commits in between to find which one.
+previous run: re-run the workflow on the commits in between to find which one. On a pull request a re-run stays in the pull request's group, so re-running an older commit's run cancels the newest commit's run in progress. A re-run of a run
+on `main` (`github.run_attempt` above 1) gets a group of its own, its run id: in `main`'s group it
+would replace the push waiting in the queue, the newest commit, which no run would then check.
 
 Before this every commit had a group of its own. Merges came every 20 to 40 minutes during the
 native UI migration while `ios-app` took 25 to 40, so two or three runs of `main` were often going at
@@ -73,6 +83,27 @@ requests queued behind those runs for up to 22 minutes before their `xcode-build
 `macos-framework` job even started. Each of those runs also saved hundreds of MB per job, entries the
 next run replaced minutes later, which pushed older but still used entries such as the `~/.konan`
 ones out of the 10 GB budget, so the next pull request rebuilt the Kotlin/Native library caches cold.
+
+### macOS runners
+
+A hosted macOS runner has 3 cores and 7 GB of memory, less than `gradle.properties`' 8 GB Gradle heap
+plus its 4 GB Kotlin daemon. In the jobs that pass `fit-macos-runner: 'true'` (`xcode-build`, `macos-app`
+and the `ios` job of `ui-tests`), `./.github/actions/gradle` appends
+`org.gradle.jvmargs=-Xmx4608M`, `kotlin.daemon.jvmargs=-Xmx1024M` and `org.gradle.workers.max=2` to
+`~/.gradle/gradle.properties`, which wins over the project's and which the Gradle run of Xcode's
+`Compile Kotlin Framework` build phase reads too. Kotlin/Native compiles and links inside the Gradle
+daemon, so it gets most of the memory, and two workers keep at most two links in that heap at once.
+The release jobs leave it out: the release link needs a far larger heap (see
+[iOS release link](#ios-release-link)), and the desktop build compiles the whole JVM app in the Kotlin
+daemon.
+
+Only `main` saves the macOS jobs' other caches, `~/.konan` and the Swift packages; a pull request
+restores `main`'s entry and saves nothing. An entry a pull request saves is readable by that pull
+request alone, and each `~/.konan` copy (half a gigabyte or more) pushed `main`'s entries out of the
+budget, so that the next pull requests found none. The release jobs only restore it too. The cost is on a pull request that bumps the version catalog: every push restores `main`'s older entry and compiles the bumped libraries' caches again, until it merges. The Swift packages fall back to the last entry when `Package.resolved` changes, so only the changed packages are fetched. A `~/.konan`
+entry is saved after the job succeeds, and only when the restore was not an exact hit: a key that
+exists is never overwritten, so the entry is refreshed when the version catalog changes, not when a
+module starts depending on a library already in it, whose cache the links then compile each run.
 
 ## Merge when green
 
@@ -403,7 +434,8 @@ new one joins without editing the workflow. `unit-tests` in `build-and-test` pas
   module at a time drives the emulator and the log stays readable. The step has a 25-minute
   timeout, under the job's 45: a hung run then still uploads its reports.
 - **`ios`** runs the same modules on the iOS simulator of a `macos-latest` runner, which costs
-  nothing on a public repository. Besides setup-gradle it caches `~/.konan`, which setup-gradle
+  nothing on a public repository. Besides setup-gradle it caches `~/.konan` (saved on `main` only,
+  see [macOS runners](#macos-runners)), which setup-gradle
   leaves out: the Kotlin/Native toolchain and, more expensive, the compiled cache of every library
   the test binaries link. Building that cache is about 15 minutes of a cold run, on its first link.
   The key follows the Kotlin version and the version catalog and falls back to the last entry for
@@ -450,6 +482,11 @@ would merge and only fail the next release.
 - **No index store.** `COMPILER_INDEX_STORE_ENABLE=NO` skips the index every Swift and Clang compile
   writes for Xcode's code navigation, for the app and its Swift packages (Firebase, Google Sign-In,
   ads), which no CI step reads.
+- **Swift packages.** `-derivedDataPath iosApp/build/DerivedData` puts the packages in
+  `iosApp/build/DerivedData/SourcePackages`, where the `Upload Crashlytics dSYMs` build phase finds
+  Firebase's run script (`-clonedSourcePackagesDirPath` would move them out of its reach). They are cached under a key from `Package.resolved`: fetching them took 1 to
+  2.5 minutes per job. Only this job saves the entry, on `main`; `macos-app` and pull requests restore
+  it.
 
 The same workflow's `macos-app` job builds the native macOS app (the `macosApp` target, see
 [the macOS app](architecture/native-ui-migration.md#the-macos-app)), Debug and unsigned, which compiles the SwiftUI
@@ -458,9 +495,10 @@ compileKotlinMacosArm64 :shared:compileTestKotlinMacosArm64` compiles every modu
 tests for the Mac, so a macOS actual that is missing or no longer compiles fails with Gradle's own error rather than
 inside the Xcode build. The other modules' tests stay JVM-only there: some use
 JVM-only APIs (`synchronized`, `MutableList.replaceAll`) and never compiled for an Apple target. The job keeps a
-`~/.konan` entry of its own (`konan-macos-target-…`), since the iOS jobs' entries hold library caches built for
-the simulator. As `xcode-build` does for iOS, it writes a placeholder `iosApp/macosApp/GoogleService-Info.plist`
-with made-up values before the Xcode build, for the "Upload Crashlytics dSYMs" phase; it is never committed.
+`~/.konan` entry of its own (`konan-macos-target-…`), saved on `main` only, since the iOS jobs' entries hold
+library caches built for the simulator. It restores `xcode-build`'s Swift packages. As `xcode-build` does for
+iOS, it writes a placeholder `iosApp/macosApp/GoogleService-Info.plist` with made-up values before the Xcode
+build, for the "Upload Crashlytics dSYMs" phase; it is never committed.
 
 It runs only when a pull request touches `iosApp/`, `shared/`, `feature/`, `core/`, `ui/`,
 `build-logic/`, the Gradle files, `.github/actions/gradle/`, `version.xcconfig` (which `Config.xcconfig` includes) or the

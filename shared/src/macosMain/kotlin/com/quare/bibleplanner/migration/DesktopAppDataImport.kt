@@ -34,7 +34,6 @@ private const val JAVA_USER_ROOT_DOMAIN = "com.apple.java.util.prefs"
 private const val JAVA_USER_ROOT_KEY = "/"
 private const val SUPABASE_SESSION_KEY = "session"
 private val javaPreferences = listOf(
-    "analytics/" to "ga_client_id",
     "billing/" to "rc_anonymous_app_user_id",
 )
 private val perInstallPreferenceKeys = listOf(
@@ -45,12 +44,12 @@ private val perInstallPreferenceKeys = listOf(
 
 /*
  * Why: the native Mac app replaces the JVM desktop app, which keeps its data apart from it: Room and DataStore in
- * Application Support/com.quare.bibleplanner, and the analytics client id and RevenueCat's anonymous id in Java's
- * preferences (the com.quare.bibleplanner domain). On the Mac app's first launch, this copies them over, so a desktop
- * user keeps their plans, settings, anonymous Pro purchase and analytics identity. The desktop app's files stay as
- * they were. A step that fails leaves the flag unset, so the next launch tries again, up to MAX_ATTEMPTS launches.
- * It runs before Sentry starts, so an unexpected exception goes to onUnexpectedFailure, for the caller to report
- * once Sentry has.
+ * Application Support/com.quare.bibleplanner, and RevenueCat's anonymous id in Java's preferences (the
+ * com.quare.bibleplanner domain). On the Mac app's first launch, this copies them over, so a desktop user keeps their
+ * plans, settings and anonymous Pro purchase. The analytics client id stays behind: the Mac app reports through
+ * Firebase Analytics, which keeps its own app instance id. The desktop app's files stay as they were. A step that
+ * fails leaves the flag unset, so the next launch tries again, up to MAX_ATTEMPTS launches. It runs before crash
+ * reporting starts, so an unexpected exception goes to onUnexpectedFailure, for the caller to report once it has.
  */
 internal fun importDesktopAppDataOnce(onUnexpectedFailure: (Throwable) -> Unit) {
     val defaults = NSUserDefaults.standardUserDefaults
@@ -191,9 +190,9 @@ private fun removePerInstallKeys(dataStorePath: String): Boolean = runBlocking {
 }
 
 /*
- * Why: Java keeps a user node like /com/quare/bibleplanner/analytics in the preferences domain named after its first
+ * Why: Java keeps a user node like /com/quare/bibleplanner/billing in the preferences domain named after its first
  * three components, as a dictionary under "/com/quare/bibleplanner/" with one nested dictionary per child node. The
- * keys are the ones the desktop app writes and the Mac app reads (ClientIdProvider, AnonymousAppUserIdProvider).
+ * keys are the ones the desktop app writes and the Mac app reads (AnonymousAppUserIdProvider).
  */
 private fun importJavaPreferences(defaults: NSUserDefaults) {
     val javaRoot = NSUserDefaults(suiteName = JAVA_PREFERENCES_DOMAIN)
