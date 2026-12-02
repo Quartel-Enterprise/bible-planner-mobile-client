@@ -7,14 +7,12 @@ import SwiftUI
 @main
 struct MacApp: App {
     private let nativeScreenFactory: SwiftUINativeScreenFactory
-    private let reviewRequester: StoreKitReviewRequester
     /// The menu's language, which the window follows for it as the screens follow theirs.
     @State private var localization = NativeLocalization.current()
 
     init() {
         // Before any window, so the screens find their ViewModels.
-        reviewRequester = StoreKitReviewRequester()
-        MacosKoinKt.initializeKoinForMacos(reviewRequester: reviewRequester)
+        MacosKoinKt.initializeKoinForMacos(reviewRequester: StoreKitReviewRequester())
         nativeScreenFactory = SwiftUINativeScreenFactory()
     }
 

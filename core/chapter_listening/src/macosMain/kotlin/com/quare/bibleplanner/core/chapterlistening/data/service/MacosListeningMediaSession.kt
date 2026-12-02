@@ -40,8 +40,8 @@ internal class MacosListeningMediaSession : ListeningMediaSession {
         }
     }
 
+    // Why: a chapter that never played has still published its Now Playing, which the Mac shows until cleared.
     override fun deactivate() {
-        if (!isActive) return
         isActive = false
         nowPlayingControls.clear()
         MPNowPlayingInfoCenter.defaultCenter().playbackState = MPNowPlayingPlaybackStateStopped

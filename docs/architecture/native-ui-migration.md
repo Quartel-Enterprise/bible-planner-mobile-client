@@ -758,5 +758,5 @@ The `macos-app` job of the `ios-app` workflow builds it on every pull request, D
 [CI](../ci.md#ios-app-build)). The Now Playing controls (`NowPlayingControls` in `appleMain` of
 `:core:chapter_listening`, which both media sessions share) and StoreKit's review prompt (`StoreKitReviewRequester`,
 handed to `initializeKoinForMacos`) work on the Mac as on iOS. Not on the Mac yet: Firebase analytics, crash reports
-and remote config, notifications, and the sign-in, which needs an OAuth redirect the app registers; and the JVM desktop app's users keep their data and anonymous RevenueCat id there until
-the desktop app is removed.
+and remote config, notifications, and the sign-in, which needs an OAuth redirect the app registers; and the JVM
+desktop app's users keep their data and anonymous RevenueCat id there until the desktop app is removed.

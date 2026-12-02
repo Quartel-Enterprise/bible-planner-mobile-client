@@ -38,7 +38,11 @@ internal class MacosAvatarImageCropper : AvatarImageCropper {
         val decodedWidth = decoded.pixelsWide.toDouble()
         val decodedHeight = decoded.pixelsHigh.toDouble()
         if (decodedWidth <= 0.0 || decodedHeight <= 0.0) throw UnsupportedImageFormatException()
-        val oriented = orient(createImage(decoded, decodedWidth, decodedHeight), decodedWidth, decodedHeight, params)
+        val oriented = if (params.orientation.isOriginal) {
+            decoded
+        } else {
+            orient(createImage(decoded, decodedWidth, decodedHeight), decodedWidth, decodedHeight, params)
+        }
         val width = oriented.pixelsWide.toDouble()
         val height = oriented.pixelsHigh.toDouble()
         val side = crop.size * minOf(width, height)
