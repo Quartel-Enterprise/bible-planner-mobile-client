@@ -1,6 +1,6 @@
 package com.quare.bibleplanner.e2e.harness
 
-internal object FakeBibles {
+object FakeBibles {
     val englishDefault = FakeBibleVersion(
         id = "WEB",
         name = "World English Bible",

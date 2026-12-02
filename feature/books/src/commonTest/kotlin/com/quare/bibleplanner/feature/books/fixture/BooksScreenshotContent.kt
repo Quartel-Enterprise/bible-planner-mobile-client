@@ -82,11 +82,11 @@ private val historicalBooks = listOf(
 )
 
 /**
- * The books screen as the store screenshots show it, on every platform that renders them: the
- * Robolectric generators for Play and the iOS simulator captures for the App Store.
+ * The books screen as the shared screenshots show it: the iOS simulator captures for the App Store.
+ * The Play shots and the README's render the native Android screen instead, in :android:feature:books.
  *
- * [statusBarHeight] is the room the frame's status bar takes at the top. The Play frames reserve
- * it themselves, so they pass zero; an iOS capture fills the whole screen and passes its slot's.
+ * [statusBarHeight] is the room the frame's status bar takes at the top: an iOS capture fills the
+ * whole screen and passes its slot's.
  */
 @Composable
 internal fun BooksScreenshotContent(statusBarHeight: Dp) {

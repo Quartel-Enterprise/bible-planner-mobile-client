@@ -25,12 +25,12 @@ internal const val READING_PLAN_SCREENSHOT = "01_reading_plan"
 internal const val READING_PLAN_LIGHT_SCREENSHOT = "06_reading_plan_light"
 
 /**
- * The plan screen as the shared screenshots show it: the iOS simulator captures for the App Store
- * and the README's Robolectric shots. The Play shots render the native Android screen instead, in
+ * The plan screen as the shared screenshots show it: the iOS simulator captures for the App Store.
+ * The Play shots and the README's render the native Android screen instead, in
  * :android:feature:reading_plan.
  *
- * [statusBarHeight] is the room the frame's status bar takes at the top. The README frames reserve
- * it themselves, so they pass zero; an iOS capture fills the whole screen and passes its slot's.
+ * [statusBarHeight] is the room the frame's status bar takes at the top: an iOS capture fills the
+ * whole screen and passes its slot's.
  */
 @Composable
 internal fun ReadingPlanScreenshotContent(

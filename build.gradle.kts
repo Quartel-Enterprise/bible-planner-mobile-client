@@ -254,13 +254,9 @@ private val storeScreenshotModules = listOf(
     ":feature:chat",
 )
 
-// The README grid carries one screen the listings do not — the book details — so that module runs
-// for the README task alone; every other generator produces both sets from the same fixtures.
-private val readmeScreenshotModules = storeScreenshotModules + ":feature:book_details"
-
 // The screens whose Play shots come from the native Android screen: their unit tests render it (see
-// configurePlayStoreScreenshots in build-logic), while the shared module above keeps only its App
-// Store and README shots.
+// configurePlayStoreScreenshots in build-logic), and the README's too, while the shared module above
+// keeps only its App Store shots.
 private val nativePlayScreenshotModules = listOf(
     ":android:feature:books",
     ":android:feature:reading_plan",
@@ -295,10 +291,15 @@ private val clearGeneratedStoreScreenshots = tasks.register<Delete>("clearGenera
     delete(layout.buildDirectory.dir("outputs/store-screenshots"))
 }
 
+// The README grid carries one screen the listings do not — the book details — so that module runs
+// for the README task alone; every other native generator produces both sets from the same fixtures.
+private val readmeScreenshotModules = nativePlayScreenshotModules + ":android:feature:book_details"
+private val readmeScreenshotTasks = readmeScreenshotModules.map { modulePath -> "$modulePath:testDebugUnitTest" }
+
 // Each generator module paired with the test task that renders its shots.
 private val screenshotGeneratorTasks =
-    readmeScreenshotModules.map { modulePath -> modulePath to "testAndroidHostTest" } +
-        nativePlayScreenshotModules.map { modulePath -> modulePath to "testDebugUnitTest" }
+    storeScreenshotModules.map { modulePath -> modulePath to "testAndroidHostTest" } +
+        readmeScreenshotModules.map { modulePath -> modulePath to "testDebugUnitTest" }
 
 screenshotGeneratorTasks.forEach { (modulePath, taskName) ->
     project(modulePath).tasks.matching { task -> task.name == taskName }.configureEach {
@@ -470,7 +471,7 @@ private val readmeLandscapeWidth = 1200
 tasks.register("updateReadmeScreenshots") {
     group = "store-screenshots"
     description = "Regenerates the screenshots the README shows and commits them to docs/screenshots/."
-    dependsOn(readmeScreenshotModules.map { modulePath -> "$modulePath:testAndroidHostTest" })
+    dependsOn(readmeScreenshotTasks)
     val generatedDir = layout.buildDirectory.dir("outputs/store-screenshots")
     val screenshotsDir = layout.projectDirectory.dir("docs/screenshots")
     val portraitWidth = readmePortraitWidth
