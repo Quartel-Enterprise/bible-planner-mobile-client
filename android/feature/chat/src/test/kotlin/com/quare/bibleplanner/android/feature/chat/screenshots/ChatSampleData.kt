@@ -11,9 +11,10 @@ import com.quare.bibleplanner.feature.chat.presentation.model.ChatUiState
 /**
  * One exchange about Genesis 1-3, the reading the day, read and study screenshots also land on.
  *
- * The thread stops at the answer on purpose: a screenshot renders the list from the top without
- * scrolling, so whatever comes first is the whole image, and a trailing unanswered question would
- * read as a chat that broke rather than one that works.
+ * The thread stops at the answer on purpose: a trailing unanswered question would read as a chat
+ * that broke rather than one that works. The native screen lands on the last message when a thread
+ * opens, so the thread stays short enough to fit a phone frame in every locale: the list then has
+ * nowhere to scroll and the question stays at the top. A longer answer would push it off the shot.
  *
  * The history stays empty for a duller reason: under Robolectric it is a closed drawer at every
  * size, because the frame measures its content narrower than the sidebar's 840dp breakpoint — the
