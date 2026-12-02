@@ -8,13 +8,8 @@ import com.quare.bibleplanner.core.navigation.RequiredNativeEntryProvider
 import com.quare.bibleplanner.core.provider.billing.configureRevenueCat
 import com.quare.bibleplanner.core.provider.crashlytics.configure
 import com.quare.bibleplanner.core.provider.crashlytics.domain.service.CrashReporter
-import com.quare.bibleplanner.core.provider.language.di.androidLanguageProviderModule
-import com.quare.bibleplanner.core.provider.language.di.languageProviderModule
-import com.quare.bibleplanner.core.provider.supabase.di.androidSupabaseModule
-import com.quare.bibleplanner.di.androidModule
+import com.quare.bibleplanner.di.androidPlatformModules
 import com.quare.bibleplanner.di.initializeKoin
-import com.quare.bibleplanner.feature.applanguage.di.androidAppLanguageModule
-import com.quare.bibleplanner.feature.login.di.androidLoginModule
 import com.quare.bibleplanner.nativeui.AndroidAppRoot
 import com.quare.bibleplanner.nativeui.AndroidNativeEntryProvider
 import com.quare.bibleplanner.notification.AndroidNotificationStringProvider
@@ -46,15 +41,7 @@ class MainApplication :
             config = {
                 androidContext(context)
             },
-            platformModules = listOf(
-                androidModule,
-                mainApplicationModule,
-                androidAppLanguageModule,
-                androidLanguageProviderModule,
-                androidLoginModule,
-                androidSupabaseModule,
-                languageProviderModule,
-            ),
+            platformModules = androidPlatformModules + mainApplicationModule,
         )
         KoinPlatform.getKoin().get<CrashReporter>().configure(isDebug = isDebug)
     }

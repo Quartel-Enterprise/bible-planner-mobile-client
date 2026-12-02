@@ -35,7 +35,7 @@ private val settleTime = 2.seconds
 // for in the lazy lists on screen, once the screen has had time to settle: scrolling the screen a
 // transition is leaving keeps that transition from finishing.
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.awaitNode(matcher: SemanticsMatcher): SemanticsNodeInteraction {
+fun ComposeUiTest.awaitNode(matcher: SemanticsMatcher): SemanticsNodeInteraction {
     val start = TimeSource.Monotonic.markNow()
     try {
         waitUntil(
@@ -64,22 +64,22 @@ private fun SemanticsNode.textsInTree(): List<String> {
 }
 
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.awaitText(text: String): SemanticsNodeInteraction = awaitNode(hasText(text))
+fun ComposeUiTest.awaitText(text: String): SemanticsNodeInteraction = awaitNode(hasText(text))
 
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.clickText(text: String) {
+fun ComposeUiTest.clickText(text: String) {
     click(hasText(text))
 }
 
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.clickDescription(description: String) {
+fun ComposeUiTest.clickDescription(description: String) {
     click(hasContentDescription(description))
 }
 
 // A phone in landscape is short enough to leave most lists below the fold, and a click outside the
 // window never reaches the app, so a node in a scrollable container is scrolled into view first.
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.click(matcher: SemanticsMatcher) {
+fun ComposeUiTest.click(matcher: SemanticsMatcher) {
     val node = awaitNode(matcher)
     val isInScrollableContainer = node.fetchSemanticsNode().ancestors().any { ancestor -> ancestor.isScrollable }
     if (isInScrollableContainer) {
@@ -153,7 +153,7 @@ private fun ComposeUiTest.scrollLazyListsTo(matcher: SemanticsMatcher): Boolean 
 }
 
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.awaitGone(matcher: SemanticsMatcher) {
+fun ComposeUiTest.awaitGone(matcher: SemanticsMatcher) {
     waitUntilDoesNotExist(
         matcher = matcher,
         timeoutMillis = TIMEOUT_MILLIS,

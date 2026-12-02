@@ -16,7 +16,7 @@ plans, progress tracking, and a beautiful, customizable interface.
 
 ## 📱 Screenshots
 
-Every image below is rendered from the real screens by
+Every image below is rendered from the Android app's real screens by
 [`./gradlew updateReadmeScreenshots`](docs/store-listing-screenshots.md#the-readme-grid) — none of
 them is captured by hand.
 
@@ -44,10 +44,12 @@ them is captured by hand.
 - **The whole Bible, tracked.** All 66 books, per-chapter progress, favourites and search.
 - **Yours.** Light or dark, Material You, three languages, and everything synced across devices.
 
-## 🖥️ One codebase, every window
+## 🖥️ Shared logic, native screens
 
-The same Compose Multiplatform code lays out for the window it is given — the book screen splits
-into two columns on a tablet, an iPad or the desktop app:
+The plans, sync, study and every screen's state are Kotlin Multiplatform code shared by all the
+apps; each platform draws its own native UI on top of it (see
+[the native UI migration](docs/architecture/native-ui-migration.md)). Each one lays out for the
+window it is given — on an Android tablet, the book screen splits into two columns:
 
 <img src="docs/screenshots/wide_book.png" width="820" alt="The book screen on a tablet, progress and synopsis beside the chapter grid">
 

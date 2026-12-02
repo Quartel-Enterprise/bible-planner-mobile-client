@@ -1,13 +1,10 @@
 package com.quare.bibleplanner.feature.daystudy.screenshots
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
-import com.quare.bibleplanner.core.provider.platform.Platform
 import com.quare.bibleplanner.feature.daystudy.fixture.DAY_STUDY_CONTEXT_SCREENSHOT
 import com.quare.bibleplanner.feature.daystudy.fixture.DAY_STUDY_QUESTIONS_SCREENSHOT
 import com.quare.bibleplanner.feature.daystudy.fixture.DAY_STUDY_SCREENSHOT
-import com.quare.bibleplanner.feature.daystudy.fixture.DayStudyScreenshotContent
+import com.quare.bibleplanner.ui.screenshots.testing.StoreScreenshotBackground
 import com.quare.bibleplanner.ui.testing.screenshots.AppleScreenshotImage
 import com.quare.bibleplanner.ui.testing.screenshots.AppleScreenshotSlot
 import dev.lucianosantos.storescreenshots.FormFactor
@@ -15,8 +12,6 @@ import dev.lucianosantos.storescreenshots.ScreenshotCanvas
 import dev.lucianosantos.storescreenshots.ScreenshotStyle
 import dev.lucianosantos.storescreenshots.StoreScreenshotsTest
 import org.junit.Test
-
-private const val BACKGROUND = 0xFF141C3D
 
 /**
  * The App Store's study shots, one subclass per form factor: each frames the PNG
@@ -86,7 +81,7 @@ internal abstract class DayStudyScreenshots(
             locales = listOf(locale),
             title = title,
             description = description,
-            backgroundColor = Color(BACKGROUND),
+            backgroundColor = StoreScreenshotBackground,
             subdir = outputSubdir,
             fileName = DAY_STUDY_SCREENSHOT,
         ) {
@@ -111,7 +106,7 @@ internal abstract class DayStudyScreenshots(
                 locales = listOf(locale),
                 title = title,
                 description = description,
-                backgroundColor = Color(BACKGROUND),
+                backgroundColor = StoreScreenshotBackground,
                 subdir = outputSubdir,
                 fileName = DAY_STUDY_CONTEXT_SCREENSHOT,
             ) {
@@ -130,7 +125,7 @@ internal abstract class DayStudyScreenshots(
             locales = listOf(locale),
             title = title,
             description = description,
-            backgroundColor = Color(BACKGROUND),
+            backgroundColor = StoreScreenshotBackground,
             subdir = outputSubdir,
             fileName = DAY_STUDY_QUESTIONS_SCREENSHOT,
             // The iOS capture opened the first question on the simulator already.
@@ -182,29 +177,3 @@ internal class IPad11DayStudyScreenshots :
         formFactor = FormFactor.AppleIPad13,
         canvas = ScreenshotCanvas.px(1668, 2388),
     )
-
-/** The README grid's study shot. See docs/store-listing-screenshots.md for the variant. */
-internal class ReadmeDayStudyScreenshots :
-    StoreScreenshotsTest(
-        formFactor = FormFactor.Phone,
-        style = ScreenshotStyle(edgeToEdge = false),
-    ) {
-    @Test
-    fun study() = screenshot(
-        backgroundColor = Color(BACKGROUND),
-        subdir = README_SUBDIR,
-        fileName = "study",
-    ) {
-        DayStudyScreenshotContent(
-            locale = README_LOCALE,
-            platform = Platform.Android,
-            isWide = false,
-            statusBarHeight = 0.dp,
-        )
-    }
-
-    private companion object {
-        const val README_SUBDIR = "readme"
-        const val README_LOCALE = "en-US"
-    }
-}

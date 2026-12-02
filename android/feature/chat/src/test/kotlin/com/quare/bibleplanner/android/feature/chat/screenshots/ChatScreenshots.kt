@@ -1,5 +1,7 @@
 package com.quare.bibleplanner.android.feature.chat.screenshots
 
+import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_LOCALE
+import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_SUBDIR
 import com.quare.bibleplanner.ui.screenshots.testing.StoreScreenshotBackground
 import dev.lucianosantos.storescreenshots.FormFactor
 import dev.lucianosantos.storescreenshots.ScreenshotStyle
@@ -50,3 +52,20 @@ internal class PhoneChatScreenshots : ChatScreenshots(formFactor = FormFactor.Ph
 internal class Tablet7ChatScreenshots : ChatScreenshots(formFactor = FormFactor.Tablet7)
 
 internal class Tablet10ChatScreenshots : ChatScreenshots(formFactor = FormFactor.Tablet10)
+
+/** The README grid's chat shot, in English. See docs/store-listing-screenshots.md for the variant. */
+internal class ReadmeChatScreenshots :
+    StoreScreenshotsTest(
+        formFactor = FormFactor.Phone,
+        style = ScreenshotStyle(edgeToEdge = false),
+    ) {
+    @Test
+    fun chat() = screenshot(
+        backgroundColor = StoreScreenshotBackground,
+        locales = listOf(README_SCREENSHOTS_LOCALE),
+        subdir = README_SCREENSHOTS_SUBDIR,
+        fileName = "chat",
+    ) {
+        ChatStoreScreenshotContent(locale = README_SCREENSHOTS_LOCALE)
+    }
+}

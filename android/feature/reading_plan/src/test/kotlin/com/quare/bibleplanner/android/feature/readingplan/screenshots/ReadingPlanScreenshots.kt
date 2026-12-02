@@ -1,6 +1,8 @@
 package com.quare.bibleplanner.android.feature.readingplan.screenshots
 
 import com.quare.bibleplanner.core.model.theme.Theme
+import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_LOCALE
+import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_SUBDIR
 import com.quare.bibleplanner.ui.screenshots.testing.StoreScreenshotBackground
 import dev.lucianosantos.storescreenshots.FormFactor
 import dev.lucianosantos.storescreenshots.ScreenshotStyle
@@ -87,3 +89,30 @@ internal class PhoneReadingPlanScreenshots : ReadingPlanScreenshots(formFactor =
 internal class Tablet7ReadingPlanScreenshots : ReadingPlanScreenshots(formFactor = FormFactor.Tablet7)
 
 internal class Tablet10ReadingPlanScreenshots : ReadingPlanScreenshots(formFactor = FormFactor.Tablet10)
+
+/** The README grid's two plan shots. See docs/store-listing-screenshots.md for the variant. */
+internal class ReadmeReadingPlanScreenshots :
+    StoreScreenshotsTest(
+        formFactor = FormFactor.Phone,
+        style = ScreenshotStyle(edgeToEdge = false),
+    ) {
+    @Test
+    fun plan() = screenshot(
+        backgroundColor = StoreScreenshotBackground,
+        locales = listOf(README_SCREENSHOTS_LOCALE),
+        subdir = README_SCREENSHOTS_SUBDIR,
+        fileName = "plan",
+    ) {
+        ReadingPlanStoreScreenshotContent(theme = Theme.DARK)
+    }
+
+    @Test
+    fun planLight() = screenshot(
+        backgroundColor = StoreScreenshotBackground,
+        locales = listOf(README_SCREENSHOTS_LOCALE),
+        subdir = README_SCREENSHOTS_SUBDIR,
+        fileName = "plan_light",
+    ) {
+        ReadingPlanStoreScreenshotContent(theme = Theme.LIGHT)
+    }
+}
