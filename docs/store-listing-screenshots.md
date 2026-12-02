@@ -11,8 +11,8 @@ The two stores are rendered differently, because the app is not drawn the same w
 
 - **Google Play** — the screen renders under Robolectric, inside the frame. Any machine can do it.
   The Android app draws its native screens (`android/*`, see
-  [the native UI migration](architecture/native-ui-migration.md)), so the Play shots move to them
-  every Play shot renders its native screen, in the unit tests of its `:android:feature:*` module
+  [the native UI migration](architecture/native-ui-migration.md)), so every Play shot renders its
+  native screen, in the unit tests of its `:android:feature:*` module
   (see [Play shots of a native screen](#play-shots-of-a-native-screen)). The shared Compose screens
   still feed the App Store captures and the README grid.
 - **App Store** — the screen renders on the **iOS simulator** first, so it shows what iOS really
@@ -32,8 +32,8 @@ The listings' words are versioned instead of generated — see
 ./gradlew collectStoreScreenshots       # both
 ```
 
-Each one runs the generators its store needs (the six shared modules for the App Store; for Play,
-the native modules plus the shared ones whose Play shots have not moved yet), **deletes its platform's folder in `store_listings/` and rewrites it**, so a renamed or removed screen cannot leave a stale image behind. The folder is git-ignored;
+Each one runs the generators its store needs (the six shared modules for the App Store; the native
+modules for Play), **deletes its platform's folder in `store_listings/` and rewrites it**, so a renamed or removed screen cannot leave a stale image behind. The folder is git-ignored;
 regenerate as often as you like. The App Store run also builds the iOS test binaries, so its first
 run on a machine takes a while. The layout is made for eyeballing:
 
@@ -46,10 +46,11 @@ ios/{en,pt_br,es}/{iphone_6_5,iphone_6_7,ipad_11,ipad_13}
 
 Two variations:
 
-- **One screen changed** and you want a fast look — run that module's generator alone, e.g.
-  `./gradlew :feature:read:testAndroidHostTest` (about 20 seconds). It writes the Play shots to
-  `build/outputs/store-screenshots/read/`; on its own it leaves the iPhone and iPad classes out
-  (see [below](#how-the-app-store-half-works)). Mind that every generator first wipes the whole
+- **One screen changed** and you want a fast look — run that module's Play generator alone, e.g.
+  `./gradlew :android:feature:read:testDebugUnitTest`. It writes the Play shots to
+  `build/outputs/store-screenshots/android_read/`. The shared module's `testAndroidHostTest`, on its
+  own, renders only the README shot and leaves the iPhone and iPad classes out (see
+  [below](#how-the-app-store-half-works)). Mind that every generator first wipes the whole
   `build/outputs/store-screenshots/` directory, so a `collect*` straight after only collects that
   one module — for the full `store_listings/`, run one of the commands above.
 - **See exactly what fastlane uploads** — `./gradlew stagePlayStoreScreenshots` writes the Play
@@ -69,7 +70,7 @@ Each screen has three pieces, and the App Store shots go through all of them:
 feature/<module>/src/
     commonTest/.../fixture/<Screen>ScreenshotContent.kt   # the screen with its sample data, shared
     iosTest/.../screenshots/<Screen>AppleScreenshotCaptures.kt   # renders it on the iOS simulator
-    androidHostTest/.../screenshots/<Screen>Screenshots.kt       # frames it (Play: renders it too)
+    androidHostTest/.../screenshots/<Screen>Screenshots.kt       # frames it
 ```
 
 1. **The capture.** `<Screen>AppleScreenshotCaptures` calls `captureAppleScreenshots` from
@@ -79,7 +80,7 @@ feature/<module>/src/
    through `AppleLanguages`, the same way the app's language setting does it on iOS. A shot that
    needs a click first, like a tab of the study, does it in `beforeCapture`.
 2. **The frame.** The iPhone and iPad classes of `<Screen>Screenshots` take an `appleSlot` and draw
-   `AppleScreenshotImage`, the captured PNG, where the Play classes draw the screen. The iPad 11" class
+   `AppleScreenshotImage`, the captured PNG. The iPad 11" class
    uses the 13" capture: the screen inside the frame is the same size, only the canvas is taller.
    The Apple classes use `edgeToEdge = true`: the capture fills the whole screen and leaves the
    status bar's height free at the top itself, so the frame's clock and icons sit on the app's
@@ -178,8 +179,9 @@ feature/<module>/src/
         <Screen>Screenshots.kt         # banner copy per locale, background, one subclass per form factor
 ```
 
-The sample data and the content sit in `commonTest` so that Robolectric and the simulator render
-exactly the same screen; the Compose UI tests reuse the sample data too.
+The sample data and the content sit in `commonTest` so that the README's Robolectric shots and the
+App Store's simulator captures render exactly the same screen; the Compose UI tests reuse the sample
+data too.
 
 Generators: `reading_plan`, `books`, `day`, `chat`, `day_study` and `read` (App Store and README
 only, see [Play shots of a native screen](#play-shots-of-a-native-screen)), and `book_details`
@@ -197,7 +199,7 @@ Things that bite:
   these source sets needs `@Config(sdk = [36])`.
 - **Wide layouts are handed in by hand on Play.** The frame's content area on the tablet slots sits
   below the app's 840dp two-pane breakpoint, so screens that take an `isWide` flag get it
-  explicitly per form factor (see `DayStudyScreenshots`); screens that measure it themselves render
+  explicitly per form factor (see `DayStudyScreenshots` in `:android:feature:day_study`); screens that measure it themselves render
   the narrow layout there. The iPad capture is 1024pt wide, so on the App Store those screens show
   their wide layout, as on a real iPad.
 - **Apple slots render at the slot's logical size** since store-screenshots 1.5.8 (428×926,

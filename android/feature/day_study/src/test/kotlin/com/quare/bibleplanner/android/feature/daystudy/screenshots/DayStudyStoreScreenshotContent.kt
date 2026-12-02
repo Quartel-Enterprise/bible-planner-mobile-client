@@ -12,7 +12,6 @@ import com.quare.bibleplanner.android.designsystem.theme.ExpressiveTheme
 import com.quare.bibleplanner.android.feature.daystudy.DayStudyContent
 import com.quare.bibleplanner.core.model.theme.ContrastType
 import com.quare.bibleplanner.core.model.theme.Theme
-import com.quare.bibleplanner.core.provider.platform.Platform
 
 // Why: the prefixes are the listing's order, the same slots the shared screen's shots held (see docs/store-listing-screenshots.md).
 internal const val DAY_STUDY_SCREENSHOT = "04_day_study"
@@ -38,10 +37,7 @@ internal fun DayStudyStoreScreenshotContent(
                 color = MaterialTheme.colorScheme.background,
             ) {
                 DayStudyContent(
-                    state = sampleDayStudyUiState(
-                        locale = locale,
-                        platform = Platform.Android,
-                    ),
+                    state = sampleDayStudyUiState(locale = locale),
                     isWide = isWide,
                     snackbarHostState = remember { SnackbarHostState() },
                     onEvent = {},

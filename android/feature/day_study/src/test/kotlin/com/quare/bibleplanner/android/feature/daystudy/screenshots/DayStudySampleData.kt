@@ -240,10 +240,7 @@ private val studyByLocale = mapOf(
 )
 private const val FREE_LIMIT = 3
 
-internal fun sampleDayStudyUiState(
-    locale: String,
-    platform: Platform,
-): DayStudyRouteUiState {
+internal fun sampleDayStudyUiState(locale: String): DayStudyRouteUiState {
     val study = dayStudyModel(locale)
     return DayStudyRouteUiState(
         card = Loadable.Loaded(
@@ -265,7 +262,7 @@ internal fun sampleDayStudyUiState(
         openStudy = study,
         isOpeningStudy = false,
         passageLabel = study.passageLabel,
-        platform = platform,
+        platform = Platform.Android,
     )
 }
 

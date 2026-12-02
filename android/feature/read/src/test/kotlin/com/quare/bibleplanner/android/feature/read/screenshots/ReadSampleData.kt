@@ -3,8 +3,6 @@ package com.quare.bibleplanner.android.feature.read.screenshots
 import com.quare.bibleplanner.core.model.book.BookId
 import com.quare.bibleplanner.core.model.book.ChapterRef
 import com.quare.bibleplanner.core.model.font.ReaderFont
-import com.quare.bibleplanner.core.verseannotations.domain.model.HighlightColor
-import com.quare.bibleplanner.core.verseannotations.domain.model.PresetHighlightColor
 import com.quare.bibleplanner.feature.read.domain.model.ReadNavigationSuggestionModel
 import com.quare.bibleplanner.feature.read.domain.model.ReadNavigationSuggestionsModel
 import com.quare.bibleplanner.feature.read.domain.model.ReaderFontSize
@@ -33,11 +31,6 @@ import software.quare.loadable.Loadable
  * wording a Portuguese user reads; only the layout is representative.
  */
 private const val CHAPTER = 1
-private val highlightsByVerse = mapOf(
-    1 to HighlightColor.Preset(PresetHighlightColor.YELLOW),
-    3 to HighlightColor.Preset(PresetHighlightColor.TEAL),
-    10 to HighlightColor.Preset(PresetHighlightColor.GREEN),
-)
 private val versionByLocale = mapOf(
     "en-US" to "WEB",
     "pt-BR" to "ACF",
@@ -109,14 +102,8 @@ private val versesByLocale = mapOf(
     ),
 )
 
-/**
- * [areVersesHighlighted] paints the three verses in [highlightsByVerse], for the README shot of the
- * highlights: the listing shot leaves the chapter clean.
- */
-internal fun sampleReadUiState(
-    locale: String,
-    areVersesHighlighted: Boolean = false,
-): ReadUiState = ReadUiState(
+// The listing shot leaves the chapter clean: the highlighted variant is the shared module's README shot alone.
+internal fun sampleReadUiState(locale: String): ReadUiState = ReadUiState(
     header = ReadHeaderUiModel(
         bookId = BookId.GEN,
         chapterNumber = CHAPTER,
@@ -146,7 +133,7 @@ internal fun sampleReadUiState(
                         heading = null,
                         text = text,
                         isSelected = false,
-                        highlightColor = highlightsByVerse[index + 1].takeIf { areVersesHighlighted },
+                        highlightColor = null,
                         isSaved = false,
                         noteMark = null,
                     )
