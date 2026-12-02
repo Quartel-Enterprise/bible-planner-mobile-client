@@ -4,8 +4,8 @@ plugins {
 }
 
 // Test-only: the end-to-end harness, the whole app with only the outside world faked through Koin. :shared's
-// flows drive the shared AppRoot with it, and :androidApp's device tests drive the native Android root with the
-// same harness. Depend on it from a test source set. See docs/testing/README.md.
+// flows drive the shared AppRoot with it; it is a module of its own so that :androidApp's device tests can drive
+// the native Android root with it next. Depend on it from a test source set. See docs/testing/end-to-end-tests.md.
 kotlin {
     android {
         namespace = "com.quare.bibleplanner.shared.testing"
@@ -41,8 +41,10 @@ kotlin {
             implementation(libs.androidx.sqlite.framework)
             implementation(libs.androidx.core.ktx)
             // The device platform launches MainActivity and turns the device through the instrumentation.
-            implementation(libs.androidx.test.runner)
             implementation(libs.androidx.compose.ui.testJunit4Android)
+            // Why: Compose's ui-test pulls an Espresso that calls InputManager.getInstance, which Android 16 removed;
+            // 3.7 no longer does. The device-test convention adds it for :shared, not for a consumer outside it.
+            implementation(libs.androidx.test.espresso.core)
         }
     }
 }

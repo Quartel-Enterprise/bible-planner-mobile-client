@@ -16,13 +16,8 @@ import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import com.quare.bibleplanner.MainActivity
-import com.quare.bibleplanner.core.provider.language.di.androidLanguageProviderModule
-import com.quare.bibleplanner.core.provider.language.di.languageProviderModule
 import com.quare.bibleplanner.core.provider.room.db.AppDatabase
-import com.quare.bibleplanner.core.provider.supabase.di.androidSupabaseModule
-import com.quare.bibleplanner.di.androidModule
-import com.quare.bibleplanner.feature.applanguage.di.androidAppLanguageModule
-import com.quare.bibleplanner.feature.login.di.androidLoginModule
+import com.quare.bibleplanner.di.androidPlatformModules
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.KoinApplication
 import org.koin.core.module.Module
@@ -31,29 +26,18 @@ import java.io.File
 import java.util.UUID
 
 /**
- * The flows on an Android device: they launch the app's own MainActivity. [appModules] are what the app's
- * Application binds on top of :shared's graph; MainActivity draws NativeAppRoot when they bind one, and the
- * shared AppRoot otherwise.
+ * The flows on an Android device: they launch the app's own MainActivity, with the graph MainApplication starts from
+ * :shared's androidPlatformModules. They bind no NativeAppRoot, so MainActivity draws the shared AppRoot.
  */
-class AndroidE2ePlatform(
-    appModules: List<Module> = emptyList(),
-) : E2ePlatform {
+class AndroidE2ePlatform : E2ePlatform {
     private val context: Context
         get() = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
     private val uiAutomation: UiAutomation
         get() = InstrumentationRegistry.getInstrumentation().uiAutomation
 
-    override val modules: List<Module> = listOf(
-        androidModule,
-        androidAppLanguageModule,
-        androidLanguageProviderModule,
-        androidLoginModule,
-        androidSupabaseModule,
-        languageProviderModule,
-        module {
-            single { Room.inMemoryDatabaseBuilder<AppDatabase>(context).setDriver(AndroidSQLiteDriver()) }
-        },
-    ) + appModules
+    override val modules: List<Module> = androidPlatformModules + module {
+        single { Room.inMemoryDatabaseBuilder<AppDatabase>(context).setDriver(AndroidSQLiteDriver()) }
+    }
 
     override fun configure(koinApplication: KoinApplication) {
         koinApplication.androidContext(context)

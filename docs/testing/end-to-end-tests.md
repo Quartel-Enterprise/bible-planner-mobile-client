@@ -6,13 +6,14 @@ tests too, written with `runComposeUiTest` (JetBrains has no separate end-to-end
 Multiplatform), and they live in `shared/src/commonTest/kotlin/com/quare/bibleplanner/e2e`.
 
 The harness they run on (`E2eApp`, `e2eKoinModule`, `FakeSupabaseServer`, the helpers in
-`E2eInteractions.kt`) is in the test-only module `:shared:testing`, so the Android app's device tests
-can drive the native root with it too (see
-[the native UI migration](../architecture/native-ui-migration.md)). Each target hands `E2eApp` its
-`E2ePlatform`: the JVM, iOS and macOS ones sit in `:shared`'s test source sets, and the Android one,
-`AndroidE2ePlatform`, is in `:shared:testing`'s `androidMain`. It takes the modules the app's
-`Application` binds on top of `:shared`'s graph: `:shared`'s flows pass none, so `MainActivity` draws
-the shared `AppRoot`.
+`E2eInteractions.kt`) is in the test-only module `:shared:testing`. It is a module of its own so that
+the Android app's device tests can later drive the native root with it too, which they can't do from
+`:shared`'s test source sets (see
+[the native UI migration](../architecture/native-ui-migration.md), step 4). Each target hands
+`E2eApp` its `E2ePlatform`: the JVM, iOS and macOS ones sit in `:shared`'s test source sets, and the
+Android one, `AndroidE2ePlatform`, is in `:shared:testing`'s `androidMain`. It starts the graph
+`MainApplication` starts, from `:shared`'s `androidPlatformModules`, and binds no `NativeAppRoot`, so
+`MainActivity` draws the shared `AppRoot`.
 
 | Flow | Test |
 | --- | --- |

@@ -300,9 +300,7 @@ kotlin {
         // The end-to-end flows: the whole app, with only the outside world faked through Koin (:shared:testing).
         commonTest.dependencies {
             implementation(kotlin("test"))
-            implementation(libs.kotlinx.coroutines.test)
             implementation(projects.shared.testing)
-            implementation(projects.core.verseAnnotations)
         }
     }
 }
