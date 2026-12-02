@@ -8,9 +8,11 @@ repository's 10 GB cache budget:
 
 - **`main`** always writes. Every pull request restores from those entries.
 - **`GRADLE_CACHE_WRITE_ON_PULL_REQUESTS=true`** lets a job write on a pull request too, scoped to
-  that pull request's ref, so the next push compiles only what changed. The jobs on the critical
-  path set it: `build`, the `android` shards and `ios` of `ui-tests`. `unit-tests` stays
-  read-only and restores `main`'s entry.
+  that pull request's ref, so the next push compiles only what changed. The job on the critical
+  path sets it: `build`. `unit-tests` stays read-only and restores `main`'s entry. The jobs of
+  `ui-tests` set it too until they moved off the pull request path (see
+  [Tests off the pull request path](#tests-off-the-pull-request-path)); on a pull request they now
+  only read.
 - **`GRADLE_CACHE_READ_ONLY=true`** never writes, even on `main`. It is for jobs that barely use
   Gradle (`module-graph`): their small entries would take up the budget, and since
   setup-gradle falls back to the most recent entry of any job, another job could restore one of
@@ -27,7 +29,7 @@ them all when it closes. Every push saves a new transforms and build cache bundl
 hundreds of MB each, that the next push no longer needs, since it restores the newest home entry of
 its job and that one names the newest bundles; before this, three pushes of one pull request held
 12.5 GB of the budget and had pushed out `main`'s entries for `build`, the `android` shards and
-`ios`, so every new pull request started cold. Once both writer workflows of a push have succeeded,
+`ios`, so every new pull request started cold. Once the writer workflow of a push (`build-and-test`) has succeeded,
 the `prune` job runs [`scripts/prune_pr_caches.sh`](../scripts/prune_pr_caches.sh) with the time
 that push's runs started; the rule, what stays and what goes and the cases it cannot tell apart, is
 in the script's header. It can be tried by hand without deleting anything:
@@ -65,6 +67,9 @@ the ruleset jar, each keyed by its own version.
 The workflows that write a Gradle cache on `main` (`build-and-test`, `ui-tests`, `ios-app`,
 `screenshot-tests` and `web`) each have one `concurrency` group per ref, which cancels a run in
 progress only on a pull request (`cancel-in-progress: ${{ github.event_name == 'pull_request' }}`).
+`ui-tests` and `screenshot-tests` also run from `schedule` and `workflow_dispatch`, so they cancel on
+any ref but `main` (`cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}`), and group a run
+`run-ui-tests` dispatched with the pull request's own runs through its `pr` input.
 On `main` a run always finishes: pull requests restore `main`'s entries, and a cancelled run saves
 none, so the next pull requests would recompile from scratch. The runs of one workflow wait for each
 other instead, and while one runs a newer push replaces the one waiting: a burst of merges runs the
@@ -109,8 +114,11 @@ module starts depending on a library already in it, whose cache the links then c
 
 Adding the `merge-when-green` label to a pull request makes the `merge-when-green` workflow squash
 merge it once every check on its head commit has passed, then remove the label. GitHub's own
-auto-merge is not enough here: it waits only for the required checks, and `ui-tests` is not one of
-them.
+auto-merge is not enough here: it waits only for the required checks, and most checks are not
+required. On a pull request labeled `run-ui-tests` it also requires `ui-tests` and
+`screenshot-tests` to have run on the head commit (not only the skipped checks of a push before the
+label), so it waits for the run the label dispatched, and that run's completion starts it like a
+pull request workflow's.
 
 The workflow runs when the label is added and each time a pull request workflow completes, so the
 last check to finish is the one that triggers the merge. A push to the pull request moves its head
@@ -322,12 +330,12 @@ time. Now the review fixes what it found, and the checks wait for it:
   review: the push is never forced. The review then lists the fixed findings at the end of its body,
   under the fix commit, so they open no thread, and only the others as inline comments. Without a
   push, every finding is an inline comment, as before.
-- **The checks wait.** `build-and-test`, `ui-tests`, `screenshot-tests`, `static-analysis`,
+- **The checks wait.** `build-and-test`, `static-analysis`,
   `module-graph`, `ios-app` and `web` start with a `review-gate` job, the reusable
   `review-gate.yml`. On the commit a pull request opened with, or a draft was marked ready for review
   on (those workflows add `ready_for_review` to their `pull_request` types for it), and on the
   review's fix commit (a push by `claude[bot]`), it waits for the `ai-review` run of the reviewed
-  commit to end, checking once a minute: seven workflows wait on the same review with
+  commit to end, checking once a minute: five workflows wait on the same review with
   `GITHUB_TOKEN`'s 1,000 requests an hour. On a draft marked ready, only a review run the same event created counts, since the commit
   may already have a skipped or completed one. When the pull request's head moved meanwhile (the fix
   commit), it skips the other jobs: that push started them again on the new commit, and cancels this
@@ -394,6 +402,38 @@ above, and once every conversation is resolved it re-runs the held runs, keeps i
 when they pass. To run the held checks without merging, add `run-checks` instead. The ruleset has no
 bypass, so this applies to admins too.
 
+## Tests off the pull request path
+
+The slow tests stay out of every pull request's checks, as in Blitz Split: a pull request runs the
+unit tests, the ViewModel tests, the coverage rules, lint and the builds (`build-and-test`,
+`static-analysis`, `duplication`, `module-graph`, `translations`, `ios-app` and `web`). The
+[UI tests](#ui-tests) (with the end-to-end flows) and the [screenshot tests](#screenshot-tests)
+took the longest of any check, the emulator and the iOS simulator failed most often for reasons
+that had nothing to do with the change (a corrupt SDK download, a lost runner, no macOS runner at
+all), and none of them is a required check, so they held merges without finding bugs. They are
+not deleted, and run:
+
+- **Every night on `main`**, at 06:00 UTC (03:00 in Brasília), from a `schedule` trigger on
+  `ui-tests.yml` and `screenshot-tests.yml`. A red night run means a merged change broke a screen,
+  a flow or a reference: fix it, or record the references, in a pull request of its own. These
+  runs also keep `main`'s Gradle and `~/.konan` entries for those jobs warm, which `ios-app`'s
+  `xcode-build` and `record-screenshots` restore.
+- **On a pull request labeled `run-ui-tests`**. The label stays on: every push to the pull request
+  (an `ai-review` fix commit or a `record-screenshots` commit included) runs both workflows on its
+  merge commit, as before, while on an unlabeled pull request their jobs are skipped. Adding the
+  label starts no run of these workflows itself, since each other label would leave skipped checks
+  of the same names that hide the real ones; the `run-ui-tests` workflow instead dispatches both
+  for the current head with the pull request's number, and their jobs check out
+  `refs/pull/<number>/merge`. Add it when the change touches a screen, the navigation, the
+  end-to-end flows or the test infrastructure itself; remove it to stop. A fork's pull request gets
+  the runs of its pushes, not the dispatch.
+- **By hand**, from the Actions tab (`workflow_dispatch`), on any branch.
+
+The store screenshots were already manual: `store-screenshots` runs from the Actions tab or from
+`release.yml`, never on a pull request. The native screens' unit tests in `build-and-test` still
+render the Play listing shots of the screens that moved to `android/*`, since they are unit tests on
+the Android host and take about a minute.
+
 ## UI tests
 
 The `ui-tests` workflow runs the [Compose UI tests](testing/compose-ui-tests.md) of every module
@@ -439,8 +479,8 @@ new one joins without editing the workflow. `unit-tests` in `build-and-test` pas
   leaves out: the Kotlin/Native toolchain and, more expensive, the compiled cache of every library
   the test binaries link. Building that cache is about 15 minutes of a cold run, on its first link.
   The key follows the Kotlin version and the version catalog and falls back to the last entry for
-  the same Kotlin version, so a library bump rebuilds only what changed. It is the slowest job of a
-  pull request, so it also writes its Gradle cache there.
+  the same Kotlin version, so a library bump rebuilds only what changed. The night run on `main`
+  saves it.
 
 The device jobs run the rest of `commonTest` too, since `androidDeviceTest` and `iosTest` depend on
 all of it. Every job uploads its test reports when it fails.
@@ -509,9 +549,10 @@ it skips is not held; `merge-when-green` waits for it when it runs.
 
 The `screenshot-tests` workflow runs the [screenshot tests](testing/screenshot-tests.md) of every
 module that calls `configureScreenshotTests()`, through their `screenshotTests` task. Its `verify`
-job compares each render with its reference on every push, and uploads the differences as
-`screenshot-differences` when one fails. It never skips a push: a skipped check reads as passed to
-`merge-when-green`, which would let a pull request through with nothing verified.
+job compares each render with its reference and uploads the differences as
+`screenshot-differences` when one fails. It runs off the pull request path (see
+[Tests off the pull request path](#tests-off-the-pull-request-path)): every night on `main`, and on
+every push to a pull request labeled `run-ui-tests`.
 
 The `record-screenshots` workflow records the references when a pull request gets the
 `record-screenshots` label. It is a workflow of its own, like `ai-review-on-request`, because
@@ -522,7 +563,8 @@ so a failed run or a rejected push keeps it on for a retry. The push uses `MERGE
 `GITHUB_TOKEN` starts no workflow, and `main`'s ruleset waits for `check-translations` and
 `duplication` on the head commit. Pull requests from forks get no secrets, so they can't record.
 
-`screenshot-tests` is not a required check; `merge-when-green` still waits for it.
+`screenshot-tests` is not a required check. `merge-when-green` waits for it on a pull request
+labeled `run-ui-tests`.
 
 ## iOS release link
 
@@ -606,6 +648,10 @@ never writes over it.
 
 ## Adding a workflow
 
+- Decide whether it belongs on every pull request. A slow or flaky test workflow goes
+  [off the pull request path](#tests-off-the-pull-request-path) instead, like `ui-tests`: the same
+  triggers, `pr` input, job `if` and checkout `ref`, plus an entry in the list `run-ui-tests.yml`
+  dispatches and in the `run-ui-tests` check and both lists of `merge-when-green.yml`.
 - Scope it with `paths` or `paths-ignore`, so a docs-only change doesn't run a build — unless it is
   a required check, which GitHub never reports for a workflow skipped by path filtering.
 - Use per-ref `concurrency` groups, and on `main` never cancel a run in progress if it writes a
