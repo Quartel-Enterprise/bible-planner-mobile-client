@@ -41680,7 +41680,7 @@ PLcom/quare/bibleplanner/feature/day/presentation/viewmodel/DayViewModel;->getSa
 PLcom/quare/bibleplanner/feature/day/presentation/viewmodel/DayViewModel;->getUiAction()Lkotlinx/coroutines/flow/SharedFlow;
 PLcom/quare/bibleplanner/feature/day/presentation/viewmodel/DayViewModel;->getUiState()Lkotlinx/coroutines/flow/StateFlow;
 PLcom/quare/bibleplanner/feature/day/presentation/viewmodel/DayViewModel;->handleEvent(Lcom/quare/bibleplanner/feature/day/presentation/model/DayUiEvent;)V
-PLcom/quare/bibleplanner/feature/day/presentation/viewmodel/DayViewModel;->handleEvent(Lcom/quare/bibleplanner/ui/utils/presentation/UiEvent;)V
+PLcom/quare/bibleplanner/feature/day/presentation/viewmodel/DayViewModel;->handleEvent(Lcom/quare/bibleplanner/core/presentation/UiEvent;)V
 PLcom/quare/bibleplanner/feature/day/presentation/viewmodel/DayViewModel;->loadDayDetails()V
 PLcom/quare/bibleplanner/feature/day/presentation/viewmodel/DayViewModel;->onChapterClick(Lcom/quare/bibleplanner/feature/day/domain/model/ChapterClickStrategy;)V
 PLcom/quare/bibleplanner/feature/day/presentation/viewmodel/DayViewModel;->onCleared()V
@@ -41942,7 +41942,7 @@ PLcom/quare/bibleplanner/feature/daystudy/presentation/viewmodel/DayStudyViewMod
 PLcom/quare/bibleplanner/feature/daystudy/presentation/viewmodel/DayStudyViewModel;->getUiAction()Lkotlinx/coroutines/flow/SharedFlow;
 PLcom/quare/bibleplanner/feature/daystudy/presentation/viewmodel/DayStudyViewModel;->getUiState()Lkotlinx/coroutines/flow/StateFlow;
 PLcom/quare/bibleplanner/feature/daystudy/presentation/viewmodel/DayStudyViewModel;->handleEvent(Lcom/quare/bibleplanner/feature/daystudy/presentation/model/DayStudyUiEvent;)V
-PLcom/quare/bibleplanner/feature/daystudy/presentation/viewmodel/DayStudyViewModel;->handleEvent(Lcom/quare/bibleplanner/ui/utils/presentation/UiEvent;)V
+PLcom/quare/bibleplanner/feature/daystudy/presentation/viewmodel/DayStudyViewModel;->handleEvent(Lcom/quare/bibleplanner/core/presentation/UiEvent;)V
 PLcom/quare/bibleplanner/feature/daystudy/presentation/viewmodel/DayStudyViewModel;->observeCard()V
 PLcom/quare/bibleplanner/feature/daystudy/presentation/viewmodel/DayStudyViewModel;->observeJob()V
 PLcom/quare/bibleplanner/feature/daystudy/presentation/viewmodel/DayStudyViewModel;->observeRewardedUnlock(Ljava/lang/String;)V
@@ -42710,7 +42710,7 @@ SPLcom/quare/bibleplanner/feature/main/presentation/viewmodel/MainScreenViewMode
 SPLcom/quare/bibleplanner/feature/main/presentation/viewmodel/MainScreenViewModel;->getMainNavigationItemModels()Lkotlinx/coroutines/flow/StateFlow;
 SPLcom/quare/bibleplanner/feature/main/presentation/viewmodel/MainScreenViewModel;->getUiAction()Lkotlinx/coroutines/flow/SharedFlow;
 PLcom/quare/bibleplanner/feature/main/presentation/viewmodel/MainScreenViewModel;->handleEvent(Lcom/quare/bibleplanner/feature/main/presentation/model/MainScreenUiEvent;)V
-PLcom/quare/bibleplanner/feature/main/presentation/viewmodel/MainScreenViewModel;->handleEvent(Lcom/quare/bibleplanner/ui/utils/presentation/UiEvent;)V
+PLcom/quare/bibleplanner/feature/main/presentation/viewmodel/MainScreenViewModel;->handleEvent(Lcom/quare/bibleplanner/core/presentation/UiEvent;)V
 SPLcom/quare/bibleplanner/feature/main/presentation/viewmodel/MainScreenViewModel;->toMainNavigationItemModel(Lcom/quare/bibleplanner/core/model/route/MainNavRouteDestination;Lcom/quare/bibleplanner/core/profile/domain/model/UserProfile;)Lcom/quare/bibleplanner/feature/main/presentation/model/MainNavigationItemModel;
 SPLcom/quare/bibleplanner/feature/main/presentation/viewmodel/MainScreenViewModel;->toMainNavigationItemModels(Lcom/quare/bibleplanner/core/profile/domain/model/UserProfile;)Ljava/util/List;
 Lcom/quare/bibleplanner/feature/main/presentation/viewmodel/MainScreenViewModel$Companion;
@@ -43077,7 +43077,7 @@ PLcom/quare/bibleplanner/feature/read/presentation/ReadViewModel;->dropReconcile
 PLcom/quare/bibleplanner/feature/read/presentation/ReadViewModel;->getPlatform()Lcom/quare/bibleplanner/core/provider/platform/Platform;
 PLcom/quare/bibleplanner/feature/read/presentation/ReadViewModel;->getUiState()Lkotlinx/coroutines/flow/StateFlow;
 PLcom/quare/bibleplanner/feature/read/presentation/ReadViewModel;->handleEvent(Lcom/quare/bibleplanner/feature/read/presentation/model/ReadUiEvent;)V
-PLcom/quare/bibleplanner/feature/read/presentation/ReadViewModel;->handleEvent(Lcom/quare/bibleplanner/ui/utils/presentation/UiEvent;)V
+PLcom/quare/bibleplanner/feature/read/presentation/ReadViewModel;->handleEvent(Lcom/quare/bibleplanner/core/presentation/UiEvent;)V
 PLcom/quare/bibleplanner/feature/read/presentation/ReadViewModel;->observeVerticalReading()V
 PLcom/quare/bibleplanner/feature/read/presentation/ReadViewModel;->onCleared()V
 PLcom/quare/bibleplanner/feature/read/presentation/ReadViewModel;->prefetchStudyQuotaForDaysAboutToFinish()V
@@ -44535,7 +44535,7 @@ SPLcom/quare/bibleplanner/feature/readingplan/presentation/viewmodel/ReadingPlan
 SPLcom/quare/bibleplanner/feature/readingplan/presentation/viewmodel/ReadingPlanViewModel;->handleEvent$lambda$4(Lcom/quare/bibleplanner/feature/readingplan/presentation/model/ReadingPlanUiEvent;Lcom/quare/bibleplanner/feature/readingplan/presentation/model/ReadingPlanUiState;)Lcom/quare/bibleplanner/feature/readingplan/presentation/model/ReadingPlanUiState;
 SPLcom/quare/bibleplanner/feature/readingplan/presentation/viewmodel/ReadingPlanViewModel;->handleEvent$lambda$5(Lcom/quare/bibleplanner/feature/readingplan/presentation/model/ReadingPlanUiState;)Lcom/quare/bibleplanner/feature/readingplan/presentation/model/ReadingPlanUiState;
 SPLcom/quare/bibleplanner/feature/readingplan/presentation/viewmodel/ReadingPlanViewModel;->handleEvent(Lcom/quare/bibleplanner/feature/readingplan/presentation/model/ReadingPlanUiEvent;)V
-SPLcom/quare/bibleplanner/feature/readingplan/presentation/viewmodel/ReadingPlanViewModel;->handleEvent(Lcom/quare/bibleplanner/ui/utils/presentation/UiEvent;)V
+SPLcom/quare/bibleplanner/feature/readingplan/presentation/viewmodel/ReadingPlanViewModel;->handleEvent(Lcom/quare/bibleplanner/core/presentation/UiEvent;)V
 SPLcom/quare/bibleplanner/feature/readingplan/presentation/viewmodel/ReadingPlanViewModel;->mapToPresentation(Ljava/util/List;)Ljava/util/List;
 SPLcom/quare/bibleplanner/feature/readingplan/presentation/viewmodel/ReadingPlanViewModel;->reconcileReadOverrides(Lcom/quare/bibleplanner/core/model/plan/PlansModel;)V
 SPLcom/quare/bibleplanner/feature/readingplan/presentation/viewmodel/ReadingPlanViewModel;->updateState(Lkotlin/jvm/functions/Function1;)V
@@ -45650,12 +45650,12 @@ Lcom/quare/bibleplanner/ui/utils/WindowBlurController;
 SPLcom/quare/bibleplanner/ui/utils/WindowBlurController;-><clinit>()V
 SPLcom/quare/bibleplanner/ui/utils/WindowBlurController;-><init>()V
 SPLcom/quare/bibleplanner/ui/utils/WindowBlurController;->getRadius-D9Ej5fM()F
-Lcom/quare/bibleplanner/ui/utils/presentation/TrackedViewModel;
-SPLcom/quare/bibleplanner/ui/utils/presentation/TrackedViewModel;-><clinit>()V
-SPLcom/quare/bibleplanner/ui/utils/presentation/TrackedViewModel;-><init>(Lcom/quare/bibleplanner/core/provider/analytics/domain/usecase/TrackEvent;)V
-PLcom/quare/bibleplanner/ui/utils/presentation/TrackedViewModel;->getTrackEvent()Lcom/quare/bibleplanner/core/provider/analytics/domain/usecase/TrackEvent;
-SPLcom/quare/bibleplanner/ui/utils/presentation/TrackedViewModel;->onEvent(Lcom/quare/bibleplanner/ui/utils/presentation/UiEvent;)V
-Lcom/quare/bibleplanner/ui/utils/presentation/UiEvent;
+Lcom/quare/bibleplanner/core/presentation/TrackedViewModel;
+SPLcom/quare/bibleplanner/core/presentation/TrackedViewModel;-><clinit>()V
+SPLcom/quare/bibleplanner/core/presentation/TrackedViewModel;-><init>(Lcom/quare/bibleplanner/core/provider/analytics/domain/usecase/TrackEvent;)V
+PLcom/quare/bibleplanner/core/presentation/TrackedViewModel;->getTrackEvent()Lcom/quare/bibleplanner/core/provider/analytics/domain/usecase/TrackEvent;
+SPLcom/quare/bibleplanner/core/presentation/TrackedViewModel;->onEvent(Lcom/quare/bibleplanner/core/presentation/UiEvent;)V
+Lcom/quare/bibleplanner/core/presentation/UiEvent;
 Lcom/quare/bibleplanner/ui/utils/transition/MaterialNavigationTransitions;
 SPLcom/quare/bibleplanner/ui/utils/transition/MaterialNavigationTransitions;-><clinit>()V
 SPLcom/quare/bibleplanner/ui/utils/transition/MaterialNavigationTransitions;-><init>(Landroidx/compose/ui/unit/Density;)V

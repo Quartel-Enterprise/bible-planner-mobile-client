@@ -1,11 +1,11 @@
 package com.quare.bibleplanner.feature.day.presentation.model
 
+import com.quare.bibleplanner.core.presentation.UiEvent
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.model.EventAnalytics
 import com.quare.bibleplanner.feature.day.domain.model.ChapterClickStrategy
 import com.quare.bibleplanner.feature.day.domain.model.UpdateReadStatusOfPassageStrategy
-import com.quare.bibleplanner.ui.utils.presentation.UiEvent
 
 sealed interface DayUiEvent : UiEvent {
     data class OnChapterCheckboxClick(

@@ -11,7 +11,7 @@ conventions — read that README (naming, standard parameter dictionary, tiers, 
 "Explicitly not tracked" list) and follow it exactly.
 
 The compiler already forces the decision: every `UiEvent` case must declare an `analytics`
-member (it implements the `UiEvent` marker in `ui/utils/.../presentation/UiEvent.kt`), so a
+member (it implements the `UiEvent` marker in `core/presentation/.../UiEvent.kt`), so a
 missing decision is a build error. This skill guides *which* decision to make and keeps the
 docs catalog in sync (the part the compiler can't check).
 

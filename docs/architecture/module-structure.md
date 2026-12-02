@@ -17,7 +17,7 @@ core/
 ├── navigation/      # RootAppNavDisplay
 ├── plan/            # Plan data (JSON) domain + data
 │   └── testing/     # In-memory fakes of plan's interfaces, for other modules' tests
-├── presentation/    # Bridge that lets SwiftUI and React use the shared ViewModels (FlowWatcher, Watch, ViewModelHolder), the app snackbar queue (AppSnackbarController) and SharedElementKeys
+├── presentation/    # Bridge that lets SwiftUI and React use the shared ViewModels (FlowWatcher, Watch, ViewModelHolder), the app snackbar queue (AppSnackbarController), SharedElementKeys, and TrackedViewModel and UiEvent, the base of every shared ViewModel and its events
 ├── utils/           # Kotlin extension utilities
 └── provider/
     ├── koin/        # Koin initialization — register new modules here

@@ -19,6 +19,7 @@ import com.quare.bibleplanner.core.model.route.ReaderAppearanceNavRoute
 import com.quare.bibleplanner.core.model.route.VerseNoteNavRoute
 import com.quare.bibleplanner.core.model.route.VerseSelectionNavRoute
 import com.quare.bibleplanner.core.plan.domain.usecase.ObserveDayCompletionCandidates
+import com.quare.bibleplanner.core.presentation.TrackedViewModel
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
@@ -46,7 +47,6 @@ import com.quare.bibleplanner.feature.read.presentation.model.VerticalChapterCou
 import com.quare.bibleplanner.feature.read.presentation.study.ReadChapterStudyOpener
 import com.quare.bibleplanner.feature.read.presentation.vertical.ReadVerticalChaptersFactory
 import com.quare.bibleplanner.ui.utils.observe
-import com.quare.bibleplanner.ui.utils.presentation.TrackedViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow

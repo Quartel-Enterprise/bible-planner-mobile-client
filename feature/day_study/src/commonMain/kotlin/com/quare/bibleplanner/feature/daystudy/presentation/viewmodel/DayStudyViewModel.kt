@@ -12,6 +12,7 @@ import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallEntrySource
 import com.quare.bibleplanner.core.model.route.StudyUnlockNavRoute
 import com.quare.bibleplanner.core.model.route.StudyUnlockSurface
+import com.quare.bibleplanner.core.presentation.TrackedViewModel
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
@@ -27,7 +28,6 @@ import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyUiActi
 import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyUiEvent
 import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyUiState
 import com.quare.bibleplanner.feature.daystudy.presentation.model.toPhaseIndex
-import com.quare.bibleplanner.ui.utils.presentation.TrackedViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -4,10 +4,10 @@ import androidx.lifecycle.viewModelScope
 import bibleplanner.feature.donation.pix_qr.generated.resources.Res
 import bibleplanner.feature.donation.pix_qr.generated.resources.pix_qr_share_message
 import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.presentation.TrackedViewModel
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.core.provider.platform.domain.usecase.GetAppStoreLinkUseCase
-import com.quare.bibleplanner.ui.utils.presentation.TrackedViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch

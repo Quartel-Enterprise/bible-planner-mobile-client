@@ -10,6 +10,7 @@ import com.quare.bibleplanner.core.image.ReadEncodedImage
 import com.quare.bibleplanner.core.image.getMaxPanOffset
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.CropPhotoNavRoute
+import com.quare.bibleplanner.core.presentation.TrackedViewModel
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.core.utils.suspendRunCatching
@@ -19,7 +20,6 @@ import com.quare.bibleplanner.feature.editprofile.presentation.model.CropPhotoUi
 import com.quare.bibleplanner.feature.editprofile.presentation.model.CropPhotoUiState
 import com.quare.bibleplanner.feature.editprofile.presentation.model.EditProfileMessage
 import com.quare.bibleplanner.feature.editprofile.presentation.model.ImageResult
-import com.quare.bibleplanner.ui.utils.presentation.TrackedViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow

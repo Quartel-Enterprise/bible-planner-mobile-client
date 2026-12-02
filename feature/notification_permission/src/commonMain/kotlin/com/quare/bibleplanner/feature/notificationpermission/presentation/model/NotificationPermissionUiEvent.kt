@@ -1,8 +1,8 @@
 package com.quare.bibleplanner.feature.notificationpermission.presentation.model
 
+import com.quare.bibleplanner.core.presentation.UiEvent
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.EventAnalytics
-import com.quare.bibleplanner.ui.utils.presentation.UiEvent
 
 sealed interface NotificationPermissionUiEvent : UiEvent {
     data object OnConfirm : NotificationPermissionUiEvent {

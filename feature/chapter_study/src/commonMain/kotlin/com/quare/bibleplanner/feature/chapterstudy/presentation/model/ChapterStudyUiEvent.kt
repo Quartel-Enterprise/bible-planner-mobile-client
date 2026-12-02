@@ -2,10 +2,10 @@ package com.quare.bibleplanner.feature.chapterstudy.presentation.model
 
 import com.quare.bibleplanner.core.chapterstudy.domain.model.CrossReferenceModel
 import com.quare.bibleplanner.core.chapterstudy.domain.model.OutlineSectionModel
+import com.quare.bibleplanner.core.presentation.UiEvent
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.model.EventAnalytics
-import com.quare.bibleplanner.ui.utils.presentation.UiEvent
 
 sealed interface ChapterStudyUiEvent : UiEvent {
     data object OnRetryClick : ChapterStudyUiEvent {

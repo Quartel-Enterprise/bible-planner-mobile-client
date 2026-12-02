@@ -1,11 +1,11 @@
 package com.quare.bibleplanner.feature.verse.annotations.presentation.model
 
 import com.quare.bibleplanner.core.model.book.BookId
+import com.quare.bibleplanner.core.presentation.UiEvent
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.model.EventAnalytics
 import com.quare.bibleplanner.core.verseannotations.domain.model.HighlightColor
-import com.quare.bibleplanner.ui.utils.presentation.UiEvent
 
 sealed interface AnnotationsUiEvent : UiEvent {
     data object OnBackClick : AnnotationsUiEvent {

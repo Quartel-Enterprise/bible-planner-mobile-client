@@ -1,9 +1,9 @@
 package com.quare.bibleplanner.feature.verse.share.presentation.model
 
 import com.quare.bibleplanner.core.model.font.ShareCardFont
+import com.quare.bibleplanner.core.presentation.UiEvent
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.EventAnalytics
-import com.quare.bibleplanner.ui.utils.presentation.UiEvent
 import io.github.vinceglb.filekit.PlatformFile
 
 sealed interface ShareVerseUiEvent : UiEvent {

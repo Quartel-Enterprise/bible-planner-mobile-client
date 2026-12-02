@@ -5,11 +5,11 @@ import com.quare.bibleplanner.core.loginnudge.domain.usecase.DismissLoginNudgePe
 import com.quare.bibleplanner.core.loginnudge.domain.usecase.SnoozeLoginNudge
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.LoginNavRoute
+import com.quare.bibleplanner.core.presentation.TrackedViewModel
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.feature.loginsyncnudge.presentation.model.LoginSyncNudgeUiEvent
-import com.quare.bibleplanner.ui.utils.presentation.TrackedViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update

@@ -108,9 +108,10 @@ platform after each one.
    tab bar's height, offset and reveal and `LocalSharedTransitionScope` had no shared provider, so they left
    `:ui:utils` (the shared reading plan stops calling the reveal, which did nothing), which keeps the bar clearance
    math its shared `MainTabScaffold` reads. The month labels and relative dates read the `android/designsystem` date
-   labels instead of the shared Compose resources. `android/designsystem` still exposes `:ui:utils` as an `api`
-   dependency, only because the shared ViewModels extend its `TrackedViewModel` and `UiEvent`, until those move to
-   `:core:presentation`.
+   labels instead of the shared Compose resources. `TrackedViewModel` and `UiEvent`, which every shared ViewModel and
+   its events extend, then moved to `:core:presentation`, which every feature exposes, so the native screens call
+   those ViewModels without `:ui:utils`. `android/designsystem` still exposes `:ui:utils` as an `api` dependency
+   until a later step drops it.
    Then `android/*` and `:androidApp` drop `:ui:component`, and `assertModuleGraph` keeps them off it. The highlight swatch and background colors, the hue and
    lightness color picker and `megabytesText` are copies in `android/designsystem`, the last one reading its format
    from Android res; each copy and its `:ui:component` original say to keep them in sync until `:ui:component` is
