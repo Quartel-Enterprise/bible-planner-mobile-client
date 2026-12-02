@@ -1,4 +1,4 @@
-package com.quare.bibleplanner.core.provider.platform
+package com.quare.bibleplanner.core.utils
 
 private const val PACKAGED_APP_PATH_PROPERTY = "jpackage.app-path"
 

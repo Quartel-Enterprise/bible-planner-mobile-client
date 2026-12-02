@@ -1,11 +1,11 @@
 package com.quare.bibleplanner
 
 import android.app.Application
-import android.content.pm.ApplicationInfo
 import androidx.work.Configuration
 import com.quare.bibleplanner.core.provider.billing.configureRevenueCat
 import com.quare.bibleplanner.core.provider.crashlytics.configure
 import com.quare.bibleplanner.core.provider.crashlytics.domain.service.CrashReporter
+import com.quare.bibleplanner.core.utils.isDebuggable
 import com.quare.bibleplanner.di.androidAppModule
 import com.quare.bibleplanner.di.androidPlatformModules
 import com.quare.bibleplanner.di.initializeKoin
@@ -19,7 +19,8 @@ class MainApplication :
 
     override fun onCreate() {
         super.onCreate()
-        val isDebug = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        // Why: RevenueCat is configured before Koin starts, so this can't inject IsDebugBuild.
+        val isDebug = isDebuggable()
         configureRevenueCat(isDebug = isDebug)
 
         val context = this@MainApplication

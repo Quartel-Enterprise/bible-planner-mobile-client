@@ -30,6 +30,7 @@ kotlin {
             implementation(libs.firebase.config)
             implementation(libs.kermit)
             implementation(libs.koin.android)
+            implementation(projects.core.utils)
         }
 
         val nonMobileMain = create("nonMobileMain") {
