@@ -42,4 +42,5 @@
         <item quantity="one">%1$d mês atrás</item>
         <item quantity="other">%1$d meses atrás</item>
     </plurals>
+    <string name="megabytes_size">%1$d,%2$d MB</string>
 </resources>

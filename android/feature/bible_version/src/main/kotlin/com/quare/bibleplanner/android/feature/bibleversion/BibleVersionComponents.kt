@@ -10,13 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 private const val MAX_ABBREVIATION_LENGTH = 3
-private const val BYTES_IN_MEGABYTE = 1_000_000
-private const val DECIMAL_PLACE = 10
 
 @Composable
 internal fun BibleVersionAbbreviationChip(
@@ -45,10 +42,3 @@ internal fun BibleVersionAbbreviationChip(
         )
     }
 }
-
-@Composable
-internal fun megabytesText(bytes: Long): String = stringResource(
-    R.string.bible_version_megabytes,
-    bytes / BYTES_IN_MEGABYTE,
-    bytes % BYTES_IN_MEGABYTE * DECIMAL_PLACE / BYTES_IN_MEGABYTE,
-)

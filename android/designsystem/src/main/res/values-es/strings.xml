@@ -42,4 +42,5 @@
         <item quantity="one">Hace %1$d mes</item>
         <item quantity="other">Hace %1$d meses</item>
     </plurals>
+    <string name="megabytes_size">%1$d,%2$d MB</string>
 </resources>
