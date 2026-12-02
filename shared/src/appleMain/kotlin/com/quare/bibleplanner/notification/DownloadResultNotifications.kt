@@ -18,7 +18,7 @@ internal class DownloadResultNotifications {
         versionId: String,
         versionName: String,
     ) {
-        // A download that failed before and was resumed leaves its error behind, which the success replaces.
+        // Why: a download that failed before and was resumed leaves its error behind, which the success replaces.
         removeNotifications(listOf(getErrorId(versionId)))
         post(
             identifier = getCompleteId(versionId),

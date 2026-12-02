@@ -19,12 +19,12 @@ object NotificationTapRouter {
         val trackEvent = koin.get<TrackEvent>()
         trackEvent(
             name = AnalyticsEventNames.NOTIFICATION_OPENED,
-            params = mapOf(AnalyticsParams.TYPE to analyticsType(notificationId)),
+            params = mapOf(AnalyticsParams.TYPE to getAnalyticsType(notificationId)),
         )
         navigator.navigate(BibleVersionSelectorRoute)
     }
 
-    private fun analyticsType(notificationId: String?): String = if (
+    private fun getAnalyticsType(notificationId: String?): String = if (
         notificationId != null && DownloadResultNotifications.isError(notificationId)
     ) {
         NotificationAnalyticsType.VERSION_DOWNLOAD_ERROR
