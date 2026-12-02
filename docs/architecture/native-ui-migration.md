@@ -121,7 +121,9 @@ platform after each one.
    are copies in its `res/font`, so the APK carries them twice until the shared Compose UI leaves Android.
    `ReaderFont` and `ShareCardFont`, which the shared ViewModels expose, moved to `:core:model`.
    Then `android/designsystem` drops its last `api` dependency on `:ui:utils`, so no `android/*` module or
-   `:androidApp` depends on a `:ui:*` module, and `assertModuleGraph` keeps them off all of them.
+   `:androidApp` depends directly on a `:ui:*` module, and `assertModuleGraph` keeps them off all of them.
+   `:androidApp` still reaches `:ui:theme` and `:ui:utils` through `:shared`'s `api` edges until the shared
+   Compose UI leaves Android.
    On iOS it starts with a SwiftUI root that draws the shared back stack without Compose, the default now, with the
    Compose root still selectable for one release (see [The SwiftUI root](#the-swiftui-root)).
    The website switches to the React app, with placeholders for the few routes it doesn't draw yet: the `web-site`
