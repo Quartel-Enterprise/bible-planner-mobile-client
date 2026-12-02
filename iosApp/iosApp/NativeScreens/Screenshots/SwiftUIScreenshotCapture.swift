@@ -67,14 +67,21 @@ enum SwiftUIScreenshotCapture {
     /// Lets the screen lay out, scroll to its week and load its book names before it is drawn.
     private static let settleDuration: Duration = .seconds(2)
 
+    /// The reading plan's file names, one per color scheme, as the Compose captures name them.
+    static let readingPlanShots: [(name: String, style: UIUserInterfaceStyle)] = [
+        ("01_reading_plan", .dark),
+        ("06_reading_plan_light", .light),
+    ]
+
     /// Writes `<directory>/<slot>/<locale>/<name>.png` for every slot and locale, and returns the files.
     static func captureReadingPlan(into directory: URL) async throws -> [URL] {
+        let state = ReadingPlanScreenshotFixtures.shared.createLoadedState()
         var files: [URL] = []
         for slot in SwiftUIScreenshotSlot.all {
             for locale in SwiftUIScreenshotLocale.allCases {
-                for (name, style) in [("01_reading_plan", UIUserInterfaceStyle.dark), ("06_reading_plan_light", .light)] {
+                for (name, style) in readingPlanShots {
                     let image = try await withAppLanguage(locale.rawValue) {
-                        let model = FixedReadingPlanModel(state: ReadingPlanScreenshotFixtures.shared.createLoadedState())
+                        let model = FixedReadingPlanModel(state: state)
                         return try await render(ReadingPlanView(model: model), slot: slot, style: style)
                     }
                     let file = directory
@@ -90,9 +97,13 @@ enum SwiftUIScreenshotCapture {
     }
 
     /// The native screens read their strings from `AppleLanguages`, the key the app language screen writes.
+    ///
+    /// Restores the app's own value only: `object(forKey:)` would also return the system's, from the global domain,
+    /// and writing that back would pin the app to it after the test.
     private static func withAppLanguage<T>(_ languageTag: String, _ body: () async throws -> T) async rethrows -> T {
         let defaults = UserDefaults.standard
-        let previous = defaults.object(forKey: "AppleLanguages")
+        let previous = Bundle.main.bundleIdentifier
+            .flatMap { defaults.persistentDomain(forName: $0) }?["AppleLanguages"]
         defaults.set([languageTag], forKey: "AppleLanguages")
         defer { defaults.set(previous, forKey: "AppleLanguages") }
         return try await body()

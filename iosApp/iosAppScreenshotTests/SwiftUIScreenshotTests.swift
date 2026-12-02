@@ -1,3 +1,5 @@
+// The capture and the Kotlin fixtures exist in Debug builds only.
+#if DEBUG
 import XCTest
 @testable import BiblePlanner
 
@@ -9,7 +11,11 @@ final class SwiftUIScreenshotTests: XCTestCase {
     func testReadingPlan() async throws {
         let files = try await SwiftUIScreenshotCapture.captureReadingPlan(into: outputDirectory())
 
-        XCTAssertEqual(files.count, SwiftUIScreenshotSlot.all.count * SwiftUIScreenshotLocale.allCases.count * 2)
+        XCTAssertEqual(
+            files.count,
+            SwiftUIScreenshotSlot.all.count * SwiftUIScreenshotLocale.allCases.count
+                * SwiftUIScreenshotCapture.readingPlanShots.count
+        )
         for file in files {
             let image = try XCTUnwrap(UIImage(contentsOfFile: file.path), "\(file.path) is not an image")
             let slotName = file.deletingLastPathComponent().deletingLastPathComponent().lastPathComponent
@@ -31,3 +37,4 @@ final class SwiftUIScreenshotTests: XCTestCase {
         return FileManager.default.temporaryDirectory.appendingPathComponent("swiftui-screenshots")
     }
 }
+#endif
