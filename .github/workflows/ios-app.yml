@@ -146,13 +146,16 @@ jobs:
           EOF
 
       # The Swift packages (Firebase, Google Sign-In, ads) only change with Package.resolved, and both
-      # apps resolve the same ones: fetching them took 1 to 2.5 minutes per job. As with ~/.konan,
+      # apps resolve the same ones: fetching them took 1 to 2.5 minutes per job.
+      # They live in the DerivedData folder that -derivedDataPath fixes, where the "Upload Crashlytics
+      # dSYMs" build phase looks for Firebase's run script (${BUILD_DIR%/Build/*}/SourcePackages):
+      # -clonedSourcePackagesDirPath would move them out of its reach and fail the build. As with ~/.konan,
       # only main saves them, and only this job, so a pull request never stores a copy of its own.
       - name: Cache the Swift packages
         if: github.ref == 'refs/heads/main'
         uses: actions/cache@v6
         with:
-          path: iosApp/build/SourcePackages
+          path: iosApp/build/DerivedData/SourcePackages
           key: spm-${{ runner.os }}-${{ hashFiles('iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
           restore-keys: spm-${{ runner.os }}-
 
@@ -160,7 +163,7 @@ jobs:
         if: github.ref != 'refs/heads/main'
         uses: actions/cache/restore@v6
         with:
-          path: iosApp/build/SourcePackages
+          path: iosApp/build/DerivedData/SourcePackages
           key: spm-${{ runner.os }}-${{ hashFiles('iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
           restore-keys: spm-${{ runner.os }}-
 
@@ -175,7 +178,7 @@ jobs:
           -configuration Debug
           -sdk iphonesimulator
           -destination 'generic/platform=iOS Simulator'
-          -clonedSourcePackagesDirPath iosApp/build/SourcePackages
+          -derivedDataPath iosApp/build/DerivedData
           CODE_SIGNING_ALLOWED=NO
           COMPILER_INDEX_STORE_ENABLE=NO
           ARCHS=arm64
@@ -230,7 +233,7 @@ jobs:
       - name: Restore the Swift packages
         uses: actions/cache/restore@v6
         with:
-          path: iosApp/build/SourcePackages
+          path: iosApp/build/DerivedData/SourcePackages
           key: spm-${{ runner.os }}-${{ hashFiles('iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
           restore-keys: spm-${{ runner.os }}-
 
@@ -245,7 +248,7 @@ jobs:
           -scheme macosApp
           -configuration Debug
           -destination 'generic/platform=macOS'
-          -clonedSourcePackagesDirPath iosApp/build/SourcePackages
+          -derivedDataPath iosApp/build/DerivedData
           CODE_SIGNING_ALLOWED=NO
           COMPILER_INDEX_STORE_ENABLE=NO
           ARCHS=arm64
