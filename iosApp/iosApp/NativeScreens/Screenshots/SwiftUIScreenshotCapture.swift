@@ -85,19 +85,20 @@ enum SwiftUIScreenshotCapture {
     static func captureReadingPlan(into directory: URL) async throws -> [URL] {
         let state = ReadingPlanScreenshotFixtures.shared.createLoadedState()
         var files: [URL] = []
-        for slot in SwiftUIScreenshotSlot.all {
-            for locale in SwiftUIScreenshotLocale.allCases {
-                for (name, style) in readingPlanShots {
-                    let image = try await withAppLanguage(locale.rawValue) {
+        // One language switch per locale: each one re-localizes every screen of the host app too.
+        for locale in SwiftUIScreenshotLocale.allCases {
+            try await withAppLanguage(locale.rawValue) {
+                for slot in SwiftUIScreenshotSlot.all {
+                    for (name, style) in readingPlanShots {
                         let model = FixedReadingPlanModel(state: state)
-                        return try await render(ReadingPlanView(model: model), slot: slot, style: style)
+                        let image = try await render(ReadingPlanView(model: model), slot: slot, style: style)
+                        let file = directory
+                            .appendingPathComponent(slot.directoryName)
+                            .appendingPathComponent(locale.rawValue)
+                            .appendingPathComponent("\(name).png")
+                        try write(image, to: file)
+                        files.append(file)
                     }
-                    let file = directory
-                        .appendingPathComponent(slot.directoryName)
-                        .appendingPathComponent(locale.rawValue)
-                        .appendingPathComponent("\(name).png")
-                    try write(image, to: file)
-                    files.append(file)
                 }
             }
         }

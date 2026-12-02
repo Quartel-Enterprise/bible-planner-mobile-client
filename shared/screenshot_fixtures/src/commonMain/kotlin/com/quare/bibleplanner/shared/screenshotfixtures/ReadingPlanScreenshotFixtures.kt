@@ -72,7 +72,12 @@ private fun buildCurrentWeekDays(): List<DayPlanPresentationModel> =
         DayPlanPresentationModel(
             day = DayModel(
                 number = dayInWeek,
-                passages = listOf(createPassage(firstChapter, lastChapter)),
+                passages = listOf(
+                    createPassage(
+                        firstChapter = firstChapter,
+                        lastChapter = lastChapter,
+                    ),
+                ),
                 isRead = isRead,
                 totalVerses = 96,
                 readVerses = if (isRead) 96 else 0,
@@ -113,9 +118,15 @@ private fun buildCollapsedWeek(
 
 private fun buildWeekPlans(): List<WeekPlanPresentationModel> = (1..TOTAL_WEEKS).map { number ->
     when {
-        number < CURRENT_WEEK -> buildCollapsedWeek(number, WeekGroup.Completed)
+        number < CURRENT_WEEK -> buildCollapsedWeek(
+            number = number,
+            group = WeekGroup.Completed,
+        )
 
-        number > CURRENT_WEEK -> buildCollapsedWeek(number, WeekGroup.Upcoming)
+        number > CURRENT_WEEK -> buildCollapsedWeek(
+            number = number,
+            group = WeekGroup.Upcoming,
+        )
 
         else -> {
             val dayPlans = buildCurrentWeekDays()
@@ -144,7 +155,12 @@ private fun buildPlanStatus(): PlanStatus {
             weekNumber = CURRENT_WEEK,
             dayNumber = nextDayInWeek,
         ),
-        passages = listOf(createPassage(firstChapter, lastChapter)),
+        passages = listOf(
+            createPassage(
+                firstChapter = firstChapter,
+                lastChapter = lastChapter,
+            ),
+        ),
         plannedReadDate = weekStartDate.getShiftedBy(DAYS_READ_THIS_WEEK),
     )
     return PlanStatus(
@@ -167,23 +183,21 @@ private fun buildPlanStatus(): PlanStatus {
  * they coexist; the copy there goes away once the SwiftUI shots replace the Compose ones.
  */
 object ReadingPlanScreenshotFixtures {
-    fun createLoadedState(): ReadingPlanUiState = buildLoadedState()
+    fun createLoadedState(): ReadingPlanUiState = ReadingPlanUiState.Loaded(
+        weekPlans = buildWeekPlans(),
+        progress = READ_DAYS.toFloat() / TOTAL_DAYS * 100,
+        motivationMessage = PlanMotivationMessage.Streak.Day14,
+        planStatus = buildPlanStatus(),
+        upcomingExpanded = false,
+        completedExpanded = false,
+        flashTargetGlobalIndex = -1,
+        selectedReadingPlan = ReadingPlanType.CHRONOLOGICAL,
+        isShowingMenu = false,
+        isShowingOrderMenu = false,
+        scrollToWeekNumber = CURRENT_WEEK,
+        scrollToWeekIsAutomatic = false,
+        scrollToTop = false,
+        isScrolledDown = false,
+        isActiveRowVisible = true,
+    )
 }
-
-private fun buildLoadedState(): ReadingPlanUiState.Loaded = ReadingPlanUiState.Loaded(
-    weekPlans = buildWeekPlans(),
-    progress = READ_DAYS.toFloat() / TOTAL_DAYS * 100,
-    motivationMessage = PlanMotivationMessage.Streak.Day14,
-    planStatus = buildPlanStatus(),
-    upcomingExpanded = false,
-    completedExpanded = false,
-    flashTargetGlobalIndex = -1,
-    selectedReadingPlan = ReadingPlanType.CHRONOLOGICAL,
-    isShowingMenu = false,
-    isShowingOrderMenu = false,
-    scrollToWeekNumber = CURRENT_WEEK,
-    scrollToWeekIsAutomatic = false,
-    scrollToTop = false,
-    isScrolledDown = false,
-    isActiveRowVisible = true,
-)

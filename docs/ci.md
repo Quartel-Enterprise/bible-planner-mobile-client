@@ -505,7 +505,9 @@ would merge and only fail the next release.
 
 - **Kotlin.** The project's `Compile Kotlin Framework` build phase runs
   `./gradlew :shared:embedAndSignAppleFrameworkForXcode`, which links the debug `Shared` framework
-  for `iosSimulatorArm64`. It inherits the job's environment, so it uses the JDK and Gradle cache
+  for `iosSimulatorArm64`. In Debug it also passes `-Pbibleplanner.screenshotFixtures=true`, which
+  exports the store screenshot fixtures into the framework (see
+  [SwiftUI captures](store-listing-screenshots.md#swiftui-captures-in-progress)). It inherits the job's environment, so it uses the JDK and Gradle cache
   `./.github/actions/gradle` set up, and restores, without ever saving, the `~/.konan` entry of the
   `ios` job of `ui-tests` (see [UI tests](#ui-tests)): the debug framework links against the same
   compiled library caches as the simulator test binaries, and an entry saved by this shorter job
