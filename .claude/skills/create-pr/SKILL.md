@@ -278,10 +278,10 @@ new references on Linux and commits them to the branch. The references can't be 
 When unsure, add it: a branch that changes nothing on screen gets no commit.
 
 Also pass `--label run-ui-tests` when the branch changes a screen, the navigation, the end-to-end
-flows or the UI test infrastructure. The UI tests and the screenshot tests don't run on every push
-(see [docs/ci.md](../../../docs/ci.md#tests-off-the-pull-request-path)): the label dispatches them
-once on the branch, and `merge-when-green` then waits for them. With `record-screenshots` on too,
-add `run-ui-tests` only after the recording commit lands, so the verification sees the new references.
+flows or the UI test infrastructure. The UI tests and the screenshot tests don't run on every pull
+request (see [docs/ci.md](../../../docs/ci.md#tests-off-the-pull-request-path)): with the label they
+run on every push, the recording commit of `record-screenshots` included, and `merge-when-green`
+waits for them.
 
 If `gh` is not installed, ask the user before installing it (`brew install gh`, then
 `gh auth status || gh auth login`).

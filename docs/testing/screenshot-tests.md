@@ -40,7 +40,7 @@ git clean -fd -- ':(glob)**/src/androidHostTest/screenshots/**'
 
 The first fails when no reference is committed yet; the second is then enough.
 
-CI verifies every night on `main` and on a pull request labeled `run-ui-tests` (the
+CI verifies every night on `main` and on every push to a pull request labeled `run-ui-tests` (the
 `screenshot-tests` workflow, see [docs/ci.md](../ci.md#tests-off-the-pull-request-path)), not on every
 push, and uploads `screenshot-differences` when it fails: one
 `<name>_compare.png` per failure, holding the reference, the new render and the difference between
@@ -50,8 +50,9 @@ them side by side.
 
 The references are part of the change, but they can't be recorded on a developer's machine. Label
 the pull request **`record-screenshots`**: the `record-screenshots` workflow renders them on Linux,
-commits them to the branch and drops the label. Add `run-ui-tests` after that commit to verify it
-before the merge; otherwise the night run on `main` does. A run that fails keeps the label on, and adding it again retries. `create-pr` adds the
+commits them to the branch and drops the `record-screenshots` label. With `run-ui-tests` on the pull
+request, that commit is verified like any other push; without it, the night run on `main` verifies
+it. The verification of the commit before it fails on the outdated references, which is expected. A recording that fails keeps `record-screenshots` on, and adding it again retries. `create-pr` adds the
 label when the branch changes how a covered screen looks.
 
 Update the branch with `main` before asking for the recording. A pull request is verified against

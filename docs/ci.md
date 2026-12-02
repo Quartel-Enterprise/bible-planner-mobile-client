@@ -11,8 +11,8 @@ repository's 10 GB cache budget:
   that pull request's ref, so the next push compiles only what changed. The job on the critical
   path sets it: `build`. `unit-tests` stays read-only and restores `main`'s entry. The jobs of
   `ui-tests` set it too until they moved off the pull request path (see
-  [Tests off the pull request path](#tests-off-the-pull-request-path)); a run that `run-ui-tests`
-  dispatches on a branch now only reads.
+  [Tests off the pull request path](#tests-off-the-pull-request-path)); on a pull request they now
+  only read.
 - **`GRADLE_CACHE_READ_ONLY=true`** never writes, even on `main`. It is for jobs that barely use
   Gradle (`module-graph`): their small entries would take up the budget, and since
   setup-gradle falls back to the most recent entry of any job, another job could restore one of
@@ -67,9 +67,9 @@ the ruleset jar, each keyed by its own version.
 The workflows that write a Gradle cache on `main` (`build-and-test`, `ui-tests`, `ios-app`,
 `screenshot-tests` and `web`) each have one `concurrency` group per ref, which cancels a run in
 progress only on a pull request (`cancel-in-progress: ${{ github.event_name == 'pull_request' }}`).
-`ui-tests` and `screenshot-tests` run on no pull request event, so they cancel on any ref but `main`
-(`cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}`), which covers a branch they were
-dispatched on.
+`ui-tests` and `screenshot-tests` also run from `schedule` and `workflow_dispatch`, so they cancel on
+any ref but `main` (`cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}`), and group a run
+`run-ui-tests` dispatched with the pull request's own runs through its `pr` input.
 On `main` a run always finishes: pull requests restore `main`'s entries, and a cancelled run saves
 none, so the next pull requests would recompile from scratch. The runs of one workflow wait for each
 other instead, and while one runs a newer push replaces the one waiting: a burst of merges runs the
@@ -115,9 +115,10 @@ module starts depending on a library already in it, whose cache the links then c
 Adding the `merge-when-green` label to a pull request makes the `merge-when-green` workflow squash
 merge it once every check on its head commit has passed, then remove the label. GitHub's own
 auto-merge is not enough here: it waits only for the required checks, and most checks are not
-required. When `run-ui-tests` dispatched `ui-tests` and `screenshot-tests` on the pull request's
-branch, their checks are on its head commit too, so it waits for them as well, and their completion
-starts it like a pull request workflow's.
+required. On a pull request labeled `run-ui-tests` it also requires `ui-tests` and
+`screenshot-tests` to have run on the head commit (not only the skipped checks of a push before the
+label), so it waits for the run the label dispatched, and that run's completion starts it like a
+pull request workflow's.
 
 The workflow runs when the label is added and each time a pull request workflow completes, so the
 last check to finish is the one that triggers the merge. A push to the pull request moves its head
@@ -417,11 +418,15 @@ not deleted, and run:
   a flow or a reference: fix it, or record the references, in a pull request of its own. These
   runs also keep `main`'s Gradle and `~/.konan` entries for those jobs warm, which `ios-app`'s
   `xcode-build` and `record-screenshots` restore.
-- **On a pull request, on demand**: add the **`run-ui-tests`** label. The `run-ui-tests` workflow
-  dispatches both workflows on the pull request's branch and removes the label, so their checks
-  show up on its head commit next to the others; add the label again to run them on a later push.
-  Add it when the change touches a screen, the navigation, the end-to-end flows or the test
-  infrastructure itself. A pull request from a fork has no branch here, so it can't.
+- **On a pull request labeled `run-ui-tests`**. The label stays on: every push to the pull request
+  (an `ai-review` fix commit or a `record-screenshots` commit included) runs both workflows on its
+  merge commit, as before, while on an unlabeled pull request their jobs are skipped. Adding the
+  label starts no run of these workflows itself, since each other label would leave skipped checks
+  of the same names that hide the real ones; the `run-ui-tests` workflow instead dispatches both
+  for the current head with the pull request's number, and their jobs check out
+  `refs/pull/<number>/merge`. Add it when the change touches a screen, the navigation, the
+  end-to-end flows or the test infrastructure itself; remove it to stop. A fork's pull request gets
+  the runs of its pushes, not the dispatch.
 - **By hand**, from the Actions tab (`workflow_dispatch`), on any branch.
 
 The store screenshots were already manual: `store-screenshots` runs from the Actions tab or from
@@ -546,8 +551,8 @@ The `screenshot-tests` workflow runs the [screenshot tests](testing/screenshot-t
 module that calls `configureScreenshotTests()`, through their `screenshotTests` task. Its `verify`
 job compares each render with its reference and uploads the differences as
 `screenshot-differences` when one fails. It runs off the pull request path (see
-[Tests off the pull request path](#tests-off-the-pull-request-path)): every night on `main`, and on a
-pull request labeled `run-ui-tests`.
+[Tests off the pull request path](#tests-off-the-pull-request-path)): every night on `main`, and on
+every push to a pull request labeled `run-ui-tests`.
 
 The `record-screenshots` workflow records the references when a pull request gets the
 `record-screenshots` label. It is a workflow of its own, like `ai-review-on-request`, because
@@ -558,8 +563,8 @@ so a failed run or a rejected push keeps it on for a retry. The push uses `MERGE
 `GITHUB_TOKEN` starts no workflow, and `main`'s ruleset waits for `check-translations` and
 `duplication` on the head commit. Pull requests from forks get no secrets, so they can't record.
 
-`screenshot-tests` is not a required check. `merge-when-green` waits for it only when
-`run-ui-tests` dispatched it on the pull request's branch.
+`screenshot-tests` is not a required check. `merge-when-green` waits for it on a pull request
+labeled `run-ui-tests`.
 
 ## iOS release link
 
@@ -644,8 +649,9 @@ never writes over it.
 ## Adding a workflow
 
 - Decide whether it belongs on every pull request. A slow or flaky test workflow goes
-  [off the pull request path](#tests-off-the-pull-request-path) instead: a `schedule` and
-  `workflow_dispatch`, and the `run-ui-tests` workflow dispatches it.
+  [off the pull request path](#tests-off-the-pull-request-path) instead, like `ui-tests`: the same
+  triggers, `pr` input, job `if` and checkout `ref`, plus an entry in the list `run-ui-tests.yml`
+  dispatches and in the `run-ui-tests` check and both lists of `merge-when-green.yml`.
 - Scope it with `paths` or `paths-ignore`, so a docs-only change doesn't run a build — unless it is
   a required check, which GitHub never reports for a workflow skipped by path filtering.
 - Use per-ref `concurrency` groups, and on `main` never cancel a run in progress if it writes a

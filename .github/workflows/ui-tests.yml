@@ -1,24 +1,41 @@
 name: ui-tests
 
 # The UI tests and end-to-end flows are too slow and too exposed to infrastructure failures to hold every pull
-# request, so they run off the pull request path: every night on main, from the Actions tab, and on a pull
-# request's head when it gets the run-ui-tests label (run-ui-tests.yml dispatches this workflow on
-# its branch). See docs/ci.md, "Tests off the pull request path".
+# request, so they run off the pull request path: every night on main, from the Actions tab, and on
+# a pull request labeled run-ui-tests. The label stays on, and every push to a labeled pull request
+# runs them on its merge commit; the jobs of an unlabeled one are skipped. A label added to a pull
+# request starts no run here, since a skipped run of each other label would stand in for these
+# checks: run-ui-tests.yml dispatches this workflow for the head the label was added on, with the
+# pull request's number, and the jobs check out its merge commit. See docs/ci.md, "Tests off the
+# pull request path".
 on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
   schedule:
     # 06:00 UTC, 03:00 in Brasília.
     - cron: '0 6 * * *'
   workflow_dispatch:
+    inputs:
+      pr:
+        description: 'Pull request whose merge commit to test (run-ui-tests sets it); empty tests the branch'
+        type: string
+        default: ''
 
 permissions:
   contents: read
 
-# One run per branch. A newer run on a pull request's branch cancels the one in progress. On main a
-# run always finishes, since pull requests restore main's Gradle cache and a cancelled run saves
-# none, but a newer run replaces the one still waiting. A re-run gets a group of its own, so it never
-# replaces the newest run. See docs/ci.md, "Concurrency on main".
+# One run per pull request, or per branch. A newer run cancels the one in progress, except on main:
+# there a run always finishes, since pull requests restore main's Gradle cache and a cancelled run
+# saves none, and a newer run replaces the one still waiting. A re-run gets a group of its own, so it
+# never replaces the newest run. See docs/ci.md, "Concurrency on main".
 concurrency:
-  group: ${{ github.workflow }}-${{ (github.run_attempt == 1 && github.ref) || github.run_id }}
+  group: >-
+    ${{ github.workflow }}-${{ github.event.pull_request.number || inputs.pr ||
+    (github.run_attempt == 1 && github.ref) || github.run_id }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
@@ -26,12 +43,14 @@ jobs:
   # (-PuiTests=exclude), so each job reports one kind of test. Only the modules with UI tests
   # compile here, and -PuiTests=only leaves their unit tests to unit-tests.
   desktop:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'run-ui-tests')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
           fetch-depth: 1
+          ref: ${{ inputs.pr && format('refs/pull/{0}/merge', inputs.pr) || '' }}
 
       - name: Setup Gradle
         uses: ./.github/actions/gradle
@@ -58,6 +77,7 @@ jobs:
   # shard, add the next index to matrix.shard: SHARD_COUNT is strategy.job-total, the size of the
   # matrix as long as shard stays its only axis.
   android:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'run-ui-tests')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -71,6 +91,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           fetch-depth: 1
+          ref: ${{ inputs.pr && format('refs/pull/{0}/merge', inputs.pr) || '' }}
 
       - name: Enable KVM
         run: |
@@ -212,6 +233,7 @@ jobs:
   # The same modules on the iOS simulator. The runner is free on a public repository, and the
   # simulator is the only place where the Compose UI runs on Kotlin/Native and Skia as the iOS app does.
   ios:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'run-ui-tests')
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
@@ -219,6 +241,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           fetch-depth: 1
+          ref: ${{ inputs.pr && format('refs/pull/{0}/merge', inputs.pr) || '' }}
 
       - name: Select the latest stable Xcode
         uses: maxim-lobanov/setup-xcode@v1

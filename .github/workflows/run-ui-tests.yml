@@ -1,13 +1,11 @@
 name: run-ui-tests
 
-# Runs ui-tests and screenshot-tests on a pull request's head when it gets the run-ui-tests label.
-# Those workflows no longer run on every push (see docs/ci.md, "Tests off the pull request path"),
-# so this is how a pull request that touches a screen, the navigation or the end-to-end flows gets
-# them before it merges. They are dispatched on the pull request's branch, so their checks land on
-# its head commit, next to the pull request's own.
-#
-# The label only means "run them once on the current head", so it goes once they are dispatched:
-# add it again after a new push to run them on that one. A failed dispatch keeps it on for a retry.
+# Runs ui-tests and screenshot-tests on a pull request when it gets the run-ui-tests label. Those
+# workflows don't run on every pull request (see docs/ci.md, "Tests off the pull request path"):
+# they run on every push to a pull request that has the label, and this workflow covers the head
+# the label was added on, which no push starts them for. It dispatches them with the pull request's
+# number, so they test its merge commit as a push would, and their checks land on its head commit.
+# The label stays on, so the next pushes run them too; remove it to stop.
 #
 # A workflow of its own, like run-checks and record-screenshots, because every label added to a
 # pull request starts it: the skipped dispatch check other labels leave never stands in for a test.
@@ -30,21 +28,16 @@ jobs:
     permissions:
       actions: write
       contents: read
-      pull-requests: write
     steps:
-      - name: Dispatch ui-tests and screenshot-tests on the branch
+      - name: Dispatch ui-tests and screenshot-tests for the pull request
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
-        run: |
-          for workflow in ui-tests.yml screenshot-tests.yml; do
-            gh workflow run "$workflow" --ref "$HEAD_REF"
-          done
-
-      - name: Remove the run-ui-tests label
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: gh api --method DELETE "repos/$GH_REPO/issues/$PR_NUMBER/labels/run-ui-tests" > /dev/null || true
+        run: |
+          # A branch cut before these workflows took the pr input refuses the dispatch: update it
+          # with main, which runs them through the label anyway.
+          for workflow in ui-tests.yml screenshot-tests.yml; do
+            gh workflow run "$workflow" --ref "$HEAD_REF" -f pr="$PR_NUMBER"
+          done

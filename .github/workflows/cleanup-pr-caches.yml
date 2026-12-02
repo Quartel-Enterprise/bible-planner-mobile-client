@@ -97,7 +97,7 @@ jobs:
               ($writers | split(" ")) as $writers
               | map(select(((.pull_requests | length == 0) or (.pull_requests | any(.number == $number))) and (.name | IN($writers[]))))
               | group_by(.name) | map(max_by(.created_at))
-              | if length < ($writers | length) then "only one writer workflow ran; nothing to prune for this push"
+              | if length < ($writers | length) then "not every writer workflow ran; nothing to prune for this push"
                 elif any(.status != "completed") then "a writer workflow has not completed; its completion prunes"
                 elif any(.conclusion != "success") then "a writer workflow did not succeed; the next green push prunes"
                 else "start=" + (map(.created_at) | min) end' <<< "$runs")
@@ -186,9 +186,11 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           pending_runs() {
-            gh run list --commit "$HEAD_SHA" --event pull_request --limit 100 \
-              --json databaseId,status --jq '.[] | select(.status != "completed") | .databaseId' \
-              | grep -vx "$GITHUB_RUN_ID" || true
+            # workflow_dispatch: the runs run-ui-tests started for the pull request's label.
+            for event in pull_request workflow_dispatch; do
+              gh run list --commit "$HEAD_SHA" --event "$event" --limit 100 \
+                --json databaseId,status --jq '.[] | select(.status != "completed") | .databaseId'
+            done | grep -vx "$GITHUB_RUN_ID" || true
           }
           pending_runs | xargs -r -n 1 gh run cancel || true
           # A cancelled job still runs its post steps, which is where the cache is saved
