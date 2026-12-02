@@ -107,12 +107,13 @@ CLASSIFIED=$(jq --arg start "$RUN_START" --argjson closed "$CLOSED" '
     map(. + { createdExactly: ((.createdAt | seconds) + (.createdAt | fraction)) })
     | if $closed then map(. + { delete: true }) else
     ($start | seconds) as $t
-    | map(select(.key | test("^(gradle|konan)-")))
+    | map(. + { bare: (.key | sub("^v[0-9]+-"; "")) })
+    | map(select(.bare | test("^(gradle|konan)-")))
     | map(. + {
         created: ((.createdAt | seconds) - $t),
         accessed: ((.lastAccessedAt | seconds) - $t),
-        kind: (.key | sub("\\|.*$"; "") | sub("-[0-9a-f]{32,}$"; "") | sub("-v[0-9]+$"; "")),
-        job: (if .key | startswith("gradle-home-") then .key | sub("-[0-9a-f]{40}$"; "") else null end)
+        kind: (.bare | sub("\\|.*$"; "") | sub("-[0-9a-f]{32,}$"; "") | sub("-v[0-9]+$"; "")),
+        job: (if .bare | startswith("gradle-home-") then .bare | sub("-[0-9a-f]{40}$"; "") else null end)
     })
     | group_by([.kind, .version, .job])
     | map(

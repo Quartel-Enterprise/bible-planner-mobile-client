@@ -40,6 +40,14 @@ When the pull request closes, the `cleanup` job cancels its runs that are still 
 for them, since a cancelled job still saves its cache in the post step, and then runs the script
 with `--closed`, which deletes the entries of every closed pull request.
 
+`./.github/actions/gradle` sets `GRADLE_BUILD_ACTION_CACHE_KEY_PREFIX` for the whole job, which
+setup-gradle puts in front of every home entry's key. Bumping it (`v2-` since 2026-12-02) makes every
+job start from an empty Gradle home once, for a cache that went bad: after #778, `main`'s homes made
+every JVM job fail with "Could not find foundation-desktop-1.12.2.jar" and other Compose desktop and
+Koin jars, without asking Maven Central, which serves them. The bundles are found through a home
+entry, so a new home starts them over too. `scripts/prune_pr_caches.sh` strips the prefix before it
+reads a key.
+
 The `GRADLE_ENCRYPTION_KEY` secret encrypts the configuration cache. Without it the configuration
 cache is dropped between runs and every job configures the build from scratch.
 
