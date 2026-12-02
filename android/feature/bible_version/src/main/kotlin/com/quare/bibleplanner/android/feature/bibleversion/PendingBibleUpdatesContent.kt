@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.sheet.AppModalBottomSheet
+import com.quare.bibleplanner.android.designsystem.text.megabytesText
 import com.quare.bibleplanner.feature.bibleversion.presentation.model.PendingBibleUpdateItem
 import com.quare.bibleplanner.feature.bibleversion.presentation.model.PendingBibleUpdatesUiEvent
 

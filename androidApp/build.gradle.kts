@@ -155,7 +155,6 @@ dependencies {
 
     // UI
     implementation(projects.ui.theme)
-    implementation(projects.ui.component)
 
     // DB
     implementation(libs.androidx.room.runtime)
