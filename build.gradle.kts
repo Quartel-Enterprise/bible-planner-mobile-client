@@ -46,6 +46,10 @@ moduleGraphAssert {
     configurations = setOf(
         "api",
         "implementation",
+        "compileOnly",
+        "runtimeOnly",
+        "debugImplementation",
+        "releaseImplementation",
         "commonMainApi",
         "commonMainImplementation",
         "androidMainImplementation",
