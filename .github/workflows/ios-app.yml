@@ -206,6 +206,7 @@ jobs:
             exit 1
           fi
           echo "Simulator: $udid"
+          echo "SCREENSHOT_SIMULATOR=$udid" >> "$GITHUB_ENV"
           xcodebuild \
             -project iosApp/iosApp.xcodeproj \
             -scheme iosAppScreenshotTests \
@@ -216,6 +217,19 @@ jobs:
             COMPILER_INDEX_STORE_ENABLE=NO \
             ARCHS=arm64 \
             test
+
+      # A test host that crashes before the test connects leaves xcodebuild with nothing but "signal abrt": print the
+      # app's crash report and its last log lines.
+      - name: Print the test host's crash
+        if: ${{ failure() && env.SCREENSHOT_SIMULATOR != '' }}
+        run: |
+          for report in $(ls -t ~/Library/Logs/DiagnosticReports/BiblePlanner* 2>/dev/null | head -2); do
+            echo "::group::$report"
+            head -c 20000 "$report"
+            echo "::endgroup::"
+          done
+          xcrun simctl spawn "$SCREENSHOT_SIMULATOR" log show --last 30m --style compact \
+            --predicate 'process == "BiblePlanner"' 2>/dev/null | grep -iE "fault|error|exception|abort|fatal|terminat" | tail -150 || true
 
       - name: Upload the SwiftUI store screenshots
         if: ${{ !cancelled() }}
