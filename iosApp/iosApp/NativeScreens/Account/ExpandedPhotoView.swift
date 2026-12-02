@@ -77,16 +77,14 @@ struct ExpandedPhotoView: View {
                     Image(systemName: "camera.fill").foregroundStyle(.white)
                 }
             }
-            if model.isGalleryOffered {
-                PhotoShortcutButton(
-                    label: strings.text("edit_profile_photo_short_gallery"),
-                    background: Self.neutralShortcut,
-                    labelColor: .white
-                ) {
-                    model.send(ProfilePhotoUiEventOnPickFromGalleryClick.shared)
-                } icon: {
-                    Image(systemName: "photo.on.rectangle").foregroundStyle(.white)
-                }
+            PhotoShortcutButton(
+                label: strings.text("edit_profile_photo_short_gallery"),
+                background: Self.neutralShortcut,
+                labelColor: .white
+            ) {
+                model.send(ProfilePhotoUiEventOnPickFromGalleryClick.shared)
+            } icon: {
+                Image(systemName: "photo.on.rectangle").foregroundStyle(.white)
             }
             if model.profile?.hasVisiblePhoto == true {
                 PhotoShortcutButton(

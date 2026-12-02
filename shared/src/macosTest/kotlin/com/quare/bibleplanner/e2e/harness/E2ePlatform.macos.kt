@@ -15,7 +15,7 @@ import com.quare.bibleplanner.core.provider.language.di.appleLanguageProviderMod
 import com.quare.bibleplanner.core.provider.language.di.languageProviderModule
 import com.quare.bibleplanner.core.provider.room.db.AppDatabase
 import com.quare.bibleplanner.feature.applanguage.di.appleAppLanguageModule
-import com.quare.bibleplanner.feature.login.di.macosLoginModule
+import com.quare.bibleplanner.feature.login.di.appleLoginModule
 import com.quare.bibleplanner.ui.testing.setUiTestContent
 import kotlinx.cinterop.ExperimentalForeignApi
 import org.koin.core.KoinApplication
@@ -32,7 +32,7 @@ private object MacosE2ePlatform : E2ePlatform {
     override val modules: List<Module> = listOf(
         appleAppLanguageModule,
         appleLanguageProviderModule,
-        macosLoginModule,
+        appleLoginModule,
         languageProviderModule,
         module {
             single { Room.inMemoryDatabaseBuilder<AppDatabase>().setDriver(BundledSQLiteDriver()) }

@@ -1,24 +1,28 @@
 package com.quare.bibleplanner.core.provider.analytics
 
 import com.quare.bibleplanner.core.provider.analytics.domain.service.AnalyticsService
+import com.quare.bibleplanner.core.utils.ioDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.uuid.Uuid
 
 internal class DesktopAnalyticsService(
     private val measurementProtocolClient: MeasurementProtocolClient,
 ) : AnalyticsService {
-    private val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val coroutineScope = CoroutineScope(ioDispatcher + SupervisorJob())
     private val sessionId = Uuid.random().toString()
-    private val userProperties = mutableMapOf<String, String?>()
+
+    // Why: user properties are set from background collectors while events are logged from the main thread.
+    private val userProperties = MutableStateFlow<Map<String, String?>>(emptyMap())
 
     override fun setUserProperty(
         name: String,
         value: String?,
     ) {
-        userProperties[name] = value
+        userProperties.update { properties -> properties + (name to value) }
         send(
             eventName = SESSION_EVENT,
             params = emptyMap(),
@@ -41,7 +45,7 @@ internal class DesktopAnalyticsService(
         eventName: String,
         params: Map<String, Any>,
     ) {
-        val snapshot = userProperties.toMap()
+        val snapshot = userProperties.value
         coroutineScope.launch {
             measurementProtocolClient.send(
                 eventName = eventName,

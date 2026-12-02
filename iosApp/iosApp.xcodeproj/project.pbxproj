@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		AAA1B0C00000000000000003 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = AAA1B0C00000000000000001 /* GoogleSignIn */; };
+		DD3E0F00000000000000000D /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = DD3E0F00000000000000000C /* GoogleSignIn */; };
 		AAA1B0C00000000000000004 /* exportedNativeBridge in Frameworks */ = {isa = PBXBuildFile; productRef = AAA1B0C00000000000000002 /* exportedNativeBridge */; };
 		CBAC93C92F09F72D005AB4B5 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = CBAC93C82F09F72D005AB4B5 /* FirebaseAnalytics */; };
 		CBAC93CB2F09F72D005AB4B5 /* FirebaseAnalyticsCore in Frameworks */ = {isa = PBXBuildFile; productRef = CBAC93CA2F09F72D005AB4B5 /* FirebaseAnalyticsCore */; };
@@ -88,7 +89,6 @@
 				Download/LiveActivityManager.swift,
 				"GoogleService-Info.plist",
 				Info.plist,
-				NativeScreens/Login/SocialSignInFlow.swift,
 				NativeScreens/NativeNotice.swift,
 				NativeScreens/NativeSheetPresenter.swift,
 				Services/Ads/IosAdsConsentDataSource.swift,
@@ -96,9 +96,16 @@
 				Services/Analytics/IosAnalyticsService.swift,
 				Services/Crashlytics/IosCrashReporter.swift,
 				Services/RemoteConfig/iOSRemoteConfigService.swift,
-				Services/Review/StoreKitReviewRequester.swift,
 				iOSApp.swift,
 				iosApp.entitlements,
+			);
+			target = DD3E0F000000000000000001 /* macosApp */;
+		};
+		DD3E0F00000000000000000E /* Exceptions for "macosApp" folder in "macosApp" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+				macosApp.entitlements,
 			);
 			target = DD3E0F000000000000000001 /* macosApp */;
 		};
@@ -130,6 +137,9 @@
 		};
 		DD3E0F000000000000000003 /* macosApp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				DD3E0F00000000000000000E /* Exceptions for "macosApp" folder in "macosApp" target */,
+			);
 			path = macosApp;
 			sourceTree = "<group>";
 		};
@@ -168,6 +178,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DD3E0F00000000000000000D /* GoogleSignIn in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -287,6 +298,7 @@
 			);
 			name = macosApp;
 			packageProductDependencies = (
+				DD3E0F00000000000000000C /* GoogleSignIn */,
 			);
 			productName = macosApp;
 			productReference = DD3E0F000000000000000002 /* BiblePlanner.app */;
@@ -712,7 +724,8 @@
 			buildSettings = {
 				ARCHS = arm64;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_ENTITLEMENTS = macosApp/macosApp.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"iosApp/Preview Content\"";
@@ -720,6 +733,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = macosApp/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Bible Planner";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.reference";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -745,7 +759,8 @@
 			buildSettings = {
 				ARCHS = arm64;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_ENTITLEMENTS = macosApp/macosApp.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"iosApp/Preview Content\"";
@@ -753,6 +768,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = macosApp/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Bible Planner";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.reference";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -849,6 +865,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		DD3E0F00000000000000000C /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AAA1B0C00000000000000005 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
+		};
 		AAA1B0C00000000000000001 /* GoogleSignIn */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = AAA1B0C00000000000000005 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
