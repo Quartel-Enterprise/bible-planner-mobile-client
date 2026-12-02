@@ -47,11 +47,12 @@ on:
 permissions:
   contents: read
 
-# A new push to a pull request cancels the run of the previous one. On main every commit has a group
-# of its own and always finishes, since the job writes main's Gradle cache.
+# A new push to a pull request cancels the run of the previous one. On main a run always finishes, since
+# pull requests restore main's Gradle cache and a cancelled run saves none, but a newer push replaces the
+# run still waiting. See docs/ci.md, "Concurrency on main".
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Waits for the opening review on the commit a pull request opened with, or was marked ready for

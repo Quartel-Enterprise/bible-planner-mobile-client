@@ -51,11 +51,12 @@ on:
 permissions:
   contents: read
 
-# A new push to a pull request cancels the run of the previous one. On main every commit has a group
-# of its own and always finishes: a cancelled run saves no Gradle cache.
+# A new push to a pull request cancels the run of the previous one. On main a run always finishes, since
+# pull requests restore main's Gradle cache and a cancelled run saves none, but a newer push replaces the
+# run still waiting. See docs/ci.md, "Concurrency on main".
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Waits for the opening review on the commit a pull request opened with, or was marked ready for
@@ -141,7 +142,8 @@ jobs:
           EOF
 
       # No shared scheme is committed: xcodebuild creates the iosApp one from the target, as it does
-      # for fastlane's build in release.yml.
+      # for fastlane's build in release.yml. COMPILER_INDEX_STORE_ENABLE=NO skips the index store that
+      # every Swift and Clang compile writes for Xcode's code navigation, which nothing reads here.
       - name: Build the app for the iOS simulator
         run: >-
           xcodebuild
@@ -151,6 +153,7 @@ jobs:
           -sdk iphonesimulator
           -destination 'generic/platform=iOS Simulator'
           CODE_SIGNING_ALLOWED=NO
+          COMPILER_INDEX_STORE_ENABLE=NO
           ARCHS=arm64
           build
 
@@ -198,6 +201,32 @@ jobs:
 
       - name: Compile every module for macOS
         run: ./gradlew compileKotlinMacosArm64 :shared:compileTestKotlinMacosArm64
+
+      # As for iosApp above: the Mac's real file is gitignored, and with one in the folder the "Upload Crashlytics
+      # dSYMs" phase runs Crashlytics' script, which validates it. These values point at no Firebase project: this
+      # build never runs.
+      - name: Write a placeholder GoogleService-Info.plist for macOS
+        run: |
+          cat > iosApp/macosApp/GoogleService-Info.plist <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>API_KEY</key>
+            <string>placeholder</string>
+            <key>GCM_SENDER_ID</key>
+            <string>000000000000</string>
+            <key>PLIST_VERSION</key>
+            <string>1</string>
+            <key>BUNDLE_ID</key>
+            <string>com.quare.bibleplanner.macos</string>
+            <key>PROJECT_ID</key>
+            <string>placeholder</string>
+            <key>GOOGLE_APP_ID</key>
+            <string>1:000000000000:ios:0000000000000000000000</string>
+          </dict>
+          </plist>
+          EOF
 
       # No shared scheme is committed: xcodebuild creates the macosApp one from the target, as for iosApp above.
       - name: Build the app for macOS
