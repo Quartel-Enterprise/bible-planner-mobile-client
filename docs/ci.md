@@ -364,7 +364,13 @@ new one joins without editing the workflow. `unit-tests` in `build-and-test` pas
   script runs Gradle itself and fails on a shard with no module: `./gradlew` with no task would
   run `help` and pass without a test. A shard assembles its test APKs before the emulator boots:
   that gives Gradle all four cores, and a compile error fails the job before the SDK download and
-  the boot. The emulator and its system image are installed in their own step, with three
+  the boot. Then the job stops the Gradle and Kotlin daemons the assemble left behind (up to 12 GB
+  of heap between them): with them resident, the emulator on the 16 GB runner died within a minute
+  of starting in December 2026, and the runner hung until the job timed out, which uploads no log.
+  The connected run starts a fresh daemon whose heap stays small, since every task is up to date. A
+  step after the emulator's, which runs whatever happened, writes the free memory, the kernel's
+  out-of-memory kills and the end of the connected run to the job's summary, which a hung job
+  still keeps, and kills any emulator left behind. The emulator and its system image are installed in their own step, with three
   attempts, because the emulator runner fails the job on the first corrupt download. The tests run
   with `--max-workers=1`, so one module at a time drives the emulator and the log stays readable.
   The step has a 25-minute timeout, under the job's 45: a hung run then still uploads its reports.
