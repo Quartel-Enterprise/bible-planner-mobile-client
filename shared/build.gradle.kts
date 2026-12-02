@@ -1,5 +1,6 @@
 import com.bibleplanner.buildlogic.configureKotlinJvmTarget
 import com.bibleplanner.buildlogic.getAndroidSdkVersions
+import com.bibleplanner.buildlogic.linkSentryCocoaIntoTests
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeTest
 
@@ -26,7 +27,7 @@ kotlin {
     listOf(
         iosArm64(),
         iosSimulatorArm64(),
-        macosArm64(),
+        macosArm64().apply { linkSentryCocoaIntoTests() },
     ).forEach { appleTarget ->
         appleTarget.binaries.framework {
             baseName = "Shared"

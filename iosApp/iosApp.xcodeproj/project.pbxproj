@@ -289,6 +289,7 @@
 				DD3E0F000000000000000005 /* Sources */,
 				DD3E0F000000000000000006 /* Frameworks */,
 				DD3E0F000000000000000007 /* Resources */,
+				DD3E0F000000000000000013 /* Upload Sentry dSYMs */,
 			);
 			buildRules = (
 			);
@@ -440,6 +441,25 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
+		};
+		DD3E0F000000000000000013 /* Upload Sentry dSYMs */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Upload Sentry dSYMs";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Why: skips cleanly unless a Release build has sentry-cli and its Sentry credentials, so Debug, CI and\n# local builds never need a token.\nif [ \"$CONFIGURATION\" != \"Release\" ]; then\n  exit 0\nfi\nif ! command -v sentry-cli > /dev/null 2>&1; then\n  echo \"note: sentry-cli is not installed, skipping the Sentry dSYM upload\"\n  exit 0\nfi\nif [ -z \"$SENTRY_AUTH_TOKEN\" ] || [ -z \"$SENTRY_ORG\" ] || [ -z \"$SENTRY_PROJECT\" ]; then\n  echo \"note: SENTRY_AUTH_TOKEN, SENTRY_ORG or SENTRY_PROJECT is not set, skipping the Sentry dSYM upload\"\n  exit 0\nfi\nsentry-cli debug-files upload --include-sources \"$DWARF_DSYM_FOLDER_PATH\" || echo \"warning: the Sentry dSYM upload failed\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

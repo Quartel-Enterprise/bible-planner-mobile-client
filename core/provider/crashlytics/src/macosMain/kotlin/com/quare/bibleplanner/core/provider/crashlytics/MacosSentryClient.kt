@@ -11,6 +11,13 @@ internal object MacosSentryClient : SentryClient {
         Sentry.init { options ->
             options.dsn = dsn
             options.release = release
+            /*
+             * Why: main-thread stalls (a big import, Room or DataStore work) would send "App Hanging" events to the
+             * Sentry project the desktop app shares, using up its quota; the JVM app reports nothing like them.
+             */
+            options.enableAppHangTracking = false
+            // Why: keeps the JVM app's isAttachServerName = false promise; no event names the user's Mac.
+            options.beforeSend = { event -> event.apply { serverName = null } }
         }
     }
 

@@ -210,3 +210,8 @@ jobs:
           CODE_SIGNING_ALLOWED=NO
           ARCHS=arm64
           build
+
+      # Why: macOS test executables link Sentry Cocoa from the DerivedData the build above resolved
+      # (linkSentryCocoaIntoTests in build-logic); this links and runs the module that reaches it.
+      - name: Run the macOS tests of the crash reporter
+        run: ./gradlew :core:provider:crashlytics:macosArm64Test

@@ -1,6 +1,7 @@
 package com.quare.bibleplanner
 
 import com.quare.bibleplanner.core.books.domain.BibleVersionDownloadNotifier
+import com.quare.bibleplanner.core.provider.crashlytics.domain.service.CrashReporter
 import com.quare.bibleplanner.core.provider.language.di.appleLanguageProviderModule
 import com.quare.bibleplanner.core.provider.language.di.languageProviderModule
 import com.quare.bibleplanner.core.provider.room.db.getDatabaseBuilder
@@ -26,7 +27,8 @@ import kotlin.experimental.ExperimentalNativeApi
 fun initializeKoinForMacos(reviewRequester: AppleReviewRequester) {
     if (KoinPlatform.getKoinOrNull() != null) return
     // Why: before Koin, so Room, DataStore and the ids open what the desktop app left.
-    importDesktopAppDataOnce()
+    var importFailure: Throwable? = null
+    importDesktopAppDataOnce(onUnexpectedFailure = { failure -> importFailure = failure })
     initializeInProcessKoin(
         platformModules = listOf(
             appleAppLanguageModule,
@@ -41,4 +43,6 @@ fun initializeKoinForMacos(reviewRequester: AppleReviewRequester) {
             singleOf(::MacosBibleVersionDownloadNotifier).bind<BibleVersionDownloadNotifier>()
         },
     )
+    // Why: Sentry starts with Koin, after the import, so the import's failure is reported only now.
+    importFailure?.let(KoinPlatform.getKoin().get<CrashReporter>()::recordException)
 }

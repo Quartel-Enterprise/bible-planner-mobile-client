@@ -92,6 +92,8 @@ quare-connectivity = "1.2.0"
 quare-loadable = "1.1.0"
 revenuecat = "4.0.0"
 sentry = "8.62.0"
+# Built against Sentry Cocoa 9.35.0 (its gradle.properties, sentryCocoaVersion), the exact version the macosApp target
+# pins in iosApp.xcodeproj and Package.resolved. Bump the three together.
 sentryKotlinMultiplatform = "0.30.0"
 supabase = "3.9.0-beta-1"
 user-messaging-platform = "4.0.0"
