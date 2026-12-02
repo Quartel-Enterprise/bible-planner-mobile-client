@@ -17,14 +17,12 @@ struct MacApp: App {
 
     init() {
         // Before any window, so the screens find their ViewModels.
-        let isFirebaseConfigured = MacApp.configureFirebase()
+        let firebase = MacApp.configureFirebase()
         MacosKoinKt.initializeKoinForMacos(
             reviewRequester: StoreKitReviewRequester(),
-            crashReporter: isFirebaseConfigured ? IosCrashReporter() : nil,
-            analyticsService: isFirebaseConfigured ? IosAnalyticsService() : nil,
-            remoteConfigDataSource: isFirebaseConfigured
-                ? IosRemoteConfigService(remoteConfig: RemoteConfig.remoteConfig())
-                : nil
+            crashReporter: firebase?.crashReporter,
+            analyticsService: firebase?.analyticsService,
+            remoteConfigDataSource: firebase?.remoteConfigService
         )
         nativeScreenFactory = SwiftUINativeScreenFactory()
         // A download's notification shows while the app is in front too, and a tap opens the Bible versions.
@@ -34,12 +32,16 @@ struct MacApp: App {
     /// Firebase is configured from the gitignored GoogleService-Info.plist, which only a machine set up for the Mac's
     /// Firebase app has. Without it, as in a fresh checkout, the app runs with crash reporting and analytics off, and
     /// remote config read from the Supabase proxy, instead of failing in `FirebaseApp.configure()`.
-    private static func configureFirebase() -> Bool {
-        guard Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil else { return false }
+    private static func configureFirebase() -> FirebaseServices? {
+        guard Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil else { return nil }
         FirebaseApp.configure()
         // So reports can tell Mac users apart from iOS ones, under the property the desktop app sends as "desktop".
         Analytics.setUserProperty("macos", forName: "platform")
-        return true
+        return FirebaseServices(
+            crashReporter: IosCrashReporter(),
+            analyticsService: IosAnalyticsService(),
+            remoteConfigService: IosRemoteConfigService(remoteConfig: RemoteConfig.remoteConfig())
+        )
     }
 
     var body: some Scene {
@@ -59,4 +61,11 @@ struct MacApp: App {
             }
         }
     }
+}
+
+/// The Firebase services the Mac app hands Kotlin, which exist only once Firebase is configured.
+private struct FirebaseServices {
+    let crashReporter: IosCrashReporter
+    let analyticsService: IosAnalyticsService
+    let remoteConfigService: IosRemoteConfigService
 }

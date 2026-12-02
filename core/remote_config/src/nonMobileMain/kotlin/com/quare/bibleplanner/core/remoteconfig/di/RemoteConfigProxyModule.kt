@@ -12,7 +12,11 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
-internal actual val platFormRemoteConfigModule: Module = module {
+/*
+ * Why: public so the macOS app can bind it itself, only when its build has no Firebase to read remote config from;
+ * desktop and web always bind it.
+ */
+val remoteConfigProxyModule: Module = module {
     singleOf(::SupabaseRemoteConfigProxyClient).bind<RemoteConfigProxyClient>()
     single {
         DesktopRemoteConfigService(

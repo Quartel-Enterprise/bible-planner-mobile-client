@@ -49,8 +49,8 @@ kotlin {
         }
 
         /*
-         * Why: the iOS and Mac apps read Firebase Remote Config in Swift; macOS keeps the Supabase proxy of desktop
-         * and web for a build without GoogleService-Info.plist.
+         * Why: the iOS and Mac apps read Firebase Remote Config in Swift; the Mac app binds the Supabase proxy of
+         * desktop and web (remoteConfigProxyModule) only when its build has no GoogleService-Info.plist.
          */
         macosMain {
             dependsOn(nonMobileMain)

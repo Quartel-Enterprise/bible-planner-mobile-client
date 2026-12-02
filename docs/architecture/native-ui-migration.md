@@ -764,9 +764,11 @@ products and compiles the iOS app's `IosCrashReporter`, `IosAnalyticsService` an
 (`appleMain` of `:core:provider:crashlytics`) installs the hook for unhandled Kotlin exceptions on both. `MacApp`
 configures Firebase only when the bundle has a `GoogleService-Info.plist` (`iosApp/macosApp`, gitignored like iOS's,
 for the `com.quare.bibleplanner.macos` Firebase app); without one it hands Kotlin none of these services, which binds
-`DisabledCrashReporter`, keeping crash reporting off as in a debug build, `SilentAnalyticsService`, and the Supabase
-proxy's `DesktopRemoteConfigService` that `:core:remote_config` binds for the desktop (the Swift service replaces that
-binding when there is one). `NSApplicationCrashOnExceptions` in the Mac
+`DisabledCrashReporter`, keeping crash reporting off as in a debug build, `SilentAnalyticsService`, and
+`remoteConfigProxyModule`, the Supabase proxy desktop and web read remote config from (the Mac's own module in
+`:core:remote_config` binds nothing, so `initializeKoinForMacos` picks one or the other). On the Mac,
+`IosRemoteConfigService` doesn't wait for the network before its first fetch as on iOS: a Mac often starts offline,
+so one attempt answers the first reads at once, and it fetches again once the network is back. `NSApplicationCrashOnExceptions` in the Mac
 `Info.plist` makes an uncaught `NSException` crash the app, so Crashlytics records it, where AppKit would log it and
 carry on. The build uploads its dSYMs with Crashlytics' run script, as iOS does, and skips it without the
 plist. Firebase Performance Monitoring and App Distribution, which the iOS app links, have no macOS version.
