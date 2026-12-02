@@ -131,7 +131,9 @@ buildkonfig {
         propertiesKeys.forEach { propertyKey ->
             val propertyValue = properties.getProperty(propertyKey).orEmpty()
             if (propertyValue.isBlank()) {
-                logger.warn("⚠️ $propertyKey not found in local.properties. Desktop and macOS analytics will be disabled.")
+                logger.warn(
+                    "⚠️ $propertyKey not found in local.properties. Desktop and macOS analytics will be disabled.",
+                )
             }
             buildConfigField(FieldSpec.Type.STRING, propertyKey, propertyValue)
         }

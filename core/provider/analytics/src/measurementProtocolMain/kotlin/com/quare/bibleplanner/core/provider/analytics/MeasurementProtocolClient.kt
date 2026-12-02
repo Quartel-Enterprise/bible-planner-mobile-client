@@ -16,12 +16,14 @@ import kotlinx.serialization.json.putJsonObject
 
 internal class MeasurementProtocolClient(
     private val httpClient: HttpClient,
-    private val clientIdProvider: ClientIdProvider,
     private val measurementId: String,
     private val apiSecret: String,
+    clientIdProvider: ClientIdProvider,
 ) {
-    // Why: events are sent concurrently; reading the id once keeps the first ones of a fresh install from each
-    // creating and storing a different client id.
+    /*
+     * Why: events are sent concurrently; reading the id once keeps the first ones of a fresh install from each
+     * creating and storing a different client id.
+     */
     private val clientId: String by lazy { clientIdProvider.getClientId() }
 
     suspend fun send(

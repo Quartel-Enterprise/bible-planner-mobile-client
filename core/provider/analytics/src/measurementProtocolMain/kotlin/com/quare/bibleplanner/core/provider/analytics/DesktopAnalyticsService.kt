@@ -14,6 +14,7 @@ internal class DesktopAnalyticsService(
 ) : AnalyticsService {
     private val coroutineScope = CoroutineScope(ioDispatcher + SupervisorJob())
     private val sessionId = Uuid.random().toString()
+
     // Why: user properties are set from background collectors while events are logged from the main thread.
     private val userProperties = MutableStateFlow<Map<String, String?>>(emptyMap())
 
