@@ -1,7 +1,7 @@
+import com.bibleplanner.buildlogic.configureKotlinJvmTarget
 import org.gradle.api.file.RelativePath
 import org.gradle.api.tasks.Sync
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
@@ -9,11 +9,7 @@ plugins {
     alias(libs.plugins.compose.hotReload)
 }
 
-kotlin {
-    compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_21)
-    }
-}
+configureKotlinJvmTarget()
 
 // LGPL 2.1 section 6(a): the app ships each LGPL library's source next to its notice.
 val lgplLibrarySources = configurations.register("lgplLibrarySources") {

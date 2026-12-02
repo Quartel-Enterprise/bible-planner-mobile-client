@@ -1,5 +1,7 @@
 import com.android.build.api.dsl.LibraryExtension
+import com.bibleplanner.buildlogic.configureKotlinJvmTarget
 import com.bibleplanner.buildlogic.getAndroidSdkVersions
+import com.bibleplanner.buildlogic.javaVersion
 import com.bibleplanner.buildlogic.libs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -31,7 +33,13 @@ class AndroidComposeConventionPlugin : Plugin<Project> {
                 defaultConfig {
                     minSdk = sdkVersions.minSdk
                 }
+                // Why: the same JVM target as the shared modules, so their inline functions inline here.
+                compileOptions {
+                    sourceCompatibility = javaVersion
+                    targetCompatibility = javaVersion
+                }
             }
+            configureKotlinJvmTarget()
 
             dependencies {
                 listOf(
