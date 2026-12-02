@@ -2,6 +2,8 @@ package com.quare.bibleplanner.ui.theme.color
 
 import androidx.compose.ui.graphics.Color
 
+// Why: keep in sync with android/designsystem/.../theme/color/Color.kt, its native Android copy, until :ui:theme is deleted.
+
 val goldLight = Color(0xFFDAA520)
 val successLight = Color(0xFF2E7D32)
 

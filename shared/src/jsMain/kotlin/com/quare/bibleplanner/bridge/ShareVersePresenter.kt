@@ -2,13 +2,13 @@
 
 package com.quare.bibleplanner.bridge
 
+import com.quare.bibleplanner.core.model.font.ShareCardFont
 import com.quare.bibleplanner.core.model.route.ShareVerseNavRoute
 import com.quare.bibleplanner.core.presentation.bridge.ViewModelHolder
 import com.quare.bibleplanner.feature.verse.share.presentation.ShareVerseViewModel
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardBackground
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardCustomColor
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareVerseUiEvent
-import com.quare.bibleplanner.ui.theme.font.ShareCardFont
 import org.koin.core.parameter.parametersOf
 import org.koin.mp.KoinPlatform
 

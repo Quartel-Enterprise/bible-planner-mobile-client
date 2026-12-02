@@ -27,12 +27,12 @@ import bibleplanner.feature.verse.annotations.generated.resources.open_in_chapte
 import bibleplanner.feature.verse.annotations.generated.resources.remove
 import bibleplanner.feature.verse.annotations.generated.resources.share
 import com.quare.bibleplanner.core.books.util.verseReferenceLabel
+import com.quare.bibleplanner.core.model.font.ReaderFont
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationItemUiModel
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationsUiEvent
 import com.quare.bibleplanner.ui.component.AppDropdownMenu
 import com.quare.bibleplanner.ui.component.AppDropdownMenuItem
 import com.quare.bibleplanner.ui.icons.AppIcon
-import com.quare.bibleplanner.ui.theme.font.ReaderFont
 import com.quare.bibleplanner.ui.theme.font.toFontFamily
 import org.jetbrains.compose.resources.stringResource
 

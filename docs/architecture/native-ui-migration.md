@@ -97,7 +97,7 @@ platform after each one.
    `RootAppNavDisplay`: it follows the `Navigator`, tracks destinations, keeps the stack across recreation, lays the
    entries out with its own sheet, study panel and verse selection scenes, shows `AppSnackbarController`'s messages,
    and provides the locals the screens read. Its scenes are copies of `:core:navigation`'s, which leave with the
-   Compose root. The colors still come from `:ui:theme`'s `AppTheme`. The day study background card
+   Compose root. The day study background card
    (`android/feature/day_study`), the in-app update download card (`android/feature/in_app_update`) and the pending
    Bible updates prompt (`android/feature/bible_version`) are native, reusing the shared ViewModels, and the root
    draws the cards below and above the snackbar as the Compose root does.
@@ -115,6 +115,11 @@ platform after each one.
    lightness color picker and `megabytesText` are copies in `android/designsystem`, the last one reading its format
    from Android res; each copy and its `:ui:component` original say to keep them in sync until `:ui:component` is
    deleted.
+   Then `android/*` and `:androidApp` drop `:ui:theme`. `android/designsystem` has a copy of `AppTheme` and its six
+   color schemes, which takes the app's `Theme` as a parameter since no native screen reads `LocalTheme`, and of
+   `LocalDynamicColorScheme`, which the theme picker reads to preview Material You. The reader and share card fonts
+   are copies in its `res/font`, so the APK carries them twice until the shared Compose UI leaves Android.
+   `ReaderFont` and `ShareCardFont`, which the shared ViewModels expose, moved to `:core:model`.
    On iOS it starts with a SwiftUI root that draws the shared back stack without Compose, the default now, with the
    Compose root still selectable for one release (see [The SwiftUI root](#the-swiftui-root)).
    The website switches to the React app, with placeholders for the few routes it doesn't draw yet: the `web-site`
@@ -677,8 +682,7 @@ capture once the logo and fonts are loaded, and the share sheet opens it once un
 The reader appearance, day reading complete and update prompt sheets are page sheets this way too; the day reading
 complete and update prompt routes carry values, so `NativeSheetEntries` matches them by type, like
 `RenameDeviceNavRoute`. The focused verse option shows only on wide layouts, so `NativeSheetContent` hands the root's
-`LocalIsWideLayout` to a `NativeReaderAppearanceScreen`. Swift lists the fonts from `NativeReaderFonts.fonts`, since
-`ReaderFont`'s module isn't exported, and reads the size and ruler limits from `NativeReaderAppearanceLimits`
+`LocalIsWideLayout` to a `NativeReaderAppearanceScreen`. Swift lists the fonts from `NativeReaderFonts.fonts` and reads the size and ruler limits from `NativeReaderAppearanceLimits`
 (constants named `MIN` and `MAX` would meet the Objective-C macros). The day reading complete's "don't show again"
 confirmation goes to `NativeSnackbar`; its offline message is an alert in the sheet.
 

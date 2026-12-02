@@ -20,6 +20,7 @@ import com.quare.bibleplanner.core.model.book.BookChapterModel
 import com.quare.bibleplanner.core.model.book.BookDataModel
 import com.quare.bibleplanner.core.model.book.BookId
 import com.quare.bibleplanner.core.model.book.ChapterLocationModel
+import com.quare.bibleplanner.core.model.font.ReaderFont
 import com.quare.bibleplanner.core.model.plan.PlanDayLocationModel
 import com.quare.bibleplanner.core.model.plan.ReadingPlanType
 import com.quare.bibleplanner.core.model.route.ChapterListeningPlayerNavRoute
@@ -37,7 +38,6 @@ import com.quare.bibleplanner.feature.read.presentation.listening.model.Listenin
 import com.quare.bibleplanner.feature.read.presentation.listening.model.ListeningFinishOfferUiModel
 import com.quare.bibleplanner.feature.read.presentation.listening.model.ReadListeningUiAction
 import com.quare.bibleplanner.feature.read.presentation.listening.model.ReadListeningUiEvent
-import com.quare.bibleplanner.ui.theme.font.ReaderFont
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf

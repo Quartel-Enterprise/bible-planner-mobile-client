@@ -68,6 +68,7 @@ import bibleplanner.feature.verse.share.generated.resources.share_typography
 import com.quare.bibleplanner.core.image.DecodedImage
 import com.quare.bibleplanner.core.image.encodeToPng
 import com.quare.bibleplanner.core.image.rememberDecodedImage
+import com.quare.bibleplanner.core.model.font.ShareCardFont
 import com.quare.bibleplanner.core.provider.platform.Platform
 import com.quare.bibleplanner.feature.verse.share.presentation.component.ShareVerseCard
 import com.quare.bibleplanner.feature.verse.share.presentation.mapper.toPalette
@@ -80,7 +81,6 @@ import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareVerseU
 import com.quare.bibleplanner.ui.component.colorpicker.HueLightnessPicker
 import com.quare.bibleplanner.ui.component.colorpicker.hueColorStops
 import com.quare.bibleplanner.ui.component.icon.shareIcon
-import com.quare.bibleplanner.ui.theme.font.ShareCardFont
 import com.quare.bibleplanner.ui.theme.font.toFontFamily
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource

@@ -10,7 +10,7 @@ import bibleplanner.feature.read.generated.resources.reader_font_literata
 import bibleplanner.feature.read.generated.resources.reader_font_lora
 import bibleplanner.feature.read.generated.resources.reader_font_nunito
 import bibleplanner.feature.read.generated.resources.reader_font_system
-import com.quare.bibleplanner.ui.theme.font.ReaderFont
+import com.quare.bibleplanner.core.model.font.ReaderFont
 import org.jetbrains.compose.resources.StringResource
 
 internal val ReaderFont.labelResource: StringResource

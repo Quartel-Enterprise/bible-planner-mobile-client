@@ -2,11 +2,11 @@
 
 package com.quare.bibleplanner.bridge
 
+import com.quare.bibleplanner.core.model.font.ReaderFont
 import com.quare.bibleplanner.core.presentation.bridge.ViewModelHolder
 import com.quare.bibleplanner.feature.read.domain.model.ReaderFontSize
 import com.quare.bibleplanner.feature.read.presentation.appearance.ReaderAppearanceUiEvent
 import com.quare.bibleplanner.feature.read.presentation.appearance.ReaderAppearanceViewModel
-import com.quare.bibleplanner.ui.theme.font.ReaderFont
 import org.koin.mp.KoinPlatform
 
 /*

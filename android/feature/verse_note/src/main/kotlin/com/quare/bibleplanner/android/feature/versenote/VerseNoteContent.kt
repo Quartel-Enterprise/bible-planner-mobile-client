@@ -39,10 +39,10 @@ import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.sheet.AppModalBottomSheet
 import com.quare.bibleplanner.android.designsystem.sheet.SheetCloseGuard
 import com.quare.bibleplanner.android.designsystem.text.rememberSyncedTextFieldState
+import com.quare.bibleplanner.android.designsystem.theme.displaySerifFontFamily
 import com.quare.bibleplanner.core.books.util.verseReferenceLabel
 import com.quare.bibleplanner.feature.verse.addnote.presentation.model.VerseNoteUiEvent
 import com.quare.bibleplanner.feature.verse.addnote.presentation.model.VerseNoteUiState
-import com.quare.bibleplanner.ui.theme.font.displaySerifFontFamily
 
 private const val QUOTE_MAX_LINES = 3
 private val quoteBorderWidth = 3.dp
@@ -161,7 +161,7 @@ private fun VerseNoteQuoteCard(quote: String) {
                 modifier = Modifier.padding(12.dp),
                 text = quote,
                 style = MaterialTheme.typography.bodyMedium,
-                fontFamily = displaySerifFontFamily(),
+                fontFamily = displaySerifFontFamily,
                 fontStyle = FontStyle.Italic,
                 maxLines = QUOTE_MAX_LINES,
                 overflow = TextOverflow.Ellipsis,

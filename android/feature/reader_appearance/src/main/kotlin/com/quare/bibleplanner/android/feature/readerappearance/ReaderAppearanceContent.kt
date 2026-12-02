@@ -59,14 +59,14 @@ import androidx.compose.ui.unit.sp
 import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimationEffect
 import com.quare.bibleplanner.android.designsystem.sheet.blockPointerInput
 import com.quare.bibleplanner.android.designsystem.sheet.rememberSheetCloseGuard
+import com.quare.bibleplanner.android.designsystem.theme.displaySerifFontFamily
+import com.quare.bibleplanner.android.designsystem.theme.toFontFamily
+import com.quare.bibleplanner.core.model.font.ReaderFont
 import com.quare.bibleplanner.feature.read.domain.model.ReaderFocusAid
 import com.quare.bibleplanner.feature.read.domain.model.ReaderFontSize
 import com.quare.bibleplanner.feature.read.domain.model.ReaderRulerLines
 import com.quare.bibleplanner.feature.read.presentation.appearance.ReaderAppearanceUiEvent
 import com.quare.bibleplanner.feature.read.presentation.appearance.ReaderAppearanceUiState
-import com.quare.bibleplanner.ui.theme.font.ReaderFont
-import com.quare.bibleplanner.ui.theme.font.displaySerifFontFamily
-import com.quare.bibleplanner.ui.theme.font.toFontFamily
 
 private const val FONT_TILE_WIDTH_FRACTION = 0.3f
 private const val EXPANDED_ARROW_DEGREES = 180f
@@ -245,7 +245,7 @@ private fun TextSizeCard(
 private fun SampleLetterText(fontSize: TextUnit) {
     Text(
         text = stringResource(R.string.reader_appearance_text_size_sample),
-        fontFamily = displaySerifFontFamily(),
+        fontFamily = displaySerifFontFamily,
         fontSize = fontSize,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

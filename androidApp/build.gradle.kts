@@ -153,9 +153,6 @@ dependencies {
     implementation(projects.core.provider.dataStore)
     implementation(projects.core.provider.platform)
 
-    // UI
-    implementation(projects.ui.theme)
-
     // DB
     implementation(libs.androidx.room.runtime)
 

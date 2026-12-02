@@ -13,7 +13,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.quare.bibleplanner.ui.theme.font.displaySerifFontFamily
+import com.quare.bibleplanner.android.designsystem.theme.displaySerifFontFamily
 
 private val bookNameFontSize = 15.sp
 private val bookNameLetterSpacing = 3.sp
@@ -42,7 +42,7 @@ internal fun ChapterHeader(
                 style = spokenStyle,
             ),
             style = MaterialTheme.typography.labelLarge,
-            fontFamily = displaySerifFontFamily(),
+            fontFamily = displaySerifFontFamily,
             fontSize = bookNameFontSize,
             letterSpacing = bookNameLetterSpacing,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -54,7 +54,7 @@ internal fun ChapterHeader(
                 style = spokenStyle,
             ),
             style = MaterialTheme.typography.displayLarge,
-            fontFamily = displaySerifFontFamily(),
+            fontFamily = displaySerifFontFamily,
             fontSize = chapterNumberFontSize,
         )
     }

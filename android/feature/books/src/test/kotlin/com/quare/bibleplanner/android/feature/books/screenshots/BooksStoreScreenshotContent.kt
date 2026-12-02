@@ -4,14 +4,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.theme.AppTheme
 import com.quare.bibleplanner.android.designsystem.theme.ExpressiveTheme
 import com.quare.bibleplanner.android.feature.books.BooksContent
 import com.quare.bibleplanner.core.books.presentation.model.BookGroup
 import com.quare.bibleplanner.core.books.util.toBookNameResource
 import com.quare.bibleplanner.core.model.book.BookId
+import com.quare.bibleplanner.core.model.theme.ContrastType
 import com.quare.bibleplanner.core.model.theme.Theme
 import com.quare.bibleplanner.feature.books.presentation.model.BookGroupPresentationModel
 import com.quare.bibleplanner.feature.books.presentation.model.BookLayoutFormat
@@ -19,8 +20,6 @@ import com.quare.bibleplanner.feature.books.presentation.model.BookPresentationM
 import com.quare.bibleplanner.feature.books.presentation.model.BookTestamentFilter
 import com.quare.bibleplanner.feature.books.presentation.model.BooksUiState
 import com.quare.bibleplanner.feature.books.presentation.utils.rememberBooksLazyGridStates
-import com.quare.bibleplanner.ui.theme.AppTheme
-import com.quare.bibleplanner.ui.theme.model.LocalTheme
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -88,28 +87,29 @@ private data class SampleBook(
 )
 
 /**
- * The native books tab as the Play listing shows it: dark, in the shared theme's colors like the app
+ * The native books tab as the Play listing shows it: dark, in the app's colors like the app
  * root draws it, with no tab bar below it.
  */
 @Composable
 internal fun BooksStoreScreenshotContent() {
-    CompositionLocalProvider(LocalTheme provides Theme.DARK) {
-        AppTheme {
-            ExpressiveTheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background,
-                ) {
-                    val state = sampleBooksUiState()
-                    BooksContent(
-                        state = state,
-                        isScrolled = false,
-                        lazyGridState = rememberBooksLazyGridStates().getCurrent(state),
-                        transitionScopes = null,
-                        hostedTabBarHeight = 0.dp,
-                        onEvent = {},
-                    )
-                }
+    AppTheme(
+        theme = Theme.DARK,
+        contrastType = ContrastType.Standard,
+    ) {
+        ExpressiveTheme {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background,
+            ) {
+                val state = sampleBooksUiState()
+                BooksContent(
+                    state = state,
+                    isScrolled = false,
+                    lazyGridState = rememberBooksLazyGridStates().getCurrent(state),
+                    transitionScopes = null,
+                    hostedTabBarHeight = 0.dp,
+                    onEvent = {},
+                )
             }
         }
     }

@@ -15,6 +15,8 @@ import bibleplanner.ui.theme.generated.resources.montserrat
 import bibleplanner.ui.theme.generated.resources.nunito_sans
 import bibleplanner.ui.theme.generated.resources.open_dyslexic
 import bibleplanner.ui.theme.generated.resources.playfair_display
+import com.quare.bibleplanner.core.model.font.ReaderFont
+import com.quare.bibleplanner.core.model.font.ShareCardFont
 import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.resources.FontResource
 

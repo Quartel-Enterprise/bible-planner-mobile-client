@@ -40,11 +40,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.theme.LocalDynamicColorScheme
+import com.quare.bibleplanner.android.designsystem.theme.color.darkScheme
+import com.quare.bibleplanner.android.designsystem.theme.color.lightScheme
 import com.quare.bibleplanner.core.model.theme.Theme
 import com.quare.bibleplanner.feature.themeselection.presentation.model.ThemeSelectionModel
-import com.quare.bibleplanner.ui.theme.LocalDynamicColorScheme
-import com.quare.bibleplanner.ui.theme.color.darkScheme
-import com.quare.bibleplanner.ui.theme.color.lightScheme
 
 private const val SELECTED_CONTAINER_ALPHA = 0.12f
 private const val OTHER_LINES_ALPHA = 0.7f

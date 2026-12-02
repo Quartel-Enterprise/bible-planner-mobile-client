@@ -1,4 +1,4 @@
-package com.quare.bibleplanner.ui.theme.font
+package com.quare.bibleplanner.core.model.font
 
 enum class ReaderFont {
     LORA,
