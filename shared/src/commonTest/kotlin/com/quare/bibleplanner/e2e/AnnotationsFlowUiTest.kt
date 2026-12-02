@@ -30,6 +30,7 @@ import com.quare.bibleplanner.e2e.harness.awaitText
 import com.quare.bibleplanner.e2e.harness.click
 import com.quare.bibleplanner.e2e.harness.clickDescription
 import com.quare.bibleplanner.e2e.harness.clickText
+import com.quare.bibleplanner.e2e.harness.e2ePlatform
 import kotlinx.coroutines.flow.first
 import org.koin.core.Koin
 import kotlin.test.AfterTest
@@ -37,7 +38,7 @@ import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
 internal class AnnotationsFlowUiTest {
-    private val app = E2eApp()
+    private val app = E2eApp(e2ePlatform = e2ePlatform)
     private val otherVersionId = FakeBibles.englishAlternative.id
 
     @AfterTest

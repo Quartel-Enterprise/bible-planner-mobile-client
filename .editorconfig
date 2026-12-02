@@ -59,9 +59,12 @@ ktlint_quare_injected-realtime = disabled
 ktlint_quare_test-name-given-when-then = disabled
 ktlint_quare_test-body-sections = disabled
 
+# The :testing modules are test code too: their fakes and the end-to-end harness name fixtures after the value
+# they produce, like the test sources above.
 [**/testing/src/**]
 ktlint_quare_comments-say-why = disabled
 ktlint_quare_injected-realtime = disabled
+ktlint_quare_value-returning-function-naming = disabled
 
 [*.kts]
 ktlint_quare_comments-say-why = disabled

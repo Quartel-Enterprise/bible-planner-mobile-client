@@ -5,6 +5,15 @@ ViewModels, use cases, Room and DataStore, with only the outside world replaced.
 tests too, written with `runComposeUiTest` (JetBrains has no separate end-to-end tool for Compose
 Multiplatform), and they live in `shared/src/commonTest/kotlin/com/quare/bibleplanner/e2e`.
 
+The harness they run on (`E2eApp`, `e2eKoinModule`, `FakeSupabaseServer`, the helpers in
+`E2eInteractions.kt`) is in the test-only module `:shared:testing`, so the Android app's device tests
+can drive the native root with it too (see
+[the native UI migration](../architecture/native-ui-migration.md)). Each target hands `E2eApp` its
+`E2ePlatform`: the JVM, iOS and macOS ones sit in `:shared`'s test source sets, and the Android one,
+`AndroidE2ePlatform`, is in `:shared:testing`'s `androidMain`. It takes the modules the app's
+`Application` binds on top of `:shared`'s graph: `:shared`'s flows pass none, so `MainActivity` draws
+the shared `AppRoot`.
+
 | Flow | Test |
 | --- | --- |
 | Plan → day → reading: read the first day's chapters, then see the day complete and the plan progress move | `PlanReadingFlowUiTest` |
@@ -64,7 +73,7 @@ disk for the next one.
   `-PuiTests` selects, like any other [Compose UI test](compose-ui-tests.md).
 - Given / When / Then as usual. The **Given** calls `prepareScenario`, which launches the app.
 - The app reads Room and DataStore off the main thread, which `waitForIdle` doesn't wait for. Find
-  every node through the helpers in `E2eInteractions.kt`: `awaitText`, `awaitNode`, `clickText`,
+  every node through the helpers in `E2eInteractions.kt` (`:shared:testing`): `awaitText`, `awaitNode`, `clickText`,
   `clickDescription` and `click` wait for the node, and the click helpers scroll it into view first,
   since a phone in landscape leaves most lists below the fold. A lazy list doesn't even compose the
   items below the fold, so when a node is still missing after the screen has had 2 seconds to settle,

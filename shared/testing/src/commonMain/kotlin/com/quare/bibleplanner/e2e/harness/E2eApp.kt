@@ -20,7 +20,9 @@ import org.koin.mp.KoinPlatform
 
 // The whole app, as a user who has just installed it and opened it once: the books are seeded, the
 // language is English and the default Bible version is downloaded. Only the outside world is fake.
-internal class E2eApp {
+class E2eApp(
+    private val e2ePlatform: E2ePlatform,
+) {
     private val directory: String = e2ePlatform.createDirectory()
     private val viewModelStoreOwner = object : ViewModelStoreOwner {
         override val viewModelStore: ViewModelStore = ViewModelStore()

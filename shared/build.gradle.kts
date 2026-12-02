@@ -297,23 +297,12 @@ kotlin {
             implementation(libs.kotlinx.datetime)
         }
 
-        // The end-to-end flows: the whole app, with only the outside world faked through Koin.
+        // The end-to-end flows: the whole app, with only the outside world faked through Koin (:shared:testing).
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
-            implementation(projects.core.date)
-            implementation(projects.core.provider.dataStore)
+            implementation(projects.shared.testing)
             implementation(projects.core.verseAnnotations)
-            implementation(libs.ktor.client.mock)
-            implementation(project.dependencies.platform(libs.supabase.bom))
-            implementation(libs.supabase.auth)
-            implementation(libs.supabase.functions)
-            implementation(libs.supabase.postgrest)
-            implementation(libs.supabase.realtime)
-            implementation(libs.supabase.storage)
-
-            // Connectivity
-            implementation(libs.quare.connectivity)
         }
     }
 }

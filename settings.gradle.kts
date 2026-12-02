@@ -35,6 +35,7 @@ plugins {
 
 include(":androidApp")
 include(":shared")
+include(":shared:testing")
 include(":desktopApp")
 include(":webApp")
 include(":ui:theme")

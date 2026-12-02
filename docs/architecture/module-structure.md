@@ -4,6 +4,7 @@ The project uses a multi-module Gradle setup. Every new feature gets its own mod
 
 ```
 shared/              # Kotlin Multiplatform library with the shared code (UI + logic)
+└── testing/         # The end-to-end harness (E2eApp and its fakes), for :shared's flows and :androidApp's device tests
 androidApp/          # Android application module
 desktopApp/          # Desktop (JVM) application module
 iosApp/              # iOS and native macOS apps (Xcode project); macosApp/ holds the Mac-only Swift files
