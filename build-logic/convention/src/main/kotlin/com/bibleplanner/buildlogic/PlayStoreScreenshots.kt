@@ -14,16 +14,14 @@ import java.time.Duration
 // android/* screen under Robolectric, inside the store-screenshots frame, like the shared modules'
 // androidHostTest generators did for the Compose Multiplatform screens. The App Store shots stay
 // with the shared modules (see AppleStoreScreenshots.kt). See docs/store-listing-screenshots.md.
+// One module's shots fit in a 2 GB heap, since CI's build job shares its 16 GB runner with the Gradle
+// (8 GB) and Kotlin (4 GB) daemons, and a render that never goes idle fails after the timeout instead
+// of running until the runner dies.
 private const val STORE_SCREENSHOTS_ROOT = "outputs/store-screenshots"
 private const val OUTPUT_ROOT_PROPERTY = "storeScreenshots.outputRoot"
 private const val ROBORAZZI_RECORD_PROPERTY = "roborazzi.test.record"
-
-// Why: one module's shots fit in 2 GB, and CI's build job shares its 16 GB runner with the Gradle (8 GB)
-// and Kotlin (4 GB) daemons.
 private const val TEST_HEAP = "2g"
-
-// Why: a render that never goes idle fails the build here instead of running until the runner dies.
-private val RENDER_TIMEOUT = Duration.ofMinutes(15)
+private const val RENDER_TIMEOUT_MINUTES = 15L
 private const val SCREENSHOT_TESTING_MODULE = ":ui:screenshots:testing"
 private const val RENDER_SLOT_SERVICE = "playStoreScreenshotRenderSlot"
 
@@ -62,7 +60,7 @@ fun Project.configurePlayStoreScreenshots(screenshotsName: String) {
     tasks.withType<Test>().configureEach {
         usesService(renderSlot)
         maxHeapSize = TEST_HEAP
-        timeout.set(RENDER_TIMEOUT)
+        timeout.set(Duration.ofMinutes(RENDER_TIMEOUT_MINUTES))
         systemProperty(OUTPUT_ROOT_PROPERTY, screenshotsDir.absolutePath)
         systemProperty(ROBORAZZI_RECORD_PROPERTY, "true")
         outputs.dir(screenshotsDir)
