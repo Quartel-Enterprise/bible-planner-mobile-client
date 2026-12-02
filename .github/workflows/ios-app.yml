@@ -168,14 +168,15 @@ jobs:
           key: spm-${{ runner.os }}-${{ hashFiles('iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
           restore-keys: spm-${{ runner.os }}-
 
-      # No shared scheme is committed: xcodebuild creates the iosApp one from the target, as it does
-      # for fastlane's build in release.yml. COMPILER_INDEX_STORE_ENABLE=NO skips the index store that
-      # every Swift and Clang compile writes for Xcode's code navigation, which nothing reads here.
+      # No shared scheme is committed: xcodebuild creates the iosAppScreenshotTests one from the target, as it
+      # does the iosApp one for fastlane's build in release.yml. Building it for testing builds the app it hosts in,
+      # once, for the screenshot step below. COMPILER_INDEX_STORE_ENABLE=NO skips the index store that every Swift
+      # and Clang compile writes for Xcode's code navigation, which nothing reads here.
       - name: Build the app for the iOS simulator
         run: >-
           xcodebuild
           -project iosApp/iosApp.xcodeproj
-          -scheme iosApp
+          -scheme iosAppScreenshotTests
           -configuration Debug
           -sdk iphonesimulator
           -destination 'generic/platform=iOS Simulator'
@@ -183,12 +184,12 @@ jobs:
           CODE_SIGNING_ALLOWED=NO
           COMPILER_INDEX_STORE_ENABLE=NO
           ARCHS=arm64
-          build
+          build-for-testing
 
       # The SwiftUI store screenshots: the iosAppScreenshotTests target renders the SwiftUI screens on the fixed Kotlin
       # states the Debug framework exports, at every App Store slot, so a screen that no longer renders its fixture
-      # fails here. Any available iPhone simulator works: the slots set their own size, scale and size class. Like the
-      # iosApp one, the scheme is created from the target. See docs/store-listing-screenshots.md.
+      # fails here. Any available iPhone simulator works: the slots set their own size, scale and size class. It runs
+      # what the build step built. See docs/store-listing-screenshots.md.
       - name: Render the SwiftUI store screenshots
         env:
           # xcodebuild hands TEST_RUNNER_-prefixed variables to the test process without the prefix.
@@ -216,7 +217,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             COMPILER_INDEX_STORE_ENABLE=NO \
             ARCHS=arm64 \
-            test
+            test-without-building
 
       # A test host that crashes before the test connects leaves xcodebuild with nothing but "signal abrt": print the
       # app's crash report and its last log lines.

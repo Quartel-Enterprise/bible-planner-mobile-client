@@ -6,6 +6,27 @@ import UserNotifications
 import Shared
 
 @main
+enum AppEntry {
+    static func main() {
+        // Why: as the host of the screenshot tests, the app starts none of its services (Firebase, Koin, sync, ads):
+        // the captures render fixed states and need none of them, and a local run would report to production.
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
+            TestHostApp.main()
+        } else {
+            iOSApp.main()
+        }
+    }
+}
+
+/// An empty scene the screenshot tests open their own windows over.
+struct TestHostApp: App {
+    var body: some Scene {
+        WindowGroup {
+            Color.clear
+        }
+    }
+}
+
 struct iOSApp: App {
     let remoteConfigService: RemoteConfigDataSource
     let analyticsService: AnalyticsService

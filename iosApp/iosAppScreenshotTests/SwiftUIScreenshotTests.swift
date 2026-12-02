@@ -13,13 +13,13 @@ final class SwiftUIScreenshotTests: XCTestCase {
 
         XCTAssertEqual(
             files.count,
-            SwiftUIScreenshotSlot.all.count * SwiftUIScreenshotLocale.allCases.count
-                * SwiftUIScreenshotCapture.readingPlanShots.count
+            SwiftUIScreenshotSlot.all.reduce(0) { $0 + 1 + $1.alsoWrittenTo.count }
+                * SwiftUIScreenshotLocale.allCases.count * SwiftUIScreenshotCapture.readingPlanShots.count
         )
         for file in files {
             let image = try XCTUnwrap(UIImage(contentsOfFile: file.path), "\(file.path) is not an image")
             let slotName = file.deletingLastPathComponent().deletingLastPathComponent().lastPathComponent
-            let slot = try XCTUnwrap(SwiftUIScreenshotSlot.all.first { $0.directoryName == slotName })
+            let slot = try XCTUnwrap(SwiftUIScreenshotSlot.all.first { $0.directoryName == slotName || $0.alsoWrittenTo.contains(slotName) })
             XCTAssertEqual(image.size.width * image.scale, slot.size.width * slot.scale, file.path)
             XCTAssertEqual(image.size.height * image.scale, slot.size.height * slot.scale, file.path)
             // A blank list or a lone spinner comes out in one or two colors; the plan's rows draw many more.

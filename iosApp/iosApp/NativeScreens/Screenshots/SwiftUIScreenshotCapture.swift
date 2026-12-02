@@ -7,6 +7,8 @@ import UIKit
 /// same folders. See docs/store-listing-screenshots.md.
 struct SwiftUIScreenshotSlot {
     let directoryName: String
+    /// Folders that take the same image: the Compose pipeline frames the 11" iPad with the 13" capture.
+    var alsoWrittenTo: [String] = []
     let size: CGSize
     let scale: CGFloat
     let statusBarHeight: CGFloat
@@ -35,6 +37,7 @@ struct SwiftUIScreenshotSlot {
         ),
         SwiftUIScreenshotSlot(
             directoryName: "ipad13",
+            alsoWrittenTo: ["ipad11"],
             size: CGSize(width: 1024, height: 1366),
             scale: 2,
             statusBarHeight: 24,
@@ -92,12 +95,14 @@ enum SwiftUIScreenshotCapture {
                     for (name, style) in readingPlanShots {
                         let model = FixedReadingPlanModel(state: state)
                         let image = try await render(ReadingPlanView(model: model), slot: slot, style: style)
-                        let file = directory
-                            .appendingPathComponent(slot.directoryName)
-                            .appendingPathComponent(locale.rawValue)
-                            .appendingPathComponent("\(name).png")
-                        try write(image, to: file)
-                        files.append(file)
+                        for folder in [slot.directoryName] + slot.alsoWrittenTo {
+                            let file = directory
+                                .appendingPathComponent(folder)
+                                .appendingPathComponent(locale.rawValue)
+                                .appendingPathComponent("\(name).png")
+                            try write(image, to: file)
+                            files.append(file)
+                        }
                     }
                 }
             }
@@ -109,12 +114,16 @@ enum SwiftUIScreenshotCapture {
     ///
     /// Restores the app's own value only: `object(forKey:)` would also return the system's, from the global domain,
     /// and writing that back would pin the app to it after the test.
-    private static func withAppLanguage<T>(_ languageTag: String, _ body: () async throws -> T) async rethrows -> T {
+    private static func withAppLanguage<T>(_ languageTag: String, _ body: () async throws -> T) async throws -> T {
         let defaults = UserDefaults.standard
         let previous = Bundle.main.bundleIdentifier
             .flatMap { defaults.persistentDomain(forName: $0) }?["AppleLanguages"]
         defaults.set([languageTag], forKey: "AppleLanguages")
         defer { defaults.set(previous, forKey: "AppleLanguages") }
+        // A -AppleLanguages launch argument wins over the app's defaults, and would give every locale the same text.
+        guard NativeLocalization.currentLanguageTag() == languageTag else {
+            throw SwiftUIScreenshotError.languageNotApplied(languageTag)
+        }
         return try await body()
     }
 
@@ -163,6 +172,7 @@ enum SwiftUIScreenshotCapture {
 
 enum SwiftUIScreenshotError: Error {
     case noWindowScene
+    case languageNotApplied(String)
     case encodingFailed(URL)
 }
 #endif
