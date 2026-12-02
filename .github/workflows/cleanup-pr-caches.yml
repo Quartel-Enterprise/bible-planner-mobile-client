@@ -1,10 +1,10 @@
 name: cleanup-pr-caches
 
-# The jobs on a pull request's critical path (build, the android shards and ios) write their own
-# Gradle cache, scoped to refs/pull/<number>/merge, and their entries have two lives to end here.
+# The job on a pull request's critical path (build, in build-and-test) writes its own
+# Gradle cache, scoped to refs/pull/<number>/merge, and its entries have two lives to end here.
 # While the pull request is open, every push saves new bundles of hundreds of MB per writer job
-# that the next push no longer needs; the prune job deletes them once both writer workflows of a
-# push have succeeded. Once the pull request is closed, nothing can read its entries at all, and
+# that the next push no longer needs; the prune job deletes them once the writer workflow of a
+# push has succeeded. Once the pull request is closed, nothing can read its entries at all, and
 # the cleanup job deletes them. scripts/prune_pr_caches.sh does both and its header has the rule.
 on:
   pull_request:
@@ -16,7 +16,6 @@ on:
   workflow_run:
     workflows:
       - build-and-test
-      - ui-tests
     types:
       - completed
 
@@ -37,9 +36,8 @@ jobs:
       contents: read
       # The last step comments on the pull request when the pruning failed.
       pull-requests: write
-    # Both writer workflows complete within minutes of each other. The gate lets through whichever
-    # completes last and, when they complete together, both: the group then runs them one after
-    # the other, and the second finds nothing left to delete.
+    # One run per push: a re-run of the writer workflow waits for the previous prune, and finds
+    # nothing left to delete.
     concurrency:
       group: prune-pr-caches-${{ github.event.workflow_run.head_sha }}
     env:
@@ -51,7 +49,9 @@ jobs:
       SAME_REPOSITORY: ${{ github.event.workflow_run.head_repository.full_name == github.repository }}
       RUN_ID: ${{ github.event.workflow_run.id }}
       # The writer workflows, the ones the trigger above names; renaming one means both places.
-      WRITERS: build-and-test ui-tests
+      # ui-tests wrote here too until it moved off the pull request path; a list, so another writer
+      # only needs adding.
+      WRITERS: build-and-test
     steps:
       # The open pull requests this run belongs to, from one listing of the branch's pull requests,
       # before anything else, so that a failure further down can still be reported on them: when
@@ -73,8 +73,8 @@ jobs:
       # The pruning waits until the latest run of each writer workflow for this push of this pull
       # request has completed, since a writer job saves its cache in its post step, and only prunes
       # a green push: a job that failed before it restored its cache would otherwise look like one
-      # that no longer exists. A push with a run of only one writer workflow is not pruned either
-      # (both ignore the same paths, so this is a guard), nor a push that a newer push with writer
+      # that no longer exists. A push without a run of every writer workflow is not pruned either
+      # (a guard), nor a push that a newer push with writer
       # runs has superseded, wherever the head is now: that push prunes. A newer push without
       # writer runs (docs only, say) changes nothing in the cache, so the latest push that ran
       # them is still pruned. The start is
@@ -97,7 +97,7 @@ jobs:
               ($writers | split(" ")) as $writers
               | map(select(((.pull_requests | length == 0) or (.pull_requests | any(.number == $number))) and (.name | IN($writers[]))))
               | group_by(.name) | map(max_by(.created_at))
-              | if length < ($writers | length) then "only one writer workflow ran; nothing to prune for this push"
+              | if length < ($writers | length) then "not every writer workflow ran; nothing to prune for this push"
                 elif any(.status != "completed") then "a writer workflow has not completed; its completion prunes"
                 elif any(.conclusion != "success") then "a writer workflow did not succeed; the next green push prunes"
                 else "start=" + (map(.created_at) | min) end' <<< "$runs")
@@ -186,9 +186,11 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           pending_runs() {
-            gh run list --commit "$HEAD_SHA" --event pull_request --limit 100 \
-              --json databaseId,status --jq '.[] | select(.status != "completed") | .databaseId' \
-              | grep -vx "$GITHUB_RUN_ID" || true
+            # workflow_dispatch: the runs run-ui-tests started for the pull request's label.
+            for event in pull_request workflow_dispatch; do
+              gh run list --commit "$HEAD_SHA" --event "$event" --limit 100 \
+                --json databaseId,status --jq '.[] | select(.status != "completed") | .databaseId'
+            done | grep -vx "$GITHUB_RUN_ID" || true
           }
           pending_runs | xargs -r -n 1 gh run cancel || true
           # A cancelled job still runs its post steps, which is where the cache is saved
