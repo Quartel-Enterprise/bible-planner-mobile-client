@@ -28,8 +28,13 @@ kotlin {
         androidMain {
             dependsOn(mobileMain)
         }
+        // Why: iOS and macOS sign in with the ID token SwiftUI gets from Apple or Google (IdTokenSignIn).
+        appleMain {
+            dependsOn(commonMain.get())
+        }
         iosMain {
             dependsOn(mobileMain)
+            dependsOn(appleMain.get())
         }
         iosArm64Main {
             dependsOn(iosMain.get())
@@ -42,6 +47,7 @@ kotlin {
         }
         macosMain {
             dependsOn(nonMobileMain)
+            dependsOn(appleMain.get())
         }
         macosArm64Main {
             dependsOn(macosMain.get())

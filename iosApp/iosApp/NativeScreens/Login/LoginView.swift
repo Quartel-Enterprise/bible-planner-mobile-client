@@ -22,12 +22,9 @@ struct LoginView: View {
         ScrollView {
             VStack(spacing: 16) {
                 if let state = model.state {
-                    // The Mac has no sign-in yet (it needs its own OAuth redirect), so the sheet only explains and closes.
-                    #if os(iOS)
                     ForEach(state.enabledProviders, id: \.self) { provider in
                         providerButton(provider, isLoading: state.loadingProvider == provider, strings: strings)
                     }
-                    #endif
                     if let error = state.error.flatMap({ LoginErrorKind($0) }) {
                         Text(strings.errorMessage(error))
                             .font(.callout)
@@ -71,7 +68,6 @@ struct LoginView: View {
         .followingAppLanguage($localization)
     }
 
-    #if os(iOS)
     @ViewBuilder
     private func providerButton(_ provider: LoginProvider, isLoading: Bool, strings: LoginText) -> some View {
         switch LoginProviderKind(provider) {
@@ -94,10 +90,7 @@ struct LoginView: View {
             EmptyView()
         }
     }
-    #endif
 }
-
-#if os(iOS)
 
 /// Apple's own Sign in with Apple button; a tap starts the shared sign-in flow, which runs the Apple request itself.
 private struct AppleSignInButton: View {
@@ -111,35 +104,59 @@ private struct AppleSignInButton: View {
     }
 }
 
+#if os(iOS)
 private struct AppleIDButtonRepresentable: UIViewRepresentable {
     let style: ASAuthorizationAppleIDButton.Style
     let action: () -> Void
 
-    func makeCoordinator() -> Coordinator {
-        Coordinator(action: action)
+    func makeCoordinator() -> AppleIDButtonCoordinator {
+        AppleIDButtonCoordinator(action: action)
     }
 
     func makeUIView(context: Context) -> ASAuthorizationAppleIDButton {
         let button = ASAuthorizationAppleIDButton(authorizationButtonType: .continue, authorizationButtonStyle: style)
         button.cornerRadius = SignInButtonMetrics.cornerRadius
-        button.addTarget(context.coordinator, action: #selector(Coordinator.didTap), for: .touchUpInside)
+        button.addTarget(context.coordinator, action: #selector(AppleIDButtonCoordinator.didTap), for: .touchUpInside)
         return button
     }
 
     func updateUIView(_ uiView: ASAuthorizationAppleIDButton, context: Context) {
         context.coordinator.action = action
     }
+}
+#else
+private struct AppleIDButtonRepresentable: NSViewRepresentable {
+    let style: ASAuthorizationAppleIDButton.Style
+    let action: () -> Void
 
-    final class Coordinator: NSObject {
-        var action: () -> Void
+    func makeCoordinator() -> AppleIDButtonCoordinator {
+        AppleIDButtonCoordinator(action: action)
+    }
 
-        init(action: @escaping () -> Void) {
-            self.action = action
-        }
+    func makeNSView(context: Context) -> ASAuthorizationAppleIDButton {
+        let button = ASAuthorizationAppleIDButton(authorizationButtonType: .continue, authorizationButtonStyle: style)
+        button.cornerRadius = SignInButtonMetrics.cornerRadius
+        button.target = context.coordinator
+        button.action = #selector(AppleIDButtonCoordinator.didTap)
+        return button
+    }
 
-        @objc func didTap() {
-            action()
-        }
+    func updateNSView(_ nsView: ASAuthorizationAppleIDButton, context: Context) {
+        context.coordinator.action = action
+    }
+}
+#endif
+
+/// Hands the Apple button's tap to SwiftUI.
+private final class AppleIDButtonCoordinator: NSObject {
+    var action: () -> Void
+
+    init(action: @escaping () -> Void) {
+        self.action = action
+    }
+
+    @objc func didTap() {
+        action()
     }
 }
 
@@ -174,4 +191,3 @@ private struct GoogleSignInButton: View {
         .disabled(isLoading)
     }
 }
-#endif

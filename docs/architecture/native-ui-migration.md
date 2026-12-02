@@ -614,7 +614,7 @@ Android and iOS the sign-in starter answers `IN_UI`, so the `LoginViewModel` sen
 `LoginUiAction.StartNativeSignIn(provider)`. The SwiftUI sheet (`Login/SocialSignInFlow`) then gets an ID token from
 the system: Sign in with Apple through `ASAuthorizationController` and Google through Google Sign-In (`GIDSignIn`, with
 the app's `GIDClientID`), each with a nonce whose hash the provider signs into the token. It hands the token to
-`IdTokenSignIn` (`:feature:login` `iosMain`, from `NativeSocialSignIn` in `:shared`), which signs in to supabase with
+`IdTokenSignIn` (`:feature:login` `appleMain`, from `NativeSocialSignIn` in `:shared`), which signs in to supabase with
 it, and sends the result back as a `SocialAuthResult`, the app's own `SocialSignInResult` (a cancelled sign-in is
 `ClosedByUser`). Apple shares the user's name only on the first sign-in and never in the token, so `IdTokenSignIn`
 saves it as `full_name` in the user's metadata, where the profile reads it, unless the metadata already has a name. The ViewModel closes the sheet as soon as the session arrives, so `LoginScreenModel` keeps the
@@ -708,7 +708,7 @@ Kotlin side comes first:
 - `:shared` builds the same `Shared` framework for macOS as for iOS, with the same exports, and
   `initializeKoinForMacos()` (`macosMain`) starts the same graph as `initializeKoinForWeb()` through
   `initializeInProcessKoin` (the in-process Bible version downloader, with no system notification for it), with the
-  Apple modules for the app language and the language provider and the macOS login module.
+  Apple modules for the app language, the language provider and the login (`appleLoginModule`, shared with iOS).
 - What both Apple platforms can run moved from `iosMain` to `appleMain` (see
   [Apple source sets](module-structure.md#apple-source-sets)): the language provider and the app locale with their
   Koin modules (`appleLanguageProviderModule`, `appleAppLanguageModule`), chapter audio playback
@@ -723,15 +723,15 @@ Kotlin side comes first:
   yet), in-app updates are left to the Mac App Store, purchases go through the RevenueCat web checkout
   (`nonMobileMain` of `:core:provider:billing`, with `NSWorkspace` opening it and `NSNumberFormatter` pricing it),
   and in-app reviews report that nothing showed.
-- Login isn't available on macOS yet: compose-auth has no macOS artifact, and the browser flow needs a redirect the
-  app doesn't register yet, so `MacosSignInStarter` fails and the macOS app's login sheet shows no sign-in button.
-  The photo crop isn't either (`createAvatarImageCropper` fails as for an unreadable photo).
+- The macOS app signs in as the iOS app does, without compose-auth (which has no macOS artifact): the sign-in starter
+  answers `IN_UI` and the SwiftUI sheet gets the Apple or Google ID token itself (see the login sheet above). The
+  photo crop isn't available yet (`createAvatarImageCropper` fails as for an unreadable photo).
 
 #### The macOS app
 
 The `macosApp` target of `iosApp/iosApp.xcodeproj` is the native Mac app. It compiles the `iosApp/iosApp` folder, the
 same SwiftUI screens and root as the iOS app, without what only iOS has: the app entry and its Compose root, the
-Firebase, AdMob and StoreKit services, the Live Activity, the Google and Apple sign-in flow, and the UIKit root,
+Firebase, AdMob and StoreKit services, the Live Activity, and the UIKit root,
 sheet presenter and notice (the target's membership exceptions list them). The `iosApp/macosApp` folder holds the Mac
 versions of those: `MacApp` (the app, which calls `initializeKoinForMacos()`), `NativeRootController` and
 `NativeRootPageController` (the root, drawn with AppKit), `NativeSheetPresenter` (a sheet of the window, or a clear
@@ -743,19 +743,23 @@ iOS's, which builds the `macosArm64` framework for the Mac SDK.
   everything the SwiftUI root reads (`NativeRootNavigation`, `NativeViewModels`, the `Native*` helpers) are in
   `appleMain` of `:shared`, and name `NativeViewController`, a typealias of `UIViewController` on iOS and of
   `NSViewController` on macOS. Only the Compose root's interop (`IosNativeEntryProvider`, `NativeScreenContent`,
-  `NativeSheetContent`) and the iOS sign-in bridge stay in `iosMain`.
+  `NativeSheetContent`) stays in `iosMain`.
 - In Swift, `Platform.swift` names what differs: `PlatformViewController`, `PlatformHostingController`,
   `PlatformImage` and `PlatformFont`, the UIKit colors the screens use (AppKit's closest on the Mac), the title, list
   and toolbar placement modifiers, and `PlatformActions` (links, the clipboard, the share sheet). A screen hosted as a
   page goes through `makePageController`: a `UINavigationController` on iOS, a hosting controller that hands its title
-  and toolbar items to the window on the Mac. The rest is `#if os(iOS)` where the Mac does without: the camera, the
-  sign-in buttons, the profile photo's library picker (the crop can't decode on the Mac yet), the size classes (a Mac
+  and toolbar items to the window on the Mac. The rest is `#if os(iOS)` where the Mac does without: the camera, the profile photo's library picker (the crop can't decode on the Mac yet), the size classes (a Mac
   window lays out as a regular width).
 - The Mac root shows the page on top of the stack only, without a push animation, and has no back swipe: each
   screen's back button, or Command-[ (the View menu's Back), pops it. Escape closes a sheet the way a swipe down does.
 
 The `macos-app` job of the `ios-app` workflow builds it on every pull request, Debug and unsigned (see
 [CI](../ci.md#ios-app-build)). Not on the Mac yet: Firebase analytics, crash reports and remote config, the Now
-Playing controls, the photo crop, StoreKit's review prompt, notifications, and the sign-in, which needs an OAuth
-redirect the app registers; and the JVM desktop app's users keep their data and anonymous RevenueCat id there until
-the desktop app is removed.
+Playing controls, the photo crop, StoreKit's review prompt and notifications; and the JVM desktop app's users keep
+their data and anonymous RevenueCat id there until the desktop app is removed.
+
+The Mac app signs in with the iOS app's Google client (`GIDClientID` and its callback scheme in `macosApp/Info.plist`,
+which Google Sign-In opens in an `ASWebAuthenticationSession`) and with Sign in with Apple
+(`macosApp/macosApp.entitlements`). Apple signs its token for the Mac app's own bundle id,
+`com.quare.bibleplanner.macos`, so supabase's Apple provider has to accept that id, and running the app signed needs
+the Sign in with Apple capability on that App ID.

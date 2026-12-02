@@ -3,7 +3,11 @@ import CryptoKit
 import Foundation
 import GoogleSignIn
 import Shared
+#if os(iOS)
 import UIKit
+#else
+import AppKit
+#endif
 
 /// Gets an ID token from Sign in with Apple or Google Sign-In, then has supabase sign in with it through Kotlin.
 enum SocialSignInFlow {
@@ -49,7 +53,11 @@ enum SocialSignInFlow {
     /// Sign-In puts one of its own in the token, which supabase can't check, so it gets the hash of ours, as Apple does.
     @MainActor
     private static func googleToken() async throws -> (idToken: String, accessToken: String, rawNonce: String) {
+        #if os(iOS)
         guard let presenter = topViewController() else { throw SocialSignInError.noPresenter }
+        #else
+        guard let presenter = signInWindow() else { throw SocialSignInError.noPresenter }
+        #endif
         let rawNonce = SignInNonce.random()
         let result = try await GIDSignIn.sharedInstance.signIn(
             withPresenting: presenter,
@@ -61,6 +69,14 @@ enum SocialSignInFlow {
         return (idToken, result.user.accessToken.tokenString, rawNonce)
     }
 }
+
+#if os(macOS)
+/// The window the sign-in sheets attach to on the Mac: the login sheet's, which is the key window while it shows.
+@MainActor
+private func signInWindow() -> NSWindow? {
+    NSApplication.shared.keyWindow ?? NSApplication.shared.mainWindow
+}
+#endif
 
 /// The token carries the SHA-256 hash of the nonce, and supabase hashes the raw one to compare them.
 private enum SignInNonce {
@@ -133,10 +149,14 @@ private final class AppleSignInRequest: NSObject, ASAuthorizationControllerDeleg
         resume(with: .failure(error))
     }
 
-    /// The system asks on the main thread, so the main actor's `topViewController` is safe to call here.
+    /// The system asks on the main thread, so the main actor's window lookup is safe to call here.
     func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
         MainActor.assumeIsolated {
+            #if os(iOS)
             topViewController()?.view.window ?? ASPresentationAnchor()
+            #else
+            signInWindow() ?? ASPresentationAnchor()
+            #endif
         }
     }
 
