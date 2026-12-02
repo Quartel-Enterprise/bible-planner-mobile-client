@@ -62,9 +62,10 @@ jobs:
       # Maven Central answered 404. Gradle trusted that cached result, so every run failed with
       # "Could not find <jar>" without downloading anything, and saved the same home again, since
       # setup-gradle saves a failed job's cache too. When a run fails with "Could not find" for a
-      # dependency (a jar, a POM or any other artifact of a group:name:version), it runs once more with --refresh-dependencies, which checks the
-      # repositories again and heals the home the job then saves. Any other failure is not retried,
-      # nor a run where a test failed too, and a run that resolves fine pays nothing.
+      # dependency (a jar, a POM or any other artifact of a group:name:version), it runs once more
+      # with --refresh-dependencies, which checks the repositories again and heals the home the job
+      # then saves. Any other failure is not retried, nor a run where a test failed too, and a run
+      # that resolves fine pays nothing.
       - name: Run the tests on the JVM
         run: |
           set -o pipefail
