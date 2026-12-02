@@ -8,7 +8,7 @@ androidApp/          # Android application module
 desktopApp/          # Desktop (JVM) application module
 iosApp/              # iOS application (Xcode project); the native macOS app will share its SwiftUI screens
 android/             # Native Android UI on Material 3 Expressive (see native-ui-migration.md, step 2)
-├── designsystem/    # ExpressiveTheme, the components the native screens share, and their Compose helpers (ActionCollector, TransitionScopes, the root's locals, the sheet's close guard)
+├── designsystem/    # ExpressiveTheme, the components the native screens share, and their Compose helpers (ActionCollector, TransitionScopes, the root's locals, the sheet's close guard), AppTheme with the app's color schemes, and the reader and share card fonts in res/font
 ├── navigation/      # NativeEntryFactory, which each screen lists in META-INF/services for ServiceLoader, and AndroidRootNavDisplay
 └── feature/         # One module per migrated screen: <Name>Content, res strings, <Route>.toNavEntry()
 core/
@@ -51,8 +51,8 @@ ui/
   `ui` or `shared` depends on them, an `:android:feature:*` module never depends on another one, and
   none of them depends on `:shared`. Only `:androidApp` wires them in.
 - Core never depends on `:ui:*`, and `:ui:*` never depends on features. `:ui:*` may depend on core,
-  which is why domain types a screen also draws, like `Theme` and `ContrastType`, live in
-  `core/model` and not in `ui/theme`.
+  which is why domain types a screen also draws, like `Theme`, `ContrastType`, `ReaderFont` and
+  `ShareCardFont`, live in `core/model` and not in `ui/theme`.
 
 When two features need the same thing, it goes down, never sideways:
 

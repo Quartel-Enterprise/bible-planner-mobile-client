@@ -1,10 +1,10 @@
 package com.quare.bibleplanner.feature.read.domain.usecase
 
+import com.quare.bibleplanner.core.model.font.ReaderFont
 import com.quare.bibleplanner.feature.read.domain.usecase.impl.SetReaderFontUseCase
 import com.quare.bibleplanner.feature.read.domain.usecase.impl.SetReaderNoteIconUseCase
 import com.quare.bibleplanner.feature.read.domain.usecase.impl.SetReaderVerticalReadingUseCase
 import com.quare.bibleplanner.feature.read.fake.FakeReaderSettingsRepository
-import com.quare.bibleplanner.ui.theme.font.ReaderFont
 import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test

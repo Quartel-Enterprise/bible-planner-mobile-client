@@ -1,6 +1,6 @@
 package com.quare.bibleplanner.feature.verse.share.presentation.model
 
-import com.quare.bibleplanner.ui.theme.font.ShareCardFont
+import com.quare.bibleplanner.core.model.font.ShareCardFont
 
 data class ShareVerseUiState(
     val quote: String,

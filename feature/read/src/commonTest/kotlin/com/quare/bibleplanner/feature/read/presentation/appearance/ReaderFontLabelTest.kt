@@ -1,6 +1,6 @@
 package com.quare.bibleplanner.feature.read.presentation.appearance
 
-import com.quare.bibleplanner.ui.theme.font.ReaderFont
+import com.quare.bibleplanner.core.model.font.ReaderFont
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
