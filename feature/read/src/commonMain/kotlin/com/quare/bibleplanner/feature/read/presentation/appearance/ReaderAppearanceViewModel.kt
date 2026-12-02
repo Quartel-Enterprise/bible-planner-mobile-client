@@ -2,6 +2,7 @@ package com.quare.bibleplanner.feature.read.presentation.appearance
 
 import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.model.font.ReaderFont
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
@@ -16,7 +17,6 @@ import com.quare.bibleplanner.feature.read.domain.usecase.SetReaderFontSize
 import com.quare.bibleplanner.feature.read.domain.usecase.SetReaderNoteIcon
 import com.quare.bibleplanner.feature.read.domain.usecase.SetReaderRulerLines
 import com.quare.bibleplanner.feature.read.domain.usecase.SetReaderVerticalReading
-import com.quare.bibleplanner.ui.theme.font.ReaderFont
 import com.quare.bibleplanner.ui.utils.presentation.TrackedViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

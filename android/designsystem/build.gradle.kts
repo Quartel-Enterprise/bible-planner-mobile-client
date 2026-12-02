@@ -8,6 +8,8 @@ dependencies {
      * TrackedViewModel and UiEvent, which the compiler must see until they move to :core:presentation.
      */
     api(projects.ui.utils)
+    // Why: AppTheme takes the app's Theme and ContrastType, and the font families map its ReaderFont and ShareCardFont.
+    api(projects.core.model)
     implementation(projects.core.utils)
     implementation(projects.core.presentation)
     implementation(libs.compose.materialIconsExtended)

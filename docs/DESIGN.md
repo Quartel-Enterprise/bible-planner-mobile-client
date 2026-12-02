@@ -352,7 +352,9 @@ rows inside a card.
 
 The palette comes from `ui/theme/src/commonMain/.../color/Color.kt` (raw
 primitives) and `ColorScheme.kt` (the six MD3 `ColorScheme` instances:
-Light/Dark × Standard/Medium/High contrast). The tokens above hold the
+Light/Dark × Standard/Medium/High contrast). The native Android screens draw a
+copy of both in `android/designsystem/.../theme/color/`, so a palette change goes
+to both until the shared Compose UI leaves Android. The tokens above hold the
 **Light + Standard contrast** values, which is the canonical reference. Dark
 and contrast variants are generated from the same brand seed and are
 maintained in lockstep — see the source files.
@@ -595,6 +597,7 @@ allowed; never replicate this size for other badge purposes — use
 | Color primitives | `ui/theme/src/commonMain/kotlin/com/quare/bibleplanner/ui/theme/color/Color.kt` |
 | Color schemes (6 variants) | `ui/theme/.../color/ColorScheme.kt` |
 | Theme assembly + dynamic color | `ui/theme/.../AppTheme.kt` |
+| Native Android copies (colors, schemes, theme) | `android/designsystem/.../theme/color/` and `android/designsystem/.../theme/AppTheme.kt` |
 | `gold` & `success` extensions | `ui/theme/.../ThemeExt.kt` |
 | Contrast enum | `ui/theme/.../model/ContrastType.kt` |
 | Spacing & radius tokens | Figma variable collections `Spacing` and `Border Radius` |

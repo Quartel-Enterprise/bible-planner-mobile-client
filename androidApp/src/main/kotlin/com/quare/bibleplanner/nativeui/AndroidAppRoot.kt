@@ -25,6 +25,7 @@ import com.quare.bibleplanner.android.designsystem.layout.LocalMainFabVisibility
 import com.quare.bibleplanner.android.designsystem.layout.MainBottomBarState
 import com.quare.bibleplanner.android.designsystem.layout.MainFabVisibilityState
 import com.quare.bibleplanner.android.designsystem.layout.bottomPadding
+import com.quare.bibleplanner.android.designsystem.theme.AppTheme
 import com.quare.bibleplanner.android.feature.bibleversion.PendingBibleUpdatesPromptEffect
 import com.quare.bibleplanner.android.feature.daystudy.background.DayStudyBackgroundCardOverlay
 import com.quare.bibleplanner.android.feature.inappupdate.InAppUpdateDownloadOverlay
@@ -33,14 +34,12 @@ import com.quare.bibleplanner.core.navigation.RequiredNativeEntryProvider
 import com.quare.bibleplanner.feature.applanguage.presentation.ApplyAppLocaleEffect
 import com.quare.bibleplanner.feature.daystudy.domain.model.DayStudyPanelRatio
 import com.quare.bibleplanner.feature.daystudy.presentation.viewmodel.DayStudyPanelViewModel
-import com.quare.bibleplanner.ui.theme.AppTheme
-import com.quare.bibleplanner.ui.theme.model.LocalTheme
 import org.koin.compose.viewmodel.koinViewModel
 
 /*
  * Why: Android's root, in place of the shared AppRoot: it follows the app's theme, language and foreground as AppRoot
- * does, and draws the native entries through AndroidRootNavDisplay. The colors and LocalTheme still come from
- * :ui:theme until they move to android/designsystem. Each native entry applies ExpressiveTheme itself.
+ * does, and draws the native entries through AndroidRootNavDisplay in android/designsystem's AppTheme. Each native
+ * entry applies ExpressiveTheme itself.
  */
 internal class AndroidAppRoot(
     private val nativeEntries: RequiredNativeEntryProvider,
@@ -68,14 +67,14 @@ internal class AndroidAppRoot(
         val mainBottomBarState = remember { MainBottomBarState() }
         val mainFabVisibilityState = remember { MainFabVisibilityState() }
         CompositionLocalProvider(
-            LocalTheme provides theme,
             LocalMainBottomBarState provides mainBottomBarState,
             LocalMainFabVisibilityState provides mainFabVisibilityState,
         ) {
             AppTheme(
+                theme = theme,
+                contrastType = contrast,
                 getSpecificColors = getSpecificColors,
                 onThemeResolved = onThemeResolved,
-                contrastType = contrast,
             ) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),

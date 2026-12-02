@@ -47,12 +47,12 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.theme.displaySerifFontFamily
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningStatusModel
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningWordTargetModel
 import com.quare.bibleplanner.feature.read.presentation.listening.model.ListeningPlayerUiModel
 import com.quare.bibleplanner.feature.read.presentation.listening.player.ChapterListeningPlayerUiEvent
 import com.quare.bibleplanner.feature.read.presentation.listening.player.ChapterListeningPlayerUiState
-import com.quare.bibleplanner.ui.theme.font.displaySerifFontFamily
 
 private const val VERSE_MAX_LINES = 3
 private const val DISABLED_ICON_ALPHA = 0.38f
@@ -86,7 +86,7 @@ internal fun CurrentVerseCard(
                     modifier = Modifier.padding(top = 4.dp),
                     text = text,
                     style = MaterialTheme.typography.bodyLarge,
-                    fontFamily = displaySerifFontFamily(),
+                    fontFamily = displaySerifFontFamily,
                     maxLines = VERSE_MAX_LINES,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -140,7 +140,7 @@ private fun FollowedVerseText(
                 ),
             ),
             style = style,
-            fontFamily = displaySerifFontFamily(),
+            fontFamily = displaySerifFontFamily,
             onTextLayout = { result ->
                 layoutHolder.result = result
                 lineCount = result.lineCount
