@@ -8,6 +8,7 @@ import kotlinx.coroutines.CompletableDeferred
 
 internal class AndroidRemoteConfigService(
     private val firebaseRemoteConfig: FirebaseRemoteConfig,
+    isDebugBuild: Boolean,
 ) : RemoteConfigDataSource {
     private val isInitialized = CompletableDeferred<Unit>()
 
@@ -15,7 +16,7 @@ internal class AndroidRemoteConfigService(
         firebaseRemoteConfig
             .setConfigSettingsAsync(
                 remoteConfigSettings {
-                    minimumFetchIntervalInSeconds = MINIMUM_FETCH_INTERVAL_IN_SECONDS
+                    minimumFetchIntervalInSeconds = getMinimumFetchInterval(isDebugBuild).inWholeSeconds
                 },
             ).addOnCompleteListener { settingsTask ->
                 if (!settingsTask.isSuccessful) {
@@ -78,6 +79,5 @@ internal class AndroidRemoteConfigService(
 
     companion object {
         private const val TAG = "AndroidRemoteConfigService"
-        private const val MINIMUM_FETCH_INTERVAL_IN_SECONDS = 0L
     }
 }
