@@ -5,7 +5,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import okio.Path.Companion.toPath
 
-private const val DATA_STORE_FILE_NAME = "prefs.preferences_pb"
+const val DATA_STORE_FILE_NAME = "prefs.preferences_pb"
 
 expect fun createDataStore(): DataStore<Preferences>
 

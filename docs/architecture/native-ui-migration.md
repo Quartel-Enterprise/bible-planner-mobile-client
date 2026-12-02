@@ -762,9 +762,26 @@ The `macos-app` job of the `ios-app` workflow builds it on every pull request, D
 [CI](../ci.md#ios-app-build)). The Now Playing controls (`NowPlayingControls` in `appleMain` of
 `:core:chapter_listening`, which both media sessions share) and StoreKit's review prompt (`StoreKitReviewRequester`,
 handed to `initializeKoinForMacos`) work on the Mac as on iOS. Not on the Mac yet: crash reports, and the Firebase
-SDKs (the Mac app sends the desktop app's Measurement Protocol events and reads remote config from the proxy); and
-the JVM desktop app's users keep their data, anonymous RevenueCat id and GA client id (Java preferences, where the Mac
-app reads `NSUserDefaults`) there until the desktop app is removed.
+SDKs (the Mac app sends the desktop app's Measurement Protocol events and reads remote config from the proxy).
+
+On its first launch, the Mac app takes over what the JVM desktop app left on the same Mac
+(`importDesktopAppDataOnce`, in `macosMain` of `:shared`, before Koin starts):
+
+- If the desktop user is signed out, it copies the Room database from `Application Support/com.quare.bibleplanner`,
+  as one consistent `VACUUM INTO` snapshot even while the desktop app runs, and then the DataStore file. It removes
+  the keys that describe the desktop install from the copied DataStore: the device id, the session audit's last save
+  and the install attribution flag. It skips this when the Mac app already has its own database.
+- If the desktop user is signed in (Java's root preferences node holds supabase-kt's `session`), it copies neither.
+  The Mac app starts signed out, so it mustn't show that account's data, and the session isn't copied, since two
+  apps refreshing the same rotating refresh token would sign each other out. The user signs in and the server
+  restores their data.
+- From Java's preferences (the `com.quare.bibleplanner` domain) it copies the analytics client id and RevenueCat's
+  anonymous id.
+
+The desktop app's files stay as they were. A flag in the Mac app's defaults marks the import done once every step
+succeeded, or after three launches. The import reads outside the Mac app's own folders, which works because the app
+isn't sandboxed. A sandboxed build, as the Mac App Store requires, would need read-only temporary exceptions for that
+folder and those preference domains, or it would find nothing to import.
 
 The Mac app signs in with the iOS app's Google client (`GOOGLE_CLIENT` in `Config.xcconfig`, which both apps'
 `Info.plist` read for `GIDClientID` and the callback scheme that Google Sign-In opens in an

@@ -158,6 +158,12 @@ kotlin {
             implementation(projects.core.image)
         }
 
+        // Why: the desktop app data import edits the copied DataStore and logs what it couldn't copy.
+        macosMain.dependencies {
+            implementation(projects.core.provider.dataStore)
+            implementation(libs.kermit)
+        }
+
         // Why: the bridge package exports the presenters React uses, see docs/architecture/native-ui-migration.md.
         jsMain {
             languageSettings.optIn("kotlin.js.ExperimentalJsExport")

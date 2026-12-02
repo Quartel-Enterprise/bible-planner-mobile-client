@@ -6,9 +6,9 @@ import java.io.File
 fun resolveAppCacheDirectory(): File {
     val userHome = System.getProperty("user.home")
     val cacheDirectory = when (DesktopOs.detect()) {
-        DesktopOs.MAC -> File(userHome, "Library/Caches/$APP_DATA_DIRECTORY_NAME")
-        DesktopOs.WINDOWS -> File(getWindowsLocalAppDataRoot(userHome), "$APP_DATA_DIRECTORY_NAME/Cache")
-        DesktopOs.LINUX -> File(getLinuxCacheRoot(userHome), APP_DATA_DIRECTORY_NAME)
+        DesktopOs.MAC -> File(userHome, "Library/Caches/$DESKTOP_APP_DIRECTORY_NAME")
+        DesktopOs.WINDOWS -> File(getWindowsLocalAppDataRoot(userHome), "$DESKTOP_APP_DIRECTORY_NAME/Cache")
+        DesktopOs.LINUX -> File(getLinuxCacheRoot(userHome), DESKTOP_APP_DIRECTORY_NAME)
     }
     cacheDirectory.mkdirs()
     return cacheDirectory
