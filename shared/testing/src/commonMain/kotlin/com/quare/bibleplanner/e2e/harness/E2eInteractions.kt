@@ -160,10 +160,14 @@ private fun SemanticsNode.scrollableDescendantIds(): List<Int> = children.flatMa
 }
 
 // Only the lists of the topmost root are scrolled: with a dialog open, the screen behind it isn't
-// the user's to scroll, and scrolling it hides the bottom bar.
+// the user's to scroll, and scrolling it hides the bottom bar. A root with no content, such as a
+// sheet's window that is still attached after the sheet closed, is not on top of anything.
 @OptIn(ExperimentalTestApi::class)
 private fun ComposeUiTest.scrollLazyListsTo(matcher: SemanticsMatcher): Boolean {
-    val topRoot = onAllNodes(isRoot()).fetchSemanticsNodes().lastOrNull()?.root
+    val topRoot = onAllNodes(isRoot())
+        .fetchSemanticsNodes()
+        .lastOrNull { root -> root.children.isNotEmpty() }
+        ?.root
     val lazyLists = onAllNodes(hasScrollToNodeAction())
     return lazyLists
         .fetchSemanticsNodes()
