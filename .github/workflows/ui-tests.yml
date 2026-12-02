@@ -84,10 +84,9 @@ jobs:
   # end-to-end flows on the native root with no screen module: they are by far the longest module
   # on the device, so no layout finishes sooner than they alone take; the other shards deal the
   # screen modules between them, which together take longer than the flows, so three shards is the
-  # minimum that pays. scripts/ui_test_shard.sh does
-  # the dealing and runs Gradle, so nothing here needs editing when a module is added. To add a
-  # shard, add the next index to matrix.shard: SHARD_COUNT is strategy.job-total, the size of the
-  # matrix as long as shard stays its only axis.
+  # minimum that pays. scripts/ui_test_shard.sh does the dealing and runs Gradle, so nothing here
+  # needs editing when a module is added. To add a shard, add the next index to matrix.shard:
+  # SHARD_COUNT is strategy.job-total, the size of the matrix as long as shard stays its only axis.
   android:
     needs: review-gate
     if: ${{ !cancelled() && needs.review-gate.outputs.proceed != 'false' }}

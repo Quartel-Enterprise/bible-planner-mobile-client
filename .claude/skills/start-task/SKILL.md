@@ -112,8 +112,8 @@ Android device. Don't ask the user — infer it.
 
 Create one when the task will:
 
-- write, change or run Compose UI tests or E2E flows on a device (`androidDeviceTest`, `:shared`
-  flows), or fix a `ui-tests` failure on the Android shard;
+- write, change or run Compose UI tests or E2E flows on a device (`androidDeviceTest`,
+  `:androidApp`'s `androidTest` flows), or fix a `ui-tests` failure on an Android shard;
 - need a look at the running Android app: a visual or layout change, an Android-only bug (insets,
   rotation, foldables, back gesture, notifications, media/foreground service, permissions), or a
   repro of an Android crash;
