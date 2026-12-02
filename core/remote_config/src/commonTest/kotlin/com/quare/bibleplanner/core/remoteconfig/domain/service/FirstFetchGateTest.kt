@@ -28,11 +28,20 @@ internal class FirstFetchGateTest {
 
     @Test
     fun `GIVEN the first fetch never lands WHEN awaiting it THEN gives up after the timeout`() = runTest {
+        // When
+        gate.awaitFirstFetch()
+
+        // Then
+        assertEquals(timeout.inWholeMilliseconds, currentTime)
+    }
+
+    @Test
+    fun `GIVEN a read already gave up WHEN awaiting again THEN returns at once`() = runTest {
         // Given
-        val gateWithoutFetch = FirstFetchGate(timeout = timeout)
+        gate.awaitFirstFetch()
 
         // When
-        gateWithoutFetch.awaitFirstFetch()
+        gate.awaitFirstFetch()
 
         // Then
         assertEquals(timeout.inWholeMilliseconds, currentTime)

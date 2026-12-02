@@ -2,6 +2,7 @@ package com.quare.bibleplanner.core.remoteconfig.domain.service.impl
 
 import com.quare.bibleplanner.core.remoteconfig.domain.service.Cancellable
 import com.quare.bibleplanner.core.remoteconfig.domain.service.RemoteConfigDataSource
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -99,6 +100,30 @@ internal class RemoteConfigServiceImplTest {
     }
 
     @Test
+    fun `GIVEN the first read is still running WHEN the remote config updates THEN emits the new value`() = runTest {
+        // Given
+        prepareScenario(mapOf(KEY to "old"))
+        val pendingRead = CompletableDeferred<Unit>()
+        dataSource.pendingRead = pendingRead
+        val values = collect(
+            observe = {
+                service.observeString(
+                    key = KEY,
+                    defaultValue = "",
+                )
+            },
+        )
+
+        // When
+        dataSource.update(mapOf(KEY to "new"))
+        pendingRead.complete(Unit)
+        runCurrent()
+
+        // Then
+        assertEquals(listOf("old", "new"), values)
+    }
+
+    @Test
     fun `GIVEN an observed value WHEN the collector stops THEN removes the update listener`() = runTest {
         // Given
         prepareScenario(emptyMap())
@@ -141,6 +166,7 @@ private class FakeRemoteConfigDataSource(
     val listeners = mutableListOf<() -> Unit>()
     var cancelledListeners = 0
         private set
+    var pendingRead: CompletableDeferred<Unit>? = null
 
     fun update(newValues: Map<String, Any>) {
         values = newValues
@@ -151,7 +177,11 @@ private class FakeRemoteConfigDataSource(
 
     override suspend fun getInt(key: String): Int? = values[key] as? Int
 
-    override suspend fun getString(key: String): String? = values[key] as? String
+    override suspend fun getString(key: String): String? {
+        val value = values[key] as? String
+        pendingRead?.await()
+        return value
+    }
 
     override fun addConfigUpdateListener(onUpdate: () -> Unit): Cancellable {
         listeners += onUpdate

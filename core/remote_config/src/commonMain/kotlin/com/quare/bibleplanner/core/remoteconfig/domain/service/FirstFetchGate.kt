@@ -4,6 +4,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.concurrent.Volatile
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -19,11 +20,19 @@ internal class FirstFetchGate(
     private val isFetched = CompletableDeferred<Unit>()
     private val listeners = MutableStateFlow(emptyList<() -> Unit>())
 
+    // Why: once a read gave up, later ones don't wait, or a use case reading several keys waits once per key.
+    @Volatile
+    private var hasTimedOut = false
+
     suspend fun awaitFirstFetch() {
-        withTimeoutOrNull(timeout) { isFetched.await() }
+        if (hasTimedOut) return
+        if (withTimeoutOrNull(timeout) { isFetched.await() } == null) {
+            hasTimedOut = true
+        }
     }
 
     fun addListener(listener: () -> Unit) {
+        if (isFetched.isCompleted) return
         listeners.update { current -> current + listener }
     }
 
