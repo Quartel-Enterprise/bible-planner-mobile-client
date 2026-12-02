@@ -3,7 +3,6 @@ package com.quare.bibleplanner.e2e
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasParent
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isOn
@@ -79,7 +78,10 @@ internal class NativePlanReadingFlowUiTest {
         awaitText("1 of 7 days")
     }
 
-    private fun chapterRow(chapter: Int): SemanticsMatcher = hasText("$BOOK $chapter") and hasClickAction()
+    private fun chapterRow(chapter: Int): SemanticsMatcher = dayChapterRow(
+        book = BOOK,
+        chapter = chapter,
+    )
 
     private fun chapterCheckbox(chapter: Int): SemanticsMatcher =
         isToggleable() and hasParent(hasText("$BOOK $chapter"))

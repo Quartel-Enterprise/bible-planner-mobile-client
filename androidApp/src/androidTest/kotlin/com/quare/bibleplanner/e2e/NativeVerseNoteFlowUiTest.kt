@@ -3,8 +3,7 @@ package com.quare.bibleplanner.e2e
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasAnyChild
-import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performTextInput
@@ -25,8 +24,8 @@ import kotlin.test.Test
 
 /**
  * :shared's VerseNoteFlowUiTest on the native root. The native note is a bottom sheet, not a dialog, so its Save is
- * the one next to the note's text field (the verse selection panel has a Save of its own), and the day lists a
- * chapter as one "Genesis 1" headline.
+ * the one in the same window as the note's text field (the verse selection panel has a Save of its own), and the
+ * day lists a chapter as one "Genesis 1" headline.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class NativeVerseNoteFlowUiTest {
@@ -92,8 +91,8 @@ internal class NativeVerseNoteFlowUiTest {
         clickText(VERSE)
         clickText("Note")
         awaitNode(hasSetTextAction()).performTextInput(NOTE)
-        click(hasText("Save") and hasAnyAncestor(hasAnyChild(hasSetTextAction())))
-        awaitGone(hasSetTextAction())
+        click(hasText("Save") and hasAnyAncestor(hasAnyDescendant(hasSetTextAction())))
+        awaitGone(hasSetTextAction() and hasText(NOTE))
         clickDescription("Close")
         clickDescription("Back")
         openTheFirstChapter()
@@ -101,7 +100,12 @@ internal class NativeVerseNoteFlowUiTest {
     }
 
     private fun ComposeUiTest.openTheFirstChapter() {
-        click(hasText("Genesis 1") and hasClickAction())
+        click(
+            dayChapterRow(
+                book = "Genesis",
+                chapter = 1,
+            ),
+        )
         awaitText(VERSE)
     }
 

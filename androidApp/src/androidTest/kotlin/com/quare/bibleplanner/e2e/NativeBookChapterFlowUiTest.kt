@@ -2,9 +2,6 @@ package com.quare.bibleplanner.e2e
 
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasAnyChild
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -38,7 +35,7 @@ internal class NativeBookChapterFlowUiTest {
             readAChapterFromTheBooksTab()
 
             // Then
-            awaitNode(bookProgress(readChapters = 1))
+            awaitNode(bookReadCount(readChapters = 1))
         }
 
     @Test
@@ -51,21 +48,18 @@ internal class NativeBookChapterFlowUiTest {
             readAChapterFromTheBooksTab()
 
             // Then
-            awaitNode(bookProgress(readChapters = 1))
+            awaitNode(bookReadCount(readChapters = 1))
         }
 
     private fun ComposeUiTest.readAChapterFromTheBooksTab() {
         clickText("Books")
         clickText("Genesis")
-        awaitNode(bookProgress(readChapters = 0))
+        awaitNode(bookReadCount(readChapters = 0))
         click(hasText("3") and hasClickAction())
         awaitText("WEB Gn 3:1")
         clickText("Mark as Read")
         clickDescription("Back")
     }
-
-    private fun bookProgress(readChapters: Int): SemanticsMatcher =
-        hasText("$readChapters") and hasAnyAncestor(hasAnyChild(hasText("Reading Progress")))
 
     private suspend fun ComposeUiTest.prepareScenario(window: E2eWindow) {
         with(app) {
