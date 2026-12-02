@@ -26,7 +26,8 @@
 # runs `help` and passes without a test. Add -m to see the tasks without running them.
 #
 # The task names end in AndroidDeviceTest on purpose: build-logic raises the minSdk of these
-# modules only in a build that asks for such a task (see ComposeUiTests.kt).
+# modules only in a build that asks for such a task (see ComposeUiTests.kt). :androidApp's end in
+# AndroidTest for the same reason (see its build.gradle.kts).
 
 set -euo pipefail
 

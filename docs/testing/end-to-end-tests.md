@@ -102,8 +102,8 @@ of `:shared`'s, `Native*FlowUiTest`, with its own matchers; `:shared`'s device f
 flow has its native copy. So far: `NativePlanReadingFlowUiTest`.
 
 The test names are backticked sentences, which D8 dexes only from API 30 on, so a build that asks
-for an `*AndroidTest` task raises `:androidApp`'s minSdk to 30, as build-logic does for the shared
-modules' device tests.
+for one of `:androidApp`'s `*AndroidTest` tasks raises its minSdk to 30, as build-logic does for the
+shared modules' device tests. Another module's task, such as the benchmarks', leaves it alone.
 
 ```bash
 ./gradlew :androidApp:connectedDebugAndroidTest
