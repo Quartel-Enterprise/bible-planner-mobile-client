@@ -6,7 +6,7 @@ import com.quare.bibleplanner.core.provider.analytics.domain.service.AnalyticsSe
  * Why: the web doesn't ship Firebase, and the Mac app only configures it when its build has a GoogleService-Info.plist,
  * so their events go nowhere otherwise.
  */
-class SilentAnalyticsService : AnalyticsService {
+object SilentAnalyticsService : AnalyticsService {
     override fun setUserProperty(
         name: String,
         value: String?,

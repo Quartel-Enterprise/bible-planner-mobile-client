@@ -46,7 +46,7 @@ fun initializeKoinForMacos(
             createAppleReviewModule(reviewRequester),
             module {
                 single<CrashReporter> { crashReporter ?: DisabledCrashReporter }
-                single<AnalyticsService> { analyticsService ?: SilentAnalyticsService() }
+                single<AnalyticsService> { analyticsService ?: SilentAnalyticsService }
             },
         ),
         databaseBuilder = ::getDatabaseBuilder,

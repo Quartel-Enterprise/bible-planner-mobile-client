@@ -1,3 +1,4 @@
+import FirebaseAnalytics
 import FirebaseCore
 import Shared
 import SwiftUI
@@ -32,6 +33,8 @@ struct MacApp: App {
     private static func configureFirebase() -> Bool {
         guard Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil else { return false }
         FirebaseApp.configure()
+        // So reports can tell Mac users apart from iOS ones, under the property the desktop app sends as "desktop".
+        Analytics.setUserProperty("macos", forName: "platform")
         return true
     }
 

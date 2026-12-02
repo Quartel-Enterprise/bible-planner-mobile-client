@@ -39,24 +39,20 @@ kotlin {
         }
 
         // Why: Firebase has no JVM SDK, so the desktop app sends GA4 events through the Measurement Protocol.
-        val measurementProtocolMain = create("measurementProtocolMain") {
-            dependsOn(commonMain.get())
-            dependencies {
-                implementation(libs.ktor.client.core)
-                implementation(libs.kermit)
-                implementation(projects.core.utils)
-            }
+        jvmMain.dependencies {
+            implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.cio)
+            implementation(libs.kermit)
+            implementation(projects.core.utils)
         }
 
-        jvmMain {
-            dependsOn(measurementProtocolMain)
-            dependencies {
-                implementation(libs.ktor.client.cio)
-            }
+        // Why: the iOS and Mac apps both hand Koin their Swift Firebase analytics service.
+        val appleMain = maybeCreate("appleMain").apply {
+            dependsOn(commonMain.get())
         }
 
         macosMain {
-            dependsOn(commonMain.get())
+            dependsOn(appleMain)
         }
 
         macosArm64Main {
@@ -64,7 +60,7 @@ kotlin {
         }
 
         iosMain {
-            dependsOn(commonMain.get())
+            dependsOn(appleMain)
         }
 
         iosArm64Main {
