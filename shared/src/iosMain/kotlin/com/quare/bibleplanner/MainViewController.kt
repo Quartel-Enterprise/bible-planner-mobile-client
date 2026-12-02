@@ -16,7 +16,6 @@ import com.quare.bibleplanner.core.provider.crashlytics.configure
 import com.quare.bibleplanner.core.provider.crashlytics.domain.service.CrashReporter
 import com.quare.bibleplanner.core.provider.language.di.appleLanguageProviderModule
 import com.quare.bibleplanner.core.provider.language.di.languageProviderModule
-import com.quare.bibleplanner.core.provider.platform.domain.usecase.RequestInAppReview
 import com.quare.bibleplanner.core.provider.room.db.getDatabaseBuilder
 import com.quare.bibleplanner.core.remoteconfig.domain.service.RemoteConfigDataSource
 import com.quare.bibleplanner.di.initializeKoin
@@ -30,14 +29,14 @@ import com.quare.bibleplanner.nativeui.IosNativeTabContentProvider
 import com.quare.bibleplanner.nativeui.NativeScreenFactory
 import com.quare.bibleplanner.notification.IosBibleVersionDownloadNotifier
 import com.quare.bibleplanner.notification.IosDownloadLiveActivity
-import com.quare.bibleplanner.review.IosReviewRequester
+import com.quare.bibleplanner.review.AppleReviewRequester
+import com.quare.bibleplanner.review.createAppleReviewModule
 import com.quare.bibleplanner.worker.IosBibleVersionDownloaderFacade
 import com.quare.bibleplanner.worker.IosDownloadBackgroundTask
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -55,7 +54,7 @@ fun initializeKoinForIos(
     analyticsService: AnalyticsService,
     crashReporter: CrashReporter,
     downloadLiveActivity: IosDownloadLiveActivity,
-    reviewRequester: IosReviewRequester,
+    reviewRequester: AppleReviewRequester,
     rewardedAdDataSource: RewardedAdDataSource,
     adsConsentDataSource: AdsConsentDataSource,
     nativeScreenFactory: NativeScreenFactory,
@@ -68,6 +67,7 @@ fun initializeKoinForIos(
                 appleLanguageProviderModule,
                 iosLoginModule,
                 languageProviderModule,
+                createAppleReviewModule(reviewRequester),
                 module {
                     single { getDatabaseBuilder() }
                     single { remoteConfigService }
@@ -79,11 +79,6 @@ fun initializeKoinForIos(
                     single<NativeEntryProvider> { IosNativeEntryProvider(nativeScreenFactory) }
                     single<NativeTabContentProvider> { IosNativeTabContentProvider(nativeScreenFactory) }
                     single<NativeDayStudyBackgroundOverlay> { IosDayStudyBackgroundOverlay(nativeScreenFactory) }
-                    factory<RequestInAppReview> {
-                        RequestInAppReview {
-                            withContext(Dispatchers.Main) { reviewRequester.requestReview() }
-                        }
-                    }
                     singleOf(::IosBibleVersionDownloadNotifier).bind<BibleVersionDownloadNotifier>()
                     singleOf(::InProcessBibleVersionDownloader)
                     singleOf(::InProcessBibleVersionDownloaderFacade)
@@ -106,7 +101,7 @@ fun MainViewController(
     analyticsService: AnalyticsService,
     crashReporter: CrashReporter,
     downloadLiveActivity: IosDownloadLiveActivity,
-    reviewRequester: IosReviewRequester,
+    reviewRequester: AppleReviewRequester,
     rewardedAdDataSource: RewardedAdDataSource,
     adsConsentDataSource: AdsConsentDataSource,
     nativeScreenFactory: NativeScreenFactory,

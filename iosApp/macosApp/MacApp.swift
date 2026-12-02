@@ -3,8 +3,8 @@ import SwiftUI
 import UserNotifications
 
 /// The native Mac app: the iOS app's SwiftUI screens and root, over the Shared framework built for macOS. Firebase,
-/// AdMob, StoreKit's review prompt and the Apple and Google sign-in have no Mac version yet: Kotlin binds its desktop
-/// fallbacks for them (`initializeKoinForMacos`), and the screens hide what can't work here.
+/// AdMob and the Apple and Google sign-in have no Mac version yet: Kotlin binds its desktop fallbacks for them
+/// (`initializeKoinForMacos`), and the screens hide what can't work here.
 @main
 struct MacApp: App {
     private let nativeScreenFactory: SwiftUINativeScreenFactory
@@ -13,7 +13,7 @@ struct MacApp: App {
 
     init() {
         // Before any window, so the screens find their ViewModels.
-        MacosKoinKt.initializeKoinForMacos()
+        MacosKoinKt.initializeKoinForMacos(reviewRequester: StoreKitReviewRequester())
         nativeScreenFactory = SwiftUINativeScreenFactory()
         // A download's notification shows while the app is in front too, and a tap opens the Bible versions.
         UNUserNotificationCenter.current().delegate = NotificationDelegate.shared

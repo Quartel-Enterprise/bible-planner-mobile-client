@@ -1,5 +1,5 @@
 package com.quare.bibleplanner.review
 
-fun interface IosReviewRequester {
+fun interface AppleReviewRequester {
     fun requestReview(): Boolean
 }

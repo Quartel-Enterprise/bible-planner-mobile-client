@@ -96,7 +96,6 @@
 				Services/Analytics/IosAnalyticsService.swift,
 				Services/Crashlytics/IosCrashReporter.swift,
 				Services/RemoteConfig/iOSRemoteConfigService.swift,
-				Services/Review/StoreKitReviewRequester.swift,
 				iOSApp.swift,
 				iosApp.entitlements,
 			);

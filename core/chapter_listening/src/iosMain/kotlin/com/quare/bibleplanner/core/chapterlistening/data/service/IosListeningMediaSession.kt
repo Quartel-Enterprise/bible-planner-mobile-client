@@ -27,34 +27,21 @@ import platform.Foundation.NSNotification
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSNumber
 import platform.Foundation.NSOperationQueue
-import platform.MediaPlayer.MPMediaItemPropertyAlbumTitle
-import platform.MediaPlayer.MPMediaItemPropertyArtist
-import platform.MediaPlayer.MPMediaItemPropertyPlaybackDuration
-import platform.MediaPlayer.MPMediaItemPropertyTitle
-import platform.MediaPlayer.MPNowPlayingInfoCenter
-import platform.MediaPlayer.MPNowPlayingInfoPropertyElapsedPlaybackTime
-import platform.MediaPlayer.MPNowPlayingInfoPropertyPlaybackRate
-import platform.MediaPlayer.MPRemoteCommand
-import platform.MediaPlayer.MPRemoteCommandCenter
-import platform.MediaPlayer.MPRemoteCommandHandlerStatusSuccess
 import platform.UIKit.UIApplication
 import platform.UIKit.UIBackgroundTaskIdentifier
 import platform.UIKit.UIBackgroundTaskInvalid
 import platform.darwin.NSObjectProtocol
-import kotlin.time.DurationUnit
 
 @OptIn(ExperimentalForeignApi::class)
 internal class IosListeningMediaSession : ListeningMediaSession {
-    private val commandChannel = Channel<ListeningRemoteCommand>(Channel.UNLIMITED)
-    override val commands: Flow<ListeningRemoteCommand> = commandChannel.receiveAsFlow()
+    private val nowPlayingControls = NowPlayingControls()
+    override val commands: Flow<ListeningRemoteCommand> = nowPlayingControls.commands
 
     private val interruptionChannel = Channel<AudioInterruptionModel>(Channel.UNLIMITED)
     override val interruptions: Flow<AudioInterruptionModel> = interruptionChannel.receiveAsFlow()
 
-    private val commandTargets = mutableListOf<Pair<MPRemoteCommand, Any>>()
     private val observers = mutableListOf<NSObjectProtocol>()
     private var isActive = false
-    private var isPlaying = false
 
     /*
      * Why: iOS suspends a background app once nothing plays, so while the next chapter is generated and
@@ -76,7 +63,7 @@ internal class IosListeningMediaSession : ListeningMediaSession {
             return false
         }
         if (!isActive) {
-            registerRemoteCommands()
+            nowPlayingControls.registerCommands()
             observeAudioSession(audioSession)
             isActive = true
         }
@@ -84,37 +71,17 @@ internal class IosListeningMediaSession : ListeningMediaSession {
     }
 
     override fun update(nowPlaying: NowPlayingModel) {
-        isPlaying = nowPlaying.isPlaying
         if (nowPlaying.isPlaying && !nowPlaying.isAudioLoaded) beginLoadingTask() else endLoadingTask()
-        MPNowPlayingInfoCenter.defaultCenter().nowPlayingInfo = mapOf<Any?, Any?>(
-            MPMediaItemPropertyTitle to
-                (
-                    nowPlaying.verseNumber?.let { number -> "${nowPlaying.chapterTitle}:$number" }
-                        ?: nowPlaying.chapterTitle
-                ),
-            MPMediaItemPropertyArtist to nowPlaying.subtitle,
-            MPMediaItemPropertyAlbumTitle to nowPlaying.chapterTitle,
-            MPMediaItemPropertyPlaybackDuration to NSNumber(nowPlaying.time.total.toDouble(DurationUnit.SECONDS)),
-            MPNowPlayingInfoPropertyElapsedPlaybackTime to
-                NSNumber(nowPlaying.time.elapsed.toDouble(DurationUnit.SECONDS)),
-            // Why: while the chapter loads nothing plays, so the lock screen must not move its time forward.
-            MPNowPlayingInfoPropertyPlaybackRate to
-                NSNumber(if (nowPlaying.isPlaying && nowPlaying.isAudioLoaded) 1.0 else 0.0),
-        )
+        nowPlayingControls.update(nowPlaying)
     }
 
     override fun deactivate() {
         endLoadingTask()
         if (!isActive) return
         isActive = false
-        commandTargets.forEach { (command, target) ->
-            command.removeTarget(target)
-            command.enabled = false
-        }
-        commandTargets.clear()
+        nowPlayingControls.clear()
         observers.forEach(NSNotificationCenter.defaultCenter::removeObserver)
         observers.clear()
-        MPNowPlayingInfoCenter.defaultCenter().nowPlayingInfo = null
         AVAudioSession.sharedInstance().setActive(
             active = false,
             withOptions = AVAudioSessionSetActiveOptionNotifyOthersOnDeactivation,
@@ -134,29 +101,6 @@ internal class IosListeningMediaSession : ListeningMediaSession {
         if (loadingTask == UIBackgroundTaskInvalid) return
         UIApplication.sharedApplication.endBackgroundTask(loadingTask)
         loadingTask = UIBackgroundTaskInvalid
-    }
-
-    private fun registerRemoteCommands() {
-        val center = MPRemoteCommandCenter.sharedCommandCenter()
-        addTarget(center.playCommand) { ListeningRemoteCommand.Play }
-        addTarget(center.pauseCommand) { ListeningRemoteCommand.Pause }
-        addTarget(center.togglePlayPauseCommand) {
-            if (isPlaying) ListeningRemoteCommand.Pause else ListeningRemoteCommand.Play
-        }
-        addTarget(center.nextTrackCommand) { ListeningRemoteCommand.NextVerse }
-        addTarget(center.previousTrackCommand) { ListeningRemoteCommand.PreviousVerse }
-    }
-
-    private fun addTarget(
-        command: MPRemoteCommand,
-        createCommand: () -> ListeningRemoteCommand,
-    ) {
-        command.enabled = true
-        val target = command.addTargetWithHandler { _ ->
-            commandChannel.trySend(createCommand())
-            MPRemoteCommandHandlerStatusSuccess
-        }
-        commandTargets += command to target
     }
 
     private fun observeAudioSession(audioSession: AVAudioSession) {
