@@ -9,6 +9,10 @@ plugins {
     alias(libs.plugins.bibleplanner.kotlin.composeMultiplatform)
 }
 
+// Why: the SwiftUI store screenshots render fixed states built in Kotlin. Only the Xcode Debug build passes this, so
+// the fixtures never reach a release framework. See docs/store-listing-screenshots.md.
+val exportsScreenshotFixtures = providers.gradleProperty("bibleplanner.screenshotFixtures").orNull == "true"
+
 kotlin {
     val androidSdkVersions = getAndroidSdkVersions()
     android {
@@ -91,6 +95,9 @@ kotlin {
             export(projects.feature.chat)
             export(projects.feature.deleteNotes)
             export(projects.feature.deleteVersion)
+            if (exportsScreenshotFixtures) {
+                export(projects.shared.screenshotFixtures)
+            }
         }
     }
 
@@ -131,6 +138,9 @@ kotlin {
         }
 
         appleMain.dependencies {
+            if (exportsScreenshotFixtures) {
+                api(projects.shared.screenshotFixtures)
+            }
             implementation(libs.androidx.sqlite.bundled)
             implementation(libs.quare.loadable)
 

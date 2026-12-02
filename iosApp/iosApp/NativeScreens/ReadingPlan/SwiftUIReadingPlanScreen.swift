@@ -2,9 +2,16 @@ import Observation
 import Shared
 import SwiftUI
 
+/// What `ReadingPlanView` reads and sends: the live ViewModel's model in the app, a fixed state in the store screenshots.
+protocol ReadingPlanModel: AnyObject {
+    var state: (any ReadingPlanUiState)? { get }
+    var isShowingNoProgressAlert: Bool { get set }
+    func send(_ event: ReadingPlanUiEvent)
+}
+
 /// Keeps the reading plan's ViewModel for the screen's lifetime and follows its state and actions.
 @Observable
-final class ReadingPlanScreenModel {
+final class ReadingPlanScreenModel: ReadingPlanModel {
     private(set) var state: (any ReadingPlanUiState)? = nil
     var isShowingNoProgressAlert = false
 

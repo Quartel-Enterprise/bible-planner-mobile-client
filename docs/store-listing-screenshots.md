@@ -100,6 +100,40 @@ Things that bite, on the iOS side:
 - **The capture sizes live in `AppleScreenshotSlot`.** They must match the frame's screen in the
   store-screenshots library, or the PNG is stretched to fit it. Check them after a library upgrade.
 
+## SwiftUI captures (in progress)
+
+The iOS app now draws its SwiftUI screens, so the captures above, which render the shared Compose content, no
+longer show what iOS users see. Their replacement renders the SwiftUI screen itself on a fixed Kotlin state.
+So far it only covers the reading plan, and nothing reads its output yet: the Compose captures still feed the
+frames.
+
+```
+shared/screenshot_fixtures/.../<Screen>ScreenshotFixtures.kt              # the fixed UiState, in Kotlin
+iosApp/iosApp/NativeScreens/Screenshots/SwiftUIScreenshotCapture.swift    # renders the screen at every slot
+iosApp/iosAppScreenshotTests/SwiftUIScreenshotTests.swift                 # runs the capture, checks the sizes
+```
+
+1. **The fixture.** `:shared:screenshot_fixtures` builds the state the screen shows, with the same types the
+   ViewModel emits. `:shared` exports it into the `Shared` framework only when Gradle gets
+   `-Pbibleplanner.screenshotFixtures=true`, which the iosApp target's `Compile Kotlin Framework` phase passes
+   in Debug alone, so a release build never ships it.
+2. **The model.** Each SwiftUI screen reads a protocol (`ReadingPlanModel`) instead of its ViewModel's screen
+   model, so the capture hands it a model frozen on the fixture that ignores every event.
+3. **The capture.** `SwiftUIScreenshotCapture`, compiled in Debug iOS builds only, puts the screen in a window
+   of the slot's size, with the slot's horizontal size class and the status bar's height left free at the top.
+   It draws the window's layer at the slot's scale, once per slot, locale and color scheme, and writes
+   `<dir>/<slot>/<locale>/<name>.png` with the Compose captures' slot names and file names. It doesn't use
+   `ImageRenderer`, because that renders SwiftUI alone and leaves the reading plan's `List`, a UIKit collection
+   view, blank.
+4. **The test.** The `iosAppScreenshotTests` unit-test target, hosted by the app, runs the capture. CI's
+   `xcode-build` job runs it and uploads the folder as `swiftui-screenshots` (see [CI](ci.md#ios-app-build)).
+   Locally:
+
+   ```bash
+   TEST_RUNNER_SWIFTUI_SCREENSHOTS_DIR=$PWD/build/swiftui-screenshots xcodebuild -project iosApp/iosApp.xcodeproj \
+     -scheme iosAppScreenshotTests -destination 'platform=iOS Simulator,name=iPhone 16' test
+   ```
+
 ## Play shots of a native screen
 
 A screen whose Play shots have moved to its native Android module keeps them in that module's unit

@@ -529,6 +529,12 @@ would merge and only fail the next release.
   2.5 minutes per job. Only this job saves the entry, on `main`; `macos-app` and pull requests restore
   it.
 
+- **SwiftUI store screenshots.** After the build, `xcode-build` runs the `iosAppScreenshotTests` scheme
+  (created from its target, like `iosApp`'s) on the first available iPhone simulator. The test renders the
+  SwiftUI screens on the fixed Kotlin states the Debug framework exports, at every App Store slot, and the job
+  uploads them as the `swiftui-screenshots` artifact. See
+  [SwiftUI captures](store-listing-screenshots.md#swiftui-captures-in-progress).
+
 The same workflow's `macos-app` job builds the native macOS app (the `macosApp` target, see
 [the macOS app](architecture/native-ui-migration.md#the-macos-app)), Debug and unsigned, which compiles the SwiftUI
 screens for the Mac and links the debug `Shared` framework for `macosArm64`. Before it, `./gradlew

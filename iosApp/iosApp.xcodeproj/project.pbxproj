@@ -36,6 +36,13 @@
 			remoteGlobalIDString = CBF3A7182F8B2E75008E92ED;
 			remoteInfo = BibleDownloadWidgetExtension;
 		};
+		EEE5C0000000000000000003 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8B42730B58F3367CF457C9F9 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 56840B38DE147884B99A2817;
+			remoteInfo = iosApp;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -58,6 +65,7 @@
 		CBF3A71B2F8B2E75008E92ED /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		CBF3A71D2F8B2E75008E92ED /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		DD3E0F000000000000000002 /* BiblePlanner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BiblePlanner.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		EEE5C0000000000000000001 /* iosAppScreenshotTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = iosAppScreenshotTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -94,6 +102,7 @@
 				Info.plist,
 				NativeScreens/NativeNotice.swift,
 				NativeScreens/NativeSheetPresenter.swift,
+				NativeScreens/Screenshots/SwiftUIScreenshotCapture.swift,
 				Services/Ads/IosAdsConsentDataSource.swift,
 				Services/Ads/IosRewardedAdDataSource.swift,
 				Services/RemoteConfig/iOSRemoteConfigService.swift,
@@ -144,6 +153,11 @@
 			path = macosApp;
 			sourceTree = "<group>";
 		};
+		EEE5C0000000000000000002 /* iosAppScreenshotTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = iosAppScreenshotTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -186,6 +200,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		EEE5C0000000000000000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -196,6 +217,7 @@
 				81EF5F9566A19BB28725937C /* iosApp */,
 				CBF3A71F2F8B2E75008E92ED /* BibleDownloadWidget */,
 				DD3E0F000000000000000003 /* macosApp */,
+				EEE5C0000000000000000002 /* iosAppScreenshotTests */,
 				CBF3A71A2F8B2E75008E92ED /* Frameworks */,
 				60DAEEE332E57B6736AFBE21 /* Products */,
 			);
@@ -207,6 +229,7 @@
 				7EDE84642348A1E60E5BAA36 /* BiblePlanner.app */,
 				CBF3A7192F8B2E75008E92ED /* BibleDownloadWidgetExtension.appex */,
 				DD3E0F000000000000000002 /* BiblePlanner.app */,
+				EEE5C0000000000000000001 /* iosAppScreenshotTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -312,6 +335,29 @@
 			productReference = DD3E0F000000000000000002 /* BiblePlanner.app */;
 			productType = "com.apple.product-type.application";
 		};
+		EEE5C0000000000000000008 /* iosAppScreenshotTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EEE5C000000000000000000B /* Build configuration list for PBXNativeTarget "iosAppScreenshotTests" */;
+			buildPhases = (
+				EEE5C0000000000000000005 /* Sources */,
+				EEE5C0000000000000000006 /* Frameworks */,
+				EEE5C0000000000000000007 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				EEE5C0000000000000000004 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				EEE5C0000000000000000002 /* iosAppScreenshotTests */,
+			);
+			name = iosAppScreenshotTests;
+			packageProductDependencies = (
+			);
+			productName = iosAppScreenshotTests;
+			productReference = EEE5C0000000000000000001 /* iosAppScreenshotTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -330,6 +376,10 @@
 					};
 					DD3E0F000000000000000001 = {
 						CreatedOnToolsVersion = 26.4;
+					};
+					EEE5C0000000000000000008 = {
+						CreatedOnToolsVersion = 26.4;
+						TestTargetID = 56840B38DE147884B99A2817;
 					};
 				};
 			};
@@ -358,6 +408,7 @@
 				56840B38DE147884B99A2817 /* iosApp */,
 				CBF3A7182F8B2E75008E92ED /* BibleDownloadWidgetExtension */,
 				DD3E0F000000000000000001 /* macosApp */,
+				EEE5C0000000000000000008 /* iosAppScreenshotTests */,
 			);
 		};
 /* End PBXProject section */
@@ -384,6 +435,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		EEE5C0000000000000000007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
@@ -404,7 +462,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
+			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/..\"\n# Why: the Debug framework also exports the store screenshot fixtures (docs/store-listing-screenshots.md); a release build never ships them.\nif [ \"$CONFIGURATION\" = \"Debug\" ]; then\n  ./gradlew :shared:embedAndSignAppleFrameworkForXcode -Pbibleplanner.screenshotFixtures=true\nelse\n  ./gradlew :shared:embedAndSignAppleFrameworkForXcode\nfi\n";
 		};
 		D5C0A11C0000000000000001 /* Upload Crashlytics dSYMs */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -489,6 +547,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		EEE5C0000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -496,6 +561,11 @@
 			isa = PBXTargetDependency;
 			target = CBF3A7182F8B2E75008E92ED /* BibleDownloadWidgetExtension */;
 			targetProxy = CBF3A72D2F8B2E76008E92ED /* PBXContainerItemProxy */;
+		};
+		EEE5C0000000000000000004 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 56840B38DE147884B99A2817 /* iosApp */;
+			targetProxy = EEE5C0000000000000000003 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -817,6 +887,38 @@
 			};
 			name = Release;
 		};
+		EEE5C0000000000000000009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = TTV2A365LG;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.quare.bibleplanner.screenshottests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BiblePlanner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BiblePlanner";
+			};
+			name = Debug;
+		};
+		EEE5C000000000000000000A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = TTV2A365LG;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.quare.bibleplanner.screenshottests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BiblePlanner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BiblePlanner";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -852,6 +954,15 @@
 			buildConfigurations = (
 				DD3E0F000000000000000009 /* Debug */,
 				DD3E0F00000000000000000A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EEE5C000000000000000000B /* Build configuration list for PBXNativeTarget "iosAppScreenshotTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EEE5C0000000000000000009 /* Debug */,
+				EEE5C000000000000000000A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

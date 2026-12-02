@@ -184,6 +184,37 @@ jobs:
           ARCHS=arm64
           build
 
+      # The SwiftUI store screenshots: the iosAppScreenshotTests target renders the SwiftUI screens on the fixed Kotlin
+      # states the Debug framework exports, at every App Store slot, so a screen that no longer renders its fixture
+      # fails here. Any available iPhone simulator works: the slots set their own size, scale and size class. Like the
+      # iosApp one, the scheme is created from the target. See docs/store-listing-screenshots.md.
+      - name: Render the SwiftUI store screenshots
+        env:
+          # xcodebuild hands TEST_RUNNER_-prefixed variables to the test process without the prefix.
+          TEST_RUNNER_SWIFTUI_SCREENSHOTS_DIR: ${{ github.workspace }}/build/swiftui-screenshots
+        run: |
+          udid="$(xcrun simctl list devices available --json \
+            | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))][0].udid')"
+          echo "Simulator: $udid"
+          xcodebuild \
+            -project iosApp/iosApp.xcodeproj \
+            -scheme iosAppScreenshotTests \
+            -configuration Debug \
+            -destination "id=$udid" \
+            -derivedDataPath iosApp/build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            ARCHS=arm64 \
+            test
+
+      - name: Upload the SwiftUI store screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: swiftui-screenshots
+          path: build/swiftui-screenshots
+          if-no-files-found: warn
+
   # The native macOS app (the macosApp target of iosApp/iosApp.xcodeproj), which compiles the iOS app's SwiftUI screens
   # for the Mac and links the macOS framework. First every module's main sources compile for macosArm64, so do
   # :shared's tests (its macosTest actual), so a macOS actual that is missing or no longer compiles fails here with

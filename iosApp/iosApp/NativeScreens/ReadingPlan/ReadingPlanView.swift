@@ -3,13 +3,13 @@ import SwiftUI
 
 /// The Plans tab: the plan order, today's reading, the plan's progress and its weeks.
 struct ReadingPlanView: View {
-    let model: ReadingPlanScreenModel
+    let model: any ReadingPlanModel
     @State private var localization = NativeLocalization.current()
     @State private var bookNames: [String: String] = [:]
 
     var body: some View {
         let strings = ReadingPlanText(localization: localization, bookNames: bookNames)
-        ReadingPlanContent(state: model.state, strings: strings, onEvent: model.send)
+        ReadingPlanContent(state: model.state, strings: strings, onEvent: { model.send($0) })
             .navigationTitle(strings.text("title"))
             .alert(Text(strings.text("no_progress_to_delete")), isPresented: noProgressAlertBinding) {}
             .environment(\.locale, localization.locale)
