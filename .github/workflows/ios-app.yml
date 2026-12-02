@@ -51,11 +51,14 @@ on:
 permissions:
   contents: read
 
-# A new push to a pull request cancels the run of the previous one. On main every commit has a group
-# of its own and always finishes: a cancelled run saves no Gradle cache.
+# A new push to a pull request cancels the run of the previous one. On main a run is never cancelled,
+# since a cancelled run saves no Gradle cache, but runs wait for each other: while one runs, a newer
+# push replaces the one still waiting, so a burst of merges runs the first and the last commit only.
+# A run of a commit the next run covers anyway takes macOS runners from pull requests and saves
+# entries that push used ones out of the cache budget. See docs/ci.md, "Concurrency on main".
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Waits for the opening review on the commit a pull request opened with, or was marked ready for
@@ -141,7 +144,8 @@ jobs:
           EOF
 
       # No shared scheme is committed: xcodebuild creates the iosApp one from the target, as it does
-      # for fastlane's build in release.yml.
+      # for fastlane's build in release.yml. COMPILER_INDEX_STORE_ENABLE=NO skips the index store that
+      # every Swift and Clang compile writes for Xcode's code navigation, which nothing reads here.
       - name: Build the app for the iOS simulator
         run: >-
           xcodebuild
@@ -151,6 +155,7 @@ jobs:
           -sdk iphonesimulator
           -destination 'generic/platform=iOS Simulator'
           CODE_SIGNING_ALLOWED=NO
+          COMPILER_INDEX_STORE_ENABLE=NO
           ARCHS=arm64
           build
 
