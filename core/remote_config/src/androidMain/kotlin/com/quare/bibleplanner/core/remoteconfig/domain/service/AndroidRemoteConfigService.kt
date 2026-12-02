@@ -4,13 +4,12 @@ import co.touchlab.kermit.Logger
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigValue
 import com.google.firebase.remoteconfig.remoteConfigSettings
-import kotlinx.coroutines.CompletableDeferred
 
 internal class AndroidRemoteConfigService(
     private val firebaseRemoteConfig: FirebaseRemoteConfig,
     isDebugBuild: Boolean,
 ) : RemoteConfigDataSource {
-    private val isInitialized = CompletableDeferred<Unit>()
+    private val firstFetch = FirstFetchGate()
 
     init {
         firebaseRemoteConfig
@@ -38,7 +37,7 @@ internal class AndroidRemoteConfigService(
                                     "to its in-app default until the next successful fetch",
                             )
                         }
-                        isInitialized.complete(Unit)
+                        firstFetch.completeFirstFetch()
                     }
             }
     }
@@ -63,18 +62,24 @@ internal class AndroidRemoteConfigService(
     }
 
     private suspend fun <T> getWithAwait(call: FirebaseRemoteConfig.() -> T): T {
-        isInitialized.await()
+        firstFetch.awaitFirstFetch()
         return call(firebaseRemoteConfig)
     }
 
     override fun addConfigUpdateListener(onUpdate: () -> Unit): Cancellable {
+        // Why: a lambda of its own, so cancelling removes this registration even if onUpdate is registered twice.
+        val firstFetchListener = { onUpdate() }
+        firstFetch.addListener(firstFetchListener)
         val registration = firebaseRemoteConfig.addOnConfigUpdateListener(
             RemoteConfigUpdateListener(
                 firebaseRemoteConfig = firebaseRemoteConfig,
                 onConfigUpdated = onUpdate,
             ),
         )
-        return Cancellable(registration::remove)
+        return Cancellable {
+            registration.remove()
+            firstFetch.removeListener(firstFetchListener)
+        }
     }
 
     companion object {
