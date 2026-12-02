@@ -22,7 +22,7 @@ import com.quare.bibleplanner.di.initializeKoin
 import com.quare.bibleplanner.feature.applanguage.di.appleAppLanguageModule
 import com.quare.bibleplanner.feature.bibleversion.domain.InProcessBibleVersionDownloader
 import com.quare.bibleplanner.feature.bibleversion.domain.InProcessBibleVersionDownloaderFacade
-import com.quare.bibleplanner.feature.login.di.iosLoginModule
+import com.quare.bibleplanner.feature.login.di.appleLoginModule
 import com.quare.bibleplanner.nativeui.IosDayStudyBackgroundOverlay
 import com.quare.bibleplanner.nativeui.IosNativeEntryProvider
 import com.quare.bibleplanner.nativeui.IosNativeTabContentProvider
@@ -65,7 +65,7 @@ fun initializeKoinForIos(
             platformModules = listOf(
                 appleAppLanguageModule,
                 appleLanguageProviderModule,
-                iosLoginModule,
+                appleLoginModule,
                 languageProviderModule,
                 createAppleReviewModule(reviewRequester),
                 module {

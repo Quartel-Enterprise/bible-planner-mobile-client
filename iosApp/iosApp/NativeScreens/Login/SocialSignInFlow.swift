@@ -3,7 +3,11 @@ import CryptoKit
 import Foundation
 import GoogleSignIn
 import Shared
+#if os(iOS)
 import UIKit
+#else
+import AppKit
+#endif
 
 /// Gets an ID token from Sign in with Apple or Google Sign-In, then has supabase sign in with it through Kotlin.
 enum SocialSignInFlow {
@@ -49,7 +53,7 @@ enum SocialSignInFlow {
     /// Sign-In puts one of its own in the token, which supabase can't check, so it gets the hash of ours, as Apple does.
     @MainActor
     private static func googleToken() async throws -> (idToken: String, accessToken: String, rawNonce: String) {
-        guard let presenter = topViewController() else { throw SocialSignInError.noPresenter }
+        guard let presenter = signInPresenter() else { throw SocialSignInError.noPresenter }
         let rawNonce = SignInNonce.random()
         let result = try await GIDSignIn.sharedInstance.signIn(
             withPresenting: presenter,
@@ -61,6 +65,34 @@ enum SocialSignInFlow {
         return (idToken, result.user.accessToken.tokenString, rawNonce)
     }
 }
+
+#if os(iOS)
+/// What Google Sign-In presents from: the screen on top.
+@MainActor
+private func signInPresenter() -> UIViewController? {
+    topViewController()
+}
+
+/// The window Sign in with Apple shows over.
+@MainActor
+private func signInAnchor() -> ASPresentationAnchor? {
+    topViewController()?.view.window
+}
+#else
+/// What Google Sign-In presents from on the Mac: the login sheet's window, the key one while it shows, or a visible
+/// one while the app is in the background, so a sign-in never waits on a window nobody sees.
+@MainActor
+private func signInPresenter() -> NSWindow? {
+    let application = NSApplication.shared
+    return application.keyWindow ?? application.mainWindow ?? application.windows.first { $0.isVisible }
+}
+
+/// The window Sign in with Apple shows over.
+@MainActor
+private func signInAnchor() -> ASPresentationAnchor? {
+    signInPresenter()
+}
+#endif
 
 /// The token carries the SHA-256 hash of the nonce, and supabase hashes the raw one to compare them.
 private enum SignInNonce {
@@ -133,10 +165,10 @@ private final class AppleSignInRequest: NSObject, ASAuthorizationControllerDeleg
         resume(with: .failure(error))
     }
 
-    /// The system asks on the main thread, so the main actor's `topViewController` is safe to call here.
+    /// The system asks on the main thread, so the main actor's window lookup is safe to call here.
     func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
         MainActor.assumeIsolated {
-            topViewController()?.view.window ?? ASPresentationAnchor()
+            signInAnchor() ?? ASPresentationAnchor()
         }
     }
 

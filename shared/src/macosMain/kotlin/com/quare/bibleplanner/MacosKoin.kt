@@ -6,7 +6,7 @@ import com.quare.bibleplanner.core.provider.language.di.languageProviderModule
 import com.quare.bibleplanner.core.provider.room.db.getDatabaseBuilder
 import com.quare.bibleplanner.di.initializeInProcessKoin
 import com.quare.bibleplanner.feature.applanguage.di.appleAppLanguageModule
-import com.quare.bibleplanner.feature.login.di.macosLoginModule
+import com.quare.bibleplanner.feature.login.di.appleLoginModule
 import com.quare.bibleplanner.notification.MacosBibleVersionDownloadNotifier
 import com.quare.bibleplanner.review.AppleReviewRequester
 import com.quare.bibleplanner.review.createAppleReviewModule
@@ -28,7 +28,7 @@ fun initializeKoinForMacos(reviewRequester: AppleReviewRequester) {
         platformModules = listOf(
             appleAppLanguageModule,
             appleLanguageProviderModule,
-            macosLoginModule,
+            appleLoginModule,
             languageProviderModule,
             createAppleReviewModule(reviewRequester),
         ),

@@ -2,9 +2,9 @@ import Shared
 import SwiftUI
 import UserNotifications
 
-/// The native Mac app: the iOS app's SwiftUI screens and root, over the Shared framework built for macOS. Firebase,
-/// AdMob and the Apple and Google sign-in have no Mac version yet: Kotlin binds its desktop fallbacks for them
-/// (`initializeKoinForMacos`), and the screens hide what can't work here.
+/// The native Mac app: the iOS app's SwiftUI screens and root, over the Shared framework built for macOS. Firebase and
+/// AdMob have no Mac version yet: Kotlin binds its desktop fallbacks for them (`initializeKoinForMacos`), and the
+/// screens hide what can't work here.
 @main
 struct MacApp: App {
     private let nativeScreenFactory: SwiftUINativeScreenFactory
