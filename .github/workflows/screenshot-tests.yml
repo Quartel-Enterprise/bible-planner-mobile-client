@@ -3,68 +3,54 @@ name: screenshot-tests
 # The reference images are rendered on Linux, so they are verified here and never on a developer's
 # machine: the same screen comes out a few pixels different on macOS. record-screenshots records
 # them. See docs/testing/screenshot-tests.md.
+# The screenshot tests are too slow and too exposed to infrastructure failures to hold every pull
+# request, so they run off the pull request path: every night on main, from the Actions tab, and on
+# a pull request labeled run-ui-tests. The label stays on, and every push to a labeled pull request
+# runs them on its merge commit; the jobs of an unlabeled one are skipped. A label added to a pull
+# request starts no run here, since a skipped run of each other label would stand in for these
+# checks: run-ui-tests.yml dispatches this workflow for the head the label was added on, with the
+# pull request's number, and the jobs check out its merge commit. See docs/ci.md, "Tests off the
+# pull request path".
 on:
   pull_request:
-    # The defaults, plus a draft marked ready, which ai-review reviews then (see review-gate below).
     types:
       - opened
       - synchronize
       - reopened
       - ready_for_review
-    paths-ignore:
-      - '**/*.md'
-      - 'docs/**'
-      - '.claude/**'
-      - 'store_listings/**'
-      - 'fastlane/**'
-  push:
-    branches:
-      - main
-    paths-ignore:
-      - '**/*.md'
-      - 'docs/**'
-      - '.claude/**'
-      - 'store_listings/**'
-      - 'fastlane/**'
+  schedule:
+    # 06:00 UTC, 03:00 in Brasília.
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: 'Pull request whose merge commit to test (run-ui-tests sets it); empty tests the branch'
+        type: string
+        default: ''
 
 permissions:
   contents: read
 
-# A new push to a pull request cancels the run of the previous one. On main a run always finishes, since
-# pull requests restore main's Gradle cache and a cancelled run saves none, but a newer push replaces the
-# run still waiting. A re-run on main gets a group of its own, so it never replaces the newest push.
-# See docs/ci.md, "Concurrency on main".
+# One run per pull request, or per branch. A newer run cancels the one in progress, except on main:
+# there a run always finishes, since pull requests restore main's Gradle cache and a cancelled run
+# saves none, and a newer run replaces the one still waiting. A re-run gets a group of its own, so it
+# never replaces the newest run. See docs/ci.md, "Concurrency on main".
 concurrency:
   group: >-
-    ${{ github.workflow }}-${{ github.event.pull_request.number ||
+    ${{ github.workflow }}-${{ github.event.pull_request.number || inputs.pr ||
     (github.run_attempt == 1 && github.ref) || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  # Waits for the opening review on the commit a pull request opened with, or was marked ready for
-  # review on, since that review may push a commit of its fixes, and on that fix commit; on all of
-  # them, it holds the jobs below while a thread the review opened is unresolved. Every other event
-  # skips it, and the jobs below run on a skipped gate too. See .github/workflows/review-gate.yml.
-  review-gate:
-    if: >-
-      github.event.action == 'opened' || github.event.action == 'ready_for_review' ||
-      (github.event.action == 'synchronize' && github.event.sender.login == 'claude[bot]')
-    uses: ./.github/workflows/review-gate.yml
-    permissions:
-      actions: read
-      pull-requests: read
-
-  # Every push is verified, a pull request labeled record-screenshots included: a red run that the
-  # record commit replaces costs nothing, while a skipped one would pass for green.
   verify:
-    needs: review-gate
-    if: ${{ !cancelled() && needs.review-gate.outputs.proceed != 'false' }}
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'run-ui-tests')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
           fetch-depth: 1
+          ref: ${{ inputs.pr && format('refs/pull/{0}/merge', inputs.pr) || '' }}
 
       - name: Setup Gradle
         uses: ./.github/actions/gradle
