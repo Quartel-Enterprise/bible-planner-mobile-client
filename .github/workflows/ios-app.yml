@@ -121,7 +121,8 @@ jobs:
 
       # The real file is gitignored and only release.yml decodes it, from a secret. The app compiles
       # without it, but the "Upload Crashlytics dSYMs" build phase validates it first and fails the
-      # build when it is missing. These values point at no Firebase project: this build never runs.
+      # build when it is missing. These values point at no Firebase project, but the app launches with
+      # them as the host of the SwiftUI screenshot test below, so they must let it start.
       - name: Write a placeholder GoogleService-Info.plist
         run: |
           cat > iosApp/iosApp/GoogleService-Info.plist <<'EOF'
@@ -193,8 +194,17 @@ jobs:
           # xcodebuild hands TEST_RUNNER_-prefixed variables to the test process without the prefix.
           TEST_RUNNER_SWIFTUI_SCREENSHOTS_DIR: ${{ github.workspace }}/build/swiftui-screenshots
         run: |
-          udid="$(xcrun simctl list devices available --json \
-            | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))][0].udid')"
+          # The newest iOS runtime first: an older one may be below the app's deployment target.
+          udid="$(xcrun simctl list devices available --json | jq -r '
+            [.devices | to_entries[] | select(.key | test("SimRuntime\\.iOS-"))
+              | {version: (.key | capture("iOS-(?<v>[0-9-]+)$").v | split("-") | map(tonumber)), devices: .value}]
+            | sort_by(.version) | reverse
+            | [.[].devices[] | select(.name | startswith("iPhone"))][0].udid // empty')"
+          if [ -z "$udid" ]; then
+            echo "::error::No available iPhone simulator on this runner"
+            xcrun simctl list devices available
+            exit 1
+          fi
           echo "Simulator: $udid"
           xcodebuild \
             -project iosApp/iosApp.xcodeproj \

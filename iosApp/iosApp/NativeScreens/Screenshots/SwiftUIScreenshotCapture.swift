@@ -10,6 +10,8 @@ struct SwiftUIScreenshotSlot {
     let size: CGSize
     let scale: CGFloat
     let statusBarHeight: CGFloat
+    let homeIndicatorHeight: CGFloat
+    let idiom: UIUserInterfaceIdiom
     let horizontalSizeClass: UIUserInterfaceSizeClass
 
     static let all = [
@@ -18,6 +20,8 @@ struct SwiftUIScreenshotSlot {
             size: CGSize(width: 428, height: 926),
             scale: 3,
             statusBarHeight: 62,
+            homeIndicatorHeight: 34,
+            idiom: .phone,
             horizontalSizeClass: .compact
         ),
         SwiftUIScreenshotSlot(
@@ -25,6 +29,8 @@ struct SwiftUIScreenshotSlot {
             size: CGSize(width: 430, height: 932),
             scale: 3,
             statusBarHeight: 62,
+            homeIndicatorHeight: 34,
+            idiom: .phone,
             horizontalSizeClass: .compact
         ),
         SwiftUIScreenshotSlot(
@@ -32,6 +38,8 @@ struct SwiftUIScreenshotSlot {
             size: CGSize(width: 1024, height: 1366),
             scale: 2,
             statusBarHeight: 24,
+            homeIndicatorHeight: 20,
+            idiom: .pad,
             horizontalSizeClass: .regular
         ),
     ]
@@ -118,9 +126,13 @@ enum SwiftUIScreenshotCapture {
             throw SwiftUIScreenshotError.noWindowScene
         }
         let window = UIWindow(windowScene: scene)
-        window.frame = CGRect(origin: .zero, size: slot.size)
+        // Off the host screen, so the simulator's own notch and home indicator give the window no insets: the
+        // slot sets them below, whichever device CI runs on.
+        window.frame = CGRect(origin: CGPoint(x: scene.screen.bounds.maxX + 100, y: 0), size: slot.size)
         window.overrideUserInterfaceStyle = style
         window.traitOverrides.horizontalSizeClass = slot.horizontalSizeClass
+        window.traitOverrides.userInterfaceIdiom = slot.idiom
+        window.traitOverrides.displayScale = slot.scale
         window.windowLevel = .alert + 1
         let page = makePageController(rootView: rootView, prefersLargeTitles: true)
         window.rootViewController = page
@@ -128,8 +140,8 @@ enum SwiftUIScreenshotCapture {
         defer { window.isHidden = true }
 
         window.layoutIfNeeded()
-        // The simulator's own insets depend on the device it runs on, so the slot's status bar sets the top inset.
         page.additionalSafeAreaInsets.top = max(0, slot.statusBarHeight - window.safeAreaInsets.top)
+        page.additionalSafeAreaInsets.bottom = max(0, slot.homeIndicatorHeight - window.safeAreaInsets.bottom)
         try await Task.sleep(for: settleDuration)
         window.layoutIfNeeded()
 

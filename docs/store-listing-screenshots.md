@@ -120,12 +120,13 @@ iosApp/iosAppScreenshotTests/SwiftUIScreenshotTests.swift                 # runs
 2. **The model.** Each SwiftUI screen reads a protocol (`ReadingPlanModel`) instead of its ViewModel's screen
    model, so the capture hands it a model frozen on the fixture that ignores every event.
 3. **The capture.** `SwiftUIScreenshotCapture`, compiled in Debug iOS builds only, puts the screen in a window
-   of the slot's size, with the slot's horizontal size class and the status bar's height left free at the top.
+   of the slot's size, off the host screen, with the slot's idiom, scale and horizontal size class, and the
+   slot's status bar and home indicator heights as its insets, whichever simulator runs it.
    It draws the window's layer at the slot's scale, once per slot, locale and color scheme, and writes
    `<dir>/<slot>/<locale>/<name>.png` with the Compose captures' slot names and file names. It doesn't use
    `ImageRenderer`, because that renders SwiftUI alone and leaves the reading plan's `List`, a UIKit collection
    view, blank.
-4. **The test.** The `iosAppScreenshotTests` unit-test target, hosted by the app, runs the capture. CI's
+4. **The test.** The `iosAppScreenshotTests` unit-test target, hosted by the app, runs the capture and fails on an image of the wrong size or one that looks blank. CI's
    `xcode-build` job runs it and uploads the folder as `swiftui-screenshots` (see [CI](ci.md#ios-app-build)).
    Locally:
 
