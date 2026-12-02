@@ -14,9 +14,17 @@ class IosRemoteConfigService: RemoteConfigDataSource {
     init(remoteConfig: RemoteConfig) {
         self.remoteConfig = remoteConfig
         
-        // Optimize settings for faster updates
         let settings = RemoteConfigSettings()
+        /*
+         * Why: Firebase recommends no fetch interval only while developing, since frequent fetches can be
+         * throttled; a release build fetches at most hourly, and flags changed in between still arrive
+         * through the config update listener while the app runs.
+         */
+        #if DEBUG
         settings.minimumFetchInterval = 0
+        #else
+        settings.minimumFetchInterval = 3600
+        #endif
         remoteConfig.configSettings = settings
         
         initializationTask = Task {
