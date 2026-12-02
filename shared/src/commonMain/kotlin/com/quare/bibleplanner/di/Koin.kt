@@ -41,17 +41,20 @@ fun initializeKoin(
 
 /*
  * Why: the web and the macOS app start the same graph around their own platform modules: Bible versions download in
- * process, with no system notification for them, and crash reports follow the build type.
+ * process, with no system notification for them unless the platform brings its notifier (the macOS app posts one when
+ * a download ends), and crash reports follow the build type.
  */
 fun initializeInProcessKoin(
     platformModules: List<Module>,
     databaseBuilder: () -> RoomDatabase.Builder<AppDatabase>,
     isDebug: Boolean,
+    downloadNotifierModule: Module = module {
+        singleOf(::SilentBibleVersionDownloadNotifier).bind<BibleVersionDownloadNotifier>()
+    },
 ) {
     initializeKoin(
-        platformModules = platformModules + module {
+        platformModules = platformModules + downloadNotifierModule + module {
             single { databaseBuilder() }
-            singleOf(::SilentBibleVersionDownloadNotifier).bind<BibleVersionDownloadNotifier>()
             singleOf(::InProcessBibleVersionDownloader)
             singleOf(::InProcessBibleVersionDownloaderFacade).bind<BibleVersionDownloaderFacade>()
         },

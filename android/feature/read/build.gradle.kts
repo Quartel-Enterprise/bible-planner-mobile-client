@@ -1,3 +1,5 @@
+import com.bibleplanner.buildlogic.configurePlayStoreScreenshots
+
 plugins {
     alias(libs.plugins.bibleplanner.android.compose)
 }
@@ -12,3 +14,5 @@ dependencies {
     implementation(libs.compose.materialIconsExtended)
     implementation(libs.quare.loadable)
 }
+
+configurePlayStoreScreenshots(screenshotsName = "android_read")
