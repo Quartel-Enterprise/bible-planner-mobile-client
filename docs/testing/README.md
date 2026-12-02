@@ -30,7 +30,7 @@ Conventions for automated tests in this project. Follow these when adding or cha
 | Unit tests | a use case, repository, mapper or ViewModel, with its collaborators faked by hand | each module's `src/commonTest` (`src/jvmTest` when it needs the desktop JVM) | JVM, Android host | `unit-tests` in `build-and-test`, with the 80% coverage rules |
 | Compose UI tests | one screen's stateless content, with a fixed `UiState` | `*UiTest` classes in the screen's module `src/commonTest` | JVM, Android device, iOS simulator | `ui-tests` (`desktop`, `android`, `ios`) |
 | Screenshot tests | how one screen looks for a fixed `UiState`, in light, dark, Portuguese and large fonts, plus the accessibility checks | `*ScreenshotTest` classes in the screen's module `src/androidHostTest` | Android host (Robolectric) | `screenshot-tests` |
-| End-to-end flows | the whole app from launch, through the real navigation, ViewModels, Room and DataStore, with only the outside world faked | `shared/src/commonTest/.../e2e` | JVM, Android device | `ui-tests` (`desktop`, `android`) |
+| End-to-end flows | the whole app from launch, through the real navigation, ViewModels, Room and DataStore, with only the outside world faked | `shared/src/commonTest/.../e2e` on the shared root, `androidApp/src/androidTest/.../e2e` on the native Android root | JVM, Android device | `ui-tests` (`desktop`, `android`) |
 
 A flow that crosses screens belongs in the end-to-end flows. What one screen shows for a given state,
 and the events it sends, belongs in its UI test, and every branch of the logic behind it in the unit

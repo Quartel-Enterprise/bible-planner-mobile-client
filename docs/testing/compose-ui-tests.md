@@ -113,7 +113,7 @@ A module runs on a device once it has `src/androidDeviceTest/AndroidManifest.xml
   name only from API 30's DEX format on. AGP has no setting for the test APK's own level, and it
   ignores the level that Android Studio injects for the target device. The app, which still supports
   API 26, never builds against the raised value. The raise happens in AGP's `finalizeDsl`, after the
-  module's own build script, so it also holds in a module that sets `minSdk` itself, like `:shared`.
+  module's own build script, so it also holds in a module that sets `minSdk` itself.
 
 So:
 
