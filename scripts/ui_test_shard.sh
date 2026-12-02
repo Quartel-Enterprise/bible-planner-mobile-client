@@ -59,7 +59,7 @@ ALL_MODULE_DIRS=$(cd "$PROJECT_ROOT" && find . -type d -path '*/src/androidDevic
 
 # :shared runs its end-to-end flows on the JVM only, so only the desktop mode adds it.
 if [ "$MODE" = desktop ]; then
-    ALL_MODULE_DIRS=$(printf '%s\n%s\n' "$ALL_MODULE_DIRS" "$END_TO_END_DIR" | LC_ALL=C sort)
+    ALL_MODULE_DIRS=$(printf '%s\n%s\n' "$ALL_MODULE_DIRS" "$END_TO_END_DIR" | LC_ALL=C sort -u)
 fi
 
 # On Android shard 0 is left to :androidApp's end-to-end flows, added below, and the modules are

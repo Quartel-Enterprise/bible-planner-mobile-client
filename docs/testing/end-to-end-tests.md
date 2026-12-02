@@ -125,9 +125,11 @@ D8 rejects them, as for the shared modules' device tests.
 ./gradlew :shared:jvmTest -PuiTests=only
 ```
 
-```bash
-./gradlew :androidApp:connectedDebugAndroidTest
-```
+The Android flows run with `connectedDebugAndroidTest`, as above. On a task emulator, build them with
+`:androidApp:assembleDebugAndroidTest`, install both `androidApp/build/outputs/apk/debug/androidApp-debug.apk`
+and `androidApp/build/outputs/apk/androidTest/debug/androidApp-debug-androidTest.apk`, and run
+`com.quare.bibleplanner.test/com.quare.bibleplanner.e2e.E2eTestRunner`, as
+[task-emulator.md](../../.claude/skills/task-emulator.md) describes.
 
 `scripts/ui_test_shard.sh` adds `:shared` to the `desktop` job of `ui-tests`, and gives
 `:androidApp`'s flows shard 0 of the `android` job to themselves: they are by far the longest module

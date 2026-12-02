@@ -82,8 +82,7 @@ fun Project.configureComposeUiTests() {
             // has no setting of its own for it, so a build that asks for device tests raises the
             // minSdk of the modules that have them. Only that build: the app, which still supports
             // API 26, never builds against the raised value. It happens in finalizeDsl, after the
-            // module's own build script, so a module that sets its minSdk there (as :shared does)
-            // doesn't put it back.
+            // module's own build script, so a module that sets its minSdk there doesn't put it back.
             if (isBuildingDeviceTests) {
                 val minSdk = deviceTestMinSdk
                 project.extensions.getByType<KotlinMultiplatformAndroidComponentsExtension>().finalizeDsl { android ->
