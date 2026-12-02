@@ -1,16 +1,10 @@
 package com.quare.bibleplanner.notification
 
 import com.quare.bibleplanner.core.books.domain.BibleVersionDownloadNotifier
-import com.quare.bibleplanner.core.model.Navigator
 
 internal class IosBibleVersionDownloadNotifier(
     private val liveActivity: IosDownloadLiveActivity,
-    navigator: Navigator,
 ) : BibleVersionDownloadNotifier {
-    init {
-        NotificationTapRouter.setNavigator(navigator)
-    }
-
     private val notifications = DownloadResultNotifications()
 
     override suspend fun showProgress(

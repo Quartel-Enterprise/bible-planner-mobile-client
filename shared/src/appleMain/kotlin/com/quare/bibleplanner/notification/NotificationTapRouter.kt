@@ -7,16 +7,15 @@ import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsPara
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import org.koin.mp.KoinPlatform
 
+/*
+ * Why: a tap can launch the app before anything builds the download notifier, so the router reads the Navigator from
+ * Koin, whose buffered commands wait for the root to follow them.
+ */
 object NotificationTapRouter {
-    private var navigator: Navigator? = null
-
-    fun setNavigator(navigator: Navigator) {
-        this.navigator = navigator
-    }
-
     fun routeToBibleVersions() {
-        val navigator = navigator ?: return
-        val trackEvent = KoinPlatform.getKoin().get<TrackEvent>()
+        val koin = KoinPlatform.getKoinOrNull() ?: return
+        val navigator = koin.getOrNull<Navigator>() ?: return
+        val trackEvent = koin.get<TrackEvent>()
         trackEvent(
             name = AnalyticsEventNames.NOTIFICATION_OPENED,
             params = mapOf(AnalyticsParams.TYPE to NotificationAnalyticsType.VERSION_DOWNLOAD_COMPLETE),
