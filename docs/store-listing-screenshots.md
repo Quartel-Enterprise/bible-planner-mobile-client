@@ -33,8 +33,8 @@ The listings' words are versioned instead of generated — see
 ./gradlew collectStoreScreenshots       # both
 ```
 
-Each one runs the generators its store needs (the six shared modules, plus the native ones for
-Play), **deletes its platform's folder in `store_listings/` and rewrites it**, so a renamed or removed screen cannot leave a stale image behind. The folder is git-ignored;
+Each one runs the generators its store needs (the six shared modules for the App Store; for Play,
+the native modules plus the shared ones whose Play shots have not moved yet), **deletes its platform's folder in `store_listings/` and rewrites it**, so a renamed or removed screen cannot leave a stale image behind. The folder is git-ignored;
 regenerate as often as you like. The App Store run also builds the iOS test binaries, so its first
 run on a machine takes a while. The layout is made for eyeballing:
 
@@ -48,8 +48,8 @@ ios/{en,pt_br,es}/{iphone_6_5,iphone_6_7,ipad_11,ipad_13}
 Two variations:
 
 - **One screen changed** and you want a fast look — run that module's generator alone, e.g.
-  `./gradlew :feature:day:testAndroidHostTest` (about 20 seconds). It writes the Play shots to
-  `build/outputs/store-screenshots/day/`; on its own it leaves the iPhone and iPad classes out
+  `./gradlew :feature:read:testAndroidHostTest` (about 20 seconds). It writes the Play shots to
+  `build/outputs/store-screenshots/read/`; on its own it leaves the iPhone and iPad classes out
   (see [below](#how-the-app-store-half-works)). Mind that every generator first wipes the whole
   `build/outputs/store-screenshots/` directory, so a `collect*` straight after only collects that
   one module — for the full `store_listings/`, run one of the commands above.
@@ -180,8 +180,8 @@ The sample data and the content sit in `commonTest` so that Robolectric and the 
 exactly the same screen; the Compose UI tests reuse the sample data too.
 
 Generators: `reading_plan`, `books`, `day` and `chat` (App Store and README only, see
-[Play shots of a native screen](#play-shots-of-a-native-screen)), `day_study`, `read`, and `book_details`
-for the README only. Adding a module means one new entry in `storeScreenshotModules` (or
+[Play shots of a native screen](#play-shots-of-a-native-screen)), `day_study` and `read` (both
+stores and README), and `book_details` (README only). Adding a module means one new entry in `storeScreenshotModules` (or
 `readmeScreenshotModules`) in the root `build.gradle.kts` plus the same additions to the module's
 `build.gradle.kts` the others have (`withHostTest`, the `androidHostTest` dependencies, `:ui:theme`
 in `commonTest`, the `Test` task's output directory, and the `configureAppleStoreScreenshots` call).

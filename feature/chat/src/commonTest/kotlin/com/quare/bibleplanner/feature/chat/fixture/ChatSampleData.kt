@@ -5,6 +5,8 @@ import com.quare.bibleplanner.feature.chat.presentation.model.ChatInputMode
 import com.quare.bibleplanner.feature.chat.presentation.model.ChatMessageUiModel
 import com.quare.bibleplanner.feature.chat.presentation.model.ChatUiState
 
+// The Play shots render a copy of chatUiState in :android:feature:chat (test ChatSampleData). Keep both in sync.
+
 /**
  * One exchange about Genesis 1-3, the reading the day, read and study screenshots also land on.
  *
