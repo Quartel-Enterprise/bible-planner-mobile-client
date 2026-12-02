@@ -32,13 +32,29 @@ class IosRemoteConfigService: RemoteConfigDataSource {
         remoteConfig.configSettings = settings
         
         initializationTask = Task {
+            #if os(macOS)
+            /*
+             * Why: a Mac has no cellular-data prompt to wait on and often starts offline, where waiting for
+             * the network would hold every getter for the whole initialization timeout. One attempt answers
+             * them at once, with cached or default values when it fails, and the fetch is retried below once
+             * the network is back.
+             */
+            let isFetched = await fetchAndActivate()
+            #else
             await waitForNetworkAndFetch()
+            #endif
             isInitialized.withLock { $0 = true }
             /*
              * Why: a getter that gave up waiting returned cached or default values, and Firebase's
              * config update listener only fires for server-side changes, not for this first fetch.
              */
             notifyUpdateListeners()
+            #if os(macOS)
+            if !isFetched {
+                await waitForNetworkAndFetch()
+                notifyUpdateListeners()
+            }
+            #endif
         }
     }
 
@@ -153,20 +169,9 @@ class IosRemoteConfigService: RemoteConfigDataSource {
         let maxAttempts = 3
         
         while attempts < maxAttempts {
-            do {
-                let status = try await remoteConfig.fetchAndActivate()
-                print("Firebase Remote Config fetch status: \(status)")
-                
-                if status != .error {
-                    // Success or already up to date
-                    return
-                }
-                
-                // If we got here, it's .error status but no exception was thrown
-                attempts += 1
-            } catch {
-                attempts += 1
-                print("Error fetching remote config (attempt \(attempts)): \(error.localizedDescription)")
+            attempts += 1
+            if await fetchAndActivate() {
+                return
             }
             
             if attempts < maxAttempts {
@@ -175,6 +180,20 @@ class IosRemoteConfigService: RemoteConfigDataSource {
                 print("Retrying Remote Config fetch in \(attempts * 2) seconds...")
                 try? await Task.sleep(nanoseconds: delay)
             }
+        }
+    }
+}
+
+private extension IosRemoteConfigService {
+    /// Returns whether the fetch succeeded or the config was already up to date.
+    func fetchAndActivate() async -> Bool {
+        do {
+            let status = try await remoteConfig.fetchAndActivate()
+            print("Firebase Remote Config fetch status: \(status)")
+            return status != .error
+        } catch {
+            print("Error fetching remote config: \(error.localizedDescription)")
+            return false
         }
     }
 }

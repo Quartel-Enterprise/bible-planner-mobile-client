@@ -721,9 +721,8 @@ Kotlin side comes first:
   and Caches folders (`resolveAppDataDirectory`, named after the bundle, since an app that isn't sandboxed shares
   those folders), the computer name from the system configuration store, the sharing picker for `shareContent`, and
   `Platform.Desktop.MacOs`, so the shared code treats the Mac as the desktop it replaces.
-- Firebase Crashlytics and Analytics come from Swift as on iOS (see below). The rest of what the iOS app gets from
-  Swift or from a mobile SDK takes the desktop and web fallback: remote config is read from the Supabase proxy, ads
-  are unsupported, in-app updates are left to the Mac App Store, and purchases go through the RevenueCat web checkout (`nonMobileMain` of
+- Firebase Crashlytics, Analytics and Remote Config come from Swift as on iOS (see below). The rest of what the iOS
+  app gets from Swift or from a mobile SDK takes the desktop and web fallback: ads are unsupported, in-app updates are left to the Mac App Store, and purchases go through the RevenueCat web checkout (`nonMobileMain` of
   `:core:provider:billing`, with `NSWorkspace` opening it and `NSNumberFormatter` pricing it). The in-app review is StoreKit's, as on iOS (`createAppleReviewModule`).
 - The macOS app signs in as the iOS app does, without compose-auth (which has no macOS artifact): the sign-in starter
   answers `IN_UI` and the SwiftUI sheet gets the Apple or Google ID token itself (see the login sheet above). The
@@ -733,9 +732,9 @@ Kotlin side comes first:
 
 The `macosApp` target of `iosApp/iosApp.xcodeproj` is the native Mac app. It compiles the `iosApp/iosApp` folder, the
 same SwiftUI screens and root as the iOS app, without what only iOS has: the app entry and its Compose root, the
-Firebase services other than Crashlytics and Analytics, the AdMob and StoreKit services, the Live Activity, and the UIKit root,
+AdMob and StoreKit services, the Live Activity, and the UIKit root,
 sheet presenter and notice (the target's membership exceptions list them). The `iosApp/macosApp` folder holds the Mac
-versions of those: `MacApp` (the app, which calls `initializeKoinForMacos(reviewRequester:crashReporter:analyticsService:)`), `NativeRootController` and
+versions of those: `MacApp` (the app, which calls `initializeKoinForMacos(reviewRequester:crashReporter:analyticsService:remoteConfigDataSource:)`), `NativeRootController` and
 `NativeRootPageController` (the root, drawn with AppKit), `NativeSheetPresenter` (a sheet of the window, or a clear
 layer over it for a dialog route) and `NativeNotice` (an `NSAlert`, plus the `NativeAlertView` that stands for a
 `UIAlertController`). Its "Compile Kotlin Framework" phase runs the same `embedAndSignAppleFrameworkForXcode` task as
@@ -759,16 +758,20 @@ iOS's, which builds the `macosArm64` framework for the Mac SDK.
 The `macos-app` job of the `ios-app` workflow builds it on every pull request, Debug and unsigned (see
 [CI](../ci.md#ios-app-build)). The Now Playing controls (`NowPlayingControls` in `appleMain` of
 `:core:chapter_listening`, which both media sessions share) and StoreKit's review prompt (`StoreKitReviewRequester`,
-handed to `initializeKoinForMacos`) work on the Mac as on iOS, and so do crash reports and analytics: the target links
-Firebase's `FirebaseCore`, `FirebaseCrashlytics` and `FirebaseAnalyticsCore` products and compiles the iOS app's
-`IosCrashReporter` and `IosAnalyticsService`, and crashkios
+handed to `initializeKoinForMacos`) work on the Mac as on iOS, and so do crash reports, analytics and remote config:
+the target links Firebase's `FirebaseCore`, `FirebaseCrashlytics`, `FirebaseAnalyticsCore` and `FirebaseRemoteConfig`
+products and compiles the iOS app's `IosCrashReporter`, `IosAnalyticsService` and `IosRemoteConfigService`, and crashkios
 (`appleMain` of `:core:provider:crashlytics`) installs the hook for unhandled Kotlin exceptions on both. `MacApp`
 configures Firebase only when the bundle has a `GoogleService-Info.plist` (`iosApp/macosApp`, gitignored like iOS's,
-for the `com.quare.bibleplanner.macos` Firebase app); without one it hands Kotlin neither service, which binds
-`DisabledCrashReporter`, keeping crash reporting off as in a debug build, and `SilentAnalyticsService`. `NSApplicationCrashOnExceptions` in the Mac
+for the `com.quare.bibleplanner.macos` Firebase app); without one it hands Kotlin none of these services, which binds
+`DisabledCrashReporter`, keeping crash reporting off as in a debug build, `SilentAnalyticsService`, and
+`remoteConfigProxyModule`, the Supabase proxy desktop and web read remote config from (the Mac's own module in
+`:core:remote_config` binds nothing, so `initializeKoinForMacos` picks one or the other). On the Mac,
+`IosRemoteConfigService` doesn't wait for the network before its first fetch as on iOS: a Mac often starts offline,
+so one attempt answers the first reads at once, and it fetches again once the network is back. `NSApplicationCrashOnExceptions` in the Mac
 `Info.plist` makes an uncaught `NSException` crash the app, so Crashlytics records it, where AppKit would log it and
 carry on. The build uploads its dSYMs with Crashlytics' run script, as iOS does, and skips it without the
-plist. Not on the Mac yet: Firebase Remote Config (the Mac app reads remote config from the proxy).
+plist. Firebase Performance Monitoring and App Distribution, which the iOS app links, have no macOS version.
 
 On its first launch, the Mac app takes over what the JVM desktop app left on the same Mac
 (`importDesktopAppDataOnce`, in `macosMain` of `:shared`, before Koin starts):
