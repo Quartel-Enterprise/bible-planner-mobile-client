@@ -1,5 +1,7 @@
 package com.quare.bibleplanner.android.feature.read.screenshots
 
+import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_LOCALE
+import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_SUBDIR
 import com.quare.bibleplanner.ui.screenshots.testing.StoreScreenshotBackground
 import dev.lucianosantos.storescreenshots.FormFactor
 import dev.lucianosantos.storescreenshots.ScreenshotStyle
@@ -50,3 +52,38 @@ internal class PhoneReadScreenshots : ReadScreenshots(formFactor = FormFactor.Ph
 internal class Tablet7ReadScreenshots : ReadScreenshots(formFactor = FormFactor.Tablet7)
 
 internal class Tablet10ReadScreenshots : ReadScreenshots(formFactor = FormFactor.Tablet10)
+
+/** The README grid's reader shots. See docs/store-listing-screenshots.md for the variant. */
+internal class ReadmeReadScreenshots :
+    StoreScreenshotsTest(
+        formFactor = FormFactor.Phone,
+        style = ScreenshotStyle(edgeToEdge = false),
+    ) {
+    @Test
+    fun reader() = readmeScreenshot(
+        fileName = "reader",
+        areVersesHighlighted = false,
+    )
+
+    @Test
+    fun highlights() = readmeScreenshot(
+        fileName = "highlights",
+        areVersesHighlighted = true,
+    )
+
+    private fun readmeScreenshot(
+        fileName: String,
+        areVersesHighlighted: Boolean,
+    ) {
+        screenshot(
+            backgroundColor = StoreScreenshotBackground,
+            subdir = README_SCREENSHOTS_SUBDIR,
+            fileName = fileName,
+        ) {
+            ReadStoreScreenshotContent(
+                locale = README_SCREENSHOTS_LOCALE,
+                areVersesHighlighted = areVersesHighlighted,
+            )
+        }
+    }
+}

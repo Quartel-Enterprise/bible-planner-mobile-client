@@ -106,8 +106,9 @@ private val versesByLocale = mapOf(
 )
 
 /**
- * [areVersesHighlighted] paints the three verses in [highlightsByVerse], for the README shot of the
- * highlights: the listing shot leaves the chapter clean.
+ * [areVersesHighlighted] paints the three verses in [highlightsByVerse]. The README's highlights shot
+ * now comes from :android:feature:read, which keeps its own copy of this fixture; the listing shot
+ * leaves the chapter clean.
  */
 internal fun readUiState(
     locale: String,

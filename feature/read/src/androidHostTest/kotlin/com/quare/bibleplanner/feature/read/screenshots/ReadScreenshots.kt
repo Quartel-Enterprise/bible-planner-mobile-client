@@ -1,10 +1,7 @@
 package com.quare.bibleplanner.feature.read.screenshots
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
-import com.quare.bibleplanner.core.provider.platform.Platform
 import com.quare.bibleplanner.feature.read.fixture.READ_SCREENSHOT
-import com.quare.bibleplanner.feature.read.fixture.ReadScreenshotContent
 import com.quare.bibleplanner.ui.testing.screenshots.AppleScreenshotImage
 import com.quare.bibleplanner.ui.testing.screenshots.AppleScreenshotSlot
 import dev.lucianosantos.storescreenshots.FormFactor
@@ -12,8 +9,6 @@ import dev.lucianosantos.storescreenshots.ScreenshotCanvas
 import dev.lucianosantos.storescreenshots.ScreenshotStyle
 import dev.lucianosantos.storescreenshots.StoreScreenshotsTest
 import org.junit.Test
-
-private const val BACKGROUND = 0xFF141C3D
 
 /**
  * The App Store's reader shot, one subclass per form factor: each frames the PNG
@@ -65,6 +60,10 @@ internal abstract class ReadScreenshots(
             )
         }
     }
+
+    private companion object {
+        const val BACKGROUND = 0xFF141C3D
+    }
 }
 
 internal class IPhone65ReadScreenshots :
@@ -94,45 +93,3 @@ internal class IPad11ReadScreenshots :
         outputSubdir = "ipad11",
         canvas = ScreenshotCanvas.px(1668, 2388),
     )
-
-/** The README grid's reader shots. See docs/store-listing-screenshots.md for the variant. */
-internal class ReadmeReadScreenshots :
-    StoreScreenshotsTest(
-        formFactor = FormFactor.Phone,
-        style = ScreenshotStyle(edgeToEdge = false),
-    ) {
-    @Test
-    fun reader() = readmeScreenshot(
-        fileName = "reader",
-        areVersesHighlighted = false,
-    )
-
-    @Test
-    fun highlights() = readmeScreenshot(
-        fileName = "highlights",
-        areVersesHighlighted = true,
-    )
-
-    private fun readmeScreenshot(
-        fileName: String,
-        areVersesHighlighted: Boolean,
-    ) {
-        screenshot(
-            backgroundColor = Color(BACKGROUND),
-            subdir = README_SUBDIR,
-            fileName = fileName,
-        ) {
-            ReadScreenshotContent(
-                platform = Platform.Android,
-                locale = README_LOCALE,
-                areVersesHighlighted = areVersesHighlighted,
-                statusBarHeight = 0.dp,
-            )
-        }
-    }
-
-    private companion object {
-        const val README_SUBDIR = "readme"
-        const val README_LOCALE = "en-US"
-    }
-}

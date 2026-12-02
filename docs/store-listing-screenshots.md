@@ -13,8 +13,8 @@ The two stores are rendered differently, because the app is not drawn the same w
   The Android app draws its native screens (`android/*`, see
   [the native UI migration](architecture/native-ui-migration.md)), so every Play shot renders its
   native screen, in the unit tests of its `:android:feature:*` module
-  (see [Play shots of a native screen](#play-shots-of-a-native-screen)). The shared Compose screens
-  still feed the App Store captures and the README grid.
+  (see [Play shots of a native screen](#play-shots-of-a-native-screen)), and so does the README grid.
+  The shared Compose screens only feed the App Store captures.
 - **App Store** — the screen renders on the **iOS simulator** first, so it shows what iOS really
   draws: SF Symbols instead of Material icons, the San Francisco font, and the iPad's own wide
   layout. Robolectric then puts that PNG into the iPhone or iPad frame, with the
@@ -49,7 +49,7 @@ Two variations:
 - **One screen changed** and you want a fast look — run that module's Play generator alone, e.g.
   `./gradlew :android:feature:read:testDebugUnitTest`. It writes the Play shots to
   `build/outputs/store-screenshots/android_read/`. The shared module's `testAndroidHostTest`, on its
-  own, renders only the README shot and leaves the iPhone and iPad classes out (see
+  own, renders nothing, since it leaves the iPhone and iPad classes out (see
   [below](#how-the-app-store-half-works)). Mind that every generator first wipes the whole
   `build/outputs/store-screenshots/` directory, so a `collect*` straight after only collects that
   one module — for the full `store_listings/`, run one of the commands above.
@@ -103,7 +103,7 @@ Things that bite, on the iOS side:
 ## Play shots of a native screen
 
 A screen whose Play shots have moved to its native Android module keeps them in that module's unit
-tests, apart from the shared module's App Store and README classes:
+tests, apart from the shared module's App Store classes, along with its README shots:
 
 ```
 android/feature/<module>/src/test/kotlin/.../screenshots/
@@ -179,14 +179,14 @@ feature/<module>/src/
         <Screen>Screenshots.kt         # banner copy per locale, background, one subclass per form factor
 ```
 
-The sample data and the content sit in `commonTest` so that the README's Robolectric shots and the
-App Store's simulator captures render exactly the same screen; the Compose UI tests reuse the sample
-data too.
+The sample data and the content sit in `commonTest` so that the App Store's simulator captures and
+the Robolectric classes that frame them render exactly the same screen; the Compose UI tests reuse
+the sample data too.
 
-Generators: `reading_plan`, `books`, `day`, `chat`, `day_study` and `read` (App Store and README
-only, see [Play shots of a native screen](#play-shots-of-a-native-screen)), and `book_details`
-(README only). Adding a module means one new entry in `storeScreenshotModules` (or
-`readmeScreenshotModules`) in the root `build.gradle.kts` plus the same additions to the module's
+Generators: `reading_plan`, `books`, `day`, `chat`, `day_study` and `read` (App Store only, see
+[Play shots of a native screen](#play-shots-of-a-native-screen) and
+[the README grid](#the-readme-grid)). Adding a module means one new entry in `storeScreenshotModules`
+in the root `build.gradle.kts` plus the same additions to the module's
 `build.gradle.kts` the others have (`withHostTest`, the `androidHostTest` dependencies, `:ui:theme`
 in `commonTest`, the `Test` task's output directory, and the `configureAppleStoreScreenshots` call).
 
