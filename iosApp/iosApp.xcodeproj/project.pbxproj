@@ -91,7 +91,6 @@
 				NativeScreens/Login/SocialSignInFlow.swift,
 				NativeScreens/NativeNotice.swift,
 				NativeScreens/NativeSheetPresenter.swift,
-				NotificationDelegate.swift,
 				Services/Ads/IosAdsConsentDataSource.swift,
 				Services/Ads/IosRewardedAdDataSource.swift,
 				Services/Analytics/IosAnalyticsService.swift,

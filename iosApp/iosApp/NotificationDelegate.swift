@@ -18,7 +18,7 @@ class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
-        NotificationTapRouter.shared.routeToBibleVersions()
+        NotificationTapRouter.shared.routeToBibleVersions(notificationId: response.notification.request.identifier)
         completionHandler()
     }
 }
