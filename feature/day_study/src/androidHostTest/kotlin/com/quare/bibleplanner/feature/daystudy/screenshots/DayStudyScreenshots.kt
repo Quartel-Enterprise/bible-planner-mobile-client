@@ -2,49 +2,40 @@ package com.quare.bibleplanner.feature.daystudy.screenshots
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
-import bibleplanner.feature.day_study.generated.resources.Res
-import bibleplanner.feature.day_study.generated.resources.ai_tab_questions
 import com.quare.bibleplanner.core.provider.platform.Platform
 import com.quare.bibleplanner.feature.daystudy.fixture.DAY_STUDY_CONTEXT_SCREENSHOT
 import com.quare.bibleplanner.feature.daystudy.fixture.DAY_STUDY_QUESTIONS_SCREENSHOT
 import com.quare.bibleplanner.feature.daystudy.fixture.DAY_STUDY_SCREENSHOT
 import com.quare.bibleplanner.feature.daystudy.fixture.DayStudyScreenshotContent
-import com.quare.bibleplanner.feature.daystudy.fixture.firstQuestion
 import com.quare.bibleplanner.ui.testing.screenshots.AppleScreenshotImage
 import com.quare.bibleplanner.ui.testing.screenshots.AppleScreenshotSlot
 import dev.lucianosantos.storescreenshots.FormFactor
 import dev.lucianosantos.storescreenshots.ScreenshotCanvas
 import dev.lucianosantos.storescreenshots.ScreenshotStyle
 import dev.lucianosantos.storescreenshots.StoreScreenshotsTest
-import kotlinx.coroutines.runBlocking
-import org.jetbrains.compose.resources.getString
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 private const val BACKGROUND = 0xFF141C3D
 
 /**
- * One subclass per form factor. The Play ones render the screen here, under Robolectric; the Apple
- * ones pass [appleSlot] and frame the PNG DayStudyAppleScreenshotCaptures rendered on the iOS
- * simulator, so the App Store shows the screen as iOS draws it.
+ * The App Store's study shots, one subclass per form factor: each frames the PNG
+ * DayStudyAppleScreenshotCaptures rendered on the iOS simulator, so the App Store shows the screen
+ * as iOS draws it. The Play shots come from the native Android screen, in :android:feature:day_study.
  */
 internal abstract class DayStudyScreenshots(
-    private val isWide: Boolean,
     private val outputSubdir: String? = null,
-    private val appleSlot: AppleScreenshotSlot? = null,
+    private val appleSlot: AppleScreenshotSlot,
     formFactor: FormFactor,
     canvas: ScreenshotCanvas? = null,
 ) : StoreScreenshotsTest(
         formFactor = formFactor,
         canvas = canvas,
-        // Robolectric renders the screen without the app's window insets, so reserve the status
-        // bar height instead of letting the header slide under the frame's clock. An iOS capture
-        // already leaves that room itself and fills the whole screen.
-        style = ScreenshotStyle(edgeToEdge = appleSlot != null),
+        // An iOS capture already leaves the status bar's room itself and fills the whole screen.
+        style = ScreenshotStyle(edgeToEdge = true),
     ) {
+    // Keep the summary and questions banner maps in sync with the Play ones in
+    // :android:feature:day_study (test DayStudyScreenshots): the two listings show the same slots.
     private val bannerCopy = mapOf(
         "en-US" to (
             "Understand what you just read" to
@@ -109,15 +100,11 @@ internal abstract class DayStudyScreenshots(
     /**
      * Play caps a store listing at eight screenshots per device and the App Store at ten. The chat
      * screen takes the eighth Play slot, so the context tab — the thinnest of the study's three,
-     * half a screen of white under three short facts — is the one that fills an Apple slot only.
+     * half a screen of white under three short facts — is the one that fills an Apple slot only,
+     * which is why the Play generator in :android:feature:day_study has no context shot.
      */
     @Test
     fun dayStudyContext() {
-        assumeTrue(appleSlot != null)
-        captureContext()
-    }
-
-    private fun captureContext() {
         contextBannerCopy.forEach { (locale, copy) ->
             val (title, description) = copy
             screenshot(
@@ -146,14 +133,7 @@ internal abstract class DayStudyScreenshots(
             backgroundColor = Color(BACKGROUND),
             subdir = outputSubdir,
             fileName = DAY_STUDY_QUESTIONS_SCREENSHOT,
-            // Opening the first question shows that the tab answers them, not just lists them. An
-            // iOS capture was opened on the simulator already, so only the Play shots click.
-            beforeCapture = { rule ->
-                if (appleSlot == null) {
-                    rule.onNodeWithText(runBlocking { getString(Res.string.ai_tab_questions) }).performClick()
-                    rule.onNodeWithText(firstQuestion(locale)).performClick()
-                }
-            },
+            // The iOS capture opened the first question on the simulator already.
         ) {
             ScreenshotContent(
                 locale = locale,
@@ -167,58 +147,28 @@ internal abstract class DayStudyScreenshots(
         locale: String,
         fileName: String,
     ) {
-        if (appleSlot == null) {
-            DayStudyScreenshotContent(
-                locale = locale,
-                platform = Platform.Android,
-                isWide = isWide,
-                statusBarHeight = 0.dp,
-            )
-        } else {
-            AppleScreenshotImage(
-                slot = appleSlot,
-                locale = locale,
-                fileName = fileName,
-            )
-        }
+        AppleScreenshotImage(
+            slot = appleSlot,
+            locale = locale,
+            fileName = fileName,
+        )
     }
 }
 
-internal class PhoneDayStudyScreenshots :
-    DayStudyScreenshots(
-        isWide = false,
-        formFactor = FormFactor.Phone,
-    )
-
-internal class Tablet7DayStudyScreenshots :
-    DayStudyScreenshots(
-        isWide = false,
-        formFactor = FormFactor.Tablet7,
-    )
-
-internal class Tablet10DayStudyScreenshots :
-    DayStudyScreenshots(
-        isWide = true,
-        formFactor = FormFactor.Tablet10,
-    )
-
 internal class IPhone65DayStudyScreenshots :
     DayStudyScreenshots(
-        isWide = false,
         appleSlot = AppleScreenshotSlot.IPHONE_6_5,
         formFactor = FormFactor.AppleIPhone65,
     )
 
 internal class IPhone67DayStudyScreenshots :
     DayStudyScreenshots(
-        isWide = false,
         appleSlot = AppleScreenshotSlot.IPHONE_6_7,
         formFactor = FormFactor.AppleIPhone67,
     )
 
 internal class IPad13DayStudyScreenshots :
     DayStudyScreenshots(
-        isWide = true,
         appleSlot = AppleScreenshotSlot.IPAD_13,
         formFactor = FormFactor.AppleIPad13,
     )
@@ -227,7 +177,6 @@ internal class IPad13DayStudyScreenshots :
 // screen inside is the same size, so it frames the 13" capture.
 internal class IPad11DayStudyScreenshots :
     DayStudyScreenshots(
-        isWide = true,
         outputSubdir = "ipad11",
         appleSlot = AppleScreenshotSlot.IPAD_13,
         formFactor = FormFactor.AppleIPad13,

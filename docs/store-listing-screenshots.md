@@ -12,10 +12,9 @@ The two stores are rendered differently, because the app is not drawn the same w
 - **Google Play** — the screen renders under Robolectric, inside the frame. Any machine can do it.
   The Android app draws its native screens (`android/*`, see
   [the native UI migration](architecture/native-ui-migration.md)), so the Play shots move to them
-  one screen at a time: the books, plan, day and chat shots already render the native screens, in
-  the unit tests of their `:android:feature:*` modules (see
-  [Play shots of a native screen](#play-shots-of-a-native-screen)); the day study and the reader
-  still render the shared Compose screen until they move too.
+  every Play shot renders its native screen, in the unit tests of its `:android:feature:*` module
+  (see [Play shots of a native screen](#play-shots-of-a-native-screen)). The shared Compose screens
+  still feed the App Store captures and the README grid.
 - **App Store** — the screen renders on the **iOS simulator** first, so it shows what iOS really
   draws: SF Symbols instead of Material icons, the San Francisco font, and the iPad's own wide
   layout. Robolectric then puts that PNG into the iPhone or iPad frame, with the
@@ -161,8 +160,8 @@ Moving a screen means changing its `fileName` and this table together.
 
 **Play holds 8, the App Store 10.** Play caps a listing at eight screenshots per device type and
 the App Store at ten per display size. The study's context tab (07) is the thinnest image, so it
-only fills an App Store slot: `DayStudyScreenshots.dayStudyContext` skips the Play form factors
-with `assumeTrue`.
+only fills an App Store slot: the native Play generator in `:android:feature:day_study` has no
+context shot.
 
 ## Where to edit
 
@@ -182,9 +181,9 @@ feature/<module>/src/
 The sample data and the content sit in `commonTest` so that Robolectric and the simulator render
 exactly the same screen; the Compose UI tests reuse the sample data too.
 
-Generators: `reading_plan`, `books`, `day` and `chat` (App Store and README only, see
-[Play shots of a native screen](#play-shots-of-a-native-screen)), `day_study` and `read` (both
-stores and README), and `book_details` (README only). Adding a module means one new entry in `storeScreenshotModules` (or
+Generators: `reading_plan`, `books`, `day`, `chat`, `day_study` and `read` (App Store and README
+only, see [Play shots of a native screen](#play-shots-of-a-native-screen)), and `book_details`
+(README only). Adding a module means one new entry in `storeScreenshotModules` (or
 `readmeScreenshotModules`) in the root `build.gradle.kts` plus the same additions to the module's
 `build.gradle.kts` the others have (`withHostTest`, the `androidHostTest` dependencies, `:ui:theme`
 in `commonTest`, the `Test` task's output directory, and the `configureAppleStoreScreenshots` call).

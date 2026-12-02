@@ -266,6 +266,8 @@ private val nativePlayScreenshotModules = listOf(
     ":android:feature:reading_plan",
     ":android:feature:day",
     ":android:feature:chat",
+    ":android:feature:day_study",
+    ":android:feature:read",
 )
 
 // The unit tests of every native Android module, which the build job of CI runs next to the app's.
