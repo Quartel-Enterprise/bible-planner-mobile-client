@@ -52,6 +52,28 @@ coming from the cache, even for a pull request that doesn't touch the app's code
 The ktlint job uses the action from ktlint-rules and needs no Gradle: it caches the ktlint CLI and
 the ruleset jar, each keyed by its own version.
 
+### Concurrency on main
+
+The workflows that write a Gradle cache on `main` (`build-and-test`, `ui-tests`, `ios-app`,
+`screenshot-tests` and `web`) each have one `concurrency` group per ref, which cancels a run in
+progress only on a pull request (`cancel-in-progress: ${{ github.event_name == 'pull_request' }}`).
+On `main` a run always finishes: pull requests restore `main`'s entries, and a cancelled run saves
+none, so the next pull requests would recompile from scratch. The runs of one workflow wait for each
+other instead, and while one runs a newer push replaces the one waiting: a burst of merges runs the
+first commit and the last one, and skips those in between, which the last run covers anyway.
+
+A replaced run shows as cancelled on its commit in `main`'s history. It means a newer push took its
+place, not that it failed. When the last run of a burst fails, the cause can be any commit since the
+previous run: re-run the workflow on the commits in between to find which one.
+
+Before this every commit had a group of its own. Merges came every 20 to 40 minutes during the
+native UI migration while `ios-app` took 25 to 40, so two or three runs of `main` were often going at
+once, each holding macOS runners. GitHub runs only a few macOS jobs at a time per account, and pull
+requests queued behind those runs for up to 22 minutes before their `xcode-build`, `ios` or
+`macos-framework` job even started. Each of those runs also saved hundreds of MB per job, entries the
+next run replaced minutes later, which pushed older but still used entries such as the `~/.konan`
+ones out of the 10 GB budget, so the next pull request rebuilt the Kotlin/Native library caches cold.
+
 ## Merge when green
 
 Adding the `merge-when-green` label to a pull request makes the `merge-when-green` workflow squash
@@ -425,6 +447,9 @@ would merge and only fail the next release.
   and pull requests from forks, which get no secrets, build too.
 - **No shared scheme.** The repository commits none, and `xcodebuild` creates the `iosApp` scheme
   from the target, as it does for fastlane's build in `release.yml`.
+- **No index store.** `COMPILER_INDEX_STORE_ENABLE=NO` skips the index every Swift and Clang compile
+  writes for Xcode's code navigation, for the app and its Swift packages (Firebase, Google Sign-In,
+  ads), which no CI step reads.
 
 The same workflow's `macos-app` job builds the native macOS app (the `macosApp` target, see
 [the macOS app](architecture/native-ui-migration.md#the-macos-app)), Debug and unsigned, which compiles the SwiftUI
@@ -544,8 +569,10 @@ never writes over it.
 
 - Scope it with `paths` or `paths-ignore`, so a docs-only change doesn't run a build — unless it is
   a required check, which GitHub never reports for a workflow skipped by path filtering.
-- Use per-commit `concurrency` groups on `main` if it writes a Gradle cache, per-ref otherwise: a
-  cancelled run saves no cache.
+- Use per-ref `concurrency` groups, and on `main` never cancel a run in progress if it writes a
+  Gradle cache: a cancelled run saves no cache. Pull requests still cancel theirs, so such a
+  workflow sets `cancel-in-progress: ${{ github.event_name == 'pull_request' }}` rather than `false`
+  (see [Concurrency on main](#concurrency-on-main)).
 - If it builds or tests the app on pull requests, start it with the `review-gate` job, with the
   same `pull_request` types and `if` as the other callers, and make its other jobs need it (see
   [Fixes and the review gate](#fixes-and-the-review-gate)). Add it to both lists of
