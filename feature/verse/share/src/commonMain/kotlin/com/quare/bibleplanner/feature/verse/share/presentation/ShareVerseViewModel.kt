@@ -7,6 +7,7 @@ import com.quare.bibleplanner.core.image.MAX_AVATAR_SOURCE_BYTES
 import com.quare.bibleplanner.core.image.ReadEncodedImage
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.book.BookId
+import com.quare.bibleplanner.core.model.font.ShareCardFont
 import com.quare.bibleplanner.core.model.route.PaywallTeaserNavRoute
 import com.quare.bibleplanner.core.model.route.PaywallTeaserReason
 import com.quare.bibleplanner.core.model.route.ShareVerseImageNavRoute
@@ -27,7 +28,6 @@ import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareProOpt
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareVerseUiAction
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareVerseUiEvent
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareVerseUiState
-import com.quare.bibleplanner.ui.theme.font.ShareCardFont
 import com.quare.bibleplanner.ui.utils.observe
 import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.flow.MutableSharedFlow

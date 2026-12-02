@@ -15,8 +15,6 @@ dependencies {
     // Book names stay in the shared Compose resources instead of being duplicated.
     implementation(libs.compose.components.resources)
 
-    // Why: the app root draws the native screens inside the shared theme's colors, so the store shots do too.
-    testImplementation(projects.ui.theme)
     // Why: the sample plan numbers its days the way the plan does.
     testImplementation(projects.core.plan)
 }

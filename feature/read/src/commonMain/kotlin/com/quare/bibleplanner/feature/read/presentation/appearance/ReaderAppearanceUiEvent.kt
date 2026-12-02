@@ -1,11 +1,11 @@
 package com.quare.bibleplanner.feature.read.presentation.appearance
 
+import com.quare.bibleplanner.core.model.font.ReaderFont
 import com.quare.bibleplanner.core.presentation.UiEvent
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.model.EventAnalytics
 import com.quare.bibleplanner.feature.read.domain.model.ReaderFocusAid
-import com.quare.bibleplanner.ui.theme.font.ReaderFont
 
 sealed interface ReaderAppearanceUiEvent : UiEvent {
     // Why: fired continuously while the slider is dragged, so only the committed value is tracked.

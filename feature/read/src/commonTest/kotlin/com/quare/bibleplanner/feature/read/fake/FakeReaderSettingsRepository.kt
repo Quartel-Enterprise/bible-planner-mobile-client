@@ -1,10 +1,10 @@
 package com.quare.bibleplanner.feature.read.fake
 
+import com.quare.bibleplanner.core.model.font.ReaderFont
 import com.quare.bibleplanner.feature.read.domain.model.ReaderFontSize
 import com.quare.bibleplanner.feature.read.domain.model.ReaderRulerLines
 import com.quare.bibleplanner.feature.read.domain.model.ReaderSettingsModel
 import com.quare.bibleplanner.feature.read.domain.repository.ReaderSettingsRepository
-import com.quare.bibleplanner.ui.theme.font.ReaderFont
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 

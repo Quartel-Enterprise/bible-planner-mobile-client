@@ -43,14 +43,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.sheet.AppModalBottomSheet
+import com.quare.bibleplanner.android.designsystem.theme.toFontFamily
 import com.quare.bibleplanner.core.image.DecodedImage
 import com.quare.bibleplanner.core.image.encodeToPng
 import com.quare.bibleplanner.core.image.rememberDecodedImage
+import com.quare.bibleplanner.core.model.font.ShareCardFont
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardBackgroundUiModel
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareVerseUiEvent
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareVerseUiState
-import com.quare.bibleplanner.ui.theme.font.ShareCardFont
-import com.quare.bibleplanner.ui.theme.font.toFontFamily
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

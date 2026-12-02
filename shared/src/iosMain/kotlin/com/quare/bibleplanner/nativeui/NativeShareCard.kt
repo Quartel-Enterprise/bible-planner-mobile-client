@@ -1,5 +1,6 @@
 package com.quare.bibleplanner.nativeui
 
+import com.quare.bibleplanner.core.model.font.ShareCardFont
 import com.quare.bibleplanner.core.utils.toNSData
 import com.quare.bibleplanner.feature.verse.share.presentation.mapper.toColors
 import com.quare.bibleplanner.feature.verse.share.presentation.mapper.toSwatchArgb
@@ -7,7 +8,6 @@ import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardBa
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardColors
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardCustomColor
 import com.quare.bibleplanner.feature.verse.share.presentation.nativecard.ShareCardLogo
-import com.quare.bibleplanner.ui.theme.font.ShareCardFont
 import com.quare.bibleplanner.ui.theme.font.fontResource
 import org.jetbrains.compose.resources.getFontResourceBytes
 import org.jetbrains.compose.resources.getSystemResourceEnvironment
