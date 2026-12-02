@@ -9,6 +9,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.SemanticsNodeInteractionCollection
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -65,6 +66,25 @@ private fun SemanticsNode.textsInTree(): List<String> {
 
 @OptIn(ExperimentalTestApi::class)
 fun ComposeUiTest.awaitText(text: String): SemanticsNodeInteraction = awaitNode(hasText(text))
+
+// A node the user sees without scrolling: unlike awaitNode, it never scrolls a list to the node, so
+// it checks where a screen opened, such as the verse the reader lands on.
+@OptIn(ExperimentalTestApi::class)
+fun ComposeUiTest.awaitDisplayed(matcher: SemanticsMatcher): SemanticsNodeInteraction {
+    val nodes = onAllNodes(matcher)
+    try {
+        waitUntil(
+            conditionDescription = "a node is displayed (${matcher.description})",
+            timeoutMillis = TIMEOUT_MILLIS,
+        ) { nodes.displayedIndex() != null }
+    } catch (timeout: ComposeTimeoutException) {
+        throw AssertionError("${timeout.message}\nOn screen:\n${screenText()}", timeout)
+    }
+    return nodes[checkNotNull(nodes.displayedIndex())]
+}
+
+private fun SemanticsNodeInteractionCollection.displayedIndex(): Int? =
+    fetchSemanticsNodes().indices.firstOrNull { index -> get(index).isDisplayed() }
 
 @OptIn(ExperimentalTestApi::class)
 fun ComposeUiTest.clickText(text: String) {
