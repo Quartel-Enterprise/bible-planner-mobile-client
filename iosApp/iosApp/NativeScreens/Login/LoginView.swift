@@ -101,6 +101,8 @@ private struct AppleSignInButton: View {
         // The button's style is fixed when it's created, so a new appearance builds a new one.
         AppleIDButtonRepresentable(style: colorScheme == .dark ? .white : .black, action: action)
             .id(colorScheme)
+            // As wide as the Google button: AppKit would size it to its own width.
+            .frame(maxWidth: .infinity)
     }
 }
 
@@ -114,8 +116,7 @@ private struct AppleIDButtonRepresentable: UIViewRepresentable {
     }
 
     func makeUIView(context: Context) -> ASAuthorizationAppleIDButton {
-        let button = ASAuthorizationAppleIDButton(authorizationButtonType: .continue, authorizationButtonStyle: style)
-        button.cornerRadius = SignInButtonMetrics.cornerRadius
+        let button = makeAppleIDButton(style: style)
         button.addTarget(context.coordinator, action: #selector(AppleIDButtonCoordinator.didTap), for: .touchUpInside)
         return button
     }
@@ -134,8 +135,7 @@ private struct AppleIDButtonRepresentable: NSViewRepresentable {
     }
 
     func makeNSView(context: Context) -> ASAuthorizationAppleIDButton {
-        let button = ASAuthorizationAppleIDButton(authorizationButtonType: .continue, authorizationButtonStyle: style)
-        button.cornerRadius = SignInButtonMetrics.cornerRadius
+        let button = makeAppleIDButton(style: style)
         button.target = context.coordinator
         button.action = #selector(AppleIDButtonCoordinator.didTap)
         return button
@@ -146,6 +146,13 @@ private struct AppleIDButtonRepresentable: NSViewRepresentable {
     }
 }
 #endif
+
+/// Apple's button, as both platforms draw it.
+private func makeAppleIDButton(style: ASAuthorizationAppleIDButton.Style) -> ASAuthorizationAppleIDButton {
+    let button = ASAuthorizationAppleIDButton(authorizationButtonType: .continue, authorizationButtonStyle: style)
+    button.cornerRadius = SignInButtonMetrics.cornerRadius
+    return button
+}
 
 /// Hands the Apple button's tap to SwiftUI.
 private final class AppleIDButtonCoordinator: NSObject {

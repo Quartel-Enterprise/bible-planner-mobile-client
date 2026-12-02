@@ -53,11 +53,7 @@ enum SocialSignInFlow {
     /// Sign-In puts one of its own in the token, which supabase can't check, so it gets the hash of ours, as Apple does.
     @MainActor
     private static func googleToken() async throws -> (idToken: String, accessToken: String, rawNonce: String) {
-        #if os(iOS)
-        guard let presenter = topViewController() else { throw SocialSignInError.noPresenter }
-        #else
-        guard let presenter = signInWindow() else { throw SocialSignInError.noPresenter }
-        #endif
+        guard let presenter = signInPresenter() else { throw SocialSignInError.noPresenter }
         let rawNonce = SignInNonce.random()
         let result = try await GIDSignIn.sharedInstance.signIn(
             withPresenting: presenter,
@@ -70,11 +66,31 @@ enum SocialSignInFlow {
     }
 }
 
-#if os(macOS)
-/// The window the sign-in sheets attach to on the Mac: the login sheet's, which is the key window while it shows.
+#if os(iOS)
+/// What Google Sign-In presents from: the screen on top.
 @MainActor
-private func signInWindow() -> NSWindow? {
-    NSApplication.shared.keyWindow ?? NSApplication.shared.mainWindow
+private func signInPresenter() -> UIViewController? {
+    topViewController()
+}
+
+/// The window Sign in with Apple shows over.
+@MainActor
+private func signInAnchor() -> ASPresentationAnchor? {
+    topViewController()?.view.window
+}
+#else
+/// What Google Sign-In presents from on the Mac: the login sheet's window, the key one while it shows, or a visible
+/// one while the app is in the background, so a sign-in never waits on a window nobody sees.
+@MainActor
+private func signInPresenter() -> NSWindow? {
+    let application = NSApplication.shared
+    return application.keyWindow ?? application.mainWindow ?? application.windows.first { $0.isVisible }
+}
+
+/// The window Sign in with Apple shows over.
+@MainActor
+private func signInAnchor() -> ASPresentationAnchor? {
+    signInPresenter()
 }
 #endif
 
@@ -152,11 +168,7 @@ private final class AppleSignInRequest: NSObject, ASAuthorizationControllerDeleg
     /// The system asks on the main thread, so the main actor's window lookup is safe to call here.
     func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
         MainActor.assumeIsolated {
-            #if os(iOS)
-            topViewController()?.view.window ?? ASPresentationAnchor()
-            #else
-            signInWindow() ?? ASPresentationAnchor()
-            #endif
+            signInAnchor() ?? ASPresentationAnchor()
         }
     }
 

@@ -14,3 +14,7 @@ MARKETING_VERSION=$(versionName)
 // AdMob App ID for the rewarded study unlock (Info.plist GADApplicationIdentifier). Not a secret: it
 // ships inside the app. Debug builds still only request Google's test ad units (core/provider/ads).
 ADMOB_APP_ID=ca-app-pub-9748272108340789~4106372672
+
+// Google Sign-In's OAuth client, shared by the iOS and Mac apps (Info.plist GIDClientID and its reversed callback
+// scheme). Not a secret: it ships inside the app.
+GOOGLE_CLIENT=121746231158-n0q7igb1r22q8vie06dnlo09h70d3mbq

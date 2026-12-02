@@ -759,8 +759,9 @@ The `macos-app` job of the `ios-app` workflow builds it on every pull request, D
 Playing controls, the photo crop, StoreKit's review prompt and notifications; and the JVM desktop app's users keep
 their data and anonymous RevenueCat id there until the desktop app is removed.
 
-The Mac app signs in with the iOS app's Google client (`GIDClientID` and its callback scheme in `macosApp/Info.plist`,
-which Google Sign-In opens in an `ASWebAuthenticationSession`) and with Sign in with Apple
-(`macosApp/macosApp.entitlements`). Apple signs its token for the Mac app's own bundle id,
-`com.quare.bibleplanner.macos`, so supabase's Apple provider has to accept that id, and running the app signed needs
-the Sign in with Apple capability on that App ID.
+The Mac app signs in with the iOS app's Google client (`GOOGLE_CLIENT` in `Config.xcconfig`, which both apps'
+`Info.plist` read for `GIDClientID` and the callback scheme that Google Sign-In opens in an
+`ASWebAuthenticationSession`) and with Sign in with Apple. `macosApp/macosApp.entitlements` holds Sign in with Apple
+and the keychain access group Google Sign-In keeps its session in on the Mac. Apple signs its token for the Mac app's
+own bundle id, `com.quare.bibleplanner.macos`, so supabase's Apple provider has to accept that id, and running the
+app signed needs the Sign in with Apple capability on that App ID.
