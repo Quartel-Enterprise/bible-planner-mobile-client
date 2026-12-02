@@ -4,10 +4,10 @@ The desktop (JVM) target reports crashes to [Sentry](https://sentry.io) instead 
 because Crashlytics has no JVM SDK and no public ingestion API — it only ships SDKs for Android, Apple,
 Flutter, Unity and C++, and its REST API is read-only (`list`/`batchGet`).
 
-Android and iOS keep using Crashlytics. The `jvmMain` `CrashReporter` implementation talks to Sentry, and so does
-the native Mac app's `MacosCrashReporter` (`macosMain`, through sentry-kotlin-multiplatform), with the same
-`SENTRY_DSN`. Its events carry the release `com.quare.bibleplanner.macos@<version>`, so they can be told apart from
-the JVM app's.
+Android and iOS keep using Crashlytics. The desktop app and the native Mac app share one `CrashReporter`,
+`SentryCrashReporter` (`commonMain`), over a `SentryClient` per platform: `JvmSentryClient` (the Java SDK, `jvmMain`)
+and `MacosSentryClient` (sentry-kotlin-multiplatform, `macosMain`). Both use the same `SENTRY_DSN`; the Mac's
+events carry the release `com.quare.bibleplanner.macos@<version>`, so they can be told apart from the JVM app's.
 
 ## 1. Create a Sentry project
 

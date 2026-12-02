@@ -724,9 +724,9 @@ Kotlin side comes first:
 - What the iOS app gets from Swift or from a mobile SDK takes the desktop and web fallback: analytics go to GA4
   through the Measurement Protocol as the desktop app's do (`measurementProtocolMain` of `:core:provider:analytics`,
   with the same `GA_MEASUREMENT_ID` and `GA_MEASUREMENT_API_SECRET`), crash reports go to the desktop app's
-  Sentry project with the same `SENTRY_DSN` (`MacosCrashReporter`, through sentry-kotlin-multiplatform, with the
-  macosApp target linking Sentry Cocoa from Swift Package Manager), remote config is read from the Supabase proxy, ads are unsupported, in-app updates are left
-  to the Mac App Store, and purchases go through the RevenueCat web checkout (`nonMobileMain` of
+  Sentry project with the same `SENTRY_DSN` (`SentryCrashReporter` over `MacosSentryClient`, through
+  sentry-kotlin-multiplatform, with the macosApp target linking Sentry Cocoa from Swift Package Manager), remote
+  config is read from the Supabase proxy, ads are unsupported, in-app updates are left to the Mac App Store, and purchases go through the RevenueCat web checkout (`nonMobileMain` of
   `:core:provider:billing`, with `NSWorkspace` opening it and `NSNumberFormatter` pricing it). The in-app review is StoreKit's, as on iOS (`createAppleReviewModule`).
 - The macOS app signs in as the iOS app does, without compose-auth (which has no macOS artifact): the sign-in starter
   answers `IN_UI` and the SwiftUI sheet gets the Apple or Google ID token itself (see the login sheet above). The

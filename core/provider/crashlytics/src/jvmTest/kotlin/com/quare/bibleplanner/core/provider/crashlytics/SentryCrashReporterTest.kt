@@ -8,8 +8,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-internal class DesktopCrashReporterTest {
-    private lateinit var crashReporter: DesktopCrashReporter
+internal class SentryCrashReporterTest {
+    private lateinit var crashReporter: SentryCrashReporter
 
     @AfterTest
     fun tearDown() {
@@ -26,7 +26,7 @@ internal class DesktopCrashReporterTest {
 
         // Then
         assertTrue(Sentry.isEnabled())
-        assertEquals("com.quare.bibleplanner@$APP_VERSION", Sentry.getCurrentScopes().options.release)
+        assertEquals("$RELEASE_PACKAGE@$APP_VERSION", Sentry.getCurrentScopes().options.release)
     }
 
     @Test
@@ -68,8 +68,10 @@ internal class DesktopCrashReporterTest {
     }
 
     private fun prepareScenario(sentryDsn: String) {
-        crashReporter = DesktopCrashReporter(
+        crashReporter = SentryCrashReporter(
+            sentryClient = JvmSentryClient,
             sentryDsn = sentryDsn,
+            releasePackage = RELEASE_PACKAGE,
             appVersion = APP_VERSION,
         )
     }
@@ -77,5 +79,6 @@ internal class DesktopCrashReporterTest {
     private companion object {
         const val SENTRY_DSN = "http://public@127.0.0.1:9/1"
         const val APP_VERSION = "9.9.9"
+        const val RELEASE_PACKAGE = "com.quare.bibleplanner"
     }
 }
