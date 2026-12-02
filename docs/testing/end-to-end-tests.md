@@ -83,6 +83,8 @@ disk for the next one.
   down to bring the bar back, as the user would, but never inside a sheet or a dialog, which a swipe
   down can dismiss. A node that still has no size fails the flow right there instead of taking a
   click that lands nowhere. When a node doesn't show up, the error lists every text on screen.
+  To check where a screen opened, such as the verse the reader lands on, use `awaitDisplayed`: it
+  waits for the node on screen and never scrolls to it.
 - Assert what the user sees. A matcher that waits for a state (`isOn()`, a text that only appears
   afterwards) is better than asserting right after a click.
 - The screens' strings live in each feature module's `Res`, which is internal, so the flows use the
@@ -99,8 +101,10 @@ then draws the native root. `E2eTestRunner` starts the app with `E2eTestApplicat
 Koin, since `E2eApp` starts a graph per flow. The native screens' layout differs from the shared ones
 (the day lists a chapter as one "Genesis 1" headline, for instance), so each flow there is a copy
 of `:shared`'s, `Native*FlowUiTest`, with its own matchers; `:shared`'s device flows go once every
-flow has its native copy. So far: `NativePlanReadingFlowUiTest`, `NativeBookChapterFlowUiTest` and
-`NativeVerseNoteFlowUiTest`.
+flow has its native copy. Every flow has one now (`NativePlanReadingFlowUiTest`,
+`NativeBookChapterFlowUiTest`, `NativeVerseNoteFlowUiTest`, `NativePreferencesFlowUiTest` and
+`NativeAnnotationsFlowUiTest`), so removing `:shared`'s device flows is the next step; until then
+both copies run on the device.
 
 The test names are backticked sentences, which D8 dexes only from API 30 on, so a build that asks
 for one of `:androidApp`'s `*AndroidTest` tasks raises its minSdk to the catalog's `android-deviceTestMinSdk` (30), as build-logic does for the
