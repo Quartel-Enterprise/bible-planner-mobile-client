@@ -720,11 +720,12 @@ Kotlin side comes first:
   and Caches folders (`resolveAppDataDirectory`, named after the bundle, since an app that isn't sandboxed shares
   those folders), the computer name from the system configuration store, the sharing picker for `shareContent`, and
   `Platform.Desktop.MacOs`, so the shared code treats the Mac as the desktop it replaces.
-- What the iOS app gets from Swift or from a mobile SDK takes the desktop and web fallback: analytics and crash
-  reports go nowhere yet (`SilentAnalyticsService`, shared with the web, and `MacosCrashReporter`), remote config is
-  read from the Supabase proxy, ads are unsupported, in-app updates are left to the Mac App Store, and purchases go
-  through the RevenueCat web checkout (`nonMobileMain` of `:core:provider:billing`, with `NSWorkspace` opening it and
-  `NSNumberFormatter` pricing it). The in-app review is StoreKit's, as on iOS (`createAppleReviewModule`).
+- What the iOS app gets from Swift or from a mobile SDK takes the desktop and web fallback: analytics go to GA4
+  through the Measurement Protocol as the desktop app's do (`measurementProtocolMain` of `:core:provider:analytics`,
+  with the same `GA_MEASUREMENT_ID` and `GA_MEASUREMENT_API_SECRET`), crash reports go nowhere yet
+  (`MacosCrashReporter`), remote config is read from the Supabase proxy, ads are unsupported, in-app updates are left
+  to the Mac App Store, and purchases go through the RevenueCat web checkout (`nonMobileMain` of
+  `:core:provider:billing`, with `NSWorkspace` opening it and `NSNumberFormatter` pricing it). The in-app review is StoreKit's, as on iOS (`createAppleReviewModule`).
 - The macOS app signs in as the iOS app does, without compose-auth (which has no macOS artifact): the sign-in starter
   answers `IN_UI` and the SwiftUI sheet gets the Apple or Google ID token itself (see the login sheet above). The
   photo crop works too: `MacosAvatarImageCropper` does the iOS cropper's steps with AppKit.
@@ -759,9 +760,10 @@ iOS's, which builds the `macosArm64` framework for the Mac SDK.
 The `macos-app` job of the `ios-app` workflow builds it on every pull request, Debug and unsigned (see
 [CI](../ci.md#ios-app-build)). The Now Playing controls (`NowPlayingControls` in `appleMain` of
 `:core:chapter_listening`, which both media sessions share) and StoreKit's review prompt (`StoreKitReviewRequester`,
-handed to `initializeKoinForMacos`) work on the Mac as on iOS. Not on the Mac yet: Firebase analytics, crash reports
-and remote config; and the JVM desktop app's users keep their data and anonymous RevenueCat id there until the desktop
-app is removed.
+handed to `initializeKoinForMacos`) work on the Mac as on iOS. Not on the Mac yet: crash reports, and the Firebase
+SDKs (the Mac app sends the desktop app's Measurement Protocol events and reads remote config from the proxy); and
+the JVM desktop app's users keep their data, anonymous RevenueCat id and GA client id (Java preferences, where the Mac
+app reads `NSUserDefaults`) there until the desktop app is removed.
 
 The Mac app signs in with the iOS app's Google client (`GOOGLE_CLIENT` in `Config.xcconfig`, which both apps'
 `Info.plist` read for `GIDClientID` and the callback scheme that Google Sign-In opens in an
