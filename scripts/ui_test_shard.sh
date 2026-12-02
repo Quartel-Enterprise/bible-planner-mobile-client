@@ -8,7 +8,8 @@
 #
 # On Android (assemble, connected) shard 0 is :shared's. Its end-to-end flows drive the whole app
 # from launch and are by far the longest module on the device, several times any screen module, so
-# no layout can make the job finish sooner than :shared alone takes. The screen modules are dealt
+# no layout can make the job finish sooner than :shared alone takes. :androidApp's end-to-end flows,
+# which drive the native root (src/androidTest), run in shard 0 too, next to :shared's. The screen modules are dealt
 # round-robin over the other shards; together they take longer than :shared, so the layout pays
 # off from three shards on. With a single shard, everything runs in it. On the JVM and on iOS,
 # where :shared is not the slow module (iOS does not run it at all), every module is dealt
@@ -81,6 +82,16 @@ for MODULE_DIR in $MODULE_DIRS; do
         ios) TASKS="$TASKS $MODULE:iosSimulatorArm64Test" ;;
     esac
 done
+
+# :androidApp is an application module: its device tests are its androidTest source set, not an
+# androidDeviceTest one, so the search above never finds it.
+APP_DEVICE_TEST_DIR="androidApp/src/androidTest"
+if [ "$SHARD_INDEX" -eq 0 ] && [ -d "$PROJECT_ROOT/$APP_DEVICE_TEST_DIR" ]; then
+    case "$MODE" in
+        assemble) TASKS="$TASKS :androidApp:assembleDebugAndroidTest" ;;
+        connected) TASKS="$TASKS :androidApp:connectedDebugAndroidTest" ;;
+    esac
+fi
 
 if [ -z "$TASKS" ]; then
     echo "Shard $SHARD_INDEX of $SHARD_COUNT has no module to run in mode $MODE" >&2
