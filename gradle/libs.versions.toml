@@ -15,6 +15,9 @@ robolectric = "4.17"
 jraska-modules-graph-assert = "2.9.1"
 kover = "0.9.11"
 
+# The JVM target every module builds for (build-logic's JvmTarget.kt and :androidApp)
+jvmTarget = "21"
+
 # Android SDK levels
 android-minSdk = "26"
 android-compileSdk = "37"

@@ -48,10 +48,10 @@ import com.quare.bibleplanner.core.image.DecodedImage
 import com.quare.bibleplanner.core.image.encodeToPng
 import com.quare.bibleplanner.core.image.rememberDecodedImage
 import com.quare.bibleplanner.core.model.font.ShareCardFont
+import com.quare.bibleplanner.core.utils.suspendRunCatching
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareCardBackgroundUiModel
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareVerseUiEvent
 import com.quare.bibleplanner.feature.verse.share.presentation.model.ShareVerseUiState
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -390,14 +390,10 @@ internal fun ShareSectionLabel(text: String) {
     )
 }
 
-/*
- * Why: core's suspendRunCatching is inline and built for a newer JVM target than the Android modules, so it can't be
- * inlined here; this does the same, letting cancellation through.
- */
-private suspend fun GraphicsLayer.createPng(): Result<ByteArray> = runCatching {
+private suspend fun GraphicsLayer.createPng(): Result<ByteArray> = suspendRunCatching {
     val imageBitmap = toImageBitmap()
     withContext(Dispatchers.Default) { imageBitmap.encodeToPng() }
-}.onFailure { exception -> if (exception is CancellationException) throw exception }
+}
 
 // Why: one decode per screen, shared by the card and its swatch; a photo that fails to decode is reported back.
 @Composable

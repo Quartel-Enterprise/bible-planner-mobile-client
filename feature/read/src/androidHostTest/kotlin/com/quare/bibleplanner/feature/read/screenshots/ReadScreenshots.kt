@@ -16,21 +16,22 @@ import org.junit.Test
 private const val BACKGROUND = 0xFF141C3D
 
 /**
- * One subclass per form factor. The Play ones render the screen here, under Robolectric; the Apple
- * ones pass [appleSlot] and frame the PNG ReadAppleScreenshotCaptures rendered on the iOS
- * simulator, so the App Store shows the screen as iOS draws it.
+ * The App Store's reader shot, one subclass per form factor: each frames the PNG
+ * ReadAppleScreenshotCaptures rendered on the iOS simulator, so the App Store shows the screen as
+ * iOS draws it. The Play shots come from the native Android screen, in :android:feature:read.
  */
 internal abstract class ReadScreenshots(
     private val outputSubdir: String? = null,
-    private val appleSlot: AppleScreenshotSlot? = null,
+    private val appleSlot: AppleScreenshotSlot,
     formFactor: FormFactor,
     canvas: ScreenshotCanvas? = null,
 ) : StoreScreenshotsTest(
         formFactor = formFactor,
         canvas = canvas,
         // An iOS capture already leaves the status bar's room itself and fills the whole screen.
-        style = ScreenshotStyle(edgeToEdge = appleSlot != null),
+        style = ScreenshotStyle(edgeToEdge = true),
     ) {
+    // Keep in sync with the Play copy in :android:feature:read (test ReadScreenshots): the two listings show the same slot.
     private val bannerCopy = mapOf(
         "en-US" to (
             "Read the chapter right where you are" to
@@ -57,29 +58,14 @@ internal abstract class ReadScreenshots(
             subdir = outputSubdir,
             fileName = READ_SCREENSHOT,
         ) {
-            if (appleSlot == null) {
-                ReadScreenshotContent(
-                    platform = Platform.Android,
-                    locale = locale,
-                    areVersesHighlighted = false,
-                    statusBarHeight = 0.dp,
-                )
-            } else {
-                AppleScreenshotImage(
-                    slot = appleSlot,
-                    locale = locale,
-                    fileName = READ_SCREENSHOT,
-                )
-            }
+            AppleScreenshotImage(
+                slot = appleSlot,
+                locale = locale,
+                fileName = READ_SCREENSHOT,
+            )
         }
     }
 }
-
-internal class PhoneReadScreenshots : ReadScreenshots(formFactor = FormFactor.Phone)
-
-internal class Tablet7ReadScreenshots : ReadScreenshots(formFactor = FormFactor.Tablet7)
-
-internal class Tablet10ReadScreenshots : ReadScreenshots(formFactor = FormFactor.Tablet10)
 
 internal class IPhone65ReadScreenshots :
     ReadScreenshots(

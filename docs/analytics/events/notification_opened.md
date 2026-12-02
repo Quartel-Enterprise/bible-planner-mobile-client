@@ -6,23 +6,23 @@ Captures the user tapping a local notification and being routed back into the ap
 
 ## When it fires
 
-User taps a notification and the app routes the tap to a destination — today always the Bible-version manager after a version download completes.
+User taps a notification and the app routes the tap to a destination — today always the Bible-version manager after a version download completes or fails.
 
 ## Trigger source
 
 Platform tap-routing glue, not a ViewModel:
 
 - Android: `shared/src/androidMain/kotlin/com/quare/bibleplanner/MainActivity.kt` — `handleNotificationIntent` (checks the `EXTRA_NAVIGATE_TO_BIBLE_VERSIONS` extra, sends `BibleVersionSelectorRoute` on the `Navigator`)
-- iOS: `iosApp/iosApp/NotificationDelegate.swift` — `didReceive` → `NotificationTapRouter.routeToBibleVersions()` (`shared/src/iosMain/kotlin/com/quare/bibleplanner/notification/NotificationTapRouter.kt`)
+- iOS and macOS: `iosApp/iosApp/NotificationDelegate.swift` (shared by the iOS and macOS apps) — `didReceive` → `NotificationTapRouter.routeToBibleVersions()` (`shared/src/appleMain/kotlin/com/quare/bibleplanner/notification/NotificationTapRouter.kt`)
 
 ## Parameters
 
 | Name | Type | Example | Description |
 |---|---|---|---|
-| `type` | string | `version_download_complete` | Notification type. Only `version_download_complete` exists today |
+| `type` | string | `version_download_complete` | Notification type: `version_download_complete`, or `version_download_error` for a failed download's notification on iOS and macOS (Android logs every tap as `version_download_complete`) |
 
 ## Notes
 
-- The code carries no explicit type field (Android uses a boolean intent extra; iOS routes every tap unconditionally) — `type` is a documentation convention so the event scales when more notification types are added.
+- On Android the type comes from a boolean intent extra, so every tap is `version_download_complete`. On iOS and macOS `NotificationTapRouter` reads it from the tapped notification's identifier (`<versionId>_error` is `version_download_error`); a Live Activity tap, which has none, is `version_download_complete`.
 - Handles both cold start (`onCreate`) and warm resume (`onNewIntent`) on Android.
 - Related: [notification_permission_result](notification_permission_result.md), [bible_version_download_completed](bible_version_download_completed.md).
