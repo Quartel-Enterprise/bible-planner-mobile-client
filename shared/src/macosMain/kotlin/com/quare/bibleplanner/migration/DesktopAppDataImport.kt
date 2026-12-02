@@ -49,13 +49,19 @@ private val perInstallPreferenceKeys = listOf(
  * preferences (the com.quare.bibleplanner domain). On the Mac app's first launch, this copies them over, so a desktop
  * user keeps their plans, settings, anonymous Pro purchase and analytics identity. The desktop app's files stay as
  * they were. A step that fails leaves the flag unset, so the next launch tries again, up to MAX_ATTEMPTS launches.
+ * It runs before Sentry starts, so an unexpected exception goes to onUnexpectedFailure, for the caller to report
+ * once Sentry has.
  */
-internal fun importDesktopAppDataOnce() {
+internal fun importDesktopAppDataOnce(onUnexpectedFailure: (Throwable) -> Unit) {
     val defaults = NSUserDefaults.standardUserDefaults
     if (defaults.boolForKey(IMPORTED_KEY)) return
     val attempt = defaults.integerForKey(ATTEMPTS_KEY) + 1
-    val isDataImported = findDesktopDataDirectory()?.let(::isDatabaseAndDataStoreImported) ?: true
-    importJavaPreferences(defaults)
+    val result = runCatching {
+        val isDataImported = findDesktopDataDirectory()?.let(::isDatabaseAndDataStoreImported) ?: true
+        importJavaPreferences(defaults)
+        isDataImported
+    }
+    val isDataImported = result.getOrDefault(false)
     if (isDataImported || attempt >= MAX_ATTEMPTS) {
         defaults.setBool(
             value = true,
@@ -67,6 +73,7 @@ internal fun importDesktopAppDataOnce() {
             forKey = ATTEMPTS_KEY,
         )
     }
+    result.exceptionOrNull()?.let(onUnexpectedFailure)
 }
 
 @OptIn(ExperimentalForeignApi::class)

@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		AAA1B0C00000000000000003 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = AAA1B0C00000000000000001 /* GoogleSignIn */; };
 		DD3E0F00000000000000000D /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = DD3E0F00000000000000000C /* GoogleSignIn */; };
+		DD3E0F000000000000000011 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = DD3E0F000000000000000010 /* FirebaseCore */; };
+		DD3E0F000000000000000013 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = DD3E0F000000000000000012 /* FirebaseCrashlytics */; };
 		AAA1B0C00000000000000004 /* exportedNativeBridge in Frameworks */ = {isa = PBXBuildFile; productRef = AAA1B0C00000000000000002 /* exportedNativeBridge */; };
 		CBAC93C92F09F72D005AB4B5 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = CBAC93C82F09F72D005AB4B5 /* FirebaseAnalytics */; };
 		CBAC93CB2F09F72D005AB4B5 /* FirebaseAnalyticsCore in Frameworks */ = {isa = PBXBuildFile; productRef = CBAC93CA2F09F72D005AB4B5 /* FirebaseAnalyticsCore */; };
@@ -94,7 +96,6 @@
 				Services/Ads/IosAdsConsentDataSource.swift,
 				Services/Ads/IosRewardedAdDataSource.swift,
 				Services/Analytics/IosAnalyticsService.swift,
-				Services/Crashlytics/IosCrashReporter.swift,
 				Services/RemoteConfig/iOSRemoteConfigService.swift,
 				iOSApp.swift,
 				iosApp.entitlements,
@@ -179,6 +180,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				DD3E0F00000000000000000D /* GoogleSignIn in Frameworks */,
+				DD3E0F000000000000000011 /* FirebaseCore in Frameworks */,
+				DD3E0F000000000000000013 /* FirebaseCrashlytics in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -287,6 +290,7 @@
 				DD3E0F000000000000000005 /* Sources */,
 				DD3E0F000000000000000006 /* Frameworks */,
 				DD3E0F000000000000000007 /* Resources */,
+				DD3E0F000000000000000014 /* Upload Crashlytics dSYMs */,
 			);
 			buildRules = (
 			);
@@ -299,6 +303,8 @@
 			name = macosApp;
 			packageProductDependencies = (
 				DD3E0F00000000000000000C /* GoogleSignIn */,
+				DD3E0F000000000000000010 /* FirebaseCore */,
+				DD3E0F000000000000000012 /* FirebaseCrashlytics */,
 			);
 			productName = macosApp;
 			productReference = DD3E0F000000000000000002 /* BiblePlanner.app */;
@@ -436,6 +442,26 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
+		};
+		DD3E0F000000000000000014 /* Upload Crashlytics dSYMs */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${EXECUTABLE_NAME}",
+				"$(SRCROOT)/$(BUILT_PRODUCTS_DIR)/$(INFOPLIST_PATH)",
+			);
+			name = "Upload Crashlytics dSYMs";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Why: GoogleService-Info.plist is gitignored, so a build without it skips the upload, which would fail on it.\nif [ ! -f \"${SRCROOT}/macosApp/GoogleService-Info.plist\" ]; then\n  echo \"note: no macosApp/GoogleService-Info.plist, skipping the Crashlytics dSYM upload\"\n  exit 0\nfi\n\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -865,6 +891,16 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		DD3E0F000000000000000010 /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CBAC93C72F09F72D005AB4B5 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		DD3E0F000000000000000012 /* FirebaseCrashlytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CBAC93C72F09F72D005AB4B5 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCrashlytics;
+		};
 		DD3E0F00000000000000000C /* GoogleSignIn */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = AAA1B0C00000000000000005 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
