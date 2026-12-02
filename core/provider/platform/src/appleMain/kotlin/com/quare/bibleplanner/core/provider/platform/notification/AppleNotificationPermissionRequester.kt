@@ -10,7 +10,7 @@ import platform.UserNotifications.UNAuthorizationStatusNotDetermined
 import platform.UserNotifications.UNUserNotificationCenter
 import kotlin.coroutines.resume
 
-internal class IosNotificationPermissionRequester : NotificationPermissionRequester {
+internal class AppleNotificationPermissionRequester : NotificationPermissionRequester {
     private val center = UNUserNotificationCenter.currentNotificationCenter()
     private val promptableStatuses = setOf(UNAuthorizationStatusNotDetermined, UNAuthorizationStatusDenied)
 
@@ -18,8 +18,8 @@ internal class IosNotificationPermissionRequester : NotificationPermissionReques
     override suspend fun canPrompt(): Boolean = loadAuthorizationStatus() in promptableStatuses
 
     /*
-     * Why: iOS shows its prompt only once, so after a refusal only the Settings app turns notifications on; the
-     * request then reports a permanent denial, as Android does once it stops showing its own prompt.
+     * Why: iOS and macOS show their prompt only once, so after a refusal only the system settings turn notifications
+     * on; the request then reports a permanent denial, as Android does once it stops showing its own prompt.
      */
     override suspend fun request(): NotificationPermissionPromptResult {
         if (loadAuthorizationStatus() == UNAuthorizationStatusDenied) {
