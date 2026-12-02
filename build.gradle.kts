@@ -256,6 +256,7 @@ private val readmeScreenshotModules = storeScreenshotModules + ":feature:book_de
 // Store and README shots.
 private val nativePlayScreenshotModules = listOf(
     ":android:feature:books",
+    ":android:feature:reading_plan",
 )
 
 // The unit tests of every native Android module, which the build job of CI runs next to the app's.

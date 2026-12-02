@@ -12,9 +12,10 @@ The two stores are rendered differently, because the app is not drawn the same w
 - **Google Play** — the screen renders under Robolectric, inside the frame. Any machine can do it.
   The Android app draws its native screens (`android/*`, see
   [the native UI migration](architecture/native-ui-migration.md)), so the Play shots move to them
-  one screen at a time: the books shot already renders the native `BooksContent`, in the unit tests
-  of `:android:feature:books` (see [Play shots of a native screen](#play-shots-of-a-native-screen));
-  the others still render the shared Compose screen until they move too.
+  one screen at a time: the books and plan shots already render the native screens, in the unit
+  tests of `:android:feature:books` and `:android:feature:reading_plan` (see
+  [Play shots of a native screen](#play-shots-of-a-native-screen)); the others still render the
+  shared Compose screen until they move too.
 - **App Store** — the screen renders on the **iOS simulator** first, so it shows what iOS really
   draws: SF Symbols instead of Material icons, the San Francisco font, and the iPad's own wide
   layout. Robolectric then puts that PNG into the iPhone or iPad frame, with the
@@ -106,14 +107,15 @@ tests, apart from the shared module's App Store and README classes:
 
 ```
 android/feature/<module>/src/test/kotlin/.../screenshots/
-    <Screen>StoreScreenshotContent.kt   # the native screen with its sample data, and the file name
+    <Screen>StoreScreenshotContent.kt   # the native screen with its sample data, and the file names
+    <Screen>SampleData.kt               # the sample data, when it is long enough for its own file
     <Screen>Screenshots.kt              # banner copy per locale, one subclass per Play form factor
 ```
 
 The native screen takes the same shared `UiState` as the Compose one, so the sample data is the
 same; it is a copy, since the shared fixture lives in a test source set the Android module can't
-see. The content draws the screen in the shared theme's dark colors under `ExpressiveTheme`, as the
-app root does. `configurePlayStoreScreenshots(screenshotsName = "android_<module>")` from
+see. The content draws the screen in the shared theme's colors (dark, or the theme the shot asks
+for) under `ExpressiveTheme`, as the app root does. `configurePlayStoreScreenshots(screenshotsName = "android_<module>")` from
 `build-logic`, at the end of the module's `build.gradle.kts`, adds the store-screenshots library and
 the Robolectric and Roborazzi versions the shared generators use, and points the unit tests at their
 own folder under `build/outputs/store-screenshots/`. The module goes in
@@ -177,8 +179,8 @@ feature/<module>/src/
 The sample data and the content sit in `commonTest` so that Robolectric and the simulator render
 exactly the same screen; the Compose UI tests reuse the sample data too.
 
-Generators: `reading_plan`, `day`, `day_study`, `books` (App Store and README only, see
-[Play shots of a native screen](#play-shots-of-a-native-screen)), `read`, `chat`, and `book_details`
+Generators: `reading_plan` and `books` (App Store and README only, see
+[Play shots of a native screen](#play-shots-of-a-native-screen)), `day`, `day_study`, `read`, `chat`, and `book_details`
 for the README only. Adding a module means one new entry in `storeScreenshotModules` (or
 `readmeScreenshotModules`) in the root `build.gradle.kts` plus the same additions to the module's
 `build.gradle.kts` the others have (`withHostTest`, the `androidHostTest` dependencies, `:ui:theme`
