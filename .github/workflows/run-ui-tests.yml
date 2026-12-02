@@ -1,0 +1,50 @@
+name: run-ui-tests
+
+# Runs ui-tests and screenshot-tests on a pull request's head when it gets the run-ui-tests label.
+# Those workflows no longer run on every push (see docs/ci.md, "Tests off the pull request path"),
+# so this is how a pull request that touches a screen, the navigation or the end-to-end flows gets
+# them before it merges. They are dispatched on the pull request's branch, so their checks land on
+# its head commit, next to the pull request's own.
+#
+# The label only means "run them once on the current head", so it goes once they are dispatched:
+# add it again after a new push to run them on that one. A failed dispatch keeps it on for a retry.
+#
+# A workflow of its own, like run-checks and record-screenshots, because every label added to a
+# pull request starts it: the skipped dispatch check other labels leave never stands in for a test.
+on:
+  pull_request:
+    types:
+      - labeled
+
+permissions:
+  contents: read
+
+jobs:
+  dispatch:
+    # A pull request from a fork has no branch here to dispatch on.
+    if: >-
+      github.event.label.name == 'run-ui-tests'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Dispatch ui-tests and screenshot-tests on the branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          for workflow in ui-tests.yml screenshot-tests.yml; do
+            gh workflow run "$workflow" --ref "$HEAD_REF"
+          done
+
+      - name: Remove the run-ui-tests label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh api --method DELETE "repos/$GH_REPO/issues/$PR_NUMBER/labels/run-ui-tests" > /dev/null || true

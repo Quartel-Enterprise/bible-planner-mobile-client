@@ -277,6 +277,12 @@ Also pass `--label record-screenshots` when the branch changes what a screen wit
 new references on Linux and commits them to the branch. The references can't be recorded locally.
 When unsure, add it: a branch that changes nothing on screen gets no commit.
 
+Also pass `--label run-ui-tests` when the branch changes a screen, the navigation, the end-to-end
+flows or the UI test infrastructure. The UI tests and the screenshot tests don't run on every push
+(see [docs/ci.md](../../../docs/ci.md#tests-off-the-pull-request-path)): the label dispatches them
+once on the branch, and `merge-when-green` then waits for them. With `record-screenshots` on too,
+add `run-ui-tests` only after the recording commit lands, so the verification sees the new references.
+
 If `gh` is not installed, ask the user before installing it (`brew install gh`, then
 `gh auth status || gh auth login`).
 
@@ -312,7 +318,7 @@ gh pr edit --add-label merge-when-green
 
 The `merge-when-green` workflow squash merges the pull request once every check on its head commit
 has passed, including the ones that aren't required (see [docs/ci.md](../../../docs/ci.md#merge-when-green)).
-That happens minutes later, once `ui-tests` finishes, so wait for it in the background: run this with
+That happens minutes later, once the slowest check finishes, so wait for it in the background: run this with
 the Bash tool's `run_in_background`, which calls you back when it exits.
 
 ```bash

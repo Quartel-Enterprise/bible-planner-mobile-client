@@ -2,10 +2,12 @@ name: merge-when-green
 
 # Squash merges a pull request labeled merge-when-green once every check on its head commit has
 # passed, required or not. GitHub's own auto-merge only waits for the required checks, so it would
-# merge before the ui-tests finish.
+# merge before the slower checks finish.
 #
 # It runs when the label is added (the checks may already be green) and whenever one of the pull
-# request workflows completes (the last one to finish is the one that finds everything green).
+# request workflows completes (the last one to finish is the one that finds everything green),
+# ui-tests and screenshot-tests included when run-ui-tests dispatched them on the pull request's
+# branch.
 #
 # A green pull request with an unresolved review conversation (a finding of ai-review, say) is
 # not merged: the label goes and a comment says why. Resolving a conversation starts no workflow, so
@@ -40,7 +42,8 @@ jobs:
   merge:
     if: >-
       (github.event_name == 'pull_request' && github.event.label.name == 'merge-when-green') ||
-      (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' &&
+      (github.event_name == 'workflow_run' &&
+      (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch') &&
       (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure'))
     runs-on: ubuntu-latest
     permissions:
@@ -111,9 +114,11 @@ jobs:
           # jobs to run. A run of a workflow that calls review-gate counts as unfinished until it
           # completes; its completion starts this workflow again. Only those: a run started by a label
           # (ai-review-on-request, record-screenshots) skips its job and may not start this one.
+          # Any event: ui-tests and screenshot-tests run on the branch only when run-ui-tests
+          # dispatches them, and a dispatched run that has not started has no check yet either.
           # The run that started this one counts as complete whatever the listing says, which can lag
           # behind the event.
-          running=$(GH_TOKEN="$GITHUB_TOKEN" gh api "repos/$GH_REPO/actions/runs?head_sha=$HEAD_SHA&event=pull_request&per_page=100" \
+          running=$(GH_TOKEN="$GITHUB_TOKEN" gh api "repos/$GH_REPO/actions/runs?head_sha=$HEAD_SHA&per_page=100" \
             --jq '.workflow_runs[] | select(.status != "completed" and .id != (env.TRIGGER_RUN_ID | tonumber))
               | select(.path | test("^\\.github/workflows/(build-and-test|ui-tests|screenshot-tests|static-analysis|module-graph|ios-app|web)\\.yml$"))
               | .name')
