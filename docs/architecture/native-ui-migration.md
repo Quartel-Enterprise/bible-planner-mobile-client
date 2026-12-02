@@ -706,7 +706,7 @@ Kotlin side comes first:
   FileKit, Coil, `software.quare`) publish no `macosX64` variant. The Compose code in the shared modules compiles for
   macOS too (`org.jetbrains.compose.experimental.macos.enabled`), though the macOS app never shows it.
 - `:shared` builds the same `Shared` framework for macOS as for iOS, with the same exports, and
-  `initializeKoinForMacos()` (`macosMain`) starts the same graph as `initializeKoinForWeb()` through
+  `initializeKoinForMacos(reviewRequester)` (`macosMain`) starts the same graph as `initializeKoinForWeb()` through
   `initializeInProcessKoin` (the in-process Bible version downloader, with `MacosBibleVersionDownloadNotifier` posting
   a system notification when a download ends or fails, where the web posts none), with the Apple modules for the app
   language, the language provider and the login (`appleLoginModule`, shared with iOS).
@@ -722,12 +722,12 @@ Kotlin side comes first:
   `Platform.Desktop.MacOs`, so the shared code treats the Mac as the desktop it replaces.
 - What the iOS app gets from Swift or from a mobile SDK takes the desktop and web fallback: analytics and crash
   reports go nowhere yet (`SilentAnalyticsService`, shared with the web, and `MacosCrashReporter`), remote config is
-  read from the Supabase proxy, ads are unsupported, in-app updates are left to the Mac App Store, purchases go through the RevenueCat web checkout
-  (`nonMobileMain` of `:core:provider:billing`, with `NSWorkspace` opening it and `NSNumberFormatter` pricing it),
-  and in-app reviews report that nothing showed.
+  read from the Supabase proxy, ads are unsupported, in-app updates are left to the Mac App Store, and purchases go
+  through the RevenueCat web checkout (`nonMobileMain` of `:core:provider:billing`, with `NSWorkspace` opening it and
+  `NSNumberFormatter` pricing it). The in-app review is StoreKit's, as on iOS (`createAppleReviewModule`).
 - The macOS app signs in as the iOS app does, without compose-auth (which has no macOS artifact): the sign-in starter
   answers `IN_UI` and the SwiftUI sheet gets the Apple or Google ID token itself (see the login sheet above). The
-  photo crop isn't available yet (`createAvatarImageCropper` fails as for an unreadable photo).
+  photo crop works too: `MacosAvatarImageCropper` does the iOS cropper's steps with AppKit.
 
 #### The macOS app
 
@@ -735,7 +735,7 @@ The `macosApp` target of `iosApp/iosApp.xcodeproj` is the native Mac app. It com
 same SwiftUI screens and root as the iOS app, without what only iOS has: the app entry and its Compose root, the
 Firebase, AdMob and StoreKit services, the Live Activity, and the UIKit root,
 sheet presenter and notice (the target's membership exceptions list them). The `iosApp/macosApp` folder holds the Mac
-versions of those: `MacApp` (the app, which calls `initializeKoinForMacos()`), `NativeRootController` and
+versions of those: `MacApp` (the app, which calls `initializeKoinForMacos(reviewRequester:)`), `NativeRootController` and
 `NativeRootPageController` (the root, drawn with AppKit), `NativeSheetPresenter` (a sheet of the window, or a clear
 layer over it for a dialog route) and `NativeNotice` (an `NSAlert`, plus the `NativeAlertView` that stands for a
 `UIAlertController`). Its "Compile Kotlin Framework" phase runs the same `embedAndSignAppleFrameworkForXcode` task as
@@ -751,15 +751,17 @@ iOS's, which builds the `macosArm64` framework for the Mac SDK.
   and toolbar placement modifiers, and `PlatformActions` (links, the clipboard, the share sheet). A screen hosted as a
   page goes through `makePageController`: a `UINavigationController` on iOS, a hosting controller that hands its title
   and toolbar items to the window on the Mac. The rest is `#if os(iOS)` where the Mac does without: the camera, the
-  profile photo's library picker (the crop can't decode on the Mac yet), the size classes (a Mac window lays out as a
-  regular width).
+  size classes (a Mac window lays out as a regular width). The profile photo's library picker shows on both:
+  `MacosAvatarImageCropper` decodes, orients and crops the picked image with AppKit.
 - The Mac root shows the page on top of the stack only, without a push animation, and has no back swipe: each
   screen's back button, or Command-[ (the View menu's Back), pops it. Escape closes a sheet the way a swipe down does.
 
 The `macos-app` job of the `ios-app` workflow builds it on every pull request, Debug and unsigned (see
-[CI](../ci.md#ios-app-build)). Not on the Mac yet: Firebase analytics, crash reports and remote config, the Now
-Playing controls, the photo crop and StoreKit's review prompt; and the JVM desktop app's users keep their data and
-anonymous RevenueCat id there until the desktop app is removed.
+[CI](../ci.md#ios-app-build)). The Now Playing controls (`NowPlayingControls` in `appleMain` of
+`:core:chapter_listening`, which both media sessions share) and StoreKit's review prompt (`StoreKitReviewRequester`,
+handed to `initializeKoinForMacos`) work on the Mac as on iOS. Not on the Mac yet: Firebase analytics, crash reports
+and remote config; and the JVM desktop app's users keep their data and anonymous RevenueCat id there until the desktop
+app is removed.
 
 The Mac app signs in with the iOS app's Google client (`GOOGLE_CLIENT` in `Config.xcconfig`, which both apps'
 `Info.plist` read for `GIDClientID` and the callback scheme that Google Sign-In opens in an
