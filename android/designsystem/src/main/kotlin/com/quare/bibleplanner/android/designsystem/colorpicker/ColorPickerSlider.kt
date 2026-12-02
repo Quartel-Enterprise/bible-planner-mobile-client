@@ -11,7 +11,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Slider
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -39,16 +41,21 @@ internal fun ColorPickerSlider(
     onValueChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Why: androidx Material 3 only takes a custom thumb and track with a SliderState, which follows the value passed in.
+    val sliderState = rememberSliderState(
+        value = value,
+        trackRange = valueRange,
+    )
+    SideEffect { sliderState.value = value }
     /*
      * Why: forced to the thumb height because the stock slider reserves a 48dp touch row,
      * which pushed the two sliders far apart.
      */
     Slider(
-        modifier = modifier.requiredHeight(thumbSize),
-        value = value,
+        state = sliderState,
         onValueChange = onValueChange,
-        valueRange = valueRange,
-        track = {
+        modifier = modifier.requiredHeight(thumbSize),
+        track = { _ ->
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -57,7 +64,7 @@ internal fun ColorPickerSlider(
                     .background(trackBrush),
             )
         },
-        thumb = {
+        thumb = { _ ->
             Box(
                 modifier = Modifier
                     .size(thumbSize)
