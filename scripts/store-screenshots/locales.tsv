@@ -1,6 +1,9 @@
-# The listing languages the App Store captures run in: the folder the framing reads (storeScreenshotLocales), the
-# tag the app's seed sets its language from, and the language and region iOS is told to run in.
-# tag	appleLanguage	appleLocale
-en-US	en-US	en_US
-pt-BR	pt-BR	pt_BR
-es	es	es_419
+# The listing languages, the only list of them (docs/store-listing-screenshots.md): every capture, the art and the
+# staging read it. The tag names a language's folders and its row of listing-art/copy.tsv, and the app's seed sets
+# its language from it. appleLanguage and appleLocale are what iOS is told to run in. playLocales and appStoreLocales
+# are the store locales a language's images are staged under, comma-separated: each store fans one Spanish out to its
+# regional codes.
+# tag	appleLanguage	appleLocale	playLocales	appStoreLocales
+en-US	en-US	en_US	en-US	en-US
+pt-BR	pt-BR	pt_BR	pt-BR	pt-BR
+es	es	es_419	es-419,es-ES,es-US	es-MX,es-ES

@@ -77,5 +77,5 @@ fastlane/metadata/android/*/images/
 supabase/.apple_client_secret
 supabase/.temp/
 
-# Generated store listing assets (./gradlew collectStoreScreenshots)
+# Generated store listing assets (./gradlew collectPlayStoreScreenshots, listing-art/frame-app-store.sh)
 store_listings/

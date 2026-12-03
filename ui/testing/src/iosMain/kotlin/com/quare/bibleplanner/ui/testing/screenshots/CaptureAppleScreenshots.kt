@@ -25,6 +25,7 @@ import platform.Foundation.writeToFile
 import platform.posix.getenv
 
 private const val OUTPUT_DIRECTORY_VARIABLE = "APPLE_SCREENSHOTS_OUTPUT"
+private const val LOCALES_VARIABLE = "APPLE_SCREENSHOTS_LOCALES"
 private const val APPLE_LANGUAGES_KEY = "AppleLanguages"
 
 @OptIn(ExperimentalTestApi::class)
@@ -33,8 +34,9 @@ fun captureAppleScreenshots(
     beforeCapture: suspend ComposeUiTest.(locale: String) -> Unit = {},
     content: @Composable (slot: AppleScreenshotSlot, locale: String) -> Unit,
 ) {
+    val locales = getLocales()
     AppleScreenshotSlot.entries.forEach { slot ->
-        storeScreenshotLocales.forEach { locale ->
+        locales.forEach { locale ->
             captureAppleScreenshot(
                 slot = slot,
                 locale = locale,
@@ -87,6 +89,15 @@ private fun getOutputDirectory(): String = getenv(OUTPUT_DIRECTORY_VARIABLE)?.to
     ?: error(
         "$OUTPUT_DIRECTORY_VARIABLE is not set: run the captures through the iosSimulatorArm64AppleScreenshotsTest task",
     )
+
+// The listing's languages, which the capture task reads off scripts/store-screenshots/locales.tsv.
+@OptIn(ExperimentalForeignApi::class)
+private fun getLocales(): List<String> = getenv(LOCALES_VARIABLE)
+    ?.toKString()
+    ?.split(',')
+    ?.filter { locale -> locale.isNotBlank() }
+    ?.takeIf { locales -> locales.isNotEmpty() }
+    ?: error("$LOCALES_VARIABLE is not set: run the captures through the iosSimulatorArm64AppleScreenshotsTest task")
 
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 private fun writePng(

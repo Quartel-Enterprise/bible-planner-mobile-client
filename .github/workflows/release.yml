@@ -371,7 +371,7 @@ jobs:
           APP_STORE_CONNECT_API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
           APP_STORE_CONNECT_API_KEY_P8: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
 
-  # The App Store shots render every screen on the iOS simulator before Robolectric frames them,
+  # The App Store shots render every screen on the iOS simulator before Chrome lays the art out,
   # which is the slow half of refreshing the listing and needs nothing from the build: it runs
   # next to ios-build instead of after it, and hands the images over as an artifact.
   #
@@ -450,11 +450,17 @@ jobs:
           echo "$GOOGLE_SERVICES_JSON" | base64 --decode > androidApp/google-services.json
           printf '%s\n' "$LOCAL_PROPERTIES" > local.properties
 
+      # frame-app-store.sh lays the art out in a headless Chrome, the runner's own Google Chrome.
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
       - name: Render the screenshots
-        run: ./gradlew stageAppStoreScreenshots
+        run: ./scripts/store-screenshots/listing-art/frame-app-store.sh
 
       # The upload jobs' matrix, as a JSON array: read off what was staged, so the list of locales
-      # lives in the root build.gradle.kts alone (appStoreLocales). Set only when the render
+      # lives in scripts/store-screenshots/locales.tsv alone. Set only when the render
       # succeeded, which is what the upload and finish jobs key off, since a failed job with
       # continue-on-error does not read as failed to the jobs that need it.
       - name: List the staged locales

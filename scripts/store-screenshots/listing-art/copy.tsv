@@ -1,0 +1,31 @@
+# The words of the store listing's art (docs/store-listing-screenshots.md): a title and a line under it for each
+# screen of compose.mjs's STORY, in each language of ../locales.tsv. Both wrap on their own; keep a title short
+# enough for two lines on a phone.
+# tag	screen	title	description
+en-US	plan	Your whole Bible, one day at a time	A plan that keeps its place, so you always know what to read next
+en-US	reader	Read the chapter right where you are	The passage of the day, without leaving the plan behind
+en-US	day	Tick off today's reading, chapter by chapter	Open the day, read, and mark each chapter as you go
+en-US	study	Understand what you just read	An overview, the historical context, and the questions the passage raises
+en-US	books	Every book, always at hand	Track your progress through all 66 books of the Bible
+en-US	plan_light	Light or dark, it follows you	The same plan, in the theme you actually read in
+en-US	study_context	The world the passage happened in	Who was writing, when, and what the first readers already knew
+en-US	study_questions	The questions the passage raises	Straight answers to what readers most often ask about this reading
+en-US	chat	Ask anything about today's reading	The chat already knows the passage, so you can go straight to the question
+pt-BR	plan	A Bíblia inteira, um dia por vez	Um plano que guarda o seu lugar, para você sempre saber o que ler a seguir
+pt-BR	reader	Leia o capítulo ali mesmo	A passagem do dia, sem sair de perto do plano
+pt-BR	day	Marque a leitura de hoje, capítulo por capítulo	Abra o dia, leia e vá marcando cada capítulo
+pt-BR	study	Entenda o que você acabou de ler	Uma visão geral, o contexto histórico e as perguntas que a passagem levanta
+pt-BR	books	Todos os livros sempre à mão	Acompanhe seu progresso nos 66 livros da Bíblia
+pt-BR	plan_light	Claro ou escuro, ele acompanha	O mesmo plano, no tema em que você realmente lê
+pt-BR	study_context	O mundo em que a passagem aconteceu	Quem escreveu, quando, e o que os primeiros leitores já sabiam
+pt-BR	study_questions	As perguntas que a passagem levanta	Respostas diretas ao que os leitores mais perguntam sobre esta leitura
+pt-BR	chat	Pergunte o que quiser sobre a leitura de hoje	O chat já conhece a passagem, então você vai direto à pergunta
+es	plan	La Biblia entera, un día a la vez	Un plan que guarda tu lugar, para que siempre sepas qué leer después
+es	reader	Lee el capítulo allí mismo	El pasaje del día, sin alejarte del plan
+es	day	Marca la lectura de hoy, capítulo por capítulo	Abre el día, lee y ve marcando cada capítulo
+es	study	Entiende lo que acabas de leer	Una visión general, el contexto histórico y las preguntas que plantea el pasaje
+es	books	Todos los libros siempre a mano	Sigue tu progreso en los 66 libros de la Biblia
+es	plan_light	Claro u oscuro, te acompaña	El mismo plan, en el tema en que de verdad lees
+es	study_context	El mundo en que ocurrió el pasaje	Quién escribía, cuándo, y qué sabían ya los primeros lectores
+es	study_questions	Las preguntas que plantea el pasaje	Respuestas directas a lo que más preguntan los lectores sobre esta lectura
+es	chat	Pregunta lo que quieras sobre la lectura de hoy	El chat ya conoce el pasaje, así que vas directo a la pregunta

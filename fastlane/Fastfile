@@ -556,8 +556,9 @@ platform :ios do
       set_spaceship_token: true,
     )
 
-    # Renders every screen on the iOS simulator first, so this needs a Mac with Xcode.
-    gradle(task: "stageAppStoreScreenshots", project_dir: repo_root) unless options[:skip_render]
+    # Renders the screens on the iOS simulator and lays the art out in Chrome first, so this needs a Mac with Xcode,
+    # Node and Chrome: see docs/store-listing-screenshots.md.
+    sh(File.join(repo_root, "scripts/store-screenshots/listing-art/frame-app-store.sh")) unless options[:skip_render]
 
     if options[:locale]
       upload_app_store_screenshots(api_key, screenshots_path, options[:locale])

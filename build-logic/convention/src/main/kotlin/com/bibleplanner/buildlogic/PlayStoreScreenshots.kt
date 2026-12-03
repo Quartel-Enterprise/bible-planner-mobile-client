@@ -11,9 +11,8 @@ import org.gradle.kotlin.dsl.withType
 import java.time.Duration
 
 // The Google Play screenshots of a native Android screen: the module's unit tests render its
-// android/* screen under Robolectric, inside the store-screenshots frame, like the shared modules'
-// androidHostTest generators did for the Compose Multiplatform screens. The App Store shots stay
-// with the shared modules (see AppleStoreScreenshots.kt). See docs/store-listing-screenshots.md.
+// android/* screen under Robolectric, inside the store-screenshots frame. The App Store's art is laid
+// out by scripts/store-screenshots/listing-art instead. See docs/store-listing-screenshots.md.
 // One module's shots fit in a 2 GB heap, since CI's build job shares its 16 GB runner with the Gradle
 // (8 GB) and Kotlin (4 GB) daemons, and a render that never goes idle fails after the timeout instead
 // of running until the runner dies.
@@ -27,14 +26,12 @@ private const val RENDER_SLOT_SERVICE = "playStoreScreenshotRenderSlot"
 private const val README_CLASS_PATTERN = "*.Readme*"
 private const val README_TASK = "updateReadmeScreenshots"
 private const val PLAY_STORE_TASK_SUFFIX = "PlayStoreScreenshots"
-private const val ALL_STORE_SCREENSHOTS_TASK = "collectStoreScreenshots"
 
 // Why: each generator forks a Robolectric JVM. Several at once, next to the Gradle and Kotlin daemons
 // and R8 in CI's build job, ran the 16 GB runner out of memory, so they take turns.
 internal abstract class PlayStoreScreenshotRenderSlot : BuildService<BuildServiceParameters.None>
 
-// Like the App Store's iPhone and iPad classes (see AppleStoreScreenshots.kt), decided from the tasks
-// the build was asked for: the README classes run only for updateReadmeScreenshots, and a build that
+// Decided from the tasks the build was asked for: the README classes run only for updateReadmeScreenshots, and a build that
 // asks for that task alone runs nothing else, so neither the README nor the listings render the
 // other's shots.
 private val Project.requestedTaskNames: List<String>
@@ -44,9 +41,7 @@ private val Project.isGeneratingReadmeScreenshots: Boolean
     get() = README_TASK in requestedTaskNames
 
 private val Project.isGeneratingPlayStoreScreenshots: Boolean
-    get() = requestedTaskNames.any { taskName ->
-        taskName.endsWith(PLAY_STORE_TASK_SUFFIX) || taskName == ALL_STORE_SCREENSHOTS_TASK
-    }
+    get() = requestedTaskNames.any { taskName -> taskName.endsWith(PLAY_STORE_TASK_SUFFIX) }
 
 fun Project.configurePlayStoreScreenshots(screenshotsName: String) {
     extensions.configure<LibraryExtension> {
