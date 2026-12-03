@@ -2,8 +2,10 @@
 
 package com.quare.bibleplanner.bridge
 
+import com.quare.bibleplanner.core.model.AppForegroundStateHolder
 import com.quare.bibleplanner.di.initializeKoinForWeb
 import com.quare.bibleplanner.domain.usecase.InitializeAppContent
+import kotlinx.browser.document
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.MainScope
 import org.koin.mp.KoinPlatform
@@ -19,8 +21,27 @@ private var appScope: CoroutineScope? = null
 fun startBiblePlanner() {
     if (appScope != null) return
     initializeKoinForWeb()
-    val initializeAppContent = KoinPlatform.getKoin().get<InitializeAppContent>()
+    val koin = KoinPlatform.getKoin()
+    val initializeAppContent = koin.get<InitializeAppContent>()
     val scope = MainScope()
     appScope = scope
+    followPageVisibility(koin.get())
     initializeAppContent(scope)
+}
+
+/*
+ * Why: sync subscribes to Realtime only while the app is in the foreground, and pulls the account's data when
+ * Realtime connects, so without this the web never pulls what other devices synced. The page's visibility is the
+ * web's foreground, as the lifecycle is for AppViewModel on the other platforms.
+ */
+private fun followPageVisibility(appForegroundStateHolder: AppForegroundStateHolder) {
+    val update = {
+        if (document.asDynamic().hidden == true) {
+            appForegroundStateHolder.onBackgrounded()
+        } else {
+            appForegroundStateHolder.onForegrounded()
+        }
+    }
+    update()
+    document.addEventListener("visibilitychange", { update() })
 }
