@@ -101,7 +101,9 @@ Auth provider settings live in `supabase/config.toml` and are applied with `supa
 - `[auth.external.apple]` — provider enabled, client IDs (Services ID first, then the iOS bundle ID),
   and the secret env reference.
 - `[auth].additional_redirect_urls` — must contain `bibleplanner://auth-callback` (Android deep link)
-  and the `http://localhost:*` / `http://127.0.0.1:*` wildcards (local development and the JVM's ephemeral-port callback server).
+  and the `http://localhost:*` / `http://127.0.0.1:*` wildcards (local development and the JVM's ephemeral-port callback server),
+  plus the web site's origins, `https://web.bibleplanner.app` and `https://bible-planner-web.pages.dev`, since its OAuth
+  flows return to the page's origin.
 
 ## Troubleshooting
 
