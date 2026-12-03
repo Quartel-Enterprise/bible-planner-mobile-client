@@ -638,8 +638,12 @@ read in the published bundle, so the job writes only the keys a browser may see
 (`scripts/build_web_site.sh --write-properties`, which keeps its `BROWSER_KEYS`), and fails on an
 empty secret; the build itself stops when local.properties holds a server secret (`GH_TOKEN`,
 `GA_MEASUREMENT_API_SECRET`). It then runs `scripts/build_web_site.sh` (the library, `npm ci` and
-`npm run build`), lint and the Vitest tests, and uploads `web/dist` as the `web-site` artifact. It
-deploys nothing: the site is published by uploading the artifact's files to the static host.
+`npm run build`), lint and the Vitest tests, uploads `web/dist` as the `web-site` artifact, and
+deploys it with `wrangler pages deploy` to the Cloudflare Pages project `bible-planner-web`, served at
+`https://web.bibleplanner.app` (a CNAME at the domain's DNS host to `bible-planner-web.pages.dev`).
+The deploy reads the Production environment's `CLOUDFLARE_API_TOKEN` (an account token with
+Cloudflare Pages: Edit) and `CLOUDFLARE_ACCOUNT_ID`; without them the job warns and only uploads the
+artifact.
 `index.html` loads the hashed bundles in `assets/`, which a host can cache for good, and the library
 fetches its `composeResources/` files with relative URLs, so the site is served from the domain's
 root. The app never changes the URL, so it needs no rewrite of other paths to `index.html`. Its job
