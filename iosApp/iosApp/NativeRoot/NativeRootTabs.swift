@@ -67,7 +67,10 @@ final class NativeRootTabsModel {
     @ObservationIgnored private var screens: [RootTab: any NativeScreen] = [:]
     /// How far each tab's bottom is covered by the tab bar and the home indicator, in points.
     @ObservationIgnored private var bottomInsets: [RootTab: CGFloat] = [:]
-    /// Runs when the shown tab's bottom inset changes, so the root moves its snackbar and card above the tab bar.
+    /// How wide each tab's content is once the sidebar and the window's safe area are left out, in points (the Mac).
+    @ObservationIgnored private var contentWidths: [RootTab: CGFloat] = [:]
+    /// Runs when the shown tab's bottom inset or content width changes, so the root moves its snackbar and card above
+    /// the tab bar and beside the Mac's sidebar.
     @ObservationIgnored var onBottomInsetChange: (() -> Void)?
 
     init(screenFactory: NativeScreenFactory, onTabShown: @escaping (RootTab) -> Void) {
@@ -105,7 +108,7 @@ final class NativeRootTabsModel {
     }
 
     /// The shown tab's bottom inset: the tab bar's height on narrow windows, only the home indicator where the tabs
-    /// sit at the top.
+    /// sit at the top, and none on the Mac, whose tabs sit in the sidebar.
     var bottomInset: CGFloat {
         // Every tab sits over the same tab bar, so a tab shown for the first time takes another tab's inset until its
         // own arrives.
@@ -115,6 +118,19 @@ final class NativeRootTabsModel {
     func reportBottomInset(_ inset: CGFloat, for tab: RootTab) {
         guard bottomInsets[tab] != inset else { return }
         bottomInsets[tab] = inset
+        if tab == selected {
+            onBottomInsetChange?()
+        }
+    }
+
+    /// The shown tab's content width, nil until a tab reports one (only the Mac does, for its sidebar).
+    var contentWidth: CGFloat? {
+        contentWidths[selected] ?? contentWidths.values.first
+    }
+
+    func reportContentWidth(_ width: CGFloat, for tab: RootTab) {
+        guard contentWidths[tab] != width else { return }
+        contentWidths[tab] = width
         if tab == selected {
             onBottomInsetChange?()
         }
@@ -146,6 +162,11 @@ struct NativeRootTabsView: View {
             tab(.books, strings: strings)
             tab(.profile, strings: strings)
         }
+        #if os(macOS)
+        // The Mac's tabs in the sidebar, the Mac's counterpart of a navigation rail, as in Blitz Split, instead of
+        // segments in the toolbar.
+        .tabViewStyle(.sidebarAdaptable)
+        #endif
         .followingAppLanguage($localization)
     }
 
@@ -157,10 +178,21 @@ struct NativeRootTabsView: View {
                     Color.clear.onChange(of: proxy.safeAreaInsets.bottom, initial: true) { _, inset in
                         model.reportBottomInset(inset, for: tab)
                     }
+                    #if os(macOS)
+                    // The sidebar takes the leading side, so the root keeps its snackbar and card beside it.
+                    .onChange(of: proxy.size.width - proxy.safeAreaInsets.leading - proxy.safeAreaInsets.trailing, initial: true) { _, width in
+                        model.reportContentWidth(width, for: tab)
+                    }
+                    #endif
                 }
                 .ignoresSafeArea()
                 NativeTabScreenView(tab: tab, model: model)
+                    #if os(macOS)
+                    // Only the top and bottom: the screen stays beside the sidebar where it floats over the content.
+                    .ignoresSafeArea(edges: .vertical)
+                    #else
                     .ignoresSafeArea()
+                    #endif
             }
         }
     }
