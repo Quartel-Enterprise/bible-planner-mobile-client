@@ -4,7 +4,8 @@
 # release (android + ios) — no prompts, no menu.
 #
 # Version is auto-inferred from commits. Android rolls out to production
-# and iOS is submitted for App Store review. Desktop is skipped.
+# and iOS is submitted for App Store review. Same as release-prod-all.sh
+# now that there are no desktop installers.
 #
 # Requires the GitHub CLI (gh), installed and authenticated:
 #   https://cli.github.com

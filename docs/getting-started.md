@@ -15,7 +15,7 @@ maintainer for them before the first build:
 
 | File | What it carries |
 |---|---|
-| `local.properties` | The Android SDK path plus every secret the app reads: Supabase, RevenueCat, the GA4 desktop stream, the Sentry DSN and the donation keys. |
+| `local.properties` | The Android SDK path plus every secret the app reads: Supabase, RevenueCat and the donation keys. |
 | `androidApp/google-services.json` | Firebase for Android — Crashlytics, Analytics and Remote Config. |
 | `iosApp/iosApp/GoogleService-Info.plist` | The same, for iOS. |
 | `iosApp/macosApp/GoogleService-Info.plist` | Firebase for the native Mac app (`com.quare.bibleplanner.macos`): Crashlytics, Analytics and Remote Config. Optional: without it the Mac app runs with the first two off and reads remote config from the Supabase proxy. |
@@ -70,19 +70,6 @@ Use the run configuration in your IDE's run widget, or build it from the termina
   .\gradlew.bat :androidApp:assembleDebug
   ```
 
-## Build and run the desktop (JVM) app
-
-Use the run configuration in your IDE's run widget, or run it from the terminal:
-
-- on macOS/Linux
-  ```shell
-  ./gradlew :desktopApp:run
-  ```
-- on Windows
-  ```shell
-  .\gradlew.bat :desktopApp:run
-  ```
-
 ## Build and run the Compose web app
 
 The Compose web app in [/webApp](../webApp) is the Compose Multiplatform UI compiled to Kotlin/Wasm.
@@ -124,7 +111,7 @@ the library's build folder. The other scripts are the checks CI runs: `npm run l
 
 The public website is the React app's production build. `./scripts/build_web_site.sh` builds it
 into `web/dist`, with the keys from `local.properties`, and refuses to when it holds a server secret
-the bundle would publish (`GH_TOKEN`, `GA_MEASUREMENT_API_SECRET`); the `web-site` workflow builds it
+the bundle would publish (`GH_TOKEN`); the `web-site` workflow builds it
 with the production keys a browser may see and uploads it as an artifact (see [CI](ci.md#react-web-app)).
 
 ## Build and run the iOS app

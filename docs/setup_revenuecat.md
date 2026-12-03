@@ -28,8 +28,8 @@ REVENUECAT_WEB_PURCHASE_LINK_SANDBOX=https://pay.rev.cat/sandbox/your_sandbox_to
 
 > CI writes `local.properties` from the `LOCAL_PROPERTIES` secret. The two Web Billing values live in their
 > own repository secrets instead — `REVENUECAT_WEB_BILLING_API_KEY` and `REVENUECAT_WEB_PURCHASE_LINK`.
-> No job consumes them yet (`release.yml` only builds Android and iOS); the desktop packaging job must
-> append them to `local.properties` after the `LOCAL_PROPERTIES` step:
+> No job consumes them yet (`release.yml` only builds Android and iOS); the first job that ships the Mac
+> or web app must append them to `local.properties` after the `LOCAL_PROPERTIES` step:
 >
 > ```yaml
 > printf 'REVENUECAT_WEB_BILLING_API_KEY=%s\n' "${{ secrets.REVENUECAT_WEB_BILLING_API_KEY }}" >> local.properties
@@ -42,12 +42,12 @@ After updating `local.properties`, you must sync your Gradle project to regenera
 - **Android Studio / IntelliJ**: Click "Sync Project with Gradle Files" (Elephant icon).
 - **Command Line**: Run `./gradlew clean build`.
 
-## 4. Desktop (JVM) billing
+## 4. Mac and web billing
 
-`purchases-kmp` has no desktop target, so the JVM app talks to RevenueCat over its public REST API and
-delegates the checkout to a Web Purchase Link opened in the system browser:
+`purchases-kmp` has no macOS or web target, so those apps (`nonMobileMain` of `:core:provider:billing`) talk
+to RevenueCat over its public REST API and delegate the checkout to a Web Purchase Link opened in the browser:
 
-| Concern | How desktop solves it |
+| Concern | How the Mac and the web solve it |
 |---|---|
 | Entitlement / subscription status | `GET /v1/subscribers/{app_user_id}` with the **Web Billing public key** (`rcb_…`) |
 | Paywall packages and prices | `GET /v1/subscribers/{app_user_id}/offerings` + `GET /rcbilling/v1/subscribers/{app_user_id}/products` |
@@ -63,19 +63,18 @@ Where the values come from:
 - `REVENUECAT_WEB_BILLING_SANDBOX_API_KEY` / `REVENUECAT_WEB_PURCHASE_LINK_SANDBOX`: the sandbox
   counterparts, from the same two screens ("Show Sandbox URL" in the share dialog).
 
-**The app picks the pair for you:** a build run from Gradle uses the sandbox pair, and the packaged
-app (`.dmg`/`.msi`/`.deb`) uses the production one — same `isDebugBuild()` signal the crash reporter
-uses, so a local run can never charge a real card and a shipped build never points at sandbox. To try
-the production checkout from a dev machine, package the app instead of editing `local.properties`.
+**The app picks the pair for you:** a debug build uses the sandbox pair and a release build the production
+one (`isDebugBuild()`), so a local run can never charge a real card and a shipped build never points at
+sandbox.
 
 The app appends `?package_id=` with the package **lookup key** (`$rc_monthly` / `$rc_annual`) so the plan
-picked on the desktop paywall opens straight at checkout — the internal `pkge…` id does *not* work there.
+picked on the paywall opens straight at checkout — the internal `pkge…` id does *not* work there.
 
-When either value is blank the desktop app treats the user as **Free** and purchases fail with
+When either value is blank the app treats the user as **Free** and purchases fail with
 `BillingUnavailableException`, so a build shipped without the keys never hands out Pro for free.
 
 Because the entitlement is store-agnostic, a subscription bought on Google Play or the App Store unlocks
-Pro on desktop for the same account (the RevenueCat `app_user_id` is the Supabase `user.id`).
+Pro on the Mac and the web for the same account (the RevenueCat `app_user_id` is the Supabase `user.id`).
 
 ## 5. Firebase (GA4) revenue integration
 
@@ -94,9 +93,8 @@ identity change. The dashboard half has to be done by hand, once:
 4. Keep **Sales Reporting** on `Gross revenue`, so the number is comparable with what the Play link
    reports on the Android side. Leave **Enable sandbox events** off.
 
-The form also takes a **Web Measurement ID / Web API Secret** pair, which the desktop target's Web stream
-could in principle use. It is left empty for now: a Web stream is keyed by `client_id`, and the desktop
-app has no way to hand its GA client id to RevenueCat today, so those purchases would land unattributed.
+The form also takes a **Web Measurement ID / Web API Secret** pair. It is left empty: the web app sends no
+analytics yet, so those purchases would land unattributed.
 
 Verifying it: the events arrive through the Measurement Protocol, so they never show up in DebugView.
 Check **Realtime** or the **In-app purchases** report a few hours after a real (non-sandbox) purchase.
@@ -112,7 +110,7 @@ paywall events it collects on its own (`IMPRESSION`, `CANCEL`, `CLOSE` — those
 only one reportable from a custom paywall is the impression, and `PaywallViewModel` reports it on init,
 right next to the [paywall_viewed](analytics/events/paywall_viewed.md) GA4 event, through
 `TrackCustomPaywallImpression` (`TrackCustomPaywallImpressionMobileUseCase` on mobile, a no-op on
-desktop, where the SDK does not run).
+the Mac and the web, where the SDK does not run).
 
 This is not an analytics source — the GA4 funnel already covers the paywall with more dimensions. It
 exists so that RevenueCat has exposure data: without it, an A/B test of offerings or prices run from

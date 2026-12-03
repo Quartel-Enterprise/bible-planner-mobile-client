@@ -11,7 +11,7 @@ Events flow through the `AnalyticsService` abstraction in `core/provider/analyti
 - **Android**: `AndroidAnalyticsService` delegates to the Firebase Analytics SDK.
 - **iOS**: `IosAnalyticsService.swift` delegates to the Firebase iOS SDK (linked via SPM), injected through Koin.
 - **Native macOS app**: the same `IosAnalyticsService.swift`, compiled into the `macosApp` target with the `FirebaseAnalyticsCore` product, as iOS links it. Events go to the Mac's own Firebase app (`com.quare.bibleplanner.macos`), with what Firebase's Apple SDK attaches on its own (app instance id, device and OS, app version), plus a `platform = macos` user property that `MacApp` sets once Firebase is configured, so Mac users can be told apart from iOS's in reports. `MacApp` configures Firebase only when the bundle has its gitignored `GoogleService-Info.plist`; without one, Kotlin binds `SilentAnalyticsService` and nothing is sent.
-- **Desktop (JVM)**: `DesktopAnalyticsService` posts directly to GA4 via the Measurement Protocol (`MeasurementProtocolClient`, in `jvmMain`), since Firebase has no JVM SDK. It sends `platform = desktop`.
+- **Web and the JVM**: `SilentAnalyticsService`, which sends nothing. The JVM target only runs tests and tools; `agent-cli` binds a recording service to print the events an action logs.
 
 `AnalyticsService` exposes `setUserProperty` and `logEvent(name, params)`. ViewModels never touch `AnalyticsService` directly — they go through the `TrackEvent` use case (`core/provider/analytics/.../domain/usecase/TrackEvent.kt`). This folder is the source of truth for *what* to track; the sections below describe *how* tracking is enforced in code.
 
@@ -82,7 +82,7 @@ Parameters shared across many events are defined once here; event files referenc
 
 ## Auto-collected events
 
-Firebase automatically logs `first_open`, `app_open`, `session_start`, `user_engagement`, `os_update` and `app_update` on Android, iOS and the Mac — do not log these manually. The Desktop target gets **none** of these automatically (Measurement Protocol only sends what we post); this gap is accepted for now since desktop traffic is small.
+Firebase automatically logs `first_open`, `app_open`, `session_start`, `user_engagement`, `os_update` and `app_update` on Android, iOS and the Mac — do not log these manually.
 
 ### Purchase revenue
 
@@ -92,7 +92,7 @@ Firebase automatically logs `first_open`, `app_open`, `session_start`, `user_eng
 |---|---|---|
 | Android | Google Play, automatically, via the [Google Play link](https://support.google.com/firebase/answer/6392038) (already enabled on this project) | yes |
 | iOS | The RevenueCat → Firebase (GA4) integration, server-side, registered for the **iOS app only** | yes |
-| Desktop and Mac | Nobody — known gap | — |
+| Mac | Nobody — known gap | — |
 
 Why iOS needs the server-side path: the Firebase SDK only auto-collects StoreKit 1 transactions and the RevenueCat SDK purchases through StoreKit 2, so nothing arrives on its own. A client-side event was considered and rejected — it can only ever see the first transaction of a subscription, never a renewal, and can never reverse a refund.
 
@@ -100,7 +100,7 @@ That integration is registered for the iOS app alone on purpose: registering And
 
 It delivers through the GA4 Measurement Protocol and depends on the `$firebaseAppInstanceId` subscriber attribute, which the app pushes to RevenueCat whenever the billing identity changes (`SyncBillingUserIdUseCase` in `core/provider/billing`). **If that attribute is missing or stale, iOS revenue silently stops arriving** — it is the single point of failure of this design. Two consequences of the Measurement Protocol delivery: these events cannot be used with Firebase A/B Testing, and they will not show up in DebugView.
 
-Desktop and the Mac stay uncovered: both buy through the RevenueCat web checkout, and RevenueCat's integration excludes Web Billing/Stripe. The desktop target also reports through a Web stream, where `in_app_purchase` isn't valid.
+The Mac stays uncovered: it buys through the RevenueCat web checkout, and RevenueCat's integration excludes Web Billing/Stripe.
 
 Neither path reverses a refund, so GA4 revenue runs high by whatever was refunded. Revenue truth lives in RevenueCat; GA4 revenue is for attribution and cohorts.
 

@@ -38,7 +38,7 @@ class ProfilePhotoViewModel internal constructor(
     val uiAction: SharedFlow<ProfilePhotoUiAction>
         field = MutableSharedFlow<ProfilePhotoUiAction>()
 
-    // Why: neither the desktop app nor the browser has the camera picker the other UIs open.
+    // Why: neither the Mac app nor the browser has the camera picker the other UIs open.
     private val isCameraAvailable: Boolean = platform !is Platform.Desktop && platform !is Platform.Web
 
     val uiState: StateFlow<ProfilePhotoUiState> = observeUserProfile()

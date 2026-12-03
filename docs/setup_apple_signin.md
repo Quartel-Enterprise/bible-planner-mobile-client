@@ -7,8 +7,8 @@ This project supports Sign in with Apple on all platforms through [Supabase Auth
 - **Android**: browser OAuth flow. Supabase redirects back into the app through the
   `bibleplanner://auth-callback` deep link (see `SupabaseDeeplinkHandler` and the intent filter in
   `androidApp/src/main/AndroidManifest.xml`).
-- **Desktop (JVM)**: browser OAuth flow. supabase-kt starts a local callback server on an ephemeral port
-  (`JvmAppleSignInStarter`).
+- **JVM** (tests and tools only): browser OAuth flow. supabase-kt starts a local callback server on an
+  ephemeral port (`JvmAppleSignInStarter`).
 
 ## Apple Developer artifacts
 
@@ -18,7 +18,7 @@ All created under the **Quare Software** team (`TTV2A365LG`) at
 | Artifact | Value | Purpose |
 |---|---|---|
 | App ID | `com.quare.bibleplanner.BiblePlanner` | Has the "Sign in with Apple" capability (primary App ID). Used as client ID by the native iOS flow. |
-| Services ID | `com.quare.bibleplanner.BiblePlanner.signin` | Client ID for the web OAuth flow (Android/desktop). Its Return URL is the Supabase callback. |
+| Services ID | `com.quare.bibleplanner.BiblePlanner.signin` | Client ID for the web OAuth flow (Android and the web). Its Return URL is the Supabase callback. |
 | Key | `Bible Planner Sign in with Apple Key` (Key ID `S6T3824BDQ`) | Private key (`AuthKey_S6T3824BDQ.p8`) used to sign the client secret. **Apple only lets you download the .p8 once** — keep a backup in a safe place. |
 
 ### Regenerating the provisioning profiles (fastlane match)
@@ -50,7 +50,7 @@ the release workflow afterwards.
 
 Unlike Google, Apple does not give you a static OAuth client secret. The "secret" Supabase needs is a
 **JWT signed with the .p8 private key (ES256)**, and Apple caps its validity at **6 months**. When it
-expires, Apple sign-in on Android/desktop stops working with no code change involved — the secret must
+expires, Apple sign-in on Android and the web stops working with no code change involved — the secret must
 be regenerated and pushed to Supabase again.
 
 `supabase/generate_apple_client_secret.py` automates that. It:
@@ -99,7 +99,7 @@ Auth provider settings live in `supabase/config.toml` and are applied with `supa
 - `[auth.external.apple]` — provider enabled, client IDs (Services ID first, then the iOS bundle ID),
   and the secret env reference.
 - `[auth].additional_redirect_urls` — must contain `bibleplanner://auth-callback` (Android deep link)
-  and the `http://localhost:*` / `http://127.0.0.1:*` wildcards (desktop ephemeral-port callback server).
+  and the `http://localhost:*` / `http://127.0.0.1:*` wildcards (local development and the JVM's ephemeral-port callback server).
 
 ## Troubleshooting
 

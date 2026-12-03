@@ -6,7 +6,7 @@
 # Version is auto-inferred from commits and named X.Y.Z-beta-N (the beta
 # number is computed from the existing beta tags). Android rolls out to the
 # Play internal track, iOS goes to TestFlight without App Store review,
-# desktop is skipped, and the GitHub release is marked as a pre-release.
+# and the GitHub release is marked as a pre-release.
 #
 # Requires the GitHub CLI (gh), installed and authenticated:
 #   https://cli.github.com

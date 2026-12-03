@@ -6,7 +6,7 @@ recommends for multiplatform UI tests. A test is written once, in `commonTest`, 
 
 | Target | Task | Where it runs |
 | --- | --- | --- |
-| Desktop JVM | `jvmTest` | the `desktop` job of `ui-tests` |
+| JVM | `jvmTest` | the `desktop` job of `ui-tests` |
 | iOS simulator | `iosSimulatorArm64Test` | the `ios` job of `ui-tests` |
 | Android device | `connectedAndroidDeviceTest` | the `android` job of `ui-tests`, on an API 35 emulator |
 

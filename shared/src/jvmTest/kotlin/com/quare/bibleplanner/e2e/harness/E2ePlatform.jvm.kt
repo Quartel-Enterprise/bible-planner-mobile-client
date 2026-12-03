@@ -47,7 +47,7 @@ private object JvmE2ePlatform : E2ePlatform {
         File(path).deleteRecursively()
     }
 
-    // The desktop app applies its language with Locale.setDefault, which outlives the test, so every
+    // On the JVM the app applies its language with Locale.setDefault, which outlives the test, so every
     // test starts in English and puts the machine's locale back when it ends.
     @OptIn(ExperimentalTestApi::class)
     override fun ComposeUiTest.showApp(

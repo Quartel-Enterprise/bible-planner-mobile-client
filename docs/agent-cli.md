@@ -96,17 +96,17 @@ native screen is a `Text` with the text it already resolved.
 ## What is real and what is not
 
 - **Isolated storage.** Room and DataStore live under `user.home` (or `XDG_DATA_HOME`/`APPDATA`), the
-  app moves legacy files in from the temp and working directories, and the Supabase session, the GA4
-  client id and the RevenueCat id live in `java.util.prefs`, which on macOS is one plist shared with
-  the desktop app. The CLI points all of them at its data directory,
+  app moves legacy files in from the temp and working directories, and the Supabase session and the
+  RevenueCat id live in `java.util.prefs`, which on macOS is one plist shared with any former
+  desktop app install. The CLI points all of them at its data directory,
   `tools/agent-cli/build/agent-cli-session/data` by default (one per worktree, set
   `AGENT_CLI_DATA_DIR` for another), so it never reads, moves or signs out the developer's own
-  desktop data. Started without the script, it refuses to run while `XDG_DATA_HOME` or `APPDATA`
+  data. Started without the script, it refuses to run while `XDG_DATA_HOME` or `APPDATA`
   points elsewhere.
-- **The backend is real.** Supabase, RevenueCat and the AI study functions are the ones the desktop
-  app calls, as an anonymous user. Generating a study costs what it costs from the app.
-- **Analytics stay local.** GA4 is replaced by the `analytics` log.
-- **No sign-in.** Signing in opens a browser on the desktop, so the session stays anonymous.
+- **The backend is real.** Supabase, RevenueCat and the AI study functions are the ones the apps
+  call, as an anonymous user. Generating a study costs what it costs from the app.
+- **Analytics stay local.** Every event goes to the `analytics` log.
+- **No sign-in.** Signing in on the JVM opens a browser, so the session stays anonymous.
 - **No Bible text on a fresh start**, as on a fresh install: download a version first.
 
   ```bash

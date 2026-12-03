@@ -26,7 +26,7 @@ Each file is a JSON object where:
   - `common` — changes every user sees, on any platform
   - `android` — changes only Android users see
   - `ios` — changes only iPhone/iPad users see
-  - `desktop` — changes only desktop (macOS, Windows, Linux) users see
+  - `desktop` — changes only Mac app users see (the bucket kept its name from the former JVM desktop app)
 - Buckets are optional: omit a bucket that has no notes (never write an empty array), and write
   them in the order `common`, `android`, `ios`, `desktop`
 
@@ -135,12 +135,12 @@ Put each change in the bucket of the platforms whose users actually notice it:
 
 - **`common`** — the default: shared UI and behavior in `commonMain`, backend/sync changes, anything
   every platform ships. Changes tied to screen size (tablets, landscape, large screens) are `common`
-  too, since they reach Android tablets, iPads and desktop alike.
+  too, since they reach Android tablets, iPads and the Mac alike.
 - **`android`** — code only in `androidMain`, `androidApp/`, or Android-only APIs/services (Google Play
   in-app review/updates, Credential Manager, dynamic colors, themed icons, system navigation bar).
 - **`ios`** — code only in `iosMain`, `iosApp/`, Swift, or iOS-only UI (native iOS components, SF
   Symbols, Dynamic Island, Liquid Glass).
-- **`desktop`** — code only in `jvmMain` or `desktopApp/` (window, installer, mouse/keyboard-only
+- **`desktop`** — code only in `macosMain` or `iosApp/macosApp/` (window, menus, mouse/keyboard-only
   behavior).
 
 The changed file paths in the diff are the strongest hint. When a change reaches exactly two

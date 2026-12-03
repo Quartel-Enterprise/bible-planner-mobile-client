@@ -7,8 +7,8 @@ the [Google Play Store](https://play.google.com/store/apps/details?id=com.quare.
 the [App Store](https://apps.apple.com/us/app/bible-planner-reading-plans/id6756151777), so the
 answer to an issue in an older version is always to update the app.
 
-The desktop and web apps are available for development only and have no supported releases yet.
-Issues in their code are still welcome when they also affect the mobile apps.
+The macOS app is available for development only and has no supported release yet. The web app at
+https://web.bibleplanner.app only serves its latest version, so a fix reaches it once it is deployed.
 
 ## Reporting a vulnerability
 

@@ -56,7 +56,6 @@ kotlinx-serialization = "1.12.0"
 
 # Compose Multiplatform
 compose-multiplatform = "1.12.2"
-compose-hotReload = "1.2.0"
 # Kept on the alpha the app already runs on: the stable line would downgrade every Material component
 compose-material3 = "1.12.0-alpha03"
 compose-materialIconsExtended = "1.7.3"
@@ -73,13 +72,11 @@ coil = "3.6.3"
 crashkios = "0.10.1"
 filekit = "0.17.0"
 firebase-bom = "35.1.0"
-# Bump together with desktopApp/licenses/THIRD-PARTY-NOTICES.txt (docs/third-party-notices.md)
 javazoom-jlayer = "1.0.1"
 kermit = "2.2.0"
 koin = "4.2.2"
 ktor = "3.6.0"
 install-referrer = "2.2"
-jna = "5.19.1"
 play-app-update = "2.1.0"
 # AdMob 25.5.0 brings hsdp 2.0.1, whose HsdpShimActivity crashes when launched without its extras (Crashlytics 80e49a5e);
 # drop once play-services-ads depends on hsdp >= 2.2.0
@@ -91,7 +88,6 @@ play-services-time = "16.0.1"
 quare-connectivity = "1.2.0"
 quare-loadable = "1.1.0"
 revenuecat = "4.0.0"
-sentry = "8.62.0"
 supabase = "3.9.0-beta-1"
 user-messaging-platform = "4.0.0"
 
@@ -236,11 +232,8 @@ crashkios-crashlytics = { module = "co.touchlab.crashkios:crashlytics", version.
 filekit-core = { module = "io.github.vinceglb:filekit-core", version.ref = "filekit" }
 filekit-dialogs-compose = { module = "io.github.vinceglb:filekit-dialogs-compose", version.ref = "filekit" }
 
-# JLayer, the pure-Java MP3 decoder behind chapter listening on desktop
+# JLayer, the pure-Java MP3 decoder behind chapter listening on the JVM
 javazoom-jlayer = { module = "javazoom:jlayer", version.ref = "javazoom-jlayer" }
-
-# JNA
-jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
 
 # Quare
 quare-connectivity = { module = "software.quare:connectivity", version.ref = "quare-connectivity" }
@@ -252,7 +245,6 @@ revenuecat-result = { module = "com.revenuecat.purchases:purchases-kmp-result", 
 
 # Observability
 kermit = { module = "co.touchlab:kermit", version.ref = "kermit" }
-sentry = { module = "io.sentry:sentry", version.ref = "sentry" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -263,7 +255,6 @@ androidx-baselineprofile = { id = "androidx.baselineprofile", version.ref = "and
 androidx-room = { id = "androidx.room3", version.ref = "room" }
 buildkonfig = { id = "com.codingfeline.buildkonfig", version.ref = "buildkonfig" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
-compose-hotReload = { id = "org.jetbrains.compose.hot-reload", version.ref = "compose-hotReload" }
 compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }
 firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebase-crashlytics-plugin" }
 google-services = { id = "com.google.gms.google-services", version.ref = "google-services" }

@@ -108,7 +108,7 @@ Only what a JVM test can reach. Left out:
 | `*.generated` | package filter | the BuildKonfig objects each module generates |
 | `:ui:*` | Kover is not applied (`configureCoverage` in `build-logic`) | composables and theme constants |
 | `:core:*:testing`, `:shared:testing` | Kover is not applied (`configureCoverage` in `build-logic`) | the fakes and the end-to-end harness tests share: test code that lives in `commonMain` only so other modules can depend on it |
-| `:shared`, `:androidApp`, `:desktopApp` | they don't use the multiplatform convention plugin | app entry points and the iOS umbrella |
+| `:shared`, `:androidApp` | they don't use the multiplatform convention plugin | app entry points and the iOS umbrella |
 | `com.quare.bibleplanner.tools.agentcli.MainKt` | class filter | the [agent CLI](agent-cli.md)'s entry point, which starts the whole app against the real backend |
 
 The filters and both rules live in the root `build.gradle.kts`; the modules only apply the plugin,
@@ -133,8 +133,7 @@ Branch coverage is reported but not gated: `@Serializable` classes carry generat
 
 The `unit-tests` job of the `build-and-test` workflow runs `jvmTest` (without the UI tests) and both rules in one Gradle
 call with `--continue`, so a coverage failure doesn't hide a test failure, and uploads the HTML
-report as the `coverage-report` artifact. The same call compiles the desktop app, since `jvmTest`
-has already compiled the jvm target it depends on. On a pull request it first fetches the tip of the
+report as the `coverage-report` artifact. On a pull request it first fetches the tip of the
 base branch, which the depth-1 checkout does not bring, so the new-files rule has something to diff
 against. The `build` job of the same workflow assembles `:androidApp:assembleRelease` — the only
 variant R8 runs on, so a missing keep rule fails there instead of on a device. It builds with the placeholder `google-services.json` that

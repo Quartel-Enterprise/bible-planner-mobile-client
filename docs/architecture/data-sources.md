@@ -19,9 +19,9 @@ Expose `Flow<T>` from `dataStore.data.map { preferences -> ... }`. See `ReadingP
 
 ### Firebase Remote Config
 
-Feature flags are read through `core/remote_config`: use cases depend on `RemoteConfigService` (Flow-based), which sits on a per-platform `RemoteConfigDataSource`. Android, iOS and the Mac app use the Firebase SDK (the Mac app shares the iOS app's Swift `IosRemoteConfigService`, and falls back to the proxy below when its build has no `GoogleService-Info.plist`). The JVM/desktop target has no Firebase SDK and Remote Config has no public client REST API, so `DesktopRemoteConfigService` fetches the same template from the `get-remote-config` Supabase edge function (in the `bible-planner-api` repo), which reads it server-side with the service account. The Firebase Console stays the single source of truth for every platform.
+Feature flags are read through `core/remote_config`: use cases depend on `RemoteConfigService` (Flow-based), which sits on a per-platform `RemoteConfigDataSource`. Android, iOS and the Mac app use the Firebase SDK (the Mac app shares the iOS app's Swift `IosRemoteConfigService`, and falls back to the proxy below when its build has no `GoogleService-Info.plist`). The web, the JVM (tests and tools) and a Mac build without a plist have no Firebase SDK, and Remote Config has no public client REST API, so `DesktopRemoteConfigService` (`nonMobileMain`) fetches the same template from the `get-remote-config` Supabase edge function (in the `bible-planner-api` repo), which reads it server-side with the service account. The Firebase Console stays the single source of truth for every platform.
 
-Desktop specifics: values refresh every 15 minutes (there is no realtime push), only **default** values resolve — conditional values are not evaluated server-side — and `tester_user_ids` comes back filtered to the caller.
+Proxy specifics: values refresh every 15 minutes (there is no realtime push), only **default** values resolve — conditional values are not evaluated server-side — and `tester_user_ids` comes back filtered to the caller.
 
 ### Offline-first sync (Supabase)
 
