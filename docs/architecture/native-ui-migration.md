@@ -316,7 +316,8 @@ The SwiftUI root draws the same `AppBackStack` with the same SwiftUI screens, wi
   source of truth (the study beside a day leaves with it); a page with the verse selection panel takes no back
   swipe, since the shared stack would only drop the panel.
 - The main route is a SwiftUI `TabView` (`NativeRootTabsView`) over the tabs' SwiftUI screens, each built the first
-  time its tab shows; a tap goes through `MainScreenViewModel` as in Compose, which tracks it.
+  time its tab shows; a tap goes through `MainScreenViewModel` as in Compose, which tracks it. On the Mac, the tabs
+  sit in the window's sidebar (`.sidebarAdaptable`) instead of segments in the toolbar.
 - `NativeAppSession` does what `AppRoot` does besides drawing: `AppViewModel` starts the app's content, follows the
   foreground and background, and gives the theme the window follows.
 

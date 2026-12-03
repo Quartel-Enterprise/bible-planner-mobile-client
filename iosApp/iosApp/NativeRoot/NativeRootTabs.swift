@@ -105,7 +105,7 @@ final class NativeRootTabsModel {
     }
 
     /// The shown tab's bottom inset: the tab bar's height on narrow windows, only the home indicator where the tabs
-    /// sit at the top.
+    /// sit at the top, and none on the Mac, whose tabs sit in the sidebar.
     var bottomInset: CGFloat {
         // Every tab sits over the same tab bar, so a tab shown for the first time takes another tab's inset until its
         // own arrives.
