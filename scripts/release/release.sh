@@ -52,21 +52,19 @@ fi
 echo
 
 if [ "$prerelease" = "true" ]; then
-  platforms="mobile"
+  platforms="all"
   track="internal"
   submit_ios="false"
 else
   # --- platforms ----------------------------------------------------------
   echo "Platforms to release:"
-  echo "  1) all      (default)"
-  echo "  2) mobile   (android + ios)"
-  echo "  3) android"
-  echo "  4) ios"
+  echo "  1) all      (default: android + ios)"
+  echo "  2) android"
+  echo "  3) ios"
   case "$(ask 'choose [1]: ')" in
     ""|1) platforms="all" ;;
-    2)    platforms="mobile" ;;
-    3)    platforms="android" ;;
-    4)    platforms="ios" ;;
+    2)    platforms="android" ;;
+    3)    platforms="ios" ;;
     *)    echo "Invalid option." >&2; exit 1 ;;
   esac
   echo

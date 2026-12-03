@@ -7,8 +7,10 @@ This project supports Sign in with Apple on all platforms through [Supabase Auth
 - **Android**: browser OAuth flow. Supabase redirects back into the app through the
   `bibleplanner://auth-callback` deep link (see `SupabaseDeeplinkHandler` and the intent filter in
   `androidApp/src/main/AndroidManifest.xml`).
+- **Web**: browser OAuth flow that redirects back to the page's own origin (`WebSignInStarter`), so every
+  origin the site is served from has to be in Supabase's allowed redirect URLs.
 - **JVM** (tests and tools only): browser OAuth flow. supabase-kt starts a local callback server on an
-  ephemeral port (`JvmAppleSignInStarter`).
+  ephemeral port (`JvmSignInStarter`).
 
 ## Apple Developer artifacts
 

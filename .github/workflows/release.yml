@@ -18,8 +18,8 @@ name: release
 #      already landed is not built, rendered or uploaded a second time.
 #   4. `finalize` bumps the version on a release branch, opens and squash-merges
 #      the merge-back PR into main, and publishes the GitHub release. It runs
-#      for the `all` and `mobile` platform selections, which both ship Android
-#      and iOS — the store release is what the tag and the version bump record.
+#      for the `all` platform selection only — the store release of both apps
+#      is what the tag and the version bump record.
 #
 # Pre-release mode (`prerelease: true`) ships a beta build that never reaches
 # the public: Android goes to the Play internal track, iOS to TestFlight only
@@ -41,11 +41,10 @@ on:
         type: string
         required: false
       platforms:
-        description: "Platforms to release (mobile = android + ios)"
+        description: "Platforms to release"
         type: choice
         options:
           - all
-          - mobile
           - android
           - ios
         default: all
@@ -67,7 +66,7 @@ on:
         type: boolean
         default: true
       prerelease:
-        description: "Pre-release (beta): mobile only, Play internal track, TestFlight without review, GitHub pre-release tagged X.Y.Z-beta-N"
+        description: "Pre-release (beta): Play internal track, TestFlight without review, GitHub pre-release tagged X.Y.Z-beta-N"
         type: boolean
         default: false
 
@@ -94,9 +93,9 @@ jobs:
       # versionCode uncommitted — the next run would reuse it and Google Play
       # rejects duplicate codes.
       - name: Validate pre-release inputs
-        if: ${{ inputs.prerelease && inputs.platforms != 'all' && inputs.platforms != 'mobile' }}
+        if: ${{ inputs.prerelease && inputs.platforms != 'all' }}
         run: |
-          echo "::error::A pre-release must run with platforms 'all' or 'mobile' so finalize can commit the versionCode bump."
+          echo "::error::A pre-release must run with platforms 'all' so finalize can commit the versionCode bump."
           exit 1
 
       - name: Checkout code
@@ -114,7 +113,7 @@ jobs:
   android-build:
     name: Android — build the AAB
     needs: plan
-    if: ${{ inputs.platforms == 'all' || inputs.platforms == 'mobile' || inputs.platforms == 'android' }}
+    if: ${{ inputs.platforms == 'all' || inputs.platforms == 'android' }}
     runs-on: ubuntu-latest
     environment: Production
     steps:
@@ -170,7 +169,7 @@ jobs:
   android-upload:
     name: Android — upload to Google Play
     needs: [plan, android-build]
-    if: ${{ inputs.platforms == 'all' || inputs.platforms == 'mobile' || inputs.platforms == 'android' }}
+    if: ${{ inputs.platforms == 'all' || inputs.platforms == 'android' }}
     runs-on: ubuntu-latest
     environment: Production
     steps:
@@ -233,7 +232,7 @@ jobs:
     # completed production rollout advances it. A beta, a test track or a draft would put next
     # version's screenshots on this version's public listing; dispatch the store-screenshots
     # workflow by hand when one of those graduates.
-    if: ${{ !inputs.prerelease && inputs.track == 'production' && inputs.complete_android_release && (inputs.platforms == 'all' || inputs.platforms == 'mobile' || inputs.platforms == 'android') }}
+    if: ${{ !inputs.prerelease && inputs.track == 'production' && inputs.complete_android_release && (inputs.platforms == 'all' || inputs.platforms == 'android') }}
     uses: ./.github/workflows/store-screenshots.yml
     with:
       validate_only: false
@@ -242,7 +241,7 @@ jobs:
   ios-build:
     name: iOS — build the IPA
     needs: plan
-    if: ${{ inputs.platforms == 'all' || inputs.platforms == 'mobile' || inputs.platforms == 'ios' }}
+    if: ${{ inputs.platforms == 'all' || inputs.platforms == 'ios' }}
     runs-on: macos-latest
     environment: Production
     steps:
@@ -338,7 +337,7 @@ jobs:
   ios-upload:
     name: iOS — upload to App Store Connect
     needs: [plan, ios-build]
-    if: ${{ inputs.platforms == 'all' || inputs.platforms == 'mobile' || inputs.platforms == 'ios' }}
+    if: ${{ inputs.platforms == 'all' || inputs.platforms == 'ios' }}
     runs-on: macos-latest
     environment: Production
     steps:
@@ -384,7 +383,7 @@ jobs:
   ios-screenshots-render:
     name: iOS — render the store listing screenshots
     needs: plan
-    if: ${{ !inputs.prerelease && (inputs.platforms == 'all' || inputs.platforms == 'mobile' || inputs.platforms == 'ios') }}
+    if: ${{ !inputs.prerelease && (inputs.platforms == 'all' || inputs.platforms == 'ios') }}
     runs-on: macos-latest
     environment: Production
     continue-on-error: true
@@ -484,7 +483,7 @@ jobs:
   ios-screenshots-upload:
     name: iOS — upload the ${{ matrix.locale }} store listing screenshots
     needs: [plan, ios-screenshots-render]
-    if: ${{ !inputs.prerelease && (inputs.platforms == 'all' || inputs.platforms == 'mobile' || inputs.platforms == 'ios') && needs.ios-screenshots-render.outputs.locales != '' }}
+    if: ${{ !inputs.prerelease && (inputs.platforms == 'all' || inputs.platforms == 'ios') && needs.ios-screenshots-render.outputs.locales != '' }}
     runs-on: macos-latest
     environment: Production
     continue-on-error: true
@@ -612,8 +611,12 @@ jobs:
     name: Tag, release notes and merge-back
     needs: [plan, android-upload, ios-submit]
     # The condition carries a status check function, !cancelled(), which
-    # replaces the implicit success() and forces the explicit result checks
-    # below. Without them a failed upload would still be finalized.
+    # replaces the implicit success(): the screenshot jobs upstream of
+    # ios-submit are skipped on every pre-release and may fail without holding
+    # the release, and with the implicit success() either would skip finalize
+    # (no tag, no merge-back, no GitHub release). !cancelled() forces the
+    # explicit result checks below instead. Without them a failed upload would
+    # still be finalized.
     #
     # Both stores are asked for success by name, not just for the absence of a
     # failure: a job whose own dependency failed is skipped, not failed, so a
@@ -622,7 +625,7 @@ jobs:
     if: >-
       ${{ !cancelled()
       && (inputs.prerelease || inputs.track == 'production')
-      && (inputs.platforms == 'all' || inputs.platforms == 'mobile')
+      && (inputs.platforms == 'all')
       && needs.plan.result == 'success'
       && needs.android-upload.result == 'success'
       && needs.ios-submit.result == 'success'

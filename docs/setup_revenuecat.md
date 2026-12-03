@@ -26,15 +26,12 @@ REVENUECAT_WEB_PURCHASE_LINK_SANDBOX=https://pay.rev.cat/sandbox/your_sandbox_to
 
 3.  Save the file.
 
-> CI writes `local.properties` from the `LOCAL_PROPERTIES` secret. The two Web Billing values live in their
-> own repository secrets instead — `REVENUECAT_WEB_BILLING_API_KEY` and `REVENUECAT_WEB_PURCHASE_LINK`.
-> No job consumes them yet (`release.yml` only builds Android and iOS); the first job that ships the Mac
-> or web app must append them to `local.properties` after the `LOCAL_PROPERTIES` step:
->
-> ```yaml
-> printf 'REVENUECAT_WEB_BILLING_API_KEY=%s\n' "${{ secrets.REVENUECAT_WEB_BILLING_API_KEY }}" >> local.properties
-> printf 'REVENUECAT_WEB_PURCHASE_LINK=%s\n' "${{ secrets.REVENUECAT_WEB_PURCHASE_LINK }}" >> local.properties
-> ```
+> CI writes `local.properties` from the `LOCAL_PROPERTIES` secret, and nothing else: the `web-site`
+> workflow keeps only its browser keys (`scripts/build_web_site.sh --write-properties`), the RevenueCat Web
+> Billing pair among them. So the web site only has working purchases when `REVENUECAT_WEB_BILLING_API_KEY`
+> and `REVENUECAT_WEB_PURCHASE_LINK` are inside `LOCAL_PROPERTIES`; a repository secret of the same name is
+> read by no job. A job that keeps them as secrets of their own must append them to `local.properties`
+> after the `LOCAL_PROPERTIES` step.
 
 ## 3. Sync Project
 After updating `local.properties`, you must sync your Gradle project to regenerate the `BuildKonfig` class.

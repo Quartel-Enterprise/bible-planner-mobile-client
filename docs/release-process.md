@@ -91,7 +91,7 @@ are the exception to everything above: they never hold a release, see
 2. Open **GitHub → Actions → release → Run workflow**.
 3. Fill in the inputs (all optional):
    - **version** — leave blank to auto-resolve, or type an explicit `X.Y.Z`.
-   - **platforms** — `all` (default), `mobile` (android + ios, the same as `all`), `android` or `ios`.
+   - **platforms** — `all` (default, android + ios), `android` or `ios`.
    - **track** — Android Play Store track: `production` (default), `beta`, `alpha`, `internal`.
    - **complete_android_release** — `true` (default) rolls the Android release out; `false`
      uploads it to the track as a draft you release manually from the Play Console.
@@ -101,12 +101,11 @@ are the exception to everything above: they never hold a release, see
      the version is named `X.Y.Z-beta-N`, Android goes to the Play **internal** track, iOS to
      TestFlight without review, and the GitHub Release is marked as a
      **pre-release**. `track` and `submit_ios_for_review` are ignored (forced to `internal` /
-     off), and `platforms` must be `all` or `mobile`.
+     off), and `platforms` must be `all`.
 
 Alternatively, run `./scripts/release/release.sh` from the terminal — it asks for the same inputs
 as a menu (with the same defaults) and prints the link to the dispatched run. For a full
 production release on every platform with no prompts, run `./scripts/release/prod/release-prod-all.sh`;
-for a mobile-only (android + ios) production release, run `./scripts/release/prod/release-prod-mobile.sh`;
 for a pre-release beta with no prompts, run `./scripts/release/release-beta.sh`.
 4. Click **Run workflow**.
 5. The `plan` job runs and prints the resolved version in the run summary. The run then pauses
@@ -136,14 +135,14 @@ submit_ios_for_review:    false
 
 Android uploads to the internal testing track as a draft and iOS lands in App Store Connect /
 TestFlight without being submitted for review. The `finalize` job only runs for
-`platforms = all|mobile` **and** `track = production` (or a pre-release), so a test run creates
+`platforms = all` **and** `track = production` (or a pre-release), so a test run creates
 no tag, GitHub Release or merge-back PR.
 
 ### Example — pre-release beta of 2.4.0
 
 ```text
 version:                  (blank — auto-resolved, becomes 2.4.0-beta-1)
-platforms:                mobile
+platforms:                all
 track:                    (ignored — forced to internal)
 complete_android_release: true
 submit_ios_for_review:    (ignored — forced off)
