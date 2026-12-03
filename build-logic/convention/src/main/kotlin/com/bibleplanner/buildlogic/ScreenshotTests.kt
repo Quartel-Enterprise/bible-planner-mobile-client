@@ -17,8 +17,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 // one runs the *ScreenshotTest classes alone. Without it they run with the module's other host
 // tests and only render: a screen that stops composing or fails an accessibility check still
 // fails, but nothing is compared, since the references are rendered on Linux and a Mac draws the
-// same screen a few pixels apart. A build that renders the store or README screenshots leaves them
-// out: those runs only want the generators. See docs/testing/screenshot-tests.md.
+// same screen a few pixels apart. See docs/testing/screenshot-tests.md.
 private const val SCREENSHOT_TEST_CLASS_PATTERN = "*ScreenshotTest"
 private const val SCREENSHOT_TESTING_MODULE = ":ui:screenshots:testing"
 private const val HOST_TEST_TASK = "testAndroidHostTest"
@@ -30,14 +29,6 @@ private const val MODE_SYSTEM_PROPERTY = "screenshotTests.mode"
 private const val VERIFY_MODE = "verify"
 private const val RECORD_MODE = "record"
 private const val TEST_HEAP = "4g"
-private const val SCREENSHOT_GENERATION_TASK_SUFFIX = "Screenshots"
-
-// Decided from the tasks the build was asked for: updateReadmeScreenshots and any other generator
-// whose name ends the same way.
-private val Project.isGeneratingScreenshots: Boolean
-    get() = gradle.startParameter.taskNames.any { requested ->
-        requested.substringAfterLast(':').endsWith(SCREENSHOT_GENERATION_TASK_SUFFIX)
-    }
 
 fun Project.configureScreenshotTests() {
     extensions.configure<KotlinMultiplatformExtension> {
@@ -62,7 +53,6 @@ fun Project.configureScreenshotTests() {
     }
 
     val mode = providers.gradleProperty(MODE_GRADLE_PROPERTY).orNull
-    val generatesScreenshots = isGeneratingScreenshots
     val references = layout.projectDirectory.dir(REFERENCES_DIRECTORY)
     tasks.withType<Test>().matching { task -> task.name == HOST_TEST_TASK }.configureEach {
         maxHeapSize = TEST_HEAP
@@ -83,9 +73,7 @@ fun Project.configureScreenshotTests() {
                 doFirst { references.asFile.deleteRecursively() }
             }
 
-            null -> if (generatesScreenshots) {
-                filter.excludeTestsMatching(SCREENSHOT_TEST_CLASS_PATTERN)
-            }
+            null -> Unit
 
             else -> error("-P$MODE_GRADLE_PROPERTY must be $VERIFY_MODE or $RECORD_MODE, not $mode")
         }

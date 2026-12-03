@@ -3,14 +3,7 @@ package com.quare.bibleplanner.android.feature.day.screenshots
 import com.quare.bibleplanner.ui.screenshots.testing.PlayArtCaptures
 import com.quare.bibleplanner.ui.screenshots.testing.PlayArtCase
 import com.quare.bibleplanner.ui.screenshots.testing.PlayArtScreen
-import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_LOCALE
-import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_SUBDIR
-import com.quare.bibleplanner.ui.screenshots.testing.StoreScreenshotBackground
 import com.quare.bibleplanner.ui.screenshots.testing.playArtCases
-import dev.lucianosantos.storescreenshots.FormFactor
-import dev.lucianosantos.storescreenshots.ScreenshotStyle
-import dev.lucianosantos.storescreenshots.StoreScreenshotsTest
-import org.junit.Test
 import org.robolectric.ParameterizedRobolectricTestRunner
 
 /**
@@ -26,22 +19,5 @@ internal class DayPlayArtCaptures(
         fun cases(): List<Array<Any>> = playArtCases(
             PlayArtScreen(fileName = DAY_SCREENSHOT) { case -> DayStoreScreenshotContent(locale = case.tag) },
         )
-    }
-}
-
-/** The README grid's day shot, in English. See docs/store-listing-screenshots.md for the variant. */
-internal class ReadmeDayScreenshots :
-    StoreScreenshotsTest(
-        formFactor = FormFactor.Phone,
-        style = ScreenshotStyle(edgeToEdge = false),
-    ) {
-    @Test
-    fun day() = screenshot(
-        backgroundColor = StoreScreenshotBackground,
-        locales = listOf(README_SCREENSHOTS_LOCALE),
-        subdir = README_SCREENSHOTS_SUBDIR,
-        fileName = "day",
-    ) {
-        DayStoreScreenshotContent(locale = README_SCREENSHOTS_LOCALE)
     }
 }

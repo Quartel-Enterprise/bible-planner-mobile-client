@@ -14,4 +14,4 @@ dependencies {
     implementation(libs.kermit)
 }
 
-configurePlayStoreScreenshots(screenshotsName = "android_chat")
+configurePlayStoreScreenshots()

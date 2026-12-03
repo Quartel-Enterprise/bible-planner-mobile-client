@@ -1,6 +1,7 @@
 // A headless Chrome driven over the DevTools Protocol, with nothing to install: Node's own WebSocket talks to a Chrome
 // already on the machine (chromeBinary). Each browser gets a profile of its own in a temporary folder, so a web app's
-// storage starts empty and nobody's data is touched. The listing art (listing-art/compose.mjs) draws with it.
+// storage starts empty and nobody's data is touched. The listing art (listing-art/compose.mjs) and the README's
+// opening image (../readme-hero) draw with it.
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
@@ -139,9 +140,16 @@ export async function launchChrome() {
   }
 
   return {
-    /** Sizes the page in CSS pixels, drawn at `scale` device pixels each. */
-    async setViewport(width, height, scale = 2) {
+    /** Sizes the page in CSS pixels, drawn at `scale` device pixels each, and tells it the theme it prefers. */
+    async setViewport(width, height, scale = 2, isDark = false) {
       await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: false })
+      await send('Emulation.setEmulatedMedia', {
+        features: [{ name: 'prefers-color-scheme', value: isDark ? 'dark' : 'light' }],
+      })
+    },
+    /** Runs `source` in every page this browser opens from now on, before the page's own scripts. */
+    async beforeEachPage(source) {
+      await send('Page.addScriptToEvaluateOnNewDocument', { source })
     },
     async open(url) {
       await send('Page.navigate', { url })
@@ -175,10 +183,13 @@ export async function launchChrome() {
       }
       throw new Error(`Timed out waiting for ${expression}`)
     },
-    /** The page as a PNG, written to `path` when there is one; a transparent page keeps its transparency. */
-    async screenshot(path) {
+    /**
+     * The page as a PNG, or a WebP of `quality` with `format: 'webp'`, written to `path` when there is one; a
+     * transparent page keeps its transparency.
+     */
+    async screenshot(path, { format = 'png', quality } = {}) {
       await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } })
-      const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })
+      const { data } = await send('Page.captureScreenshot', { format, quality, captureBeyondViewport: false })
       const image = Buffer.from(data, 'base64')
       if (path) await writeFile(path, image)
       return image

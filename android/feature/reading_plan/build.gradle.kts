@@ -19,4 +19,4 @@ dependencies {
     testImplementation(projects.core.plan)
 }
 
-configurePlayStoreScreenshots(screenshotsName = "android_reading_plan")
+configurePlayStoreScreenshots()

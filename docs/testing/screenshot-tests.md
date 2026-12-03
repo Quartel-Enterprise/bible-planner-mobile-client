@@ -142,9 +142,7 @@ is enough to see an accessibility error before pushing.
 test task and capture through Roborazzi too, with `roborazzi.test.record` on for the whole task.
 `ScreenshotTest` hands Roborazzi an explicit task type read from `screenshotTests.mode`, which only
 `-PscreenshotTests` sets, so the two never see each other's mode. With the property set, the task
-runs the `*ScreenshotTest` classes alone; without it they run with the rest of the host tests,
-except in a build asked for the store or README screenshots (any requested task ending in
-`Screenshots`), which only wants the generators.
+runs the `*ScreenshotTest` classes alone; without it they run with the rest of the host tests.
 
 **A capture owns its Compose rule.** `ScreenshotTest` creates a `createComposeRule()` per image and
 evaluates it by hand. The rule holds the single `setContent`, and it is also what keeps endless

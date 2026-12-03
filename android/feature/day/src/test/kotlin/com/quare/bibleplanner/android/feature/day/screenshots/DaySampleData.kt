@@ -12,7 +12,7 @@ import com.quare.bibleplanner.feature.day.presentation.model.DayUiState
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 
-// The Play shot's day. The App Store's SwiftUI capture shows the same day from its seed (shared/src/appleStoreScreenshots,
+// The Play shot's day. The App Store's SwiftUI capture shows the same day from its seed (shared/src/storeScreenshots,
 // StoreScreenshotsSeed): keep the note in sync with it.
 
 /**

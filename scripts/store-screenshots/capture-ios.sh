@@ -13,13 +13,15 @@ set -euo pipefail
 
 ROOT="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." > /dev/null && pwd)"
 TABLES="$ROOT/scripts/store-screenshots"
-OUTPUT="$ROOT/build/outputs/swiftui-screenshot-captures"
+OUTPUT="${STORE_SCREENSHOTS_OUTPUT:-$ROOT/build/outputs/swiftui-screenshot-captures}"
 WORK="$ROOT/build/store-screenshots"
 DERIVED_DATA="$WORK/DerivedData"
 LOGS="$WORK/logs"
 SCHEME="iosAppStoreScreenshots"
 SLOTS="${STORE_SCREENSHOTS_SLOTS:-iphone65 iphone67 ipad13}"
 LOCALES="${STORE_SCREENSHOTS_LOCALES:-}"
+# Some screens of screens.tsv by file name (scripts/readme-hero takes the plan's two), or all of them.
+SCREENS="${STORE_SCREENSHOTS_SCREENS:-}"
 
 # The simulator each slot is captured on: its screen is the slot's size (DEVICES in
 # listing-art/compose.mjs) in points and scale.
@@ -82,9 +84,19 @@ for slot in $SLOTS; do
     udid="$(simulator_for "$slot" "$runtime")"
     echo "Capturing $slot on $udid"
     xcrun simctl bootstatus "$udid" -b > /dev/null
-    # Only the languages this run captures, so a run limited to some keeps the others' captures.
+    # Only the languages and screens this run captures, so a run limited to some keeps the others' captures.
     for module in $(captured_modules); do
-        if [ -z "$LOCALES" ]; then
+        if [ -n "$SCREENS" ]; then
+            for name in ${SCREENS//,/ }; do
+                if [ -z "$LOCALES" ]; then
+                    rm -f "${OUTPUT:?}/$module/$slot"/*/"$name.png"
+                else
+                    for locale in ${LOCALES//,/ }; do
+                        rm -f "${OUTPUT:?}/$module/$slot/$locale/$name.png"
+                    done
+                fi
+            done
+        elif [ -z "$LOCALES" ]; then
             rm -rf "${OUTPUT:?}/$module/$slot"
         else
             for locale in ${LOCALES//,/ }; do
@@ -96,6 +108,7 @@ for slot in $SLOTS; do
         TEST_RUNNER_STORE_SCREENSHOTS_TABLES="$TABLES" \
         TEST_RUNNER_STORE_SCREENSHOTS_SLOT="$slot" \
         TEST_RUNNER_STORE_SCREENSHOTS_LOCALES="$LOCALES" \
+        TEST_RUNNER_STORE_SCREENSHOTS_SCREENS="$SCREENS" \
         xcodebuild test-without-building \
         -project "$ROOT/iosApp/iosApp.xcodeproj" \
         -scheme "$SCHEME" \

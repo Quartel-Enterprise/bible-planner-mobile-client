@@ -19,10 +19,7 @@ internal const val READ_SCREENSHOT = "02_read"
  * and in its narrow layout on every form factor, as the shared shot was.
  */
 @Composable
-internal fun ReadStoreScreenshotContent(
-    locale: String,
-    areVersesHighlighted: Boolean = false,
-) {
+internal fun ReadStoreScreenshotContent(locale: String) {
     AppTheme(
         theme = Theme.DARK,
         contrastType = ContrastType.Standard,
@@ -33,10 +30,7 @@ internal fun ReadStoreScreenshotContent(
                 color = MaterialTheme.colorScheme.background,
             ) {
                 ReadNarrowScreen(
-                    state = sampleReadUiState(
-                        locale = locale,
-                        areVersesHighlighted = areVersesHighlighted,
-                    ),
+                    state = sampleReadUiState(locale = locale),
                     listening = sampleListeningUiState(locale),
                     onEvent = {},
                     onListeningEvent = {},

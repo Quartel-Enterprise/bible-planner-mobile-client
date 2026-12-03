@@ -13,4 +13,4 @@ dependencies {
     implementation(libs.compose.components.resources)
 }
 
-configurePlayStoreScreenshots(screenshotsName = "android_books")
+configurePlayStoreScreenshots()

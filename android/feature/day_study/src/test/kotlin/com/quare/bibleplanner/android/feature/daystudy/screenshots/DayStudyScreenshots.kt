@@ -8,14 +8,7 @@ import com.quare.bibleplanner.android.feature.daystudy.R
 import com.quare.bibleplanner.ui.screenshots.testing.PlayArtCaptures
 import com.quare.bibleplanner.ui.screenshots.testing.PlayArtCase
 import com.quare.bibleplanner.ui.screenshots.testing.PlayArtScreen
-import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_LOCALE
-import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_SUBDIR
-import com.quare.bibleplanner.ui.screenshots.testing.StoreScreenshotBackground
 import com.quare.bibleplanner.ui.screenshots.testing.playArtCases
-import dev.lucianosantos.storescreenshots.FormFactor
-import dev.lucianosantos.storescreenshots.ScreenshotStyle
-import dev.lucianosantos.storescreenshots.StoreScreenshotsTest
-import org.junit.Test
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import java.util.Locale
@@ -59,25 +52,5 @@ internal class DayStudyPlayArtCaptures(
                 .createConfigurationContext(configuration)
                 .getString(R.string.day_study_tab_questions)
         }
-    }
-}
-
-/** The README grid's study shot. See docs/store-listing-screenshots.md for the variant. */
-internal class ReadmeDayStudyScreenshots :
-    StoreScreenshotsTest(
-        formFactor = FormFactor.Phone,
-        style = ScreenshotStyle(edgeToEdge = false),
-    ) {
-    @Test
-    fun study() = screenshot(
-        backgroundColor = StoreScreenshotBackground,
-        locales = listOf(README_SCREENSHOTS_LOCALE),
-        subdir = README_SCREENSHOTS_SUBDIR,
-        fileName = "study",
-    ) {
-        DayStudyStoreScreenshotContent(
-            locale = README_SCREENSHOTS_LOCALE,
-            isWide = false,
-        )
     }
 }
