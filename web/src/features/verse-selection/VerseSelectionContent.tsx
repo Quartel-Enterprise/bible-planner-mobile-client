@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import { useMessages } from '@/i18n/I18nProvider'
 import { bookName } from '@/lib/format'
-import { useBottomOverlayHeightVariable } from '@/lib/useBottomOverlayHeightVariable'
+import { useElementSizeVariable } from '@/lib/useElementSizeVariable'
 import { useOnce } from '@/lib/useOnce'
 import { cn } from '@/lib/utils'
 import { CustomColorPicker } from './CustomColorPicker'
@@ -102,7 +102,7 @@ interface Props {
  */
 export function VerseSelectionContent({ state, bookNames, events, onCopyClick }: Props) {
   const strings = useMessages().verseSelection
-  const panelRef = useBottomOverlayHeightVariable<HTMLElement>()
+  const panelRef = useElementSizeVariable<HTMLElement>('--bottom-overlay-height')
   // Why: closing pops the panel's route once it lands, so a second click or Escape meanwhile would pop the reader too.
   const closeOnce = useOnce()
   const close = () => {

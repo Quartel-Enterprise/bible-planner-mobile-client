@@ -1,8 +1,8 @@
 import { MainPresenter, type JsMainTab } from 'bibleplanner-shared'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { usePresenter, useWatch } from '@/bridge/usePresenter'
-import { MainNavigation } from '@/app/MainNavigation'
+import { MainNavigation, type TabKey } from '@/app/MainNavigation'
 import { BooksScreen } from '@/features/books/BooksScreen'
 import { ProfileScreen } from '@/features/profile/ProfileScreen'
 import { ReadingPlanScreen } from '@/features/reading-plan/ReadingPlanScreen'
@@ -15,15 +15,13 @@ import { useHeaderHeightVariable } from '@/lib/useHeaderHeightVariable'
  * ViewModel. The main screen itself stays mounted under the screens the back stack pushes over it, so a day opened from
  * the Plans tab, or a sheet opened from the Profile tab, returns to it as it was.
  */
-const screens = {
+const screens: Record<TabKey, () => ReactNode> = {
   plans: ReadingPlanScreen,
   books: BooksScreen,
   profile: ProfileScreen,
-} as const
+}
 
-type ScreenKey = keyof typeof screens
-
-function isScreenKey(key: string): key is ScreenKey {
+function isScreenKey(key: string): key is TabKey {
   return key in screens
 }
 
@@ -33,19 +31,17 @@ export function MainScreen() {
   const presenter = usePresenter(() => new MainPresenter())
   const tabs = useWatch(presenter, (p, onChange: (tabs: JsMainTab[]) => void) => p.observeTabs(onChange))
   const headerRef = useHeaderHeightVariable()
-  const [currentKey, setCurrentKey] = useState<ScreenKey>('plans')
+  const [currentKey, setCurrentKey] = useState<TabKey>('plans')
   const Screen = screens[currentKey]
 
   return (
     <MainNavigation
       // Why: a tab the shared ViewModel lists but the web doesn't draw yet would be an item that opens nothing.
-      tabs={tabs?.filter((tab) => isScreenKey(tab.key)) ?? []}
+      tabs={tabs?.flatMap(({ key, profileName }) => (isScreenKey(key) ? [{ key, profileName }] : [])) ?? []}
       currentKey={currentKey}
       onTabSelect={(key) => {
-        if (isScreenKey(key)) {
-          setCurrentKey(key)
-          window.scrollTo({ top: 0 })
-        }
+        setCurrentKey(key)
+        window.scrollTo({ top: 0 })
       }}
       header={
         <header ref={headerRef} className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur">

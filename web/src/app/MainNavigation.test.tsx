@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { I18nProvider } from '@/i18n/I18nProvider'
-import { MainNavigation, type MainTab } from './MainNavigation'
+import { MainNavigation, type MainTab, type TabKey } from './MainNavigation'
 
 const allTabs: MainTab[] = [
   { key: 'plans', profileName: null },
@@ -13,8 +13,8 @@ const allTabs: MainTab[] = [
 function renderNavigation({
   tabs = allTabs,
   currentKey = 'plans',
-  onTabSelect = vi.fn<(key: string) => void>(),
-}: { tabs?: MainTab[]; currentKey?: string; onTabSelect?: (key: string) => void } = {}) {
+  onTabSelect = vi.fn<(key: TabKey) => void>(),
+}: { tabs?: MainTab[]; currentKey?: TabKey; onTabSelect?: (key: TabKey) => void } = {}) {
   return render(
     <MainNavigation tabs={tabs} currentKey={currentKey} onTabSelect={onTabSelect} header={<header>Header</header>}>
       <p>Tab content</p>
@@ -36,6 +36,7 @@ function buttonTexts(navigation: HTMLElement): (string | null)[] {
 describe('MainNavigation', () => {
   afterEach(() => {
     document.documentElement.style.removeProperty('--bottom-bar-height')
+    document.documentElement.style.removeProperty('--rail-width')
   })
 
   it('lists every tab in both the rail and the bottom bar, around the header and the tab', () => {
@@ -48,6 +49,10 @@ describe('MainNavigation', () => {
     expect(screen.getByText('Tab content')).toBeTruthy()
   })
 
+  /*
+   * Why: jsdom applies no CSS, so which navigation a width shows can only be read from its breakpoint classes here; the
+   * web has no browser or screenshot tests yet to check the layout itself.
+   */
   it('shows the rail from the tablet up and the bottom bar on a phone only', () => {
     renderNavigation()
 
@@ -76,7 +81,7 @@ describe('MainNavigation', () => {
   })
 
   it('switches to another tab from either navigation, and ignores a click on the shown one', () => {
-    const onTabSelect = vi.fn<(key: string) => void>()
+    const onTabSelect = vi.fn<(key: TabKey) => void>()
     renderNavigation({ onTabSelect })
 
     const { rail, bottomBar } = navigations()
@@ -116,11 +121,35 @@ describe('MainNavigation', () => {
     }
   })
 
-  it('reserves the bottom bar height for the snackbar while mounted', () => {
+  it('draws no navigation, nor its empty landmarks, until the tabs load', () => {
+    const onTabSelect = vi.fn<(key: TabKey) => void>()
+    const { rerender } = render(
+      <MainNavigation tabs={[]} currentKey="plans" onTabSelect={onTabSelect} header={null}>
+        <p>Tab content</p>
+      </MainNavigation>,
+    )
+
+    expect(screen.queryAllByRole('navigation')).toEqual([])
+    expect(screen.queryAllByRole('button')).toEqual([])
+    expect(document.documentElement.style.getPropertyValue('--bottom-bar-height')).toBe('')
+
+    rerender(
+      <MainNavigation tabs={allTabs} currentKey="plans" onTabSelect={onTabSelect} header={null}>
+        <p>Tab content</p>
+      </MainNavigation>,
+    )
+
+    expect(screen.getAllByRole('navigation', { name: 'Main navigation' })).toHaveLength(2)
+    expect(document.documentElement.style.getPropertyValue('--bottom-bar-height')).toBe('0px')
+  })
+
+  it('reserves the bottom bar height and the rail width for the snackbar while mounted', () => {
     const { unmount } = renderNavigation()
 
     expect(document.documentElement.style.getPropertyValue('--bottom-bar-height')).toBe('0px')
+    expect(document.documentElement.style.getPropertyValue('--rail-width')).toBe('0px')
     unmount()
     expect(document.documentElement.style.getPropertyValue('--bottom-bar-height')).toBe('')
+    expect(document.documentElement.style.getPropertyValue('--rail-width')).toBe('')
   })
 })
