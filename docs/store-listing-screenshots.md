@@ -42,9 +42,11 @@ language under every App Store locale of its row of `locales.tsv` (Spanish under
 infers the device from the image's size, so the suffix only keeps one screen's images apart. Both folders are
 git-ignored; regenerate as often as you like.
 
-A quick look at a few: `ART_LOCALES=en-US` narrows the drawing and the staging to some languages, and `ART_DEVICES`
-the drawing to some devices (`node scripts/store-screenshots/listing-art/compose.mjs` on its own draws whatever
-captures there are).
+A quick look at a few: `ART_LOCALES=en-US` narrows the drawing and the staging to some languages, `ART_STORE=app-store`
+or `ART_STORE=play` the drawing to one store's devices, and `ART_DEVICES` to some devices by name
+(`node scripts/store-screenshots/listing-art/compose.mjs` on its own draws every device that has captures).
+`ART_SWIFTUI_CAPTURES=true` draws the screens of `screens.tsv` from the SwiftUI captures
+([Where a capture comes from](#the-listing-art)).
 
 The Play listing still comes out of `collectPlayStoreScreenshots`, which deletes `store_listings/android/` and
 rewrites it as `store_listings/android/<tag>/{phone,tablet_7,tablet_10}/<screen>.png`, and
@@ -76,10 +78,12 @@ the Mac's Google Chrome, or a Chrome on the `PATH`.
 - **The status bar is drawn by the art**, over the strip the capture leaves empty on top: Apple's 9:41 and the
   Dynamic Island on an iPhone, 9:41 on an iPad, Android's 12:00 on Play's devices, light on a dark screen and dark on
   the light one. That is why the SwiftUI captures hide the app's own status bar.
-- **Where a capture comes from.** An App Store screen is drawn from its SwiftUI capture when there is one in
-  `build/outputs/swiftui-screenshot-captures/`, and from its Compose capture in
-  `build/outputs/apple-screenshot-captures/` otherwise; each image's line in the log says which. A release's runner
-  has only the Compose ones.
+- **Where a capture comes from.** An App Store screen is drawn from its Compose capture in
+  `build/outputs/apple-screenshot-captures/`, unless `ART_SWIFTUI_CAPTURES=true` asks for the SwiftUI ones: then a
+  screen of `screens.tsv` is drawn from `build/outputs/swiftui-screenshot-captures/`, and a missing one fails the run
+  rather than falling back. The opt-in keeps a stale SwiftUI capture left in `build/` from a past run out of a release,
+  whose runner draws from the Compose captures alone. `compose.mjs` also refuses a `screens.tsv` whose screens
+  disagree with `STORY` on their file or module. Each image's line in the log says which capture it was drawn from.
 - **Words**: `copy.tsv` holds a title and a line for every screen of `STORY` in every language of `locales.tsv`, one
   row each. A unit test refuses a missing one, and `compose.mjs` refuses to draw anything while a word or a capture is
   missing.
@@ -123,7 +127,7 @@ captures until their seeds exist.
 ```bash
 ./scripts/store-screenshots/capture-ios.sh                                        # every slot and language, needs a Mac
 STORE_SCREENSHOTS_SLOTS=iphone67 STORE_SCREENSHOTS_LOCALES=pt-BR ./scripts/store-screenshots/capture-ios.sh
-./scripts/store-screenshots/listing-art/frame-app-store.sh                       # draw and stage them
+ART_SWIFTUI_CAPTURES=true ./scripts/store-screenshots/listing-art/frame-app-store.sh   # draw and stage them
 ```
 
 1. **The launch.** `StoreScreenshotsUITests` (the `iosAppStoreScreenshots` UI test target) launches the app once

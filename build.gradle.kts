@@ -221,14 +221,26 @@ subprojects {
     }
 }
 
-// The listing's languages and the store locales each is staged under, from scripts/store-screenshots/locales.tsv,
-// the only list of them: tag to its Play locales.
+// The listing's languages and the Play locales each is staged under, from scripts/store-screenshots/locales.tsv, the
+// only list of them, read by its header's names like readListingLocales in build-logic, which this script can't see.
+// It goes with the Play tasks below once Google Play's art is staged by scripts/store-screenshots/listing-art.
 private val playStoreLocales: Map<String, List<String>> = file("scripts/store-screenshots/locales.tsv")
     .readLines()
-    .filter { line -> line.isNotBlank() && !line.startsWith("#") }
-    .associate { line ->
-        val fields = line.split('\t')
-        fields[0] to fields[3].split(',').map { locale -> locale.trim() }
+    .let { lines ->
+        val header = lines
+            .last { line -> line.startsWith("#") && '\t' in line }
+            .removePrefix("#")
+            .trim()
+            .split('\t')
+        val (tag, play) = listOf("tag", "playLocales").map { column ->
+            header.indexOf(column).also { index -> check(index >= 0) { "locales.tsv has no $column column" } }
+        }
+        lines
+            .filter { line -> line.isNotBlank() && !line.startsWith("#") }
+            .map { line -> line.split('\t') }
+            .onEach { fields ->
+                check(fields.size == header.size) { "locales.tsv: $fields has not ${header.size} fields" }
+            }.associate { fields -> fields[tag] to fields[play].split(',').map { locale -> locale.trim() } }
     }
 
 // The Play listing's screenshots are collected out of the generators' Fastlane-shaped output into

@@ -140,15 +140,8 @@ export async function launchChrome() {
 
   return {
     /** Sizes the page in CSS pixels, drawn at `scale` device pixels each. */
-    async setViewport(width, height, scale = 2, isDark = false) {
+    async setViewport(width, height, scale = 2) {
       await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: false })
-      await send('Emulation.setEmulatedMedia', {
-        features: [{ name: 'prefers-color-scheme', value: isDark ? 'dark' : 'light' }],
-      })
-    },
-    /** Runs `source` in every document before its own scripts. */
-    async beforeEachPage(source) {
-      await send('Page.addScriptToEvaluateOnNewDocument', { source })
     },
     async open(url) {
       await send('Page.navigate', { url })
@@ -170,7 +163,7 @@ export async function launchChrome() {
         try {
           isReady = await this.evaluate(`Boolean(${expression})`)
         } catch (error) {
-          // Why: a page loading or reloading (Vite's dependency reload) has no context to run in for a moment; any
+          // Why: a page loading or reloading has no context to run in for a moment; any
           // other error is the page's or the expression's, which waiting won't fix. Only DevTools' own messages
           // match, since the page's error (a Kotlin stack, say) may well hold the word "context".
           const isBetweenPages =
@@ -182,12 +175,10 @@ export async function launchChrome() {
       }
       throw new Error(`Timed out waiting for ${expression}`)
     },
-    /**
-     * The page as a PNG or WebP, written to `path` when there is one; a transparent page keeps its transparency.
-     */
-    async screenshot(path, { format = 'png', quality } = {}) {
+    /** The page as a PNG, written to `path` when there is one; a transparent page keeps its transparency. */
+    async screenshot(path) {
       await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } })
-      const { data } = await send('Page.captureScreenshot', { format, quality, captureBeyondViewport: false })
+      const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })
       const image = Buffer.from(data, 'base64')
       if (path) await writeFile(path, image)
       return image

@@ -7,7 +7,6 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTargetWithSimulatorTests
 import org.jetbrains.kotlin.gradle.plugin.mpp.NativeBuildType
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
-import java.io.File
 
 // The shared Compose screens rendered on the iOS simulator, for the App Store screens the SwiftUI app isn't captured
 // for yet: each module's *AppleScreenshotCaptures write a bare PNG per slot and language, which
@@ -44,7 +43,10 @@ fun Project.configureComposeAppleCaptures(screenshotsName: String) {
         if (name == CAPTURE_TASK) {
             filter.includeTestsMatching(CAPTURE_CLASS_PATTERN)
             environment(CAPTURE_OUTPUT_VARIABLE, capturesDir.absolutePath)
-            environment(CAPTURE_LOCALES_VARIABLE, readListingTags(localesTable).joinToString(","))
+            environment(
+                CAPTURE_LOCALES_VARIABLE,
+                readListingLocales(localesTable).joinToString(",") { locale -> locale.tag },
+            )
             inputs.file(localesTable)
             outputs.dir(capturesDir)
             // Wiped first so a renamed screen cannot leave a stale capture for the art to draw.
@@ -54,9 +56,3 @@ fun Project.configureComposeAppleCaptures(screenshotsName: String) {
         }
     }
 }
-
-// The first column of locales.tsv's rows, without its # comment lines.
-private fun readListingTags(table: File): List<String> = table
-    .readLines()
-    .filter { line -> line.isNotBlank() && !line.startsWith("#") }
-    .map { line -> line.substringBefore('\t') }

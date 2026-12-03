@@ -6,13 +6,14 @@
 //
 //   node scripts/store-screenshots/listing-art/compose.mjs
 //   ART_DEVICES=iphone_6_7,ipad_13 ART_LOCALES=en-US,pt-BR node scripts/store-screenshots/listing-art/compose.mjs
+//   ART_STORE=app-store ART_SWIFTUI_CAPTURES=true node scripts/store-screenshots/listing-art/compose.mjs
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { launchChrome } from "../chrome.mjs";
 import { describePng, withoutAlpha } from "../png.mjs";
-import { narrowed, parseCopy, readLocales, ROOT } from "../tables.mjs";
+import { narrowed, parseCopy, readLocales, readTable, ROOT, TABLES } from "../tables.mjs";
 
 const HERE = import.meta.dirname;
 export const SWIFTUI_CAPTURES = join(ROOT, "build/outputs/swiftui-screenshot-captures");
@@ -77,18 +78,49 @@ export function storyOf(device) {
 }
 
 /**
- * The capture a device draws for a screen. An App Store screen comes from the SwiftUI app when capture-ios.sh took it
- * (screens.tsv), and from the shared Compose screen rendered on the simulator otherwise. Null when there is neither.
+ * Where STORY and screens.tsv, which lists the screens the SwiftUI app is captured for, disagree: a file name STORY
+ * hasn't, or another module or theme for it. Either would draw a screen from the wrong capture, or in the wrong colors.
  */
-export function captureOf(device, entry, tag, roots = { SWIFTUI_CAPTURES, COMPOSE_CAPTURES, PLAY_CAPTURES }) {
-  const { store, slot } = DEVICES[device];
-  const candidates = store === "play"
-    ? [{ source: "Robolectric", file: join(roots.PLAY_CAPTURES, slot, tag, `${entry.file}.png`) }]
-    : [
-      { source: "SwiftUI", file: join(roots.SWIFTUI_CAPTURES, entry.module, slot, tag, `${entry.file}.png`) },
-      { source: "Compose", file: join(roots.COMPOSE_CAPTURES, entry.module, slot, tag, `${entry.file}.png`) },
+export function disagreementsWith(screens) {
+  return screens.flatMap(({ fileName, module, theme }) => {
+    const entry = STORY.find((candidate) => candidate.file === fileName);
+    if (!entry) return [`screens.tsv captures ${fileName}, which STORY hasn't`];
+    return [
+      ...(entry.module === module ? [] : [`screens.tsv files ${fileName} under ${module}, STORY under ${entry.module}`]),
+      ...(entry.theme === theme ? [] : [`screens.tsv captures ${fileName} ${theme}, STORY draws it ${entry.theme}`]),
     ];
-  return candidates.find((candidate) => existsSync(candidate.file)) ?? null;
+  });
+}
+
+/**
+ * The capture a device draws for a screen, or null when there is none. Google Play's comes from Robolectric. An App
+ * Store screen comes from the shared Compose screen rendered on the simulator, unless the run asked for the SwiftUI
+ * captures (`swiftUiFiles`, the file names of screens.tsv, given only when ART_SWIFTUI_CAPTURES=true): then each of
+ * those screens comes from the SwiftUI app alone, so a language capture-ios.sh skipped stops the run instead of
+ * quietly drawing that language from Compose.
+ */
+export function captureOf(device, entry, tag, { swiftUiFiles = new Set(), roots = { SWIFTUI_CAPTURES, COMPOSE_CAPTURES, PLAY_CAPTURES } } = {}) {
+  const { store, slot } = DEVICES[device];
+  const candidate = store === "play"
+    ? { source: "Robolectric", file: join(roots.PLAY_CAPTURES, slot, tag, `${entry.file}.png`) }
+    : swiftUiFiles.has(entry.file)
+      ? { source: "SwiftUI", file: join(roots.SWIFTUI_CAPTURES, entry.module, slot, tag, `${entry.file}.png`) }
+      : { source: "Compose", file: join(roots.COMPOSE_CAPTURES, entry.module, slot, tag, `${entry.file}.png`) };
+  return existsSync(candidate.file) ? candidate : null;
+}
+
+/**
+ * The devices a run draws: those of ART_DEVICES, or of one store with ART_STORE=app-store or play, or else every
+ * device with captures to draw from (none of Google Play's are written yet).
+ */
+export function devicesOf(environment, hasCaptures = () => true) {
+  const stores = { "app-store": APP_STORE_DEVICES, play: PLAY_DEVICES };
+  if (environment.ART_STORE && !stores[environment.ART_STORE]) {
+    throw new Error(`ART_STORE is app-store or play, not ${environment.ART_STORE}`);
+  }
+  const all = stores[environment.ART_STORE] ?? Object.keys(DEVICES);
+  if (environment.ART_DEVICES) return narrowed(all, environment.ART_DEVICES, "ART_DEVICES");
+  return environment.ART_STORE ? all : all.filter((device) => DEVICES[device].store !== "play" || hasCaptures(device));
 }
 
 /**
@@ -191,11 +223,11 @@ const FIT = `(() => {
 async function main() {
   const copy = parseCopy(readFileSync(join(HERE, "copy.tsv"), "utf8"));
   const tags = narrowed(readLocales().map((locale) => locale.tag), process.env.ART_LOCALES, "ART_LOCALES");
-  // Why: nothing writes Google Play's bare captures yet, so a run that names no device leaves out a Play device
-  // without any, rather than refusing to draw at all.
-  const devices = process.env.ART_DEVICES
-    ? narrowed(Object.keys(DEVICES), process.env.ART_DEVICES, "ART_DEVICES")
-    : Object.keys(DEVICES).filter((device) => DEVICES[device].store !== "play" || existsSync(join(PLAY_CAPTURES, DEVICES[device].slot)));
+  const devices = devicesOf(process.env, (device) => existsSync(join(PLAY_CAPTURES, DEVICES[device].slot)));
+  const screens = readTable(join(TABLES, "screens.tsv"));
+  const disagreements = disagreementsWith(screens);
+  if (disagreements.length) throw new Error(`STORY and screens.tsv disagree:\n  ${disagreements.join("\n  ")}`);
+  const swiftUiFiles = new Set(process.env.ART_SWIFTUI_CAPTURES === "true" ? screens.map((screen) => screen.fileName) : []);
   // Everything is checked before anything is drawn: a missing word or capture would stop the run halfway.
   const plan = [];
   const missing = [];
@@ -204,7 +236,7 @@ async function main() {
       for (const entry of storyOf(device)) {
         const words = copy.get(tag)?.get(entry.screen);
         if (!words) missing.push(`copy.tsv has no ${tag} ${entry.screen}`);
-        const capture = captureOf(device, entry, tag);
+        const capture = captureOf(device, entry, tag, { swiftUiFiles });
         if (!capture) missing.push(`no capture of ${entry.file} for ${device} (${DEVICES[device].slot}) in ${tag}`);
         plan.push({ device, tag, entry, words, capture });
       }

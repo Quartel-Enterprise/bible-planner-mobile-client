@@ -6,8 +6,8 @@
 #
 # 1. Renders the shared Compose screens on the iOS simulator (./gradlew captureComposeAppleScreens), for the screens
 #    the SwiftUI app isn't captured for yet. SKIP_COMPOSE_CAPTURES=true draws the captures already in build/.
-# 2. compose.mjs draws each App Store device, taking a screen from the SwiftUI capture (capture-ios.sh) where there is
-#    one and from the Compose one otherwise, into store_listings/listing-art/.
+# 2. compose.mjs draws each App Store device into store_listings/listing-art/, from the Compose captures, or with
+#    ART_SWIFTUI_CAPTURES=true from the SwiftUI app's (capture-ios.sh) for the screens of screens.tsv.
 # 3. stage-app-store.mjs copies it to fastlane/screenshots/<locale>/.
 #
 # Needs a Mac with Xcode for the captures, Node 22 and a Chrome (../chrome.mjs finds it).
@@ -20,5 +20,5 @@ ART="$ROOT/scripts/store-screenshots/listing-art"
 if [ "${SKIP_COMPOSE_CAPTURES:-false}" != "true" ]; then
     "$ROOT/gradlew" -p "$ROOT" captureComposeAppleScreens
 fi
-ART_DEVICES=iphone_6_5,iphone_6_7,ipad_13,ipad_11 node "$ART/compose.mjs"
+ART_STORE=app-store node "$ART/compose.mjs"
 node "$ART/stage-app-store.mjs"

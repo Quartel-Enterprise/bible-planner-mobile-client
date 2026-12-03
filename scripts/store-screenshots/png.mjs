@@ -64,24 +64,18 @@ function unfilter(filter, row, previous, bytesPerPixel) {
   }
 }
 
-// Writes the row with the filter that leaves the smallest residuals, the usual guess at what deflates best.
+// Writes the row with the Paeth filter: one filter for every row, since trying each one per row cost seconds on a
+// store-sized image for files only a little smaller.
 function filtered(row, previous, bytesPerPixel) {
-  const candidates = [1, 2, 4].map((filter) => {
-    const output = Buffer.alloc(row.length + 1);
-    output[0] = filter;
-    let cost = 0;
-    for (let index = 0; index < row.length; index++) {
-      const left = index >= bytesPerPixel ? row[index - bytesPerPixel] : 0;
-      const up = previous[index];
-      const upLeft = index >= bytesPerPixel ? previous[index - bytesPerPixel] : 0;
-      const predicted = filter === 1 ? left : filter === 2 ? up : paeth(left, up, upLeft);
-      const residual = (row[index] - predicted) & 0xff;
-      output[index + 1] = residual;
-      cost += residual < 128 ? residual : 256 - residual;
-    }
-    return { output, cost };
-  });
-  return candidates.reduce((best, candidate) => (candidate.cost < best.cost ? candidate : best)).output;
+  const output = Buffer.alloc(row.length + 1);
+  output[0] = 4;
+  for (let index = 0; index < row.length; index++) {
+    const left = index >= bytesPerPixel ? row[index - bytesPerPixel] : 0;
+    const up = previous[index];
+    const upLeft = index >= bytesPerPixel ? previous[index - bytesPerPixel] : 0;
+    output[index + 1] = (row[index] - paeth(left, up, upLeft)) & 0xff;
+  }
+  return output;
 }
 
 // Each scanline of an 8-bit, non-interlaced RGB or RGBA PNG, its filter undone, with the bytes a pixel takes in it.
@@ -126,7 +120,7 @@ export function withoutAlpha(png) {
   return Buffer.concat([
     SIGNATURE,
     chunkOf("IHDR", header),
-    chunkOf("IDAT", deflateSync(Buffer.concat(rows), { level: 9 })),
+    chunkOf("IDAT", deflateSync(Buffer.concat(rows), { level: 6 })),
     chunkOf("IEND", Buffer.alloc(0)),
   ]);
 }
