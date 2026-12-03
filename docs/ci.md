@@ -640,7 +640,9 @@ empty secret; the build itself stops when local.properties holds a server secret
 `GA_MEASUREMENT_API_SECRET`). It then runs `scripts/build_web_site.sh` (the library, `npm ci` and
 `npm run build`), lint and the Vitest tests, uploads `web/dist` as the `web-site` artifact, and
 deploys it with `wrangler pages deploy` to the Cloudflare Pages project `bible-planner-web`, served at
-`https://web.bibleplanner.app` (a CNAME at the domain's DNS host to `bible-planner-web.pages.dev`).
+`https://web.bibleplanner.app` (added under the Pages project's Custom domains, which Cloudflare
+needs before it serves the domain, plus a CNAME at the domain's DNS host to
+`bible-planner-web.pages.dev`; the workflow sets up neither).
 The deploy reads the Production environment's `CLOUDFLARE_API_TOKEN` (an account token with
 Cloudflare Pages: Edit) and `CLOUDFLARE_ACCOUNT_ID`; without them the job warns and only uploads the
 artifact.
