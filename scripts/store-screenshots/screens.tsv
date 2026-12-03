@@ -1,0 +1,8 @@
+# The App Store screens the SwiftUI captures cover: the code the app opens it by (StoreScreenshotsScreen), the
+# feature module whose frames read it (configureAppleStoreScreenshots), its file name (the shelf order), its theme, and
+# the tab the UI test taps first (none for the tab the app opens on, or a screen the seed opens).
+# code	module	fileName	theme	tab
+plan	reading_plan	01_reading_plan	dark	-
+day	day	03_day	dark	-
+books	books	05_books	dark	books
+plan	reading_plan	06_reading_plan_light	light	-

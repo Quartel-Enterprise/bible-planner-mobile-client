@@ -104,6 +104,9 @@ tasks.named<Copy>("copyTestComposeResourcesForIosSimulatorArm64") {
     }
 }
 
-configureAppleStoreScreenshots(screenshotsName = "day")
+configureAppleStoreScreenshots(
+    screenshotsName = "day",
+    hasSwiftUiCaptures = true,
+)
 
 configureScreenshotTests()

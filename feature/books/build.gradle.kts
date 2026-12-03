@@ -79,6 +79,9 @@ tasks.withType<Test>().configureEach {
     outputs.dir(screenshotsDir)
 }
 
-configureAppleStoreScreenshots(screenshotsName = "books")
+configureAppleStoreScreenshots(
+    screenshotsName = "books",
+    hasSwiftUiCaptures = true,
+)
 
 configureScreenshotTests()
