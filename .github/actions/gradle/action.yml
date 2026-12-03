@@ -28,7 +28,9 @@ runs:
     # Bumping the prefix starts every Gradle entry afresh. v2 since 2026-12-02: from #778 on, main's
     # entries made every JVM job fail with "Could not find foundation-desktop-1.12.2.jar" (and other
     # Compose desktop and Koin jars) without asking Maven Central, which serves them: the restored
-    # Gradle home recorded them as missing. Set through GITHUB_ENV rather than on the step, so the post
+    # Gradle home recorded them as missing. A bump only clears the homes once: a job that fails that
+    # way still saves its home, and the ui-tests desktop job's went bad again the same day (see its
+    # retry step and docs/ci.md, "Gradle cache"). Set through GITHUB_ENV rather than on the step, so the post
     # step that saves the cache reads it too.
     - name: Set the Gradle cache key prefix
       shell: bash
