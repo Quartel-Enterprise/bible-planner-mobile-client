@@ -6,7 +6,7 @@ import com.quare.bibleplanner.feature.books.fixture.BooksScreenshotContent
 import com.quare.bibleplanner.ui.testing.screenshots.captureAppleScreenshots
 import kotlin.test.Test
 
-/** Renders the books screen on the iOS simulator for the App Store shots BooksScreenshots frames. */
+/** Renders Books on the iOS simulator for the App Store art scripts/store-screenshots/listing-art lays out. */
 @OptIn(ExperimentalTestApi::class)
 internal class BooksAppleScreenshotCaptures {
     @Test

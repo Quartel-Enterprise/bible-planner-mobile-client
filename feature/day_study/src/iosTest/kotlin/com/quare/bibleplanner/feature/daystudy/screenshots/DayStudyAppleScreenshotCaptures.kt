@@ -17,7 +17,7 @@ import com.quare.bibleplanner.ui.testing.screenshots.captureAppleScreenshots
 import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
 
-/** Renders the study on the iOS simulator for the App Store shots DayStudyScreenshots frames. */
+/** Renders the study on the iOS simulator for the App Store art scripts/store-screenshots/listing-art lays out. */
 @OptIn(ExperimentalTestApi::class)
 internal class DayStudyAppleScreenshotCaptures {
     @Test

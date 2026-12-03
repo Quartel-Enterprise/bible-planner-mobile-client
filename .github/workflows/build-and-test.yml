@@ -102,6 +102,26 @@ jobs:
           name: coverage-report
           path: build/reports/kover/
 
+  # The Node scripts that lay the store listing's art out and stage it (scripts/store-screenshots). Drawing needs the
+  # captures, which a Mac or Robolectric makes, so CI runs their tests alone. See docs/store-listing-screenshots.md.
+  store-art-scripts:
+    needs: review-gate
+    if: ${{ !cancelled() && needs.review-gate.outputs.proceed != 'false' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Test the store art scripts
+        run: node --test 'scripts/store-screenshots/**/*.test.mjs'
+
   build:
     needs: review-gate
     if: ${{ !cancelled() && needs.review-gate.outputs.proceed != 'false' }}
