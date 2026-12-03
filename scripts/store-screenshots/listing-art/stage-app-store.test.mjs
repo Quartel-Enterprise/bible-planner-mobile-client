@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { APP_STORE_DEVICES, storyOf } from "./compose.mjs";
-import { planAppStoreStaging, stage } from "./stage-app-store.mjs";
+import { planAppStoreStaging } from "./stage-app-store.mjs";
+import { stage } from "./staging.mjs";
 
 const SPANISH = { tag: "es", appStoreLocales: ["es-MX", "es-ES"] };
 

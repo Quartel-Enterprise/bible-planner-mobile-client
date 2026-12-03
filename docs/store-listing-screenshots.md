@@ -14,11 +14,11 @@ Like Blitz Split's, the art is drawn in two halves:
     ([SwiftUI captures](#swiftui-captures)), for the screens of `scripts/store-screenshots/screens.tsv`; the other
     screens still come from the shared Compose screens rendered on the simulator
     ([Compose captures](#compose-captures)). Both **need a Mac with Xcode**.
-  - **Google Play**: still framed by the store-screenshots library under Robolectric, in each native module's unit
-    tests ([Play shots of a native screen](#play-shots-of-a-native-screen)), until its bare captures feed the art too.
+  - **Google Play**: the native Android screens, drawn bare under Robolectric in each native module's unit tests
+    ([Play captures of a native screen](#play-captures-of-a-native-screen)), on any machine.
 - **The art**: `scripts/store-screenshots/listing-art/compose.mjs` lays every capture out in a headless Chrome, with
-  the words of `listing-art/copy.tsv` ([The listing art](#the-listing-art)). There is no other drawing of the frames:
-  the Kotlin framing the App Store used before is gone.
+  the words of `listing-art/copy.tsv` ([The listing art](#the-listing-art)), for both stores. There is no other
+  drawing of the frames: the Kotlin framing both stores used before is gone.
 
 `scripts/store-screenshots/locales.tsv` is the only list of the listing's languages: the captures, the art and the
 staging all read it, with the store locales each language is staged under.
@@ -31,7 +31,7 @@ The listings' words are versioned instead of generated — see
 ```bash
 ./scripts/store-screenshots/capture-ios.sh                  # the SwiftUI captures, needs a Mac
 ./scripts/store-screenshots/listing-art/frame-app-store.sh  # Compose captures, the art and the staging, needs a Mac
-./gradlew collectPlayStoreScreenshots                       # Play only, any machine
+./scripts/store-screenshots/listing-art/frame-play.sh       # Play's captures, art and staging, any machine
 ```
 
 `frame-app-store.sh` renders the [Compose captures](#compose-captures) (`./gradlew captureComposeAppleScreens`;
@@ -48,15 +48,18 @@ or `ART_STORE=play` the drawing to one store's devices, and `ART_DEVICES` to som
 `ART_SWIFTUI_CAPTURES=true` draws the screens of `screens.tsv` from the SwiftUI captures
 ([Where a capture comes from](#the-listing-art)).
 
-The Play listing still comes out of `collectPlayStoreScreenshots`, which deletes `store_listings/android/` and
-rewrites it as `store_listings/android/<tag>/{phone,tablet_7,tablet_10}/<screen>.png`, and
-`stagePlayStoreScreenshots`, which writes the layout fastlane uploads from to `fastlane/metadata/android/`, each
-language under its `playLocales` (`es` fanned out to `es-419`/`es-ES`/`es-US`). One screen's Play shots alone:
-`./gradlew :android:feature:books:testDebugUnitTest`, written to `build/outputs/store-screenshots/android_books/`.
-Mind that every generator first wipes the whole `build/outputs/store-screenshots/` directory, so a `collect*` straight
-after only collects that one module.
+`frame-play.sh` does the same for Google Play: it wipes `build/outputs/play-art-captures/`, draws the
+[Play captures](#play-captures-of-a-native-screen) (`./gradlew capturePlayArt -PplayArt`; `SKIP_PLAY_CAPTURES=true`
+draws the ones already there), draws Play's three devices with `ART_STORE=play node compose.mjs`, and stages them with
+`listing-art/stage-play.mjs` in `fastlane/metadata/android/<locale>/images/{phoneScreenshots,sevenInchScreenshots,tenInchScreenshots}/<file>.png`,
+each language under every Play locale of its row of `locales.tsv` (`es` under `es-419`, `es-ES` and `es-US`). It
+replaces each locale's `images/` folder whole and leaves the versioned listing words beside it alone. Play sorts a
+shelf by file name, so the `01_`… prefix is the order there too.
 
-The Gradle generators build the app for real, so they need the same local files a debug build does:
+Both staging scripts check everything first: a device and language missing an image of its shelf, or holding one no
+shelf shows, stages nothing.
+
+The Gradle captures build the app for real, so they need the same local files a debug build does:
 `local.properties` and `androidApp/google-services.json`.
 
 ## The listing art
@@ -70,7 +73,7 @@ the Mac's Google Chrome, or a Chrome on the `PATH`.
   `copy.tsv`, the capture's file name and theme. `DEVICES` lists the canvases: `iphone_6_5` (1284x2778),
   `iphone_6_7` (1290x2796), `ipad_13` (2048x2732), `ipad_11` (1668x2388, drawing the 13" capture) and Google Play's
   `play_phone` (1242x2484), `play_tablet_7` (1200x1920) and `play_tablet_10` (1600x2560), all upright, the sizes the
-  listings had before. Google Play's devices are drawn once their captures exist.
+  listings had before.
 - **The look** is Bible Planner's: the logo's blue dimmed to `#141C3D`, the title bold and white, the line under it
   in a paler blue, and the device under them, as large as the room left allows. The words wrap on their own and
   shrink until they fit their box (two lines of title, two or three of the line); one that still doesn't fit is
@@ -177,32 +180,41 @@ None of this has been checked on a Mac yet. Look at the first run's captures for
 (a sheet, a prompt) or a screen photographed before it loaded, and at the art for a status bar drawn over something
 the app put in that strip.
 
-## Play shots of a native screen
+## Play captures of a native screen
 
-Every Play shot renders its native screen in its Android module's unit tests, along with its README
-shots, framed by the store-screenshots library (the banner copy for Play still lives there, beside
-the art's `copy.tsv`, until Play's bare captures feed the art):
+Every Play capture draws its native screen in its Android module's unit tests, with no frame and no words, next to
+its README shots:
 
 ```
 android/feature/<module>/src/test/kotlin/.../screenshots/
     <Screen>StoreScreenshotContent.kt   # the native screen with its sample data, and the file names
     <Screen>SampleData.kt               # the sample data, when it is long enough for its own file
-    <Screen>Screenshots.kt              # banner copy per locale, one subclass per Play form factor
+    <Screen>Screenshots.kt              # <Screen>PlayArtCaptures, naming its screens, and the README classes
 ```
 
-The native screen takes the same shared `UiState` as the Compose one, so the sample data is the
-same; it is a copy, since the shared fixture lives in a test source set the Android module can't
-see. The content draws the screen in `android/designsystem`'s `AppTheme` (dark, or the theme the shot
-asks for) under `ExpressiveTheme`, as the app root does. `configurePlayStoreScreenshots(screenshotsName = "android_<module>")` from
-`build-logic`, at the end of the module's `build.gradle.kts`, adds the store-screenshots library and
-the Robolectric and Roborazzi versions the shared generators use, and points the unit tests at their
-own folder under `build/outputs/store-screenshots/`. It also makes the generators run one module at
-a time, with a 2 GB heap and a 15-minute timeout: several Robolectric JVMs at once, next to the
-Gradle and Kotlin daemons and R8 in CI's `build` job, ran the runner out of memory, and CI runs them
-in a step of their own after R8. The module goes in
+`<Screen>PlayArtCaptures` extends `PlayArtCaptures` from `:ui:screenshots:testing`, a parameterized Robolectric test
+(native graphics, SDK 35, since Robolectric has no SDK 37) whose companion's `@Parameters` function returns
+`playArtCases(PlayArtScreen(fileName) { content }, …)`: one case per Play device (`PlayArtDevice`: a 412dp phone at
+xxhdpi, a 600dp 7" and an 800dp 10" tablet at xhdpi), language of `locales.tsv` and screen. Each case sets
+Robolectric's qualifiers to its language and device, draws the content, runs the screen's `beforeCapture` (a click
+on a tab of the study, say), and writes
+`build/outputs/play-art-captures/<slot>/<tag>/<file>.png` with a 32dp strip on top in the color of the screen's own
+top edge, where the art draws Android's status bar. A screen that takes an `isWide` flag reads `case.device.isWide`,
+true on the 10" tablet only.
+
+The native screen takes the same shared `UiState` as the Compose one, so the sample data is the same; it is a copy,
+since the shared fixture lives in a test source set the Android module can't see. The content draws the screen in
+`android/designsystem`'s `AppTheme` (dark, or the theme the shot asks for) under `ExpressiveTheme`, as the app root
+does. `configurePlayStoreScreenshots(screenshotsName = "android_<module>")` from `build-logic`, at the end of the
+module's `build.gradle.kts`, adds the Robolectric and Compose test versions the shared modules use and hands the
+tests the output folder and the languages (`ART_LOCALES` narrows them). It also makes the captures run one module
+at a time, with a 2 GB heap and a 15-minute timeout: several Robolectric JVMs at once, next to the Gradle and
+Kotlin daemons and R8 in CI's `build` job, ran the runner out of memory. The module goes in
 `nativePlayScreenshotModules` in the root `build.gradle.kts`.
 
-`./gradlew :android:feature:books:testDebugUnitTest` renders one screen's Play shots alone.
+An ordinary unit test run draws the captures too, so a screen that stops rendering fails CI's `build` job.
+`-PplayArt` runs them alone and always draws them again: `./gradlew capturePlayArt -PplayArt` for every module,
+`ART_LOCALES=en-US ./gradlew :android:feature:books:testDebugUnitTest -PplayArt` for one screen in one language.
 
 ## What the images show
 
@@ -245,24 +257,25 @@ context shot.
 
 | To change | Edit |
 | --- | --- |
-| A title or the line under it | `scripts/store-screenshots/listing-art/copy.tsv` (and, until Play's art moves, the native module's `<Screen>Screenshots`) |
+| A title or the line under it | `scripts/store-screenshots/listing-art/copy.tsv`, for both stores |
 | The order, a screen in or out of a store | `STORY` in `listing-art/compose.mjs`, the screen's file name and the table above |
 | The look, a device's size or layout | `DEVICES`, `PHONE`, `TABLET` and the page's CSS in `compose.mjs` |
 | A language | a row of `locales.tsv`, its rows of `copy.tsv`, and the app's own translations (`add-translation`) |
 | What an App Store screen shows | its SwiftUI seed ([SwiftUI captures](#swiftui-captures)) or, for a Compose capture, its `<Screen>SampleData` and `<Screen>ScreenshotContent` in the shared module's `commonTest` |
 | What a Play screen shows | the native module's `<Screen>StoreScreenshotContent` and sample data |
+| A Play device's size or density | `PlayArtDevice` in `:ui:screenshots:testing`, with its canvas in `DEVICES` |
 
 Things that bite:
 
 - **Top-level `private val`s must be packed** (a custom ktlint rule), and a documented declaration
   needs a blank line above it — so only the *first* val of the group can carry a KDoc. Put the
   group's explanation there.
-- **Robolectric has no SDK 37.** The library pins the SDK; a hand-written Robolectric test in
+- **Robolectric has no SDK 37.** The library and `PlayArtCaptures` pin the SDK; a hand-written Robolectric test in
   these source sets needs `@Config(sdk = [36])`.
-- **Wide layouts are handed in by hand on Play.** The frame's content area on the tablet slots sits
-  below the app's 840dp two-pane breakpoint, so screens that take an `isWide` flag get it
-  explicitly per form factor (see `DayStudyScreenshots` in `:android:feature:day_study`); screens that measure it themselves render
-  the narrow layout there. The iPad capture is 1024pt wide, so on the App Store those screens show
+- **Wide layouts are handed in by hand on Play.** Play's tablets (600dp and 800dp) sit below the
+  app's 840dp two-pane breakpoint, so screens that take an `isWide` flag get it from
+  `PlayArtDevice.isWide`, true on the 10" tablet (see `DayStudyPlayArtCaptures` in
+  `:android:feature:day_study`); screens that measure it themselves draw the narrow layout there. The iPad capture is 1024pt wide, so on the App Store those screens show
   their wide layout, as on a real iPad.
 
 ## The README grid
@@ -317,7 +330,7 @@ details, and the chapter with its verses highlighted:
   uploads them (`fastlane ios upload_screenshots skip_render:true locale:<code>`) to the editable
   version **before** the build is submitted for review — a submitted version's screenshots are
   locked. It
-  calls the `store screenshots` workflow for Play (`stagePlayStoreScreenshots`, on Linux) after the
+  calls the `store screenshots` workflow for Play (`listing-art/frame-play.sh`, on Linux) after the
   AAB is on the production track with a completed rollout. Every screenshot job is non-blocking:
   a failure ships the release with the previous images, visibly, and never holds the binary.
   Betas, test tracks and drafts skip both.

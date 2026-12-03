@@ -220,37 +220,6 @@ subprojects {
     }
 }
 
-// The listing's languages and the Play locales each is staged under, from scripts/store-screenshots/locales.tsv, the
-// only list of them, read by its header's names like readListingLocales in build-logic, which this script can't see.
-// It goes with the Play tasks below once Google Play's art is staged by scripts/store-screenshots/listing-art.
-private val playStoreLocales: Map<String, List<String>> = file("scripts/store-screenshots/locales.tsv")
-    .readLines()
-    .let { lines ->
-        val header = lines
-            .last { line -> line.startsWith("#") && '\t' in line }
-            .removePrefix("#")
-            .trim()
-            .split('\t')
-        val (tag, play) = listOf("tag", "playLocales").map { column ->
-            header.indexOf(column).also { index -> check(index >= 0) { "locales.tsv has no $column column" } }
-        }
-        lines
-            .filter { line -> line.isNotBlank() && !line.startsWith("#") }
-            .map { line -> line.split('\t') }
-            .onEach { fields ->
-                check(fields.size == header.size) { "locales.tsv: $fields has not ${header.size} fields" }
-            }.associate { fields -> fields[tag] to fields[play].split(',').map { locale -> locale.trim() } }
-    }
-
-// The Play listing's screenshots are collected out of the generators' Fastlane-shaped output into
-// store_listings/android/, one folder per language and device, for eyeballing. The App Store's art is drawn by
-// scripts/store-screenshots/listing-art instead (docs/store-listing-screenshots.md).
-private val playScreenshotDevices = mapOf(
-    "images/phoneScreenshots" to "phone",
-    "images/sevenInchScreenshots" to "tablet_7",
-    "images/tenInchScreenshots" to "tablet_10",
-)
-
 // The shared modules whose Compose screens the iOS simulator renders for the App Store art, until the SwiftUI app is
 // captured for all of them (see configureComposeAppleCaptures in build-logic).
 private val composeAppleCaptureModules = listOf(
@@ -268,8 +237,8 @@ tasks.register("captureComposeAppleScreens") {
     dependsOn(composeAppleCaptureModules.map { modulePath -> "$modulePath:iosSimulatorArm64AppleScreenshotsTest" })
 }
 
-// The screens whose Play shots come from the native Android screen: their unit tests render it (see
-// configurePlayStoreScreenshots in build-logic), and the README's too.
+// The native screens whose unit tests draw Google Play's bare captures (see configurePlayStoreScreenshots in build-logic),
+// and the README's grid too.
 private val nativePlayScreenshotModules = listOf(
     ":android:feature:books",
     ":android:feature:reading_plan",
@@ -278,6 +247,23 @@ private val nativePlayScreenshotModules = listOf(
     ":android:feature:day_study",
     ":android:feature:read",
 )
+
+tasks.register("capturePlayArt") {
+    group = "store-screenshots"
+    description = "Draws Google Play's bare captures under Robolectric. Needs -PplayArt."
+    dependsOn(nativePlayScreenshotModules.map { modulePath -> "$modulePath:testDebugUnitTest" })
+}
+
+// Why: without -PplayArt the test tasks may be up to date or come from the cache, so capturePlayArt would pass having
+// drawn nothing (the captures are no declared output). Asked for alone, it fails before anything runs.
+if (
+    gradle.startParameter.taskNames.any { requested -> requested.substringAfterLast(':') == "capturePlayArt" } &&
+    !providers.gradleProperty("playArt").isPresent
+) {
+    throw GradleException(
+        "capturePlayArt draws the Play captures only with -PplayArt: ./gradlew capturePlayArt -PplayArt",
+    )
+}
 
 // The unit tests of every native Android module, which the build job of CI runs next to the app's.
 tasks.register("nativeAndroidUnitTests") {
@@ -290,9 +276,7 @@ tasks.register("nativeAndroidUnitTests") {
     )
 }
 
-private val playStoreScreenshotTasks = nativePlayScreenshotModules.map { modulePath -> "$modulePath:testDebugUnitTest" }
-
-// The generators all write into one shared directory and never clean it, so a screen that gets
+// The README generators all write into one shared directory and never clean it, so a screen that gets
 // renamed would otherwise leave its old file there and be collected forever.
 private val clearGeneratedStoreScreenshots = tasks.register<Delete>("clearGeneratedStoreScreenshots") {
     delete(layout.buildDirectory.dir("outputs/store-screenshots"))
@@ -306,83 +290,6 @@ private val readmeScreenshotTasks = readmeScreenshotModules.map { modulePath -> 
 readmeScreenshotModules.forEach { modulePath ->
     project(modulePath).tasks.matching { task -> task.name == "testDebugUnitTest" }.configureEach {
         dependsOn(clearGeneratedStoreScreenshots)
-    }
-}
-
-tasks.register("collectPlayStoreScreenshots") {
-    group = "store-screenshots"
-    description = "Regenerates the Google Play screenshots and collects them into store_listings/android/."
-    dependsOn(playStoreScreenshotTasks)
-    val generatedDir = layout.buildDirectory.dir("outputs/store-screenshots")
-    val platformDir = layout.projectDirectory.dir("store_listings/android")
-    val tags = playStoreLocales.keys
-    val devices = playScreenshotDevices
-    doLast {
-        // Wiped first so a screen that was renamed or dropped cannot leave a stale image behind.
-        platformDir.asFile.deleteRecursively()
-        var collected = 0
-        val modules = generatedDir
-            .get()
-            .asFile
-            .list()
-            .orEmpty()
-        tags.forEach { tag ->
-            devices.forEach { (sourcePath, device) ->
-                // store_listings/android/<tag>/<device>/<screen>.png
-                val destination = platformDir.asFile.resolve("$tag/$device")
-                destination.mkdirs()
-                modules.forEach { module ->
-                    val source = generatedDir.get().asFile.resolve("$module/$tag/$sourcePath")
-                    source.listFiles { file -> file.extension == "png" }?.forEach { png ->
-                        png.copyTo(destination.resolve(png.name), overwrite = true)
-                        collected++
-                    }
-                }
-            }
-        }
-        logger.lifecycle("collectPlayStoreScreenshots: collected $collected screenshot(s) into store_listings/android/")
-    }
-}
-
-// Generator output directory to the images/ subdirectory Play expects it under.
-private val playStoreDevices = mapOf(
-    "images/phoneScreenshots" to "phoneScreenshots",
-    "images/sevenInchScreenshots" to "sevenInchScreenshots",
-    "images/tenInchScreenshots" to "tenInchScreenshots",
-)
-
-tasks.register("stagePlayStoreScreenshots") {
-    group = "store-screenshots"
-    description = "Regenerates the Google Play screenshots into the layout fastlane uploads from."
-    dependsOn(playStoreScreenshotTasks)
-    val generatedDir = layout.buildDirectory.dir("outputs/store-screenshots")
-    val playDir = layout.projectDirectory.dir("fastlane/metadata/android")
-    val playLocales = playStoreLocales
-    val playDevices = playStoreDevices
-    doLast {
-        var staged = 0
-        val modules = generatedDir
-            .get()
-            .asFile
-            .list()
-            .orEmpty()
-        playLocales.forEach { (locale, storeLocales) ->
-            playDevices.forEach { (sourcePath, imagesDir) ->
-                storeLocales.forEach { storeLocale ->
-                    val destination = playDir.asFile.resolve("$storeLocale/images/$imagesDir")
-                    destination.deleteRecursively()
-                    destination.mkdirs()
-                    modules.forEach { module ->
-                        val source = generatedDir.get().asFile.resolve("$module/$locale/$sourcePath")
-                        source.listFiles { file -> file.extension == "png" }?.forEach { png ->
-                            png.copyTo(destination.resolve(png.name), overwrite = true)
-                            staged++
-                        }
-                    }
-                }
-            }
-        }
-        logger.lifecycle("stagePlayStoreScreenshots: staged $staged screenshot(s) for fastlane")
     }
 }
 

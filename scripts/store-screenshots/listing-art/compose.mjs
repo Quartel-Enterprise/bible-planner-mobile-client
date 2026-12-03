@@ -111,7 +111,7 @@ export function captureOf(device, entry, tag, { swiftUiFiles = new Set(), roots 
 
 /**
  * The devices a run draws: those of ART_DEVICES, or of one store with ART_STORE=app-store or play, or else every
- * device with captures to draw from (none of Google Play's are written yet).
+ * device with captures to draw from (Google Play's only once capturePlayArt, or a unit test run, has drawn them).
  */
 export function devicesOf(environment, hasCaptures = () => true) {
   const stores = { "app-store": APP_STORE_DEVICES, play: PLAY_DEVICES };
