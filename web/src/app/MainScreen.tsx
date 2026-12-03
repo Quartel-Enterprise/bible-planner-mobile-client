@@ -2,7 +2,7 @@ import { MainPresenter, type JsMainTab } from 'bibleplanner-shared'
 import { useState } from 'react'
 
 import { usePresenter, useWatch } from '@/bridge/usePresenter'
-import { MainTabList } from '@/app/MainTabList'
+import { MainNavigation } from '@/app/MainNavigation'
 import { BooksScreen } from '@/features/books/BooksScreen'
 import { ProfileScreen } from '@/features/profile/ProfileScreen'
 import { ReadingPlanScreen } from '@/features/reading-plan/ReadingPlanScreen'
@@ -23,13 +23,11 @@ const screens = {
 
 type ScreenKey = keyof typeof screens
 
-const screenKeys = Object.keys(screens) as ScreenKey[]
-
 function isScreenKey(key: string): key is ScreenKey {
   return key in screens
 }
 
-/** The main route: the app's header with the main tabs, and the selected tab below. */
+/** The main route: the main tabs in a navigation rail or bottom bar, and the selected tab beside them. */
 export function MainScreen() {
   const strings = useMessages()
   const presenter = usePresenter(() => new MainPresenter())
@@ -39,31 +37,30 @@ export function MainScreen() {
   const Screen = screens[currentKey]
 
   return (
-    <>
-      <header ref={headerRef} className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <p className="text-lg font-semibold">{strings.appName}</p>
-          {tabs && (
-            <nav>
-              <MainTabList
-                tabs={tabs}
-                currentKey={currentKey}
-                selectableKeys={screenKeys}
-                onTabSelect={(key) => {
-                  if (isScreenKey(key)) {
-                    setCurrentKey(key)
-                    window.scrollTo({ top: 0 })
-                  }
-                }}
-              />
-            </nav>
-          )}
-        </div>
-      </header>
-      <main className="mx-auto max-w-6xl px-4 py-6">
-        <h1 className="sr-only">{strings.tabs[currentKey]}</h1>
+    <MainNavigation
+      // Why: a tab the shared ViewModel lists but the web doesn't draw yet would be an item that opens nothing.
+      tabs={tabs?.filter((tab) => isScreenKey(tab.key)) ?? []}
+      currentKey={currentKey}
+      onTabSelect={(key) => {
+        if (isScreenKey(key)) {
+          setCurrentKey(key)
+          window.scrollTo({ top: 0 })
+        }
+      }}
+      header={
+        <header ref={headerRef} className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur">
+          <div className="mx-auto flex h-14 max-w-6xl items-center px-4">
+            {/* Why: the phone names the app, as the rail's sidebar does on the desktop; from the tablet up the bar names
+                the tab, which the phone's bottom navigation names instead. */}
+            <p className="text-lg font-semibold md:hidden">{strings.appName}</p>
+            <h1 className="sr-only md:not-sr-only md:text-lg md:font-semibold">{strings.tabs[currentKey]}</h1>
+          </div>
+        </header>
+      }
+    >
+      <main className="mx-auto w-full max-w-6xl px-4 py-6">
         <Screen />
       </main>
-    </>
+    </MainNavigation>
   )
 }
