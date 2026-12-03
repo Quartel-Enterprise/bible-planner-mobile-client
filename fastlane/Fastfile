@@ -284,7 +284,7 @@ platform :android do
 
     # Robolectric's bare captures, laid out by compose.mjs in a headless Chrome and staged under
     # fastlane/metadata/android/<locale>/images/ (docs/store-listing-screenshots.md).
-    sh(File.join(repo_root, "scripts/store-screenshots/listing-art/frame-play.sh")) unless options[:skip_render]
+    sh("bash", File.join(repo_root, "scripts/store-screenshots/listing-art/frame-play.sh")) unless options[:skip_render]
 
     with_locale_only(metadata_path, options[:locale]) do |path|
       ensure_screenshots_staged(File.join(path, "*", "images", "*", "*.png"))
@@ -560,7 +560,7 @@ platform :ios do
 
     # Renders the screens on the iOS simulator and lays the art out in Chrome first, so this needs a Mac with Xcode,
     # Node and Chrome: see docs/store-listing-screenshots.md.
-    sh(File.join(repo_root, "scripts/store-screenshots/listing-art/frame-app-store.sh")) unless options[:skip_render]
+    sh("bash", File.join(repo_root, "scripts/store-screenshots/listing-art/frame-app-store.sh")) unless options[:skip_render]
 
     if options[:locale]
       upload_app_store_screenshots(api_key, screenshots_path, options[:locale])

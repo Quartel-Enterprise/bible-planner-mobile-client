@@ -19,9 +19,9 @@ class PlayArtCase(
     val tag: String,
     val screen: PlayArtScreen,
 ) {
-    /** What Robolectric's qualifiers call the language: "pt-BR" is "pt-rBR". */
+    /** The language as a BCP 47 qualifier, which takes any tag: "pt-BR" is "b+pt+BR", "es-419" "b+es+419". */
     val localeQualifier: String
-        get() = tag.replace("-", "-r")
+        get() = "b+" + tag.replace('-', '+')
 
     override fun toString(): String = "${device.directory} $tag ${screen.fileName}"
 }

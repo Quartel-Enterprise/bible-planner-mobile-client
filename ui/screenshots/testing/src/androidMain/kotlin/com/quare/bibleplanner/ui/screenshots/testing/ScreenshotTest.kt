@@ -34,7 +34,7 @@ import java.util.Locale
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
-    sdk = [ScreenshotTest.ROBOLECTRIC_SDK],
+    sdk = [ROBOLECTRIC_SDK],
     qualifiers = RobolectricDeviceQualifiers.Pixel7,
 )
 abstract class ScreenshotTest {
@@ -135,7 +135,6 @@ abstract class ScreenshotTest {
     }
 
     private companion object {
-        const val ROBOLECTRIC_SDK = 35
         const val MODE_PROPERTY = "screenshotTests.mode"
         const val RECORD_MODE = "record"
         const val VERIFY_MODE = "verify"

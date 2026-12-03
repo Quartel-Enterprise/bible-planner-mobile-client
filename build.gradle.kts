@@ -250,8 +250,19 @@ private val nativePlayScreenshotModules = listOf(
 
 tasks.register("capturePlayArt") {
     group = "store-screenshots"
-    description = "Draws Google Play's bare captures under Robolectric; pass -PplayArt to draw nothing else."
+    description = "Draws Google Play's bare captures under Robolectric. Needs -PplayArt."
     dependsOn(nativePlayScreenshotModules.map { modulePath -> "$modulePath:testDebugUnitTest" })
+}
+
+// Why: without -PplayArt the test tasks may be up to date or come from the cache, so capturePlayArt would pass having
+// drawn nothing (the captures are no declared output). Asked for alone, it fails before anything runs.
+if (
+    gradle.startParameter.taskNames.any { requested -> requested.substringAfterLast(':') == "capturePlayArt" } &&
+    !providers.gradleProperty("playArt").isPresent
+) {
+    throw GradleException(
+        "capturePlayArt draws the Play captures only with -PplayArt: ./gradlew capturePlayArt -PplayArt",
+    )
 }
 
 // The unit tests of every native Android module, which the build job of CI runs next to the app's.

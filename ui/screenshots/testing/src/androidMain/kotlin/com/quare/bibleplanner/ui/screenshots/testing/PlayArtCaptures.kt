@@ -30,7 +30,7 @@ import kotlin.math.roundToInt
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [PlayArtCaptures.ROBOLECTRIC_SDK])
+@Config(sdk = [ROBOLECTRIC_SDK])
 abstract class PlayArtCaptures(
     private val case: PlayArtCase,
 ) {
@@ -90,8 +90,6 @@ abstract class PlayArtCaptures(
     }
 
     private companion object {
-        // The SDK the screenshot tests render on (ScreenshotTest): Robolectric has no SDK 37 yet.
-        const val ROBOLECTRIC_SDK = 35
         const val OUTPUT_DIRECTORY_PROPERTY = "playArt.outputDir"
         const val FULL_QUALITY = 100
     }
