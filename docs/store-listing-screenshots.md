@@ -187,8 +187,9 @@ SKIP_MAC_CAPTURES=true ./scripts/store-screenshots/listing-art/frame-mac.sh   # 
    the other apps asks itself to reopen, or it would get no window.
 3. **The defaults.** The seed sets the app's language and the window keeps its frame, both in the app's own defaults,
    the ones the developer's installed Bible Planner reads. So `capture-mac.sh` exports that domain
-   (`defaults export com.quare.bibleplanner.macos`) before the first launch and imports it back once the app has quit,
-   however the run ends, or deletes it when the app had none.
+   (`defaults export com.quare.bibleplanner.macos`) before the first launch and, once the app has quit, however the run
+   ends, empties the domain and imports the export back, since `defaults import` only adds keys. When the import
+   fails, the export stays in `build/store-screenshots/mac-app-defaults.plist` to import by hand.
 4. **The art.** `frame-mac.sh` runs `capture-mac.sh`, draws the `mac` canvas with `ART_STORE=mac node compose.mjs`
    and stages it with `listing-art/stage-mac.mjs` in `fastlane/screenshots_mac/<locale>/<file>_mac.png`, apart
    from the iOS app's, since the Mac app (`com.quare.bibleplanner.macos`) is an App Store Connect app of its own.
