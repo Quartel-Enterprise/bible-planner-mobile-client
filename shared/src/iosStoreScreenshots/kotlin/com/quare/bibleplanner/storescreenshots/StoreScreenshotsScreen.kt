@@ -27,13 +27,13 @@ internal enum class StoreScreenshotsScreen(
         route = DayNavRoute(
             dayNumber = 1,
             weekNumber = 1,
-            readingPlanType = ReadingPlanType.CHRONOLOGICAL.name,
+            readingPlanType = ReadingPlanType.BOOKS.name,
         ),
     ),
     ;
 
     companion object {
         fun fromCode(code: String?): StoreScreenshotsScreen =
-            entries.firstOrNull { screen -> screen.code == code } ?: PLAN
+            entries.firstOrNull { screen -> screen.code == code } ?: error("Unknown store screenshot screen: $code")
     }
 }

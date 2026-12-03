@@ -119,17 +119,20 @@ STORE_SCREENSHOTS_SLOTS=iphone67 STORE_SCREENSHOTS_LOCALES=pt-BR ./scripts/store
    -StoreScreenshotsTheme dark|light -StoreScreenshotsScreen <code>`, plus `-AppleLanguages` and `-AppleLocale`.
    For a screen on the Books tab it taps the tab, waits for the screen to settle, and writes the whole screen to
    `build/outputs/swiftui-screenshot-captures/<module>/<slot>/<locale>/<fileName>.png`. The app hides its status
-   bar for these launches, because the frame draws its own.
+   bar for these launches, because the frame draws its own. On the iPad it then adds the status bar's 24 points
+   back to the top of the safe area, since hiding the bar takes them out.
 2. **The seed.** In a Debug build, `iOSApp` reads those arguments (`StoreScreenshotsRun`) and calls the shared
    `StoreScreenshots` around Koin's start:
    - **A fresh start.** `prepare` makes a fresh folder, and Koin then starts on a Room database and a DataStore of
-     their own in it. Analytics are silent, and the ads consent form is never asked for. The developer's own data
-     on the simulator is left alone.
+     their own in it. The Supabase session is kept in memory, so every launch is signed out and a simulator signed
+     in to a real account never syncs the seed. Analytics are silent, Firebase's included, and the ads consent form
+     is never asked for. The developer's own data on the simulator is left alone.
    - **The sample reading.** `seedAndOpen` seeds it through the app's own use cases: the language, the theme, the
-     chronological plan started 15 weeks and 3 days ago, every day before today read, and the last 14 of them read
-     on consecutive dates up to today, so the plan shows the 14-day streak message of the Compose plan shot. Its
-     week 16 is 1 Samuel and the Psalms, not the 1 Kings of the Compose shot (that is week 16 of the books order),
-     and its streak chip counts every day read since the start (108), not 14.
+     books-order plan started 15 weeks and 3 days ago, so today is week 16 in 1 Kings as in the Compose plan shot,
+     every day before today read, and the last 14 of them read on consecutive dates up to today, so the plan shows
+     the 14-day streak message. The streak chip counts the plan's days read in a row from its start, so real data
+     can't make it show the Compose shot's 14 at week 16: it shows 108. Genesis 1-3 (week 1, day 1) gets the
+     Compose day shot's note in each language.
    - **The screen.** Last, `seedAndOpen` pushes the screen's route (the day: Genesis 1-3).
    - **Compiled out of a release.** The seed lives in `shared/src/iosStoreScreenshots`, which only the Xcode Debug
      build compiles: its `Compile Kotlin Framework` phase passes `-Pbibleplanner.storeScreenshots=true`. Every

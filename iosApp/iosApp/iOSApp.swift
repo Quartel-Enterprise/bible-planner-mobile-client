@@ -1,4 +1,5 @@
 import SwiftUI
+import FirebaseAnalytics
 import FirebaseCore
 import FirebaseRemoteConfig
 import GoogleSignIn
@@ -18,6 +19,12 @@ struct iOSApp: App {
 
     init() {
         FirebaseApp.configure()
+        #if DEBUG
+        // An App Store capture's launch sends nothing to Firebase Analytics (docs/store-listing-screenshots.md).
+        if StoreScreenshotsRun.current != nil {
+            Analytics.setAnalyticsCollectionEnabled(false)
+        }
+        #endif
         remoteConfigService = IosRemoteConfigService(remoteConfig: RemoteConfig.remoteConfig())
         analyticsService = IosAnalyticsService()
         crashReporter = IosCrashReporter()
@@ -97,7 +104,14 @@ private extension View {
     @ViewBuilder
     func hidingStatusBarForStoreScreenshots() -> some View {
         #if DEBUG
-        statusBarHidden(StoreScreenshotsRun.current != nil)
+        if StoreScreenshotsRun.current != nil {
+            // Hiding it takes the iPad's 24 points of status bar out of the safe area, which the frame's status bar
+            // needs, so the iPad gets them back; an iPhone keeps its sensor housing's inset either way.
+            statusBarHidden(true)
+                .safeAreaPadding(.top, UIDevice.current.userInterfaceIdiom == .pad ? 24 : 0)
+        } else {
+            self
+        }
         #else
         self
         #endif

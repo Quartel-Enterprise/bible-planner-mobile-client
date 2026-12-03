@@ -12,6 +12,8 @@ import com.quare.bibleplanner.core.provider.analytics.SilentAnalyticsService
 import com.quare.bibleplanner.core.provider.analytics.domain.service.AnalyticsService
 import com.quare.bibleplanner.core.provider.room.db.AppDatabase
 import com.quare.bibleplanner.core.studyunlock.domain.usecase.GatherAdsConsentIfEnabled
+import io.github.jan.supabase.auth.MemorySessionManager
+import io.github.jan.supabase.auth.SessionManager
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -65,6 +67,8 @@ object StoreScreenshots {
         val run = run ?: return emptyList()
         return listOf(
             module {
+                // Why: signed out on every launch, so a simulator signed in to a real account never syncs the seed.
+                single<SessionManager> { MemorySessionManager() }
                 single<RoomDatabase.Builder<AppDatabase>> {
                     Room
                         .databaseBuilder<AppDatabase>(name = "${run.directory}/$DATABASE_FILE_NAME")

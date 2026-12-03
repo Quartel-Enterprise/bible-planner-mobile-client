@@ -141,6 +141,9 @@ kotlin {
                 dependencies {
                     // Why: the App Store captures' seed runs on a DataStore of its own.
                     implementation(projects.core.provider.dataStore)
+                    // Why: and signed out, on a Supabase session kept in memory.
+                    implementation(project.dependencies.platform(libs.supabase.bom))
+                    implementation(libs.supabase.auth)
                 }
             }
         }

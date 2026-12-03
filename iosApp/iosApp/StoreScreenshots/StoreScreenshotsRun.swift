@@ -15,9 +15,11 @@ struct StoreScreenshotsRun {
     static let current: StoreScreenshotsRun? = {
         let defaults = UserDefaults.standard
         guard let languageTag = defaults.string(forKey: "StoreScreenshotsLanguage") else { return nil }
+        let theme = defaults.string(forKey: "StoreScreenshotsTheme")
+        precondition(theme == "dark" || theme == "light", "-StoreScreenshotsTheme is dark or light, not \(theme ?? "missing")")
         return StoreScreenshotsRun(
             languageTag: languageTag,
-            isDark: defaults.string(forKey: "StoreScreenshotsTheme") != "light",
+            isDark: theme == "dark",
             screenCode: defaults.string(forKey: "StoreScreenshotsScreen")
         )
     }()
