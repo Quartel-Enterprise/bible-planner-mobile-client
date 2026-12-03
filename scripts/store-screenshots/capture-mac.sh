@@ -33,6 +33,8 @@ WINDOW_TIMEOUT=30
 SETTLE=4
 # The art draws the 1440-point window from a 2880-pixel capture: a display that isn't Retina would blur it.
 RETINA_WIDTH=2880
+# The window's 900 points of content, under its title bar: a screen too short for it shrinks or cuts the window.
+RETINA_MIN_HEIGHT=1800
 
 # The rows of a table, without its comments.
 rows() {
@@ -96,17 +98,17 @@ quit_app
 trap restore_language EXIT
 
 captured=0
-while IFS=$'\t' read -r tag _ _ _ _; do
+while IFS=$'\t' read -r tag apple_language apple_locale _ _; do
     wanted_locale "$tag" || continue
+    # Only this language's captures, so an earlier run's never mix with this one's.
+    for module in $(rows screens | cut -f2 | sort -u); do
+        rm -rf "${OUTPUT:?}/$module/$SLOT/$tag"
+    done
     while IFS=$'\t' read -r code module file_name theme tab; do
         [ "$tab" = "-" ] || continue
         capture="$OUTPUT/$module/$SLOT/$tag/$file_name.png"
         mkdir -p "$(dirname "$capture")"
-        rm -f "$capture"
         : > "$APP_OUTPUT"
-        apple_row="$(rows locales | awk -F'\t' -v tag="$tag" '$1 == tag { print $2 "\t" $3 }')"
-        apple_language="${apple_row%%$'\t'*}"
-        apple_locale="${apple_row#*$'\t'}"
         open -n --stdout "$APP_OUTPUT" "$APP" --args \
             -StoreScreenshotsLanguage "$tag" -StoreScreenshotsTheme "$theme" -StoreScreenshotsScreen "$code" \
             -AppleLanguages "($apple_language)" -AppleLocale "$apple_locale" < /dev/null
@@ -132,8 +134,14 @@ while IFS=$'\t' read -r tag _ _ _ _; do
         # Checked on the first capture, which stays there to look at, not after a whole run of them.
         if [ "$captured" -eq 0 ]; then
             width="$(sips -g pixelWidth "$capture" | awk '/pixelWidth/ { print $2 }')"
-            if [ "$width" -lt "$RETINA_WIDTH" ]; then
-                echo "❌ The Mac capture is $width px wide and the art takes $RETINA_WIDTH: its display isn't Retina"
+            height="$(sips -g pixelHeight "$capture" | awk '/pixelHeight/ { print $2 }')"
+            if [ "${width:-0}" -lt "$RETINA_WIDTH" ]; then
+                echo "❌ The Mac capture is ${width:-no} px wide and the art takes $RETINA_WIDTH: its display isn't Retina"
+                exit 1
+            fi
+            if [ "${height:-0}" -lt "$RETINA_MIN_HEIGHT" ]; then
+                echo "❌ The Mac capture is ${height:-no} px tall and the window needs $RETINA_MIN_HEIGHT: its screen is" \
+                    "too short for a 900-point window"
                 exit 1
             fi
         fi

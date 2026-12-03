@@ -16,10 +16,10 @@ import { planStaging, stage } from "./staging.mjs";
 
 export const STAGED = join(ROOT, "fastlane/screenshots");
 
-export function planAppStoreStaging({ locales, art = OUTPUT, staged = STAGED }) {
+export function planAppStoreStaging({ locales, art = OUTPUT, staged = STAGED, devices = APP_STORE_DEVICES }) {
   return planStaging({
     locales,
-    devices: APP_STORE_DEVICES,
+    devices,
     art,
     storeLocalesOf: (locale) => locale.appStoreLocales,
     targetOf: (storeLocale, device, name) => join(staged, storeLocale, `${name.replace(/\.png$/, "")}_${device}.png`),

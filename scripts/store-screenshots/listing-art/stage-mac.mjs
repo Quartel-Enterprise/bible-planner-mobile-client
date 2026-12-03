@@ -12,19 +12,14 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { narrowed, readLocales, ROOT } from "../tables.mjs";
 import { MAC_DEVICES, OUTPUT } from "./compose.mjs";
-import { planStaging, stage } from "./staging.mjs";
+import { planAppStoreStaging } from "./stage-app-store.mjs";
+import { stage } from "./staging.mjs";
 
 export const STAGED = join(ROOT, "fastlane/screenshots_mac");
 
+/** The App Store's staging, of the Mac's devices into the Mac app's folder. */
 export function planMacStaging({ locales, art = OUTPUT, staged = STAGED }) {
-  return planStaging({
-    locales,
-    devices: MAC_DEVICES,
-    art,
-    storeLocalesOf: (locale) => locale.appStoreLocales,
-    targetOf: (storeLocale, device, name) => join(staged, storeLocale, `${name.replace(/\.png$/, "")}_${device}.png`),
-    folderOf: (storeLocale) => join(staged, storeLocale),
-  });
+  return planAppStoreStaging({ locales, art, staged, devices: MAC_DEVICES });
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

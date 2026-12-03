@@ -39,9 +39,15 @@ fun initializeKoinForMacos(
     remoteConfigDataSource: RemoteConfigDataSource?,
 ) {
     if (KoinPlatform.getKoinOrNull() != null) return
-    // Why: before Koin, so Room, DataStore and the ids open what the desktop app left.
+    val storeScreenshotsModules = createStoreScreenshotsModules()
     var importFailure: Throwable? = null
-    importDesktopAppDataOnce(onUnexpectedFailure = { failure -> importFailure = failure })
+    /*
+     * Why: before Koin, so Room, DataStore and the ids open what the desktop app left. A capture launch runs on the
+     * seed's own files, so it leaves the real ones and the import's launch count alone.
+     */
+    if (storeScreenshotsModules.isEmpty()) {
+        importDesktopAppDataOnce(onUnexpectedFailure = { failure -> importFailure = failure })
+    }
     initializeInProcessKoin(
         platformModules = listOf(
             appleAppLanguageModule,
@@ -62,7 +68,7 @@ fun initializeKoinForMacos(
         downloadNotifierModule = module {
             singleOf(::MacosBibleVersionDownloadNotifier).bind<BibleVersionDownloadNotifier>()
         },
-        overrideModules = createStoreScreenshotsModules(),
+        overrideModules = storeScreenshotsModules,
     )
     // Why: crash reporting starts with Koin, after the import, so the import's failure is reported only now.
     importFailure?.let(KoinPlatform.getKoin().get<CrashReporter>()::recordException)

@@ -29,7 +29,8 @@ struct StoreScreenshotsRun {
     }()
 
     #if os(macOS)
-    /// The Mac window's size in points: 2880x1800 pixels on a Retina display, the largest the Mac App Store takes.
+    /// The Mac window's content size in points: 2880x1800 pixels on a Retina display, the largest the Mac App Store
+    /// takes, plus the title bar above it in the capture. The art draws it on a 2880x1800 canvas.
     static let windowSize = CGSize(width: 1440, height: 900)
 
     /// The key that keeps the app's own language while a run sets the listing's, and the argument that puts it back.

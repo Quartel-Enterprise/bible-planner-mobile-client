@@ -652,6 +652,8 @@ platform :mac do
       app_identifier: MAC_BUNDLE_ID,
       platform: "osx",
     )
+    # The same duplicates and unsorted shelves the iOS upload leaves (tidy_app_store_screenshots).
+    tidy_app_store_screenshots(app_identifier: MAC_BUNDLE_ID, platform: Spaceship::ConnectAPI::Platform::MAC_OS)
   end
 end
 
@@ -879,11 +881,11 @@ end
 # shelf just rid of one is reordered up to SCREENSHOT_REORDER_ATTEMPTS times. A shelf it refuses to
 # tidy up doesn't stop the others; the error is raised once every shelf was tried. Idempotent: a
 # clean version is a no-op.
-def tidy_app_store_screenshots
+def tidy_app_store_screenshots(app_identifier: APP_BUNDLE_ID, platform: Spaceship::ConnectAPI::Platform::IOS)
   require "naturally"
 
-  app = Spaceship::ConnectAPI::App.find(APP_BUNDLE_ID)
-  version = app.get_edit_app_store_version
+  app = Spaceship::ConnectAPI::App.find(app_identifier)
+  version = app.get_edit_app_store_version(platform: platform)
   UI.user_error!("No editable App Store version to tidy screenshots up on") if version.nil?
 
   removed = 0

@@ -50,7 +50,7 @@ const PHONE = {
   wordsTop: 0.05, wordsHeight: 0.165, side: 0.07, title: 0.066, description: 0.036, titleLines: 2, descriptionLines: 3,
   deviceTop: 0.235, deviceBottom: 0.03, deviceWidth: 0.86, bezel: 0.021, radius: 0.13,
 };
-// The Mac's canvas is landscape: one line of title over the window, which is drawn as it is, its own corners and all,
+// The Mac's canvas is landscape: a short title over the window, which is drawn as it is, its own corners and all,
 // with a shadow in place of a device's bezel.
 const MAC = {
   wordsTop: 0.045, wordsHeight: 0.17, side: 0.12, title: 0.034, description: 0.019, titleLines: 2, descriptionLines: 2,
