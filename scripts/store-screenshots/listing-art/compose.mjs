@@ -191,7 +191,11 @@ const FIT = `(() => {
 async function main() {
   const copy = parseCopy(readFileSync(join(HERE, "copy.tsv"), "utf8"));
   const tags = narrowed(readLocales().map((locale) => locale.tag), process.env.ART_LOCALES, "ART_LOCALES");
-  const devices = narrowed(Object.keys(DEVICES), process.env.ART_DEVICES, "ART_DEVICES");
+  // Why: nothing writes Google Play's bare captures yet, so a run that names no device leaves out a Play device
+  // without any, rather than refusing to draw at all.
+  const devices = process.env.ART_DEVICES
+    ? narrowed(Object.keys(DEVICES), process.env.ART_DEVICES, "ART_DEVICES")
+    : Object.keys(DEVICES).filter((device) => DEVICES[device].store !== "play" || existsSync(join(PLAY_CAPTURES, DEVICES[device].slot)));
   // Everything is checked before anything is drawn: a missing word or capture would stop the run halfway.
   const plan = [];
   const missing = [];
@@ -223,15 +227,16 @@ async function main() {
       const page = join(PAGES, `${device}-${tag}-${entry.file}.html`);
       await writeFile(page, pageOf({ spec, layout, capture: capture.file, words, theme: entry.theme, tag }));
       await chrome.setViewport(spec.width, spec.height, 1);
-      await chrome.open(pathToFileURL(page).href);
-      await chrome.waitFor(`document.readyState === 'complete' && document.fonts.status === 'loaded' && [...document.images].every((image) => image.complete && image.naturalWidth > 0)`);
+      const url = pathToFileURL(page).href;
+      await chrome.open(url);
+      // Why: Page.navigate answers before the new document replaces the last one, which is just as complete.
+      await chrome.waitFor(`location.href === ${JSON.stringify(url)} && document.readyState === 'complete' && document.fonts.status === 'loaded' && [...document.images].every((image) => image.complete && image.naturalWidth > 0)`);
       const overflowing = await chrome.evaluate(FIT);
       const folder = join(OUTPUT, device, tag);
       await mkdir(folder, { recursive: true });
       const file = join(folder, `${entry.file}.png`);
       if (overflowing) console.warn(`${file}: the words are still too long for their place: ${overflowing}`);
-      await chrome.screenshot(file);
-      const flat = withoutAlpha(await readFile(file));
+      const flat = withoutAlpha(await chrome.screenshot());
       const size = describePng(flat);
       if (size.width !== spec.width || size.height !== spec.height) {
         throw new Error(`${file} came out ${size.width}x${size.height}, not ${spec.width}x${spec.height}`);

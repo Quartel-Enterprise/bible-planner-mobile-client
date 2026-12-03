@@ -1,7 +1,6 @@
 // A headless Chrome driven over the DevTools Protocol, with nothing to install: Node's own WebSocket talks to a Chrome
 // already on the machine (chromeBinary). Each browser gets a profile of its own in a temporary folder, so a web app's
-// storage starts empty and nobody's data is touched. The listing art (listing-art/compose.mjs) and the README's image
-// (../readme-hero) draw with it.
+// storage starts empty and nobody's data is touched. The listing art (listing-art/compose.mjs) draws with it.
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
@@ -67,6 +66,13 @@ export async function launchChrome() {
     }
   }
   process.once('exit', killGroup)
+  // Why: a signal (Ctrl+C) ends Node without its 'exit' event, which would leave the detached group running.
+  const onSignal = (signal) => {
+    killGroup()
+    process.kill(process.pid, signal)
+  }
+  process.once('SIGINT', onSignal)
+  process.once('SIGTERM', onSignal)
   // Why: a binary that isn't there fails the spawn with an 'error' event, which would end Node unhandled.
   let spawnError = null
   chrome.once('error', (error) => {
@@ -74,6 +80,8 @@ export async function launchChrome() {
   })
   const stop = async () => {
     process.off('exit', killGroup)
+    process.off('SIGINT', onSignal)
+    process.off('SIGTERM', onSignal)
     if (chrome.exitCode === null && chrome.signalCode === null && spawnError === null) {
       // Why: a Chrome that already ended (a crash) sends no 'exit' again, which would wait forever.
       const exited = new Promise((resolve) => chrome.once('exit', resolve))
@@ -102,8 +110,7 @@ export async function launchChrome() {
     })
   try {
     const port = await debuggingPortOf(profile, () => spawnError)
-    const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()
-    const page = targets.find((target) => target.type === 'page')
+    const page = await pageTargetOf(port)
     socket = new WebSocket(page.webSocketDebuggerUrl)
     await new Promise((resolve, reject) => {
       socket.onopen = resolve
@@ -175,11 +182,15 @@ export async function launchChrome() {
       }
       throw new Error(`Timed out waiting for ${expression}`)
     },
-    /** Writes the page as a PNG or WebP; a transparent page keeps its transparency. */
+    /**
+     * The page as a PNG or WebP, written to `path` when there is one; a transparent page keeps its transparency.
+     */
     async screenshot(path, { format = 'png', quality } = {}) {
       await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } })
       const { data } = await send('Page.captureScreenshot', { format, quality, captureBeyondViewport: false })
-      await writeFile(path, Buffer.from(data, 'base64'))
+      const image = Buffer.from(data, 'base64')
+      if (path) await writeFile(path, image)
+      return image
     },
     async close() {
       socket.close()
@@ -204,4 +215,16 @@ async function debuggingPortOf(profile, spawnErrorOf) {
     await new Promise((resolve) => setTimeout(resolve, 100))
   }
   throw new Error(`Chrome didn't start: is it at ${CHROME}? Set CHROME to its binary otherwise`)
+}
+
+// Why: Chrome can write DevToolsActivePort before it has opened its first tab, whose target /json/list then lacks.
+async function pageTargetOf(port) {
+  const deadline = Date.now() + 30_000
+  while (Date.now() < deadline) {
+    const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()
+    const page = targets.find((target) => target.type === 'page')
+    if (page) return page
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
+  throw new Error('Chrome opened no page to draw in')
 }
