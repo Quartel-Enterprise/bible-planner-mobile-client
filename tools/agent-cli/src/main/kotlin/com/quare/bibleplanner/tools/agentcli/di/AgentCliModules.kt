@@ -16,7 +16,7 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
-// Why: the desktop app's platform modules, minus what reaches outside the process (tray, GA4).
+// Why: the JVM modules no shared module includes, with in-process stand-ins for notifications and analytics.
 fun createAgentCliModules(log: SessionLog): List<Module> = listOf(
     jvmAppLanguageModule,
     jvmLanguageProviderModule,

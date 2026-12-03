@@ -4,7 +4,7 @@ name: Bible Planner
 description: >-
   Bible Planner is a Kotlin Multiplatform reading-plan tracker. The design
   system is rooted in Material Design 3 with a single Compose theme used across
-  Android, iOS, and Desktop. Color, typography, spacing, and shape are derived
+  Android, iOS, and the web. Color, typography, spacing, and shape are derived
   from the canonical MD3 type scale and a project-specific color scheme
   generated from the brand seed `#4C5C92` (a calm periwinkle blue).
 
@@ -398,7 +398,7 @@ verify every new screen at all three contrast levels — `Medium Contrast` and
 `AppTheme.kt` does **not** pass a `typography` parameter to `MaterialTheme`,
 so the app uses the canonical **MD3 default type scale** unchanged. The font
 family is `FontFamily.Default` (= Roboto on Android, San Francisco on iOS,
-system default on Desktop). The token table above lists the Android/Roboto
+system default on the web). The token table above lists the Android/Roboto
 values. Designers must not introduce custom font weights, sizes, or letter
 spacing that aren't already in `MaterialTheme.typography`.
 

@@ -6,7 +6,7 @@ import com.quare.bibleplanner.tools.agentcli.log.SessionLog
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-// Why: the desktop service posts to GA4; an agent's taps must land in its own log, never in the real property.
+// Why: the JVM binds a silent service; an agent's taps must land in its own log so it can check what an action logs.
 class RecordingAnalyticsService(
     private val log: SessionLog,
 ) : AnalyticsService {

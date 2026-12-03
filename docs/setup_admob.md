@@ -2,13 +2,13 @@
 
 A free user with no free AI study left can watch a rewarded video (AdMob) to unlock one more study,
 on the chapter study, the day study and the day reading complete card. Subscribing stays the
-primary action. Android and iOS only: AdMob has no JVM SDK, so desktop never offers the video.
+primary action. Android and iOS only: AdMob has no SDK for the Mac or the web, so they never offer the video.
 
 ## How it fits together
 
 | Piece | Where | What it does |
 |---|---|---|
-| `:core:provider:ads` | `RewardedAdService`, `AdsConsentService` | Loads and shows the rewarded ad and gathers consent (Google UMP). Android uses the Google Mobile Ads SDK, iOS a Swift `RewardedAdDataSource` / `AdsConsentDataSource` handed to Koin by `initializeKoinForIos`, desktop an unsupported data source. |
+| `:core:provider:ads` | `RewardedAdService`, `AdsConsentService` | Loads and shows the rewarded ad and gathers consent (Google UMP). Android uses the Google Mobile Ads SDK, iOS a Swift `RewardedAdDataSource` / `AdsConsentDataSource` handed to Koin by `initializeKoinForIos`, the Mac and the web an unsupported data source. |
 | `:core:study_unlock` | `PrepareRewardedUnlockOffer`, `StudyUnlockResultStore` | Decides whether a locked surface offers the video (platform supported, `rewarded_ads_enabled` on, server says videos are left today) and preloads it. Hands an earned reward back to the surface that asked for it. |
 | `:feature:study_unlock` | `StudyUnlockNavRoute` | The unlock sheet: Subscribe (primary) or "Watch a short video". |
 | Day / chapter study coordinators | `start(..., isRewarded)` | Send `reward: true` to `get-day-study` / `get-chapter-study`. A rewarded generation that fails stays "unserved", so the retry is free and asks for no new video. |

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #
 # Trigger the Bible Planner release workflow for a pre-release (beta)
-# on mobile — no prompts, no menu.
+# on Android and iOS — no prompts, no menu.
 #
 # Version is auto-inferred from commits and named X.Y.Z-beta-N (the beta
 # number is computed from the existing beta tags). Android rolls out to the
 # Play internal track, iOS goes to TestFlight without App Store review,
-# desktop is skipped, and the GitHub release is marked as a pre-release.
+# and the GitHub release is marked as a pre-release.
 #
 # Requires the GitHub CLI (gh), installed and authenticated:
 #   https://cli.github.com
@@ -21,4 +21,4 @@ source "$SCRIPT_DIR/_common.sh"
 echo "Bible Planner — pre-release beta (android internal + ios testflight)"
 echo "===================================================================="
 
-dispatch_release "" "mobile" "internal" "true" "false" "true"
+dispatch_release "" "all" "internal" "true" "false" "true"

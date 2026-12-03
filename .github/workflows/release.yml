@@ -9,22 +9,21 @@ name: release
 #   2. The run pauses on the `Production` environment. Review the planned
 #      version in the summary, then approve to continue (or reject and start a
 #      new run with the `version` input to override).
-#   3. Android and iOS are built and uploaded to the stores, and the desktop
-#      installers are built on one runner per OS. A full release also refreshes
-#      both store listings' screenshots; a pre-release leaves them alone.
+#   3. Android and iOS are built and uploaded to the stores. A full release
+#      also refreshes both store listings' screenshots; a pre-release leaves
+#      them alone.
 #      Every stage that can fail on its own is a job of its own — build, upload,
 #      screenshot render, screenshot upload (one job per locale), review
 #      submission — because "Re-run failed jobs" repeats whole jobs: what
 #      already landed is not built, rendered or uploaded a second time.
 #   4. `finalize` bumps the version on a release branch, opens and squash-merges
-#      the merge-back PR into main, and publishes the GitHub release with the
-#      desktop installers attached as assets. It runs for the `all` and `mobile`
-#      platform selections — the store release is what the tag and the version
-#      bump record, so a mobile-only run must still finalize.
+#      the merge-back PR into main, and publishes the GitHub release. It runs
+#      for the `all` platform selection only — the store release of both apps
+#      is what the tag and the version bump record.
 #
 # Pre-release mode (`prerelease: true`) ships a beta build that never reaches
 # the public: Android goes to the Play internal track, iOS to TestFlight only
-# (no review submission) and desktop is skipped. The release is named
+# (no review submission). The release is named
 # X.Y.Z-beta-N (N auto-incremented from the existing beta tags) — the suffix
 # lands on the Android versionName, the tag and the GitHub release, which is
 # published with the pre-release flag. Apple rejects suffixed version strings,
@@ -33,9 +32,6 @@ name: release
 # version.xcconfig stays at the last stable until the real release).
 #
 # Secrets live exclusively in the `Production` environment.
-#
-# The desktop installers are unsigned: macOS Gatekeeper and Windows SmartScreen
-# will warn on first launch until code signing and notarization are set up.
 
 on:
   workflow_dispatch:
@@ -45,14 +41,12 @@ on:
         type: string
         required: false
       platforms:
-        description: "Platforms to release (mobile = android + ios)"
+        description: "Platforms to release"
         type: choice
         options:
           - all
-          - mobile
           - android
           - ios
-          - desktop
         default: all
       track:
         description: "Android Play Store track (ignored for pre-releases — forced to internal)"
@@ -72,7 +66,7 @@ on:
         type: boolean
         default: true
       prerelease:
-        description: "Pre-release (beta): mobile only, Play internal track, TestFlight without review, GitHub pre-release tagged X.Y.Z-beta-N"
+        description: "Pre-release (beta): Play internal track, TestFlight without review, GitHub pre-release tagged X.Y.Z-beta-N"
         type: boolean
         default: false
 
@@ -99,9 +93,9 @@ jobs:
       # versionCode uncommitted — the next run would reuse it and Google Play
       # rejects duplicate codes.
       - name: Validate pre-release inputs
-        if: ${{ inputs.prerelease && inputs.platforms != 'all' && inputs.platforms != 'mobile' }}
+        if: ${{ inputs.prerelease && inputs.platforms != 'all' }}
         run: |
-          echo "::error::A pre-release must run with platforms 'all' or 'mobile' so finalize can commit the versionCode bump."
+          echo "::error::A pre-release must run with platforms 'all' so finalize can commit the versionCode bump."
           exit 1
 
       - name: Checkout code
@@ -119,7 +113,7 @@ jobs:
   android-build:
     name: Android — build the AAB
     needs: plan
-    if: ${{ inputs.platforms == 'all' || inputs.platforms == 'mobile' || inputs.platforms == 'android' }}
+    if: ${{ inputs.platforms == 'all' || inputs.platforms == 'android' }}
     runs-on: ubuntu-latest
     environment: Production
     steps:
@@ -175,7 +169,7 @@ jobs:
   android-upload:
     name: Android — upload to Google Play
     needs: [plan, android-build]
-    if: ${{ inputs.platforms == 'all' || inputs.platforms == 'mobile' || inputs.platforms == 'android' }}
+    if: ${{ inputs.platforms == 'all' || inputs.platforms == 'android' }}
     runs-on: ubuntu-latest
     environment: Production
     steps:
@@ -238,7 +232,7 @@ jobs:
     # completed production rollout advances it. A beta, a test track or a draft would put next
     # version's screenshots on this version's public listing; dispatch the store-screenshots
     # workflow by hand when one of those graduates.
-    if: ${{ !inputs.prerelease && inputs.track == 'production' && inputs.complete_android_release && (inputs.platforms == 'all' || inputs.platforms == 'mobile' || inputs.platforms == 'android') }}
+    if: ${{ !inputs.prerelease && inputs.track == 'production' && inputs.complete_android_release && (inputs.platforms == 'all' || inputs.platforms == 'android') }}
     uses: ./.github/workflows/store-screenshots.yml
     with:
       validate_only: false
@@ -247,7 +241,7 @@ jobs:
   ios-build:
     name: iOS — build the IPA
     needs: plan
-    if: ${{ inputs.platforms == 'all' || inputs.platforms == 'mobile' || inputs.platforms == 'ios' }}
+    if: ${{ inputs.platforms == 'all' || inputs.platforms == 'ios' }}
     runs-on: macos-latest
     environment: Production
     steps:
@@ -343,7 +337,7 @@ jobs:
   ios-upload:
     name: iOS — upload to App Store Connect
     needs: [plan, ios-build]
-    if: ${{ inputs.platforms == 'all' || inputs.platforms == 'mobile' || inputs.platforms == 'ios' }}
+    if: ${{ inputs.platforms == 'all' || inputs.platforms == 'ios' }}
     runs-on: macos-latest
     environment: Production
     steps:
@@ -389,7 +383,7 @@ jobs:
   ios-screenshots-render:
     name: iOS — render the store listing screenshots
     needs: plan
-    if: ${{ !inputs.prerelease && (inputs.platforms == 'all' || inputs.platforms == 'mobile' || inputs.platforms == 'ios') }}
+    if: ${{ !inputs.prerelease && (inputs.platforms == 'all' || inputs.platforms == 'ios') }}
     runs-on: macos-latest
     environment: Production
     continue-on-error: true
@@ -489,7 +483,7 @@ jobs:
   ios-screenshots-upload:
     name: iOS — upload the ${{ matrix.locale }} store listing screenshots
     needs: [plan, ios-screenshots-render]
-    if: ${{ !inputs.prerelease && (inputs.platforms == 'all' || inputs.platforms == 'mobile' || inputs.platforms == 'ios') && needs.ios-screenshots-render.outputs.locales != '' }}
+    if: ${{ !inputs.prerelease && (inputs.platforms == 'all' || inputs.platforms == 'ios') && needs.ios-screenshots-render.outputs.locales != '' }}
     runs-on: macos-latest
     environment: Production
     continue-on-error: true
@@ -613,157 +607,25 @@ jobs:
           APP_STORE_CONNECT_API_KEY_P8: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
           SUBMIT_FOR_REVIEW: ${{ !inputs.prerelease && inputs.submit_ios_for_review && needs.ios-screenshots-finish.outputs.screenshots_complete != 'false' }}
 
-  desktop-build:
-    name: Desktop — build the ${{ matrix.formats }}
-    needs: plan
-    # Pre-releases never build desktop: there is no store test track for it and
-    # jpackage rejects a suffixed version anyway.
-    if: ${{ !inputs.prerelease && (inputs.platforms == 'all' || inputs.platforms == 'desktop') }}
-    runs-on: ${{ matrix.os }}
-    environment: Production
-    strategy:
-      # One runner per OS: jpackage only builds the installers of the host system.
-      fail-fast: false
-      matrix:
-        include:
-          - os: macos-latest
-            label: macos
-            formats: dmg
-          - os: windows-latest
-            label: windows
-            formats: msi
-          - os: ubuntu-latest
-            label: linux
-            formats: deb and rpm
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v5
-        with:
-          ref: main
-          fetch-depth: 1
-
-      - name: Bump version
-        shell: bash
-        run: ./scripts/bump-version.sh "${{ needs.plan.outputs.version }}" "${{ needs.plan.outputs.version_code }}"
-
-      - name: Setup Gradle and Java
-        uses: ./.github/actions/gradle
-
-      # jpackage shells out to these to lay out the .deb and the .rpm; none are
-      # preinstalled. Debian ships rpmbuild inside the `rpm` package.
-      - name: Install the Linux packaging tools
-        if: ${{ matrix.os == 'ubuntu-latest' }}
-        run: sudo apt-get update && sudo apt-get install --yes fakeroot binutils rpm
-
-      - name: Decode local properties
-        shell: bash
-        env:
-          LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
-          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
-        run: |
-          printf '%s\n' "$LOCAL_PROPERTIES" > local.properties
-          printf 'SENTRY_DSN=%s\n' "$SENTRY_DSN" >> local.properties
-
-      # No checkJdkVendor bypass here: the runner JDK is Temurin, and the guard
-      # only ever fires on Homebrew's distribution.
-      - name: Build the installers
-        shell: bash
-        run: ./gradlew :desktopApp:packageDistributionForCurrentOS
-
-      # Guards the packaged runtime against a silently trimmed jlink image: a
-      # missing jdk.unsupported cost us the sun.misc.Unsafe crash in 2.2.0.
-      # Only macOS leaves an unpacked app image under binaries/; the jlink output
-      # every OS embeds is compose/tmp/main/runtime, so search from compose/ and
-      # check every image found.
-      - name: Verify the runtime image carries the declared modules
-        shell: bash
-        run: |
-          release_files=$(find desktopApp/build/compose -name release -path '*runtime*')
-          if [ -z "$release_files" ]; then
-            echo "::error::no runtime release file found in the build output"
-            exit 1
-          fi
-          while IFS= read -r release_file; do
-            echo "Runtime image: $release_file"
-            for module in java.instrument java.management java.prefs jdk.security.auth jdk.unsupported; do
-              grep -q "\b${module}\b" "$release_file" || {
-                echo "::error::${module} is missing from ${release_file}"
-                exit 1
-              }
-            done
-          done <<EOF
-          $release_files
-          EOF
-
-      # LGPL 2.1 requires every copy of the app to carry JLayer's notice, the
-      # license text and the library's source (docs/third-party-notices.md), and a
-      # change to the app resources would drop them without failing the build.
-      # Checks the resources handed to jpackage on every OS, the macOS app image,
-      # and the contents of the .deb and the .rpm.
-      - name: Verify the installers carry the third-party notices
-        shell: bash
-        run: |
-          required=(
-            'licenses/THIRD-PARTY-NOTICES\.txt'
-            'licenses/LGPL-2\.1\.txt'
-            'licenses/jlayer-[0-9.]+-sources\.jar'
-          )
-          check() {
-            local name="$1" listing="$2"
-            for pattern in "${required[@]}"; do
-              grep -qE "${pattern}\$" <<<"$listing" || {
-                echo "::error::${name} has no ${pattern//\\/}"
-                exit 1
-              }
-            done
-            echo "Third-party notices found in ${name}"
-          }
-          check "the app resources" "$(find desktopApp/build/compose/tmp/prepareAppResources -type f)"
-          if [ "$RUNNER_OS" = macOS ]; then
-            check "the macOS app image" "$(find desktopApp/build/compose/binaries/main/app -type f)"
-          fi
-          if [ "$RUNNER_OS" = Linux ]; then
-            check "the .deb" "$(dpkg-deb -c desktopApp/build/compose/binaries/main/deb/*.deb)"
-            check "the .rpm" "$(rpm -qlp desktopApp/build/compose/binaries/main/rpm/*.rpm)"
-          fi
-
-      # Each format lands in its own directory, so uploading them directly would
-      # root the Linux artifact at `main/` and nest the files under deb/ and rpm/.
-      # finalize globs the download for files, so collect them flat instead.
-      - name: Collect the installers
-        shell: bash
-        run: |
-          mkdir -p installers
-          find desktopApp/build/compose/binaries/main -type f \
-            \( -name '*.dmg' -o -name '*.msi' -o -name '*.deb' -o -name '*.rpm' \) \
-            -exec cp {} installers/ \;
-          ls -lh installers
-
-      - name: Upload the installers as a build artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: desktop-${{ matrix.label }}
-          path: installers/
-          retention-days: 1
-          if-no-files-found: error
-
   finalize:
     name: Tag, release notes and merge-back
-    needs: [plan, android-upload, ios-submit, desktop-build]
-    # `mobile` skips desktop-build, and a skipped dependency skips this job too
-    # unless the condition carries a status check function — hence !cancelled(),
-    # which replaces the implicit success() and forces the explicit result
-    # checks below. Without them a failed upload would still be finalized.
+    needs: [plan, android-upload, ios-submit]
+    # The condition carries a status check function, !cancelled(), which
+    # replaces the implicit success(): the screenshot jobs upstream of
+    # ios-submit are skipped on every pre-release and may fail without holding
+    # the release, and with the implicit success() either would skip finalize
+    # (no tag, no merge-back, no GitHub release). !cancelled() forces the
+    # explicit result checks below instead. Without them a failed upload would
+    # still be finalized.
     #
     # Both stores are asked for success by name, not just for the absence of a
     # failure: a job whose own dependency failed is skipped, not failed, so a
     # build that broke would otherwise reach this job as a harmless "skipped"
-    # upload and be tagged as released. Only desktop-build is allowed to be
-    # skipped — `mobile` and pre-releases do not build it.
+    # upload and be tagged as released.
     if: >-
       ${{ !cancelled()
       && (inputs.prerelease || inputs.track == 'production')
-      && (inputs.platforms == 'all' || inputs.platforms == 'mobile')
+      && (inputs.platforms == 'all')
       && needs.plan.result == 'success'
       && needs.android-upload.result == 'success'
       && needs.ios-submit.result == 'success'
@@ -877,24 +739,11 @@ jobs:
           done
           exit 1
 
-      # Nothing to download on a mobile-only run: the step would fail on the
-      # missing artifacts, and the release goes out without desktop assets.
-      - name: Download the desktop installers
-        if: ${{ steps.published.outputs.done != 'true' && needs.desktop-build.result == 'success' }}
-        uses: actions/download-artifact@v8
-        with:
-          pattern: desktop-*
-          merge-multiple: true
-          path: desktop-installers
-
       - name: Publish GitHub release
         if: ${{ steps.published.outputs.done != 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # nullglob keeps the unmatched glob from reaching gh as a literal path.
-          shopt -s nullglob
-          installers=(desktop-installers/*)
           flags=()
           if [ "${{ needs.plan.outputs.prerelease }}" = "true" ]; then
             flags+=(--prerelease)
@@ -909,5 +758,4 @@ jobs:
             --target main \
             --title "${{ needs.plan.outputs.display_version }}" \
             --generate-notes \
-            "${flags[@]}" \
-            "${installers[@]}"
+            "${flags[@]}"

@@ -10,9 +10,9 @@ plans, progress tracking, and a beautiful, customizable interface.
 [![Firebase](https://img.shields.io/badge/Firebase-DD2C00?logo=firebase&logoColor=white)](https://firebase.google.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE.md)
 
-| Android | iOS | Web | Desktop |
-| -- | -- | -- | -- |
-| [Google Play Store](https://play.google.com/store/apps/details?id=com.quare.bibleplanner&hl=en) | [App Store](https://apps.apple.com/us/app/bible-planner-reading-plans/id6756151777) | Available just for development at the moment | Available just for development at the moment |
+| Android | iOS | Web (Windows, Linux and any browser) |
+| -- | -- | -- |
+| [Google Play Store](https://play.google.com/store/apps/details?id=com.quare.bibleplanner&hl=en) | [App Store](https://apps.apple.com/us/app/bible-planner-reading-plans/id6756151777) | [web.bibleplanner.app](https://web.bibleplanner.app) |
 
 ## 📱 Screenshots
 
@@ -55,7 +55,7 @@ window it is given — on an Android tablet, the book screen splits into two col
 
 ## 🧱 Tech stack
 
-Kotlin Multiplatform (Android, iOS, JVM desktop) and Compose Multiplatform, with Koin for DI, Room
+Kotlin Multiplatform (Android, iOS, macOS and the web) and Compose Multiplatform, with Koin for DI, Room
 and DataStore for local storage, Ktor for networking, Navigation 3 for routing, Supabase for auth
 and sync, RevenueCat for subscriptions, and Firebase for Crashlytics, Analytics and Remote Config.
 
@@ -82,8 +82,6 @@ each platform, is in [Getting started](docs/getting-started.md).
 | [RevenueCat setup](docs/setup_revenuecat.md) | Products, entitlements and the paywall. |
 | [AdMob setup](docs/setup_admob.md) | The rewarded video that unlocks an AI study: IDs, consent, Remote Config and store declarations. |
 | [Apple Sign-In setup](docs/setup_apple_signin.md) | The Supabase side of Sign in with Apple. |
-| [Sentry setup](docs/setup_sentry.md) | Desktop crash reporting, where Crashlytics has no JVM SDK. |
-| [Reset desktop data](docs/reset-desktop-data.md) | Wiping the local database and preferences while developing. |
 
 ## 📄 License
 

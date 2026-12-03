@@ -329,12 +329,6 @@ kotlin {
     }
 }
 
-// Exposes the generated resources accessor so platform application modules
-// (e.g. desktopApp) can reference shared strings and drawables.
-compose.resources {
-    publicResClass = true
-}
-
 configureKotlinJvmTarget()
 
 // The end-to-end flows run on the JVM only (Android draws its native root, whose copies of the flows are

@@ -99,8 +99,7 @@ and the `ios` job of `ui-tests`), `./.github/actions/gradle` appends
 `Compile Kotlin Framework` build phase reads too. Kotlin/Native compiles and links inside the Gradle
 daemon, so it gets most of the memory, and two workers keep at most two links in that heap at once.
 The release jobs leave it out: the release link needs a far larger heap (see
-[iOS release link](#ios-release-link)), and the desktop build compiles the whole JVM app in the Kotlin
-daemon.
+[iOS release link](#ios-release-link)).
 
 Only `main` saves the macOS jobs' other caches, `~/.konan` and the Swift packages; a pull request
 restores `main`'s entry and saves nothing. An entry a pull request saves is readable by that pull
@@ -639,8 +638,8 @@ only on `main`, in the `Production` environment, whose approval guards the `LOCA
 BuildKonfig bakes local.properties' keys into the shared library as plain strings that anyone can
 read in the published bundle, so the job writes only the keys a browser may see
 (`scripts/build_web_site.sh --write-properties`, which keeps its `BROWSER_KEYS`), and fails on an
-empty secret; the build itself stops when local.properties holds a server secret (`GH_TOKEN`,
-`GA_MEASUREMENT_API_SECRET`). It then runs `scripts/build_web_site.sh` (the library, `npm ci` and
+empty secret; the build itself stops when local.properties holds a server secret (`GH_TOKEN`).
+It then runs `scripts/build_web_site.sh` (the library, `npm ci` and
 `npm run build`), lint and the Vitest tests, and uploads `web/dist` as the `web-site` artifact. It
 deploys nothing: the site is published by uploading the artifact's files to the static host.
 `index.html` loads the hashed bundles in `assets/`, which a host can cache for good, and the library

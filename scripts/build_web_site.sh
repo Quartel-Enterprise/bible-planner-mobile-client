@@ -31,8 +31,6 @@ BROWSER_KEYS=(
   REVENUECAT_WEB_PURCHASE_LINK
   REVENUECAT_WEB_BILLING_SANDBOX_API_KEY
   REVENUECAT_WEB_PURCHASE_LINK_SANDBOX
-  GA_MEASUREMENT_ID
-  SENTRY_DSN
   PIX_KEY
   BTC_ONCHAIN
   BTC_LIGHTNING
@@ -40,9 +38,8 @@ BROWSER_KEYS=(
   USDT_TRC20
 )
 
-# Secrets that must never reach the bundle: a GitHub token (release notes) and the Measurement
-# Protocol API secret (desktop analytics).
-SERVER_SECRET_KEYS=(GH_TOKEN GA_MEASUREMENT_API_SECRET)
+# Secrets that must never reach the bundle: a GitHub token (release notes).
+SERVER_SECRET_KEYS=(GH_TOKEN)
 
 if [ "${1:-}" = "--write-properties" ]; then
   pattern="^[[:space:]]*($(IFS='|'; echo "${BROWSER_KEYS[*]}"))[[:space:]]*[=:]"

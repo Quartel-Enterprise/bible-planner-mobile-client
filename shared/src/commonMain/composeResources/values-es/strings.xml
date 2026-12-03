@@ -1,7 +1,4 @@
 <resources>
-    <string name="app_title">Planner Bíblico</string>
-    <string name="notification_preparing_title">Descargando %1$s</string>
-    <string name="notification_preparing_starting">Iniciando descarga…</string>
     <string name="notification_complete_title">¡%1$s lista!</string>
     <string name="notification_complete_message">Biblia descargada correctamente.</string>
     <string name="notification_error_title">Error de descarga — %1$s</string>

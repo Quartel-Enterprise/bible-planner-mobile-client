@@ -8,8 +8,7 @@ This document explains how Bible Planner is released to the **Google Play Store*
 
 A release is a single manual action: you run the **release** workflow from the GitHub Actions
 tab. The pipeline resolves the version, pauses for your approval, builds and uploads the mobile
-apps, packages the desktop installers, and then tags the release and merges the version bump
-back into `main`.
+apps, and then tags the release and merges the version bump back into `main`.
 
 Nothing is created or published before you approve the run, and all credentials live in the
 `Production` GitHub Environment — only jobs that pass the approval gate can read them.
@@ -24,7 +23,6 @@ flowchart TD
     G -->|approved| D1[android-build<br/>AAB]
     G -->|approved| E1[ios-build<br/>IPA]
     G -->|approved| S1[ios-screenshots-render]
-    G -->|approved| H[desktop-build<br/>dmg + msi + deb + rpm]
     D1 --> D2[android-upload<br/>Google Play]
     D2 --> D3[android-screenshots<br/>render + one upload per locale]
     E1 --> E2[ios-upload<br/>binary to App Store Connect]
@@ -34,10 +32,9 @@ flowchart TD
     S3 -.->|never blocks| E3
     D2 --> F[finalize]
     E3 --> F
-    H --> F
     F --> F1[Create release/X.Y.Z branch + version bump]
     F1 --> F2[Open + squash-merge the merge-back PR into main]
-    F2 --> F3([Publish GitHub Release X.Y.Z<br/>with the installers attached])
+    F2 --> F3([Publish GitHub Release X.Y.Z])
 ```
 
 | Job | Runner | Gated | What it does |
@@ -52,11 +49,7 @@ flowchart TD
 | `ios-screenshots-upload` | macOS | yes | Uploads the rendered screenshots to the editable App Store version, one job per locale, one after the other |
 | `ios-screenshots-finish` | macOS | yes | After the last locale: removes the duplicate screenshots `deliver` leaves behind, sorts every shelf and checks that no locale was left without any |
 | `ios-submit` | macOS | yes | Updates the App Store listing and submits the uploaded build for review |
-| `desktop-build` | macOS + windows + ubuntu | yes | Builds the `.dmg`, `.msi`, `.deb` and `.rpm` installers, one runner per OS |
-| `finalize` | ubuntu | no | Branch + version bump, merge-back PR, GitHub Release with the installers attached |
-
-Desktop has no store to upload to: the installers are attached to the GitHub release by
-`finalize`. They are unsigned, so macOS Gatekeeper and Windows SmartScreen warn on first launch.
+| `finalize` | ubuntu | no | Branch + version bump, merge-back PR, GitHub Release |
 
 ## Retrying a failed run
 
@@ -98,7 +91,7 @@ are the exception to everything above: they never hold a release, see
 2. Open **GitHub → Actions → release → Run workflow**.
 3. Fill in the inputs (all optional):
    - **version** — leave blank to auto-resolve, or type an explicit `X.Y.Z`.
-   - **platforms** — `all` (default), `mobile` (android + ios), `android`, `ios`, or `desktop`.
+   - **platforms** — `all` (default, android + ios), `android` or `ios`.
    - **track** — Android Play Store track: `production` (default), `beta`, `alpha`, `internal`.
    - **complete_android_release** — `true` (default) rolls the Android release out; `false`
      uploads it to the track as a draft you release manually from the Play Console.
@@ -106,14 +99,13 @@ are the exception to everything above: they never hold a release, see
      `false` only uploads it to App Store Connect / TestFlight (use it for test runs).
    - **prerelease** — `false` (default). `true` ships a beta that never reaches the public:
      the version is named `X.Y.Z-beta-N`, Android goes to the Play **internal** track, iOS to
-     TestFlight without review, desktop is skipped and the GitHub Release is marked as a
+     TestFlight without review, and the GitHub Release is marked as a
      **pre-release**. `track` and `submit_ios_for_review` are ignored (forced to `internal` /
-     off), and `platforms` must be `all` or `mobile`.
+     off), and `platforms` must be `all`.
 
 Alternatively, run `./scripts/release/release.sh` from the terminal — it asks for the same inputs
 as a menu (with the same defaults) and prints the link to the dispatched run. For a full
 production release on every platform with no prompts, run `./scripts/release/prod/release-prod-all.sh`;
-for a mobile-only (android + ios) production release, run `./scripts/release/prod/release-prod-mobile.sh`;
 for a pre-release beta with no prompts, run `./scripts/release/release-beta.sh`.
 4. Click **Run workflow**.
 5. The `plan` job runs and prints the resolved version in the run summary. The run then pauses
@@ -143,14 +135,14 @@ submit_ios_for_review:    false
 
 Android uploads to the internal testing track as a draft and iOS lands in App Store Connect /
 TestFlight without being submitted for review. The `finalize` job only runs for
-`platforms = all|mobile` **and** `track = production` (or a pre-release), so a test run creates
+`platforms = all` **and** `track = production` (or a pre-release), so a test run creates
 no tag, GitHub Release or merge-back PR.
 
 ### Example — pre-release beta of 2.4.0
 
 ```text
 version:                  (blank — auto-resolved, becomes 2.4.0-beta-1)
-platforms:                mobile
+platforms:                all
 track:                    (ignored — forced to internal)
 complete_android_release: true
 submit_ios_for_review:    (ignored — forced off)
@@ -159,8 +151,8 @@ prerelease:               true
 
 Unlike a test run, a pre-release **does** finalize: it tags `2.4.0-beta-N`, squash-merges a
 versionCode-only bump back into `main` (the `versionName` in `version.xcconfig` stays at the
-last stable until the real release) and publishes a GitHub Release marked as a **pre-release**,
-with no installers attached. The beta number `N` is computed automatically from the existing
+last stable until the real release) and publishes a GitHub Release marked as a **pre-release**.
+The beta number `N` is computed automatically from the existing
 `2.4.0-beta-*` tags. The `beta-N` suffix appears on the Android `versionName`, the tag and the
 GitHub Release — Apple rejects suffixed version strings, so the iOS build keeps the plain
 `X.Y.Z` and is distinguished in TestFlight by its build number (the `versionCode`). The store
@@ -212,7 +204,7 @@ feature/release_notes/src/commonMain/composeResources/files/release_notes/{en,pt
 }
 ```
 
-The buckets are `common`, `android`, `ios` and `desktop`, all optional. Every platform shows
+The buckets are `common`, `android`, `ios` and `desktop` (the Mac app), all optional. Every platform shows
 `common` followed by its own bucket, so a platform-specific note never reaches users who can't see
 the change. In the app's release notes screen, a version with nothing for the current platform is
 hidden.
@@ -230,7 +222,7 @@ At release time the pipeline reads the entry for the version being shipped:
   Store Connect API, and the notes are matched by language.
 - **GitHub Release** — the English notes of every bucket, one section per platform
   ([`scripts/github_release_notes.py`](../scripts/github_release_notes.py)), above GitHub's
-  generated list of pull requests. This is where desktop users read what changed.
+  generated list of pull requests.
 
 If no JSON entry exists for the version, the build still ships — the store "What's New" is just
 left unchanged. If the entry exists but has nothing for a store's platform, that store gets a
@@ -303,20 +295,18 @@ the `version` input set.
 
 ## After a release
 
-Once the store uploads and the desktop builds succeed, `finalize`:
+Once the store uploads succeed, `finalize`:
 
-1. Creates the `release/X.Y.Z` branch with the version bump commit (Android, iOS and Desktop —
+1. Creates the `release/X.Y.Z` branch with the version bump commit (Android, iOS and macOS —
    see [`scripts/bump-version.sh`](../scripts/bump-version.sh)).
 2. Opens a `chore: merge back X.Y.Z into main` pull request and squash-merges it into `main`. A pull
    request opened with `GITHUB_TOKEN` starts no workflow, so it reports the two checks `main`'s
    ruleset requires itself: `check-translations` after running the translation scripts, and
    `duplication`, running the copied-code check only when the bump commit touches what it scans.
-3. Publishes a **GitHub Release** `X.Y.Z` with auto-generated notes and the `.dmg`, `.msi`,
-   `.deb` and `.rpm` installers attached as assets.
+3. Publishes a **GitHub Release** `X.Y.Z` with auto-generated notes.
 
 For a pre-release the branch is `release/X.Y.Z-beta-N`, the bump commit only advances the
-`versionCode`, and the GitHub Release `X.Y.Z-beta-N` carries the **pre-release** badge with no
-installers. Pre-releases are never marked "Latest", so anything that consumes the latest
+`versionCode`, and the GitHub Release `X.Y.Z-beta-N` carries the **pre-release** badge. Pre-releases are never marked "Latest", so anything that consumes the latest
 release (like `scripts/install-latest-release-android.sh`) keeps seeing the last stable.
 
 ## If a store rejects the build
@@ -328,7 +318,7 @@ increasing.
 
 ## Manual version bump (local)
 
-To bump versions outside the pipeline (Android, iOS and Desktop at once):
+To bump versions outside the pipeline (Android, iOS and macOS at once):
 
 ```bash
 ./scripts/bump-version.sh 1.14.0 23
@@ -355,6 +345,6 @@ All secrets are stored in the `Production` environment, never committed:
 
 `LOCAL_PROPERTIES` holds the contents of `local.properties` (minus `sdk.dir`) — the
 build-time values consumed by BuildKonfig (Supabase, RevenueCat, donation addresses, the
-GitHub token and the desktop analytics keys `GA_MEASUREMENT_ID` / `GA_MEASUREMENT_API_SECRET`).
+GitHub token).
 The workflow writes it to `local.properties` before building, since that file
 is git-ignored and would otherwise be missing on the runner.
