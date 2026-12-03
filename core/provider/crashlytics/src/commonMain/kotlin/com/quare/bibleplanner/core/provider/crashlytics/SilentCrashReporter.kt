@@ -2,7 +2,10 @@ package com.quare.bibleplanner.core.provider.crashlytics
 
 import com.quare.bibleplanner.core.provider.crashlytics.domain.service.CrashReporter
 
-// Why: the web, the JVM (tests and tools only) and a Mac build with no GoogleService-Info.plist have no crash reporting SDK, so their reports go nowhere.
+/*
+ * Why: the web and the JVM (tests and tools only) don't ship a crash reporting SDK, and the Mac app only configures
+ * Firebase when its build has a GoogleService-Info.plist, so their reports go nowhere otherwise.
+ */
 object SilentCrashReporter : CrashReporter {
     override fun setCollectionEnabled(enabled: Boolean) {}
 

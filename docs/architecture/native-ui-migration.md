@@ -768,7 +768,7 @@ products and compiles the iOS app's `IosCrashReporter`, `IosAnalyticsService` an
 (`appleMain` of `:core:provider:crashlytics`) installs the hook for unhandled Kotlin exceptions on both. `MacApp`
 configures Firebase only when the bundle has a `GoogleService-Info.plist` (`iosApp/macosApp`, gitignored like iOS's,
 for the `com.quare.bibleplanner.macos` Firebase app); without one it hands Kotlin none of these services, which binds
-`DisabledCrashReporter`, keeping crash reporting off as in a debug build, `SilentAnalyticsService`, and
+`SilentCrashReporter`, keeping crash reporting off as in a debug build, `SilentAnalyticsService`, and
 `remoteConfigProxyModule`, the Supabase proxy the web reads remote config from (the Mac's own module in
 `:core:remote_config` binds nothing, so `initializeKoinForMacos` picks one or the other). On the Mac,
 `IosRemoteConfigService` doesn't wait for the network before its first fetch as on iOS: a Mac often starts offline,
