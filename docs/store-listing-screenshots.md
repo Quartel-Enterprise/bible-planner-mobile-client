@@ -304,7 +304,8 @@ Things that bite:
 
 The [README](../README.md) opens on one image, `docs/images/readme-hero-{dark,light}.webp`: the plan of the sample
 reading on Android, the iPhone, the Mac and the web, each drawn by its own native UI, side by side, in the theme of
-the reader's GitHub (a `<picture>` with a `prefers-color-scheme: dark` source). It is versioned, since a reader has
+the reader's GitHub: two linked images, one with `#gh-light-mode-only` and one with `#gh-dark-mode-only`, so a click
+opens the image in the reader's theme, as in Blitz Split. It is versioned, since a reader has
 to see the app without running anything, and committing it again is part of a change that moves the plan screen.
 
 ```bash
