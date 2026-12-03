@@ -1,11 +1,8 @@
 import com.bibleplanner.buildlogic.dependWebTargetsOnWebMain
-import com.codingfeline.buildkonfig.compiler.FieldSpec
 import org.gradle.api.tasks.PathSensitivity
-import java.util.Properties
 
 plugins {
     alias(libs.plugins.bibleplanner.kotlin.multiplatform)
-    alias(libs.plugins.buildkonfig)
 }
 
 kotlin {
@@ -36,14 +33,6 @@ kotlin {
             implementation(project.dependencies.platform(libs.firebase.bom))
             implementation(libs.firebase.analytics)
             implementation(libs.koin.android)
-        }
-
-        // Why: Firebase has no JVM SDK, so the desktop app sends GA4 events through the Measurement Protocol.
-        jvmMain.dependencies {
-            implementation(libs.ktor.client.core)
-            implementation(libs.ktor.client.cio)
-            implementation(libs.kermit)
-            implementation(projects.core.utils)
         }
 
         // Why: the iOS and Mac apps both hand Koin their Swift Firebase analytics service.
@@ -79,10 +68,6 @@ kotlin {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
         }
-
-        jvmTest.dependencies {
-            implementation(libs.ktor.client.mock)
-        }
     }
 
     // Why: the dependsOn edges above turn off the default hierarchy.
@@ -107,28 +92,5 @@ tasks.withType<Test>().configureEach {
             .file(rootProject.layout.projectDirectory.file("docs/analytics/README.md"))
             .withPropertyName("analyticsEventIndex")
             .withPathSensitivity(PathSensitivity.RELATIVE)
-    }
-}
-
-buildkonfig {
-    packageName = "com.quare.bibleplanner.core.provider.analytics.generated"
-    objectName = "AnalyticsBuildKonfig"
-
-    defaultConfigs {
-        val properties = Properties()
-        val localPropertiesFile = rootProject.file("local.properties")
-        if (localPropertiesFile.exists()) {
-            properties.load(localPropertiesFile.inputStream())
-        }
-        val propertiesKeys = listOf("GA_MEASUREMENT_ID", "GA_MEASUREMENT_API_SECRET")
-        propertiesKeys.forEach { propertyKey ->
-            val propertyValue = properties.getProperty(propertyKey).orEmpty()
-            if (propertyValue.isBlank()) {
-                logger.warn(
-                    "⚠️ $propertyKey not found in local.properties. Desktop analytics will be disabled.",
-                )
-            }
-            buildConfigField(FieldSpec.Type.STRING, propertyKey, propertyValue)
-        }
     }
 }

@@ -56,7 +56,7 @@ jobs:
         run: ./gradlew stagePlayStoreScreenshots
 
       # The upload jobs' matrix, as a JSON array: read off what was staged, so the list of locales
-      # lives in the root build.gradle.kts alone (playStoreLocales).
+      # lives in scripts/store-screenshots/locales.tsv alone.
       - name: List the staged locales
         id: locales
         run: echo "locales=$(find fastlane/metadata/android -mindepth 2 -maxdepth 2 -type d -name images | awk -F/ '{ print $(NF - 1) }' | sort | jq -Rcn '[inputs]')" >> "$GITHUB_OUTPUT"

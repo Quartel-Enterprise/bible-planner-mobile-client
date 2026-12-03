@@ -6,7 +6,7 @@ import com.quare.bibleplanner.feature.read.fixture.ReadScreenshotContent
 import com.quare.bibleplanner.ui.testing.screenshots.captureAppleScreenshots
 import kotlin.test.Test
 
-/** Renders the reader on the iOS simulator for the App Store shots ReadScreenshots frames. */
+/** Renders the reader on the iOS simulator for the App Store art scripts/store-screenshots/listing-art lays out. */
 @OptIn(ExperimentalTestApi::class)
 internal class ReadAppleScreenshotCaptures {
     @Test

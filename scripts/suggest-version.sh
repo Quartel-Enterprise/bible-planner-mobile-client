@@ -12,7 +12,7 @@
 #      release: any feature/feat commit -> minor bump, otherwise patch.
 #
 # The current version is read from version.xcconfig, the single source of truth
-# shared by Android, iOS and desktop. versionCode is always its value + 1.
+# shared by Android, iOS and macOS. versionCode is always its value + 1.
 #
 # When PRERELEASE=true, also computes `display_version` as X.Y.Z-beta-N where N
 # is the next number after the existing X.Y.Z-beta-* tags. Otherwise

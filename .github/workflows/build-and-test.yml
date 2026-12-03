@@ -78,15 +78,12 @@ jobs:
       # report, so the Kover tasks alone would not run them. See docs/code-quality.md.
       # -PuiTests=exclude leaves the Compose UI tests out: the desktop job of ui-tests runs
       # them, so this job and the coverage report are about the unit tests alone.
-      # The desktop app is compiled here and not in build: jvmTest already compiles the jvm target
-      # of every module it depends on, so it only adds :desktopApp itself, while in build it
-      # compiled the whole jvm target a second time on top of the Android one.
-      - name: Run unit tests, verify coverage and compile the desktop app
+      - name: Run unit tests and verify coverage
         env:
           BASE_REF: ${{ github.base_ref || 'main' }}
         run: >
           ./gradlew jvmTest :koverVerifyCi :verifyNewFilesCoverage :koverHtmlReportCi
-          :desktopApp:compileKotlin -Pcoverage.baseRef="origin/$BASE_REF" -PuiTests=exclude --continue
+          -Pcoverage.baseRef="origin/$BASE_REF" -PuiTests=exclude --continue
 
       - name: Upload test reports
         if: failure()
@@ -101,6 +98,26 @@ jobs:
         with:
           name: coverage-report
           path: build/reports/kover/
+
+  # The Node scripts that lay the store listing's art out and stage it (scripts/store-screenshots). Drawing needs the
+  # captures, which a Mac or Robolectric makes, so CI runs their tests alone. See docs/store-listing-screenshots.md.
+  store-art-scripts:
+    needs: review-gate
+    if: ${{ !cancelled() && needs.review-gate.outputs.proceed != 'false' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Test the store art scripts
+        run: node --test 'scripts/store-screenshots/**/*.test.mjs'
 
   build:
     needs: review-gate
@@ -132,7 +149,7 @@ jobs:
       # Release matters: it is the only variant where R8 runs, so a missing keep rule surfaces here
       # instead of on a device. Without the signing secrets it is signed with the debug key, which
       # is all a compile check needs. :androidApp already compiles every production module for
-      # Android; the jvm target and the desktop app are compiled by unit-tests. The app's own unit
+      # Android; the jvm target is compiled by unit-tests. The app's own unit
       # tests run here, since only this job has the placeholder google-services.json: they check
       # that every route has a native Android screen. They run on debug, the only variant AGP
       # creates unit tests for by default (testBuildType).

@@ -1,25 +1,27 @@
 # Store listing screenshots
 
-The screenshots on the Google Play and App Store listings are **generated, not captured**. Each
-one renders a real screen of the app from hand-written sample data, inside a device frame drawn by
-the [store-screenshots](https://github.com/lucianosantosdev/store-screenshots) library, with a title
-and description in the listing's three locales (`en-US`, `pt-BR`, `es`). None of the listing images
-is versioned: every one is rebuilt from source, locally or in CI. The same generators also produce
-the [README's grid](#the-readme-grid), which *is* committed.
+The screenshots on the Google Play and App Store listings are **generated, not taken by hand**. Each one is a real
+screen of the app, laid out in the listing art's design: the logo's blue, a title and a line under it, and the device
+with the screen in it, in the listing's three languages (`en-US`, `pt-BR`, `es`). None of the listing images is
+versioned: every run rebuilds them from source. The same generators also produce the [README's grid](#the-readme-grid),
+which *is* committed.
 
-The two stores are rendered differently, because the app is not drawn the same way on each:
+Like Blitz Split's, the art is drawn in two halves:
 
-- **Google Play** — the screen renders under Robolectric, inside the frame. Any machine can do it.
-  The Android app draws its native screens (`android/*`, see
-  [the native UI migration](architecture/native-ui-migration.md)), so every Play shot renders its
-  native screen, in the unit tests of its `:android:feature:*` module
-  (see [Play shots of a native screen](#play-shots-of-a-native-screen)), and so does the README grid.
-  The shared Compose screens only feed the App Store captures.
-- **App Store** — the screen renders on the **iOS simulator** first, so it shows what iOS really
-  draws: SF Symbols instead of Material icons, the San Francisco font, and the iPad's own wide
-  layout. Robolectric then puts that PNG into the iPhone or iPad frame, with the
-  same banner. Robolectric can't do the first half itself: it runs the app's Android code, and SF
-  Symbols only exist in UIKit. So the App Store shots **need a Mac with Xcode**.
+- **The captures** are bare screens, with no frame and no words, one PNG per device slot, language and screen. They
+  come from where the app really draws them:
+  - **App Store**: the SwiftUI app, launched seeded on the iOS simulator by a UI test
+    ([SwiftUI captures](#swiftui-captures)), for the screens of `scripts/store-screenshots/screens.tsv`; the other
+    screens still come from the shared Compose screens rendered on the simulator
+    ([Compose captures](#compose-captures)). Both **need a Mac with Xcode**.
+  - **Google Play**: still framed by the store-screenshots library under Robolectric, in each native module's unit
+    tests ([Play shots of a native screen](#play-shots-of-a-native-screen)), until its bare captures feed the art too.
+- **The art**: `scripts/store-screenshots/listing-art/compose.mjs` lays every capture out in a headless Chrome, with
+  the words of `listing-art/copy.tsv` ([The listing art](#the-listing-art)). There is no other drawing of the frames:
+  the Kotlin framing the App Store used before is gone.
+
+`scripts/store-screenshots/locales.tsv` is the only list of the listing's languages: the captures, the art and the
+staging all read it, with the store locales each language is staged under.
 
 The listings' words are versioned instead of generated — see
 [Store listing metadata](store-listing-metadata.md).
@@ -27,83 +29,159 @@ The listings' words are versioned instead of generated — see
 ## Regenerating locally
 
 ```bash
-./gradlew collectPlayStoreScreenshots   # Play only, any machine
-./gradlew collectAppStoreScreenshots    # App Store only, needs a Mac with Xcode
-./gradlew collectStoreScreenshots       # both
+./scripts/store-screenshots/capture-ios.sh                  # the SwiftUI captures, needs a Mac
+./scripts/store-screenshots/listing-art/frame-app-store.sh  # Compose captures, the art and the staging, needs a Mac
+./gradlew collectPlayStoreScreenshots                       # Play only, any machine
 ```
 
-Each one runs the generators its store needs (the six shared modules for the App Store; the native
-modules for Play), **deletes its platform's folder in `store_listings/` and rewrites it**, so a renamed or removed screen cannot leave a stale image behind. The folder is git-ignored;
-regenerate as often as you like. The App Store run also builds the iOS test binaries, so its first
-run on a machine takes a while. The layout is made for eyeballing:
+`frame-app-store.sh` renders the [Compose captures](#compose-captures) (`./gradlew captureComposeAppleScreens`;
+`SKIP_COMPOSE_CAPTURES=true` draws the ones already in `build/`), draws the four App Store devices with `compose.mjs`
+into `store_listings/listing-art/<device>/<tag>/<file>.png`, and stages them for `deliver` with
+`listing-art/stage-app-store.mjs` in `fastlane/screenshots/<locale>/<file>_<device>.png`, flat per locale, each
+language under every App Store locale of its row of `locales.tsv` (Spanish under `es-MX` and `es-ES`). `deliver`
+infers the device from the image's size, so the suffix only keeps one screen's images apart. Both folders are
+git-ignored; regenerate as often as you like.
 
-```
-store_listings/<store>/<language>/<device>/<screen>.png
+A quick look at a few: `ART_LOCALES=en-US` narrows the drawing and the staging to some languages, `ART_STORE=app-store`
+or `ART_STORE=play` the drawing to one store's devices, and `ART_DEVICES` to some devices by name
+(`node scripts/store-screenshots/listing-art/compose.mjs` on its own draws every device that has captures).
+`ART_SWIFTUI_CAPTURES=true` draws the screens of `screens.tsv` from the SwiftUI captures
+([Where a capture comes from](#the-listing-art)).
 
-android/{en,pt_br,es}/{phone,tablet_7,tablet_10}
-ios/{en,pt_br,es}/{iphone_6_5,iphone_6_7,ipad_11,ipad_13}
-```
+The Play listing still comes out of `collectPlayStoreScreenshots`, which deletes `store_listings/android/` and
+rewrites it as `store_listings/android/<tag>/{phone,tablet_7,tablet_10}/<screen>.png`, and
+`stagePlayStoreScreenshots`, which writes the layout fastlane uploads from to `fastlane/metadata/android/`, each
+language under its `playLocales` (`es` fanned out to `es-419`/`es-ES`/`es-US`). One screen's Play shots alone:
+`./gradlew :android:feature:books:testDebugUnitTest`, written to `build/outputs/store-screenshots/android_books/`.
+Mind that every generator first wipes the whole `build/outputs/store-screenshots/` directory, so a `collect*` straight
+after only collects that one module.
 
-Two variations:
-
-- **One screen changed** and you want a fast look — run that module's Play generator alone, e.g.
-  `./gradlew :android:feature:read:testDebugUnitTest`. It writes the Play shots to
-  `build/outputs/store-screenshots/android_read/`. The shared module's `testAndroidHostTest`, on its
-  own, renders nothing, since it leaves the iPhone and iPad classes out (see
-  [below](#how-the-app-store-half-works)). Mind that every generator first wipes the whole
-  `build/outputs/store-screenshots/` directory, so a `collect*` straight after only collects that
-  one module — for the full `store_listings/`, run one of the commands above.
-- **See exactly what fastlane uploads** — `./gradlew stagePlayStoreScreenshots` writes the Play
-  layout to `fastlane/metadata/android/` (with `es` fanned out to `es-419`/`es-ES`/`es-US`), and
-  `./gradlew stageAppStoreScreenshots` writes the App Store one to `fastlane/screenshots/` (flat per
-  locale with a device suffix, since `deliver` infers the device from the image size). These are
-  what the fastlane lanes run.
-
-The generators build the app for real, so they need the same local files a debug build does:
+The Gradle generators build the app for real, so they need the same local files a debug build does:
 `local.properties` and `androidApp/google-services.json`.
 
-## How the App Store half works
+## The listing art
 
-Each screen has three pieces, and the App Store shots go through all of them:
+`compose.mjs` draws one page per image in a headless Chrome (`scripts/store-screenshots/chrome.mjs`, driven over the
+DevTools protocol with nothing to install) and photographs it at the store's size, without the alpha channel App
+Store Connect refuses (`png.mjs`). It finds Chrome itself: `$CHROME`, the Chromium of a Playwright Node can load,
+the Mac's Google Chrome, or a Chrome on the `PATH`.
+
+- **What is drawn.** `STORY` in `compose.mjs` lists the images in shelf order, each with its screen's words in
+  `copy.tsv`, the capture's file name and theme. `DEVICES` lists the canvases: `iphone_6_5` (1284x2778),
+  `iphone_6_7` (1290x2796), `ipad_13` (2048x2732), `ipad_11` (1668x2388, drawing the 13" capture) and Google Play's
+  `play_phone` (1242x2484), `play_tablet_7` (1200x1920) and `play_tablet_10` (1600x2560), all upright, the sizes the
+  listings had before. Google Play's devices are drawn once their captures exist.
+- **The look** is Bible Planner's: the logo's blue dimmed to `#141C3D`, the title bold and white, the line under it
+  in a paler blue, and the device under them, as large as the room left allows. The words wrap on their own and
+  shrink until they fit their box (two lines of title, two or three of the line); one that still doesn't fit is
+  named in a warning.
+- **The status bar is drawn by the art**, over the strip the capture leaves empty on top: Apple's 9:41 and the
+  Dynamic Island on an iPhone, 9:41 on an iPad, Android's 12:00 on Play's devices, light on a dark screen and dark on
+  the light one. That is why the SwiftUI captures hide the app's own status bar.
+- **Where a capture comes from.** An App Store screen is drawn from its Compose capture in
+  `build/outputs/apple-screenshot-captures/`, unless `ART_SWIFTUI_CAPTURES=true` asks for the SwiftUI ones: then a
+  screen of `screens.tsv` is drawn from `build/outputs/swiftui-screenshot-captures/`, and a missing one fails the run
+  rather than falling back. The opt-in keeps a stale SwiftUI capture left in `build/` from a past run out of a release,
+  whose runner draws from the Compose captures alone. `compose.mjs` also refuses a `screens.tsv` whose screens
+  disagree with `STORY` on their file or module. Each image's line in the log says which capture it was drawn from.
+- **Words**: `copy.tsv` holds a title and a line for every screen of `STORY` in every language of `locales.tsv`, one
+  row each. A unit test refuses a missing one, and `compose.mjs` refuses to draw anything while a word or a capture is
+  missing.
+
+The scripts' tests run in CI (`store-art-scripts` in `build-and-test`):
+`node --test 'scripts/store-screenshots/**/*.test.mjs'`. CI draws nothing: the captures need a Mac.
+
+## Compose captures
+
+The App Store screens the SwiftUI app isn't captured for yet (the reader, the day study and the chat) come from the
+shared Compose screens, rendered on the iOS simulator so they show the SF Symbols and fonts iOS draws:
 
 ```
 feature/<module>/src/
-    commonTest/.../fixture/<Screen>ScreenshotContent.kt   # the screen with its sample data, shared
+    commonTest/.../fixture/<Screen>ScreenshotContent.kt         # the screen with its sample data, shared
     iosTest/.../screenshots/<Screen>AppleScreenshotCaptures.kt   # renders it on the iOS simulator
-    androidHostTest/.../screenshots/<Screen>Screenshots.kt       # frames it
 ```
 
-1. **The capture.** `<Screen>AppleScreenshotCaptures` calls `captureAppleScreenshots` from
-   `:ui:testing`, which renders the shared content once per slot (`AppleScreenshotSlot`: the 6.5"
-   and 6.7" iPhones, the 13" iPad) and per locale, at the slot's logical size and density, and
-   writes a PNG to `build/outputs/apple-screenshot-captures/<module>/`. The locale is switched
-   through `AppleLanguages`, the same way the app's language setting does it on iOS. A shot that
-   needs a click first, like a tab of the study, does it in `beforeCapture`.
-2. **The frame.** The iPhone and iPad classes of `<Screen>Screenshots` take an `appleSlot` and draw
-   `AppleScreenshotImage`, the captured PNG. The iPad 11" class
-   uses the 13" capture: the screen inside the frame is the same size, only the canvas is taller.
-   The Apple classes use `edgeToEdge = true`: the capture fills the whole screen and leaves the
-   status bar's height free at the top itself, so the frame's clock and icons sit on the app's
-   background, as on a real device. That is why the light plan shot asks for dark status bar
-   content.
-3. **The wiring.** `configureAppleStoreScreenshots(screenshotsName = …)` from `build-logic`, called
-   at the end of each module's `build.gradle.kts`, adds the `iosSimulatorArm64AppleScreenshotsTest`
-   task, which runs only the `*AppleScreenshotCaptures` classes; the regular `iosSimulatorArm64Test`
-   (and so the iOS job of `ui-tests`) leaves them out. It then decides from the tasks the build was
-   asked for: a build that runs an `*AppStoreScreenshots` task or `collectStoreScreenshots` makes
-   `testAndroidHostTest` depend on the captures and run the iPhone and iPad classes. Any other build
-   leaves those classes out, so the Play listing, the README and a module's host tests never need
-   a simulator.
+`<Screen>AppleScreenshotCaptures` calls `captureAppleScreenshots` from `:ui:testing`, which renders the shared content
+once per slot (`AppleScreenshotSlot`: the 6.5" and 6.7" iPhones, the 13" iPad) and per language of `locales.tsv`, at
+the slot's logical size and density, and writes
+`build/outputs/apple-screenshot-captures/<module>/<slot>/<tag>/<file>.png`. The language is switched through
+`AppleLanguages`, the same way the app's language setting does it on iOS. A shot that needs a click first, like a tab
+of the study, does it in `beforeCapture`. `configureComposeAppleCaptures(screenshotsName = …)` from `build-logic`, at
+the end of each module's `build.gradle.kts`, adds the `iosSimulatorArm64AppleScreenshotsTest` task, which runs only
+those classes, with the languages of `locales.tsv`; the regular `iosSimulatorArm64Test` (and so the iOS job of
+`ui-tests`) leaves them out. `./gradlew captureComposeAppleScreens` runs all six modules'. Every module still renders
+its screens, those the SwiftUI captures cover included, since a release's runner draws from them alone.
 
-Things that bite, on the iOS side:
+- **The capture sizes live in `AppleScreenshotSlot`.** They must match the devices of `compose.mjs` and the
+  simulators of `capture-ios.sh`, or a screen is drawn at another size than the others of its shelf.
 
-- **The capture sizes live in `AppleScreenshotSlot`.** They must match the frame's screen in the
-  store-screenshots library, or the PNG is stretched to fit it. Check them after a library upgrade.
+## SwiftUI captures
+
+The iOS app draws SwiftUI screens now, which the Compose captures above don't show. So the App Store shots of the
+screens in `scripts/store-screenshots/screens.tsv` are captured from the app itself, the way Blitz Split captures
+its own: a UI test launches a Debug build seeded with sample data and photographs the simulator's screen. So far
+that covers the plan (01 and 06), the day (03) and Books (05). The reader, the study and the chat keep their Compose
+captures until their seeds exist.
+
+```bash
+./scripts/store-screenshots/capture-ios.sh                                        # every slot and language, needs a Mac
+STORE_SCREENSHOTS_SLOTS=iphone67 STORE_SCREENSHOTS_LOCALES=pt-BR ./scripts/store-screenshots/capture-ios.sh
+ART_SWIFTUI_CAPTURES=true ./scripts/store-screenshots/listing-art/frame-app-store.sh   # draw and stage them
+```
+
+1. **The launch.** `StoreScreenshotsUITests` (the `iosAppStoreScreenshots` UI test target) launches the app once
+   per language of `locales.tsv` and screen of `screens.tsv`, with `-StoreScreenshotsLanguage <tag>
+   -StoreScreenshotsTheme dark|light -StoreScreenshotsScreen <code>`, plus `-AppleLanguages` and `-AppleLocale`.
+   For a screen on the Books tab it taps the tab, waits for the screen to settle, and writes the whole screen to
+   `build/outputs/swiftui-screenshot-captures/<module>/<slot>/<locale>/<fileName>.png`. The app hides its status
+   bar for these launches, because the art draws its own. On the iPad it then adds the status bar's 24 points
+   back to the top of the safe area, since hiding the bar takes them out.
+2. **The seed.** In a Debug build, `iOSApp` reads those arguments (`StoreScreenshotsRun`) and calls the shared
+   `StoreScreenshots` around Koin's start:
+   - **A fresh start.** `prepare` makes a fresh folder, and Koin then starts on a Room database and a DataStore of
+     their own in it. The Supabase session is kept in memory, so every launch is signed out and a simulator signed
+     in to a real account never syncs the seed. Analytics are silent, Firebase's included, and the ads consent form
+     is never asked for. The developer's own data on the simulator is left alone.
+   - **The sample reading.** `seedAndOpen` seeds it through the app's own use cases: the language, the theme, the
+     books-order plan started 15 weeks and 3 days ago, so today is week 16 in 1 Kings as in the Compose plan shot,
+     every day before today read, and the last 14 of them read on consecutive dates up to today, so the plan shows
+     the 14-day streak message. The streak chip counts the plan's days read in a row from its start, so real data
+     can't make it show the Compose shot's 14 at week 16: it shows 108. Genesis 1-3 (week 1, day 1) gets the
+     Compose day shot's note in each language.
+   - **The screen.** Last, `seedAndOpen` pushes the screen's route (the day: Genesis 1-3).
+   - **Compiled out of a release.** The seed lives in `shared/src/iosStoreScreenshots`, which only the Xcode Debug
+     build compiles: its `Compile Kotlin Framework` phase passes `-Pbibleplanner.storeScreenshots=true`. Every
+     other build compiles the no-op twin in `iosStoreScreenshotsOff`.
+3. **The slots.** `capture-ios.sh` builds the UI tests once (`build-for-testing`), then runs them
+   (`test-without-building`) on one simulator per slot, "Store screenshots <slot>", made once on the newest iOS
+   runtime. The slots and their devices:
+   - `iphone65`: iPhone 14 Plus.
+   - `iphone67`: iPhone 15 Pro Max.
+   - `ipad13`: 12.9-inch iPad Pro, 6th generation.
+
+   Each device's screen is the slot's size in points and scale, as `AppleScreenshotSlot` has it. The iPad 11"
+   art draws the 13" capture. Each slot's log is in `build/store-screenshots/logs/`.
+4. **The art.** `frame-app-store.sh` draws each screen of `screens.tsv` from its SwiftUI capture, whatever module it
+   is in, and the other screens from their Compose captures ([The listing art](#the-listing-art)). A release's runner
+   has no SwiftUI captures, so a release still draws every screen from the Compose ones.
+
+CI only builds the UI tests (`xcode-build`). Like Blitz Split, the captures are taken on a Mac by hand and looked at
+before they go anywhere, since the runners' simulators photograph screens before they load.
+
+Not covered yet, as follow-ups:
+- the reader, the day study and the chat, which need their Bible text and AI answers seeded;
+- the Mac app's window, which Blitz Split photographs with `screencapture` in `capture-mac.sh`.
+
+None of this has been checked on a Mac yet. Look at the first run's captures for anything still covering a screen
+(a sheet, a prompt) or a screen photographed before it loaded, and at the art for a status bar drawn over something
+the app put in that strip.
 
 ## Play shots of a native screen
 
-A screen whose Play shots have moved to its native Android module keeps them in that module's unit
-tests, apart from the shared module's App Store classes, along with its README shots:
+Every Play shot renders its native screen in its Android module's unit tests, along with its README
+shots, framed by the store-screenshots library (the banner copy for Play still lives there, beside
+the art's `copy.tsv`, until Play's bare captures feed the art):
 
 ```
 android/feature/<module>/src/test/kotlin/.../screenshots/
@@ -122,8 +200,7 @@ own folder under `build/outputs/store-screenshots/`. It also makes the generator
 a time, with a 2 GB heap and a 15-minute timeout: several Robolectric JVMs at once, next to the
 Gradle and Kotlin daemons and R8 in CI's `build` job, ran the runner out of memory, and CI runs them
 in a step of their own after R8. The module goes in
-`nativePlayScreenshotModules` in the root `build.gradle.kts`, and its `Phone`, `Tablet7` and
-`Tablet10` classes leave the shared module's `<Screen>Screenshots`, so no screen is shot twice.
+`nativePlayScreenshotModules` in the root `build.gradle.kts`.
 
 `./gradlew :android:feature:books:testDebugUnitTest` renders one screen's Play shots alone.
 
@@ -166,29 +243,14 @@ context shot.
 
 ## Where to edit
 
-Each generator is split over three source sets of its feature module:
-
-```
-feature/<module>/src/
-    commonTest/kotlin/.../fixture/
-        <Screen>SampleData.kt          # the UiState the screen renders, hand-written per locale
-        <Screen>ScreenshotContent.kt   # the screen as the shots show it, and the file names
-    iosTest/kotlin/.../screenshots/
-        <Screen>AppleScreenshotCaptures.kt   # the App Store captures on the iOS simulator
-    androidHostTest/kotlin/.../screenshots/
-        <Screen>Screenshots.kt         # banner copy per locale, background, one subclass per form factor
-```
-
-The sample data and the content sit in `commonTest` so that the App Store's simulator captures and
-the Robolectric classes that frame them render exactly the same screen; the Compose UI tests reuse
-the sample data too.
-
-Generators: `reading_plan`, `books`, `day`, `chat`, `day_study` and `read` (App Store only, see
-[Play shots of a native screen](#play-shots-of-a-native-screen) and
-[the README grid](#the-readme-grid)). Adding a module means one new entry in `storeScreenshotModules`
-in the root `build.gradle.kts` plus the same additions to the module's
-`build.gradle.kts` the others have (`withHostTest`, the `androidHostTest` dependencies, `:ui:theme`
-in `commonTest`, the `Test` task's output directory, and the `configureAppleStoreScreenshots` call).
+| To change | Edit |
+| --- | --- |
+| A title or the line under it | `scripts/store-screenshots/listing-art/copy.tsv` (and, until Play's art moves, the native module's `<Screen>Screenshots`) |
+| The order, a screen in or out of a store | `STORY` in `listing-art/compose.mjs`, the screen's file name and the table above |
+| The look, a device's size or layout | `DEVICES`, `PHONE`, `TABLET` and the page's CSS in `compose.mjs` |
+| A language | a row of `locales.tsv`, its rows of `copy.tsv`, and the app's own translations (`add-translation`) |
+| What an App Store screen shows | its SwiftUI seed ([SwiftUI captures](#swiftui-captures)) or, for a Compose capture, its `<Screen>SampleData` and `<Screen>ScreenshotContent` in the shared module's `commonTest` |
+| What a Play screen shows | the native module's `<Screen>StoreScreenshotContent` and sample data |
 
 Things that bite:
 
@@ -202,9 +264,6 @@ Things that bite:
   explicitly per form factor (see `DayStudyScreenshots` in `:android:feature:day_study`); screens that measure it themselves render
   the narrow layout there. The iPad capture is 1024pt wide, so on the App Store those screens show
   their wide layout, as on a real iPad.
-- **Apple slots render at the slot's logical size** since store-screenshots 1.5.8 (428×926,
-  430×932, 1024×1366). On 1.5.7 and earlier the Apple frames measured content at the bezel's
-  on-canvas footprint (~348dp on the 6.5" slot), which drew everything ~20% too large.
 
 ## The README grid
 
@@ -254,7 +313,7 @@ details, and the chapter with its verses highlighted:
 ## How they reach the stores
 
 - **A production release refreshes both listings.** `release.yml` renders the iOS screenshots on a
-  macOS job of their own (`stageAppStoreScreenshots`) while the IPA builds, and one job per locale
+  macOS job of their own (`listing-art/frame-app-store.sh`, from the Compose captures) while the IPA builds, and one job per locale
   uploads them (`fastlane ios upload_screenshots skip_render:true locale:<code>`) to the editable
   version **before** the build is submitted for review — a submitted version's screenshots are
   locked. It
@@ -285,8 +344,8 @@ details, and the chapter with its verses highlighted:
   workflow) republishes Play's listing on demand; App Store screenshots can only change with a new
   version. It defaults to `validate_only`, which regenerates and validates against the Play API
   without publishing, and uploads the rendered Play images as a `store-screenshots` artifact either
-  way. To look at the App Store images between releases, run `collectAppStoreScreenshots` on a
-  Mac.
+  way. To look at the App Store images between releases, run `capture-ios.sh` and
+  `frame-app-store.sh` on a Mac.
 - **Duplicates on App Store Connect are removed after the last upload, and the shelves sorted.**
   `deliver` re-uploads a screenshot when App Store Connect has not yet published its checksum, so
   a shelf can end up with the same file twice; `ios-screenshots-finish` walks the editable version

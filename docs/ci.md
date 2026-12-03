@@ -99,8 +99,7 @@ and the `ios` job of `ui-tests`), `./.github/actions/gradle` appends
 `Compile Kotlin Framework` build phase reads too. Kotlin/Native compiles and links inside the Gradle
 daemon, so it gets most of the memory, and two workers keep at most two links in that heap at once.
 The release jobs leave it out: the release link needs a far larger heap (see
-[iOS release link](#ios-release-link)), and the desktop build compiles the whole JVM app in the Kotlin
-daemon.
+[iOS release link](#ios-release-link)).
 
 Only `main` saves the macOS jobs' other caches, `~/.konan` and the Swift packages; a pull request
 restores `main`'s entry and saves nothing. An entry a pull request saves is readable by that pull
@@ -497,14 +496,17 @@ physical device nothing else is using. See [Performance](performance.md).
 ## iOS app build
 
 The `ios-app` workflow builds the Xcode project, `iosApp/iosApp.xcodeproj`, the way a developer
-runs it on the simulator: the `iosApp` scheme in Debug, for `generic/platform=iOS Simulator`, with
+runs it on the simulator: the app in Debug, through the `iosAppStoreScreenshots` scheme built for testing (which also
+builds the [App Store capture](store-listing-screenshots.md#swiftui-captures) UI tests, without running them), for
+`generic/platform=iOS Simulator`, with
 `CODE_SIGNING_ALLOWED=NO` and `ARCHS=arm64` (no x86_64 slice). Nothing else compiles the Swift code before `release.yml` does, and the
 SwiftUI screens of the [native UI migration](architecture/native-ui-migration.md) are in Swift, so
 without it a Swift compile error, or a change to a Kotlin type that Swift no longer compiles against,
 would merge and only fail the next release.
 
 - **Kotlin.** The project's `Compile Kotlin Framework` build phase runs
-  `./gradlew :shared:embedAndSignAppleFrameworkForXcode`, which links the debug `Shared` framework
+  `./gradlew :shared:embedAndSignAppleFrameworkForXcode`, in Debug with `-Pbibleplanner.storeScreenshots=true`,
+  which links the debug `Shared` framework
   for `iosSimulatorArm64`. It inherits the job's environment, so it uses the JDK and Gradle cache
   `./.github/actions/gradle` set up, and restores, without ever saving, the `~/.konan` entry of the
   `ios` job of `ui-tests` (see [UI tests](#ui-tests)): the debug framework links against the same
@@ -518,8 +520,8 @@ would merge and only fail the next release.
   secret, but the `Upload Crashlytics dSYMs` build phase validates it and fails the build without
   one, so the job writes a placeholder with made-up values before building. It is never committed,
   and pull requests from forks, which get no secrets, build too.
-- **No shared scheme.** The repository commits none, and `xcodebuild` creates the `iosApp` scheme
-  from the target, as it does for fastlane's build in `release.yml`.
+- **No shared scheme.** The repository commits none, and `xcodebuild` creates the schemes from the
+  targets, as it does the `iosApp` one for fastlane's build in `release.yml`.
 - **No index store.** `COMPILER_INDEX_STORE_ENABLE=NO` skips the index every Swift and Clang compile
   writes for Xcode's code navigation, for the app and its Swift packages (Firebase, Google Sign-In,
   ads), which no CI step reads.
@@ -636,8 +638,8 @@ only on `main`, in the `Production` environment, whose approval guards the `LOCA
 BuildKonfig bakes local.properties' keys into the shared library as plain strings that anyone can
 read in the published bundle, so the job writes only the keys a browser may see
 (`scripts/build_web_site.sh --write-properties`, which keeps its `BROWSER_KEYS`), and fails on an
-empty secret; the build itself stops when local.properties holds a server secret (`GH_TOKEN`,
-`GA_MEASUREMENT_API_SECRET`). It then runs `scripts/build_web_site.sh` (the library, `npm ci` and
+empty secret; the build itself stops when local.properties holds a server secret (`GH_TOKEN`).
+It then runs `scripts/build_web_site.sh` (the library, `npm ci` and
 `npm run build`), lint and the Vitest tests, uploads `web/dist` as the `web-site` artifact, and
 deploys it with `wrangler pages deploy` to the Cloudflare Pages project `bible-planner-web`, served at
 `https://web.bibleplanner.app` (added under the Pages project's Custom domains, which Cloudflare

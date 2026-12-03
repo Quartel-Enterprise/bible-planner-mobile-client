@@ -1,4 +1,4 @@
-import com.bibleplanner.buildlogic.configureAppleStoreScreenshots
+import com.bibleplanner.buildlogic.configureComposeAppleCaptures
 import com.bibleplanner.buildlogic.configureScreenshotTests
 
 plugins {
@@ -79,21 +79,11 @@ kotlin {
             implementation(projects.core.chapterStudy.testing)
         }
         getByName("androidHostTest").dependencies {
-            implementation(libs.storeScreenshots.library)
             implementation(libs.androidx.compose.ui.testManifest)
         }
     }
 }
 
-tasks.withType<Test>().configureEach {
-    // Declared as an output so deleting the collected screenshots makes this task out of date;
-    // each module owns its own directory so the generators never overlap.
-    val screenshotsDir = rootProject.layout.buildDirectory.dir("outputs/store-screenshots/read")
-    systemProperty("storeScreenshots.outputRoot", screenshotsDir.get().asFile.absolutePath)
-    systemProperty("roborazzi.test.record", "true")
-    outputs.dir(screenshotsDir)
-}
-
-configureAppleStoreScreenshots(screenshotsName = "read")
+configureComposeAppleCaptures(screenshotsName = "read")
 
 configureScreenshotTests()

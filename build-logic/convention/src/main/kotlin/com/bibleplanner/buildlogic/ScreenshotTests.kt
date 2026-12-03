@@ -10,10 +10,8 @@ import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 // Screenshot tests render a module's screens under Robolectric, in its androidHostTest, and compare
-// them with the PNGs committed in src/androidHostTest/screenshots. They share the host test task
-// with the store screenshot generators, which also capture through Roborazzi and leave
-// roborazzi.test.record on for every test in the module, so the mode is a property of their own
-// that ScreenshotTest hands Roborazzi explicitly.
+// them with the PNGs committed in src/androidHostTest/screenshots. The mode is a property of their
+// own that ScreenshotTest hands Roborazzi explicitly, so no roborazzi.test.record setting changes it.
 //
 // -PscreenshotTests=verify compares, -PscreenshotTests=record rewrites the references, and either
 // one runs the *ScreenshotTest classes alone. Without it they run with the module's other host
@@ -34,9 +32,8 @@ private const val RECORD_MODE = "record"
 private const val TEST_HEAP = "4g"
 private const val SCREENSHOT_GENERATION_TASK_SUFFIX = "Screenshots"
 
-// Decided from the tasks the build was asked for, like the App Store generators in
-// AppleStoreScreenshots.kt: collectPlayStoreScreenshots, stageAppStoreScreenshots,
-// updateReadmeScreenshots and the rest all end the same way.
+// Decided from the tasks the build was asked for: collectPlayStoreScreenshots,
+// stagePlayStoreScreenshots, updateReadmeScreenshots and the rest all end the same way.
 private val Project.isGeneratingScreenshots: Boolean
     get() = gradle.startParameter.taskNames.any { requested ->
         requested.substringAfterLast(':').endsWith(SCREENSHOT_GENERATION_TASK_SUFFIX)

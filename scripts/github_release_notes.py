@@ -22,7 +22,7 @@ SECTIONS = (
     ('common', 'All platforms'),
     ('android', 'Android'),
     ('ios', 'iOS'),
-    ('desktop', 'Desktop'),
+    ('desktop', 'macOS'),
 )
 
 

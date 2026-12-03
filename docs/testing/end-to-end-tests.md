@@ -60,7 +60,7 @@ database under it fails the next test with an uncaught exception.
 
 What outlives a test is put back by the platform:
 
-- **JVM**: the desktop app applies its language with `Locale.setDefault`, so every test starts in
+- **JVM**: the app applies its language with `Locale.setDefault`, so every test starts in
   English and restores the machine's locale at the end.
 - **Android**: the flows launch the app's own `MainActivity`, because only that activity reads the language back
   after a change recreates it. It reads it from `app_prefs`, which the test sets to English and

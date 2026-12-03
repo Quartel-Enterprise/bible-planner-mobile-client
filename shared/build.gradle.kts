@@ -9,6 +9,10 @@ plugins {
     alias(libs.plugins.bibleplanner.kotlin.composeMultiplatform)
 }
 
+// Why: the App Store captures' seed (docs/store-listing-screenshots.md) is compiled only into the framework of an
+// Xcode Debug build, which passes this; every other build, a release's included, gets its no-op twin.
+val includesStoreScreenshots = providers.gradleProperty("bibleplanner.storeScreenshots").orNull == "true"
+
 kotlin {
     val androidSdkVersions = getAndroidSdkVersions()
     android {
@@ -128,6 +132,20 @@ kotlin {
             // Room: framework SQLite driver, so the Android app does not ship the
             // bundled libsqliteJni.so native library (missing-ABI-split crashes).
             implementation(libs.androidx.sqlite.framework)
+        }
+
+        iosMain {
+            val seedSources = if (includesStoreScreenshots) "iosStoreScreenshots" else "iosStoreScreenshotsOff"
+            kotlin.srcDir("src/$seedSources/kotlin")
+            if (includesStoreScreenshots) {
+                dependencies {
+                    // Why: the App Store captures' seed runs on a DataStore of its own.
+                    implementation(projects.core.provider.dataStore)
+                    // Why: and signed out, on a Supabase session kept in memory.
+                    implementation(project.dependencies.platform(libs.supabase.bom))
+                    implementation(libs.supabase.auth)
+                }
+            }
         }
 
         appleMain.dependencies {
@@ -309,12 +327,6 @@ kotlin {
             implementation(projects.shared.testing)
         }
     }
-}
-
-// Exposes the generated resources accessor so platform application modules
-// (e.g. desktopApp) can reference shared strings and drawables.
-compose.resources {
-    publicResClass = true
 }
 
 configureKotlinJvmTarget()

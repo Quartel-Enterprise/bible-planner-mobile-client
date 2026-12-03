@@ -16,7 +16,8 @@ internal abstract class DayScreenshots(
         // Why: the screen renders without the app's window insets, so the frame reserves the status bar's height.
         style = ScreenshotStyle(edgeToEdge = false),
     ) {
-    // Keep in sync with the App Store copy in :feature:day (androidHostTest DayScreenshots): the two listings show the same slot.
+    // Keep in sync with the App Store art's scripts/store-screenshots/listing-art/copy.tsv: the two listings show
+    // the same slot.
     private val bannerCopy = mapOf(
         "en-US" to (
             "Tick off today's reading, chapter by chapter" to

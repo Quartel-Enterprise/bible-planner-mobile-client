@@ -31,6 +31,7 @@ import com.quare.bibleplanner.notification.IosBibleVersionDownloadNotifier
 import com.quare.bibleplanner.notification.IosDownloadLiveActivity
 import com.quare.bibleplanner.review.AppleReviewRequester
 import com.quare.bibleplanner.review.createAppleReviewModule
+import com.quare.bibleplanner.storescreenshots.createStoreScreenshotsModules
 import com.quare.bibleplanner.worker.IosBibleVersionDownloaderFacade
 import com.quare.bibleplanner.worker.IosDownloadBackgroundTask
 import kotlinx.coroutines.CoroutineScope
@@ -85,7 +86,7 @@ fun initializeKoinForIos(
                     singleOf(::IosDownloadBackgroundTask)
                     singleOf(::IosBibleVersionDownloaderFacade).bind<BibleVersionDownloaderFacade>()
                 },
-            ),
+            ) + createStoreScreenshotsModules(),
         )
         KoinPlatform.getKoin().get<IosBibleVersionDownloaderFacade>().startResumingInterruptedDownloads()
         configureRevenueCat(isDebug = Platform.isDebugBinary)
