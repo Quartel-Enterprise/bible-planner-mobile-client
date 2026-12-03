@@ -145,10 +145,6 @@ kotlin {
                     // the reader's verses and the study (StoreScreenshotsServer), as the end-to-end tests' does.
                     implementation(project.dependencies.platform(libs.supabase.bom))
                     implementation(libs.supabase.auth)
-                    implementation(libs.supabase.functions)
-                    implementation(libs.supabase.postgrest)
-                    implementation(libs.supabase.realtime)
-                    implementation(libs.supabase.storage)
                     implementation(libs.ktor.client.mock)
                     implementation(libs.kotlinx.serialization.json)
                     implementation(projects.core.provider.supabase.testing)

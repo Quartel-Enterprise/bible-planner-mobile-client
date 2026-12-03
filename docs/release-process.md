@@ -22,10 +22,12 @@ flowchart TD
     G -->|rejected| X([Run stops — nothing built])
     G -->|approved| D1[android-build<br/>AAB]
     G -->|approved| E1[ios-build<br/>IPA]
+    G -->|approved| V[ios-prepare-version<br/>editable App Store version]
     D1 --> D2[android-upload<br/>Google Play]
     D2 --> D3[android-screenshots<br/>render + one upload per locale]
     E1 --> E2[ios-upload<br/>binary to App Store Connect]
     E2 --> E3[ios-submit<br/>listing + review submission]
+    V -.->|never blocks| E3
     D2 --> F[finalize]
     E3 --> F
     F --> F1[Create release/X.Y.Z branch + version bump]
@@ -41,6 +43,7 @@ flowchart TD
 | `android-screenshots` | ubuntu | yes | Calls the `store screenshots` workflow: one job renders the Play screenshots, then one job per locale uploads them |
 | `ios-build` | macOS | yes | Builds the signed IPA and saves it as a build artifact |
 | `ios-upload` | macOS | yes | Uploads the IPA to App Store Connect — the binary only |
+| `ios-prepare-version` | ubuntu | yes | Creates the editable App Store version next to `ios-build`, so App Store Connect has copied the previous version's screenshots into it long before `ios-submit`. Non-blocking |
 | `ios-submit` | macOS | yes | Updates the App Store listing and submits the uploaded build for review |
 | `finalize` | ubuntu | no | Branch + version bump, merge-back PR, GitHub Release |
 
@@ -230,8 +233,12 @@ non-blocking, so a failure never holds the binary.
 The App Store's are not part of the release: they are captured from the SwiftUI app on a Mac's
 simulator, looked at, and uploaded by hand with `fastlane ios upload_screenshots` while the version
 is editable (see [Store listing screenshots](store-listing-screenshots.md#how-they-reach-the-stores)).
-App Store Connect copies the previous version's screenshots onto a new version, so `ios-submit`
-submits with those when nobody uploaded new ones.
+`ios-prepare-version` creates the version right after the gate, and App Store Connect copies the
+previous version's screenshots onto it, so `ios-submit` submits with those when nobody uploaded new
+ones. To upload new ones, do it before `ios-submit` runs, or release with `submit_ios_for_review`
+off. The `submit` lane leaves the build unsubmitted when a locale has no screenshots at all, which
+Apple would refuse to review: upload that locale's, then submit from App Store Connect or re-run
+`ios-submit`.
 
 Play's uploads are one job per locale, run one after the other: each locale goes up on its own, so
 a locale the store refused is the only one a retry sends again, and the ones already uploaded stay

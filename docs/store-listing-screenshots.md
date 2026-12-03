@@ -122,8 +122,9 @@ SKIP_IOS_CAPTURES=true ./scripts/store-screenshots/listing-art/frame-app-store.s
      from its start, so real data can't make it show 14 at week 16: it shows 108. Genesis 1-3 (week 1, day 1) gets
      the day shot's note in each language (`StoreScreenshotsSample`).
    - **A fake Supabase.** The seed's Koin module swaps the `SupabaseClient` for one whose Ktor engine is a
-     `MockEngine` (`StoreScreenshotsServer`), as the E2E app's `FakeSupabaseServer` does: it serves the Bible
-     version's files from Storage, Genesis 1:1-12 in the language (`StoreScreenshotsBible`), and answers
+     `MockEngine` (`StoreScreenshotsServer`), as the E2E app's `FakeSupabaseServer` does, with the same fake Storage
+     and client (`FakeBibleStorage`, `createFakeSupabaseClient` in `:core:provider:supabase:testing`): it serves the
+     Bible versions' chapter files, Genesis 1:1-12 in the language (`StoreScreenshotsBible`), and answers
      `get-day-study` with a finished study over SSE (`StoreScreenshotsStudy`). Everything else is refused, so
      nothing reaches a real server.
    - **The reader, the study and the chat.** For the reader the seed downloads the version through
@@ -308,11 +309,13 @@ details, and the chapter with its verses highlighted:
   visibly, and never holds the binary. Betas, test tracks and drafts skip it.
 - **The App Store's are uploaded by hand, from a Mac.** Their captures need the simulator and a
   look before they go anywhere, so the release no longer renders them: App Store Connect copies the
-  previous version's screenshots onto a new version, and `ios-submit` submits with those. To
-  refresh them, while the version is editable (before the release submits it, or with
-  `submit_ios_for_review` off): `APP_VERSION=X.Y.Z fastlane ios prepare_version`, then
+  previous version's screenshots onto a new version, which the release creates right after its
+  gate (`ios-prepare-version`), and `ios-submit` submits with those. To refresh them, while the
+  version is editable (before the release submits it, or with `submit_ios_for_review` off):
+  `APP_VERSION=X.Y.Z fastlane ios prepare_version` if the release hasn't created it yet, then
   `APP_VERSION=X.Y.Z fastlane ios upload_screenshots`, which captures, draws, stages and uploads
-  every locale, then tidies the shelves. A submitted version's screenshots are locked.
+  every locale, then tidies the shelves. A submitted version's screenshots are locked, and the
+  `submit` lane leaves the build unsubmitted while a locale has none at all.
 - **Rendering and uploading can be separate.** Play's workflow renders on one job and uploads on
   others, with the images handed over as the `store-screenshots` artifact: the render is the slow
   half and the store's API the one that fails, so retrying a failed upload sends the images that
@@ -348,15 +351,16 @@ details, and the chapter with its verses highlighted:
   In 2.13.0 the first upload created the version and deleted en-US while the copy was still
   running: each en-US shelf kept a stray copy, App Store Connect refused to reorder those shelves,
   and since `deliver` reorders every locale's shelves at the end of each upload, all four locales'
-  uploads failed though every screenshot had landed. `fastlane ios prepare_version` first, so the
-  copy is over long before the first upload. Should a stray still get through, the upload carries on
+  uploads failed though every screenshot had landed. So the release's `ios-prepare-version` runs
+  `fastlane ios prepare_version` right after the gate, and the copy is over long before the first
+  upload; run it by hand first when the release hasn't. Should a stray still get through, the upload carries on
   past `deliver`'s refused sort, and `finish_screenshots` removes it and sorts, provided it sits
   behind the new screenshot.
 - **"Screenshot Set Already Exists!" is retried in place.** `deliver` deletes a locale's
   screenshots before it uploads, and App Store Connect can still hold a deleted screenshot set when
   `deliver` recreates it. The iOS lane waits 30 seconds and runs the upload again, up to three
   attempts. If the race outlasts them, the lane names the locale left empty: upload it again
-  with `locale:<code>` before the version is submitted.
+  with `locale:<code>`. Until then the `submit` lane won't submit the build.
 
 The Play service account needs the **Manage store presence** permission for listing uploads;
 release permissions alone let AAB uploads through while screenshot validation fails with "the

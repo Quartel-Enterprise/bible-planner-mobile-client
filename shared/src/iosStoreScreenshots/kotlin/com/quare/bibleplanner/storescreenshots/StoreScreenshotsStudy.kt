@@ -9,7 +9,7 @@ import kotlinx.serialization.json.put
 
 /*
  * Why: the study of Genesis 1-3 the seed's fake get-day-study function answers with (StoreScreenshotsServer), in the
- * shape the function's complete event carries. The words are the Compose study fixture's, written by hand rather than
+ * shape the function's complete event carries. The words are the Play study shots' sample data, written by hand rather than
  * captured from the model, which the team accepted for the store listing as representative.
  */
 internal object StoreScreenshotsStudy {
@@ -19,12 +19,30 @@ internal object StoreScreenshotsStudy {
     private const val CACHE_TOKEN = "store-screenshots"
 
     fun createResponse(language: Language): JsonObject = buildJsonObject {
-        put("content", createContent(language))
-        put("model", MODEL)
-        put("prompt_version", PROMPT_VERSION)
-        put("updated_at", UPDATED_AT)
-        put("is_pro", true)
-        put("client_cache_token", CACHE_TOKEN)
+        put(
+            key = "content",
+            element = createContent(language),
+        )
+        put(
+            key = "model",
+            value = MODEL,
+        )
+        put(
+            key = "prompt_version",
+            value = PROMPT_VERSION,
+        )
+        put(
+            key = "updated_at",
+            value = UPDATED_AT,
+        )
+        put(
+            key = "is_pro",
+            value = true,
+        )
+        put(
+            key = "client_cache_token",
+            value = CACHE_TOKEN,
+        )
     }
 
     private fun createContent(language: Language): JsonObject = when (language) {
@@ -185,37 +203,58 @@ internal object StoreScreenshotsStudy {
         facts: List<Pair<String, String>>,
         questions: List<Pair<String, String>>,
     ): JsonObject = buildJsonObject {
-        put("passageLabel", passageLabel)
-        put("overview", overview)
         put(
-            "chapterSummaries",
-            buildJsonArray {
+            key = "passageLabel",
+            value = passageLabel,
+        )
+        put(
+            key = "overview",
+            value = overview,
+        )
+        put(
+            key = "chapterSummaries",
+            element = buildJsonArray {
                 chapterSummaries.forEach { (title, body) ->
                     add(
                         buildJsonObject {
-                            put("title", title)
-                            put("body", body)
+                            put(
+                                key = "title",
+                                value = title,
+                            )
+                            put(
+                                key = "body",
+                                value = body,
+                            )
                         },
                     )
                 }
             },
         )
         put(
-            "takeaways",
-            buildJsonArray { takeaways.forEach { takeaway -> add(JsonPrimitive(takeaway)) } },
+            key = "takeaways",
+            element = buildJsonArray { takeaways.forEach { takeaway -> add(JsonPrimitive(takeaway)) } },
         )
         put(
-            "context",
-            buildJsonObject {
-                put("body", contextBody)
+            key = "context",
+            element = buildJsonObject {
                 put(
-                    "facts",
-                    buildJsonArray {
+                    key = "body",
+                    value = contextBody,
+                )
+                put(
+                    key = "facts",
+                    element = buildJsonArray {
                         facts.forEach { (label, value) ->
                             add(
                                 buildJsonObject {
-                                    put("label", label)
-                                    put("value", value)
+                                    put(
+                                        key = "label",
+                                        value = label,
+                                    )
+                                    put(
+                                        key = "value",
+                                        value = value,
+                                    )
                                 },
                             )
                         }
@@ -224,13 +263,19 @@ internal object StoreScreenshotsStudy {
             },
         )
         put(
-            "commonQuestions",
-            buildJsonArray {
+            key = "commonQuestions",
+            element = buildJsonArray {
                 questions.forEach { (question, answer) ->
                     add(
                         buildJsonObject {
-                            put("question", question)
-                            put("answer", answer)
+                            put(
+                                key = "question",
+                                value = question,
+                            )
+                            put(
+                                key = "answer",
+                                value = answer,
+                            )
                         },
                     )
                 }

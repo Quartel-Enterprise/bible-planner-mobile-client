@@ -471,8 +471,8 @@ platform :ios do
       skip_screenshots: true,
       submit_for_review: false,
       run_precheck_before_submit: false,
-      # The App Store version belongs to the listing, which the `submit` lane (or a hand-run
-      # prepare_version) creates. A binary needs no version to land in TestFlight.
+      # The App Store version belongs to the listing, which the release creates early with
+      # prepare_version (or the `submit` lane does). A binary needs no version to land in TestFlight.
       skip_app_version_update: true,
       force: true,
       precheck_include_in_app_purchases: false,
@@ -510,6 +510,18 @@ platform :ios do
     submit = submit_requested && has_release_notes
     if submit_requested && !has_release_notes
       UI.important("No release notes staged — leaving the build without submitting it for review.")
+    end
+
+    # The App Store's screenshots are uploaded by hand (docs/store-listing-screenshots.md), and an
+    # upload that failed partway can leave a locale with none at all, which Apple refuses to review
+    # with a bare "is not in valid state". Such a build is left unsubmitted instead: upload that
+    # locale's screenshots, then submit it from App Store Connect or run the release's ios-submit again.
+    if submit
+      incomplete = locales_missing_app_store_screenshots(app_store_listing_locales, when_no_version: [])
+      if incomplete.any?
+        UI.important("No App Store screenshots for #{incomplete.join(', ')} — leaving the build without submitting it for review.")
+        submit = false
+      end
     end
 
     # The `upload` lane already sent the binary, so the IPA restored into build/ios/ is only read
@@ -782,8 +794,8 @@ def app_store_shelves(version)
 end
 
 # What comes after the last screenshot upload: the version is tidied up, and checked for a locale
-# left with no screenshots at all. The check runs even when the tidy-up fails, since it is what
-# keeps the `submit` lane's job from a submission Apple would reject.
+# left with no screenshots at all. The check runs even when the tidy-up fails, since such a locale
+# is what the `submit` lane would then leave unsubmitted.
 def finish_app_store_screenshots
   tidy_app_store_screenshots
 ensure
@@ -879,11 +891,13 @@ def tidy_app_store_screenshots
   UI.user_error!("App Store Connect refused to tidy #{refused.join(', ')} up") if refused.any?
 end
 
-# The locales among `locales` whose editable App Store version has no screenshot at all right now.
-def locales_missing_app_store_screenshots(locales)
+# The locales among `locales` whose editable App Store version has no screenshot at all right now,
+# or `when_no_version` when there is no editable version yet: then every locale has none, but
+# creating the version copies the previous one's over.
+def locales_missing_app_store_screenshots(locales, when_no_version: locales)
   app = Spaceship::ConnectAPI::App.find(APP_BUNDLE_ID)
   version = app.get_edit_app_store_version
-  return locales if version.nil?
+  return when_no_version if version.nil?
 
   present = app_store_shelves(version).select do |_, sets|
     sets.any? { |set| set.app_screenshots.any? }
@@ -892,17 +906,12 @@ def locales_missing_app_store_screenshots(locales)
   locales - present
 end
 
-# Names the locales left with no screenshots at all, and writes screenshots_complete=true/false to
-# $GITHUB_OUTPUT when run in CI. Never raises: this is a diagnostic on top of upload_screenshots,
-# not something that should mask whatever error the caller is already handling.
+# Names the locales left with no screenshots at all, which the `submit` lane then won't submit.
+# Never raises: this is a diagnostic on top of upload_screenshots, not something that should mask
+# whatever error the caller is already handling.
 def report_app_store_screenshots_completeness(locales)
   incomplete = locales_missing_app_store_screenshots(locales)
   UI.error("No App Store screenshots for: #{incomplete.join(', ')}") if incomplete.any?
-
-  output_path = ENV["GITHUB_OUTPUT"]
-  return unless output_path
-
-  File.open(output_path, "a") { |f| f.puts("screenshots_complete=#{incomplete.empty?}") }
 rescue => e
   UI.error("Could not verify App Store screenshot completeness: #{e.message}")
 end

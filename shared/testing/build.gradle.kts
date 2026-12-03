@@ -21,6 +21,7 @@ kotlin {
             implementation(projects.core.provider.dataStore)
 
             implementation(libs.ktor.client.mock)
+            implementation(projects.core.provider.supabase.testing)
             implementation(project.dependencies.platform(libs.supabase.bom))
             implementation(libs.supabase.auth)
             implementation(libs.supabase.functions)

@@ -336,6 +336,42 @@ jobs:
   # fails is retried without sending the build again — which App Store Connect refuses for a build
   # number it already holds. The lane checks for the build first, so re-running this job after the
   # binary landed is harmless too.
+  # Creating the App Store version makes App Store Connect copy the previous version's screenshots
+  # into it, and deliver touching a shelf mid-copy leaves strays it then can't sort (2.13.0).
+  # Created right after the gate, next to ios-build, the copy is over long before ios-submit, and the
+  # version is editable for the screenshots uploaded by hand from a Mac (docs/store-listing-screenshots.md)
+  # until then. A beta goes to TestFlight without a version. Should this fail, ios-submit creates the
+  # version as before.
+  ios-prepare-version:
+    name: iOS — create the App Store version
+    needs: [plan]
+    if: ${{ !inputs.prerelease && (inputs.platforms == 'all' || inputs.platforms == 'ios') }}
+    runs-on: ubuntu-latest
+    environment: Production
+    continue-on-error: true
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
+      - name: Install fastlane
+        run: gem install fastlane --no-document
+
+      - name: Create the App Store version
+        run: fastlane ios prepare_version
+        env:
+          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          APP_STORE_CONNECT_API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY_P8: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
+          APP_VERSION: ${{ needs.plan.outputs.version }}
+
   ios-upload:
     name: iOS — upload to App Store Connect
     needs: [plan, ios-build]
@@ -374,10 +410,12 @@ jobs:
           APP_STORE_CONNECT_API_KEY_P8: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
 
   # Updates the listing and sends the uploaded build for review, with the screenshots the version
-  # already has. The binary having landed is the one thing it requires.
+  # already has; the lane leaves the build unsubmitted when a locale has none at all. It waits on
+  # ios-prepare-version only to come after it: !cancelled() lets it run when that failed or, on a
+  # beta, never ran, and the binary having landed is the one thing it requires.
   ios-submit:
     name: iOS — update the listing and submit for review
-    needs: [plan, ios-upload]
+    needs: [plan, ios-prepare-version, ios-upload]
     if: ${{ !cancelled() && needs.ios-upload.result == 'success' }}
     runs-on: macos-latest
     environment: Production

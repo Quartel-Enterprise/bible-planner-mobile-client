@@ -19,18 +19,13 @@ import com.quare.bibleplanner.core.provider.billing.domain.usecase.ObserveInstag
 import com.quare.bibleplanner.core.provider.billing.domain.usecase.ObserveStoreSubscriptionStatus
 import com.quare.bibleplanner.core.provider.billing.domain.usecase.TrackCustomPaywallImpression
 import com.quare.bibleplanner.core.provider.crashlytics.domain.service.CrashReporter
+import com.quare.bibleplanner.core.provider.supabase.testing.createFakeSupabaseClient
 import com.quare.bibleplanner.core.remoteconfig.domain.service.RemoteConfigDataSource
 import com.quare.bibleplanner.feature.bibleversion.domain.InProcessBibleVersionDownloader
 import com.quare.bibleplanner.feature.bibleversion.domain.InProcessBibleVersionDownloaderFacade
 import io.github.jan.supabase.SupabaseClient
-import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.MemorySessionManager
 import io.github.jan.supabase.auth.SessionManager
-import io.github.jan.supabase.createSupabaseClient
-import io.github.jan.supabase.functions.Functions
-import io.github.jan.supabase.postgrest.Postgrest
-import io.github.jan.supabase.realtime.Realtime
-import io.github.jan.supabase.storage.Storage
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.mock.MockEngine
@@ -59,20 +54,12 @@ internal fun e2eKoinModule(
 
     single<SessionManager> { MemorySessionManager() }
     single<SupabaseClient> {
-        createSupabaseClient(
+        createFakeSupabaseClient(
             supabaseUrl = SUPABASE_URL,
             supabaseKey = SUPABASE_KEY,
-        ) {
-            httpEngine = supabaseEngine
-            install(Auth) {
-                sessionManager = get()
-                enableLifecycleCallbacks = false
-            }
-            install(Storage)
-            install(Postgrest)
-            install(Functions)
-            install(Realtime)
-        }
+            engine = supabaseEngine,
+            sessionManager = get(),
+        )
     }
     single<HttpClient> {
         HttpClient(MockEngine { respondError(HttpStatusCode.NotFound) })

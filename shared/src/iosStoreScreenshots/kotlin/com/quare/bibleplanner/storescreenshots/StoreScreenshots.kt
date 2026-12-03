@@ -11,16 +11,11 @@ import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.provider.analytics.SilentAnalyticsService
 import com.quare.bibleplanner.core.provider.analytics.domain.service.AnalyticsService
 import com.quare.bibleplanner.core.provider.room.db.AppDatabase
+import com.quare.bibleplanner.core.provider.supabase.testing.createFakeSupabaseClient
 import com.quare.bibleplanner.core.studyunlock.domain.usecase.GatherAdsConsentIfEnabled
 import io.github.jan.supabase.SupabaseClient
-import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.MemorySessionManager
 import io.github.jan.supabase.auth.SessionManager
-import io.github.jan.supabase.createSupabaseClient
-import io.github.jan.supabase.functions.Functions
-import io.github.jan.supabase.postgrest.Postgrest
-import io.github.jan.supabase.realtime.Realtime
-import io.github.jan.supabase.storage.Storage
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -80,20 +75,12 @@ object StoreScreenshots {
                 // Why: signed out on every launch, so a simulator signed in to a real account never syncs the seed.
                 single<SessionManager> { MemorySessionManager() }
                 single<SupabaseClient> {
-                    createSupabaseClient(
+                    createFakeSupabaseClient(
                         supabaseUrl = SUPABASE_URL,
                         supabaseKey = SUPABASE_KEY,
-                    ) {
-                        httpEngine = StoreScreenshotsServer(getSampleLanguage(run.languageTag)).createEngine()
-                        install(Auth) {
-                            sessionManager = get()
-                            enableLifecycleCallbacks = false
-                        }
-                        install(Storage)
-                        install(Postgrest)
-                        install(Functions)
-                        install(Realtime)
-                    }
+                        engine = StoreScreenshotsServer(getSampleLanguage(run.languageTag)).createEngine(),
+                        sessionManager = get(),
+                    )
                 }
                 single<RoomDatabase.Builder<AppDatabase>> {
                     Room

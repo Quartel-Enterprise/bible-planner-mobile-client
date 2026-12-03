@@ -82,12 +82,14 @@ final class StoreScreenshotsUITests: XCTestCase {
             booksTab.tap()
         case "context", "questions":
             // The study's tabs are Summary, Context and Questions. The seeded study opens by itself once it loads.
-            let studyTabs = app.segmentedControls.firstMatch
+            // Found by their identifier (DayStudyView), so the iPad's other pane, the plan's own picker included,
+            // can't answer instead.
+            let studyTabs = app.segmentedControls["dayStudyTabs"]
             XCTAssertTrue(studyTabs.waitForExistence(timeout: 30), "No study tabs for \(capture)")
             studyTabs.buttons.element(boundBy: tab == "context" ? 1 : 2).tap()
             if tab == "questions" {
-                // The first question's card, open so the tab shows an answer: the first button the tab's list holds.
-                let firstQuestion = app.scrollViews.firstMatch.buttons.firstMatch
+                // The first question's card, open so the tab shows an answer.
+                let firstQuestion = app.buttons["dayStudyQuestion-0"]
                 XCTAssertTrue(firstQuestion.waitForExistence(timeout: 10), "No question to open for \(capture)")
                 firstQuestion.tap()
             }

@@ -1,17 +1,18 @@
 package com.quare.bibleplanner.storescreenshots
 
+import com.quare.bibleplanner.core.provider.supabase.testing.FakeStorageBible
 import com.quare.bibleplanner.core.utils.locale.Language
 
 /*
  * Why: the Bible versions the seed's fake Storage serves (StoreScreenshotsServer), one per listing language, named as
  * the Play reader shot names them. The app downloads its versions, so no verse text ships in this repo: Genesis
  * 1:1-12 is transcribed from public-domain translations (World English Bible, Almeida 1911, Reina-Valera 1909), as in
- * the Compose reader fixture, which the team accepted for the store listing. Every other chapter is a stand-in no
+ * the Play reader shot's sample data, which the team accepted for the store listing. Every other chapter is a stand-in no
  * screen shows.
  */
 internal object StoreScreenshotsBible {
-    const val SAMPLE_BOOK_DIRECTORY = "Gn"
-    const val SAMPLE_CHAPTER = 1
+    private const val SAMPLE_BOOK_DIRECTORY = "Gn"
+    private const val SAMPLE_CHAPTER = 1
 
     fun versionIdOf(language: Language): String = when (language) {
         Language.ENGLISH -> "WEB"
@@ -19,21 +20,39 @@ internal object StoreScreenshotsBible {
         Language.SPANISH -> "RVR"
     }
 
-    fun nameOf(versionId: String): String = when (versionId) {
-        "ACF" -> "Almeida Corrigida Fiel"
-        "RVR" -> "Reina-Valera"
-        else -> "World English Bible"
+    val bibles: List<FakeStorageBible> = listOf(
+        FakeStorageBible(
+            id = "WEB",
+            name = "World English Bible",
+            language = "en",
+            country = "US",
+        ),
+        FakeStorageBible(
+            id = "ACF",
+            name = "Almeida Corrigida Fiel",
+            language = "pt",
+            country = "BR",
+        ),
+        FakeStorageBible(
+            id = "RVR",
+            name = "Reina-Valera",
+            language = "es",
+            country = "ES",
+        ),
+    )
+
+    // Why: Genesis 1 in the version's language, and one stand-in verse in every other chapter, which no screen shows.
+    fun versesOf(
+        versionId: String,
+        bookDirectory: String,
+        chapter: Int,
+    ): List<String> = if (bookDirectory == SAMPLE_BOOK_DIRECTORY && chapter == SAMPLE_CHAPTER) {
+        sampleVersesOf(versionId)
+    } else {
+        listOf("$bookDirectory $chapter:1")
     }
 
-    fun localeOf(versionId: String): Pair<String, String> = when (versionId) {
-        "ACF" -> "pt" to "BR"
-        "RVR" -> "es" to "ES"
-        else -> "en" to "US"
-    }
-
-    val versionIds: List<String> = Language.entries.map(::versionIdOf)
-
-    fun sampleVersesOf(versionId: String): List<String> = when (versionId) {
+    private fun sampleVersesOf(versionId: String): List<String> = when (versionId) {
         "ACF" -> portugueseVerses
         "RVR" -> spanishVerses
         else -> englishVerses
