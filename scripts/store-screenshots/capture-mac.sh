@@ -69,22 +69,38 @@ quit_app() {
 # captures end, whatever they stopped on, with the app quit first so it can't write them again after.
 save_defaults() {
     mkdir -p "$WORK"
-    if defaults read "$BUNDLE_ID" > /dev/null 2>&1 && defaults export "$BUNDLE_ID" "$SAVED_DEFAULTS"; then
+    # Why: an earlier run left it there when it couldn't import it back, and this run would overwrite or remove it.
+    if [ -e "$SAVED_DEFAULTS" ]; then
+        echo "❌ $SAVED_DEFAULTS holds the app's defaults an earlier run couldn't put back: import them" \
+            "(defaults import $BUNDLE_ID $SAVED_DEFAULTS) or remove the file, then run this again"
+        exit 1
+    fi
+    if ! defaults read "$BUNDLE_ID" > /dev/null 2>&1; then
+        had_defaults=false
+    elif defaults export "$BUNDLE_ID" "$SAVED_DEFAULTS"; then
         had_defaults=true
     else
-        had_defaults=false
+        # Why: carrying on would wipe the app's defaults at the end with no copy to put back.
+        echo "❌ Couldn't save the app's defaults ($BUNDLE_ID), so the run stops before it changes them"
+        exit 1
     fi
 }
 
 restore_defaults() {
     quit_app
-    if [ "$had_defaults" = true ]; then
-        defaults import "$BUNDLE_ID" "$SAVED_DEFAULTS" && echo "Put the app's own defaults back"
-    else
-        defaults delete "$BUNDLE_ID" 2> /dev/null || true
+    # Why: `defaults import` only adds keys, so the domain is emptied first, or the window frame and AppleLanguages the
+    # captures wrote stay. `defaults read` succeeds on an emptied domain too, so a saved export can hold no keys.
+    defaults delete "$BUNDLE_ID" 2> /dev/null || true
+    if [ "$had_defaults" != true ]; then
         echo "Removed the defaults the captures left: the app had none before"
+    elif defaults import "$BUNDLE_ID" "$SAVED_DEFAULTS"; then
+        rm -f "$SAVED_DEFAULTS"
+        echo "Put the app's own defaults back"
+    else
+        # Why: the domain is already emptied, so the export is the only copy left of the app's own defaults.
+        echo "❌ Couldn't put the app's own defaults back: they are kept in $SAVED_DEFAULTS" \
+            "(defaults import $BUNDLE_ID $SAVED_DEFAULTS)"
     fi
-    rm -f "$SAVED_DEFAULTS"
 }
 
 wanted_locale() {
