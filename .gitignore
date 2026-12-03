@@ -56,6 +56,7 @@ iosApp/exportedNativeBridge/Package.resolved
 fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
+fastlane/screenshots_mac/
 fastlane/test_output
 fastlane/README.md
 # The store listing copy under fastlane/metadata/ is authored and versioned — see

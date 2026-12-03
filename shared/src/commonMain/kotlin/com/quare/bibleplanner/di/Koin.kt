@@ -42,7 +42,8 @@ fun initializeKoin(
 /*
  * Why: the web and the macOS app start the same graph around their own platform modules: Bible versions download in
  * process, with no system notification for them unless the platform brings its notifier (the macOS app posts one when
- * a download ends), and crash reports follow the build type.
+ * a download ends), and crash reports follow the build type. The override modules come last, so they replace any of
+ * these: the App Store captures' seed swaps the database, as on iOS.
  */
 fun initializeInProcessKoin(
     platformModules: List<Module>,
@@ -51,13 +52,14 @@ fun initializeInProcessKoin(
     downloadNotifierModule: Module = module {
         singleOf(::SilentBibleVersionDownloadNotifier).bind<BibleVersionDownloadNotifier>()
     },
+    overrideModules: List<Module> = emptyList(),
 ) {
     initializeKoin(
         platformModules = platformModules + downloadNotifierModule + module {
             single { databaseBuilder() }
             singleOf(::InProcessBibleVersionDownloader)
             singleOf(::InProcessBibleVersionDownloaderFacade).bind<BibleVersionDownloaderFacade>()
-        },
+        } + overrideModules,
     )
     KoinPlatform.getKoin().get<CrashReporter>().configure(isDebug = isDebug)
 }

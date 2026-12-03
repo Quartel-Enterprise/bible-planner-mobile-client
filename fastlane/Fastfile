@@ -15,6 +15,7 @@ require "tmpdir"
 
 APP_BUNDLE_ID    = "com.quare.bibleplanner.BiblePlanner".freeze
 WIDGET_BUNDLE_ID = "com.quare.bibleplanner.BiblePlanner.BibleDownloadWidget".freeze
+MAC_BUNDLE_ID    = "com.quare.bibleplanner.macos".freeze
 ANDROID_PACKAGE  = "com.quare.bibleplanner".freeze
 APPLE_TEAM_ID    = "TTV2A365LG".freeze
 XCODE_PROJECT    = "iosApp/iosApp.xcodeproj".freeze
@@ -628,6 +629,34 @@ platform :ios do
   end
 end
 
+platform :mac do
+  desc "Upload only the Mac App Store listing screenshots — no build, no submission."
+  desc "Captures the Mac app's window and lays the art out first (listing-art/frame-mac.sh), so it runs on a Mac with"
+  desc "a Retina display, by hand. The Mac app is an App Store Connect app of its own (MAC_BUNDLE_ID); APP_VERSION"
+  desc "names its editable version, created if missing."
+  desc "Options: skip_render (true|false) — upload what is already staged under fastlane/screenshots_mac/."
+  lane :upload_screenshots do |options|
+    repo_root = File.expand_path("..")
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch("APP_STORE_CONNECT_API_KEY_ID"),
+      issuer_id: ENV.fetch("APP_STORE_CONNECT_API_ISSUER_ID"),
+      key_content: ENV.fetch("APP_STORE_CONNECT_API_KEY_P8"),
+      is_key_content_base64: true,
+      set_spaceship_token: true,
+    )
+    sh("bash", File.join(repo_root, "scripts/store-screenshots/listing-art/frame-mac.sh")) unless options[:skip_render]
+    upload_app_store_screenshots(
+      api_key,
+      File.join(repo_root, "fastlane/screenshots_mac"),
+      nil,
+      app_identifier: MAC_BUNDLE_ID,
+      platform: "osx",
+    )
+    # The same duplicates and unsorted shelves the iOS upload leaves (tidy_app_store_screenshots).
+    tidy_app_store_screenshots(app_identifier: MAC_BUNDLE_ID, platform: Spaceship::ConnectAPI::Platform::MAC_OS)
+  end
+end
+
 # Both stores replace the listing's screenshots with what is staged, so uploading from an empty
 # folder — an artifact that did not download, a generator that rendered nothing — would wipe the
 # listing instead of failing. Stops before anything reaches the store.
@@ -755,7 +784,9 @@ end
 # (`prepare_version`), and the copy is long over when the first upload starts. Should a copy still
 # get through, the refusal no longer fails an upload that landed: tidy_app_store_screenshots removes
 # the copies and sorts the shelves after the last locale.
-def upload_app_store_screenshots(api_key, screenshots_path, locale)
+#
+# The Mac app's go up the same way, under its own app_identifier with deliver's `osx` platform.
+def upload_app_store_screenshots(api_key, screenshots_path, locale, app_identifier: APP_BUNDLE_ID, platform: "ios")
   with_locale_only(screenshots_path, locale) do |path|
     ensure_screenshots_staged(File.join(path, "*", "*.png"))
 
@@ -763,7 +794,8 @@ def upload_app_store_screenshots(api_key, screenshots_path, locale)
       retrying_on(SCREENSHOT_SET_RACE_MESSAGE, attempts: SCREENSHOT_SET_RACE_ATTEMPTS, wait_seconds: SCREENSHOT_SET_RACE_WAIT_SECONDS) do
         upload_to_app_store(
           api_key: api_key,
-          app_identifier: APP_BUNDLE_ID,
+          app_identifier: app_identifier,
+          platform: platform,
           # Names the version so deliver creates it when the screenshots arrive ahead of the binary;
           # unset, deliver falls back to the latest editable version.
           app_version: ENV["APP_VERSION"],
@@ -849,11 +881,11 @@ end
 # shelf just rid of one is reordered up to SCREENSHOT_REORDER_ATTEMPTS times. A shelf it refuses to
 # tidy up doesn't stop the others; the error is raised once every shelf was tried. Idempotent: a
 # clean version is a no-op.
-def tidy_app_store_screenshots
+def tidy_app_store_screenshots(app_identifier: APP_BUNDLE_ID, platform: Spaceship::ConnectAPI::Platform::IOS)
   require "naturally"
 
-  app = Spaceship::ConnectAPI::App.find(APP_BUNDLE_ID)
-  version = app.get_edit_app_store_version
+  app = Spaceship::ConnectAPI::App.find(app_identifier)
+  version = app.get_edit_app_store_version(platform: platform)
   UI.user_error!("No editable App Store version to tidy screenshots up on") if version.nil?
 
   removed = 0

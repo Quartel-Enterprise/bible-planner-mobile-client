@@ -134,8 +134,9 @@ kotlin {
             implementation(libs.androidx.sqlite.framework)
         }
 
-        iosMain {
-            val seedSources = if (includesStoreScreenshots) "iosStoreScreenshots" else "iosStoreScreenshotsOff"
+        // Why: the iOS and the macOS app both start the captures' seed, see docs/store-listing-screenshots.md.
+        appleMain {
+            val seedSources = if (includesStoreScreenshots) "appleStoreScreenshots" else "appleStoreScreenshotsOff"
             kotlin.srcDir("src/$seedSources/kotlin")
             if (includesStoreScreenshots) {
                 dependencies {

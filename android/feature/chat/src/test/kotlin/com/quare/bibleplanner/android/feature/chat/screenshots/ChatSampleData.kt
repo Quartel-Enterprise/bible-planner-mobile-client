@@ -5,7 +5,7 @@ import com.quare.bibleplanner.feature.chat.presentation.model.ChatInputMode
 import com.quare.bibleplanner.feature.chat.presentation.model.ChatMessageUiModel
 import com.quare.bibleplanner.feature.chat.presentation.model.ChatUiState
 
-// The Play shot's exchange. The App Store's SwiftUI capture seeds the same words (shared/src/iosStoreScreenshots,
+// The Play shot's exchange. The App Store's SwiftUI capture seeds the same words (shared/src/appleStoreScreenshots,
 // StoreScreenshotsChat): keep both in sync.
 
 /**
