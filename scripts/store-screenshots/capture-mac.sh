@@ -14,7 +14,8 @@
 #
 # The app takes this Mac's screen for the whole run, about ten seconds per capture: leave the keyboard and mouse alone
 # until it ends. The run stops at the first capture when the window is on a display that isn't Retina, whose captures
-# the art would blur. The app's own language is put back once the run ends.
+# the art would blur. The app's own defaults (its language and window frame, which the captures change) are put back
+# once the run ends, however it ends.
 
 set -euo pipefail
 
@@ -26,6 +27,8 @@ DERIVED_DATA="$WORK/DerivedData-mac"
 LOGS="$WORK/logs"
 APP="$DERIVED_DATA/Build/Products/Debug/BiblePlanner.app"
 APP_OUTPUT="$WORK/mac-app-output.txt"
+BUNDLE_ID="com.quare.bibleplanner.macos"
+SAVED_DEFAULTS="$WORK/mac-app-defaults.plist"
 LOCALES="${STORE_SCREENSHOTS_LOCALES:-}"
 SLOT="mac"
 # How long the app may take to open its window, and how long a screen takes to seed, open and settle after that.
@@ -59,13 +62,27 @@ quit_app() {
     pkill -9 -f "$process" 2> /dev/null || true
 }
 
-# The app's own language comes back once the captures end, whatever they stopped on.
-restore_language() {
-    [ -d "$APP" ] || return 0
+# The app's defaults, which the developer's installed Bible Planner reads too: the seed sets the app's language there
+# (AppleLanguages), and AppKit the window's saved frame. They are kept before the first launch and put back once the
+# captures end, whatever they stopped on, with the app quit first so it can't write them again after.
+save_defaults() {
+    mkdir -p "$WORK"
+    if defaults read "$BUNDLE_ID" > /dev/null 2>&1 && defaults export "$BUNDLE_ID" "$SAVED_DEFAULTS"; then
+        had_defaults=true
+    else
+        had_defaults=false
+    fi
+}
+
+restore_defaults() {
     quit_app
-    open -n "$APP" --args -StoreScreenshotsRestore YES
-    sleep "$SETTLE"
-    quit_app
+    if [ "$had_defaults" = true ]; then
+        defaults import "$BUNDLE_ID" "$SAVED_DEFAULTS" && echo "Put the app's own defaults back"
+    else
+        defaults delete "$BUNDLE_ID" 2> /dev/null || true
+        echo "Removed the defaults the captures left: the app had none before"
+    fi
+    rm -f "$SAVED_DEFAULTS"
 }
 
 wanted_locale() {
@@ -95,7 +112,8 @@ if [ ! -d "$APP" ]; then
 fi
 
 quit_app
-trap restore_language EXIT
+save_defaults
+trap restore_defaults EXIT
 
 captured=0
 while IFS=$'\t' read -r tag apple_language apple_locale _ _; do

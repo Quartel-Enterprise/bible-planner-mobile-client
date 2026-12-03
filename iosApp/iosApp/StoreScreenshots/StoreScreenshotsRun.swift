@@ -33,35 +33,6 @@ struct StoreScreenshotsRun {
     /// takes, plus the title bar above it in the capture. The art draws it on a 2880x1800 canvas.
     static let windowSize = CGSize(width: 1440, height: 900)
 
-    /// The key that keeps the app's own language while a run sets the listing's, and the argument that puts it back.
-    private static let savedLanguagesKey = "StoreScreenshotsSavedLanguages"
-    private static let restoreArgument = "StoreScreenshotsRestore"
-
-    /// The seed sets the app's language, which the Mac keeps in the app's own AppleLanguages, the same defaults the
-    /// developer's installed app reads. So the first launch of a run keeps the app's own list (an empty one for none),
-    /// read from the app's persistent domain and never from the launch's -AppleLanguages argument.
-    static func saveLanguages() {
-        let defaults = UserDefaults.standard
-        guard defaults.object(forKey: savedLanguagesKey) == nil, let domain = Bundle.main.bundleIdentifier else { return }
-        let languages = defaults.persistentDomain(forName: domain)?["AppleLanguages"] as? [String] ?? []
-        defaults.set(languages, forKey: savedLanguagesKey)
-    }
-
-    /// capture-mac.sh's last launch, `-StoreScreenshotsRestore YES`, puts the app's own language back once every
-    /// capture is made.
-    static func restoreLanguagesIfAsked() {
-        let defaults = UserDefaults.standard
-        guard defaults.bool(forKey: restoreArgument), let saved = defaults.stringArray(forKey: savedLanguagesKey) else {
-            return
-        }
-        if saved.isEmpty {
-            defaults.removeObject(forKey: "AppleLanguages")
-        } else {
-            defaults.set(saved, forKey: "AppleLanguages")
-        }
-        defaults.removeObject(forKey: savedLanguagesKey)
-    }
-
     /// A capture's launch asks itself to reopen, as a click on its Dock icon does, when it has no window on screen a
     /// moment after launching: an app `open` starts behind the others gets no window until it is reopened, and the
     /// system refuses to activate an app the person didn't start. A launch that came forward has its window by then,
@@ -94,11 +65,13 @@ struct StoreScreenshotsRun {
     /// window's number goes to the app's output, where capture-mac.sh reads it to photograph that window alone.
     ///
     /// An app launched behind the others may run this before its window is on screen: it tries again a moment later,
-    /// for as long as capture-mac.sh waits, and takes a window not yet on screen only on its last try. The window goes
-    /// to the first Retina screen, since capture-mac.sh refuses a capture that isn't Retina.
+    /// for as long as capture-mac.sh waits, and takes a window not yet on screen from halfway through, so the script
+    /// still has time to photograph it. The window goes to the first Retina screen, since capture-mac.sh refuses a
+    /// capture that isn't Retina.
     static func sizeWindow(attemptsLeft: Int = windowAttempts) {
         guard current != nil else { return }
-        let hiddenWindow = attemptsLeft == 0 ? NSApplication.shared.windows.first(where: \.canBecomeMain) : nil
+        let takesHiddenWindow = attemptsLeft <= windowAttempts / 2
+        let hiddenWindow = takesHiddenWindow ? NSApplication.shared.windows.first(where: \.canBecomeMain) : nil
         guard let window = mainWindow ?? hiddenWindow else {
             if attemptsLeft > 0 {
                 DispatchQueue.main.asyncAfter(deadline: .now() + windowAttemptInterval) {

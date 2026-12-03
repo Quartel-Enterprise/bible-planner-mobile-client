@@ -21,10 +21,7 @@ struct MacApp: App {
         // left off so it sends nothing (docs/store-listing-screenshots.md).
         let storeScreenshotsRun = StoreScreenshotsRun.current
         if let run = storeScreenshotsRun {
-            StoreScreenshotsRun.saveLanguages()
             StoreScreenshots.shared.prepare(languageTag: run.languageTag, isDark: run.isDark, screenCode: run.screenCode)
-        } else {
-            StoreScreenshotsRun.restoreLanguagesIfAsked()
         }
         let firebase = storeScreenshotsRun == nil ? MacApp.configureFirebase() : nil
         #else
