@@ -316,10 +316,11 @@ The SwiftUI root draws the same `AppBackStack` with the same SwiftUI screens, wi
   source of truth (the study beside a day leaves with it); a page with the verse selection panel takes no back
   swipe, since the shared stack would only drop the panel.
 - The main route is a SwiftUI `TabView` (`NativeRootTabsView`) over the tabs' SwiftUI screens, each built the first
-  time its tab shows; a tap goes through `MainScreenViewModel` as in Compose, which tracks it. Inside the `TabView`
-  a `UINavigationController` gets neither the screen's title nor its toolbar, so `SwiftUITabScreen` hosts each tab in
-  a SwiftUI `NavigationStack` under this root, and in `makePageController`'s navigation controller under the Compose
-  root.
+  time its tab shows; a tap goes through `MainScreenViewModel` as in Compose, which tracks it. On the Mac, the tabs
+  sit in the window's sidebar (`.sidebarAdaptable`) instead of segments in the toolbar. Inside the `TabView` a
+  `UINavigationController` gets neither the screen's title nor its toolbar, so on iOS `SwiftUITabScreen` hosts each
+  tab in a SwiftUI `NavigationStack` under this root, and in `makePageController`'s navigation controller under the
+  Compose root.
 - `NativeAppSession` does what `AppRoot` does besides drawing: `AppViewModel` starts the app's content, follows the
   foreground and background, and gives the theme the window follows.
 
@@ -436,7 +437,10 @@ entry that carries its depth, an app pop goes back in history, and the browser's
 the stack (`NavigationPresenter.navigateBack()` and `navigateForward()` return the new size, so a forward the stack
 can't follow is undone). The URL never changes, so a reload starts from the main screen.
 
-The main route shows the main screen's tabs in its header and the selected tab below them: the Plans tab
+The main route shows the main screen's tabs as Blitz Split's home does (`src/app/MainNavigation.tsx`): from 768 pixels
+wide an icon rail on the left, which widens into a sidebar with the app's name from 1024, and on a phone a bottom
+navigation (the snackbar stands on it through `--bottom-bar-height` and centers beside the rail through `--rail-width`,
+which `useElementSizeVariable` sets), with the selected tab beside them: the Plans tab
 (`src/features/reading-plan`, over `ReadingPlanPresenter`) and the Books tab (`src/features/books`, over
 `BooksPresenter`) and the Profile tab (`src/features/profile`, over `ProfilePresenter`) switch with plain state, which
 unmounts the hidden tab (so its presenter is disposed). A day of the plan opens the Day screen (`src/features/day`, over `DayPresenter`), and a book its
