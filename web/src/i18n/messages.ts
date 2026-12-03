@@ -440,6 +440,8 @@ export interface ShareVerseMessages {
 export interface Messages {
   appName: string
   loading: string
+  /** The web's: the accessible name of the main tabs' navigation rail and bottom bar. */
+  mainNavigation: string
   tabs: {
     plans: string
     books: string
@@ -510,12 +512,14 @@ function plural(locale: Locale, one: (count: number) => string, other: (count: n
  * palette is annotations' highlightColorSection), verseNote from VerseNote.strings and addNotesFreeWarning from
  * Pro.strings. shareVerse comes from feature/verse/share's strings.xml, copied from feature/verse/selection_menu's
  * copied_to_clipboard; the background and font names and the hue and lightness labels, which the other UIs leave
- * unlabeled, are the web's, as are the failed text share and card drawing notices.
+ * unlabeled, are the web's, as are the failed text share and card drawing notices, and mainNavigation, which the
+ * other UIs leave unlabeled too.
  */
 export const messages: Record<Locale, Messages> = {
   en: {
     appName: 'Bible Planner',
     loading: 'Loading',
+    mainNavigation: 'Main navigation',
     tabs: { plans: 'Plans', books: 'Books', profile: 'Profile' },
     error: { message: 'Something went wrong. Please try again.', retry: 'Try again' },
     readingPlan: {
@@ -1614,6 +1618,7 @@ export const messages: Record<Locale, Messages> = {
   'pt-BR': {
     appName: 'Planner Bíblico',
     loading: 'Carregando',
+    mainNavigation: 'Navegação principal',
     tabs: { plans: 'Planos', books: 'Livros', profile: 'Perfil' },
     error: { message: 'Algo deu errado. Por favor, tente novamente.', retry: 'Tentar novamente' },
     readingPlan: {
@@ -2722,6 +2727,7 @@ export const messages: Record<Locale, Messages> = {
   es: {
     appName: 'Planner Bíblico',
     loading: 'Cargando',
+    mainNavigation: 'Navegación principal',
     tabs: { plans: 'Planes', books: 'Libros', profile: 'Perfil' },
     error: { message: 'Algo salió mal. Por favor, inténtalo de nuevo.', retry: 'Intentar de nuevo' },
     readingPlan: {
