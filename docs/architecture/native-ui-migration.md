@@ -361,7 +361,10 @@ itself, as Swift does, but a presenter in `:shared`'s `jsMain` (`com.quare.bible
 
 `startBiblePlanner()` starts Koin with the web graph (`initializeKoinForWeb()` in `:shared`'s `webMain`, which the
 Compose web app's `main()` calls too) before any presenter is created, and runs `InitializeAppContent` for the page's
-lifetime, as the Compose root's `AppViewModel` does elsewhere (it fills the books table, among others).
+lifetime, as the Compose root's `AppViewModel` does elsewhere (it fills the books table, among others). It also
+maps the page's visibility (`visibilitychange`) to `AppForegroundStateHolder`, the web's analogue of the lifecycle
+events `AppViewModel` receives, since sync subscribes to Realtime, and pulls the account's data, only in the
+foreground.
 A one-off `UiAction` the web acts on gets its own `observe<Action>(callback)` (`BooksPresenter.observeScrollToTop`),
 which React watches with `useAction`; an action that carries a value hands it to the callback
 (`DayPresenter.observeMessage`).
