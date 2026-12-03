@@ -1,58 +1,33 @@
 package com.quare.bibleplanner.android.feature.read.screenshots
 
+import com.quare.bibleplanner.ui.screenshots.testing.PlayArtCaptures
+import com.quare.bibleplanner.ui.screenshots.testing.PlayArtCase
+import com.quare.bibleplanner.ui.screenshots.testing.PlayArtScreen
 import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_LOCALE
 import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_SUBDIR
 import com.quare.bibleplanner.ui.screenshots.testing.StoreScreenshotBackground
+import com.quare.bibleplanner.ui.screenshots.testing.playArtCases
 import dev.lucianosantos.storescreenshots.FormFactor
 import dev.lucianosantos.storescreenshots.ScreenshotStyle
 import dev.lucianosantos.storescreenshots.StoreScreenshotsTest
 import org.junit.Test
+import org.robolectric.ParameterizedRobolectricTestRunner
 
-/** The Play listing's reader shot, one subclass per form factor. See docs/store-listing-screenshots.md. */
-internal abstract class ReadScreenshots(
-    formFactor: FormFactor,
-) : StoreScreenshotsTest(
-        formFactor = formFactor,
-        // Why: the screen renders without the app's window insets, so the frame reserves the status bar's height.
-        style = ScreenshotStyle(edgeToEdge = false),
-    ) {
-    // Keep in sync with the App Store art's scripts/store-screenshots/listing-art/copy.tsv: the two listings show
-    // the same slot.
-    private val bannerCopy = mapOf(
-        "en-US" to (
-            "Read the chapter right where you are" to
-                "The passage of the day, without leaving the plan behind"
-        ),
-        "pt-BR" to (
-            "Leia o capítulo ali mesmo" to
-                "A passagem do dia, sem sair de perto do plano"
-        ),
-        "es" to (
-            "Lee el capítulo allí mismo" to
-                "El pasaje del día, sin alejarte del plan"
-        ),
-    )
-
-    @Test
-    fun read() = bannerCopy.forEach { (locale, copy) ->
-        val (title, description) = copy
-        screenshot(
-            locales = listOf(locale),
-            title = title,
-            description = description,
-            backgroundColor = StoreScreenshotBackground,
-            fileName = READ_SCREENSHOT,
-        ) {
-            ReadStoreScreenshotContent(locale = locale)
-        }
+/**
+ * The bare reader screen of Google Play's listing art, on each Play device and in each listing language, which
+ * scripts/store-screenshots/listing-art/compose.mjs lays out. See docs/store-listing-screenshots.md.
+ */
+internal class ReadPlayArtCaptures(
+    case: PlayArtCase,
+) : PlayArtCaptures(case) {
+    companion object {
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+        fun cases(): List<Array<Any>> = playArtCases(
+            PlayArtScreen(fileName = READ_SCREENSHOT) { case -> ReadStoreScreenshotContent(locale = case.tag) },
+        )
     }
 }
-
-internal class PhoneReadScreenshots : ReadScreenshots(formFactor = FormFactor.Phone)
-
-internal class Tablet7ReadScreenshots : ReadScreenshots(formFactor = FormFactor.Tablet7)
-
-internal class Tablet10ReadScreenshots : ReadScreenshots(formFactor = FormFactor.Tablet10)
 
 /** The README grid's reader shots. See docs/store-listing-screenshots.md for the variant. */
 internal class ReadmeReadScreenshots :

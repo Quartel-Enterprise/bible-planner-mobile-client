@@ -32,8 +32,8 @@ private const val RECORD_MODE = "record"
 private const val TEST_HEAP = "4g"
 private const val SCREENSHOT_GENERATION_TASK_SUFFIX = "Screenshots"
 
-// Decided from the tasks the build was asked for: collectPlayStoreScreenshots,
-// stagePlayStoreScreenshots, updateReadmeScreenshots and the rest all end the same way.
+// Decided from the tasks the build was asked for: updateReadmeScreenshots and any other generator
+// whose name ends the same way.
 private val Project.isGeneratingScreenshots: Boolean
     get() = gradle.startParameter.taskNames.any { requested ->
         requested.substringAfterLast(':').endsWith(SCREENSHOT_GENERATION_TASK_SUFFIX)

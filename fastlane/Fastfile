@@ -282,7 +282,9 @@ platform :android do
     repo_root = File.expand_path("..")
     metadata_path = File.join(repo_root, "fastlane/metadata/android")
 
-    gradle(task: "stagePlayStoreScreenshots", project_dir: repo_root) unless options[:skip_render]
+    # Robolectric's bare captures, laid out by compose.mjs in a headless Chrome and staged under
+    # fastlane/metadata/android/<locale>/images/ (docs/store-listing-screenshots.md).
+    sh(File.join(repo_root, "scripts/store-screenshots/listing-art/frame-play.sh")) unless options[:skip_render]
 
     with_locale_only(metadata_path, options[:locale]) do |path|
       ensure_screenshots_staged(File.join(path, "*", "images", "*", "*.png"))
