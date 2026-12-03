@@ -15,4 +15,4 @@ dependencies {
     testImplementation(projects.core.provider.platform)
 }
 
-configurePlayStoreScreenshots(screenshotsName = "android_day_study")
+configurePlayStoreScreenshots()

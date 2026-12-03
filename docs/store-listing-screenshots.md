@@ -3,7 +3,7 @@
 The screenshots on the Google Play and App Store listings are **generated, not taken by hand**. Each one is a real
 screen of the app, laid out in the listing art's design: the logo's blue, a title and a line under it, and the device
 with the screen in it, in the listing's three languages (`en-US`, `pt-BR`, `es`). None of the listing images is
-versioned: every run rebuilds them from source. The same generators also produce the [README's grid](#the-readme-grid),
+versioned: every run rebuilds them from source. The same captures also make the [README's opening image](#the-readme-image),
 which *is* committed.
 
 Like Blitz Split's, the art is drawn in two halves:
@@ -138,8 +138,9 @@ SKIP_IOS_CAPTURES=true ./scripts/store-screenshots/listing-art/frame-app-store.s
      thread, which the chat screen then opens.
    - **The screen.** Last, `seedAndOpen` pushes the screen's route: Genesis 1 for the reader, Genesis 1-3 for the
      day, the study and its chat.
-   - **Compiled out of a release.** The seed lives in `shared/src/appleStoreScreenshots`, which only the Xcode Debug
-     build compiles: its `Compile Kotlin Framework` phase passes `-Pbibleplanner.storeScreenshots=true`. Every
+   - **Compiled out of a release.** The seed lives in `shared/src/storeScreenshots` (shared with the
+     [README image](#the-readme-image)'s web capture) and `shared/src/appleStoreScreenshots`, which only the Xcode
+     Debug build compiles: its `Compile Kotlin Framework` phase passes `-Pbibleplanner.storeScreenshots=true`. Every
      other build compiles the no-op twin in `appleStoreScreenshotsOff`.
 3. **The slots.** `capture-ios.sh` builds the UI tests once (`build-for-testing`), then runs them
    (`test-without-building`) on one simulator per slot, "Store screenshots <slot>", made once on the newest iOS
@@ -164,7 +165,8 @@ the seed has only Genesis 1:1-12, the test taps the study's segments by position
 ## Mac captures
 
 The Mac App Store shots are the Mac app's window, launched with the iOS app's seed: the seed lives in `appleMain`
-(`shared/src/appleStoreScreenshots`), and the Mac app's Debug framework compiles it too.
+(`shared/src/storeScreenshots` and `shared/src/appleStoreScreenshots`), and the Mac app's Debug framework compiles it
+too.
 
 ```bash
 ./scripts/store-screenshots/capture-mac.sh                              # every language, needs a Mac
@@ -200,14 +202,13 @@ screen photographed before it loaded, and the two-pane layouts a 1440-point wind
 
 ## Play captures of a native screen
 
-Every Play capture draws its native screen in its Android module's unit tests, with no frame and no words, next to
-its README shots:
+Every Play capture draws its native screen in its Android module's unit tests, with no frame and no words:
 
 ```
 android/feature/<module>/src/test/kotlin/.../screenshots/
     <Screen>StoreScreenshotContent.kt   # the native screen with its sample data, and the file names
     <Screen>SampleData.kt               # the sample data, when it is long enough for its own file
-    <Screen>Screenshots.kt              # <Screen>PlayArtCaptures, naming its screens, and the README classes
+    <Screen>Screenshots.kt              # <Screen>PlayArtCaptures, naming its screens
 ```
 
 `<Screen>PlayArtCaptures` extends `PlayArtCaptures` from `:ui:screenshots:testing`, a parameterized Robolectric test
@@ -221,7 +222,7 @@ top edge, where the art draws Android's status bar. A screen that takes an `isWi
 true on the 10" tablet only.
 
 The sample data tells the same story as the iOS seed's (`StoreScreenshotsSample`, `StoreScreenshotsBible`,
-`StoreScreenshotsStudy`, `StoreScreenshotsChat` in `shared/src/appleStoreScreenshots`); keep the two in step. The content draws the screen in
+`StoreScreenshotsStudy`, `StoreScreenshotsChat` in `shared/src/storeScreenshots`); keep the two in step. The content draws the screen in
 `android/designsystem`'s `AppTheme` (dark, or the theme the shot asks for) under `ExpressiveTheme`, as the app root
 does. `configurePlayStoreScreenshots(screenshotsName = "android_<module>")` from `build-logic`, at the end of the
 module's `build.gradle.kts`, adds the Robolectric and Compose test versions the shared modules use and hands the
@@ -279,11 +280,12 @@ context shot.
 | The order, a screen in or out of a store | `STORY` in `listing-art/compose.mjs`, the screen's file name and the table above |
 | The look, a device's size or layout | `DEVICES`, `PHONE`, `TABLET` and the page's CSS in `compose.mjs` |
 | A language | a row of `locales.tsv`, its rows of `copy.tsv`, and the app's own translations (`add-translation`) |
-| What an App Store or Mac screen shows | its SwiftUI seed in `shared/src/appleStoreScreenshots` ([SwiftUI captures](#swiftui-captures)) |
+| What an App Store or Mac screen shows | its seed in `shared/src/storeScreenshots` ([SwiftUI captures](#swiftui-captures)) |
 | The Mac window's size | `StoreScreenshotsRun.windowSize`, with `mac` in `DEVICES` |
 | An App Store screen's tab or theme | its row of `scripts/store-screenshots/screens.tsv`, and `StoreScreenshotsUITests` for a new tab |
 | What a Play screen shows | the native module's `<Screen>StoreScreenshotContent` and sample data |
 | A Play device's size or density | `PlayArtDevice` in `:ui:screenshots:testing`, with its canvas in `DEVICES` |
+| The README image's layout, captions or bezels | `scripts/readme-hero/hero.html`, then `READMEHERO_CAPTURES=none ./scripts/readme-hero/generate.sh` |
 
 Things that bite:
 
@@ -298,50 +300,45 @@ Things that bite:
   `:android:feature:day_study`); screens that measure it themselves draw the narrow layout there. The iPad capture is 1024pt wide, so on the App Store those screens show
   their wide layout, as on a real iPad.
 
-## The README grid
+## The README image
 
-The [README](../README.md)'s ten images come out of the native Play generators in `android/feature/*`,
-from the same fixtures, as a second variant, so the README shows the screens the Android app draws:
+The [README](../README.md) opens on one image, `docs/images/readme-hero-{dark,light}.webp`: the plan of the sample
+reading on Android, the iPhone, the Mac and the web, each drawn by its own native UI, side by side, in the theme of
+the reader's GitHub (a `<picture>` with a `prefers-color-scheme: dark` source). It is versioned, since a reader has
+to see the app without running anything, and committing it again is part of a change that moves the plan screen.
 
 ```bash
-./gradlew updateReadmeScreenshots
+./scripts/readme-hero/generate.sh                                   # capture all four, then draw the image (a Mac)
+READMEHERO_CAPTURES=android,web ./scripts/readme-hero/generate.sh   # capture again only those, keep the others
+READMEHERO_CAPTURES=none ./scripts/readme-hero/generate.sh          # draw the image again from the captures
 ```
 
-It rewrites `docs/screenshots/`, which — unlike `store_listings/` — **is versioned**: a reader has
-to see the app without running anything. Committing the result is part of the change that moved the
-screen.
+Each capture is the store screenshots' `01_reading_plan` (dark) and `06_reading_plan_light` (light) in English, as
+they are, into `build/outputs/readme-hero/<platform>-{dark,light}.png`:
 
-What the variant does differently:
+- **Android**: the plan's [Play captures](#play-captures-of-a-native-screen) with `-PreadmeHero`, which narrows them
+  to the English phone (`playArt.devices`). Any machine.
+- **iPhone**: [`capture-ios.sh`](#swiftui-captures) on the 6.7" slot, with `STORE_SCREENSHOTS_SCREENS` naming the two
+  file names and `STORE_SCREENSHOTS_OUTPUT` a folder of its own. Needs a Mac with Xcode.
+- **Mac**: [`capture-mac.sh`](#mac-captures), likewise. It takes the Mac's screen for about half a minute.
+- **Web**: the shared JS library built with `-Pbibleplanner.storeScreenshots=true`, bundled by Vite into
+  `build/readme-hero/web-dist` (never `web/dist`) and served by `vite preview`. `capture-web.mjs` opens it in a
+  headless Chrome with a profile of its own and sets `window.__storeScreenshots` before the page runs, so
+  `web/src/main.tsx` awaits `startStoreScreenshots` (`shared/src/jsStoreScreenshots`) before `startShared`: Koin
+  starts on the seed's overrides (`createStoreScreenshotsModule`, the fake Supabase and clock the Apple captures
+  use) and the seed writes the sample reading into the empty database. Every other build of the library has the
+  `jsStoreScreenshotsOff` twin, which refuses, and a page without the request never calls it. Any machine with Chrome.
 
-- **No banner copy.** `FramedLayout` guards the title and description on `isNotEmpty()`, so the
-  `screenshot()` call simply passes neither and the device takes the whole canvas.
-- **English only.** The file is committed once and read in one language, so there is no locale loop.
-- **One form factor.** The phone frame for the grid; a landscape 10" tablet, through
-  `ScreenshotStyle.mockupFrame` with `MockupOrientation.Landscape`, for the one wide shot.
-- **Written small.** The task scales each PNG down before writing it — 460px wide for the phone
-  shots, 1200px for the landscape one — in halving steps, since a single draw from 1242px leaves
-  hairlines ragged. All ten weigh about 750 KB.
+Then `compose.mjs` fills `hero.html` (the devices' bezels, the browser's bar and the captions) with the captures and
+photographs it at 1280x680, twice that in pixels, as a transparent WebP per theme, so the image sits on GitHub's
+page in either theme. A layout change is a change to `hero.html` alone; `READMEHERO_CAPTURES=none` draws it again. Run
+by hand on a machine that can't make every capture (Linux: Android and the web), `node scripts/readme-hero/compose.mjs
+build/outputs/readme-hero docs/images` leaves out the devices it has no captures for, for a draft; `generate.sh`
+refuses to.
 
-The classes are named `Readme*Screenshots` and sit in the same file as the native Play generators
-for that screen; `README_SCREENSHOTS_SUBDIR` and `README_SCREENSHOTS_LOCALE` (`:ui:screenshots:testing`)
-name their folder and locale. `configurePlayStoreScreenshots` runs them only in a build that asks
-for `updateReadmeScreenshots`, and such a build runs nothing else unless it also asks for a Play
-task, so neither the listings nor CI's `nativeAndroidUnitTests` render the README shots, and the
-README never renders the listings'. Two of the screens have no listing counterpart — the book
-details, and the chapter with its verses highlighted:
-
-| File | Generator | Note |
-|---|---|---|
-| `plan.png`, `plan_light.png` | `reading_plan` | |
-| `day.png` | `day` | |
-| `study.png` | `day_study` | The summary tab only. |
-| `books.png` | `books` | |
-| `book.png`, `wide_book.png` | `book_details` | README-only module: Psalms, half read, synopsis open — 150 chapters is what fills the landscape shot's column. |
-| `reader.png`, `highlights.png` | `read` | `highlights` is the same chapter with `areVersesHighlighted`. |
-| `chat.png` | `chat` | |
-
-`:android:feature:book_details` is therefore in `readmeScreenshotModules` but not in
-`nativePlayScreenshotModules` in the root `build.gradle.kts`; every other native generator feeds both.
+The common seed lives in `shared/src/storeScreenshots` (compiled into `appleMain` and `jsMain` only with the flag),
+`StoreScreenshotsModule.kt` holding the Koin overrides both platforms start with; the Apple-only parts (the run's own
+Room and DataStore folder) stay in `shared/src/appleStoreScreenshots`.
 
 ## How they reach the stores
 

@@ -29,7 +29,14 @@ final class StoreScreenshotsUITests: XCTestCase {
         let locales = try readTable("\(tables)/locales.tsv").filter { row in
             onlyLocales.isEmpty || onlyLocales.contains(row[0])
         }
-        let screens = try readTable("\(tables)/screens.tsv")
+        // The file names asked for (the README's image takes the plan's two), or every screen when empty.
+        let onlyScreens = (environment["STORE_SCREENSHOTS_SCREENS"] ?? "")
+            .split(separator: ",")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+        let screens = try readTable("\(tables)/screens.tsv").filter { row in
+            onlyScreens.isEmpty || onlyScreens.contains(row[2])
+        }
         XCUIDevice.shared.orientation = .portrait
 
         for locale in locales {

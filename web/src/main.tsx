@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 
 import { App } from '@/app/App'
 import { ErrorFallback, RootErrorBoundary } from '@/app/RootErrorBoundary'
-import { startShared } from '@/bridge/shared'
+import { startShared, startStoreScreenshotsIfAsked } from '@/bridge/shared'
 import { I18nProvider } from '@/i18n/I18nProvider'
 import { applyDocumentLocale, detectLocale } from '@/i18n/locale'
 import './index.css'
@@ -24,6 +24,7 @@ const render = (node: ReactNode) => {
 }
 
 try {
+  await startStoreScreenshotsIfAsked()
   startShared()
   render(
     <RootErrorBoundary>

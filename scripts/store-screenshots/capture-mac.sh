@@ -21,7 +21,7 @@ set -euo pipefail
 
 ROOT="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." > /dev/null && pwd)"
 TABLES="$ROOT/scripts/store-screenshots"
-OUTPUT="$ROOT/build/outputs/swiftui-screenshot-captures"
+OUTPUT="${STORE_SCREENSHOTS_OUTPUT:-$ROOT/build/outputs/swiftui-screenshot-captures}"
 WORK="$ROOT/build/store-screenshots"
 DERIVED_DATA="$WORK/DerivedData-mac"
 LOGS="$WORK/logs"
@@ -30,6 +30,8 @@ APP_OUTPUT="$WORK/mac-app-output.txt"
 BUNDLE_ID="com.quare.bibleplanner.macos"
 SAVED_DEFAULTS="$WORK/mac-app-defaults.plist"
 LOCALES="${STORE_SCREENSHOTS_LOCALES:-}"
+# Some screens of screens.tsv by file name (scripts/readme-hero takes the plan's two), or all of them.
+SCREENS="${STORE_SCREENSHOTS_SCREENS:-}"
 SLOT="mac"
 # How long the app may take to open its window, and how long a screen takes to seed, open and settle after that.
 WINDOW_TIMEOUT=30
@@ -124,6 +126,12 @@ while IFS=$'\t' read -r tag apple_language apple_locale _ _; do
     done
     while IFS=$'\t' read -r code module file_name theme tab; do
         [ "$tab" = "-" ] || continue
+        if [ -n "$SCREENS" ]; then
+            case ",${SCREENS// /}," in
+                *",$file_name,"*) ;;
+                *) continue ;;
+            esac
+        fi
         capture="$OUTPUT/$module/$SLOT/$tag/$file_name.png"
         mkdir -p "$(dirname "$capture")"
         : > "$APP_OUTPUT"

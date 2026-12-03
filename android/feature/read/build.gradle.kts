@@ -15,4 +15,4 @@ dependencies {
     implementation(libs.quare.loadable)
 }
 
-configurePlayStoreScreenshots(screenshotsName = "android_read")
+configurePlayStoreScreenshots()

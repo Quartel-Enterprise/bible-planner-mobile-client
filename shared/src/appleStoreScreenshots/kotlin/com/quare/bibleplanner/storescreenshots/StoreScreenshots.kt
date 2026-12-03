@@ -6,16 +6,8 @@ import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.quare.bibleplanner.core.datastore.createCommonDataStore
-import com.quare.bibleplanner.core.date.CurrentTimestampProvider
 import com.quare.bibleplanner.core.model.Navigator
-import com.quare.bibleplanner.core.provider.analytics.SilentAnalyticsService
-import com.quare.bibleplanner.core.provider.analytics.domain.service.AnalyticsService
 import com.quare.bibleplanner.core.provider.room.db.AppDatabase
-import com.quare.bibleplanner.core.provider.supabase.testing.createFakeSupabaseClient
-import com.quare.bibleplanner.core.studyunlock.domain.usecase.GatherAdsConsentIfEnabled
-import io.github.jan.supabase.SupabaseClient
-import io.github.jan.supabase.auth.MemorySessionManager
-import io.github.jan.supabase.auth.SessionManager
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -36,10 +28,9 @@ import platform.Foundation.NSTemporaryDirectory
 object StoreScreenshots {
     private const val DIRECTORY_NAME = "store-screenshots"
     private const val DATABASE_FILE_NAME = "store-screenshots.db"
-    private const val SUPABASE_URL = "https://store-screenshots.supabase.co"
-    private const val SUPABASE_KEY = "store-screenshots-anon-key"
 
     private var run: StoreScreenshotsRun? = null
+    private var directory: String? = null
     private val clock = StoreScreenshotsClock()
 
     /*
@@ -55,8 +46,8 @@ object StoreScreenshots {
             languageTag = languageTag,
             isDark = isDark,
             screen = StoreScreenshotsScreen.fromCode(screenCode),
-            directory = createFreshDirectory(),
         )
+        directory = createFreshDirectory()
     }
 
     // Why: blocks the launch until the reading is there, off the main thread, so no seed step waits on it.
@@ -74,30 +65,21 @@ object StoreScreenshots {
 
     internal fun createModules(): List<Module> {
         val run = run ?: return emptyList()
+        val directory = directory ?: return emptyList()
         return listOf(
+            createStoreScreenshotsModule(
+                run = run,
+                clock = clock,
+            ),
             module {
-                // Why: signed out on every launch, so a device signed in to a real account never syncs the seed.
-                single<SessionManager> { MemorySessionManager() }
-                single<SupabaseClient> {
-                    createFakeSupabaseClient(
-                        supabaseUrl = SUPABASE_URL,
-                        supabaseKey = SUPABASE_KEY,
-                        engine = StoreScreenshotsServer(getSampleLanguage(run.languageTag)).createEngine(),
-                        sessionManager = get(),
-                    )
-                }
                 single<RoomDatabase.Builder<AppDatabase>> {
                     Room
-                        .databaseBuilder<AppDatabase>(name = "${run.directory}/$DATABASE_FILE_NAME")
+                        .databaseBuilder<AppDatabase>(name = "$directory/$DATABASE_FILE_NAME")
                         .setDriver(BundledSQLiteDriver())
                 }
                 single<DataStore<Preferences>> {
-                    createCommonDataStore { fileName -> "${run.directory}/$fileName" }
+                    createCommonDataStore { fileName -> "$directory/$fileName" }
                 }
-                single<CurrentTimestampProvider> { clock }
-                single<AnalyticsService> { SilentAnalyticsService }
-                // Why: the ads consent form would cover the screen being captured.
-                factory<GatherAdsConsentIfEnabled> { GatherAdsConsentIfEnabled {} }
             },
         )
     }

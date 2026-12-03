@@ -9,7 +9,6 @@ buildkonfig = "0.23.0"
 quare-ktlint-rules = "1.2.0"
 google-services = "4.5.0"
 firebase-crashlytics-plugin = "3.0.8"
-store-screenshots = "1.6.1"
 roborazzi = "1.77.0"
 robolectric = "4.17"
 jraska-modules-graph-assert = "2.9.1"
@@ -191,9 +190,6 @@ supabase-functions = { module = "io.github.jan-tennert.supabase:functions-kt" }
 supabase-postgrest = { module = "io.github.jan-tennert.supabase:postgrest-kt" }
 supabase-realtime = { module = "io.github.jan-tennert.supabase:realtime-kt" }
 supabase-storage = { module = "io.github.jan-tennert.supabase:storage-kt" }
-
-# Store screenshots
-storeScreenshots-library = { module = "io.github.lucianosantosdev:storescreenshots-library", version.ref = "store-screenshots" }
 
 # Screenshot tests
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }

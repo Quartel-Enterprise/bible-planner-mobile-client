@@ -18,4 +18,4 @@ dependencies {
     testImplementation(libs.quare.loadable)
 }
 
-configurePlayStoreScreenshots(screenshotsName = "android_day")
+configurePlayStoreScreenshots()

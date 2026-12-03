@@ -1,5 +1,10 @@
 # Bible Planner
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-hero-dark.webp">
+  <img alt="The same reading plan on an Android phone, an iPhone, the Mac app and the web app, each drawn by its own native UI" src="docs/images/readme-hero-light.webp">
+</picture>
+
 A Kotlin Multiplatform application with native UIs (Jetpack Compose on Android, SwiftUI on iOS and
 macOS, React on the web) for planning and tracking your Bible reading progress.
 [Bible Planner](https://www.bibleplanner.app/) helps you stay organized with structured reading
@@ -14,24 +19,6 @@ plans, progress tracking, and a beautiful, customizable interface.
 | Android | iOS and macOS | Web (Windows, Linux and any browser) |
 | -- | -- | -- |
 | [Google Play Store](https://play.google.com/store/apps/details?id=com.quare.bibleplanner&hl=en) | [App Store](https://apps.apple.com/us/app/bible-planner-reading-plans/id6756151777) | [web.bibleplanner.app](https://web.bibleplanner.app) |
-
-## 📱 Screenshots
-
-Every image below is rendered from the Android app's real screens by
-[`./gradlew updateReadmeScreenshots`](docs/store-listing-screenshots.md#the-readme-grid) — none of
-them is captured by hand.
-
-| The plan | The day | The study |
-| :--: | :--: | :--: |
-| <img src="docs/screenshots/plan.png" width="250" alt="The reading plan, with today's reading and the week's progress"> | <img src="docs/screenshots/day.png" width="250" alt="A day's passages, ticked off chapter by chapter"> | <img src="docs/screenshots/study.png" width="250" alt="The daily study: a summary of the passage, chapter by chapter"> |
-
-| The books | A book | The reader |
-| :--: | :--: | :--: |
-| <img src="docs/screenshots/books.png" width="250" alt="All 66 books with per-book progress"> | <img src="docs/screenshots/book.png" width="250" alt="A book's chapters, with the ones already read checked"> | <img src="docs/screenshots/reader.png" width="250" alt="The reader, showing Genesis 1"> |
-
-| Highlights | The chat | Light or dark |
-| :--: | :--: | :--: |
-| <img src="docs/screenshots/highlights.png" width="250" alt="Verses highlighted in three colours"> | <img src="docs/screenshots/chat.png" width="250" alt="A chat about the passage of the day"> | <img src="docs/screenshots/plan_light.png" width="250" alt="The same reading plan in the light theme"> |
 
 ## ✨ Features
 
@@ -49,10 +36,9 @@ them is captured by hand.
 
 The plans, sync, study and every screen's state are Kotlin Multiplatform code shared by all the
 apps; each platform draws its own native UI on top of it (see
-[the native UI migration](docs/architecture/native-ui-migration.md)). Each one lays out for the
-window it is given — on an Android tablet, the book screen splits into two columns:
-
-<img src="docs/screenshots/wide_book.png" width="820" alt="The book screen on a tablet, progress and synopsis beside the chapter grid">
+[the native UI migration](docs/architecture/native-ui-migration.md)). The image above is the same
+plan on each of them, captured from the real apps by
+[`scripts/readme-hero/generate.sh`](scripts/readme-hero/generate.sh) — none of it is drawn by hand.
 
 ## 🧱 Tech stack
 

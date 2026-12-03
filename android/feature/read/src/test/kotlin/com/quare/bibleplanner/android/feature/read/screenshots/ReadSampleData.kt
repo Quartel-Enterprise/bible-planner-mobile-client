@@ -3,8 +3,6 @@ package com.quare.bibleplanner.android.feature.read.screenshots
 import com.quare.bibleplanner.core.model.book.BookId
 import com.quare.bibleplanner.core.model.book.ChapterRef
 import com.quare.bibleplanner.core.model.font.ReaderFont
-import com.quare.bibleplanner.core.verseannotations.domain.model.HighlightColor
-import com.quare.bibleplanner.core.verseannotations.domain.model.PresetHighlightColor
 import com.quare.bibleplanner.feature.read.domain.model.ReadNavigationSuggestionModel
 import com.quare.bibleplanner.feature.read.domain.model.ReadNavigationSuggestionsModel
 import com.quare.bibleplanner.feature.read.domain.model.ReaderFontSize
@@ -38,11 +36,6 @@ private val versionByLocale = mapOf(
     "es" to "RVR",
 )
 private val listeningVersions = setOf("A21", "ACF", "ARA", "NIV", "ESV", "KJV", "WEB")
-private val highlightsByVerse = mapOf(
-    1 to HighlightColor.Preset(PresetHighlightColor.YELLOW),
-    3 to HighlightColor.Preset(PresetHighlightColor.TEAL),
-    10 to HighlightColor.Preset(PresetHighlightColor.GREEN),
-)
 private val versesByLocale = mapOf(
     "en-US" to listOf(
         "In the beginning, God created the heavens and the earth.",
@@ -108,14 +101,7 @@ private val versesByLocale = mapOf(
     ),
 )
 
-/**
- * The listing shot leaves the chapter clean; [areVersesHighlighted] paints the verses in [highlightsByVerse]
- * for the README's highlights shot.
- */
-internal fun sampleReadUiState(
-    locale: String,
-    areVersesHighlighted: Boolean = false,
-): ReadUiState = ReadUiState(
+internal fun sampleReadUiState(locale: String): ReadUiState = ReadUiState(
     header = ReadHeaderUiModel(
         bookId = BookId.GEN,
         chapterNumber = CHAPTER,
@@ -145,7 +131,7 @@ internal fun sampleReadUiState(
                         heading = null,
                         text = text,
                         isSelected = false,
-                        highlightColor = highlightsByVerse[index + 1].takeIf { areVersesHighlighted },
+                        highlightColor = null,
                         isSaved = false,
                         noteMark = null,
                     )

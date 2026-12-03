@@ -9,9 +9,17 @@ plugins {
     alias(libs.plugins.bibleplanner.kotlin.composeMultiplatform)
 }
 
-// Why: the App Store captures' seed (docs/store-listing-screenshots.md) is compiled only into the framework of an
-// Xcode Debug build, which passes this; every other build, a release's included, gets its no-op twin.
+// Why: the store captures' seed (docs/store-listing-screenshots.md) is compiled only into the framework of an Xcode
+// Debug build and the JS library scripts/readme-hero builds, which pass this; every other build, a release's and the
+// deployed site's included, gets its no-op twin.
 val includesStoreScreenshots = providers.gradleProperty("bibleplanner.storeScreenshots").orNull == "true"
+
+// The platform's seed (<platform>StoreScreenshots) with the flag, or its twin without.
+fun storeScreenshotsSourceDir(platform: String): String = if (includesStoreScreenshots) {
+    "src/${platform}StoreScreenshots/kotlin"
+} else {
+    "src/${platform}StoreScreenshotsOff/kotlin"
+}
 
 kotlin {
     val androidSdkVersions = getAndroidSdkVersions()
@@ -134,22 +142,24 @@ kotlin {
             implementation(libs.androidx.sqlite.framework)
         }
 
-        // Why: the iOS and the macOS app both start the captures' seed, see docs/store-listing-screenshots.md.
+        // Why: the iOS and the macOS app start the store captures' seed, and the React app's library starts it for the
+        // README's image; see docs/store-listing-screenshots.md.
         appleMain {
-            val seedSources = if (includesStoreScreenshots) "appleStoreScreenshots" else "appleStoreScreenshotsOff"
-            kotlin.srcDir("src/$seedSources/kotlin")
+            kotlin.srcDir(storeScreenshotsSourceDir("apple"))
             if (includesStoreScreenshots) {
+                kotlin.srcDir("src/storeScreenshots/kotlin")
                 dependencies {
-                    // Why: the App Store captures' seed runs on a DataStore of its own.
+                    // Why: the seed runs on a DataStore of its own.
                     implementation(projects.core.provider.dataStore)
-                    // Why: and signed out, on a Supabase session kept in memory, against a fake Supabase that serves
-                    // the reader's verses and the study (StoreScreenshotsServer), as the end-to-end tests' does.
-                    implementation(project.dependencies.platform(libs.supabase.bom))
-                    implementation(libs.supabase.auth)
-                    implementation(libs.ktor.client.mock)
-                    implementation(libs.kotlinx.serialization.json)
-                    implementation(projects.core.provider.supabase.testing)
+                    addStoreScreenshotsSeedDependencies()
                 }
+            }
+        }
+        jsMain {
+            kotlin.srcDir(storeScreenshotsSourceDir("js"))
+            if (includesStoreScreenshots) {
+                kotlin.srcDir("src/storeScreenshots/kotlin")
+                dependencies { addStoreScreenshotsSeedDependencies() }
             }
         }
 
@@ -341,4 +351,16 @@ configureKotlinJvmTarget()
 // turning them on for the simulator and the Mac is its own change.
 tasks.withType<KotlinNativeTest>().configureEach {
     filter.excludeTestsMatching("com.quare.bibleplanner.e2e.*")
+}
+
+/*
+ * Why: the seed runs signed out, on a Supabase session kept in memory, against a fake Supabase that serves the reader's
+ * verses and the study (StoreScreenshotsServer), as the end-to-end tests' does.
+ */
+fun org.jetbrains.kotlin.gradle.plugin.KotlinDependencyHandler.addStoreScreenshotsSeedDependencies() {
+    implementation(project.dependencies.platform(libs.supabase.bom))
+    implementation(libs.supabase.auth)
+    implementation(libs.ktor.client.mock)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(projects.core.provider.supabase.testing)
 }
