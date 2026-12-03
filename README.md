@@ -1,6 +1,7 @@
 # Bible Planner
 
-A Kotlin Multiplatform application with native UIs (Jetpack Compose on Android, SwiftUI on iOS and macOS) for planning and tracking your Bible reading progress.
+A Kotlin Multiplatform application with native UIs (Jetpack Compose on Android, SwiftUI on iOS and
+macOS, React on the web) for planning and tracking your Bible reading progress.
 [Bible Planner](https://www.bibleplanner.app/) helps you stay organized with structured reading
 plans, progress tracking, and a beautiful, customizable interface.
 
@@ -55,9 +56,11 @@ window it is given — on an Android tablet, the book screen splits into two col
 
 ## 🧱 Tech stack
 
-Kotlin Multiplatform (Android, iOS, macOS and the web) and Compose Multiplatform, with Koin for DI, Room
-and DataStore for local storage, Ktor for networking, Navigation 3 for routing, Supabase for auth
-and sync, RevenueCat for subscriptions, and Firebase for Crashlytics, Analytics and Remote Config.
+Kotlin Multiplatform (Android, iOS, macOS and the web) for the shared logic, Jetpack Compose,
+SwiftUI and React for the native UIs (Compose Multiplatform for the shared UI they are replacing),
+with Koin for DI, Room and DataStore for local storage, Ktor for networking, Navigation 3 for
+routing, Supabase for auth and sync, RevenueCat for subscriptions, and Firebase for Crashlytics,
+Analytics and Remote Config.
 
 See [Stack](docs/architecture/stack.md) and [Module structure](docs/architecture/module-structure.md)
 for the whole picture.
