@@ -471,8 +471,8 @@ platform :ios do
       skip_screenshots: true,
       submit_for_review: false,
       run_precheck_before_submit: false,
-      # The App Store version belongs to the listing, and upload_screenshots may be creating it at
-      # this very moment from another job. A binary needs no version to land in TestFlight.
+      # The App Store version belongs to the listing, which the `submit` lane (or a hand-run
+      # prepare_version) creates. A binary needs no version to land in TestFlight.
       skip_app_version_update: true,
       force: true,
       precheck_include_in_app_purchases: false,
@@ -789,9 +789,8 @@ def finish_app_store_screenshots
 ensure
   # deliver deletes every existing screenshot before re-uploading (overwrite_screenshots: true),
   # so an upload that failed partway — the "Screenshot Set Already Exists!" race once its retries
-  # ran out, say — can leave a locale with none at all. The workflow hands this to the `submit`
-  # lane's job, which then skips submit_for_review instead of having Apple reject the review
-  # submission outright with a bare "is not in valid state".
+  # ran out, say — can leave a locale with none at all, which Apple rejects at review submission
+  # with a bare "is not in valid state": upload that locale again before the version is submitted.
   report_app_store_screenshots_completeness(app_store_listing_locales)
 end
 
@@ -893,9 +892,8 @@ def locales_missing_app_store_screenshots(locales)
   locales - present
 end
 
-# Writes screenshots_complete=true/false to $GITHUB_OUTPUT (a no-op outside CI) for the workflow
-# step that runs the `upload` lane to read, so it can skip submit_for_review when a locale ended
-# up with no screenshots at all. Never raises: this is a diagnostic on top of upload_screenshots,
+# Names the locales left with no screenshots at all, and writes screenshots_complete=true/false to
+# $GITHUB_OUTPUT when run in CI. Never raises: this is a diagnostic on top of upload_screenshots,
 # not something that should mask whatever error the caller is already handling.
 def report_app_store_screenshots_completeness(locales)
   incomplete = locales_missing_app_store_screenshots(locales)

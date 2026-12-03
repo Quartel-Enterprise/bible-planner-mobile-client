@@ -23,7 +23,7 @@ import org.koin.core.Koin
 import kotlin.time.Duration.Companion.days
 
 /*
- * Why: the reading the Compose plan shot shows: the first 15 weeks and three days of the 16th read, today the 16th
+ * Why: the reading the Play plan shot shows: the first 15 weeks and three days of the 16th read, today the 16th
  * week's fourth day. The streak message counts the consecutive dates read ending today, so the last 14 days were each
  * read a day after their own date, up to today, and the days before them on their own date, which leaves the one
  * day gap that starts the streak. The language's Bible version is selected, and what the screen shows of Genesis 1-3
@@ -104,7 +104,7 @@ internal class StoreScreenshotsSeed(
         clock.pinnedTimestamp = null
     }
 
-    // Why: the Compose day shot's note on Genesis 1-3, so the day shows what its notes field is for.
+    // Why: the Play day shot's note on Genesis 1-3, so the day shows what its notes field is for.
     private fun getSampleNote(language: Language): String = when (language) {
         Language.PORTUGUESE_BRAZIL ->
             "Seis dias de \"era bom\", e a primeira coisa chamada de não boa é estar sozinho. " +

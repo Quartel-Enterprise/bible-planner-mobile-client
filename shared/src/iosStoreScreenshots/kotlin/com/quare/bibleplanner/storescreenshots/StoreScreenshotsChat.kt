@@ -8,7 +8,7 @@ import com.quare.bibleplanner.core.utils.locale.Language
 import kotlin.time.Duration.Companion.minutes
 
 /*
- * Why: one exchange about Genesis 1-3, the Compose chat fixture's, stored as the day's own thread, which the chat
+ * Why: one exchange about Genesis 1-3, the Play chat shot's, stored as the day's own thread, which the chat
  * opens by itself. It is written to the database rather than answered by the fake server: asking needs a signed-in
  * account, and signing the seed in would sync it with a real one. The thread stops at the answer, since a trailing
  * unanswered question would read as a chat that broke.

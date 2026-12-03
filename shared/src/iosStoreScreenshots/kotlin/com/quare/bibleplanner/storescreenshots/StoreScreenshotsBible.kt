@@ -4,7 +4,7 @@ import com.quare.bibleplanner.core.utils.locale.Language
 
 /*
  * Why: the Bible versions the seed's fake Storage serves (StoreScreenshotsServer), one per listing language, named as
- * the Compose reader shot names them. The app downloads its versions, so no verse text ships in this repo: Genesis
+ * the Play reader shot names them. The app downloads its versions, so no verse text ships in this repo: Genesis
  * 1:1-12 is transcribed from public-domain translations (World English Bible, Almeida 1911, Reina-Valera 1909), as in
  * the Compose reader fixture, which the team accepted for the store listing. Every other chapter is a stand-in no
  * screen shows.

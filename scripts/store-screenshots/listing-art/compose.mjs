@@ -233,7 +233,7 @@ const FIT = `(() => {
 async function main() {
   const copy = parseCopy(readFileSync(join(HERE, "copy.tsv"), "utf8"));
   const tags = narrowed(readLocales().map((locale) => locale.tag), process.env.ART_LOCALES, "ART_LOCALES");
-  const devices = devicesOf(process.env, (device) => hasCaptures(device));
+  const devices = devicesOf(process.env, hasCaptures);
   const screens = readTable(join(TABLES, "screens.tsv"));
   const disagreements = disagreementsWith(screens);
   if (disagreements.length) throw new Error(`STORY and screens.tsv disagree:\n  ${disagreements.join("\n  ")}`);

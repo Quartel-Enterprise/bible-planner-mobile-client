@@ -24,7 +24,8 @@ final class StoreScreenshotsUITests: XCTestCase {
         // capture-ios.sh always passes the variable, empty when every language is wanted.
         let onlyLocales = (environment["STORE_SCREENSHOTS_LOCALES"] ?? "")
             .split(separator: ",")
-            .map(String.init)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
         let locales = try readTable("\(tables)/locales.tsv").filter { row in
             onlyLocales.isEmpty || onlyLocales.contains(row[0])
         }
@@ -85,7 +86,7 @@ final class StoreScreenshotsUITests: XCTestCase {
             XCTAssertTrue(studyTabs.waitForExistence(timeout: 30), "No study tabs for \(capture)")
             studyTabs.buttons.element(boundBy: tab == "context" ? 1 : 2).tap()
             if tab == "questions" {
-                // The first question's card, open as in the Compose shot: the first button the tab's list holds.
+                // The first question's card, open so the tab shows an answer: the first button the tab's list holds.
                 let firstQuestion = app.scrollViews.firstMatch.buttons.firstMatch
                 XCTAssertTrue(firstQuestion.waitForExistence(timeout: 10), "No question to open for \(capture)")
                 firstQuestion.tap()
