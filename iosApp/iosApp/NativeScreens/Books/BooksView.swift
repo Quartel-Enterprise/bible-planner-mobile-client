@@ -209,13 +209,8 @@ private struct BooksContent: View {
                 }
             }
         )
-        // Segments while the three testaments fit on one line, a menu otherwise.
-        return ViewThatFits(in: .horizontal) {
-            testamentPicker(selection: selection)
-                .pickerStyle(.segmented)
-            testamentPicker(selection: selection)
-                .pickerStyle(.menu)
-        }
+        return testamentPicker(selection: selection)
+            .segmentedPickerStyleWhenItFits()
     }
 
     private func testamentPicker(selection: Binding<BookTestamentFilter>) -> some View {

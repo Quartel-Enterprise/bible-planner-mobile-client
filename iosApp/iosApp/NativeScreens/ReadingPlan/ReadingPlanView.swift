@@ -139,13 +139,8 @@ private struct ReadingPlanContent: View {
                 }
             }
         )
-        // Segments while both orders fit on one line, a menu otherwise, as the shared screen does.
-        return ViewThatFits(in: .horizontal) {
-            planOrderPicker(selection: selection)
-                .pickerStyle(.segmented)
-            planOrderPicker(selection: selection)
-                .pickerStyle(.menu)
-        }
+        return planOrderPicker(selection: selection)
+            .segmentedPickerStyleWhenItFits()
     }
 
     private func planOrderPicker(selection: Binding<ReadingPlanType>) -> some View {
