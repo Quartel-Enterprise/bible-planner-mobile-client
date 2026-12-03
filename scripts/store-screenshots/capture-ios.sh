@@ -81,8 +81,15 @@ for slot in $SLOTS; do
     udid="$(simulator_for "$slot" "$runtime")"
     echo "Capturing $slot on $udid"
     xcrun simctl bootstatus "$udid" -b > /dev/null
+    # Only the languages this run captures, so a run limited to some keeps the others' captures.
     for module in $(captured_modules); do
-        rm -rf "${OUTPUT:?}/$module/$slot"
+        if [ -z "$LOCALES" ]; then
+            rm -rf "${OUTPUT:?}/$module/$slot"
+        else
+            for locale in ${LOCALES//,/ }; do
+                rm -rf "${OUTPUT:?}/$module/$slot/$locale"
+            done
+        fi
     done
     if TEST_RUNNER_STORE_SCREENSHOTS_OUTPUT="$OUTPUT" \
         TEST_RUNNER_STORE_SCREENSHOTS_TABLES="$TABLES" \

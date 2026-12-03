@@ -9,6 +9,11 @@ final class StoreScreenshotsUITests: XCTestCase {
     /// Long enough for the seeded screen to load its rows and the tab switch to finish.
     private let settleSeconds: UInt32 = 4
 
+    override func setUpWithError() throws {
+        // A missing tab must not go on to photograph the wrong screen under the shot's file name.
+        continueAfterFailure = false
+    }
+
     func testCaptureStoreScreenshots() throws {
         let environment = ProcessInfo.processInfo.environment
         guard let output = environment["STORE_SCREENSHOTS_OUTPUT"],
@@ -16,11 +21,12 @@ final class StoreScreenshotsUITests: XCTestCase {
               let slot = environment["STORE_SCREENSHOTS_SLOT"] else {
             throw XCTSkip("Run through scripts/store-screenshots/capture-ios.sh")
         }
-        let onlyLocales = environment["STORE_SCREENSHOTS_LOCALES"]?
+        // capture-ios.sh always passes the variable, empty when every language is wanted.
+        let onlyLocales = (environment["STORE_SCREENSHOTS_LOCALES"] ?? "")
             .split(separator: ",")
             .map(String.init)
         let locales = try readTable("\(tables)/locales.tsv").filter { row in
-            onlyLocales?.contains(row[0]) ?? true
+            onlyLocales.isEmpty || onlyLocales.contains(row[0])
         }
         let screens = try readTable("\(tables)/screens.tsv")
         XCUIDevice.shared.orientation = .portrait

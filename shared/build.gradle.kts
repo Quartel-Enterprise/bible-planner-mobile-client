@@ -137,9 +137,11 @@ kotlin {
         iosMain {
             val seedSources = if (includesStoreScreenshots) "iosStoreScreenshots" else "iosStoreScreenshotsOff"
             kotlin.srcDir("src/$seedSources/kotlin")
-            dependencies {
-                // Why: the App Store captures' seed runs on a DataStore of its own.
-                implementation(projects.core.provider.dataStore)
+            if (includesStoreScreenshots) {
+                dependencies {
+                    // Why: the App Store captures' seed runs on a DataStore of its own.
+                    implementation(projects.core.provider.dataStore)
+                }
             }
         }
 

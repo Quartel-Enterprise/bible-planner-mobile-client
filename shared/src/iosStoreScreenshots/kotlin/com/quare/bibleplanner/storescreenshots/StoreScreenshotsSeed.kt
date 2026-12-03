@@ -11,11 +11,13 @@ import com.quare.bibleplanner.core.preferences.themeselection.domain.usecase.Set
 import com.quare.bibleplanner.core.utils.locale.Language
 import com.quare.bibleplanner.feature.applanguage.domain.usecase.SetAppLanguage
 import org.koin.core.Koin
+import kotlin.time.Duration.Companion.days
 
 /*
- * Why: the reading the Compose plan shot shows (week 16 of the chronological plan, in 1 Kings): the first 15 weeks
- * and three days of the 16th read, today the 16th week's fourth day, and the last 14 of them read on consecutive
- * days. The days read before the streak were read DAYS_BEFORE_STREAK_GAP days early, the gap that starts it.
+ * Why: the reading the Compose plan shot shows: the first 15 weeks and three days of the 16th read, today the 16th
+ * week's fourth day. The streak message counts the consecutive dates read ending today, so the last 14 days were each
+ * read a day after their own date, up to today, and the days before them on their own date, which leaves the one
+ * day gap that starts the streak.
  */
 internal class StoreScreenshotsSeed(
     private val koin: Koin,
@@ -28,7 +30,7 @@ internal class StoreScreenshotsSeed(
         koin.get<SetThemeOption>()(if (run.isDark) Theme.DARK else Theme.LIGHT)
         koin.get<PlanRepository>().setSelectedReadingPlan(ReadingPlanType.CHRONOLOGICAL)
         val today = clock.getDeviceTimestamp()
-        val planStart = today - READ_DAYS * MILLIS_PER_DAY
+        val planStart = today - READ_DAYS.days.inWholeMilliseconds
         koin.get<SetPlanStartTimeUseCase>()(SetPlanStartTimeUseCase.Strategy.SpecificTime(planStart))
         markSampleDaysRead(planStart)
     }
@@ -36,9 +38,9 @@ internal class StoreScreenshotsSeed(
     private suspend fun markSampleDaysRead(planStart: Long) {
         val updateDayReadStatus = koin.get<UpdateDayReadStatusUseCase>()
         repeat(READ_DAYS) { dayIndex ->
-            val isBeforeStreak = dayIndex < READ_DAYS - STREAK_DAYS
-            val readDayIndex = if (isBeforeStreak) dayIndex - DAYS_BEFORE_STREAK_GAP else dayIndex
-            clock.pinnedTimestamp = planStart + readDayIndex * MILLIS_PER_DAY
+            val isInStreak = dayIndex >= READ_DAYS - STREAK_DAYS
+            val readDayOffset = if (isInStreak) dayIndex + 1 else dayIndex
+            clock.pinnedTimestamp = planStart + readDayOffset.days.inWholeMilliseconds
             updateDayReadStatus(
                 weekNumber = dayIndex / DAYS_PER_WEEK + 1,
                 dayNumber = dayIndex % DAYS_PER_WEEK + 1,
@@ -57,11 +59,9 @@ internal class StoreScreenshotsSeed(
 
     private companion object {
         const val DAYS_PER_WEEK = 7
-        const val MILLIS_PER_DAY = 86_400_000L
         const val CURRENT_WEEK = 16
         const val DAYS_READ_THIS_WEEK = 3
         const val READ_DAYS = (CURRENT_WEEK - 1) * DAYS_PER_WEEK + DAYS_READ_THIS_WEEK
         const val STREAK_DAYS = 14
-        const val DAYS_BEFORE_STREAK_GAP = 2
     }
 }

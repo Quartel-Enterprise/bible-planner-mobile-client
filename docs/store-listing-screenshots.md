@@ -126,8 +126,10 @@ STORE_SCREENSHOTS_SLOTS=iphone67 STORE_SCREENSHOTS_LOCALES=pt-BR ./scripts/store
      their own in it. Analytics are silent, and the ads consent form is never asked for. The developer's own data
      on the simulator is left alone.
    - **The sample reading.** `seedAndOpen` seeds it through the app's own use cases: the language, the theme, the
-     chronological plan started 15 weeks and 3 days ago, every day up to today read, and the last 14 of them read
-     on consecutive days. That is the week 16 of 1 Kings and the 14-day streak of the Compose plan shot.
+     chronological plan started 15 weeks and 3 days ago, every day before today read, and the last 14 of them read
+     on consecutive dates up to today, so the plan shows the 14-day streak message of the Compose plan shot. Its
+     week 16 is 1 Samuel and the Psalms, not the 1 Kings of the Compose shot (that is week 16 of the books order),
+     and its streak chip counts every day read since the start (108), not 14.
    - **The screen.** Last, `seedAndOpen` pushes the screen's route (the day: Genesis 1-3).
    - **Compiled out of a release.** The seed lives in `shared/src/iosStoreScreenshots`, which only the Xcode Debug
      build compiles: its `Compile Kotlin Framework` phase passes `-Pbibleplanner.storeScreenshots=true`. Every

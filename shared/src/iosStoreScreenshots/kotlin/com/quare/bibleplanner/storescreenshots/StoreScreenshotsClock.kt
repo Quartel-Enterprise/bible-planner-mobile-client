@@ -1,8 +1,7 @@
 package com.quare.bibleplanner.storescreenshots
 
 import com.quare.bibleplanner.core.date.CurrentTimestampProvider
-import platform.Foundation.NSDate
-import platform.Foundation.timeIntervalSince1970
+import kotlin.time.Clock
 
 /*
  * Why: the seed marks each day read on the date the sample reader read it, so the streak and the plan's progress
@@ -13,9 +12,5 @@ internal class StoreScreenshotsClock : CurrentTimestampProvider {
 
     override fun getCurrentTimestamp(): Long = pinnedTimestamp ?: getDeviceTimestamp()
 
-    fun getDeviceTimestamp(): Long = (NSDate().timeIntervalSince1970 * MILLIS_PER_SECOND).toLong()
-
-    private companion object {
-        const val MILLIS_PER_SECOND = 1_000
-    }
+    fun getDeviceTimestamp(): Long = Clock.System.now().toEpochMilliseconds()
 }

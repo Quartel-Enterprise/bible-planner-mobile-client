@@ -85,7 +85,10 @@ object StoreScreenshots {
     private fun createFreshDirectory(): String {
         val directory = NSTemporaryDirectory() + DIRECTORY_NAME
         val fileManager = NSFileManager.defaultManager
-        fileManager.removeItemAtPath(directory, error = null)
+        fileManager.removeItemAtPath(
+            path = directory,
+            error = null,
+        )
         fileManager.createDirectoryAtPath(
             path = directory,
             withIntermediateDirectories = true,
