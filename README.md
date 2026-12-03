@@ -1,6 +1,6 @@
 # Bible Planner
 
-A Compose Multiplatform application for planning and tracking your Bible reading progress.
+A Kotlin Multiplatform application with native UIs (Jetpack Compose on Android, SwiftUI on iOS and macOS) for planning and tracking your Bible reading progress.
 [Bible Planner](https://www.bibleplanner.app/) helps you stay organized with structured reading
 plans, progress tracking, and a beautiful, customizable interface.
 
@@ -10,7 +10,7 @@ plans, progress tracking, and a beautiful, customizable interface.
 [![Firebase](https://img.shields.io/badge/Firebase-DD2C00?logo=firebase&logoColor=white)](https://firebase.google.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE.md)
 
-| Android | iOS | Web (Windows, Linux and any browser) |
+| Android | iOS and macOS | Web (Windows, Linux and any browser) |
 | -- | -- | -- |
 | [Google Play Store](https://play.google.com/store/apps/details?id=com.quare.bibleplanner&hl=en) | [App Store](https://apps.apple.com/us/app/bible-planner-reading-plans/id6756151777) | [web.bibleplanner.app](https://web.bibleplanner.app) |
 
