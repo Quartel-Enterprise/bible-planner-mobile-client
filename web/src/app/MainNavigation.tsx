@@ -40,6 +40,33 @@ interface Props {
   children: ReactNode
 }
 
+interface TabButtonProps {
+  isCurrent: boolean
+  label: string
+  onClick: () => void
+  className: string
+  /** The tab's icon, drawn before its label. */
+  children: ReactNode
+}
+
+/** A tab of the rail or the bottom bar, marked as the current page while its tab shows. */
+function TabButton({ isCurrent, label, onClick, className, children }: TabButtonProps) {
+  return (
+    <button
+      type="button"
+      aria-current={isCurrent ? 'page' : undefined}
+      onClick={onClick}
+      className={cn(
+        'flex flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+        className,
+      )}
+    >
+      {children}
+      <span className="max-w-full truncate">{label}</span>
+    </button>
+  )
+}
+
 /**
  * The main screen's frame, as Blitz Split's home draws it: from the tablet up (768+) an icon rail on the left, which
  * widens into a sidebar with the app's name on the desktop (1024+), and on a phone a bottom navigation under the tab.
@@ -48,8 +75,10 @@ interface Props {
  */
 export function MainNavigation({ tabs, currentKey, onTabSelect, header, children }: Props) {
   const strings = useMessages()
-  // Why: the snackbar stands on the phone's bottom navigation instead of covering it; hidden (a tablet, or a screen
-  // pushed over the main one), the bar measures 0.
+  /*
+   * Why: the snackbar stands on the phone's bottom navigation instead of covering it; hidden (a tablet, or a screen
+   * pushed over the main one), the bar measures 0.
+   */
   const bottomBarRef = useBottomOverlayHeightVariable<HTMLElement>('--bottom-bar-height')
   const select = (key: string) => {
     if (key !== currentKey) onTabSelect(key)
@@ -66,21 +95,20 @@ export function MainNavigation({ tabs, currentKey, onTabSelect, header, children
         <p className="hidden h-10 items-center px-2.5 text-lg font-semibold lg:flex">{strings.appName}</p>
         <nav aria-label={strings.mainNavigation} className="mt-3 flex flex-col gap-0.5">
           {items.map(({ key, label, Icon, isCurrent }) => (
-            <button
+            <TabButton
               key={key}
-              type="button"
-              aria-current={isCurrent ? 'page' : undefined}
+              isCurrent={isCurrent}
+              label={label}
               onClick={() => {
                 select(key)
               }}
               className={cn(
-                'flex flex-col items-center justify-center gap-1 rounded-md px-1 py-1.5 text-[11px] font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 lg:h-9 lg:flex-row lg:justify-start lg:gap-2.5 lg:px-2.5 lg:py-0 lg:text-sm',
+                'rounded-md py-1.5 transition-colors lg:h-9 lg:flex-row lg:justify-start lg:gap-2.5 lg:px-2.5 lg:py-0 lg:text-sm',
                 isCurrent ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:bg-muted',
               )}
             >
               <Icon aria-hidden className="size-4 shrink-0" />
-              <span className="max-w-full truncate">{label}</span>
-            </button>
+            </TabButton>
           ))}
         </nav>
       </aside>
@@ -94,15 +122,15 @@ export function MainNavigation({ tabs, currentKey, onTabSelect, header, children
           className="sticky bottom-0 z-10 grid h-16 auto-cols-fr grid-flow-col border-t bg-card md:hidden"
         >
           {items.map(({ key, label, Icon, isCurrent }) => (
-            <button
+            <TabButton
               key={key}
-              type="button"
-              aria-current={isCurrent ? 'page' : undefined}
+              isCurrent={isCurrent}
+              label={label}
               onClick={() => {
                 select(key)
               }}
               className={cn(
-                'flex min-w-0 flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset',
+                'min-w-0 focus-visible:ring-inset',
                 isCurrent ? 'text-foreground' : 'text-muted-foreground',
               )}
             >
@@ -110,8 +138,7 @@ export function MainNavigation({ tabs, currentKey, onTabSelect, header, children
               <span className={cn('flex h-6 w-12 items-center justify-center rounded-full', isCurrent && 'bg-secondary text-secondary-foreground')}>
                 <Icon aria-hidden className="size-4" />
               </span>
-              <span className="max-w-full truncate">{label}</span>
-            </button>
+            </TabButton>
           ))}
         </nav>
       </div>
