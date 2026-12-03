@@ -640,8 +640,17 @@ read in the published bundle, so the job writes only the keys a browser may see
 (`scripts/build_web_site.sh --write-properties`, which keeps its `BROWSER_KEYS`), and fails on an
 empty secret; the build itself stops when local.properties holds a server secret (`GH_TOKEN`).
 It then runs `scripts/build_web_site.sh` (the library, `npm ci` and
-`npm run build`), lint and the Vitest tests, and uploads `web/dist` as the `web-site` artifact. It
-deploys nothing: the site is published by uploading the artifact's files to the static host.
+`npm run build`), lint and the Vitest tests, uploads `web/dist` as the `web-site` artifact, and
+deploys it with `wrangler pages deploy` to the Cloudflare Pages project `bible-planner-web`, served at
+`https://web.bibleplanner.app` (added under the Pages project's Custom domains, which Cloudflare
+needs before it serves the domain, plus a CNAME at the domain's DNS host to
+`bible-planner-web.pages.dev`; the workflow sets up neither).
+The deploy reads the Production environment's `CLOUDFLARE_API_TOKEN` (an account token with
+Cloudflare Pages: Edit) and `CLOUDFLARE_ACCOUNT_ID`; without them the job warns and only uploads the
+artifact. wrangler is pinned to an exact version, since it runs with the token, and the workflow
+queues a second run rather than cancelling one that is deploying. `web/public/_headers`, which Vite
+copies into `web/dist`, gives Pages the response headers: COOP and COEP (`credentialless`) so the
+SQLite worker's fallback OPFS VFS gets `SharedArrayBuffer`, and an immutable cache for `assets/`.
 `index.html` loads the hashed bundles in `assets/`, which a host can cache for good, and the library
 fetches its `composeResources/` files with relative URLs, so the site is served from the domain's
 root. The app never changes the URL, so it needs no rewrite of other paths to `index.html`. Its job
