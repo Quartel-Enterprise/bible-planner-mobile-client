@@ -146,6 +146,11 @@ struct NativeRootTabsView: View {
             tab(.books, strings: strings)
             tab(.profile, strings: strings)
         }
+        #if os(macOS)
+        // The Mac's tabs in the sidebar, the Mac's counterpart of a navigation rail, as in Blitz Split, instead of
+        // segments in the toolbar.
+        .tabViewStyle(.sidebarAdaptable)
+        #endif
         .followingAppLanguage($localization)
     }
 
