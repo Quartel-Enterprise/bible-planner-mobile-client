@@ -67,7 +67,10 @@ final class NativeRootTabsModel {
     @ObservationIgnored private var screens: [RootTab: any NativeScreen] = [:]
     /// How far each tab's bottom is covered by the tab bar and the home indicator, in points.
     @ObservationIgnored private var bottomInsets: [RootTab: CGFloat] = [:]
-    /// Runs when the shown tab's bottom inset changes, so the root moves its snackbar and card above the tab bar.
+    /// How wide each tab's content is once the sidebar and the window's safe area are left out, in points (the Mac).
+    @ObservationIgnored private var contentWidths: [RootTab: CGFloat] = [:]
+    /// Runs when the shown tab's bottom inset or content width changes, so the root moves its snackbar and card above
+    /// the tab bar and beside the Mac's sidebar.
     @ObservationIgnored var onBottomInsetChange: (() -> Void)?
 
     init(screenFactory: NativeScreenFactory, onTabShown: @escaping (RootTab) -> Void) {
@@ -120,6 +123,19 @@ final class NativeRootTabsModel {
         }
     }
 
+    /// The shown tab's content width, nil until a tab reports one (only the Mac does, for its sidebar).
+    var contentWidth: CGFloat? {
+        contentWidths[selected] ?? contentWidths.values.first
+    }
+
+    func reportContentWidth(_ width: CGFloat, for tab: RootTab) {
+        guard contentWidths[tab] != width else { return }
+        contentWidths[tab] = width
+        if tab == selected {
+            onBottomInsetChange?()
+        }
+    }
+
     func clear() {
         screens.values.forEach { $0.dispose() }
         screens = [:]
@@ -162,10 +178,21 @@ struct NativeRootTabsView: View {
                     Color.clear.onChange(of: proxy.safeAreaInsets.bottom, initial: true) { _, inset in
                         model.reportBottomInset(inset, for: tab)
                     }
+                    #if os(macOS)
+                    // The sidebar takes the leading side, so the root keeps its snackbar and card beside it.
+                    .onChange(of: proxy.size.width - proxy.safeAreaInsets.leading - proxy.safeAreaInsets.trailing, initial: true) { _, width in
+                        model.reportContentWidth(width, for: tab)
+                    }
+                    #endif
                 }
                 .ignoresSafeArea()
                 NativeTabScreenView(tab: tab, model: model)
+                    #if os(macOS)
+                    // Only the top and bottom: the screen stays beside the sidebar where it floats over the content.
+                    .ignoresSafeArea(edges: .vertical)
+                    #else
                     .ignoresSafeArea()
+                    #endif
             }
         }
     }

@@ -399,12 +399,26 @@ final class NativeRootController: PlatformViewController {
         return max(view.safeAreaInsets.bottom, covered)
     }
 
+    /// How far the Mac's tab sidebar covers the leading side of the main page, so the overlays stay beside it.
+    private var overlayLeadingInset: CGFloat {
+        guard let top = pages.last, top.main.entry.isMain, let contentWidth = tabsModel?.contentWidth else { return 0 }
+        let safeArea = view.safeAreaInsets
+        return max(0, view.bounds.width - safeArea.left - safeArea.right - contentWidth)
+    }
+
     private func layoutOverlays() {
         guard let overlays else { return }
         let bounds = view.bounds
-        let safeArea = view.safeAreaInsets
-        let bottomInset = overlayBottomInset
+        let leadingInset = overlayLeadingInset
         let isRightToLeft = view.isRightToLeft
+        // The sidebar sits on the leading side, so it counts as that side's safe area.
+        var safeArea = view.safeAreaInsets
+        if isRightToLeft {
+            safeArea.right += leadingInset
+        } else {
+            safeArea.left += leadingInset
+        }
+        let bottomInset = overlayBottomInset
 
         // The card goes where the shared one does (`DayStudyBackgroundCardLayout`): bottom trailing on wide windows,
         // across the width on narrow ones, above the tab bar or the screen's bottom bar on both.
@@ -415,19 +429,17 @@ final class NativeRootController: PlatformViewController {
             let layout = DayStudyBackgroundCardLayout.shared
             // At least a point until SwiftUI reports its height, so the hosted view is laid out to measure.
             let height = max(CGFloat(cardHost.heightPoints), 1)
-            var frame: CGRect
+            let frame: CGRect
             if isWide {
                 let edge = CGFloat(layout.WIDE_EDGE_PADDING_DP)
                 let width = min(CGFloat(layout.WIDE_CARD_WIDTH_DP), bounds.width - safeArea.left - safeArea.right - 2 * edge)
+                // The trailing corner: the right one, or the left one in a right to left language.
                 frame = CGRect(
-                    x: bounds.width - safeArea.right - edge - width,
+                    x: isRightToLeft ? safeArea.left + edge : bounds.width - safeArea.right - edge - width,
                     y: bounds.height - bottomInset - edge - height,
                     width: width,
                     height: height
                 )
-                if isRightToLeft {
-                    frame.origin.x = bounds.width - frame.maxX
-                }
             } else {
                 let horizontal = CGFloat(layout.NARROW_HORIZONTAL_PADDING_DP)
                 frame = CGRect(
