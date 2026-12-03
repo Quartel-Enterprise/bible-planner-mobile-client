@@ -1,12 +1,13 @@
 // Draws the store listing's art (docs/store-listing-screenshots.md): for each device and language, the screens of
 // STORY in a device, on the listing's blue, under the title and line copy.tsv gives them. The captures are bare
-// screens: the iOS app's, which capture-ios.sh takes on the simulator, and the Android app's, which Robolectric draws
-// for Google Play. Each page is laid out in a headless Chrome (../chrome.mjs) and written to
+// screens: the iOS app's, which capture-ios.sh takes on the simulator, the Mac app's window, which capture-mac.sh
+// photographs, and the Android app's, which Robolectric draws for Google Play. Each page is laid out in a headless Chrome (../chrome.mjs) and written to
 // store_listings/listing-art/<device>/<tag>/<file>.png, opaque.
 //
 //   node scripts/store-screenshots/listing-art/compose.mjs
 //   ART_DEVICES=iphone_6_7,ipad_13 ART_LOCALES=en-US,pt-BR node scripts/store-screenshots/listing-art/compose.mjs
 //   ART_STORE=app-store node scripts/store-screenshots/listing-art/compose.mjs
+//   ART_STORE=mac node scripts/store-screenshots/listing-art/compose.mjs
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -27,17 +28,18 @@ const BACKGROUND = "#141C3D";
 /**
  * The images of a listing, in shelf order: the stores sort a shelf by file name, so `file`'s prefix is the order. The
  * screen names its words in copy.tsv, the module the feature its captures are filed under, and the theme the status
- * bar's color. Google Play holds eight a device, so the study's context, the thinnest, is the App Store's alone.
+ * bar's color. Google Play holds eight a device, so the study's context, the thinnest, is the App Store's alone. A
+ * `tapped` screen needs a tap on a tab first, which only the iOS UI test makes, so the Mac's shelf goes without it.
  */
 export const STORY = [
   { screen: "plan", file: "01_reading_plan", module: "reading_plan", theme: "dark" },
   { screen: "reader", file: "02_read", module: "read", theme: "dark" },
   { screen: "day", file: "03_day", module: "day", theme: "dark" },
   { screen: "study", file: "04_day_study", module: "day_study", theme: "dark" },
-  { screen: "books", file: "05_books", module: "books", theme: "dark" },
+  { screen: "books", file: "05_books", module: "books", theme: "dark", tapped: true },
   { screen: "plan_light", file: "06_reading_plan_light", module: "reading_plan", theme: "light" },
-  { screen: "study_context", file: "07_day_study_context", module: "day_study", theme: "dark", appStoreOnly: true },
-  { screen: "study_questions", file: "08_day_study_questions", module: "day_study", theme: "dark" },
+  { screen: "study_context", file: "07_day_study_context", module: "day_study", theme: "dark", appStoreOnly: true, tapped: true },
+  { screen: "study_questions", file: "08_day_study_questions", module: "day_study", theme: "dark", tapped: true },
   { screen: "chat", file: "09_chat", module: "chat", theme: "dark" },
 ];
 
@@ -48,6 +50,12 @@ const PHONE = {
   wordsTop: 0.05, wordsHeight: 0.165, side: 0.07, title: 0.066, description: 0.036, titleLines: 2, descriptionLines: 3,
   deviceTop: 0.235, deviceBottom: 0.03, deviceWidth: 0.86, bezel: 0.021, radius: 0.13,
 };
+// The Mac's canvas is landscape: one line of title over the window, which is drawn as it is, its own corners and all,
+// with a shadow in place of a device's bezel.
+const MAC = {
+  wordsTop: 0.045, wordsHeight: 0.17, side: 0.12, title: 0.034, description: 0.019, titleLines: 2, descriptionLines: 2,
+  deviceTop: 0.245, deviceBottom: 0.05, deviceWidth: 0.86, bezel: 0, radius: 0, window: true,
+};
 const TABLET = {
   wordsTop: 0.045, wordsHeight: 0.15, side: 0.1, title: 0.05, description: 0.028, titleLines: 2, descriptionLines: 2,
   deviceTop: 0.215, deviceBottom: 0.035, deviceWidth: 0.86, bezel: 0.017, radius: 0.055,
@@ -56,13 +64,15 @@ const TABLET = {
 /**
  * Every device the art is drawn for: its canvas, the capture slot it draws, how wide that capture is in points (dp on
  * Android), which sizes the status bar drawn over it, and the status bar's kind. The iPad 11" draws the 13" capture on
- * its own canvas, as the App Store asks for one image per display size.
+ * its own canvas, as the App Store asks for one image per display size. The Mac's window, 1440 points wide, has no
+ * status bar: its title bar is the window's own.
  */
 export const DEVICES = {
   iphone_6_5: { store: "apple", width: 1284, height: 2778, slot: "iphone65", points: 428, status: "iphone", ...PHONE },
   iphone_6_7: { store: "apple", width: 1290, height: 2796, slot: "iphone67", points: 430, status: "iphone", ...PHONE },
   ipad_13: { store: "apple", width: 2048, height: 2732, slot: "ipad13", points: 1024, status: "ipad", ...TABLET },
   ipad_11: { store: "apple", width: 1668, height: 2388, slot: "ipad13", points: 1024, status: "ipad", ...TABLET },
+  mac: { store: "mac", width: 2880, height: 1800, slot: "mac", points: 1440, status: "none", ...MAC },
   play_phone: { store: "play", width: 1242, height: 2484, slot: "playphone", points: 412, status: "android", ...PHONE },
   play_tablet_7: { store: "play", width: 1200, height: 1920, slot: "playtablet7", points: 600, status: "android", ...TABLET },
   play_tablet_10: { store: "play", width: 1600, height: 2560, slot: "playtablet10", points: 800, status: "android", ...TABLET },
@@ -70,26 +80,34 @@ export const DEVICES = {
 
 export const APP_STORE_DEVICES = Object.keys(DEVICES).filter((device) => DEVICES[device].store === "apple");
 export const PLAY_DEVICES = Object.keys(DEVICES).filter((device) => DEVICES[device].store === "play");
+export const MAC_DEVICES = Object.keys(DEVICES).filter((device) => DEVICES[device].store === "mac");
 
 /** The images a device's shelf shows, in order. */
 export function storyOf(device) {
-  return DEVICES[device].store === "play" ? STORY.filter((entry) => !entry.appStoreOnly) : STORY;
+  const { store } = DEVICES[device];
+  if (store === "play") return STORY.filter((entry) => !entry.appStoreOnly);
+  if (store === "mac") return STORY.filter((entry) => !entry.tapped);
+  return STORY;
 }
 
 /**
- * Where STORY and screens.tsv, which lists the screens the iOS app is captured for, disagree: a file name STORY
- * hasn't, another module or theme for it, or an App Store image nothing captures. Each would draw a screen from the
- * wrong capture, in the wrong colors, or not at all.
+ * Where STORY and screens.tsv, which lists the screens the Apple apps are captured for, disagree: a file name STORY
+ * hasn't, another module, theme or tap for it, or an App Store image nothing captures. Each would draw a screen from
+ * the wrong capture, in the wrong colors, or not at all, or leave the Mac's shelf without a capture of it.
  */
 export function disagreementsWith(screens) {
   const captured = new Set(screens.map((screen) => screen.fileName));
   return [
-    ...screens.flatMap(({ fileName, module, theme }) => {
+    ...screens.flatMap(({ fileName, module, theme, tab }) => {
       const entry = STORY.find((candidate) => candidate.file === fileName);
       if (!entry) return [`screens.tsv captures ${fileName}, which STORY hasn't`];
+      const tapped = tab !== "-";
       return [
         ...(entry.module === module ? [] : [`screens.tsv files ${fileName} under ${module}, STORY under ${entry.module}`]),
         ...(entry.theme === theme ? [] : [`screens.tsv captures ${fileName} ${theme}, STORY draws it ${entry.theme}`]),
+        ...(Boolean(entry.tapped) === tapped
+          ? []
+          : [`screens.tsv ${tapped ? "taps" : "doesn't tap"} a tab for ${fileName}, STORY says it ${entry.tapped ? "does" : "doesn't"}`]),
       ];
     }),
     ...STORY.filter((entry) => !captured.has(entry.file)).map((entry) => `screens.tsv doesn't capture ${entry.file}`),
@@ -98,7 +116,7 @@ export function disagreementsWith(screens) {
 
 /**
  * The capture a device draws for a screen, or null when there is none: Google Play's from Robolectric, filed by slot,
- * the App Store's from the iOS app, filed by module and slot.
+ * the App Store's from the iOS or the Mac app, filed by module and slot.
  */
 export function captureOf(device, entry, tag, roots = { SWIFTUI_CAPTURES, PLAY_CAPTURES }) {
   const { store, slot } = DEVICES[device];
@@ -109,8 +127,8 @@ export function captureOf(device, entry, tag, roots = { SWIFTUI_CAPTURES, PLAY_C
 }
 
 /**
- * Whether a device has captures to draw from: its slot's folder, which capture-ios.sh and Robolectric each write
- * whole. The App Store's are filed under the screens' modules.
+ * Whether a device has captures to draw from: its slot's folder, which capture-ios.sh, capture-mac.sh and Robolectric
+ * each write whole. The Apple apps' are filed under the screens' modules.
  */
 export function hasCaptures(device, roots = { SWIFTUI_CAPTURES, PLAY_CAPTURES }) {
   const { store, slot } = DEVICES[device];
@@ -120,13 +138,13 @@ export function hasCaptures(device, roots = { SWIFTUI_CAPTURES, PLAY_CAPTURES })
 }
 
 /**
- * The devices a run draws: those of ART_DEVICES, or of one store with ART_STORE=app-store or play, or else every
+ * The devices a run draws: those of ART_DEVICES, or of one store with ART_STORE=app-store, mac or play, or else every
  * device with captures to draw from.
  */
 export function devicesOf(environment, isCaptured = () => true) {
-  const stores = { "app-store": APP_STORE_DEVICES, play: PLAY_DEVICES };
+  const stores = { "app-store": APP_STORE_DEVICES, mac: MAC_DEVICES, play: PLAY_DEVICES };
   if (environment.ART_STORE && !stores[environment.ART_STORE]) {
-    throw new Error(`ART_STORE is app-store or play, not ${environment.ART_STORE}`);
+    throw new Error(`ART_STORE is app-store, mac or play, not ${environment.ART_STORE}`);
   }
   const all = stores[environment.ART_STORE] ?? Object.keys(DEVICES);
   if (environment.ART_DEVICES) return narrowed(all, environment.ART_DEVICES, "ART_DEVICES");
@@ -178,6 +196,7 @@ const ANDROID_BATTERY = `<svg viewBox="0 0 24 24"><path d="M16 4h-2V2h-4v2H8a1 1
  * Island) and an iPad, Android's 12:00 on Google Play's devices, light on a dark screen and dark on a light one.
  */
 export function statusBarOf(spec, layout, theme) {
+  if (spec.status === "none") return "";
   const color = theme === "light" ? "#000" : "#fff";
   const p = (points) => `${(points * layout.point).toFixed(1)}px`;
   if (spec.status === "iphone") {
@@ -199,6 +218,7 @@ p{margin-top:.55em;color:#C5CCEB;font-weight:500;line-height:1.3;text-wrap:balan
 .device{position:absolute;background:linear-gradient(145deg,#4b5468,#151a27 35%,#0b0e16 70%,#3d4659);box-shadow:0 70px 140px rgba(0,0,0,.45),0 18px 44px rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.12)}
 .screen{position:relative;width:100%;height:100%;overflow:hidden;background:#000}
 .screen>img{display:block;width:100%;height:100%}
+.window{background:none;box-shadow:none}.window .screen{overflow:visible;background:none}.window .screen>img{filter:drop-shadow(0 40px 70px rgba(0,0,0,.5)) drop-shadow(0 10px 24px rgba(0,0,0,.35))}
 .status{position:absolute;left:0;right:0;top:0}
 .island{position:absolute;border-radius:999px;background:#000}
 .icons{position:absolute;display:flex;align-items:center}.icons i{display:block;height:100%}.icons svg{display:block;width:100%;height:100%;fill:currentColor}`;
@@ -209,7 +229,7 @@ export function pageOf({ spec, layout, capture, words, theme, tag }) {
   const box = `left:${Math.round(spec.side * W)}px;right:${Math.round(spec.side * W)}px;top:${Math.round(spec.wordsTop * spec.height)}px;height:${Math.round(spec.wordsHeight * spec.height)}px`;
   return `<!doctype html><html lang="${tag}"><head><meta charset="utf-8"><style>${CSS}html,body{width:${W}px;height:${spec.height}px}</style></head><body>
 <div class="words" style="${box}" data-title-lines="${spec.titleLines}" data-description-lines="${spec.descriptionLines}"><h1 style="font-size:${Math.round(spec.title * W)}px">${escapeHtml(words.title)}</h1><p style="font-size:${Math.round(spec.description * W)}px">${escapeHtml(words.description)}</p></div>
-<div class="device" style="left:${layout.left}px;top:${layout.top}px;width:${layout.deviceWidth}px;height:${layout.deviceHeight}px;padding:${layout.bezel}px;border-radius:${layout.radius}px"><div class="screen" style="border-radius:${layout.screenRadius}px"><img src="${pathToFileURL(capture).href}" alt="">${statusBarOf(spec, layout, theme)}</div></div>
+<div class="device${spec.window ? " window" : ""}" style="left:${layout.left}px;top:${layout.top}px;width:${layout.deviceWidth}px;height:${layout.deviceHeight}px;padding:${layout.bezel}px;border-radius:${layout.radius}px"><div class="screen" style="border-radius:${layout.screenRadius}px"><img src="${pathToFileURL(capture).href}" alt="">${statusBarOf(spec, layout, theme)}</div></div>
 </body></html>`;
 }
 

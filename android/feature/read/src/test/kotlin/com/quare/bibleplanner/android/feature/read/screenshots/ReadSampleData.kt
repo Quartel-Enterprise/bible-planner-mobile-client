@@ -18,7 +18,7 @@ import com.quare.bibleplanner.feature.read.presentation.model.ReadUiState
 import com.quare.bibleplanner.feature.read.presentation.model.VerseUiModel
 import software.quare.loadable.Loadable
 
-// The Play shot's chapter. The App Store's SwiftUI capture seeds the same verses (shared/src/iosStoreScreenshots,
+// The Play shot's chapter. The App Store's SwiftUI capture seeds the same verses (shared/src/appleStoreScreenshots,
 // StoreScreenshotsBible): keep both in sync.
 
 /**

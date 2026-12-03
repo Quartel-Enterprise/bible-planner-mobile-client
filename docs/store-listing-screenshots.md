@@ -12,6 +12,8 @@ Like Blitz Split's, the art is drawn in two halves:
   come from where the app really draws them:
   - **App Store**: the SwiftUI app, launched seeded on the iOS simulator by a UI test, every screen of
     `scripts/store-screenshots/screens.tsv` ([SwiftUI captures](#swiftui-captures)). It **needs a Mac with Xcode**.
+  - **Mac App Store**: the Mac app's window, launched with the same seed and photographed with `screencapture`
+    ([Mac captures](#mac-captures)), on a Mac with a Retina display.
   - **Google Play**: the native Android screens, drawn bare under Robolectric in each native module's unit tests
     ([Play captures of a native screen](#play-captures-of-a-native-screen)), on any machine.
 - **The art**: `scripts/store-screenshots/listing-art/compose.mjs` lays every capture out in a headless Chrome, with
@@ -28,6 +30,7 @@ The listings' words are versioned instead of generated — see
 
 ```bash
 ./scripts/store-screenshots/listing-art/frame-app-store.sh  # the SwiftUI captures, the art and the staging, needs a Mac
+./scripts/store-screenshots/listing-art/frame-mac.sh        # the Mac's window, its art and its staging, needs a Mac
 ./scripts/store-screenshots/listing-art/frame-play.sh       # Play's captures, art and staging, any machine
 ```
 
@@ -39,8 +42,8 @@ language under every App Store locale of its row of `locales.tsv` (Spanish under
 infers the device from the image's size, so the suffix only keeps one screen's images apart. Both folders are
 git-ignored; regenerate as often as you like.
 
-A quick look at a few: `ART_LOCALES=en-US` narrows the drawing and the staging to some languages, `ART_STORE=app-store`
-or `ART_STORE=play` the drawing to one store's devices, and `ART_DEVICES` to some devices by name
+A quick look at a few: `ART_LOCALES=en-US` narrows the drawing and the staging to some languages, `ART_STORE=app-store`,
+`ART_STORE=mac` or `ART_STORE=play` the drawing to one store's devices, and `ART_DEVICES` to some devices by name
 (`node scripts/store-screenshots/listing-art/compose.mjs` on its own draws every device that has captures).
 
 `frame-play.sh` does the same for Google Play: it wipes `build/outputs/play-art-captures/`, draws the
@@ -66,7 +69,8 @@ the Mac's Google Chrome, or a Chrome on the `PATH`.
 
 - **What is drawn.** `STORY` in `compose.mjs` lists the images in shelf order, each with its screen's words in
   `copy.tsv`, the capture's file name and theme. `DEVICES` lists the canvases: `iphone_6_5` (1284x2778),
-  `iphone_6_7` (1290x2796), `ipad_13` (2048x2732), `ipad_11` (1668x2388, drawing the 13" capture) and Google Play's
+  `iphone_6_7` (1290x2796), `ipad_13` (2048x2732), `ipad_11` (1668x2388, drawing the 13" capture), the Mac's `mac`
+  (2880x1800, landscape, drawing the window as it is, with a shadow in place of a bezel) and Google Play's
   `play_phone` (1242x2484), `play_tablet_7` (1200x1920) and `play_tablet_10` (1600x2560), all upright, the sizes the
   listings had before.
 - **The look** is Bible Planner's: the logo's blue dimmed to `#141C3D`, the title bold and white, the line under it
@@ -134,9 +138,9 @@ SKIP_IOS_CAPTURES=true ./scripts/store-screenshots/listing-art/frame-app-store.s
      thread, which the chat screen then opens.
    - **The screen.** Last, `seedAndOpen` pushes the screen's route: Genesis 1 for the reader, Genesis 1-3 for the
      day, the study and its chat.
-   - **Compiled out of a release.** The seed lives in `shared/src/iosStoreScreenshots`, which only the Xcode Debug
+   - **Compiled out of a release.** The seed lives in `shared/src/appleStoreScreenshots`, which only the Xcode Debug
      build compiles: its `Compile Kotlin Framework` phase passes `-Pbibleplanner.storeScreenshots=true`. Every
-     other build compiles the no-op twin in `iosStoreScreenshotsOff`.
+     other build compiles the no-op twin in `appleStoreScreenshotsOff`.
 3. **The slots.** `capture-ios.sh` builds the UI tests once (`build-for-testing`), then runs them
    (`test-without-building`) on one simulator per slot, "Store screenshots <slot>", made once on the newest iOS
    runtime. The slots and their devices:
@@ -156,6 +160,42 @@ None of this has been checked on a Mac yet. Look at the first run's captures for
 (a sheet, a prompt) or a screen photographed before it loaded, and at the art for a status bar drawn over something
 the app put in that strip. On the reader, the study's tabs and its question, and the chat's composer in particular:
 the seed has only Genesis 1:1-12, the test taps the study's segments by position, and the chat is signed out.
+
+## Mac captures
+
+The Mac App Store shots are the Mac app's window, launched with the iOS app's seed: the seed lives in `appleMain`
+(`shared/src/appleStoreScreenshots`), and the Mac app's Debug framework compiles it too.
+
+```bash
+./scripts/store-screenshots/capture-mac.sh                              # every language, needs a Mac
+STORE_SCREENSHOTS_LOCALES=pt-BR ./scripts/store-screenshots/capture-mac.sh
+SKIP_MAC_CAPTURES=true ./scripts/store-screenshots/listing-art/frame-mac.sh   # draw and stage them
+```
+
+1. **The launch.** `capture-mac.sh` builds the Debug `macosApp`, then `open`s it once per language of `locales.tsv`
+   and screen of `screens.tsv` whose tab is `-`, with the same arguments the UI test passes on iOS. No UI test drives
+   it: a Mac's test runner is sandboxed and can't write the captures out. So the screens that need a tap (Books, the
+   study's context and questions) are left out, and the Mac's shelf holds six images (`tapped` in `STORY`).
+2. **The window.** In a Debug build, `MacApp` calls `StoreScreenshots.prepare` before `initializeKoinForMacos`, which
+   puts the seed's modules last (`overrideModules`), and `seedAndOpen` after it, as on iOS. Firebase is left off.
+   `StoreScreenshotsRun.sizeWindow` gives the window 1440x900 points on the first Retina screen, hides the other
+   apps' windows (they come back with a click on their Dock icon), and prints the window's number, which
+   `capture-mac.sh` hands to `screencapture -l` to photograph that window alone, without its shadow, into
+   `build/outputs/swiftui-screenshot-captures/<module>/mac/<locale>/<fileName>.png`. A launch `open` starts behind
+   the other apps asks itself to reopen, or it would get no window.
+3. **The language.** The seed sets the app's language, which the Mac keeps in the app's own defaults, the ones the
+   developer's installed Bible Planner reads. So the run's first launch keeps the app's own list, and a last launch
+   with `-StoreScreenshotsRestore YES` puts it back, however the run ends.
+4. **The art.** `frame-mac.sh` runs `capture-mac.sh`, draws the `mac` canvas with `ART_STORE=mac node compose.mjs`
+   and stages it with `listing-art/stage-mac.mjs` in `fastlane/screenshots_mac/<locale>/<file>_mac.png`, apart
+   from the iOS app's, since the Mac app (`com.quare.bibleplanner.macos`) is an App Store Connect app of its own.
+
+What it takes: whatever runs the script needs the Screen Recording permission (System Settings > Privacy &
+Security), and the window has to be on a Retina display: the script stops at the first capture narrower than 2880
+pixels. Leave the keyboard and mouse alone while it runs, about ten seconds a capture.
+
+None of this has been checked on a Mac yet. Look at the first run's captures for the window's size and title bar, a
+screen photographed before it loaded, and the two-pane layouts a 1440-point window gets.
 
 ## Play captures of a native screen
 
@@ -180,7 +220,7 @@ top edge, where the art draws Android's status bar. A screen that takes an `isWi
 true on the 10" tablet only.
 
 The sample data tells the same story as the iOS seed's (`StoreScreenshotsSample`, `StoreScreenshotsBible`,
-`StoreScreenshotsStudy`, `StoreScreenshotsChat` in `shared/src/iosStoreScreenshots`); keep the two in step. The content draws the screen in
+`StoreScreenshotsStudy`, `StoreScreenshotsChat` in `shared/src/appleStoreScreenshots`); keep the two in step. The content draws the screen in
 `android/designsystem`'s `AppTheme` (dark, or the theme the shot asks for) under `ExpressiveTheme`, as the app root
 does. `configurePlayStoreScreenshots(screenshotsName = "android_<module>")` from `build-logic`, at the end of the
 module's `build.gradle.kts`, adds the Robolectric and Compose test versions the shared modules use and hands the
@@ -195,17 +235,17 @@ An ordinary unit test run draws the captures too, so a screen that stops renderi
 
 ## What the images show
 
-| # | Screen | Play | App Store | Notes |
-|---|--------|------|-----------|-------|
-| 01 | Reading plan (dark) | ✓ | ✓ | 1 Kings 10-12, week 16 — see below |
-| 02 | Reader | ✓ | ✓ | Genesis 1:1-12 — the first-frame slot, see below |
-| 03 | Day | ✓ | ✓ | Genesis 1-3 |
-| 04 | Day study — summary | ✓ | ✓ | Genesis 1-3 |
-| 05 | Books | ✓ | ✓ | |
-| 06 | Reading plan (light) | ✓ | ✓ | The only light shot: "light or dark, it follows you" |
-| 07 | Day study — context | | ✓ | App Store only |
-| 08 | Day study — questions | ✓ | ✓ | |
-| 09 | AI chat | ✓ | ✓ | One exchange about Genesis 1-3 |
+| # | Screen | Play | App Store | Mac | Notes |
+|---|--------|------|-----------|-----|-------|
+| 01 | Reading plan (dark) | ✓ | ✓ | ✓ | 1 Kings 10-12, week 16 — see below |
+| 02 | Reader | ✓ | ✓ | ✓ | Genesis 1:1-12 — the first-frame slot, see below |
+| 03 | Day | ✓ | ✓ | ✓ | Genesis 1-3 |
+| 04 | Day study — summary | ✓ | ✓ | ✓ | Genesis 1-3 |
+| 05 | Books | ✓ | ✓ | | Needs a tap on its tab |
+| 06 | Reading plan (light) | ✓ | ✓ | ✓ | The only light shot: "light or dark, it follows you" |
+| 07 | Day study — context | | ✓ | | App Store only |
+| 08 | Day study — questions | ✓ | ✓ | | Needs a tap on its tab |
+| 09 | AI chat | ✓ | ✓ | ✓ | One exchange about Genesis 1-3 |
 
 Every shot renders the app in **dark theme** on the logo's blue dimmed to `#141C3D`, so the app's
 own accents stay the brightest thing in each image; the full-strength `#4A6CF7` is the same blue
@@ -238,7 +278,8 @@ context shot.
 | The order, a screen in or out of a store | `STORY` in `listing-art/compose.mjs`, the screen's file name and the table above |
 | The look, a device's size or layout | `DEVICES`, `PHONE`, `TABLET` and the page's CSS in `compose.mjs` |
 | A language | a row of `locales.tsv`, its rows of `copy.tsv`, and the app's own translations (`add-translation`) |
-| What an App Store screen shows | its SwiftUI seed in `shared/src/iosStoreScreenshots` ([SwiftUI captures](#swiftui-captures)) |
+| What an App Store or Mac screen shows | its SwiftUI seed in `shared/src/appleStoreScreenshots` ([SwiftUI captures](#swiftui-captures)) |
+| The Mac window's size | `StoreScreenshotsRun.windowSize`, with `mac` in `DEVICES` |
 | An App Store screen's tab or theme | its row of `scripts/store-screenshots/screens.tsv`, and `StoreScreenshotsUITests` for a new tab |
 | What a Play screen shows | the native module's `<Screen>StoreScreenshotContent` and sample data |
 | A Play device's size or density | `PlayArtDevice` in `:ui:screenshots:testing`, with its canvas in `DEVICES` |
@@ -307,6 +348,8 @@ details, and the chapter with its verses highlighted:
   workflow (`listing-art/frame-play.sh`, on Linux) after the AAB is on the production track with a
   completed rollout. It is non-blocking: a failure ships the release with the previous images,
   visibly, and never holds the binary. Betas, test tracks and drafts skip it.
+- **The Mac App Store's too**, with `APP_VERSION=X.Y.Z fastlane mac upload_screenshots`, which
+  captures, draws, stages and uploads every locale to the Mac app's editable version.
 - **The App Store's are uploaded by hand, from a Mac.** Their captures need the simulator and a
   look before they go anywhere, so the release no longer renders them: App Store Connect copies the
   previous version's screenshots onto a new version, which the release creates right after its

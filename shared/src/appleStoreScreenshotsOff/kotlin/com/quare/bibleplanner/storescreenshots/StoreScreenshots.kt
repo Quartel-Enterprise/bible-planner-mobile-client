@@ -3,7 +3,7 @@ package com.quare.bibleplanner.storescreenshots
 import org.koin.core.module.Module
 
 /*
- * Why: the twin of iosStoreScreenshots' StoreScreenshots, which only a Debug Xcode build compiles
+ * Why: the twin of appleStoreScreenshots' StoreScreenshots, which only a Debug Xcode build compiles
  * (-Pbibleplanner.storeScreenshots=true). Every other framework, a release's included, gets this one, so it carries
  * no seed and a stray call does nothing. See docs/store-listing-screenshots.md.
  */

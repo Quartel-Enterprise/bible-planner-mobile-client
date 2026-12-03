@@ -12,7 +12,7 @@ import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyCardUi
 import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyRouteUiState
 import software.quare.loadable.Loadable
 
-// The Play shots' study. The App Store's SwiftUI captures seed the same words (shared/src/iosStoreScreenshots,
+// The Play shots' study. The App Store's SwiftUI captures seed the same words (shared/src/appleStoreScreenshots,
 // StoreScreenshotsStudy): keep both in sync.
 
 /**

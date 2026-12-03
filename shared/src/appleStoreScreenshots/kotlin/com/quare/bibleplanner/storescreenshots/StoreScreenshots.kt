@@ -29,8 +29,9 @@ import platform.Foundation.NSTemporaryDirectory
  * Why: the App Store captures (docs/store-listing-screenshots.md) launch a Debug build with the -StoreScreenshots*
  * arguments. Every launch then runs on a database and a DataStore of its own, made fresh, and on a fake Supabase
  * (StoreScreenshotsServer), seeded with the sample reading before the first screen reads it, and opens the screen
- * asked for. Only a Debug Xcode build compiles this
- * file (-Pbibleplanner.storeScreenshots=true); every other framework gets the no-op twin in iosStoreScreenshotsOff.
+ * asked for. The iOS app's launches come from a UI test, the Mac app's from capture-mac.sh. Only a Debug Xcode build
+ * compiles this file (-Pbibleplanner.storeScreenshots=true); every other framework gets the no-op twin in
+ * appleStoreScreenshotsOff.
  */
 object StoreScreenshots {
     private const val DIRECTORY_NAME = "store-screenshots"
@@ -41,7 +42,10 @@ object StoreScreenshots {
     private var run: StoreScreenshotsRun? = null
     private val clock = StoreScreenshotsClock()
 
-    // Why: before initializeKoinForIos, which reads the overrides createStoreScreenshotsModules returns.
+    /*
+     * Why: before initializeKoinForIos or initializeKoinForMacos, which read the overrides createStoreScreenshotsModules
+     * returns.
+     */
     fun prepare(
         languageTag: String,
         isDark: Boolean,
@@ -72,7 +76,7 @@ object StoreScreenshots {
         val run = run ?: return emptyList()
         return listOf(
             module {
-                // Why: signed out on every launch, so a simulator signed in to a real account never syncs the seed.
+                // Why: signed out on every launch, so a device signed in to a real account never syncs the seed.
                 single<SessionManager> { MemorySessionManager() }
                 single<SupabaseClient> {
                     createFakeSupabaseClient(

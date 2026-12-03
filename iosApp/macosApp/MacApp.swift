@@ -16,14 +16,33 @@ struct MacApp: App {
     @State private var localization = NativeLocalization.current()
 
     init() {
-        // Before any window, so the screens find their ViewModels.
+        #if DEBUG
+        // An App Store capture's launch (capture-mac.sh) runs on a database of its own, seeded below, with Firebase
+        // left off so it sends nothing (docs/store-listing-screenshots.md).
+        let storeScreenshotsRun = StoreScreenshotsRun.current
+        if let run = storeScreenshotsRun {
+            StoreScreenshotsRun.saveLanguages()
+            StoreScreenshots.shared.prepare(languageTag: run.languageTag, isDark: run.isDark, screenCode: run.screenCode)
+        } else {
+            StoreScreenshotsRun.restoreLanguagesIfAsked()
+        }
+        let firebase = storeScreenshotsRun == nil ? MacApp.configureFirebase() : nil
+        #else
         let firebase = MacApp.configureFirebase()
+        #endif
+        // Before any window, so the screens find their ViewModels.
         MacosKoinKt.initializeKoinForMacos(
             reviewRequester: StoreKitReviewRequester(),
             crashReporter: firebase?.crashReporter,
             analyticsService: firebase?.analyticsService,
             remoteConfigDataSource: firebase?.remoteConfigService
         )
+        #if DEBUG
+        if storeScreenshotsRun != nil {
+            StoreScreenshots.shared.seedAndOpen()
+            StoreScreenshotsRun.openWindowIfLaunchedBehind()
+        }
+        #endif
         nativeScreenFactory = SwiftUINativeScreenFactory()
         // A download's notification shows while the app is in front too, and a tap opens the Bible versions.
         UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
@@ -51,6 +70,7 @@ struct MacApp: App {
             NativeRootView(nativeScreenFactory: nativeScreenFactory)
                 .frame(minWidth: 420, minHeight: 560)
                 .followingAppLanguage($localization)
+                .sizingWindowForStoreScreenshots()
         }
         .commands {
             CommandGroup(before: .sidebar) {
@@ -68,4 +88,16 @@ private struct FirebaseServices {
     let crashReporter: IosCrashReporter
     let analyticsService: IosAnalyticsService
     let remoteConfigService: IosRemoteConfigService
+}
+
+private extension View {
+    /// An App Store capture's window is always the same size, alone on the desktop (StoreScreenshotsRun.sizeWindow).
+    @ViewBuilder
+    func sizingWindowForStoreScreenshots() -> some View {
+        #if DEBUG
+        onAppear { StoreScreenshotsRun.sizeWindow() }
+        #else
+        self
+        #endif
+    }
 }

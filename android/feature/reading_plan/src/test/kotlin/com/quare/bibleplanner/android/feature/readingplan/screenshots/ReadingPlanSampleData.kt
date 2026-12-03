@@ -17,7 +17,7 @@ import com.quare.bibleplanner.feature.readingplan.presentation.model.WeekGroup
 import com.quare.bibleplanner.feature.readingplan.presentation.model.WeekPlanPresentationModel
 import kotlinx.datetime.LocalDate
 
-// The Play shot's plan. The App Store's SwiftUI capture seeds the same reading (shared/src/iosStoreScreenshots,
+// The Play shot's plan. The App Store's SwiftUI capture seeds the same reading (shared/src/appleStoreScreenshots,
 // StoreScreenshotsSeed).
 
 /**
