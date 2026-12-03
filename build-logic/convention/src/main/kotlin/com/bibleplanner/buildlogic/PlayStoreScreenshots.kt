@@ -73,7 +73,10 @@ fun Project.configurePlayStoreScreenshots(screenshotsName: String) {
         .get()
         .asFile
     val localesTable = rootProject.file(LOCALES_TABLE)
-    val locales = readPlayArtLocales(localesTable, providers.environmentVariable(ART_LOCALES_VARIABLE).orNull)
+    val locales = readPlayArtLocales(
+        table = localesTable,
+        wanted = providers.environmentVariable(ART_LOCALES_VARIABLE).orNull,
+    )
     val renderSlot = gradle.sharedServices.registerIfAbsent(
         RENDER_SLOT_SERVICE,
         PlayStoreScreenshotRenderSlot::class.java,
@@ -89,8 +92,9 @@ fun Project.configurePlayStoreScreenshots(screenshotsName: String) {
             else -> filter.excludeTestsMatching(README_CLASS_PATTERN)
         }
         // Why: a README-only module such as :android:feature:book_details is left with no test to
-        // match, which the filter otherwise fails as "No tests found for given includes".
-        filter.isFailOnNoMatchingTests = false
+        // match, which the filter otherwise fails as "No tests found for given includes". A README run
+        // still fails when a module lost its README classes, rather than quietly committing fewer shots.
+        filter.isFailOnNoMatchingTests = generatesReadmeScreenshots
         usesService(renderSlot)
         maxHeapSize = TEST_HEAP
         timeout.set(Duration.ofMinutes(RENDER_TIMEOUT_MINUTES))
@@ -100,8 +104,12 @@ fun Project.configurePlayStoreScreenshots(screenshotsName: String) {
         systemProperty(ROBORAZZI_RECORD_PROPERTY, "true")
         inputs.file(localesTable)
         // Why: the captures are no declared output, since every module writes into the one folder compose.mjs reads,
-        // so a run asked for them always draws them.
-        if (generatesPlayArtAlone) outputs.upToDateWhen { false }
+        // so a run asked for them always draws them. A build cache hit would restore the test results without them,
+        // so it is no more allowed than an up-to-date skip.
+        if (generatesPlayArtAlone) {
+            outputs.upToDateWhen { false }
+            outputs.cacheIf { false }
+        }
         outputs.dir(readmeDir)
     }
 }

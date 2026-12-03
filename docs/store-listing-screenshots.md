@@ -274,7 +274,7 @@ Things that bite:
   these source sets needs `@Config(sdk = [36])`.
 - **Wide layouts are handed in by hand on Play.** Play's tablets (600dp and 800dp) sit below the
   app's 840dp two-pane breakpoint, so screens that take an `isWide` flag get it from
-  `PlayArtDevice.isWide`, true on the 10" tablet (see `DayStudyScreenshots` in
+  `PlayArtDevice.isWide`, true on the 10" tablet (see `DayStudyPlayArtCaptures` in
   `:android:feature:day_study`); screens that measure it themselves draw the narrow layout there. The iPad capture is 1024pt wide, so on the App Store those screens show
   their wide layout, as on a real iPad.
 

@@ -18,6 +18,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.util.Locale
 import kotlin.math.roundToInt
 
 /**
@@ -37,8 +38,17 @@ abstract class PlayArtCaptures(
 
     // Why: first, since the compose rule starts its activity with the qualifiers it finds.
     private val qualifiers = object : TestWatcher() {
+        private val defaultLocale = Locale.getDefault()
+
         override fun starting(description: Description) {
             RuntimeEnvironment.setQualifiers("${case.localeQualifier}-${case.device.qualifiers}")
+            // Why: the qualifiers change the configuration's locale only, and what reads the JVM's default (Compose's
+            // Locale.current, String.format) would still draw the process's language, as ScreenshotTest guards too.
+            Locale.setDefault(Locale.forLanguageTag(case.tag))
+        }
+
+        override fun finished(description: Description) {
+            Locale.setDefault(defaultLocale)
         }
     }
 
