@@ -224,9 +224,62 @@ private struct NativeTabScreenView: NSViewControllerRepresentable {
     let model: NativeRootTabsModel
 
     func makeNSViewController(context: Context) -> NSViewController {
-        model.screen(for: tab).viewController
+        /*
+         * Why: the sidebar style builds each tab's content twice, and an AppKit view has one superview, so handing both
+         * the model's screen let one host take its view and the other's teardown leave it in no window: a blank pane.
+         * Each host gets its own container, and the one in the window takes the screen.
+         */
+        TabScreenContainerController(screen: model.screen(for: tab).viewController)
     }
 
     func updateNSViewController(_ nsViewController: NSViewController, context: Context) {}
+}
+
+/// Holds a tab's screen while its own view is in a window.
+private final class TabScreenContainerController: NSViewController {
+    private let screen: NSViewController
+
+    init(screen: NSViewController) {
+        self.screen = screen
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not supported")
+    }
+
+    override func loadView() {
+        view = WindowObservingView { [weak self] in self?.takeScreen() }
+    }
+
+    private func takeScreen() {
+        guard view.window != nil, screen.view.superview !== view else { return }
+        screen.removeFromParent()
+        addChild(screen)
+        screen.view.frame = view.bounds
+        screen.view.autoresizingMask = [.width, .height]
+        view.addSubview(screen.view)
+    }
+}
+
+/// Tells its owner when it moves into a window.
+private final class WindowObservingView: NSView {
+    private let onWindowChange: () -> Void
+
+    init(onWindowChange: @escaping () -> Void) {
+        self.onWindowChange = onWindowChange
+        super.init(frame: .zero)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not supported")
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        onWindowChange()
+    }
 }
 #endif

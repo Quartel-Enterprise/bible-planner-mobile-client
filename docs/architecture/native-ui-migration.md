@@ -317,7 +317,10 @@ The SwiftUI root draws the same `AppBackStack` with the same SwiftUI screens, wi
   swipe, since the shared stack would only drop the panel.
 - The main route is a SwiftUI `TabView` (`NativeRootTabsView`) over the tabs' SwiftUI screens, each built the first
   time its tab shows; a tap goes through `MainScreenViewModel` as in Compose, which tracks it. On the Mac, the tabs
-  sit in the window's sidebar (`.sidebarAdaptable`) instead of segments in the toolbar.
+  sit in the window's sidebar (`.sidebarAdaptable`) instead of segments in the toolbar. Inside the `TabView` a
+  `UINavigationController` gets neither the screen's title nor its toolbar, so on iOS `SwiftUITabScreen` hosts each
+  tab in a SwiftUI `NavigationStack` under this root, and in `makePageController`'s navigation controller under the
+  Compose root.
 - `NativeAppSession` does what `AppRoot` does besides drawing: `AppViewModel` starts the app's content, follows the
   foreground and background, and gives the theme the window follows.
 

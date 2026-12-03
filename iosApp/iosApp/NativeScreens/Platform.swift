@@ -258,7 +258,8 @@ extension ImageRenderer {
 /// A SwiftUI screen the root shows as a page, with the screen's title and toolbar items in a bar. On iOS that is a
 /// UIKit navigation controller: a SwiftUI NavigationStack inside the Compose interop view gets a zero leading layout
 /// margin, which pins the title to the screen edge, and a UIKit navigation controller does not. On the Mac the window
-/// draws the bar: the hosting controller hands it the screen's title and toolbar items.
+/// draws the bar: the hosting controller hands it the screen's title and toolbar items. The exception is a tab under
+/// the SwiftUI root, which `SwiftUITabScreen` hosts in a NavigationStack instead.
 func makePageController(rootView: some View, prefersLargeTitles: Bool = false) -> PlatformViewController {
     #if os(iOS)
     let navigationController = UINavigationController(rootViewController: UIHostingController(rootView: rootView))
