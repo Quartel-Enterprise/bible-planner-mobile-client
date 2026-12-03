@@ -1,21 +1,25 @@
 package com.quare.bibleplanner.core.remoteconfig.domain.service
 
 import co.touchlab.kermit.Logger
+import com.google.firebase.remoteconfig.ConfigUpdateListenerRegistration
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigValue
 import com.google.firebase.remoteconfig.remoteConfigSettings
-import kotlinx.coroutines.CompletableDeferred
 
 internal class AndroidRemoteConfigService(
     private val firebaseRemoteConfig: FirebaseRemoteConfig,
+    isDebugBuild: Boolean,
 ) : RemoteConfigDataSource {
-    private val isInitialized = CompletableDeferred<Unit>()
+    private val firstFetch = FirstFetchGate()
+    private val updateListenersLock = Any()
+    private val updateListeners = mutableListOf<() -> Unit>()
+    private var updateRegistration: ConfigUpdateListenerRegistration? = null
 
     init {
         firebaseRemoteConfig
             .setConfigSettingsAsync(
                 remoteConfigSettings {
-                    minimumFetchIntervalInSeconds = MINIMUM_FETCH_INTERVAL_IN_SECONDS
+                    minimumFetchIntervalInSeconds = getMinimumFetchInterval(isDebugBuild).inWholeSeconds
                 },
             ).addOnCompleteListener { settingsTask ->
                 if (!settingsTask.isSuccessful) {
@@ -37,7 +41,7 @@ internal class AndroidRemoteConfigService(
                                     "to its in-app default until the next successful fetch",
                             )
                         }
-                        isInitialized.complete(Unit)
+                        firstFetch.completeFirstFetch()
                     }
             }
     }
@@ -62,22 +66,48 @@ internal class AndroidRemoteConfigService(
     }
 
     private suspend fun <T> getWithAwait(call: FirebaseRemoteConfig.() -> T): T {
-        isInitialized.await()
+        firstFetch.awaitFirstFetch()
         return call(firebaseRemoteConfig)
     }
 
+    /*
+     * Why: one Firebase listener activates each server update once and fans it out, as on iOS, rather than one
+     * listener and one activation per collector. It is removed with the last listener, so the realtime connection is
+     * open only while something observes a flag.
+     */
     override fun addConfigUpdateListener(onUpdate: () -> Unit): Cancellable {
-        val registration = firebaseRemoteConfig.addOnConfigUpdateListener(
-            RemoteConfigUpdateListener(
-                firebaseRemoteConfig = firebaseRemoteConfig,
-                onConfigUpdated = onUpdate,
-            ),
-        )
-        return Cancellable(registration::remove)
+        // Why: a lambda of its own, so cancelling removes this registration even if onUpdate is registered twice.
+        val listener = { onUpdate() }
+        firstFetch.addListener(listener)
+        synchronized(updateListenersLock) {
+            updateListeners += listener
+            if (updateRegistration == null) {
+                updateRegistration = firebaseRemoteConfig.addOnConfigUpdateListener(
+                    RemoteConfigUpdateListener(
+                        firebaseRemoteConfig = firebaseRemoteConfig,
+                        onConfigUpdated = ::notifyUpdateListeners,
+                    ),
+                )
+            }
+        }
+        return Cancellable {
+            firstFetch.removeListener(listener)
+            synchronized(updateListenersLock) {
+                updateListeners.removeAll { registered -> registered === listener }
+                if (updateListeners.isEmpty()) {
+                    updateRegistration?.remove()
+                    updateRegistration = null
+                }
+            }
+        }
+    }
+
+    private fun notifyUpdateListeners() {
+        val listeners = synchronized(updateListenersLock) { updateListeners.toList() }
+        listeners.forEach { listener -> listener() }
     }
 
     companion object {
         private const val TAG = "AndroidRemoteConfigService"
-        private const val MINIMUM_FETCH_INTERVAL_IN_SECONDS = 0L
     }
 }

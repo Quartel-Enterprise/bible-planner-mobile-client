@@ -1,14 +1,12 @@
 package com.quare.bibleplanner.core.remoteconfig.domain.service
 
 import com.quare.bibleplanner.core.remoteconfig.data.datasource.RemoteConfigProxyClient
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -21,15 +19,14 @@ internal class DesktopRemoteConfigService(
     proxyClient: RemoteConfigProxyClient,
 ) : RemoteConfigDataSource {
     private val refreshInterval: Duration = 15.minutes
-    private val firstFetchTimeout: Duration = 10.seconds
     private val parameters = MutableStateFlow(emptyMap<String, String>())
-    private val isInitialized = CompletableDeferred<Unit>()
+    private val firstFetch = FirstFetchGate(timeout = 10.seconds)
 
     init {
         coroutineScope.launch {
             while (isActive) {
                 proxyClient.fetchParameters()?.let { parameters.value = it }
-                isInitialized.complete(Unit)
+                firstFetch.completeFirstFetch()
                 delay(refreshInterval)
             }
         }
@@ -49,7 +46,7 @@ internal class DesktopRemoteConfigService(
     }
 
     private suspend fun getValue(key: String): String? {
-        withTimeoutOrNull(firstFetchTimeout) { isInitialized.await() }
+        firstFetch.awaitFirstFetch()
         return parameters.value[key]
     }
 }

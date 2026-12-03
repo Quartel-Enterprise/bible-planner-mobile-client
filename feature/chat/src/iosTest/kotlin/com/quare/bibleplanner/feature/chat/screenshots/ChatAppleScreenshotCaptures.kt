@@ -6,7 +6,7 @@ import com.quare.bibleplanner.feature.chat.fixture.ChatScreenshotContent
 import com.quare.bibleplanner.ui.testing.screenshots.captureAppleScreenshots
 import kotlin.test.Test
 
-/** Renders the chat on the iOS simulator for the App Store shots ChatScreenshots frames. */
+/** Renders the chat on the iOS simulator for the App Store art scripts/store-screenshots/listing-art lays out. */
 @OptIn(ExperimentalTestApi::class)
 internal class ChatAppleScreenshotCaptures {
     @Test

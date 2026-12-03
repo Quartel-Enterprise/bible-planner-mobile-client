@@ -1,0 +1,11 @@
+# Cloudflare Pages response headers for the published site (https://developers.cloudflare.com/pages/configuration/headers/).
+# Why: the SQLite worker falls back to the default OPFS VFS when opfs-sahpool is taken (a second tab), and that VFS
+# needs SharedArrayBuffer, so the page must be cross-origin isolated. credentialless rather than require-corp, so
+# cross-origin images without a CORP header (profile photos) still load.
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: credentialless
+
+# Why: Vite names these bundles by their content hash, so a changed file always gets a new URL.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

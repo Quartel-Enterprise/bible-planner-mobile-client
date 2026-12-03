@@ -1,6 +1,6 @@
 ## Stack
 
-- **Kotlin Multiplatform (KMP)** targeting Android, iOS, and JVM Desktop
+- **Kotlin Multiplatform (KMP)** targeting Android, iOS, macOS and the web, plus the JVM for tests and tools
 - **Compose Multiplatform** for UI
 - **Koin** for dependency injection
 - **Room** (KMP) for local database

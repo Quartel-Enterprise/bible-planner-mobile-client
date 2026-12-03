@@ -10,7 +10,7 @@ Kotlin Multiplatform; only the drawing changes.
 | iOS, iPadOS and macOS | SwiftUI, one XcodeGen project with an iOS and a macOS target |
 | Web | Vite, React, TypeScript, Tailwind and shadcn/ui over a JS library built from `:shared` |
 
-Linux and Windows are out of scope for now. Every UI adapts to foldables, dual screens, tablets and iPads. The visible
+Linux and Windows have no app of their own: their users use the web app. Every UI adapts to foldables, dual screens, tablets and iPads. The visible
 UI may change wherever it makes the app follow the platform's guidelines (Material, the Human Interface Guidelines,
 the web's conventions).
 
@@ -79,8 +79,9 @@ platform after each one.
 3. **SwiftUI and React**, one feature at a time, starting with the reading flow (main, reading plan, day, read,
    books). Until a screen is migrated, iOS shows its Compose version. The React app lives in `web/`, next to the
    Compose one in `webApp/` (see [The React web app](#the-react-web-app)).
-4. **Removing the old UI.** Compose Multiplatform leaves iOS and the web, and the JVM desktop app is deleted in
-   favor of the macOS target.
+4. **Removing the old UI.** Compose Multiplatform leaves iOS and the web. The JVM desktop app is already gone: the
+   macOS app replaced it on the Mac, and the web app on Windows and Linux. The `jvm` target stays, since the unit
+   tests, the shared end-to-end flows and `agent-cli` run on it.
    First `android/*` stops depending on the shared Compose UI modules (`:ui:*`). `android/designsystem` now owns
    the Compose helpers the native screens use: `TransitionScopes` and its shared element modifiers moved there, since
    no shared screen used them, while `ActionCollector`, `SharedTransitionModifierFactory`, `asStable` and
@@ -91,7 +92,7 @@ platform after each one.
    builds one), so the shared screens keep their own Compose strings and the root still reads them only as the
    message shows.
    Android then gets its own root: `:androidApp` binds `NativeAppRoot` (`:shared` `androidMain`), which
-   `MainActivity` draws in place of `AppRoot` (the shared end-to-end flows, which don't bind it, keep `AppRoot`;
+   `MainActivity` draws in place of `AppRoot` (the shared end-to-end flows run on the JVM only;
    `:androidApp`'s device flows bind it, see [End-to-end flows](../testing/end-to-end-tests.md#on-the-native-android-root)).
    `AndroidAppRoot` follows the theme, language and foreground through `AppViewModel` as `AppRoot` does, and draws
    the native entries through `AndroidRootNavDisplay` (`android/navigation`), the native take on
@@ -128,7 +129,7 @@ platform after each one.
    On iOS it starts with a SwiftUI root that draws the shared back stack without Compose, the default now, with the
    Compose root still selectable for one release (see [The SwiftUI root](#the-swiftui-root)).
    The website switches to the React app, with placeholders for the few routes it doesn't draw yet: the `web-site`
-   workflow builds `web/` with the production keys (`scripts/build_web_site.sh`) for the static host, in place of
+   workflow builds `web/` with the production keys (`scripts/build_web_site.sh`) and deploys it to Cloudflare Pages, in place of
    `:webApp`'s wasm build (see [CI](../ci.md#react-web-app)). `webApp/` and the `wasmJs` targets stay until the
    React site is live, and leave in a later change.
 
@@ -543,7 +544,7 @@ appear on the web. The login warning (`src/features/login-warning`) and the logi
 with `RouteAlertDialog`. The paywall (`src/features/paywall`, over `PaywallPresenter`) is a screen: the plans as a radio
 group, what Pro unlocks, and the subscribe button with the restore link, at the window's bottom on a phone and beside
 what Pro unlocks on a wide window, with a snackbar for a failed purchase or restore. The web graph's billing is the
-desktop app's (RevenueCat's REST API, with the checkout in a new tab), so the paywall names Stripe as where the payment
+Mac app's (RevenueCat's REST API, with the checkout in a new tab), so the paywall names Stripe as where the payment
 goes. The paywall teaser and the purchase's congratulations (`src/features/paywall-teaser`, `src/features/congrats`) are
 `PromptDialog`s, short centered sheets whose buttons are the way out, and the subscription details
 (`src/features/subscription-details`) a dialog whose Close sends `SubscriptionDetailsUiEvent.Dismiss`, which its
@@ -563,7 +564,7 @@ hosts that snackbar inside itself while it is open. The photo sheet and the expa
 to it, the expanded photo stays under it): the provider's photo, removing the photo, and the gallery, the browser's file
 chooser for images (`usePhotoPicker`), opened from the click itself since browsers open it only for one, while the
 presenter sends `OnPickFromGalleryClick` for the analytics and leaves the gallery action alone. The camera is never
-offered: `ProfilePhotoViewModel` treats the web like the desktop app. The crop route (`src/features/crop-photo`, over
+offered: `ProfilePhotoViewModel` treats the web like the Mac. The crop route (`src/features/crop-photo`, over
 `CropPhotoPresenter`) is a screen like the Compose one: the photo, from the state's `EncodedImage` bytes through an
 object URL, placed with CSS from the ViewModel's zoom, pan offsets and orientation (`cropGeometry.ts`), with pointer
 drag, two-finger pinch, the wheel and a trackpad pinch (a ctrl+wheel), the arrow keys, the zoom slider and the
@@ -699,7 +700,7 @@ it is: the screen that opens the editor sends the Compose warning route instead 
 
 ### The macOS target
 
-The JVM desktop app is replaced on the Mac by a native SwiftUI app that shares the iOS app's screens (step 4). Its
+The JVM desktop app, since removed, was replaced on the Mac by a native SwiftUI app that shares the iOS app's screens (step 4). Its
 Kotlin side comes first:
 
 - Every multiplatform module compiles for `macosArm64` (the `bibleplanner.kotlin.multiplatform` convention plugin and
@@ -721,9 +722,8 @@ Kotlin side comes first:
   and Caches folders (`resolveAppDataDirectory`, named after the bundle, since an app that isn't sandboxed shares
   those folders), the computer name from the system configuration store, the sharing picker for `shareContent`, and
   `Platform.Desktop.MacOs`, so the shared code treats the Mac as the desktop it replaces.
-- Firebase Crashlytics and Analytics come from Swift as on iOS (see below). The rest of what the iOS app gets from
-  Swift or from a mobile SDK takes the desktop and web fallback: remote config is read from the Supabase proxy, ads
-  are unsupported, in-app updates are left to the Mac App Store, and purchases go through the RevenueCat web checkout (`nonMobileMain` of
+- Firebase Crashlytics, Analytics and Remote Config come from Swift as on iOS (see below). The rest of what the iOS
+  app gets from Swift or from a mobile SDK takes the desktop and web fallback: ads are unsupported, in-app updates are left to the Mac App Store, and purchases go through the RevenueCat web checkout (`nonMobileMain` of
   `:core:provider:billing`, with `NSWorkspace` opening it and `NSNumberFormatter` pricing it). The in-app review is StoreKit's, as on iOS (`createAppleReviewModule`).
 - The macOS app signs in as the iOS app does, without compose-auth (which has no macOS artifact): the sign-in starter
   answers `IN_UI` and the SwiftUI sheet gets the Apple or Google ID token itself (see the login sheet above). The
@@ -733,9 +733,9 @@ Kotlin side comes first:
 
 The `macosApp` target of `iosApp/iosApp.xcodeproj` is the native Mac app. It compiles the `iosApp/iosApp` folder, the
 same SwiftUI screens and root as the iOS app, without what only iOS has: the app entry and its Compose root, the
-Firebase services other than Crashlytics and Analytics, the AdMob and StoreKit services, the Live Activity, and the UIKit root,
+AdMob and StoreKit services, the Live Activity, and the UIKit root,
 sheet presenter and notice (the target's membership exceptions list them). The `iosApp/macosApp` folder holds the Mac
-versions of those: `MacApp` (the app, which calls `initializeKoinForMacos(reviewRequester:crashReporter:analyticsService:)`), `NativeRootController` and
+versions of those: `MacApp` (the app, which calls `initializeKoinForMacos(reviewRequester:crashReporter:analyticsService:remoteConfigDataSource:)`), `NativeRootController` and
 `NativeRootPageController` (the root, drawn with AppKit), `NativeSheetPresenter` (a sheet of the window, or a clear
 layer over it for a dialog route) and `NativeNotice` (an `NSAlert`, plus the `NativeAlertView` that stands for a
 `UIAlertController`). Its "Compile Kotlin Framework" phase runs the same `embedAndSignAppleFrameworkForXcode` task as
@@ -759,18 +759,22 @@ iOS's, which builds the `macosArm64` framework for the Mac SDK.
 The `macos-app` job of the `ios-app` workflow builds it on every pull request, Debug and unsigned (see
 [CI](../ci.md#ios-app-build)). The Now Playing controls (`NowPlayingControls` in `appleMain` of
 `:core:chapter_listening`, which both media sessions share) and StoreKit's review prompt (`StoreKitReviewRequester`,
-handed to `initializeKoinForMacos`) work on the Mac as on iOS, and so do crash reports and analytics: the target links
-Firebase's `FirebaseCore`, `FirebaseCrashlytics` and `FirebaseAnalyticsCore` products and compiles the iOS app's
-`IosCrashReporter` and `IosAnalyticsService`, and crashkios
+handed to `initializeKoinForMacos`) work on the Mac as on iOS, and so do crash reports, analytics and remote config:
+the target links Firebase's `FirebaseCore`, `FirebaseCrashlytics`, `FirebaseAnalyticsCore` and `FirebaseRemoteConfig`
+products and compiles the iOS app's `IosCrashReporter`, `IosAnalyticsService` and `IosRemoteConfigService`, and crashkios
 (`appleMain` of `:core:provider:crashlytics`) installs the hook for unhandled Kotlin exceptions on both. `MacApp`
 configures Firebase only when the bundle has a `GoogleService-Info.plist` (`iosApp/macosApp`, gitignored like iOS's,
-for the `com.quare.bibleplanner.macos` Firebase app); without one it hands Kotlin neither service, which binds
-`DisabledCrashReporter`, keeping crash reporting off as in a debug build, and `SilentAnalyticsService`. `NSApplicationCrashOnExceptions` in the Mac
+for the `com.quare.bibleplanner.macos` Firebase app); without one it hands Kotlin none of these services, which binds
+`DisabledCrashReporter`, keeping crash reporting off as in a debug build, `SilentAnalyticsService`, and
+`remoteConfigProxyModule`, the Supabase proxy the web reads remote config from (the Mac's own module in
+`:core:remote_config` binds nothing, so `initializeKoinForMacos` picks one or the other). On the Mac,
+`IosRemoteConfigService` doesn't wait for the network before its first fetch as on iOS: a Mac often starts offline,
+so one attempt answers the first reads at once, and it fetches again once the network is back. `NSApplicationCrashOnExceptions` in the Mac
 `Info.plist` makes an uncaught `NSException` crash the app, so Crashlytics records it, where AppKit would log it and
 carry on. The build uploads its dSYMs with Crashlytics' run script, as iOS does, and skips it without the
-plist. Not on the Mac yet: Firebase Remote Config (the Mac app reads remote config from the proxy).
+plist. Firebase Performance Monitoring and App Distribution, which the iOS app links, have no macOS version.
 
-On its first launch, the Mac app takes over what the JVM desktop app left on the same Mac
+On its first launch, the Mac app takes over what the JVM desktop app (removed since) left on the same Mac
 (`importDesktopAppDataOnce`, in `macosMain` of `:shared`, before Koin starts):
 
 - If the desktop user is signed out, it copies the Room database from `Application Support/com.quare.bibleplanner`,

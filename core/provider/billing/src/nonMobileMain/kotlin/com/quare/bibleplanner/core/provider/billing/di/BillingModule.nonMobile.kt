@@ -45,7 +45,7 @@ import com.quare.bibleplanner.core.provider.billing.domain.usecase.SyncBillingUs
 import com.quare.bibleplanner.core.provider.billing.domain.usecase.SyncBillingUserIdUseCase
 import com.quare.bibleplanner.core.provider.billing.domain.usecase.TrackCustomPaywallImpression
 import com.quare.bibleplanner.core.provider.billing.mapper.ProPlanTypeMapper
-import com.quare.bibleplanner.core.provider.platform.domain.usecase.IsDebugBuild
+import com.quare.bibleplanner.core.utils.IsDebugBuild
 import kotlinx.coroutines.flow.flowOf
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf

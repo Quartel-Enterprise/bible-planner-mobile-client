@@ -28,7 +28,6 @@ import com.quare.bibleplanner.core.provider.supabase.SupabaseDeeplinkHandler
 import com.quare.bibleplanner.core.utils.orFalse
 import com.quare.bibleplanner.notification.AndroidBibleVersionDownloadNotifier
 import com.quare.bibleplanner.notification.NotificationAnalyticsType
-import org.koin.android.ext.android.getKoin
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import java.util.Locale
@@ -38,7 +37,7 @@ class MainActivity : ComponentActivity() {
     private val supabaseDeeplinkHandler: SupabaseDeeplinkHandler by inject()
     private val trackEvent: TrackEvent by inject()
     private val currentActivityProvider: CurrentActivityProvider by inject()
-    private val nativeAppRoot: NativeAppRoot? by lazy { getKoin().getOrNull() }
+    private val nativeAppRoot: NativeAppRoot by inject()
 
     override fun attachBaseContext(newBase: Context) {
         val localeTag = newBase
@@ -73,18 +72,10 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = getStatusBarStyle(isAppInDarkTheme))
             }
             Box(modifier = Modifier.exposeTestTagsToUiAutomator()) {
-                val root = nativeAppRoot
-                if (root != null) {
-                    root.Content(
-                        getSpecificColors = getSpecificColors,
-                        onThemeResolved = onThemeResolved,
-                    )
-                } else {
-                    AppRoot(
-                        getSpecificColors = getSpecificColors,
-                        onThemeResolved = onThemeResolved,
-                    )
-                }
+                nativeAppRoot.Content(
+                    getSpecificColors = getSpecificColors,
+                    onThemeResolved = onThemeResolved,
+                )
             }
         }
     }

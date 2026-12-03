@@ -7,10 +7,10 @@ private val dataRootVariables = listOf("XDG_DATA_HOME", "APPDATA")
 
 /*
  * Why: on the JVM the app keeps Room and DataStore under user.home (or XDG_DATA_HOME/APPDATA), moves
- * legacy files in from java.io.tmpdir and user.dir, and keeps the Supabase session, the analytics
- * client id and the RevenueCat id in java.util.prefs, which on macOS is one plist shared with the
- * desktop app. Pointing all of them at the data directory keeps the agent from reading, moving or
- * signing out the developer's desktop app, and keeps parallel worktrees apart. It has to run before
+ * legacy files in from java.io.tmpdir and user.dir, and keeps the Supabase session and the
+ * RevenueCat id in java.util.prefs, which on macOS is one plist shared with any former desktop app
+ * install. Pointing all of them at the data directory keeps the agent from reading, moving or
+ * signing out the developer's own data, and keeps parallel worktrees apart. It has to run before
  * anything touches them.
  */
 fun isolateStorage(

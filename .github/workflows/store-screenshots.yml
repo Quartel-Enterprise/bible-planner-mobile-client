@@ -52,11 +52,23 @@ jobs:
           echo "$GOOGLE_SERVICES_JSON" | base64 --decode > androidApp/google-services.json
           printf '%s\n' "$LOCAL_PROPERTIES" > local.properties
 
+      # compose.mjs lays the captures out in a headless Chrome, the runner's own Google Chrome, in
+      # Inter or Roboto when the Mac's San Francisco isn't there.
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Install the art's fonts
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends fonts-inter fonts-roboto
+
+      # Robolectric draws the bare native screens, compose.mjs frames them and stage-play.mjs
+      # stages them under fastlane/metadata/android/<locale>/images/.
       - name: Render the screenshots
-        run: ./gradlew stagePlayStoreScreenshots
+        run: ./scripts/store-screenshots/listing-art/frame-play.sh
 
       # The upload jobs' matrix, as a JSON array: read off what was staged, so the list of locales
-      # lives in the root build.gradle.kts alone (playStoreLocales).
+      # lives in scripts/store-screenshots/locales.tsv alone.
       - name: List the staged locales
         id: locales
         run: echo "locales=$(find fastlane/metadata/android -mindepth 2 -maxdepth 2 -type d -name images | awk -F/ '{ print $(NF - 1) }' | sort | jq -Rcn '[inputs]')" >> "$GITHUB_OUTPUT"

@@ -6,7 +6,7 @@ recommends for multiplatform UI tests. A test is written once, in `commonTest`, 
 
 | Target | Task | Where it runs |
 | --- | --- | --- |
-| Desktop JVM | `jvmTest` | the `desktop` job of `ui-tests` |
+| JVM | `jvmTest` | the `desktop` job of `ui-tests` |
 | iOS simulator | `iosSimulatorArm64Test` | the `ios` job of `ui-tests` |
 | Android device | `connectedAndroidDeviceTest` | the `android` job of `ui-tests`, on an API 35 emulator |
 
@@ -113,7 +113,7 @@ A module runs on a device once it has `src/androidDeviceTest/AndroidManifest.xml
   name only from API 30's DEX format on. AGP has no setting for the test APK's own level, and it
   ignores the level that Android Studio injects for the target device. The app, which still supports
   API 26, never builds against the raised value. The raise happens in AGP's `finalizeDsl`, after the
-  module's own build script, so it also holds in a module that sets `minSdk` itself, like `:shared`.
+  module's own build script, so it also holds in a module that sets `minSdk` itself.
 
 So:
 

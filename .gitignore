@@ -33,7 +33,6 @@ setup-java.sh
 
 prefs.preferences_pb
 prefs.preferences_pb.tmp
-/desktopApp/release/
 /.vscode
 /build-logic/convention/bin/
 
@@ -62,7 +61,7 @@ fastlane/README.md
 # The store listing copy under fastlane/metadata/ is authored and versioned — see
 # docs/store-listing-metadata.md. Only what the pipeline generates into it is ignored:
 # the "What's New" staged from the in-app release notes, and the Play screenshots and
-# changelogs staged by `./gradlew stagePlayStoreScreenshots` and the release lanes.
+# changelogs staged by `scripts/store-screenshots/listing-art/frame-play.sh` and the release lanes.
 fastlane/metadata/*/release_notes.txt
 fastlane/metadata/android/*/changelogs/
 fastlane/metadata/android/*/images/
@@ -78,5 +77,5 @@ fastlane/metadata/android/*/images/
 supabase/.apple_client_secret
 supabase/.temp/
 
-# Generated store listing assets (./gradlew collectStoreScreenshots)
+# Generated store listing assets (scripts/store-screenshots/listing-art/frame-*.sh)
 store_listings/

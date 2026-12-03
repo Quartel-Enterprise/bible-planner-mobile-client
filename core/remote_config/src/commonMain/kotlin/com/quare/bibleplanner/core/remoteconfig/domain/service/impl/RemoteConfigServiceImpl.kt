@@ -26,11 +26,16 @@ internal class RemoteConfigServiceImpl(
         defaultValue: String,
     ): Flow<String> = observeValue { getString(key) ?: defaultValue }
 
+    // Why: the listener goes in before the first read, or an update landing while that read runs is never heard.
     private fun <T> observeValue(read: suspend RemoteConfigDataSource.() -> T): Flow<T> = callbackFlow {
-        send(dataSource.read())
         val cancellable = dataSource.addConfigUpdateListener {
             launch { trySend(dataSource.read()) }
         }
-        awaitClose { cancellable.cancel() }
+        try {
+            send(dataSource.read())
+            awaitClose()
+        } finally {
+            cancellable.cancel()
+        }
     }.distinctUntilChanged()
 }

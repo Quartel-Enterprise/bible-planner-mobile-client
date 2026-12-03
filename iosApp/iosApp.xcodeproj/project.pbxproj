@@ -12,6 +12,7 @@
 		DD3E0F000000000000000011 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = DD3E0F000000000000000010 /* FirebaseCore */; };
 		DD3E0F000000000000000013 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = DD3E0F000000000000000012 /* FirebaseCrashlytics */; };
 		DD3E0F000000000000000016 /* FirebaseAnalyticsCore in Frameworks */ = {isa = PBXBuildFile; productRef = DD3E0F000000000000000015 /* FirebaseAnalyticsCore */; };
+		DD3E0F000000000000000018 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = DD3E0F000000000000000017 /* FirebaseRemoteConfig */; };
 		AAA1B0C00000000000000004 /* exportedNativeBridge in Frameworks */ = {isa = PBXBuildFile; productRef = AAA1B0C00000000000000002 /* exportedNativeBridge */; };
 		CBAC93C92F09F72D005AB4B5 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = CBAC93C82F09F72D005AB4B5 /* FirebaseAnalytics */; };
 		CBAC93CB2F09F72D005AB4B5 /* FirebaseAnalyticsCore in Frameworks */ = {isa = PBXBuildFile; productRef = CBAC93CA2F09F72D005AB4B5 /* FirebaseAnalyticsCore */; };
@@ -36,6 +37,13 @@
 			remoteGlobalIDString = CBF3A7182F8B2E75008E92ED;
 			remoteInfo = BibleDownloadWidgetExtension;
 		};
+		EEE5C0000000000000000003 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8B42730B58F3367CF457C9F9 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 56840B38DE147884B99A2817;
+			remoteInfo = iosApp;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -58,6 +66,7 @@
 		CBF3A71B2F8B2E75008E92ED /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		CBF3A71D2F8B2E75008E92ED /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		DD3E0F000000000000000002 /* BiblePlanner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BiblePlanner.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		EEE5C0000000000000000001 /* iosAppStoreScreenshots.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = iosAppStoreScreenshots.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -96,7 +105,6 @@
 				NativeScreens/NativeSheetPresenter.swift,
 				Services/Ads/IosAdsConsentDataSource.swift,
 				Services/Ads/IosRewardedAdDataSource.swift,
-				Services/RemoteConfig/iOSRemoteConfigService.swift,
 				iOSApp.swift,
 				iosApp.entitlements,
 			);
@@ -144,6 +152,11 @@
 			path = macosApp;
 			sourceTree = "<group>";
 		};
+		EEE5C0000000000000000002 /* iosAppStoreScreenshots */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = iosAppStoreScreenshots;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -183,6 +196,14 @@
 				DD3E0F000000000000000011 /* FirebaseCore in Frameworks */,
 				DD3E0F000000000000000013 /* FirebaseCrashlytics in Frameworks */,
 				DD3E0F000000000000000016 /* FirebaseAnalyticsCore in Frameworks */,
+				DD3E0F000000000000000018 /* FirebaseRemoteConfig in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EEE5C0000000000000000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -196,6 +217,7 @@
 				81EF5F9566A19BB28725937C /* iosApp */,
 				CBF3A71F2F8B2E75008E92ED /* BibleDownloadWidget */,
 				DD3E0F000000000000000003 /* macosApp */,
+				EEE5C0000000000000000002 /* iosAppStoreScreenshots */,
 				CBF3A71A2F8B2E75008E92ED /* Frameworks */,
 				60DAEEE332E57B6736AFBE21 /* Products */,
 			);
@@ -207,6 +229,7 @@
 				7EDE84642348A1E60E5BAA36 /* BiblePlanner.app */,
 				CBF3A7192F8B2E75008E92ED /* BibleDownloadWidgetExtension.appex */,
 				DD3E0F000000000000000002 /* BiblePlanner.app */,
+				EEE5C0000000000000000001 /* iosAppStoreScreenshots.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -307,10 +330,34 @@
 				DD3E0F000000000000000010 /* FirebaseCore */,
 				DD3E0F000000000000000012 /* FirebaseCrashlytics */,
 				DD3E0F000000000000000015 /* FirebaseAnalyticsCore */,
+				DD3E0F000000000000000017 /* FirebaseRemoteConfig */,
 			);
 			productName = macosApp;
 			productReference = DD3E0F000000000000000002 /* BiblePlanner.app */;
 			productType = "com.apple.product-type.application";
+		};
+		EEE5C0000000000000000008 /* iosAppStoreScreenshots */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EEE5C000000000000000000B /* Build configuration list for PBXNativeTarget "iosAppStoreScreenshots" */;
+			buildPhases = (
+				EEE5C0000000000000000005 /* Sources */,
+				EEE5C0000000000000000006 /* Frameworks */,
+				EEE5C0000000000000000007 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				EEE5C0000000000000000004 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				EEE5C0000000000000000002 /* iosAppStoreScreenshots */,
+			);
+			name = iosAppStoreScreenshots;
+			packageProductDependencies = (
+			);
+			productName = iosAppStoreScreenshots;
+			productReference = EEE5C0000000000000000001 /* iosAppStoreScreenshots.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
 
@@ -330,6 +377,10 @@
 					};
 					DD3E0F000000000000000001 = {
 						CreatedOnToolsVersion = 26.4;
+					};
+					EEE5C0000000000000000008 = {
+						CreatedOnToolsVersion = 26.4;
+						TestTargetID = 56840B38DE147884B99A2817;
 					};
 				};
 			};
@@ -358,6 +409,7 @@
 				56840B38DE147884B99A2817 /* iosApp */,
 				CBF3A7182F8B2E75008E92ED /* BibleDownloadWidgetExtension */,
 				DD3E0F000000000000000001 /* macosApp */,
+				EEE5C0000000000000000008 /* iosAppStoreScreenshots */,
 			);
 		};
 /* End PBXProject section */
@@ -384,6 +436,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		EEE5C0000000000000000007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
@@ -404,7 +463,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
+			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/..\"\n# Why: the Debug framework also compiles the App Store captures' seed (docs/store-listing-screenshots.md); a release build never has it.\nif [ \"$CONFIGURATION\" = \"Debug\" ]; then\n  ./gradlew :shared:embedAndSignAppleFrameworkForXcode -Pbibleplanner.storeScreenshots=true\nelse\n  ./gradlew :shared:embedAndSignAppleFrameworkForXcode\nfi\n";
 		};
 		D5C0A11C0000000000000001 /* Upload Crashlytics dSYMs */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -489,6 +548,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		EEE5C0000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -496,6 +562,11 @@
 			isa = PBXTargetDependency;
 			target = CBF3A7182F8B2E75008E92ED /* BibleDownloadWidgetExtension */;
 			targetProxy = CBF3A72D2F8B2E76008E92ED /* PBXContainerItemProxy */;
+		};
+		EEE5C0000000000000000004 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 56840B38DE147884B99A2817 /* iosApp */;
+			targetProxy = EEE5C0000000000000000003 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -817,6 +888,36 @@
 			};
 			name = Release;
 		};
+		EEE5C0000000000000000009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = TTV2A365LG;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.quare.bibleplanner.storescreenshots;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = iosApp;
+			};
+			name = Debug;
+		};
+		EEE5C000000000000000000A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = TTV2A365LG;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.quare.bibleplanner.storescreenshots;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = iosApp;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -852,6 +953,15 @@
 			buildConfigurations = (
 				DD3E0F000000000000000009 /* Debug */,
 				DD3E0F00000000000000000A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EEE5C000000000000000000B /* Build configuration list for PBXNativeTarget "iosAppStoreScreenshots" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EEE5C0000000000000000009 /* Debug */,
+				EEE5C000000000000000000A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -907,6 +1017,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = CBAC93C72F09F72D005AB4B5 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseAnalyticsCore;
+		};
+		DD3E0F000000000000000017 /* FirebaseRemoteConfig */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CBAC93C72F09F72D005AB4B5 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseRemoteConfig;
 		};
 		DD3E0F00000000000000000C /* GoogleSignIn */ = {
 			isa = XCSwiftPackageProductDependency;

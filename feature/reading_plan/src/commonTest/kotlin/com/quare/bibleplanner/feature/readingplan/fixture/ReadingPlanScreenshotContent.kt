@@ -21,7 +21,7 @@ internal const val READING_PLAN_SCREENSHOT = "01_reading_plan"
 
 // Sixth, not second: "light or dark" is a weak argument to spend a first-frame slot on, and
 // standing next to the dark plan it showed the same screen twice before the shopper saw any Bible
-// text. The reader took the slot; see ReadScreenshots.
+// text. The reader took the slot; see STORY in scripts/store-screenshots/listing-art/compose.mjs.
 internal const val READING_PLAN_LIGHT_SCREENSHOT = "06_reading_plan_light"
 
 /**
@@ -29,8 +29,8 @@ internal const val READING_PLAN_LIGHT_SCREENSHOT = "06_reading_plan_light"
  * The Play shots and the README's render the native Android screen instead, in
  * :android:feature:reading_plan.
  *
- * [statusBarHeight] is the room the frame's status bar takes at the top: an iOS capture fills the
- * whole screen and passes its slot's.
+ * [statusBarHeight] is the room the listing art's status bar takes at the top: an iOS capture fills
+ * the whole screen and passes its slot's.
  */
 @Composable
 internal fun ReadingPlanScreenshotContent(

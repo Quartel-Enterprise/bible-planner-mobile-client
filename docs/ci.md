@@ -106,8 +106,7 @@ and the `ios` job of `ui-tests`), `./.github/actions/gradle` appends
 `Compile Kotlin Framework` build phase reads too. Kotlin/Native compiles and links inside the Gradle
 daemon, so it gets most of the memory, and two workers keep at most two links in that heap at once.
 The release jobs leave it out: the release link needs a far larger heap (see
-[iOS release link](#ios-release-link)), and the desktop build compiles the whole JVM app in the Kotlin
-daemon.
+[iOS release link](#ios-release-link)).
 
 Only `main` saves the macOS jobs' other caches, `~/.konan` and the Swift packages; a pull request
 restores `main`'s entry and saves nothing. An entry a pull request saves is readable by that pull
@@ -444,8 +443,9 @@ the Android host and take about a minute.
 ## UI tests
 
 The `ui-tests` workflow runs the [Compose UI tests](testing/compose-ui-tests.md) of every module
-that has a `src/androidDeviceTest` directory. `scripts/ui_test_shard.sh` finds those modules, so a
-new one joins without editing the workflow. `unit-tests` in `build-and-test` passes
+that has a `src/androidDeviceTest` directory, and the [end-to-end flows](testing/end-to-end-tests.md):
+`:shared`'s on the JVM and `:androidApp`'s on the device. `scripts/ui_test_shard.sh` finds those
+modules, so a new one joins without editing the workflow. `unit-tests` in `build-and-test` passes
 `-PuiTests=exclude` and leaves them to this workflow, so each job reports one kind of test.
 
 - **`desktop`** runs them on the JVM with `-PuiTests=only`, which leaves the unit tests of the same
@@ -454,17 +454,17 @@ new one joins without editing the workflow. `unit-tests` in `build-and-test` pas
   `--refresh-dependencies` (see [Gradle cache](#gradle-cache)).
 
 - **`android`** runs in shards, three today, and each boots its own API 35 `x86_64` emulator with
-  KVM. Shard 0 runs `:shared` with no screen module, only `:androidApp`'s end-to-end flows on the native root
-  (its `androidTest`, which needs the placeholder `google-services.json` the job writes), and the
+  KVM. Shard 0 runs `:androidApp`'s end-to-end flows on the native root with no screen module (its
+  `androidTest`, which needs the placeholder `google-services.json` the job writes), and the
   script deals the screen modules round-robin to the
   other shards; to add one, add the next index to `matrix.shard`, since the workflow passes the
-  size of the matrix (`strategy.job-total`) to the script as the count. `:shared` is on its own
-  because its [end-to-end flows](testing/end-to-end-tests.md) drive the whole app from launch and
-  are by far the longest module on the device, several times any screen module, so no layout can
-  make the job finish sooner than `:shared` alone takes. The screen modules together take longer
-  than `:shared`, so the layout needs at least three shards to pay: measured in October 2026,
-  `:shared` took 3 to 4 minutes, the nine screen modules about 6 together, and the shard that held
-  `:shared` with four of them ran 2 to 3 minutes longer than the other one on every run. The
+  size of the matrix (`strategy.job-total`) to the script as the count. The flows are on their own
+  because they drive the whole app from launch and are by far the longest module on the device,
+  several times any screen module, so no layout can make the job finish sooner than they alone
+  take. The screen modules together take longer than the flows, so the layout needs at least
+  three shards to pay: measured in October 2026, when the flows were `:shared`'s, they took 3 to 4
+  minutes, the nine screen modules about 6 together, and the shard that held the flows with four
+  of them ran 2 to 3 minutes longer than the other one on every run. The
   script runs Gradle itself and fails on a shard with no module: `./gradlew` with no task would
   run `help` and pass without a test. A shard assembles its test APKs before the emulator boots:
   that gives Gradle all four cores, and a compile error fails the job before the SDK download and
@@ -494,9 +494,9 @@ new one joins without editing the workflow. `unit-tests` in `build-and-test` pas
 The device jobs run the rest of `commonTest` too, since `androidDeviceTest` and `iosTest` depend on
 all of it. Every job uploads its test reports when it fails.
 
-`:shared` joins the `desktop` and `android` jobs with the
-[end-to-end flows](testing/end-to-end-tests.md), and the script leaves it out of `ios`: the flows
-switch tabs, which on iOS are a native `UITabBar`.
+`:shared` has no `src/androidDeviceTest`: the script adds it to the `desktop` job alone, for its
+[end-to-end flows](testing/end-to-end-tests.md) on the JVM. Android draws its native root, whose
+flows are `:androidApp`'s, and the flows switch tabs, which on iOS are a native `UITabBar`.
 
 `:tools:baseline-profile` is in no workflow. Its tests sit in `src/main`, as a `com.android.test`
 module's do, so the script never finds it, and they are the macrobenchmarks: they run by hand on a
@@ -505,14 +505,17 @@ physical device nothing else is using. See [Performance](performance.md).
 ## iOS app build
 
 The `ios-app` workflow builds the Xcode project, `iosApp/iosApp.xcodeproj`, the way a developer
-runs it on the simulator: the `iosApp` scheme in Debug, for `generic/platform=iOS Simulator`, with
+runs it on the simulator: the app in Debug, through the `iosAppStoreScreenshots` scheme built for testing (which also
+builds the [App Store capture](store-listing-screenshots.md#swiftui-captures) UI tests, without running them), for
+`generic/platform=iOS Simulator`, with
 `CODE_SIGNING_ALLOWED=NO` and `ARCHS=arm64` (no x86_64 slice). Nothing else compiles the Swift code before `release.yml` does, and the
 SwiftUI screens of the [native UI migration](architecture/native-ui-migration.md) are in Swift, so
 without it a Swift compile error, or a change to a Kotlin type that Swift no longer compiles against,
 would merge and only fail the next release.
 
 - **Kotlin.** The project's `Compile Kotlin Framework` build phase runs
-  `./gradlew :shared:embedAndSignAppleFrameworkForXcode`, which links the debug `Shared` framework
+  `./gradlew :shared:embedAndSignAppleFrameworkForXcode`, in Debug with `-Pbibleplanner.storeScreenshots=true`,
+  which links the debug `Shared` framework
   for `iosSimulatorArm64`. It inherits the job's environment, so it uses the JDK and Gradle cache
   `./.github/actions/gradle` set up, and restores, without ever saving, the `~/.konan` entry of the
   `ios` job of `ui-tests` (see [UI tests](#ui-tests)): the debug framework links against the same
@@ -526,8 +529,8 @@ would merge and only fail the next release.
   secret, but the `Upload Crashlytics dSYMs` build phase validates it and fails the build without
   one, so the job writes a placeholder with made-up values before building. It is never committed,
   and pull requests from forks, which get no secrets, build too.
-- **No shared scheme.** The repository commits none, and `xcodebuild` creates the `iosApp` scheme
-  from the target, as it does for fastlane's build in `release.yml`.
+- **No shared scheme.** The repository commits none, and `xcodebuild` creates the schemes from the
+  targets, as it does the `iosApp` one for fastlane's build in `release.yml`.
 - **No index store.** `COMPILER_INDEX_STORE_ENABLE=NO` skips the index every Swift and Clang compile
   writes for Xcode's code navigation, for the app and its Swift packages (Firebase, Google Sign-In,
   ads), which no CI step reads.
@@ -644,10 +647,19 @@ only on `main`, in the `Production` environment, whose approval guards the `LOCA
 BuildKonfig bakes local.properties' keys into the shared library as plain strings that anyone can
 read in the published bundle, so the job writes only the keys a browser may see
 (`scripts/build_web_site.sh --write-properties`, which keeps its `BROWSER_KEYS`), and fails on an
-empty secret; the build itself stops when local.properties holds a server secret (`GH_TOKEN`,
-`GA_MEASUREMENT_API_SECRET`). It then runs `scripts/build_web_site.sh` (the library, `npm ci` and
-`npm run build`), lint and the Vitest tests, and uploads `web/dist` as the `web-site` artifact. It
-deploys nothing: the site is published by uploading the artifact's files to the static host.
+empty secret; the build itself stops when local.properties holds a server secret (`GH_TOKEN`).
+It then runs `scripts/build_web_site.sh` (the library, `npm ci` and
+`npm run build`), lint and the Vitest tests, uploads `web/dist` as the `web-site` artifact, and
+deploys it with `wrangler pages deploy` to the Cloudflare Pages project `bible-planner-web`, served at
+`https://web.bibleplanner.app` (added under the Pages project's Custom domains, which Cloudflare
+needs before it serves the domain, plus a CNAME at the domain's DNS host to
+`bible-planner-web.pages.dev`; the workflow sets up neither).
+The deploy reads the Production environment's `CLOUDFLARE_API_TOKEN` (an account token with
+Cloudflare Pages: Edit) and `CLOUDFLARE_ACCOUNT_ID`; without them the job warns and only uploads the
+artifact. wrangler is pinned to an exact version, since it runs with the token, and the workflow
+queues a second run rather than cancelling one that is deploying. `web/public/_headers`, which Vite
+copies into `web/dist`, gives Pages the response headers: COOP and COEP (`credentialless`) so the
+SQLite worker's fallback OPFS VFS gets `SharedArrayBuffer`, and an immutable cache for `assets/`.
 `index.html` loads the hashed bundles in `assets/`, which a host can cache for good, and the library
 fetches its `composeResources/` files with relative URLs, so the site is served from the domain's
 root. The app never changes the URL, so it needs no rewrite of other paths to `index.html`. Its job

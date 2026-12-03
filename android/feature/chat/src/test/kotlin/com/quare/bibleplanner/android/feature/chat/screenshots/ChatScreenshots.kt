@@ -1,57 +1,33 @@
 package com.quare.bibleplanner.android.feature.chat.screenshots
 
+import com.quare.bibleplanner.ui.screenshots.testing.PlayArtCaptures
+import com.quare.bibleplanner.ui.screenshots.testing.PlayArtCase
+import com.quare.bibleplanner.ui.screenshots.testing.PlayArtScreen
 import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_LOCALE
 import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_SUBDIR
 import com.quare.bibleplanner.ui.screenshots.testing.StoreScreenshotBackground
+import com.quare.bibleplanner.ui.screenshots.testing.playArtCases
 import dev.lucianosantos.storescreenshots.FormFactor
 import dev.lucianosantos.storescreenshots.ScreenshotStyle
 import dev.lucianosantos.storescreenshots.StoreScreenshotsTest
 import org.junit.Test
+import org.robolectric.ParameterizedRobolectricTestRunner
 
-/** The Play listing's chat shot, one subclass per form factor. See docs/store-listing-screenshots.md. */
-internal abstract class ChatScreenshots(
-    formFactor: FormFactor,
-) : StoreScreenshotsTest(
-        formFactor = formFactor,
-        // Why: the screen renders without the app's window insets, so the frame reserves the status bar's height.
-        style = ScreenshotStyle(edgeToEdge = false),
-    ) {
-    // Keep in sync with the App Store copy in :feature:chat (androidHostTest ChatScreenshots): the two listings show the same slot.
-    private val bannerCopy = mapOf(
-        "en-US" to (
-            "Ask anything about today's reading" to
-                "The chat already knows the passage, so you can go straight to the question"
-        ),
-        "pt-BR" to (
-            "Pergunte o que quiser sobre a leitura de hoje" to
-                "O chat já conhece a passagem, então você vai direto à pergunta"
-        ),
-        "es" to (
-            "Pregunta lo que quieras sobre la lectura de hoy" to
-                "El chat ya conoce el pasaje, así que vas directo a la pregunta"
-        ),
-    )
-
-    @Test
-    fun chat() = bannerCopy.forEach { (locale, copy) ->
-        val (title, description) = copy
-        screenshot(
-            locales = listOf(locale),
-            title = title,
-            description = description,
-            backgroundColor = StoreScreenshotBackground,
-            fileName = CHAT_SCREENSHOT,
-        ) {
-            ChatStoreScreenshotContent(locale = locale)
-        }
+/**
+ * The bare chat screen of Google Play's listing art, on each Play device and in each listing language, which
+ * scripts/store-screenshots/listing-art/compose.mjs lays out. See docs/store-listing-screenshots.md.
+ */
+internal class ChatPlayArtCaptures(
+    case: PlayArtCase,
+) : PlayArtCaptures(case) {
+    companion object {
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+        fun cases(): List<Array<Any>> = playArtCases(
+            PlayArtScreen(fileName = CHAT_SCREENSHOT) { case -> ChatStoreScreenshotContent(locale = case.tag) },
+        )
     }
 }
-
-internal class PhoneChatScreenshots : ChatScreenshots(formFactor = FormFactor.Phone)
-
-internal class Tablet7ChatScreenshots : ChatScreenshots(formFactor = FormFactor.Tablet7)
-
-internal class Tablet10ChatScreenshots : ChatScreenshots(formFactor = FormFactor.Tablet10)
 
 /** The README grid's chat shot, in English. See docs/store-listing-screenshots.md for the variant. */
 internal class ReadmeChatScreenshots :

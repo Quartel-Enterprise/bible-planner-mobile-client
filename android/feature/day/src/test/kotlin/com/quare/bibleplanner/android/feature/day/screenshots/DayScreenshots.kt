@@ -1,57 +1,33 @@
 package com.quare.bibleplanner.android.feature.day.screenshots
 
+import com.quare.bibleplanner.ui.screenshots.testing.PlayArtCaptures
+import com.quare.bibleplanner.ui.screenshots.testing.PlayArtCase
+import com.quare.bibleplanner.ui.screenshots.testing.PlayArtScreen
 import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_LOCALE
 import com.quare.bibleplanner.ui.screenshots.testing.README_SCREENSHOTS_SUBDIR
 import com.quare.bibleplanner.ui.screenshots.testing.StoreScreenshotBackground
+import com.quare.bibleplanner.ui.screenshots.testing.playArtCases
 import dev.lucianosantos.storescreenshots.FormFactor
 import dev.lucianosantos.storescreenshots.ScreenshotStyle
 import dev.lucianosantos.storescreenshots.StoreScreenshotsTest
 import org.junit.Test
+import org.robolectric.ParameterizedRobolectricTestRunner
 
-/** The Play listing's day shot, one subclass per form factor. See docs/store-listing-screenshots.md. */
-internal abstract class DayScreenshots(
-    formFactor: FormFactor,
-) : StoreScreenshotsTest(
-        formFactor = formFactor,
-        // Why: the screen renders without the app's window insets, so the frame reserves the status bar's height.
-        style = ScreenshotStyle(edgeToEdge = false),
-    ) {
-    // Keep in sync with the App Store copy in :feature:day (androidHostTest DayScreenshots): the two listings show the same slot.
-    private val bannerCopy = mapOf(
-        "en-US" to (
-            "Tick off today's reading, chapter by chapter" to
-                "Open the day, read, and mark each chapter as you go"
-        ),
-        "pt-BR" to (
-            "Marque a leitura de hoje, capítulo por capítulo" to
-                "Abra o dia, leia e vá marcando cada capítulo"
-        ),
-        "es" to (
-            "Marca la lectura de hoy, capítulo por capítulo" to
-                "Abre el día, lee y ve marcando cada capítulo"
-        ),
-    )
-
-    @Test
-    fun day() = bannerCopy.forEach { (locale, copy) ->
-        val (title, description) = copy
-        screenshot(
-            locales = listOf(locale),
-            title = title,
-            description = description,
-            backgroundColor = StoreScreenshotBackground,
-            fileName = DAY_SCREENSHOT,
-        ) {
-            DayStoreScreenshotContent(locale = locale)
-        }
+/**
+ * The bare day screen of Google Play's listing art, on each Play device and in each listing language, which
+ * scripts/store-screenshots/listing-art/compose.mjs lays out. See docs/store-listing-screenshots.md.
+ */
+internal class DayPlayArtCaptures(
+    case: PlayArtCase,
+) : PlayArtCaptures(case) {
+    companion object {
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+        fun cases(): List<Array<Any>> = playArtCases(
+            PlayArtScreen(fileName = DAY_SCREENSHOT) { case -> DayStoreScreenshotContent(locale = case.tag) },
+        )
     }
 }
-
-internal class PhoneDayScreenshots : DayScreenshots(formFactor = FormFactor.Phone)
-
-internal class Tablet7DayScreenshots : DayScreenshots(formFactor = FormFactor.Tablet7)
-
-internal class Tablet10DayScreenshots : DayScreenshots(formFactor = FormFactor.Tablet10)
 
 /** The README grid's day shot, in English. See docs/store-listing-screenshots.md for the variant. */
 internal class ReadmeDayScreenshots :

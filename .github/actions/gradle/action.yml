@@ -12,8 +12,7 @@ inputs:
     description: >-
       'true' for a job on a standard macOS runner that compiles Kotlin/Native for a debug build or
       tests: caps the Gradle and Kotlin daemons to the runner's 7 GB. Left out by the release jobs,
-      whose release link needs a far larger heap (see docs/ci.md, "iOS release link") and whose
-      desktop build compiles the whole JVM app in the Kotlin daemon.
+      whose release link needs a far larger heap (see docs/ci.md, "iOS release link").
     required: false
     default: 'false'
 

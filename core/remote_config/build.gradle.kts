@@ -29,7 +29,7 @@ kotlin {
             implementation(project.dependencies.platform(libs.firebase.bom))
             implementation(libs.firebase.config)
             implementation(libs.kermit)
-            implementation(libs.koin.android)
+            implementation(projects.core.utils)
         }
 
         val nonMobileMain = create("nonMobileMain") {
@@ -48,7 +48,10 @@ kotlin {
             dependsOn(nonMobileMain)
         }
 
-        // Why: the iOS app reads Firebase Remote Config in Swift; macOS reads the Supabase proxy, as desktop and web do.
+        /*
+         * Why: the iOS and Mac apps read Firebase Remote Config in Swift; the Mac app binds the Supabase proxy of
+         * desktop and web (remoteConfigProxyModule) only when its build has no GoogleService-Info.plist.
+         */
         macosMain {
             dependsOn(nonMobileMain)
         }

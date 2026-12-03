@@ -13,8 +13,11 @@ project_id = "yncazduslqvphguhwdel"
 # - http://localhost:* / http://127.0.0.1:*: desktop OAuth flows; supabase-kt starts a local
 #   callback server on an ephemeral port, so the port must be wildcarded.
 # - https://127.0.0.1:3000: project default entry.
+# - https://web.bibleplanner.app: the React web site, whose OAuth flows return to the page's origin.
 additional_redirect_urls = [
   "https://127.0.0.1:3000",
+  "https://web.bibleplanner.app",
+  "https://web.bibleplanner.app/**",
   "bibleplanner://auth-callback",
   "http://localhost:*",
   "http://127.0.0.1:*",

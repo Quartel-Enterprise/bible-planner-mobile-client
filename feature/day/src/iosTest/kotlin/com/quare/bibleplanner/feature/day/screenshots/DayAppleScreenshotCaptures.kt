@@ -6,7 +6,7 @@ import com.quare.bibleplanner.feature.day.fixture.DayScreenshotContent
 import com.quare.bibleplanner.ui.testing.screenshots.captureAppleScreenshots
 import kotlin.test.Test
 
-/** Renders the day on the iOS simulator for the App Store shots DayScreenshots frames. */
+/** Renders the day on the iOS simulator for the App Store art scripts/store-screenshots/listing-art lays out. */
 @OptIn(ExperimentalTestApi::class)
 internal class DayAppleScreenshotCaptures {
     @Test

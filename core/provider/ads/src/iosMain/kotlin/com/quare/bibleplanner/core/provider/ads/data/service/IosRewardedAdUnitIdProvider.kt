@@ -1,7 +1,7 @@
 package com.quare.bibleplanner.core.provider.ads.data.service
 
 import com.quare.bibleplanner.core.provider.ads.domain.service.RewardedAdUnitIdProvider
-import com.quare.bibleplanner.core.provider.platform.domain.usecase.IsDebugBuild
+import com.quare.bibleplanner.core.utils.IsDebugBuild
 
 internal class IosRewardedAdUnitIdProvider(
     private val isDebugBuild: IsDebugBuild,

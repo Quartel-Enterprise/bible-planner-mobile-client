@@ -1,13 +1,14 @@
 import FirebaseAnalytics
 import FirebaseCore
+import FirebaseRemoteConfig
 import Shared
 import SwiftUI
 import UserNotifications
 
-/// The native Mac app: the iOS app's SwiftUI screens and root, over the Shared framework built for macOS. Crash reports
-/// and events go to Firebase Crashlytics and Analytics through the iOS app's `IosCrashReporter` and
-/// `IosAnalyticsService`; the other Firebase SDKs and AdMob have no Mac version yet: Kotlin binds its desktop fallbacks
-/// for them (`initializeKoinForMacos`), and the screens hide what can't work here.
+/// The native Mac app: the iOS app's SwiftUI screens and root, over the Shared framework built for macOS. Crash reports,
+/// events and feature flags go through Firebase Crashlytics, Analytics and Remote Config with the iOS app's
+/// `IosCrashReporter`, `IosAnalyticsService` and `IosRemoteConfigService`; AdMob has no Mac version: Kotlin binds its
+/// desktop fallback (`initializeKoinForMacos`), and the screens hide what can't work here.
 @main
 struct MacApp: App {
     private let nativeScreenFactory: SwiftUINativeScreenFactory
@@ -16,11 +17,12 @@ struct MacApp: App {
 
     init() {
         // Before any window, so the screens find their ViewModels.
-        let isFirebaseConfigured = MacApp.configureFirebase()
+        let firebase = MacApp.configureFirebase()
         MacosKoinKt.initializeKoinForMacos(
             reviewRequester: StoreKitReviewRequester(),
-            crashReporter: isFirebaseConfigured ? IosCrashReporter() : nil,
-            analyticsService: isFirebaseConfigured ? IosAnalyticsService() : nil
+            crashReporter: firebase?.crashReporter,
+            analyticsService: firebase?.analyticsService,
+            remoteConfigDataSource: firebase?.remoteConfigService
         )
         nativeScreenFactory = SwiftUINativeScreenFactory()
         // A download's notification shows while the app is in front too, and a tap opens the Bible versions.
@@ -28,14 +30,18 @@ struct MacApp: App {
     }
 
     /// Firebase is configured from the gitignored GoogleService-Info.plist, which only a machine set up for the Mac's
-    /// Firebase app has. Without it, as in a fresh checkout, the app runs with crash reporting and analytics off instead
-    /// of failing in `FirebaseApp.configure()`.
-    private static func configureFirebase() -> Bool {
-        guard Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil else { return false }
+    /// Firebase app has. Without it, as in a fresh checkout, the app runs with crash reporting and analytics off, and
+    /// remote config read from the Supabase proxy, instead of failing in `FirebaseApp.configure()`.
+    private static func configureFirebase() -> FirebaseServices? {
+        guard Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil else { return nil }
         FirebaseApp.configure()
         // So reports can tell Mac users apart from iOS ones, under the property the desktop app sends as "desktop".
         Analytics.setUserProperty("macos", forName: "platform")
-        return true
+        return FirebaseServices(
+            crashReporter: IosCrashReporter(),
+            analyticsService: IosAnalyticsService(),
+            remoteConfigService: IosRemoteConfigService(remoteConfig: RemoteConfig.remoteConfig())
+        )
     }
 
     var body: some Scene {
@@ -55,4 +61,11 @@ struct MacApp: App {
             }
         }
     }
+}
+
+/// The Firebase services the Mac app hands Kotlin, which exist only once Firebase is configured.
+private struct FirebaseServices {
+    let crashReporter: IosCrashReporter
+    let analyticsService: IosAnalyticsService
+    let remoteConfigService: IosRemoteConfigService
 }

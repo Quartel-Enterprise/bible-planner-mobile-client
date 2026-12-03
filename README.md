@@ -1,6 +1,7 @@
 # Bible Planner
 
-A Compose Multiplatform application for planning and tracking your Bible reading progress.
+A Kotlin Multiplatform application with native UIs (Jetpack Compose on Android, SwiftUI on iOS and
+macOS, React on the web) for planning and tracking your Bible reading progress.
 [Bible Planner](https://www.bibleplanner.app/) helps you stay organized with structured reading
 plans, progress tracking, and a beautiful, customizable interface.
 
@@ -10,9 +11,9 @@ plans, progress tracking, and a beautiful, customizable interface.
 [![Firebase](https://img.shields.io/badge/Firebase-DD2C00?logo=firebase&logoColor=white)](https://firebase.google.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE.md)
 
-| Android | iOS | Web | Desktop |
-| -- | -- | -- | -- |
-| [Google Play Store](https://play.google.com/store/apps/details?id=com.quare.bibleplanner&hl=en) | [App Store](https://apps.apple.com/us/app/bible-planner-reading-plans/id6756151777) | Available just for development at the moment | Available just for development at the moment |
+| Android | iOS and macOS | Web (Windows, Linux and any browser) |
+| -- | -- | -- |
+| [Google Play Store](https://play.google.com/store/apps/details?id=com.quare.bibleplanner&hl=en) | [App Store](https://apps.apple.com/us/app/bible-planner-reading-plans/id6756151777) | [web.bibleplanner.app](https://web.bibleplanner.app) |
 
 ## 📱 Screenshots
 
@@ -55,9 +56,11 @@ window it is given — on an Android tablet, the book screen splits into two col
 
 ## 🧱 Tech stack
 
-Kotlin Multiplatform (Android, iOS, JVM desktop) and Compose Multiplatform, with Koin for DI, Room
-and DataStore for local storage, Ktor for networking, Navigation 3 for routing, Supabase for auth
-and sync, RevenueCat for subscriptions, and Firebase for Crashlytics, Analytics and Remote Config.
+Kotlin Multiplatform (Android, iOS, macOS and the web) for the shared logic, Jetpack Compose,
+SwiftUI and React for the native UIs (Compose Multiplatform for the shared UI they are replacing),
+with Koin for DI, Room and DataStore for local storage, Ktor for networking, Navigation 3 for
+routing, Supabase for auth and sync, RevenueCat for subscriptions, and Firebase for Crashlytics,
+Analytics and Remote Config.
 
 See [Stack](docs/architecture/stack.md) and [Module structure](docs/architecture/module-structure.md)
 for the whole picture.
@@ -82,8 +85,6 @@ each platform, is in [Getting started](docs/getting-started.md).
 | [RevenueCat setup](docs/setup_revenuecat.md) | Products, entitlements and the paywall. |
 | [AdMob setup](docs/setup_admob.md) | The rewarded video that unlocks an AI study: IDs, consent, Remote Config and store declarations. |
 | [Apple Sign-In setup](docs/setup_apple_signin.md) | The Supabase side of Sign in with Apple. |
-| [Sentry setup](docs/setup_sentry.md) | Desktop crash reporting, where Crashlytics has no JVM SDK. |
-| [Reset desktop data](docs/reset-desktop-data.md) | Wiping the local database and preferences while developing. |
 
 ## 📄 License
 

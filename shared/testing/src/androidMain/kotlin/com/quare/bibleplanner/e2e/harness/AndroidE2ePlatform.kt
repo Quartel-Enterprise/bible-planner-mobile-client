@@ -27,11 +27,11 @@ import java.util.UUID
 
 /**
  * The flows on an Android device: they launch the app's own MainActivity, with the graph MainApplication starts from
- * :shared's androidPlatformModules plus [appModules], what the app binds on top. MainActivity draws the NativeAppRoot
- * they bind, as :androidApp's flows do, and the shared AppRoot when they bind none, as :shared's do.
+ * :shared's androidPlatformModules plus [appModules], what the app binds on top, so MainActivity draws the
+ * NativeAppRoot they bind. :androidApp's flows run on it; :shared's run on the JVM only.
  */
 class AndroidE2ePlatform(
-    appModules: List<Module> = emptyList(),
+    appModules: List<Module>,
 ) : E2ePlatform {
     private val context: Context
         get() = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
