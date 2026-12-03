@@ -1,4 +1,3 @@
-import com.bibleplanner.buildlogic.configureComposeAppleCaptures
 import com.bibleplanner.buildlogic.configureScreenshotTests
 
 plugins {
@@ -93,7 +92,5 @@ tasks.named<Copy>("copyTestComposeResourcesForIosSimulatorArm64") {
         include("composeResources/bibleplanner.feature.day_study.generated.resources/**")
     }
 }
-
-configureComposeAppleCaptures(screenshotsName = "day")
 
 configureScreenshotTests()

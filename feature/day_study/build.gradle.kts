@@ -1,4 +1,3 @@
-import com.bibleplanner.buildlogic.configureComposeAppleCaptures
 
 plugins {
     alias(libs.plugins.bibleplanner.kotlin.multiplatform)
@@ -84,5 +83,3 @@ kotlin {
         }
     }
 }
-
-configureComposeAppleCaptures(screenshotsName = "day_study")

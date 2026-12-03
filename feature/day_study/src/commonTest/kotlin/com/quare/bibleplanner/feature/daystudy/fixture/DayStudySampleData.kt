@@ -267,10 +267,3 @@ internal fun dayStudyUiState(
 }
 
 internal fun dayStudyModel(locale: String): DayStudyModel = studyByLocale.getValue(locale)
-
-/** The question the questions-tab screenshot opens, taken from the same data the screen renders. */
-internal fun firstQuestion(locale: String): String = studyByLocale
-    .getValue(locale)
-    .commonQuestions
-    .first()
-    .question

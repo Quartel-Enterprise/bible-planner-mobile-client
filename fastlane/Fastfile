@@ -538,14 +538,14 @@ platform :ios do
   end
 
   desc "Upload only the store listing screenshots to App Store Connect — no build, no submission."
-  desc "Regenerates them first, so what is uploaded always matches the current app."
+  desc "Captures the SwiftUI screens on the simulator and lays the art out first, so it runs on a Mac,"
+  desc "by hand: the release no longer uploads the App Store's screenshots."
   desc "A live version's screenshots are read-only and a submitted one's are locked, so this runs"
   desc "before the release submits. APP_VERSION names the editable version, created if missing."
-  desc "Options: skip_render (true|false) — upload what is already staged under"
-  desc "fastlane/screenshots/, which is how CI hands over the images a job of its own rendered."
+  desc "Options: skip_render (true|false) — upload what is already staged under fastlane/screenshots/."
   desc "locale (e.g. es-MX) — upload that locale's screenshots alone and leave the other locales as"
-  desc "they are, without the tidy-up and the check of `finish_screenshots`; CI runs one upload per"
-  desc "locale and `finish_screenshots` once after the last of them."
+  desc "they are, without the tidy-up and the check of `finish_screenshots`, which then runs once after"
+  desc "the last of them."
   lane :upload_screenshots do |options|
     repo_root = File.expand_path("..")
     screenshots_path = File.join(repo_root, "fastlane/screenshots")
@@ -567,8 +567,8 @@ platform :ios do
       next
     end
 
-    # Run by hand for every locale at once, this is also the last upload: tidy up and check the
-    # version here, the way CI's finish job does after its last per-locale upload. The check runs
+    # For every locale at once, this is also the last upload: tidy up and check the version here,
+    # the way finish_screenshots does after the last per-locale upload. The check runs
     # even when the upload failed, since that is when a locale can be left empty; the tidy-up only
     # after an upload that landed, so an error of its own never hides the upload's.
     begin
@@ -581,8 +581,8 @@ platform :ios do
 
   desc "Tidy the editable App Store version up once upload_screenshots has run for every locale:"
   desc "remove the duplicate screenshots deliver leaves behind, keeping each shelf's first, put every"
-  desc "shelf in file-name order, and report whether every locale still has screenshots at all. CI"
-  desc "runs it after the last per-locale upload; run it by hand while a version is editable."
+  desc "shelf in file-name order, and report whether every locale still has screenshots at all. Run it"
+  desc "after the last per-locale upload, while the version is editable."
   lane :finish_screenshots do
     app_store_connect_api_key(
       key_id: ENV.fetch("APP_STORE_CONNECT_API_KEY_ID"),
@@ -595,7 +595,7 @@ platform :ios do
   end
 
   desc "Make APP_VERSION the editable App Store version, creating it when it does not exist yet."
-  desc "CI runs it before rendering the screenshots, so App Store Connect is done copying the previous"
+  desc "Run it before capturing the screenshots, so App Store Connect is done copying the previous"
   desc "version's screenshots into a new version long before the first upload — see"
   desc "upload_app_store_screenshots."
   lane :prepare_version do
@@ -739,7 +739,7 @@ end
 # beside the new screenshots. Once everything is uploaded, deliver puts every shelf of the version
 # in file-name order, every locale's and not just the one it uploaded, and App Store Connect
 # refuses to reorder a shelf holding such a copy: all four locales' uploads failed although every
-# screenshot had landed. So CI creates the version before rendering the screenshots
+# screenshot had landed. So the version is created before the screenshots are captured
 # (`prepare_version`), and the copy is long over when the first upload starts. Should a copy still
 # get through, the refusal no longer fails an upload that landed: tidy_app_store_screenshots removes
 # the copies and sorts the shelves after the last locale.
@@ -767,7 +767,7 @@ def upload_app_store_screenshots(api_key, screenshots_path, locale)
         )
       end
     end
-    # CI's finish job sorts after the last locale; by hand, nothing else will.
+    # Only finish_screenshots sorts after the last locale.
     if tolerated && locale
       UI.important("Once every locale is in, run `fastlane ios finish_screenshots` to sort the shelves")
     end

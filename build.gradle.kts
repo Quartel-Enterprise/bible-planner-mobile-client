@@ -220,23 +220,6 @@ subprojects {
     }
 }
 
-// The shared modules whose Compose screens the iOS simulator renders for the App Store art, until the SwiftUI app is
-// captured for all of them (see configureComposeAppleCaptures in build-logic).
-private val composeAppleCaptureModules = listOf(
-    ":feature:reading_plan",
-    ":feature:day",
-    ":feature:day_study",
-    ":feature:books",
-    ":feature:read",
-    ":feature:chat",
-)
-
-tasks.register("captureComposeAppleScreens") {
-    group = "store-screenshots"
-    description = "Renders the shared Compose screens of the App Store art on the iOS simulator. Needs a Mac."
-    dependsOn(composeAppleCaptureModules.map { modulePath -> "$modulePath:iosSimulatorArm64AppleScreenshotsTest" })
-}
-
 // The native screens whose unit tests draw Google Play's bare captures (see configurePlayStoreScreenshots in build-logic),
 // and the README's grid too.
 private val nativePlayScreenshotModules = listOf(

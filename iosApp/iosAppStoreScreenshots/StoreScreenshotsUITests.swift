@@ -50,12 +50,7 @@ final class StoreScreenshotsUITests: XCTestCase {
             "-AppleLocale", appleLocale,
         ]
         app.launch()
-        if tab == "books" {
-            // The tabs are Plans, Books and Profile, in every language.
-            let booksTab = app.tabBars.buttons.element(boundBy: 1)
-            XCTAssertTrue(booksTab.waitForExistence(timeout: 30), "No Books tab for \(fileName) in \(tag)")
-            booksTab.tap()
-        }
+        tap(tab, in: app, for: "\(fileName) in \(tag)")
         sleep(settleSeconds)
 
         let directory = URL(fileURLWithPath: output)
@@ -71,6 +66,33 @@ final class StoreScreenshotsUITests: XCTestCase {
         attachment.lifetime = .keepAlways
         add(attachment)
         app.terminate()
+    }
+
+    /// What `screens.tsv` says to tap before the capture, found by position since the titles are in the capture's
+    /// language: a tab of the tab bar, or a tab of the study's segmented control.
+    private func tap(_ tab: String, in app: XCUIApplication, for capture: String) {
+        switch tab {
+        case "-":
+            return
+        case "books":
+            // The tabs are Plans, Books and Profile, in every language.
+            let booksTab = app.tabBars.buttons.element(boundBy: 1)
+            XCTAssertTrue(booksTab.waitForExistence(timeout: 30), "No Books tab for \(capture)")
+            booksTab.tap()
+        case "context", "questions":
+            // The study's tabs are Summary, Context and Questions. The seeded study opens by itself once it loads.
+            let studyTabs = app.segmentedControls.firstMatch
+            XCTAssertTrue(studyTabs.waitForExistence(timeout: 30), "No study tabs for \(capture)")
+            studyTabs.buttons.element(boundBy: tab == "context" ? 1 : 2).tap()
+            if tab == "questions" {
+                // The first question's card, open as in the Compose shot: the first button the tab's list holds.
+                let firstQuestion = app.scrollViews.firstMatch.buttons.firstMatch
+                XCTAssertTrue(firstQuestion.waitForExistence(timeout: 10), "No question to open for \(capture)")
+                firstQuestion.tap()
+            }
+        default:
+            XCTFail("screens.tsv names an unknown tab, \(tab), for \(capture)")
+        }
     }
 
     /// The rows of a tab-separated table, without its `#` comment lines.

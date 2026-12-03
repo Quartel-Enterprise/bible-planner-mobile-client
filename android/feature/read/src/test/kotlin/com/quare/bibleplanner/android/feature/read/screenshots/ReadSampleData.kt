@@ -18,9 +18,8 @@ import com.quare.bibleplanner.feature.read.presentation.model.ReadUiState
 import com.quare.bibleplanner.feature.read.presentation.model.VerseUiModel
 import software.quare.loadable.Loadable
 
-// A copy of the store shot part of the shared reader fixture (feature/read commonTest), which this module's
-// tests can't see, until the App Store shots move to Xcode UI tests and the shared one goes away. Keep both in
-// sync until then.
+// The Play shot's chapter. The App Store's SwiftUI capture seeds the same verses (shared/src/iosStoreScreenshots,
+// StoreScreenshotsBible): keep both in sync.
 
 /**
  * Genesis 1:1-12, the opening of the chapter the day and study screenshots also land on, in the

@@ -12,9 +12,8 @@ import com.quare.bibleplanner.feature.day.presentation.model.DayUiState
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 
-// A copy of the store shot part of the shared day fixture (feature/day commonTest), which this module's tests
-// can't see, until the App Store shots move to Xcode UI tests and the shared one goes away. Keep both in sync
-// until then.
+// The Play shot's day. The App Store's SwiftUI capture shows the same day from its seed (shared/src/iosStoreScreenshots,
+// StoreScreenshotsSeed): keep the note in sync with it.
 
 /**
  * The day the screenshots open on: Genesis 1-3, every chapter ticked off, carrying a note of the

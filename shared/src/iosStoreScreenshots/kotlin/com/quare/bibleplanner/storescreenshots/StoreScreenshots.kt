@@ -12,8 +12,15 @@ import com.quare.bibleplanner.core.provider.analytics.SilentAnalyticsService
 import com.quare.bibleplanner.core.provider.analytics.domain.service.AnalyticsService
 import com.quare.bibleplanner.core.provider.room.db.AppDatabase
 import com.quare.bibleplanner.core.studyunlock.domain.usecase.GatherAdsConsentIfEnabled
+import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.MemorySessionManager
 import io.github.jan.supabase.auth.SessionManager
+import io.github.jan.supabase.createSupabaseClient
+import io.github.jan.supabase.functions.Functions
+import io.github.jan.supabase.postgrest.Postgrest
+import io.github.jan.supabase.realtime.Realtime
+import io.github.jan.supabase.storage.Storage
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -25,13 +32,16 @@ import platform.Foundation.NSTemporaryDirectory
 
 /*
  * Why: the App Store captures (docs/store-listing-screenshots.md) launch a Debug build with the -StoreScreenshots*
- * arguments. Every launch then runs on a database and a DataStore of its own, made fresh, seeded with the sample
- * reading before the first screen reads it, and opens the screen asked for. Only a Debug Xcode build compiles this
+ * arguments. Every launch then runs on a database and a DataStore of its own, made fresh, and on a fake Supabase
+ * (StoreScreenshotsServer), seeded with the sample reading before the first screen reads it, and opens the screen
+ * asked for. Only a Debug Xcode build compiles this
  * file (-Pbibleplanner.storeScreenshots=true); every other framework gets the no-op twin in iosStoreScreenshotsOff.
  */
 object StoreScreenshots {
     private const val DIRECTORY_NAME = "store-screenshots"
     private const val DATABASE_FILE_NAME = "store-screenshots.db"
+    private const val SUPABASE_URL = "https://store-screenshots.supabase.co"
+    private const val SUPABASE_KEY = "store-screenshots-anon-key"
 
     private var run: StoreScreenshotsRun? = null
     private val clock = StoreScreenshotsClock()
@@ -69,6 +79,22 @@ object StoreScreenshots {
             module {
                 // Why: signed out on every launch, so a simulator signed in to a real account never syncs the seed.
                 single<SessionManager> { MemorySessionManager() }
+                single<SupabaseClient> {
+                    createSupabaseClient(
+                        supabaseUrl = SUPABASE_URL,
+                        supabaseKey = SUPABASE_KEY,
+                    ) {
+                        httpEngine = StoreScreenshotsServer(getSampleLanguage(run.languageTag)).createEngine()
+                        install(Auth) {
+                            sessionManager = get()
+                            enableLifecycleCallbacks = false
+                        }
+                        install(Storage)
+                        install(Postgrest)
+                        install(Functions)
+                        install(Realtime)
+                    }
+                }
                 single<RoomDatabase.Builder<AppDatabase>> {
                     Room
                         .databaseBuilder<AppDatabase>(name = "${run.directory}/$DATABASE_FILE_NAME")
