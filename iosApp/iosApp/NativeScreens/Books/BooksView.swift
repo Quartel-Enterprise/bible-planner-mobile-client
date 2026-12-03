@@ -209,22 +209,13 @@ private struct BooksContent: View {
                 }
             }
         )
-        // Segments while the three testaments fit on one line, a menu otherwise.
-        return ViewThatFits(in: .horizontal) {
-            testamentPicker(selection: selection)
-                .pickerStyle(.segmented)
-            testamentPicker(selection: selection)
-                .pickerStyle(.menu)
-        }
-    }
-
-    private func testamentPicker(selection: Binding<BookTestamentFilter>) -> some View {
-        Picker(strings.text("testament"), selection: selection) {
+        return Picker(strings.text("testament"), selection: selection) {
             ForEach(BookTestamentFilter.entries, id: \.self) { filter in
                 Text(strings.testamentTitle(filter))
                     .tag(filter)
             }
         }
+        .adaptiveSegmentedPickerStyle()
     }
 
     // MARK: Toolbar
