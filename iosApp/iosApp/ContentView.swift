@@ -69,7 +69,6 @@ enum AppRootKind {
     case compose
     case swiftUI
 
-    static var current: AppRootKind {
-        UserDefaults.standard.bool(forKey: "useComposeRoot") ? .compose : .swiftUI
-    }
+    /// Read once per launch, so every screen built later agrees with the root the app opened with.
+    static let current: AppRootKind = UserDefaults.standard.bool(forKey: "useComposeRoot") ? .compose : .swiftUI
 }
