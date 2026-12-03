@@ -751,7 +751,7 @@ iOS's, which builds the `macosArm64` framework for the Mac SDK.
   `NativeSheetContent`) stays in `iosMain`.
 - In Swift, `Platform.swift` names what differs: `PlatformViewController`, `PlatformHostingController`,
   `PlatformImage` and `PlatformFont`, the UIKit colors the screens use (AppKit's closest on the Mac), the title, list,
-  picker style (`segmentedPickerStyleWhenItFits`, always segmented on the Mac) and toolbar placement modifiers, and `PlatformActions` (links, the clipboard, the share sheet). A screen hosted as a
+  picker style (`adaptiveSegmentedPickerStyle`: on the Mac always segmented, label hidden) and toolbar placement modifiers, and `PlatformActions` (links, the clipboard, the share sheet). A screen hosted as a
   page goes through `makePageController`: a `UINavigationController` on iOS, a hosting controller that hands its title
   and toolbar items to the window on the Mac. The rest is `#if os(iOS)` where the Mac does without: the camera, the
   size classes (a Mac window lays out as a regular width). The profile photo's library picker shows on both:

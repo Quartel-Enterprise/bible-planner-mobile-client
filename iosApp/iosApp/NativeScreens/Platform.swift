@@ -214,14 +214,16 @@ enum PlatformActions {
 }
 
 extension View {
-    /// A picker's segments while they fit on one line, a menu otherwise. On the Mac it is always segmented, which a
-    /// window fits: there, `ViewThatFits` measuring an AppKit segmented control inside a List row re-enters SwiftUI's
-    /// accessibility graph while it updates, and the main thread loops in an AttributeGraph cycle for good whenever an
-    /// accessibility client (VoiceOver, an automation tool) is running, leaving the screen on its spinner.
+    /// A picker's segments. On iOS they fall back to a menu when they don't fit on one line. On the Mac they are
+    /// always segments, with the label hidden from view (VoiceOver still reads it) so they fit a narrow pane:
+    /// `ViewThatFits` measuring an AppKit segmented control inside a List row re-enters SwiftUI's accessibility graph
+    /// while it updates, and the main thread loops in an AttributeGraph cycle for good whenever an accessibility client
+    /// (VoiceOver, an automation tool) is running, leaving the screen on its spinner.
     @ViewBuilder
-    func segmentedPickerStyleWhenItFits() -> some View {
+    func adaptiveSegmentedPickerStyle() -> some View {
         #if os(macOS)
         pickerStyle(.segmented)
+            .labelsHidden()
         #else
         ViewThatFits(in: .horizontal) {
             pickerStyle(.segmented)

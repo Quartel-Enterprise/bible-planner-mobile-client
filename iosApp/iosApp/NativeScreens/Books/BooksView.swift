@@ -215,7 +215,7 @@ private struct BooksContent: View {
                     .tag(filter)
             }
         }
-        .segmentedPickerStyleWhenItFits()
+        .adaptiveSegmentedPickerStyle()
     }
 
     // MARK: Toolbar

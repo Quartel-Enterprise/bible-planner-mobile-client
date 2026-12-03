@@ -145,7 +145,7 @@ private struct ReadingPlanContent: View {
                     .tag(plan)
             }
         }
-        .segmentedPickerStyleWhenItFits()
+        .adaptiveSegmentedPickerStyle()
     }
 
     // MARK: Weeks
