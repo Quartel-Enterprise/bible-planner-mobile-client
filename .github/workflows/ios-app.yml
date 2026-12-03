@@ -167,14 +167,16 @@ jobs:
           key: spm-${{ runner.os }}-${{ hashFiles('iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
           restore-keys: spm-${{ runner.os }}-
 
-      # No shared scheme is committed: xcodebuild creates the iosApp one from the target, as it does
-      # for fastlane's build in release.yml. COMPILER_INDEX_STORE_ENABLE=NO skips the index store that
-      # every Swift and Clang compile writes for Xcode's code navigation, which nothing reads here.
-      - name: Build the app for the iOS simulator
+      # No shared scheme is committed: xcodebuild creates the iosAppStoreScreenshots one from the target, as it
+      # does the iosApp one for fastlane's build in release.yml. Building it for testing builds the app, with the
+      # App Store captures' seed of a Debug build, and the capture UI tests, which only run on a Mac by hand
+      # (docs/store-listing-screenshots.md). COMPILER_INDEX_STORE_ENABLE=NO skips the index store that every Swift
+      # and Clang compile writes for Xcode's code navigation, which nothing reads here.
+      - name: Build the app and its App Store capture UI tests for the iOS simulator
         run: >-
           xcodebuild
           -project iosApp/iosApp.xcodeproj
-          -scheme iosApp
+          -scheme iosAppStoreScreenshots
           -configuration Debug
           -sdk iphonesimulator
           -destination 'generic/platform=iOS Simulator'
@@ -182,7 +184,7 @@ jobs:
           CODE_SIGNING_ALLOWED=NO
           COMPILER_INDEX_STORE_ENABLE=NO
           ARCHS=arm64
-          build
+          build-for-testing
 
   # The native macOS app (the macosApp target of iosApp/iosApp.xcodeproj), which compiles the iOS app's SwiftUI screens
   # for the Mac and links the macOS framework. First every module's main sources compile for macosArm64, so do
