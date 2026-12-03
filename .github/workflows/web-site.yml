@@ -15,7 +15,8 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Why: a second dispatch must not kill a deploy that is already uploading.
+  cancel-in-progress: false
 
 jobs:
   # Named like web.yml's job, since setup-gradle keys the Gradle cache by the job id: it restores
@@ -89,7 +90,10 @@ jobs:
             echo "::warning::No Cloudflare secrets: the site was built but not deployed."
             exit 0
           fi
-          # Why: a non-interactive deploy fails on a project that doesn't exist yet; this is a no-op after the first run.
-          npx --yes wrangler@4 pages project create bible-planner-web --production-branch=main || true
-          npx --yes wrangler@4 pages deploy web/dist \
-            --project-name=bible-planner-web --branch=main --commit-dirty=true
+          # Why: a non-interactive deploy fails on a project that doesn't exist yet, so the first run creates it.
+          # The version is pinned since the step runs with the Cloudflare token.
+          wrangler="npx --yes wrangler@4.170.0"
+          if ! $wrangler pages project list | grep -qw bible-planner-web; then
+            $wrangler pages project create bible-planner-web --production-branch=main
+          fi
+          $wrangler pages deploy web/dist --project-name=bible-planner-web --branch=main --commit-dirty=true

@@ -645,7 +645,10 @@ needs before it serves the domain, plus a CNAME at the domain's DNS host to
 `bible-planner-web.pages.dev`; the workflow sets up neither).
 The deploy reads the Production environment's `CLOUDFLARE_API_TOKEN` (an account token with
 Cloudflare Pages: Edit) and `CLOUDFLARE_ACCOUNT_ID`; without them the job warns and only uploads the
-artifact.
+artifact. wrangler is pinned to an exact version, since it runs with the token, and the workflow
+queues a second run rather than cancelling one that is deploying. `web/public/_headers`, which Vite
+copies into `web/dist`, gives Pages the response headers: COOP and COEP (`credentialless`) so the
+SQLite worker's fallback OPFS VFS gets `SharedArrayBuffer`, and an immutable cache for `assets/`.
 `index.html` loads the hashed bundles in `assets/`, which a host can cache for good, and the library
 fetches its `composeResources/` files with relative URLs, so the site is served from the domain's
 root. The app never changes the URL, so it needs no rewrite of other paths to `index.html`. Its job
