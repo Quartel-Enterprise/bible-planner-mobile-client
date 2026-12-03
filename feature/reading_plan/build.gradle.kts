@@ -1,4 +1,3 @@
-import com.bibleplanner.buildlogic.configureComposeAppleCaptures
 import com.bibleplanner.buildlogic.configureScreenshotTests
 
 plugins {
@@ -76,7 +75,5 @@ kotlin {
         }
     }
 }
-
-configureComposeAppleCaptures(screenshotsName = "reading_plan")
 
 configureScreenshotTests()

@@ -10,10 +10,8 @@ Like Blitz Split's, the art is drawn in two halves:
 
 - **The captures** are bare screens, with no frame and no words, one PNG per device slot, language and screen. They
   come from where the app really draws them:
-  - **App Store**: the SwiftUI app, launched seeded on the iOS simulator by a UI test
-    ([SwiftUI captures](#swiftui-captures)), for the screens of `scripts/store-screenshots/screens.tsv`; the other
-    screens still come from the shared Compose screens rendered on the simulator
-    ([Compose captures](#compose-captures)). Both **need a Mac with Xcode**.
+  - **App Store**: the SwiftUI app, launched seeded on the iOS simulator by a UI test, every screen of
+    `scripts/store-screenshots/screens.tsv` ([SwiftUI captures](#swiftui-captures)). It **needs a Mac with Xcode**.
   - **Google Play**: the native Android screens, drawn bare under Robolectric in each native module's unit tests
     ([Play captures of a native screen](#play-captures-of-a-native-screen)), on any machine.
 - **The art**: `scripts/store-screenshots/listing-art/compose.mjs` lays every capture out in a headless Chrome, with
@@ -29,13 +27,12 @@ The listings' words are versioned instead of generated — see
 ## Regenerating locally
 
 ```bash
-./scripts/store-screenshots/capture-ios.sh                  # the SwiftUI captures, needs a Mac
-./scripts/store-screenshots/listing-art/frame-app-store.sh  # Compose captures, the art and the staging, needs a Mac
+./scripts/store-screenshots/listing-art/frame-app-store.sh  # the SwiftUI captures, the art and the staging, needs a Mac
 ./scripts/store-screenshots/listing-art/frame-play.sh       # Play's captures, art and staging, any machine
 ```
 
-`frame-app-store.sh` renders the [Compose captures](#compose-captures) (`./gradlew captureComposeAppleScreens`;
-`SKIP_COMPOSE_CAPTURES=true` draws the ones already in `build/`), draws the four App Store devices with `compose.mjs`
+`frame-app-store.sh` takes the [SwiftUI captures](#swiftui-captures) (`capture-ios.sh`, for the languages of
+`ART_LOCALES`; `SKIP_IOS_CAPTURES=true` draws the ones already in `build/`), draws the four App Store devices with `compose.mjs`
 into `store_listings/listing-art/<device>/<tag>/<file>.png`, and stages them for `deliver` with
 `listing-art/stage-app-store.mjs` in `fastlane/screenshots/<locale>/<file>_<device>.png`, flat per locale, each
 language under every App Store locale of its row of `locales.tsv` (Spanish under `es-MX` and `es-ES`). `deliver`
@@ -45,8 +42,6 @@ git-ignored; regenerate as often as you like.
 A quick look at a few: `ART_LOCALES=en-US` narrows the drawing and the staging to some languages, `ART_STORE=app-store`
 or `ART_STORE=play` the drawing to one store's devices, and `ART_DEVICES` to some devices by name
 (`node scripts/store-screenshots/listing-art/compose.mjs` on its own draws every device that has captures).
-`ART_SWIFTUI_CAPTURES=true` draws the screens of `screens.tsv` from the SwiftUI captures
-([Where a capture comes from](#the-listing-art)).
 
 `frame-play.sh` does the same for Google Play: it wipes `build/outputs/play-art-captures/`, draws the
 [Play captures](#play-captures-of-a-native-screen) (`./gradlew capturePlayArt -PplayArt`; `SKIP_PLAY_CAPTURES=true`
@@ -59,8 +54,8 @@ shelf by file name, so the `01_`… prefix is the order there too.
 Both staging scripts check everything first: a device and language missing an image of its shelf, or holding one no
 shelf shows, stages nothing.
 
-The Gradle captures build the app for real, so they need the same local files a debug build does:
-`local.properties` and `androidApp/google-services.json`.
+The captures build the app for real, so they need the same local files a debug build does:
+`local.properties`, and `androidApp/google-services.json` or `iosApp/iosApp/GoogleService-Info.plist`.
 
 ## The listing art
 
@@ -81,12 +76,11 @@ the Mac's Google Chrome, or a Chrome on the `PATH`.
 - **The status bar is drawn by the art**, over the strip the capture leaves empty on top: Apple's 9:41 and the
   Dynamic Island on an iPhone, 9:41 on an iPad, Android's 12:00 on Play's devices, light on a dark screen and dark on
   the light one. That is why the SwiftUI captures hide the app's own status bar.
-- **Where a capture comes from.** An App Store screen is drawn from its Compose capture in
-  `build/outputs/apple-screenshot-captures/`, unless `ART_SWIFTUI_CAPTURES=true` asks for the SwiftUI ones: then a
-  screen of `screens.tsv` is drawn from `build/outputs/swiftui-screenshot-captures/`, and a missing one fails the run
-  rather than falling back. The opt-in keeps a stale SwiftUI capture left in `build/` from a past run out of a release,
-  whose runner draws from the Compose captures alone. `compose.mjs` also refuses a `screens.tsv` whose screens
-  disagree with `STORY` on their file or module. Each image's line in the log says which capture it was drawn from.
+- **Where a capture comes from.** An App Store screen is drawn from its SwiftUI capture in
+  `build/outputs/swiftui-screenshot-captures/`, a Play screen from its capture in `build/outputs/play-art-captures/`.
+  A missing one fails the run. `compose.mjs` also refuses a `screens.tsv` that misses a screen of the App Store's
+  `STORY`, or disagrees with it on a file or module. Each image's line in the log says which capture it was drawn
+  from.
 - **Words**: `copy.tsv` holds a title and a line for every screen of `STORY` in every language of `locales.tsv`, one
   row each. A unit test refuses a missing one, and `compose.mjs` refuses to draw anything while a word or a capture is
   missing.
@@ -94,49 +88,24 @@ the Mac's Google Chrome, or a Chrome on the `PATH`.
 The scripts' tests run in CI (`store-art-scripts` in `build-and-test`):
 `node --test 'scripts/store-screenshots/**/*.test.mjs'`. CI draws nothing: the captures need a Mac.
 
-## Compose captures
-
-The App Store screens the SwiftUI app isn't captured for yet (the reader, the day study and the chat) come from the
-shared Compose screens, rendered on the iOS simulator so they show the SF Symbols and fonts iOS draws:
-
-```
-feature/<module>/src/
-    commonTest/.../fixture/<Screen>ScreenshotContent.kt         # the screen with its sample data, shared
-    iosTest/.../screenshots/<Screen>AppleScreenshotCaptures.kt   # renders it on the iOS simulator
-```
-
-`<Screen>AppleScreenshotCaptures` calls `captureAppleScreenshots` from `:ui:testing`, which renders the shared content
-once per slot (`AppleScreenshotSlot`: the 6.5" and 6.7" iPhones, the 13" iPad) and per language of `locales.tsv`, at
-the slot's logical size and density, and writes
-`build/outputs/apple-screenshot-captures/<module>/<slot>/<tag>/<file>.png`. The language is switched through
-`AppleLanguages`, the same way the app's language setting does it on iOS. A shot that needs a click first, like a tab
-of the study, does it in `beforeCapture`. `configureComposeAppleCaptures(screenshotsName = …)` from `build-logic`, at
-the end of each module's `build.gradle.kts`, adds the `iosSimulatorArm64AppleScreenshotsTest` task, which runs only
-those classes, with the languages of `locales.tsv`; the regular `iosSimulatorArm64Test` (and so the iOS job of
-`ui-tests`) leaves them out. `./gradlew captureComposeAppleScreens` runs all six modules'. Every module still renders
-its screens, those the SwiftUI captures cover included, since a release's runner draws from them alone.
-
-- **The capture sizes live in `AppleScreenshotSlot`.** They must match the devices of `compose.mjs` and the
-  simulators of `capture-ios.sh`, or a screen is drawn at another size than the others of its shelf.
-
 ## SwiftUI captures
 
-The iOS app draws SwiftUI screens now, which the Compose captures above don't show. So the App Store shots of the
-screens in `scripts/store-screenshots/screens.tsv` are captured from the app itself, the way Blitz Split captures
-its own: a UI test launches a Debug build seeded with sample data and photographs the simulator's screen. So far
-that covers the plan (01 and 06), the day (03) and Books (05). The reader, the study and the chat keep their Compose
-captures until their seeds exist.
+Every App Store shot is captured from the SwiftUI app itself, the way Blitz Split captures its own: a UI test
+launches a Debug build seeded with sample data and photographs the simulator's screen. `scripts/store-screenshots/screens.tsv`
+lists the nine screens, with the tab the test taps first and the theme.
 
 ```bash
 ./scripts/store-screenshots/capture-ios.sh                                        # every slot and language, needs a Mac
 STORE_SCREENSHOTS_SLOTS=iphone67 STORE_SCREENSHOTS_LOCALES=pt-BR ./scripts/store-screenshots/capture-ios.sh
-ART_SWIFTUI_CAPTURES=true ./scripts/store-screenshots/listing-art/frame-app-store.sh   # draw and stage them
+SKIP_IOS_CAPTURES=true ./scripts/store-screenshots/listing-art/frame-app-store.sh   # draw and stage them
 ```
 
 1. **The launch.** `StoreScreenshotsUITests` (the `iosAppStoreScreenshots` UI test target) launches the app once
    per language of `locales.tsv` and screen of `screens.tsv`, with `-StoreScreenshotsLanguage <tag>
    -StoreScreenshotsTheme dark|light -StoreScreenshotsScreen <code>`, plus `-AppleLanguages` and `-AppleLocale`.
-   For a screen on the Books tab it taps the tab, waits for the screen to settle, and writes the whole screen to
+   It taps the row's tab first: `books` the Books tab, `context` and `questions` the study's second and third
+   segment (`questions` then opens the first question). It waits for the screen to settle, and writes the whole
+   screen to
    `build/outputs/swiftui-screenshot-captures/<module>/<slot>/<locale>/<fileName>.png`. The app hides its status
    bar for these launches, because the art draws its own. On the iPad it then adds the status bar's 24 points
    back to the top of the safe area, since hiding the bar takes them out.
@@ -146,13 +115,25 @@ ART_SWIFTUI_CAPTURES=true ./scripts/store-screenshots/listing-art/frame-app-stor
      their own in it. The Supabase session is kept in memory, so every launch is signed out and a simulator signed
      in to a real account never syncs the seed. Analytics are silent, Firebase's included, and the ads consent form
      is never asked for. The developer's own data on the simulator is left alone.
-   - **The sample reading.** `seedAndOpen` seeds it through the app's own use cases: the language, the theme, the
-     books-order plan started 15 weeks and 3 days ago, so today is week 16 in 1 Kings as in the Compose plan shot,
-     every day before today read, and the last 14 of them read on consecutive dates up to today, so the plan shows
-     the 14-day streak message. The streak chip counts the plan's days read in a row from its start, so real data
-     can't make it show the Compose shot's 14 at week 16: it shows 108. Genesis 1-3 (week 1, day 1) gets the
-     Compose day shot's note in each language.
-   - **The screen.** Last, `seedAndOpen` pushes the screen's route (the day: Genesis 1-3).
+   - **The sample reading.** `seedAndOpen` seeds it through the app's own use cases: the language, the Bible
+     version of that language (WEB, ACF, RVR), the theme, the books-order plan started 15 weeks and 3 days ago, so
+     today is week 16 in 1 Kings, every day before today read, and the last 14 of them read on consecutive dates up
+     to today, so the plan shows the 14-day streak message. The streak chip counts the plan's days read in a row
+     from its start, so real data can't make it show 14 at week 16: it shows 108. Genesis 1-3 (week 1, day 1) gets
+     the day shot's note in each language (`StoreScreenshotsSample`).
+   - **A fake Supabase.** The seed's Koin module swaps the `SupabaseClient` for one whose Ktor engine is a
+     `MockEngine` (`StoreScreenshotsServer`), as the E2E app's `FakeSupabaseServer` does, with the same fake Storage
+     and client (`FakeBibleStorage`, `createFakeSupabaseClient` in `:core:provider:supabase:testing`): it serves the
+     Bible versions' chapter files, Genesis 1:1-12 in the language (`StoreScreenshotsBible`), and answers
+     `get-day-study` with a finished study over SSE (`StoreScreenshotsStudy`). Everything else is refused, so
+     nothing reaches a real server.
+   - **The reader, the study and the chat.** For the reader the seed downloads the version through
+     `DownloadBibleUseCase`. For the study it generates Genesis 1-3's study through `GetDayStudyUseCase`, rewarded,
+     so the screen finds it cached and opens it by itself. The chat needs a signed-in user to send, so
+     `StoreScreenshotsChat` writes the study's first question and its answer straight into Room, as the day's
+     thread, which the chat screen then opens.
+   - **The screen.** Last, `seedAndOpen` pushes the screen's route: Genesis 1 for the reader, Genesis 1-3 for the
+     day, the study and its chat.
    - **Compiled out of a release.** The seed lives in `shared/src/iosStoreScreenshots`, which only the Xcode Debug
      build compiles: its `Compile Kotlin Framework` phase passes `-Pbibleplanner.storeScreenshots=true`. Every
      other build compiles the no-op twin in `iosStoreScreenshotsOff`.
@@ -163,22 +144,18 @@ ART_SWIFTUI_CAPTURES=true ./scripts/store-screenshots/listing-art/frame-app-stor
    - `iphone67`: iPhone 15 Pro Max.
    - `ipad13`: 12.9-inch iPad Pro, 6th generation.
 
-   Each device's screen is the slot's size in points and scale, as `AppleScreenshotSlot` has it. The iPad 11"
+   Each device's screen is the size of the slot's canvas in `compose.mjs`, in points and scale. The iPad 11"
    art draws the 13" capture. Each slot's log is in `build/store-screenshots/logs/`.
-4. **The art.** `frame-app-store.sh` draws each screen of `screens.tsv` from its SwiftUI capture, whatever module it
-   is in, and the other screens from their Compose captures ([The listing art](#the-listing-art)). A release's runner
-   has no SwiftUI captures, so a release still draws every screen from the Compose ones.
+4. **The art.** `frame-app-store.sh` runs `capture-ios.sh`, then draws each screen from its SwiftUI capture
+   ([The listing art](#the-listing-art)) and stages it.
 
 CI only builds the UI tests (`xcode-build`). Like Blitz Split, the captures are taken on a Mac by hand and looked at
 before they go anywhere, since the runners' simulators photograph screens before they load.
 
-Not covered yet, as follow-ups:
-- the reader, the day study and the chat, which need their Bible text and AI answers seeded;
-- the Mac app's window, which Blitz Split photographs with `screencapture` in `capture-mac.sh`.
-
 None of this has been checked on a Mac yet. Look at the first run's captures for anything still covering a screen
 (a sheet, a prompt) or a screen photographed before it loaded, and at the art for a status bar drawn over something
-the app put in that strip.
+the app put in that strip. On the reader, the study's tabs and its question, and the chat's composer in particular:
+the seed has only Genesis 1:1-12, the test taps the study's segments by position, and the chat is signed out.
 
 ## Play captures of a native screen
 
@@ -202,8 +179,8 @@ on a tab of the study, say), and writes
 top edge, where the art draws Android's status bar. A screen that takes an `isWide` flag reads `case.device.isWide`,
 true on the 10" tablet only.
 
-The native screen takes the same shared `UiState` as the Compose one, so the sample data is the same; it is a copy,
-since the shared fixture lives in a test source set the Android module can't see. The content draws the screen in
+The sample data tells the same story as the iOS seed's (`StoreScreenshotsSample`, `StoreScreenshotsBible`,
+`StoreScreenshotsStudy`, `StoreScreenshotsChat` in `shared/src/iosStoreScreenshots`); keep the two in step. The content draws the screen in
 `android/designsystem`'s `AppTheme` (dark, or the theme the shot asks for) under `ExpressiveTheme`, as the app root
 does. `configurePlayStoreScreenshots(screenshotsName = "android_<module>")` from `build-logic`, at the end of the
 module's `build.gradle.kts`, adds the Robolectric and Compose test versions the shared modules use and hands the
@@ -261,7 +238,8 @@ context shot.
 | The order, a screen in or out of a store | `STORY` in `listing-art/compose.mjs`, the screen's file name and the table above |
 | The look, a device's size or layout | `DEVICES`, `PHONE`, `TABLET` and the page's CSS in `compose.mjs` |
 | A language | a row of `locales.tsv`, its rows of `copy.tsv`, and the app's own translations (`add-translation`) |
-| What an App Store screen shows | its SwiftUI seed ([SwiftUI captures](#swiftui-captures)) or, for a Compose capture, its `<Screen>SampleData` and `<Screen>ScreenshotContent` in the shared module's `commonTest` |
+| What an App Store screen shows | its SwiftUI seed in `shared/src/iosStoreScreenshots` ([SwiftUI captures](#swiftui-captures)) |
+| An App Store screen's tab or theme | its row of `scripts/store-screenshots/screens.tsv`, and `StoreScreenshotsUITests` for a new tab |
 | What a Play screen shows | the native module's `<Screen>StoreScreenshotContent` and sample data |
 | A Play device's size or density | `PlayArtDevice` in `:ui:screenshots:testing`, with its canvas in `DEVICES` |
 
@@ -325,28 +303,30 @@ details, and the chapter with its verses highlighted:
 
 ## How they reach the stores
 
-- **A production release refreshes both listings.** `release.yml` renders the iOS screenshots on a
-  macOS job of their own (`listing-art/frame-app-store.sh`, from the Compose captures) while the IPA builds, and one job per locale
-  uploads them (`fastlane ios upload_screenshots skip_render:true locale:<code>`) to the editable
-  version **before** the build is submitted for review — a submitted version's screenshots are
-  locked. It
-  calls the `store screenshots` workflow for Play (`listing-art/frame-play.sh`, on Linux) after the
-  AAB is on the production track with a completed rollout. Every screenshot job is non-blocking:
-  a failure ships the release with the previous images, visibly, and never holds the binary.
-  Betas, test tracks and drafts skip both.
-- **Rendering and uploading are separate jobs**, for both stores, with the images handed over as
-  a build artifact (`app-store-screenshots`, `store-screenshots`). The render is the slow half and
-  the store's API the one that fails, so retrying a failed upload sends the images that were
-  already rendered. Run by hand without `skip_render`, both `upload_screenshots` lanes still
-  render first. Either way they refuse to upload from an empty folder: both stores replace the
+- **A production release refreshes Play's listing.** `release.yml` calls the `store screenshots`
+  workflow (`listing-art/frame-play.sh`, on Linux) after the AAB is on the production track with a
+  completed rollout. It is non-blocking: a failure ships the release with the previous images,
+  visibly, and never holds the binary. Betas, test tracks and drafts skip it.
+- **The App Store's are uploaded by hand, from a Mac.** Their captures need the simulator and a
+  look before they go anywhere, so the release no longer renders them: App Store Connect copies the
+  previous version's screenshots onto a new version, which the release creates right after its
+  gate (`ios-prepare-version`), and `ios-submit` submits with those. To refresh them, while the
+  version is editable (before the release submits it, or with `submit_ios_for_review` off):
+  `APP_VERSION=X.Y.Z fastlane ios prepare_version` if the release hasn't created it yet, then
+  `APP_VERSION=X.Y.Z fastlane ios upload_screenshots`, which captures, draws, stages and uploads
+  every locale, then tidies the shelves. A submitted version's screenshots are locked, and the
+  `submit` lane leaves the build unsubmitted while a locale has none at all.
+- **Rendering and uploading can be separate.** Play's workflow renders on one job and uploads on
+  others, with the images handed over as the `store-screenshots` artifact: the render is the slow
+  half and the store's API the one that fails, so retrying a failed upload sends the images that
+  were already rendered. `skip_render:true` makes either `upload_screenshots` lane upload what is
+  already staged. Either way they refuse to upload from an empty folder: both stores replace the
   listing's screenshots with what is staged, so that would wipe it.
-- **Each locale is uploaded by a job of its own**, on both stores, from the list of locales the
-  render staged. Both lanes take `locale:<code>` (`fastlane android upload_screenshots
-  skip_render:true locale:es-419`) and then touch that locale alone, so a locale the store refused
-  is the only one **Re-run failed jobs** sends again; the other locales stay where they landed. The
-  jobs run one after the other, not in parallel: Play keeps a single edit active per app, so two
-  uploads at once would step on each other's, and App Store Connect's screenshot-set race below
-  only gets worse with two uploads at once.
+- **A locale can be uploaded alone.** Both lanes take `locale:<code>` (`fastlane android
+  upload_screenshots skip_render:true locale:es-419`) and then touch that locale alone, so a locale
+  the store refused is the only one sent again; Play's workflow runs one job per locale, one after
+  the other: Play keeps a single edit active per app, so two uploads at once would step on each
+  other's.
 - **Play's 5xx answers are retried in place.** `supply` already retries each HTTP call a few
   times, but 2.12.1's upload still died on an `Internal error encountered` from Play's API, which
   threw away the edit with all five locales in it. The Android lane now runs the upload up to
@@ -357,31 +337,30 @@ details, and the chapter with its verses highlighted:
   workflow) republishes Play's listing on demand; App Store screenshots can only change with a new
   version. It defaults to `validate_only`, which regenerates and validates against the Play API
   without publishing, and uploads the rendered Play images as a `store-screenshots` artifact either
-  way. To look at the App Store images between releases, run `capture-ios.sh` and
-  `frame-app-store.sh` on a Mac.
+  way. To look at the App Store images between releases, run `frame-app-store.sh` on a Mac.
 - **Duplicates on App Store Connect are removed after the last upload, and the shelves sorted.**
   `deliver` re-uploads a screenshot when App Store Connect has not yet published its checksum, so
-  a shelf can end up with the same file twice; `ios-screenshots-finish` walks the editable version
-  once every locale is in, drops every later copy, puts every shelf in file-name order (trying a
+  a shelf can end up with the same file twice; `fastlane ios finish_screenshots` walks the editable
+  version once every locale is in, drops every later copy, puts every shelf in file-name order (trying a
   shelf again for a little while when App Store Connect has not finished deleting a copy), then
   checks that no locale was left without screenshots. A shelf it can't tidy up doesn't stop the
-  others. Run by hand for every locale at once, `fastlane ios upload_screenshots` does all of it
-  itself; `fastlane ios finish_screenshots` runs that pass on its own while a version is editable.
-- **The App Store version is created before the screenshots are rendered.** Creating a version,
+  others. For every locale at once, `fastlane ios upload_screenshots` does all of it itself; after
+  per-locale uploads, run `fastlane ios finish_screenshots`.
+- **Create the App Store version before capturing the screenshots.** Creating a version,
   App Store Connect copies the previous version's screenshots into it, and keeps at it for a while.
   In 2.13.0 the first upload created the version and deleted en-US while the copy was still
   running: each en-US shelf kept a stray copy, App Store Connect refused to reorder those shelves,
   and since `deliver` reorders every locale's shelves at the end of each upload, all four locales'
-  uploads failed though every screenshot had landed. `ios-screenshots-render` now runs
-  `fastlane ios prepare_version` first, so the copy is over long before the first upload. Should a
-  stray still get through, the upload carries on past `deliver`'s refused sort, and
-  `ios-screenshots-finish` removes it and sorts, provided it sits behind the new screenshot.
+  uploads failed though every screenshot had landed. So the release's `ios-prepare-version` runs
+  `fastlane ios prepare_version` right after the gate, and the copy is over long before the first
+  upload; run it by hand first when the release hasn't. Should a stray still get through, the upload carries on
+  past `deliver`'s refused sort, and `finish_screenshots` removes it and sorts, provided it sits
+  behind the new screenshot.
 - **"Screenshot Set Already Exists!" is retried in place.** `deliver` deletes a locale's
   screenshots before it uploads, and App Store Connect can still hold a deleted screenshot set when
   `deliver` recreates it. The iOS lane waits 30 seconds and runs the upload again, up to three
-  attempts. If the race outlasts them, the locale left empty keeps `ios-submit` from submitting
-  the build, and re-running that locale's `ios-screenshots-upload` job submits it once the upload
-  goes through.
+  attempts. If the race outlasts them, the lane names the locale left empty: upload it again
+  with `locale:<code>`. Until then the `submit` lane won't submit the build.
 
 The Play service account needs the **Manage store presence** permission for listing uploads;
 release permissions alone let AAB uploads through while screenshot validation fails with "the

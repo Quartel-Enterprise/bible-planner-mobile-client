@@ -471,8 +471,8 @@ platform :ios do
       skip_screenshots: true,
       submit_for_review: false,
       run_precheck_before_submit: false,
-      # The App Store version belongs to the listing, and upload_screenshots may be creating it at
-      # this very moment from another job. A binary needs no version to land in TestFlight.
+      # The App Store version belongs to the listing, which the release creates early with
+      # prepare_version (or the `submit` lane does). A binary needs no version to land in TestFlight.
       skip_app_version_update: true,
       force: true,
       precheck_include_in_app_purchases: false,
@@ -512,6 +512,18 @@ platform :ios do
       UI.important("No release notes staged — leaving the build without submitting it for review.")
     end
 
+    # The App Store's screenshots are uploaded by hand (docs/store-listing-screenshots.md), and an
+    # upload that failed partway can leave a locale with none at all, which Apple refuses to review
+    # with a bare "is not in valid state". Such a build is left unsubmitted instead: upload that
+    # locale's screenshots, then submit it from App Store Connect or run the release's ios-submit again.
+    if submit
+      incomplete = locales_missing_app_store_screenshots(app_store_listing_locales, when_no_version: [])
+      if incomplete.any?
+        UI.important("No App Store screenshots for #{incomplete.join(', ')} — leaving the build without submitting it for review.")
+        submit = false
+      end
+    end
+
     # The `upload` lane already sent the binary, so the IPA restored into build/ios/ is only read
     # here: it names the version and the build to wait for and select. When SUBMIT_FOR_REVIEW is
     # true and notes are present, that build is submitted for Apple review and auto-released once
@@ -538,14 +550,14 @@ platform :ios do
   end
 
   desc "Upload only the store listing screenshots to App Store Connect — no build, no submission."
-  desc "Regenerates them first, so what is uploaded always matches the current app."
+  desc "Captures the SwiftUI screens on the simulator and lays the art out first, so it runs on a Mac,"
+  desc "by hand: the release no longer uploads the App Store's screenshots."
   desc "A live version's screenshots are read-only and a submitted one's are locked, so this runs"
   desc "before the release submits. APP_VERSION names the editable version, created if missing."
-  desc "Options: skip_render (true|false) — upload what is already staged under"
-  desc "fastlane/screenshots/, which is how CI hands over the images a job of its own rendered."
+  desc "Options: skip_render (true|false) — upload what is already staged under fastlane/screenshots/."
   desc "locale (e.g. es-MX) — upload that locale's screenshots alone and leave the other locales as"
-  desc "they are, without the tidy-up and the check of `finish_screenshots`; CI runs one upload per"
-  desc "locale and `finish_screenshots` once after the last of them."
+  desc "they are, without the tidy-up and the check of `finish_screenshots`, which then runs once after"
+  desc "the last of them."
   lane :upload_screenshots do |options|
     repo_root = File.expand_path("..")
     screenshots_path = File.join(repo_root, "fastlane/screenshots")
@@ -567,8 +579,8 @@ platform :ios do
       next
     end
 
-    # Run by hand for every locale at once, this is also the last upload: tidy up and check the
-    # version here, the way CI's finish job does after its last per-locale upload. The check runs
+    # For every locale at once, this is also the last upload: tidy up and check the version here,
+    # the way finish_screenshots does after the last per-locale upload. The check runs
     # even when the upload failed, since that is when a locale can be left empty; the tidy-up only
     # after an upload that landed, so an error of its own never hides the upload's.
     begin
@@ -581,8 +593,8 @@ platform :ios do
 
   desc "Tidy the editable App Store version up once upload_screenshots has run for every locale:"
   desc "remove the duplicate screenshots deliver leaves behind, keeping each shelf's first, put every"
-  desc "shelf in file-name order, and report whether every locale still has screenshots at all. CI"
-  desc "runs it after the last per-locale upload; run it by hand while a version is editable."
+  desc "shelf in file-name order, and report whether every locale still has screenshots at all. Run it"
+  desc "after the last per-locale upload, while the version is editable."
   lane :finish_screenshots do
     app_store_connect_api_key(
       key_id: ENV.fetch("APP_STORE_CONNECT_API_KEY_ID"),
@@ -595,7 +607,7 @@ platform :ios do
   end
 
   desc "Make APP_VERSION the editable App Store version, creating it when it does not exist yet."
-  desc "CI runs it before rendering the screenshots, so App Store Connect is done copying the previous"
+  desc "Run it before capturing the screenshots, so App Store Connect is done copying the previous"
   desc "version's screenshots into a new version long before the first upload — see"
   desc "upload_app_store_screenshots."
   lane :prepare_version do
@@ -739,7 +751,7 @@ end
 # beside the new screenshots. Once everything is uploaded, deliver puts every shelf of the version
 # in file-name order, every locale's and not just the one it uploaded, and App Store Connect
 # refuses to reorder a shelf holding such a copy: all four locales' uploads failed although every
-# screenshot had landed. So CI creates the version before rendering the screenshots
+# screenshot had landed. So the version is created before the screenshots are captured
 # (`prepare_version`), and the copy is long over when the first upload starts. Should a copy still
 # get through, the refusal no longer fails an upload that landed: tidy_app_store_screenshots removes
 # the copies and sorts the shelves after the last locale.
@@ -767,7 +779,7 @@ def upload_app_store_screenshots(api_key, screenshots_path, locale)
         )
       end
     end
-    # CI's finish job sorts after the last locale; by hand, nothing else will.
+    # Only finish_screenshots sorts after the last locale.
     if tolerated && locale
       UI.important("Once every locale is in, run `fastlane ios finish_screenshots` to sort the shelves")
     end
@@ -782,16 +794,15 @@ def app_store_shelves(version)
 end
 
 # What comes after the last screenshot upload: the version is tidied up, and checked for a locale
-# left with no screenshots at all. The check runs even when the tidy-up fails, since it is what
-# keeps the `submit` lane's job from a submission Apple would reject.
+# left with no screenshots at all. The check runs even when the tidy-up fails, since such a locale
+# is what the `submit` lane would then leave unsubmitted.
 def finish_app_store_screenshots
   tidy_app_store_screenshots
 ensure
   # deliver deletes every existing screenshot before re-uploading (overwrite_screenshots: true),
   # so an upload that failed partway — the "Screenshot Set Already Exists!" race once its retries
-  # ran out, say — can leave a locale with none at all. The workflow hands this to the `submit`
-  # lane's job, which then skips submit_for_review instead of having Apple reject the review
-  # submission outright with a bare "is not in valid state".
+  # ran out, say — can leave a locale with none at all, which Apple rejects at review submission
+  # with a bare "is not in valid state": upload that locale again before the version is submitted.
   report_app_store_screenshots_completeness(app_store_listing_locales)
 end
 
@@ -880,11 +891,13 @@ def tidy_app_store_screenshots
   UI.user_error!("App Store Connect refused to tidy #{refused.join(', ')} up") if refused.any?
 end
 
-# The locales among `locales` whose editable App Store version has no screenshot at all right now.
-def locales_missing_app_store_screenshots(locales)
+# The locales among `locales` whose editable App Store version has no screenshot at all right now,
+# or `when_no_version` when there is no editable version yet: then every locale has none, but
+# creating the version copies the previous one's over.
+def locales_missing_app_store_screenshots(locales, when_no_version: locales)
   app = Spaceship::ConnectAPI::App.find(APP_BUNDLE_ID)
   version = app.get_edit_app_store_version
-  return locales if version.nil?
+  return when_no_version if version.nil?
 
   present = app_store_shelves(version).select do |_, sets|
     sets.any? { |set| set.app_screenshots.any? }
@@ -893,18 +906,12 @@ def locales_missing_app_store_screenshots(locales)
   locales - present
 end
 
-# Writes screenshots_complete=true/false to $GITHUB_OUTPUT (a no-op outside CI) for the workflow
-# step that runs the `upload` lane to read, so it can skip submit_for_review when a locale ended
-# up with no screenshots at all. Never raises: this is a diagnostic on top of upload_screenshots,
-# not something that should mask whatever error the caller is already handling.
+# Names the locales left with no screenshots at all, which the `submit` lane then won't submit.
+# Never raises: this is a diagnostic on top of upload_screenshots, not something that should mask
+# whatever error the caller is already handling.
 def report_app_store_screenshots_completeness(locales)
   incomplete = locales_missing_app_store_screenshots(locales)
   UI.error("No App Store screenshots for: #{incomplete.join(', ')}") if incomplete.any?
-
-  output_path = ENV["GITHUB_OUTPUT"]
-  return unless output_path
-
-  File.open(output_path, "a") { |f| f.puts("screenshots_complete=#{incomplete.empty?}") }
 rescue => e
   UI.error("Could not verify App Store screenshot completeness: #{e.message}")
 end

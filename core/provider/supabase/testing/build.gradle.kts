@@ -2,7 +2,8 @@ plugins {
     alias(libs.plugins.bibleplanner.kotlin.multiplatform)
 }
 
-// Test-only: the supabase fakes every module's tests share. Depend on it from a test source set.
+// Test-only: the supabase fakes every module's tests share, and the App Store captures' seed (a Debug-only source
+// set of :shared). Depend on it from a test source set.
 kotlin {
     android {
         namespace = "com.quare.bibleplanner.core.provider.supabase.testing"
@@ -15,6 +16,11 @@ kotlin {
             // Supabase
             api(project.dependencies.platform(libs.supabase.bom))
             api(libs.supabase.realtime)
+            // Why: createFakeSupabaseClient installs every plugin the app's client does.
+            api(libs.supabase.auth)
+            implementation(libs.supabase.functions)
+            implementation(libs.supabase.postgrest)
+            implementation(libs.supabase.storage)
 
             // Ktor
             api(libs.ktor.client.core)

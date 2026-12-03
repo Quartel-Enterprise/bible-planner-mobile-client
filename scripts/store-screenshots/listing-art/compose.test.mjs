@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { parseCopy, readLocales, readTable, TABLES } from "../tables.mjs";
-import { APP_STORE_DEVICES, captureOf, DEVICES, devicesOf, disagreementsWith, layoutOf, pageOf, PLAY_DEVICES, STORY, storyOf } from "./compose.mjs";
+import { APP_STORE_DEVICES, captureOf, DEVICES, devicesOf, disagreementsWith, hasCaptures, layoutOf, pageOf, PLAY_DEVICES, STORY, storyOf } from "./compose.mjs";
 
 test("copy.tsv has a title and a line for every screen in every language of locales.tsv", () => {
   const copy = parseCopy(readFileSync(join(import.meta.dirname, "copy.tsv"), "utf8"));
@@ -28,34 +28,35 @@ test("a shelf holds what its store takes, in file-name order", () => {
   assert.ok(!storyOf("play_phone").some((entry) => entry.screen === "study_context"));
 });
 
-test("an App Store screen comes from Compose, and from SwiftUI alone when the run asks for the SwiftUI captures", () => {
+test("an App Store screen comes from the iOS app's capture, a Play one from Robolectric's", () => {
   const root = mkdtempSync(join(tmpdir(), "listing-art-"));
-  const roots = { SWIFTUI_CAPTURES: join(root, "swiftui"), COMPOSE_CAPTURES: join(root, "compose"), PLAY_CAPTURES: join(root, "play") };
-  const swiftUiFiles = new Set([STORY[0].file]);
+  const roots = { SWIFTUI_CAPTURES: join(root, "swiftui"), PLAY_CAPTURES: join(root, "play") };
   const plan = STORY[0];
   const write = (folder) => {
     mkdirSync(folder, { recursive: true });
     writeFileSync(join(folder, `${plan.file}.png`), "");
   };
 
-  assert.equal(captureOf("iphone_6_7", plan, "en-US", { roots }), null);
-  write(join(roots.COMPOSE_CAPTURES, "reading_plan/iphone67/en-US"));
-  assert.equal(captureOf("iphone_6_7", plan, "en-US", { roots }).source, "Compose");
-  // Asked for, a SwiftUI capture that isn't there is missing, not made up for by the Compose one.
-  assert.equal(captureOf("iphone_6_7", plan, "en-US", { roots, swiftUiFiles }), null);
+  assert.equal(captureOf("iphone_6_7", plan, "en-US", roots), null);
+  assert.equal(hasCaptures("iphone_6_7", roots), false);
   write(join(roots.SWIFTUI_CAPTURES, "reading_plan/iphone67/en-US"));
-  assert.equal(captureOf("iphone_6_7", plan, "en-US", { roots, swiftUiFiles }).source, "SwiftUI");
-  assert.equal(captureOf("iphone_6_7", plan, "en-US", { roots }).source, "Compose");
+  assert.equal(captureOf("iphone_6_7", plan, "en-US", roots).source, "SwiftUI");
+  assert.equal(hasCaptures("iphone_6_7", roots), true);
   // The iPad 11" draws the 13" capture.
-  write(join(roots.COMPOSE_CAPTURES, "reading_plan/ipad13/en-US"));
-  assert.equal(captureOf("ipad_11", plan, "en-US", { roots }).file, join(roots.COMPOSE_CAPTURES, "reading_plan/ipad13/en-US", `${plan.file}.png`));
+  write(join(roots.SWIFTUI_CAPTURES, "reading_plan/ipad13/en-US"));
+  assert.equal(captureOf("ipad_11", plan, "en-US", roots).file, join(roots.SWIFTUI_CAPTURES, "reading_plan/ipad13/en-US", `${plan.file}.png`));
+  assert.equal(hasCaptures("play_phone", roots), false);
   write(join(roots.PLAY_CAPTURES, "playphone/en-US"));
-  assert.equal(captureOf("play_phone", plan, "en-US", { roots, swiftUiFiles }).source, "Robolectric");
+  assert.equal(captureOf("play_phone", plan, "en-US", roots).source, "Robolectric");
+  assert.equal(hasCaptures("play_phone", roots), true);
 });
 
-test("screens.tsv agrees with STORY on every SwiftUI screen's module and theme", () => {
-  assert.deepEqual(disagreementsWith(readTable(join(TABLES, "screens.tsv"))), []);
+test("screens.tsv captures every image of STORY, under its module and in its theme", () => {
+  const screens = readTable(join(TABLES, "screens.tsv"));
+  assert.deepEqual(disagreementsWith(screens), []);
+  const others = screens.filter((screen) => !["01_reading_plan", "06_reading_plan_light", "09_chat"].includes(screen.fileName));
   assert.deepEqual(disagreementsWith([
+    ...others,
     { fileName: "01_reading_plan", module: "plan", theme: "dark" },
     { fileName: "06_reading_plan_light", module: "reading_plan", theme: "dark" },
     { fileName: "10_new", module: "x", theme: "dark" },
@@ -63,6 +64,7 @@ test("screens.tsv agrees with STORY on every SwiftUI screen's module and theme",
     "screens.tsv files 01_reading_plan under plan, STORY under reading_plan",
     "screens.tsv captures 06_reading_plan_light dark, STORY draws it light",
     "screens.tsv captures 10_new, which STORY hasn't",
+    "screens.tsv doesn't capture 09_chat",
   ]);
 });
 
@@ -72,7 +74,8 @@ test("a run draws one store's devices, some devices, or every device with captur
   assert.deepEqual(devicesOf({ ART_STORE: "app-store", ART_DEVICES: "ipad_11" }), ["ipad_11"]);
   assert.throws(() => devicesOf({ ART_STORE: "app-store", ART_DEVICES: "play_phone" }), /ART_DEVICES names play_phone/);
   assert.throws(() => devicesOf({ ART_STORE: "web" }), /ART_STORE is app-store or play/);
-  assert.deepEqual(devicesOf({}, () => false), APP_STORE_DEVICES);
+  assert.deepEqual(devicesOf({}, () => false), []);
+  assert.deepEqual(devicesOf({}, (device) => DEVICES[device].store === "play"), PLAY_DEVICES);
   assert.deepEqual(devicesOf({}, () => true), Object.keys(DEVICES));
 });
 

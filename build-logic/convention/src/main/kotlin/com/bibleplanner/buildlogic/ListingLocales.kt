@@ -3,7 +3,8 @@ package com.bibleplanner.buildlogic
 import java.io.File
 
 // scripts/store-screenshots/locales.tsv, the only list of the listing's languages. The Node scripts read it with
-// scripts/store-screenshots/tables.mjs and the iOS UI test with its own reader; all of them by the header's names.
+// scripts/store-screenshots/tables.mjs by the same header names; the iOS UI test (StoreScreenshotsUITests) reads its first
+// three columns.
 private const val TAG_COLUMN = "tag"
 private const val PLAY_LOCALES_COLUMN = "playLocales"
 private const val APP_STORE_LOCALES_COLUMN = "appStoreLocales"

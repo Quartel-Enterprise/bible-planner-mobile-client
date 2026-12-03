@@ -22,14 +22,12 @@ flowchart TD
     G -->|rejected| X([Run stops — nothing built])
     G -->|approved| D1[android-build<br/>AAB]
     G -->|approved| E1[ios-build<br/>IPA]
-    G -->|approved| S1[ios-screenshots-render]
+    G -->|approved| V[ios-prepare-version<br/>editable App Store version]
     D1 --> D2[android-upload<br/>Google Play]
     D2 --> D3[android-screenshots<br/>render + one upload per locale]
     E1 --> E2[ios-upload<br/>binary to App Store Connect]
-    S1 --> S2[ios-screenshots-upload<br/>one job per locale]
-    S2 --> S3[ios-screenshots-finish<br/>dedupe + sort + completeness check]
     E2 --> E3[ios-submit<br/>listing + review submission]
-    S3 -.->|never blocks| E3
+    V -.->|never blocks| E3
     D2 --> F[finalize]
     E3 --> F
     F --> F1[Create release/X.Y.Z branch + version bump]
@@ -45,9 +43,7 @@ flowchart TD
 | `android-screenshots` | ubuntu | yes | Calls the `store screenshots` workflow: one job renders the Play screenshots, then one job per locale uploads them |
 | `ios-build` | macOS | yes | Builds the signed IPA and saves it as a build artifact |
 | `ios-upload` | macOS | yes | Uploads the IPA to App Store Connect — the binary only |
-| `ios-screenshots-render` | macOS | yes | Creates the App Store version, then renders the App Store screenshots, next to `ios-build`, and saves them as a build artifact |
-| `ios-screenshots-upload` | macOS | yes | Uploads the rendered screenshots to the editable App Store version, one job per locale, one after the other |
-| `ios-screenshots-finish` | macOS | yes | After the last locale: removes the duplicate screenshots `deliver` leaves behind, sorts every shelf and checks that no locale was left without any |
+| `ios-prepare-version` | ubuntu | yes | Creates the editable App Store version next to `ios-build`, so App Store Connect has copied the previous version's screenshots into it long before `ios-submit`. Non-blocking |
 | `ios-submit` | macOS | yes | Updates the App Store listing and submits the uploaded build for review |
 | `finalize` | ubuntu | no | Branch + version bump, merge-back PR, GitHub Release |
 
@@ -61,7 +57,7 @@ picks up from the job that failed:
 |-------------|-----------------|---------------|
 | `android-upload` | The upload | The AAB build |
 | `ios-upload` | The binary upload | The IPA build |
-| One locale's `ios-screenshots-upload`, or one locale's upload job of `android-screenshots` | That locale's screenshot upload | The render, and the other locales' uploads |
+| One locale's upload job of `android-screenshots` | That locale's screenshot upload | The render, and the other locales' uploads |
 | `ios-submit` | The listing update and the review submission | The IPA build, the binary upload, the screenshots |
 
 The jobs that depend on the retried one run again after it. Three of them are built for that:
@@ -74,8 +70,7 @@ The jobs that depend on the retried one run again after it. Three of them are bu
   on the track with the release notes, without uploading it again. A lookup that fails falls
   back to the upload.
 - `finalize` does nothing once the GitHub release is published, so a retry that comes after the
-  release was tagged — a screenshot upload that had left the build unsubmitted, say — does not
-  try to tag it a second time.
+  release was tagged — a retried review submission, say — does not try to tag it a second time.
 
 The signed binaries are kept as artifacts for one day and the screenshots for seven, so a retry has
 to happen within that window. After it, start a new run.
@@ -231,21 +226,23 @@ held back by a release whose notes are all for other platforms.
 
 ## Store listing screenshots
 
-A production release also refreshes both stores' listing screenshots: the iOS set is rendered
-while the IPA builds and uploaded to the editable version before the build is submitted for
-review, and the Play set goes up through the `store screenshots` workflow once the AAB is on the
-production track with a completed rollout. Every screenshot job is non-blocking, so a failure
-never holds the binary: the iOS ones are listed as failed without failing the run, and
-`ios-submit` goes ahead with the screenshots the version already has. The one case where it holds
-the review submission back, and only that, is a locale left with no screenshots at all, which
-Apple would reject — retry that locale's `ios-screenshots-upload` job, and `ios-submit` submits
-after `ios-screenshots-finish` has checked the version again.
+A production release also refreshes Play's listing screenshots, through the `store screenshots`
+workflow once the AAB is on the production track with a completed rollout. That job is
+non-blocking, so a failure never holds the binary.
 
-Both stores' uploads are one job per locale, run one after the other: each locale goes up on its
-own, so a locale the store refused is the only one a retry sends again, and the ones already
-uploaded stay where they landed. The order is forced by the stores — Play keeps a single edit
-active per app, and App Store Connect's deletion of a screenshot set lags behind its reply — so the
-jobs take longer end to end than one upload did, by their setup time.
+The App Store's are not part of the release: they are captured from the SwiftUI app on a Mac's
+simulator, looked at, and uploaded by hand with `fastlane ios upload_screenshots` while the version
+is editable (see [Store listing screenshots](store-listing-screenshots.md#how-they-reach-the-stores)).
+`ios-prepare-version` creates the version right after the gate, and App Store Connect copies the
+previous version's screenshots onto it, so `ios-submit` submits with those when nobody uploaded new
+ones. To upload new ones, do it before `ios-submit` runs, or release with `submit_ios_for_review`
+off. The `submit` lane leaves the build unsubmitted when a locale has no screenshots at all, which
+Apple would refuse to review: upload that locale's, then submit from App Store Connect or re-run
+`ios-submit`.
+
+Play's uploads are one job per locale, run one after the other: each locale goes up on its own, so
+a locale the store refused is the only one a retry sends again, and the ones already uploaded stay
+where they landed. The order is forced by Play, which keeps a single edit active per app.
 How the images are generated, edited and republished between releases is covered in
 [Store listing screenshots](store-listing-screenshots.md).
 

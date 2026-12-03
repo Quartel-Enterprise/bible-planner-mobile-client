@@ -5,8 +5,8 @@ import com.quare.bibleplanner.feature.chat.presentation.model.ChatInputMode
 import com.quare.bibleplanner.feature.chat.presentation.model.ChatMessageUiModel
 import com.quare.bibleplanner.feature.chat.presentation.model.ChatUiState
 
-// A copy of the shared chat fixture (feature/chat commonTest), which this module's tests can't see, until the
-// App Store shots move to Xcode UI tests and the shared one goes away. Keep both in sync until then.
+// The Play shot's exchange. The App Store's SwiftUI capture seeds the same words (shared/src/iosStoreScreenshots,
+// StoreScreenshotsChat): keep both in sync.
 
 /**
  * One exchange about Genesis 1-3, the reading the day, read and study screenshots also land on.

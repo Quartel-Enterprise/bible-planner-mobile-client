@@ -1,8 +1,14 @@
 # The App Store screens the SwiftUI captures cover: the code the app opens it by (StoreScreenshotsScreen), the
 # feature module its captures are filed under (listing-art/compose.mjs reads them there), its file name (the shelf order), its theme, and
-# the tab the UI test taps first (none for the tab the app opens on, or a screen the seed opens).
+# what the UI test taps first: the Books tab, the study's context or questions tab (questions also opens the first
+# question), or nothing (-) for the tab the app opens on or a screen the seed opens.
 # code	module	fileName	theme	tab
 plan	reading_plan	01_reading_plan	dark	-
+read	read	02_read	dark	-
 day	day	03_day	dark	-
+study	day_study	04_day_study	dark	-
 books	books	05_books	dark	books
 plan	reading_plan	06_reading_plan_light	light	-
+study	day_study	07_day_study_context	dark	context
+study	day_study	08_day_study_questions	dark	questions
+chat	chat	09_chat	dark	-

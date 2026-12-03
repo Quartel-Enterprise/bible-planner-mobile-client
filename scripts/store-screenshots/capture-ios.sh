@@ -7,8 +7,7 @@
 # It builds the iosAppStoreScreenshots UI tests once, then runs them on one simulator per slot. Each run launches a
 # Debug build seeded with the sample reading once per language and screen of locales.tsv and screens.tsv, and writes
 # build/outputs/swiftui-screenshot-captures/<module>/<slot>/<locale>/<fileName>.png, which listing-art/compose.mjs lays
-# out in place of the Compose capture of the same screen. Needs a Mac with Xcode; leave the simulators alone while it
-# runs.
+# out (listing-art/frame-app-store.sh runs both). Needs a Mac with Xcode; leave the simulators alone while it runs.
 
 set -euo pipefail
 
@@ -22,7 +21,7 @@ SCHEME="iosAppStoreScreenshots"
 SLOTS="${STORE_SCREENSHOTS_SLOTS:-iphone65 iphone67 ipad13}"
 LOCALES="${STORE_SCREENSHOTS_LOCALES:-}"
 
-# The simulator each slot is captured on: its screen is the slot's size (AppleScreenshotSlot, DEVICES in
+# The simulator each slot is captured on: its screen is the slot's size (DEVICES in
 # listing-art/compose.mjs) in points and scale.
 device_type() {
     case "$1" in

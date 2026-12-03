@@ -12,8 +12,8 @@ import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyCardUi
 import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyRouteUiState
 import software.quare.loadable.Loadable
 
-// A copy of the shared study fixture (feature/day_study commonTest), which this module's tests can't see,
-// until the App Store shots move to Xcode UI tests and the shared one goes away. Keep both in sync until then.
+// The Play shots' study. The App Store's SwiftUI captures seed the same words (shared/src/iosStoreScreenshots,
+// StoreScreenshotsStudy): keep both in sync.
 
 /**
  * Study text for Genesis 1-3 — the same reading the day and read screenshots land on.

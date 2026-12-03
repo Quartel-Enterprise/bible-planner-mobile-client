@@ -17,8 +17,8 @@ import com.quare.bibleplanner.feature.readingplan.presentation.model.WeekGroup
 import com.quare.bibleplanner.feature.readingplan.presentation.model.WeekPlanPresentationModel
 import kotlinx.datetime.LocalDate
 
-// A copy of the shared plan fixture (feature/reading_plan commonTest), which this module's tests can't see,
-// until the App Store shots move to Xcode UI tests and the shared one goes away.
+// The Play shot's plan. The App Store's SwiftUI capture seeds the same reading (shared/src/iosStoreScreenshots,
+// StoreScreenshotsSeed).
 
 /**
  * The week the plan screenshot shows: 1 Kings walked three chapters a day, which is roughly where a

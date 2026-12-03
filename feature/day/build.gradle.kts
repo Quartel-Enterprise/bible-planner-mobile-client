@@ -1,4 +1,3 @@
-import com.bibleplanner.buildlogic.configureComposeAppleCaptures
 import com.bibleplanner.buildlogic.configureScreenshotTests
 
 plugins {
@@ -64,8 +63,6 @@ kotlin {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
             implementation(projects.core.remoteConfig)
-            // The store screenshots draw the study card the day screen gets from the root
-            implementation(projects.feature.dayStudy)
             implementation(projects.ui.theme)
 
             // Shared fakes
@@ -84,16 +81,5 @@ kotlin {
         }
     }
 }
-
-// An iOS test binary carries the Compose resources of the module's production dependencies only,
-// so the study card, which :feature:day_study reaches the tests through commonTest, would render
-// without its strings on the simulator. Its resources join the test binary's by hand.
-tasks.named<Copy>("copyTestComposeResourcesForIosSimulatorArm64") {
-    from(project(":feature:day_study").tasks.named("iosSimulatorArm64AggregateResources")) {
-        include("composeResources/bibleplanner.feature.day_study.generated.resources/**")
-    }
-}
-
-configureComposeAppleCaptures(screenshotsName = "day")
 
 configureScreenshotTests()
