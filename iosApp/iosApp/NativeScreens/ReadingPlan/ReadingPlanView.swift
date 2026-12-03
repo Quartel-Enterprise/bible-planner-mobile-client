@@ -139,17 +139,13 @@ private struct ReadingPlanContent: View {
                 }
             }
         )
-        return planOrderPicker(selection: selection)
-            .segmentedPickerStyleWhenItFits()
-    }
-
-    private func planOrderPicker(selection: Binding<ReadingPlanType>) -> some View {
-        Picker(strings.text("plan_order"), selection: selection) {
+        return Picker(strings.text("plan_order"), selection: selection) {
             ForEach(ReadingPlanType.entries, id: \.self) { plan in
                 Text(strings.planTypeTitle(plan))
                     .tag(plan)
             }
         }
+        .segmentedPickerStyleWhenItFits()
     }
 
     // MARK: Weeks

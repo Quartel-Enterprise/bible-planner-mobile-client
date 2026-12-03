@@ -209,17 +209,13 @@ private struct BooksContent: View {
                 }
             }
         )
-        return testamentPicker(selection: selection)
-            .segmentedPickerStyleWhenItFits()
-    }
-
-    private func testamentPicker(selection: Binding<BookTestamentFilter>) -> some View {
-        Picker(strings.text("testament"), selection: selection) {
+        return Picker(strings.text("testament"), selection: selection) {
             ForEach(BookTestamentFilter.entries, id: \.self) { filter in
                 Text(strings.testamentTitle(filter))
                     .tag(filter)
             }
         }
+        .segmentedPickerStyleWhenItFits()
     }
 
     // MARK: Toolbar
