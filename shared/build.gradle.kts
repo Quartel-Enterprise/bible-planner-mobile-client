@@ -9,6 +9,10 @@ plugins {
     alias(libs.plugins.bibleplanner.kotlin.composeMultiplatform)
 }
 
+// Why: the App Store captures' seed (docs/store-listing-screenshots.md) is compiled only into the framework of an
+// Xcode Debug build, which passes this; every other build, a release's included, gets its no-op twin.
+val includesStoreScreenshots = providers.gradleProperty("bibleplanner.storeScreenshots").orNull == "true"
+
 kotlin {
     val androidSdkVersions = getAndroidSdkVersions()
     android {
@@ -128,6 +132,15 @@ kotlin {
             // Room: framework SQLite driver, so the Android app does not ship the
             // bundled libsqliteJni.so native library (missing-ABI-split crashes).
             implementation(libs.androidx.sqlite.framework)
+        }
+
+        iosMain {
+            val seedSources = if (includesStoreScreenshots) "iosStoreScreenshots" else "iosStoreScreenshotsOff"
+            kotlin.srcDir("src/$seedSources/kotlin")
+            dependencies {
+                // Why: the App Store captures' seed runs on a DataStore of its own.
+                implementation(projects.core.provider.dataStore)
+            }
         }
 
         appleMain.dependencies {

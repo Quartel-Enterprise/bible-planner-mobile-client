@@ -1,0 +1,6 @@
+# The listing languages the App Store captures run in: the folder the framing reads (storeScreenshotLocales), the
+# tag the app's seed sets its language from, and the language and region iOS is told to run in.
+# tag	appleLanguage	appleLocale
+en-US	en-US	en_US
+pt-BR	pt-BR	pt_BR
+es	es	es_419

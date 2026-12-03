@@ -28,6 +28,14 @@ struct iOSApp: App {
         downloadLiveActivity = BibleDownloadLiveActivity()
         LegacyBibleDownloadSession.cancelLeftoverTasks()
 
+        #if DEBUG
+        // An App Store capture's launch runs on a database of its own, seeded below (docs/store-listing-screenshots.md).
+        let storeScreenshotsRun = StoreScreenshotsRun.current
+        if let run = storeScreenshotsRun {
+            StoreScreenshots.shared.prepare(languageTag: run.languageTag, isDark: run.isDark, screenCode: run.screenCode)
+        }
+        #endif
+
         // Initialize Koin before any UI so a Bible download cut off by iOS ending the app resumes at launch.
         MainViewControllerKt.initializeKoinForIos(
             remoteConfigService: remoteConfigService,
@@ -41,6 +49,12 @@ struct iOSApp: App {
         )
 
         dlog("Koin initialized", tag: "INIT")
+
+        #if DEBUG
+        if storeScreenshotsRun != nil {
+            StoreScreenshots.shared.seedAndOpen()
+        }
+        #endif
 
         // Allow notifications to appear while app is in foreground
         UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
@@ -58,6 +72,7 @@ struct iOSApp: App {
                 adsConsentDataSource: adsConsentDataSource,
                 nativeScreenFactory: nativeScreenFactory
             )
+            .hidingStatusBarForStoreScreenshots()
             .onOpenURL { url in
                 // The Google sign-in the login sheet starts comes back through the app's Google URL scheme.
                 if GIDSignIn.sharedInstance.handle(url) { return }
@@ -74,5 +89,17 @@ struct iOSApp: App {
                 }
             }
         }
+    }
+}
+
+private extension View {
+    /// The App Store frames draw their own status bar over the capture, so a capture's launch hides the app's.
+    @ViewBuilder
+    func hidingStatusBarForStoreScreenshots() -> some View {
+        #if DEBUG
+        statusBarHidden(StoreScreenshotsRun.current != nil)
+        #else
+        self
+        #endif
     }
 }

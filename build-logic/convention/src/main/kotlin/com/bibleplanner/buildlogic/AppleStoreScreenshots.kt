@@ -23,6 +23,8 @@ private const val HOST_TEST_TASK = "testAndroidHostTest"
 private const val APP_STORE_TASK_SUFFIX = "AppStoreScreenshots"
 private const val ALL_STORE_SCREENSHOTS_TASK = "collectStoreScreenshots"
 private val appleFrameClassPatterns = listOf("*.IPhone*", "*.IPad*")
+private const val SWIFTUI_CAPTURES_PROPERTY = "bibleplanner.swiftUiCaptures"
+private const val SWIFTUI_CAPTURES_DIRECTORY = "outputs/swiftui-screenshot-captures"
 
 // Like the device tests' minSdk, decided from the tasks the build was asked for: only a build that
 // produces the App Store shots runs the iPhone and iPad generators, and only that build needs a
@@ -34,7 +36,21 @@ private val Project.isGeneratingAppStoreScreenshots: Boolean
         taskName.endsWith(APP_STORE_TASK_SUFFIX) || taskName == ALL_STORE_SCREENSHOTS_TASK
     }
 
-fun Project.configureAppleStoreScreenshots(screenshotsName: String) {
+/*
+ * Why: the SwiftUI captures replace the Compose ones only when asked for, so a build that frames the App Store shots
+ * without first running scripts/store-screenshots/capture-ios.sh on a Mac keeps rendering them the Compose way.
+ * hasSwiftUiCaptures marks a module whose every App Store shot scripts/store-screenshots/screens.tsv captures from
+ * the SwiftUI app; with -Pbibleplanner.swiftUiCaptures=true its frames read those captures instead of the simulator's
+ * Compose render. See docs/store-listing-screenshots.md.
+ */
+fun Project.configureAppleStoreScreenshots(
+    screenshotsName: String,
+    hasSwiftUiCaptures: Boolean = false,
+) {
+    if (hasSwiftUiCaptures && providers.gradleProperty(SWIFTUI_CAPTURES_PROPERTY).orNull == "true") {
+        configureSwiftUiCapturedAppleStoreScreenshots(screenshotsName)
+        return
+    }
     val capturesDir = rootProject.layout.buildDirectory
         .dir("outputs/apple-screenshot-captures/$screenshotsName")
         .get()
@@ -65,6 +81,25 @@ fun Project.configureAppleStoreScreenshots(screenshotsName: String) {
         if (generatesAppStoreScreenshots) {
             dependsOn(CAPTURE_TASK)
             inputs.dir(capturesDir)
+        } else {
+            appleFrameClassPatterns.forEach(filter::excludeTestsMatching)
+        }
+    }
+}
+
+private fun Project.configureSwiftUiCapturedAppleStoreScreenshots(screenshotsName: String) {
+    val capturesDir = rootProject.layout.buildDirectory
+        .dir("$SWIFTUI_CAPTURES_DIRECTORY/$screenshotsName")
+        .get()
+        .asFile
+    tasks.withType<KotlinNativeSimulatorTest>().configureEach {
+        filter.excludeTestsMatching(CAPTURE_CLASS_PATTERN)
+    }
+    val generatesAppStoreScreenshots = isGeneratingAppStoreScreenshots
+    tasks.withType<Test>().matching { task -> task.name == HOST_TEST_TASK }.configureEach {
+        systemProperty(CAPTURES_DIRECTORY_PROPERTY, capturesDir.absolutePath)
+        if (generatesAppStoreScreenshots) {
+            inputs.files(fileTree(capturesDir))
         } else {
             appleFrameClassPatterns.forEach(filter::excludeTestsMatching)
         }

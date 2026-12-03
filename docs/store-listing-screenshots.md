@@ -100,6 +100,64 @@ Things that bite, on the iOS side:
 - **The capture sizes live in `AppleScreenshotSlot`.** They must match the frame's screen in the
   store-screenshots library, or the PNG is stretched to fit it. Check them after a library upgrade.
 
+## SwiftUI captures
+
+The iOS app draws SwiftUI screens now, which the Compose captures above don't show. So the App Store shots of the
+screens in `scripts/store-screenshots/screens.tsv` are captured from the app itself, the way Blitz Split captures
+its own: a UI test launches a Debug build seeded with sample data and photographs the simulator's screen. So far
+that covers the plan (01 and 06), the day (03) and Books (05). The reader, the study and the chat keep their Compose
+captures until their seeds exist.
+
+```bash
+./scripts/store-screenshots/capture-ios.sh                                        # every slot and language, needs a Mac
+STORE_SCREENSHOTS_SLOTS=iphone67 STORE_SCREENSHOTS_LOCALES=pt-BR ./scripts/store-screenshots/capture-ios.sh
+./gradlew collectAppStoreScreenshots -Pbibleplanner.swiftUiCaptures=true          # frame them
+```
+
+1. **The launch.** `StoreScreenshotsUITests` (the `iosAppStoreScreenshots` UI test target) launches the app once
+   per language of `locales.tsv` and screen of `screens.tsv`, with `-StoreScreenshotsLanguage <tag>
+   -StoreScreenshotsTheme dark|light -StoreScreenshotsScreen <code>`, plus `-AppleLanguages` and `-AppleLocale`.
+   For a screen on the Books tab it taps the tab, waits for the screen to settle, and writes the whole screen to
+   `build/outputs/swiftui-screenshot-captures/<module>/<slot>/<locale>/<fileName>.png`. The app hides its status
+   bar for these launches, because the frame draws its own.
+2. **The seed.** In a Debug build, `iOSApp` reads those arguments (`StoreScreenshotsRun`) and calls the shared
+   `StoreScreenshots` around Koin's start:
+   - **A fresh start.** `prepare` makes a fresh folder, and Koin then starts on a Room database and a DataStore of
+     their own in it. Analytics are silent, and the ads consent form is never asked for. The developer's own data
+     on the simulator is left alone.
+   - **The sample reading.** `seedAndOpen` seeds it through the app's own use cases: the language, the theme, the
+     chronological plan started 15 weeks and 3 days ago, every day up to today read, and the last 14 of them read
+     on consecutive days. That is the week 16 of 1 Kings and the 14-day streak of the Compose plan shot.
+   - **The screen.** Last, `seedAndOpen` pushes the screen's route (the day: Genesis 1-3).
+   - **Compiled out of a release.** The seed lives in `shared/src/iosStoreScreenshots`, which only the Xcode Debug
+     build compiles: its `Compile Kotlin Framework` phase passes `-Pbibleplanner.storeScreenshots=true`. Every
+     other build compiles the no-op twin in `iosStoreScreenshotsOff`.
+3. **The slots.** `capture-ios.sh` builds the UI tests once (`build-for-testing`), then runs them
+   (`test-without-building`) on one simulator per slot, "Store screenshots <slot>", made once on the newest iOS
+   runtime. The slots and their devices:
+   - `iphone65`: iPhone 14 Plus.
+   - `iphone67`: iPhone 15 Pro Max.
+   - `ipad13`: 12.9-inch iPad Pro, 6th generation.
+
+   Each device's screen is the slot's size in points and scale, as `AppleScreenshotSlot` has it. The iPad 11"
+   frame reuses the 13" capture, as before. Each slot's log is in `build/store-screenshots/logs/`.
+4. **The frames.** `configureAppleStoreScreenshots(…, hasSwiftUiCaptures = true)` marks the modules every one of
+   whose shots the table covers.
+   - **With `-Pbibleplanner.swiftUiCaptures=true`**, those modules' frames read the SwiftUI captures and skip the
+     simulator's Compose render.
+   - **Without it**, they render as before. The release's `stageAppStoreScreenshots` runs without it, so a release
+     keeps the Compose captures until it runs `capture-ios.sh` first.
+
+CI only builds the UI tests (`xcode-build`). Like Blitz Split, the captures are taken on a Mac by hand and looked at
+before they go anywhere, since the runners' simulators photograph screens before they load.
+
+Not covered yet, as follow-ups:
+- the reader, the day study and the chat, which need their Bible text and AI answers seeded;
+- the Mac app's window, which Blitz Split photographs with `screencapture` in `capture-mac.sh`.
+
+Neither has been checked on a Mac yet. Look at the first run's captures for anything still covering a screen
+(a sheet, a prompt) or a screen photographed before it loaded.
+
 ## Play shots of a native screen
 
 A screen whose Play shots have moved to its native Android module keeps them in that module's unit
