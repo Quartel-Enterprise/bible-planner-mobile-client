@@ -78,10 +78,12 @@ save_defaults() {
 
 restore_defaults() {
     quit_app
+    # Why: `defaults import` only adds keys, so the domain is emptied first, or the window frame and AppleLanguages the
+    # captures wrote stay. `defaults read` succeeds on an emptied domain too, so a saved export can hold no keys.
+    defaults delete "$BUNDLE_ID" 2> /dev/null || true
     if [ "$had_defaults" = true ]; then
         defaults import "$BUNDLE_ID" "$SAVED_DEFAULTS" && echo "Put the app's own defaults back"
     else
-        defaults delete "$BUNDLE_ID" 2> /dev/null || true
         echo "Removed the defaults the captures left: the app had none before"
     fi
     rm -f "$SAVED_DEFAULTS"
