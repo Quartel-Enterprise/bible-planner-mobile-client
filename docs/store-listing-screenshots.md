@@ -224,7 +224,7 @@ true on the 10" tablet only.
 The sample data tells the same story as the iOS seed's (`StoreScreenshotsSample`, `StoreScreenshotsBible`,
 `StoreScreenshotsStudy`, `StoreScreenshotsChat` in `shared/src/storeScreenshots`); keep the two in step. The content draws the screen in
 `android/designsystem`'s `AppTheme` (dark, or the theme the shot asks for) under `ExpressiveTheme`, as the app root
-does. `configurePlayStoreScreenshots(screenshotsName = "android_<module>")` from `build-logic`, at the end of the
+does. `configurePlayStoreScreenshots()` from `build-logic`, at the end of the
 module's `build.gradle.kts`, adds the Robolectric and Compose test versions the shared modules use and hands the
 tests the output folder and the languages (`ART_LOCALES` narrows them). It also makes the captures run one module
 at a time, with a 2 GB heap and a 15-minute timeout: several Robolectric JVMs at once, next to the Gradle and

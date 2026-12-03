@@ -69,7 +69,8 @@ if wanted web; then
     (cd "$ROOT/web" && npx vite build --outDir "$WEB_DIST" --emptyOutDir --logLevel warn)
     port="$(node -e 'const s = require("net").createServer().listen(0, () => { console.log(s.address().port); s.close() })')"
     log="$CAPTURES/vite.log"
-    (cd "$ROOT/web" && exec npx vite preview --outDir "$WEB_DIST" --port "$port" --strictPort > "$log" 2>&1) &
+    # Why: Vite's own binary, not npx, so $! is the server itself and the trap below ends it rather than its wrapper.
+    (cd "$ROOT/web" && exec ./node_modules/.bin/vite preview --outDir "$WEB_DIST" --port "$port" --strictPort > "$log" 2>&1) &
     vite=$!
     trap 'kill "$vite" 2> /dev/null || true' EXIT
     is_up=false
@@ -87,6 +88,10 @@ if wanted web; then
     fi
     node "$HERE/capture-web.mjs" "http://localhost:$port/" "$CAPTURES"
     kill "$vite" 2> /dev/null || true
+    # Why: web/package.json links the library from that build folder, so a later `npm run build` or `npm run dev`
+    # would otherwise bundle the seeded one.
+    echo "Building the shared library again without the seed"
+    "$ROOT/gradlew" -p "$ROOT" :shared:jsBrowserProductionLibraryDistribution -q
 fi
 
 for capture in android-dark android-light ios-dark ios-light mac-dark mac-light web-dark web-light; do

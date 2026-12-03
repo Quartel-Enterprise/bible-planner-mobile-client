@@ -15,7 +15,7 @@ plugins {
 val includesStoreScreenshots = providers.gradleProperty("bibleplanner.storeScreenshots").orNull == "true"
 
 // The platform's seed (<platform>StoreScreenshots) with the flag, or its twin without.
-fun storeScreenshotsSourceDir(platform: String): String = if (includesStoreScreenshots) {
+fun getStoreScreenshotsSourceDir(platform: String): String = if (includesStoreScreenshots) {
     "src/${platform}StoreScreenshots/kotlin"
 } else {
     "src/${platform}StoreScreenshotsOff/kotlin"
@@ -145,7 +145,7 @@ kotlin {
         // Why: the iOS and the macOS app start the store captures' seed, and the React app's library starts it for the
         // README's image; see docs/store-listing-screenshots.md.
         appleMain {
-            kotlin.srcDir(storeScreenshotsSourceDir("apple"))
+            kotlin.srcDir(getStoreScreenshotsSourceDir("apple"))
             if (includesStoreScreenshots) {
                 kotlin.srcDir("src/storeScreenshots/kotlin")
                 dependencies {
@@ -156,7 +156,7 @@ kotlin {
             }
         }
         jsMain {
-            kotlin.srcDir(storeScreenshotsSourceDir("js"))
+            kotlin.srcDir(getStoreScreenshotsSourceDir("js"))
             if (includesStoreScreenshots) {
                 kotlin.srcDir("src/storeScreenshots/kotlin")
                 dependencies { addStoreScreenshotsSeedDependencies() }

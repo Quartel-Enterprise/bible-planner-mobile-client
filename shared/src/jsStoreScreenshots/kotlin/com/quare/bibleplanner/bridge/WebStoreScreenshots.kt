@@ -25,6 +25,8 @@ fun startStoreScreenshots(
     isDark: Boolean,
     screenCode: String?,
 ): Promise<Unit> = MainScope().promise {
+    // Why: initializeKoinForWeb ignores a second start, which would seed through the real Supabase and clock.
+    check(KoinPlatform.getKoinOrNull() == null) { "Koin already started: startStoreScreenshots must run first" }
     val run = StoreScreenshotsRun(
         languageTag = languageTag,
         isDark = isDark,

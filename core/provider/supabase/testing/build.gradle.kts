@@ -2,8 +2,8 @@ plugins {
     alias(libs.plugins.bibleplanner.kotlin.multiplatform)
 }
 
-// Test-only: the supabase fakes every module's tests share, and the App Store captures' seed (a Debug-only source
-// set of :shared). Depend on it from a test source set.
+// Test-only: the supabase fakes every module's tests share, and the store captures' seed (source sets of :shared
+// compiled only with -Pbibleplanner.storeScreenshots=true). Depend on it from a test source set.
 kotlin {
     android {
         namespace = "com.quare.bibleplanner.core.provider.supabase.testing"

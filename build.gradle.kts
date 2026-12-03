@@ -217,8 +217,7 @@ subprojects {
     }
 }
 
-// The native screens whose unit tests draw Google Play's bare captures (see configurePlayStoreScreenshots in build-logic),
-// and the README's grid too.
+// The native screens whose unit tests draw Google Play's bare captures (see configurePlayStoreScreenshots in build-logic).
 private val nativePlayScreenshotModules = listOf(
     ":android:feature:books",
     ":android:feature:reading_plan",
