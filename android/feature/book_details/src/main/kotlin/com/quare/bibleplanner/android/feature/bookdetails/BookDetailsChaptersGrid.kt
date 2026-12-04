@@ -41,7 +41,8 @@ import com.quare.bibleplanner.android.designsystem.transition.SharedTransitionMo
 import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
 import com.quare.bibleplanner.core.model.book.BookChapterModel
 
-// Why: 50dp fits six chapters per row with the spacing.
+// Why: 50dp per chapter fits six in a row with the spacing; read ones get a faint primary wash.
+private const val READ_BACKGROUND_ALPHA = 0.14f
 private val chapterItemWidth = 50.dp
 
 @Composable
@@ -76,7 +77,7 @@ internal fun BookDetailsChaptersGrid(
                 )
             }
         }
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(8.dp))
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -103,17 +104,17 @@ private fun ChapterItem(
 ) {
     val backgroundColor by animateColorAsState(
         targetValue = if (chapter.isRead) {
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f)
+            MaterialTheme.colorScheme.primary.copy(alpha = READ_BACKGROUND_ALPHA)
         } else {
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+            MaterialTheme.colorScheme.surfaceContainer
         },
         label = "chapterBackgroundAnimation",
     )
     val contentColor by animateColorAsState(
         targetValue = if (chapter.isRead) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
+            MaterialTheme.colorScheme.primary
         } else {
-            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+            MaterialTheme.colorScheme.onSurface
         },
         label = "chapterContentAnimation",
     )

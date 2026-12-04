@@ -1,6 +1,7 @@
 package com.quare.bibleplanner.android.feature.bookdetails
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -22,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -61,14 +63,18 @@ internal fun BookDetailsSynopsisSection(
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Surface(
-                color = MaterialTheme.colorScheme.primaryContainer,
+                color = Color.Transparent,
                 shape = RoundedCornerShape(50),
+                border = BorderStroke(
+                    width = 1.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                ),
             ) {
                 Text(
                     text = bookGroupName,
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .sharedElementOf(
                             transitionScopes = transitionScopes,
@@ -80,7 +86,7 @@ internal fun BookDetailsSynopsisSection(
                 )
             }
         }
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(8.dp))
         SynopsisText(
             text = synopsis,
             isExpanded = isExpanded,
