@@ -66,7 +66,17 @@ describe('MainNavigation', () => {
     renderNavigation()
 
     const name = screen.getByText('Bible Planner')
-    expect(name.className.split(' ')).toEqual(expect.arrayContaining(['hidden', 'lg:flex']))
+    expect(name.className.split(' ')).toEqual(expect.arrayContaining(['hidden', 'lg:inline']))
+  })
+
+  it("keeps the labels of the tablet's icon rail for screen readers only, and shows the bottom bar's", () => {
+    renderNavigation()
+
+    const { rail, bottomBar } = navigations()
+    const railLabel = within(rail).getByText('Books')
+    const bottomBarLabel = within(bottomBar).getByText('Books')
+    expect(railLabel.className.split(' ')).toContain('md:max-lg:sr-only')
+    expect(bottomBarLabel.className).not.toContain('sr-only')
   })
 
   it('marks the shown tab as the current page in both navigations', () => {

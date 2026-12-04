@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "web"
+      ],
+      "text": {
+        "en": "The navigation has a new look: a sidebar on large screens, an icon bar on tablets and a simpler bottom bar on phones, with Plans, Books and Profile.",
+        "pt": "A navegação ficou de cara nova: barra lateral em telas grandes, barra de ícones em tablets e uma barra inferior mais simples no celular, com Planos, Livros e Perfil.",
+        "es": "La navegación tiene una nueva apariencia: barra lateral en pantallas grandes, barra de íconos en tabletas y una barra inferior más simple en el teléfono, con Planes, Libros y Perfil."
+      }
+    }
+  ]
+}

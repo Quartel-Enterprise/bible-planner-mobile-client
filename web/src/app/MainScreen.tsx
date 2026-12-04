@@ -25,7 +25,7 @@ function isScreenKey(key: string): key is TabKey {
   return key in screens
 }
 
-/** The main route: the main tabs in a navigation rail or bottom bar, and the selected tab beside them. */
+/** The main route: the main tabs in a sidebar, a rail or a bottom bar, and the selected tab beside them. */
 export function MainScreen() {
   const strings = useMessages()
   const presenter = usePresenter(() => new MainPresenter())
@@ -33,6 +33,7 @@ export function MainScreen() {
   const headerRef = useHeaderHeightVariable()
   const [currentKey, setCurrentKey] = useState<TabKey>('plans')
   const Screen = screens[currentKey]
+  const title = strings.tabs[currentKey]
 
   return (
     <MainNavigation
@@ -44,17 +45,23 @@ export function MainScreen() {
         window.scrollTo({ top: 0 })
       }}
       header={
-        <header ref={headerRef} className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur">
-          <div className="mx-auto flex h-14 max-w-6xl items-center px-4">
-            {/* Why: the phone names the app, as the rail's sidebar does on the desktop; from the tablet up the bar names
-                the tab, which the phone's bottom navigation names instead. */}
-            <p className="text-lg font-semibold md:hidden">{strings.appName}</p>
-            <h1 className="sr-only md:not-sr-only md:text-lg md:font-semibold">{strings.tabs[currentKey]}</h1>
-          </div>
-        </header>
+        /*
+         * Why: the sidebar names the tab on the desktop and the bottom navigation on the phone, so only the tablet,
+         * whose rail draws the icons alone, shows the title. The others keep it as the page's heading for screen
+         * readers, outside the bar, so the hidden bar measures 0 for what sticks under it.
+         */
+        <>
+          <h1 className="sr-only md:max-lg:hidden">{title}</h1>
+          <header
+            ref={headerRef}
+            className="sticky top-0 z-10 hidden h-14 items-center rounded-t-xl border-b bg-background/90 px-6 backdrop-blur md:max-lg:flex"
+          >
+            <h1 className="text-lg font-semibold">{title}</h1>
+          </header>
+        </>
       }
     >
-      <main className="mx-auto w-full max-w-6xl px-4 py-6">
+      <main className="mx-auto w-full max-w-6xl p-4 md:p-6 lg:px-8">
         <Screen />
       </main>
     </MainNavigation>
