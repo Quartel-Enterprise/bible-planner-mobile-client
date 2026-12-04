@@ -2,6 +2,7 @@ package com.quare.bibleplanner.android.feature.readingplan
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -41,6 +43,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.list.createSegmentedListItemShape
 import com.quare.bibleplanner.android.designsystem.list.segmentedListGap
+import com.quare.bibleplanner.android.designsystem.list.segmentedListInnerCorner
+import com.quare.bibleplanner.android.designsystem.list.segmentedListOuterCorner
 import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
 import com.quare.bibleplanner.android.designsystem.transition.sharedElementOf
 import com.quare.bibleplanner.core.utils.SharedTransitionAnimationUtils
@@ -64,11 +68,18 @@ internal fun ReadingPlanWeekCard(
     val dayPlans = week.dayPlans
     val rowCount = dayPlans.size + 1
     Column(modifier = modifier.fillMaxWidth()) {
+        // Why: the header's lower corners follow the days sliding in or out, instead of jumping ahead of them.
+        val headerBottomCorner by animateDpAsState(
+            targetValue = if (week.isExpanded) segmentedListInnerCorner else segmentedListOuterCorner,
+            label = "weekHeaderBottomCorner",
+        )
         WeekHeaderRow(
             week = week,
-            shape = createSegmentedListItemShape(
-                index = 0,
-                count = if (week.isExpanded) rowCount else 1,
+            shape = RoundedCornerShape(
+                topStart = segmentedListOuterCorner,
+                topEnd = segmentedListOuterCorner,
+                bottomEnd = headerBottomCorner,
+                bottomStart = headerBottomCorner,
             ),
             transitionScopes = transitionScopes,
             onEvent = onEvent,

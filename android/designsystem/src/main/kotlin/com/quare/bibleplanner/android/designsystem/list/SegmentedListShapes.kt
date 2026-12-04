@@ -9,15 +9,15 @@ import androidx.compose.ui.unit.dp
  * outer corners of the group, so the rows read as one block without dividers.
  */
 val segmentedListGap = 2.dp
-private val outerCorner = 20.dp
-private val innerCorner = 6.dp
+val segmentedListOuterCorner = 20.dp
+val segmentedListInnerCorner = 6.dp
 
 fun createSegmentedListItemShape(
     index: Int,
     count: Int,
 ): Shape {
-    val top = if (index == 0) outerCorner else innerCorner
-    val bottom = if (index == count - 1) outerCorner else innerCorner
+    val top = if (index == 0) segmentedListOuterCorner else segmentedListInnerCorner
+    val bottom = if (index == count - 1) segmentedListOuterCorner else segmentedListInnerCorner
     return RoundedCornerShape(
         topStart = top,
         topEnd = top,

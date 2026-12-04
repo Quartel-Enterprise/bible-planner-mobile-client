@@ -81,8 +81,8 @@ internal fun ReadingPlanHeaderRow(
 }
 
 /*
- * Why: the segmented buttons show whenever both labels fit in one line, whichever one is selected; otherwise
- * a dropdown chip takes their place, as in the shared screen.
+ * Why: the buttons show whenever both labels fit in one line; otherwise a dropdown chip takes their place, as in the
+ * shared screen. One probe is enough: a toggle button is as wide checked as unchecked.
  */
 @Composable
 private fun AdaptiveOrderPicker(
@@ -98,16 +98,14 @@ private fun AdaptiveOrderPicker(
             val probeMaxWidth = constraints.maxWidth - segmentedButtonsBreathingRoom.roundToPx()
             val probeConstraints = labelConstraints.copy(maxWidth = probeMaxWidth.coerceAtLeast(0))
             var overflowed = false
-            ReadingPlanType.entries.forEach { probedPlan ->
-                subcompose(OrderSelectorSlot.Probe to probedPlan) {
-                    PlanTypesSegmentedButtonRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        selectedReadingPlan = probedPlan,
-                        onPlanClick = onPlanClick,
-                        onLabelOverflow = { overflowed = true },
-                    )
-                }.forEach { it.measure(probeConstraints) }
-            }
+            subcompose(OrderSelectorSlot.Probe) {
+                PlanTypesSegmentedButtonRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    selectedReadingPlan = selectedReadingPlan,
+                    onPlanClick = onPlanClick,
+                    onLabelOverflow = { overflowed = true },
+                )
+            }.forEach { it.measure(probeConstraints) }
             !overflowed
         } else {
             true
