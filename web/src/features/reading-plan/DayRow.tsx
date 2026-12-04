@@ -90,9 +90,7 @@ export function DayRow({ weekNumber, day, isFlashing, bookNames, events }: Props
             {day.isToday && !day.isRead ? (
               <Badge>{strings.todayBadge}</Badge>
             ) : (
-              day.isOverdue && (
-                <Badge variant="outline">{strings.chipOverdue}</Badge>
-              )
+              day.isOverdue && <Badge variant="outline">{strings.chipOverdue}</Badge>
             )}
           </span>
           <span className={cn('text-sm text-muted-foreground', day.isRead && 'line-through')}>

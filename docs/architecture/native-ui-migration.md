@@ -375,8 +375,9 @@ which React watches with `useAction`; an action that carries a value hands it to
 
 ### The React web app
 
-`web/` holds the React app: Vite, React and TypeScript (strict), Tailwind with the shadcn/ui tokens filled with the
-app's color schemes (light and dark, each in standard, medium and high contrast), shadcn/ui components in `src/components/ui`
+`web/` holds the React app: Vite, React and TypeScript (strict), Tailwind with the shadcn/ui tokens of the v2 design
+system (shadcn's zinc with the brand primary, light and dark, each in standard, medium and high contrast), shadcn/ui
+components in `src/components/ui`
 (`components.json`, so `npx shadcn add` works), ESLint and Vitest. It depends on the library
 `./gradlew :shared:jsBrowserProductionLibraryDistribution` builds in `shared/build/dist/js/productionLibrary`, as
 the local package `bibleplanner-shared` (`file:`), with its TypeScript definitions.
