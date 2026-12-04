@@ -82,9 +82,11 @@
 
 "delete_all_progress_title" = "Delete all progress?";
 "delete_all_progress_message" = "This removes from all your devices and from the cloud:";
+"delete_all_progress_message_signed_out" = "This removes from this device:";
 "delete_all_progress_removes_chapters" = "Chapters you have read and your reading streak";
 "delete_all_progress_removes_plans" = "Plans in progress and completed ones";
 "delete_all_progress_keeps_account" = "Your account, subscription and preferences are kept";
+"delete_all_progress_keeps_preferences" = "Your subscription and preferences are kept";
 "delete_all_progress_deleting" = "Deleting your progress…";
 "delete_all_progress_deleted" = "Progress deleted";
 "delete_all_progress_cancel" = "Cancel";

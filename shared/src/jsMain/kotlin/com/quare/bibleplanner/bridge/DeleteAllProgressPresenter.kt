@@ -5,6 +5,7 @@ package com.quare.bibleplanner.bridge
 import com.quare.bibleplanner.core.presentation.bridge.ViewModelHolder
 import com.quare.bibleplanner.feature.deleteprogress.presentation.model.DeleteAllProgressUiAction
 import com.quare.bibleplanner.feature.deleteprogress.presentation.model.DeleteAllProgressUiEvent
+import com.quare.bibleplanner.feature.deleteprogress.presentation.model.DeleteAllProgressUiState
 import com.quare.bibleplanner.feature.deleteprogress.presentation.viewmodel.DeleteAllProgressViewModel
 import org.koin.mp.KoinPlatform
 
@@ -18,6 +19,14 @@ class DeleteAllProgressPresenter {
 
     fun observeStatus(onChange: (String) -> Unit): JsWatch {
         val watch = holder.viewModel.stateWatcher.observe { state -> onChange(state.toStatusKey()) }
+        return JsWatch(watch::cancel)
+    }
+
+    // Why: the confirmation drops the cloud and the account from its text when nobody is signed in.
+    fun observeSignedIn(onChange: (Boolean) -> Unit): JsWatch {
+        val watch = holder.viewModel.stateWatcher.observe { state ->
+            if (state is DeleteAllProgressUiState.Idle) onChange(state.isSignedIn)
+        }
         return JsWatch(watch::cancel)
     }
 

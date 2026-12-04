@@ -11,6 +11,7 @@ import com.quare.bibleplanner.core.utils.suspendRunCatching
 import com.quare.bibleplanner.feature.deleteprogress.presentation.model.DeleteAllProgressUiAction
 import com.quare.bibleplanner.feature.deleteprogress.presentation.model.DeleteAllProgressUiEvent
 import com.quare.bibleplanner.feature.deleteprogress.presentation.model.DeleteAllProgressUiState
+import io.github.jan.supabase.auth.status.SessionStatus
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,12 +25,21 @@ import kotlin.time.Duration.Companion.milliseconds
 class DeleteAllProgressViewModel internal constructor(
     private val resetAllProgress: ResetAllProgressUseCase,
     private val navigator: Navigator,
+    private val sessionStatus: StateFlow<SessionStatus>,
     trackEvent: TrackEvent,
 ) : TrackedViewModel<DeleteAllProgressUiEvent>(trackEvent) {
     private val successFeedbackDuration: Duration = 700.milliseconds
 
+    /*
+     * Why: only a plain signed-out session has no cloud copy. One that failed to refresh, or is still starting,
+     * pushes the reset once it recovers, so the confirmation must not say the reset stays on this device. Read
+     * again each time the confirmation shows, since the session may have ended while the reset ran.
+     */
+    private val isSignedIn: Boolean
+        get() = sessionStatus.value !is SessionStatus.NotAuthenticated
+
     val uiState: StateFlow<DeleteAllProgressUiState>
-        field = MutableStateFlow<DeleteAllProgressUiState>(DeleteAllProgressUiState.Idle)
+        field = MutableStateFlow<DeleteAllProgressUiState>(DeleteAllProgressUiState.Idle(isSignedIn))
 
     val uiAction: SharedFlow<DeleteAllProgressUiAction>
         field = MutableSharedFlow<DeleteAllProgressUiAction>()
@@ -54,7 +64,7 @@ class DeleteAllProgressViewModel internal constructor(
                             delay(successFeedbackDuration)
                             navigator.navigateBack()
                         }.onFailure {
-                            uiState.update { DeleteAllProgressUiState.Idle }
+                            uiState.update { DeleteAllProgressUiState.Idle(isSignedIn) }
                             uiAction.emit(DeleteAllProgressUiAction.ShowError)
                         }
                 }

@@ -1554,9 +1554,11 @@ export const messages: Record<Locale, Messages> = {
       deleteProgress: {
         title: 'Delete all progress?',
         message: 'This removes from all your devices and from the cloud:',
+        messageSignedOut: 'This removes from this device:',
         removesChapters: 'Chapters you have read and your reading streak',
         removesPlans: 'Plans in progress and completed ones',
         keepsAccount: 'Your account, subscription and preferences are kept',
+        keepsPreferences: 'Your subscription and preferences are kept',
         deleting: 'Deleting your progress…',
         deleted: 'Progress deleted',
         cancel: 'Cancel',
@@ -2663,9 +2665,11 @@ export const messages: Record<Locale, Messages> = {
       deleteProgress: {
         title: 'Apagar todo o progresso?',
         message: 'Remove de todos os seus dispositivos e da nuvem:',
+        messageSignedOut: 'Remove deste dispositivo:',
         removesChapters: 'Capítulos lidos e sequência de leitura',
         removesPlans: 'Planos em andamento e concluídos',
         keepsAccount: 'Sua conta, assinatura e preferências são mantidas',
+        keepsPreferences: 'Sua assinatura e preferências são mantidas',
         deleting: 'Apagando seu progresso…',
         deleted: 'Progresso apagado',
         cancel: 'Cancelar',
@@ -3774,9 +3778,11 @@ export const messages: Record<Locale, Messages> = {
       deleteProgress: {
         title: '¿Eliminar todo el progreso?',
         message: 'Se elimina de todos tus dispositivos y de la nube:',
+        messageSignedOut: 'Se elimina de este dispositivo:',
         removesChapters: 'Capítulos leídos y racha de lectura',
         removesPlans: 'Planes en curso y completados',
         keepsAccount: 'Tu cuenta, suscripción y preferencias se mantienen',
+        keepsPreferences: 'Tu suscripción y preferencias se mantienen',
         deleting: 'Eliminando tu progreso…',
         deleted: 'Progreso eliminado',
         cancel: 'Cancelar',
@@ -4388,9 +4394,11 @@ export interface AccountMessages {
   deleteProgress: {
     title: string
     message: string
+    messageSignedOut: string
     removesChapters: string
     removesPlans: string
     keepsAccount: string
+    keepsPreferences: string
     deleting: string
     deleted: string
     cancel: string

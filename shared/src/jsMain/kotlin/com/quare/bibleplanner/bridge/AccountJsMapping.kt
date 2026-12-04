@@ -68,7 +68,7 @@ internal fun DeleteAccountUiState.toJs(): JsDeleteAccountState = JsDeleteAccount
 )
 
 internal fun DeleteAllProgressUiState.toStatusKey(): String = when (this) {
-    DeleteAllProgressUiState.Idle -> "idle"
+    is DeleteAllProgressUiState.Idle -> "idle"
     DeleteAllProgressUiState.Loading -> "loading"
     DeleteAllProgressUiState.Success -> "success"
 }
