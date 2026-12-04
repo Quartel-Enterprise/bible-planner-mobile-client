@@ -244,27 +244,6 @@ describe("the commands", () => {
   const ghCalls = () => (existsSync(join(bin, "gh.log")) ? readFileSync(join(bin, "gh.log"), "utf8").trim().split("\n") : []);
   const tagDay = (tag) => execFileSync("git", ["log", "-1", "--format=%cd", "--date=format-local:%Y-%m-%d", tag], { cwd: repo, encoding: "utf8", env: { ...process.env, TZ: "America/Sao_Paulo" } }).trim();
 
-  // A checkout of the site as the script gets it: a clone on main with an origin to push to, and its release-notes/.
-  beforeEach(() => {
-    origin = mkdtempSync(join(tmpdir(), "release-notes-site-origin-"));
-    execFileSync("git", ["init", "-q", "--bare", "-b", "main", origin]);
-    site = mkdtempSync(join(tmpdir(), "release-notes-site-"));
-    siteGit("init", "-q", "-b", "main");
-    siteGit("config", "user.name", "Test");
-    siteGit("config", "user.email", "test@example.com");
-    siteGit("config", "commit.gpgsign", "false");
-    mkdirSync(join(site, "release-notes"));
-    writeFileSync(join(site, "release-notes", "README.md"), "The notes of each version.\n");
-    siteGit("add", "-A");
-    siteGit("commit", "-q", "-m", "the site");
-    siteGit("remote", "add", "origin", origin);
-    siteGit("push", "-q", "origin", "main");
-    bin = mkdtempSync(join(tmpdir(), "release-notes-bin-"));
-    // No pull request is open, unless GH_OPEN_PR says one is; a merge works, unless GH_MERGE_FAILS.
-    writeFileSync(join(bin, "gh"), '#!/usr/bin/env bash\necho "$*" >> "$GH_LOG"\nif [ "$1 $2" = "pr list" ]; then echo "${GH_OPEN_PR:-}"; fi\nif [ "$1 $2" = "pr merge" ] && [ -n "${GH_MERGE_FAILS:-}" ]; then exit 1; fi\n');
-    chmodSync(join(bin, "gh"), 0o755);
-  });
-
   before(() => {
     repo = mkdtempSync(join(tmpdir(), "release-notes-repo-"));
     git("init", "-q", "-b", "main");
@@ -289,7 +268,6 @@ describe("the commands", () => {
     git("reset", "-q", "--hard", withNew);
     git("clean", "-q", "-fd");
     for (const tag of git("tag").split("\n").filter(Boolean)) git("tag", "-d", tag);
-    for (const dir of [site, origin, bin]) rmSync(dir, { recursive: true, force: true });
   });
 
   test("check passes on readable fragments and names the one that isn't", () => {
@@ -391,145 +369,181 @@ describe("the commands", () => {
     assert.equal(git("status", "--porcelain"), "");
   });
 
-  test("a stable version is written to the site in every language, with its day, and the bundled files stay as they are", () => {
-    assert.match(run("collect", "2.16.0", "--site", site, "--date", "2026-12-04"), /3 note\(s\) from 3 fragment\(s\), written to /);
-    assert.deepEqual(siteNotes("2.16.0", "pt"), {
-      date: "2026-12-04",
-      notes: [
-        { text: "Listen to a chapter (pt)", platforms: ["all"] },
-        { text: "Blue accent (pt)", platforms: ["ios", "mac"] },
-        { text: "The widget updates (pt)", platforms: ["android"] },
-      ],
+  // Their own group, so that only they make a site: the tests of the bundled files never use one.
+  describe("sent to the site", () => {
+    // A checkout of the site as the script gets it: a clone on main with an origin to push to, and its release-notes/.
+    beforeEach(() => {
+      origin = mkdtempSync(join(tmpdir(), "release-notes-site-origin-"));
+      execFileSync("git", ["init", "-q", "--bare", "-b", "main", origin]);
+      site = mkdtempSync(join(tmpdir(), "release-notes-site-"));
+      siteGit("init", "-q", "-b", "main");
+      siteGit("config", "user.name", "Test");
+      siteGit("config", "user.email", "test@example.com");
+      siteGit("config", "commit.gpgsign", "false");
+      mkdirSync(join(site, "release-notes"));
+      writeFileSync(join(site, "release-notes", "README.md"), "The notes of each version.\n");
+      siteGit("add", "-A");
+      siteGit("commit", "-q", "-m", "the site");
+      siteGit("remote", "add", "origin", origin);
+      siteGit("push", "-q", "origin", "main");
+      bin = mkdtempSync(join(tmpdir(), "release-notes-bin-"));
+      // No pull request is open, unless GH_OPEN_PR says one is; a merge works, unless GH_MERGE_FAILS.
+      writeFileSync(join(bin, "gh"), '#!/usr/bin/env bash\necho "$*" >> "$GH_LOG"\nif [ "$1 $2" = "pr list" ]; then echo "${GH_OPEN_PR:-}"; fi\nif [ "$1 $2" = "pr merge" ] && [ -n "${GH_MERGE_FAILS:-}" ]; then exit 1; fi\n');
+      chmodSync(join(bin, "gh"), 0o755);
     });
-    assert.deepEqual(siteNotes("2.16.0", "es").notes.map((each) => each.text), ["Listen to a chapter (es)", "Blue accent (es)", "The widget updates (es)"]);
-    assert.equal(JSON.stringify(siteNotes("2.16.0")).includes("The player opens"), false, "a note only the betas tell");
-    assert.equal(git("status", "--porcelain"), "");
-  });
 
-  test("the site gets the notes of the commit the plan read, dated today when no day is given", () => {
-    run("collect", "2.15.1", "--ref", fixes, "--site", site);
-    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
-    assert.deepEqual(siteNotes("2.15.1"), { date: today, notes: [{ text: "The widget updates (en)", platforms: ["android"] }] });
-  });
+    afterEach(() => {
+      for (const dir of [site, origin, bin]) rmSync(dir, { recursive: true, force: true });
+    });
 
-  test("the site's folder is the caller's, wherever the script is run from", () => {
-    execFileSync("node", [join(repo, "scripts/release/release-notes.mjs"), "collect", "2.16.0", "--site", "."], { cwd: site, encoding: "utf8" });
-    assert.equal(siteNotes("2.16.0").notes.length, 3);
-  });
+    test("a stable version is written to the site in every language, with its day, and the bundled files stay as they are", () => {
+      assert.match(run("collect", "2.16.0", "--site", site, "--date", "2026-12-04"), /3 note\(s\) from 3 fragment\(s\), written to /);
+      assert.deepEqual(siteNotes("2.16.0", "pt"), {
+        date: "2026-12-04",
+        notes: [
+          { text: "Listen to a chapter (pt)", platforms: ["all"] },
+          { text: "Blue accent (pt)", platforms: ["ios", "mac"] },
+          { text: "The widget updates (pt)", platforms: ["android"] },
+        ],
+      });
+      assert.deepEqual(siteNotes("2.16.0", "es").notes.map((each) => each.text), ["Listen to a chapter (es)", "Blue accent (es)", "The widget updates (es)"]);
+      assert.equal(JSON.stringify(siteNotes("2.16.0")).includes("The player opens"), false, "a note only the betas tell");
+      assert.equal(git("status", "--porcelain"), "");
+    });
 
-  test("a version the site already has is left as it is, in a language it lacks too", () => {
-    writeInSite("2.16.0");
-    rmSync(join(site, "release-notes", "es", "2.16.0.json"));
-    assert.match(run("collect", "2.16.0", "--site", site), /the site already has the version, left as it is/);
-    assert.deepEqual(siteNotes("2.16.0", "pt"), { date: "2026-12-01", notes: [{ text: "By hand (pt)", platforms: ["all"] }] });
-    assert.equal(existsSync(join(site, "release-notes", "es", "2.16.0.json")), false);
-  });
+    test("the site gets the notes of the commit the plan read, dated today when no day is given", () => {
+      run("collect", "2.15.1", "--ref", fixes, "--site", site);
+      const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+      assert.deepEqual(siteNotes("2.15.1"), { date: today, notes: [{ text: "The widget updates (en)", platforms: ["android"] }] });
+    });
 
-  test("a version with no note writes nothing to the site", () => {
-    const first = git("rev-list", "--max-parents=0", "HEAD").trim();
-    assert.match(run("collect", "2.15.1", "--ref", first, "--site", site), /0 note\(s\) from 0 fragment\(s\), nothing to write/);
-    assert.equal(siteGit("status", "--porcelain"), "");
-  });
+    test("the site's folder is the caller's, wherever the script is run from", () => {
+      execFileSync("node", [join(repo, "scripts/release/release-notes.mjs"), "collect", "2.16.0", "--site", "."], { cwd: site, encoding: "utf8" });
+      assert.equal(siteNotes("2.16.0").notes.length, 3);
+    });
 
-  test("a beta is not sent to the site", () => {
-    assert.throws(() => run("collect", "2.16.0-beta-1", "--site", site), /the site takes stable versions only/);
-    assert.equal(siteGit("status", "--porcelain"), "");
-  });
+    test("a version the site already has is left as it is, in a language it lacks too", () => {
+      writeInSite("2.16.0");
+      rmSync(join(site, "release-notes", "es", "2.16.0.json"));
+      assert.match(run("collect", "2.16.0", "--site", site), /the site already has the version, left as it is/);
+      assert.deepEqual(siteNotes("2.16.0", "pt"), { date: "2026-12-01", notes: [{ text: "By hand (pt)", platforms: ["all"] }] });
+      assert.equal(existsSync(join(site, "release-notes", "es", "2.16.0.json")), false);
+    });
 
-  test("a folder that isn't the site's checkout is refused", () => {
-    assert.throws(() => run("collect", "2.16.0", "--site", bin), /release-notes: the folder is missing: not a checkout of the site/);
-  });
+    test("a version with no note writes nothing to the site", () => {
+      const first = git("rev-list", "--max-parents=0", "HEAD").trim();
+      assert.match(run("collect", "2.15.1", "--ref", first, "--site", site), /0 note\(s\) from 0 fragment\(s\), nothing to write/);
+      assert.equal(siteGit("status", "--porcelain"), "");
+    });
 
-  test("a site with release notes in a language the fragments don't have is refused by name", () => {
-    mkdirSync(join(site, "release-notes", "fr"));
-    assert.throws(() => run("collect", "2.16.0", "--site", site), /release-notes\/fr: the site has release notes in fr and the fragments don't/);
-  });
+    test("a beta is not sent to the site", () => {
+      assert.throws(() => run("collect", "2.16.0-beta-1", "--site", site), /the site takes stable versions only/);
+      assert.equal(siteGit("status", "--porcelain"), "");
+    });
 
-  test("the site's options are refused where they mean nothing", () => {
-    assert.throws(() => run("collect", "2.16.0", "--site", site, "--date", "4/12/2026"), /4\/12\/2026: a date is YYYY-MM-DD/);
-    assert.throws(() => run("collect", "2.16.0", "--site", site, "--date", "2026-13-40"), /a date is YYYY-MM-DD/);
-    assert.throws(() => run("collect", "2.16.0", "--site", site, "--date", "2026-02-31"), /2026-02-31: a date is YYYY-MM-DD/);
-    assert.throws(() => run("collect", "2.16.0", "--date", "2026-12-04"), /--date is the site's/);
-    assert.throws(() => run("collect", "2.16.0", "--site", site, "--remove"), /not with --site/);
-    assert.equal(git("status", "--porcelain"), "");
-    assert.equal(siteGit("status", "--porcelain"), "");
-  });
+    test("a folder that isn't the site's checkout is refused", () => {
+      assert.throws(() => run("collect", "2.16.0", "--site", bin), /release-notes: the folder is missing: not a checkout of the site/);
+    });
 
-  test("sending a version pushes its notes on a branch of the site, dated the day of its tag, and merges their pull request", () => {
-    git("tag", "2.16.0");
-    send("2.16.0", withNew, site);
-    const pushed = execFileSync("git", ["--git-dir", origin, "show", "release-notes/2.16.0:release-notes/pt/2.16.0.json"], { encoding: "utf8" });
-    assert.deepEqual(JSON.parse(pushed).notes.map((each) => each.text), ["Listen to a chapter (pt)", "Blue accent (pt)", "The widget updates (pt)"]);
-    assert.equal(JSON.parse(pushed).date, tagDay("2.16.0"));
-    assert.equal(execFileSync("git", ["--git-dir", origin, "log", "-1", "--format=%s", "release-notes/2.16.0"], { encoding: "utf8" }).trim(), "chore: release notes of 2.16.0");
-    const calls = ghCalls();
-    assert.match(calls[0], /^pr list --head release-notes\/2\.16\.0 --state open/);
-    assert.match(calls[1], /^pr create --base main --head release-notes\/2\.16\.0 --title chore: release notes of 2\.16\.0/);
-    assert.equal(calls[2], "pr merge release-notes/2.16.0 --squash --delete-branch");
-    assert.equal(calls.length, 3);
-    // The repository the script is run from is left as it was, and the clone of the site keeps its own author.
-    assert.equal(git("status", "--porcelain"), "");
-    assert.equal(siteGit("config", "user.name").trim(), "Test");
-    assert.equal(execFileSync("git", ["--git-dir", origin, "log", "-1", "--format=%an", "release-notes/2.16.0"], { encoding: "utf8" }).trim(), "github-actions[bot]");
-  });
+    test("a site with release notes in a language the fragments don't have is refused by name", () => {
+      // A folder that isn't a language's is the site's own business.
+      mkdirSync(join(site, "release-notes", "schema"));
+      run("collect", "2.15.1", "--ref", fixes, "--site", site);
+      mkdirSync(join(site, "release-notes", "fr"));
+      assert.throws(() => run("collect", "2.16.0", "--site", site), /release-notes\/fr: the site has release notes in fr and the fragments don't/);
+    });
 
-  test("a site from before its feed gets nothing, and the release isn't failed for it", () => {
-    git("tag", "2.16.0");
-    siteGit("rm", "-q", "-r", "release-notes");
-    siteGit("commit", "-q", "-m", "before the feed");
-    siteGit("push", "-q", "origin", "main");
-    assert.match(send("2.16.0", withNew, site), /The site has no release-notes\/ folder yet/);
-    assert.deepEqual(ghCalls(), []);
-    assert.equal(existsSync(join(site, "release-notes")), false);
-  });
+    test("the site's options are refused where they mean nothing", () => {
+      assert.throws(() => run("collect", "2.16.0", "--site", site, "--date", "4/12/2026"), /4\/12\/2026: a date is YYYY-MM-DD/);
+      assert.throws(() => run("collect", "2.16.0", "--site", site, "--date", "2026-13-40"), /a date is YYYY-MM-DD/);
+      assert.throws(() => run("collect", "2.16.0", "--site", site, "--date", "2026-02-31"), /2026-02-31: a date is YYYY-MM-DD/);
+      assert.throws(() => run("collect", "2.16.0", "--date", "2026-12-04"), /--date is the site's/);
+      assert.throws(() => run("collect", "2.16.0", "--site", site, "--remove"), /not with --site/);
+      assert.equal(git("status", "--porcelain"), "");
+      assert.equal(siteGit("status", "--porcelain"), "");
+    });
 
-  test("sending again after a run that left its pull request open pushes over its branch and only merges", () => {
-    git("tag", "2.16.0");
-    sendFails(/didn't merge/, { GH_MERGE_FAILS: "1" }, "2.16.0", withNew, site);
-    assert.equal(ghCalls().filter((call) => call.startsWith("pr merge")).length, 5);
-    const pushed = execFileSync("git", ["--git-dir", origin, "rev-parse", "release-notes/2.16.0"], { encoding: "utf8" });
-    // The next run finds the checkout as the failed one left it, on its branch, with the notes committed.
-    rmSync(join(bin, "gh.log"));
-    sendWith({ GH_OPEN_PR: "12" }, "2.16.0", withNew, site);
-    // The same notes are not pushed again, which would restart the checks of the pull request.
-    assert.equal(execFileSync("git", ["--git-dir", origin, "rev-parse", "release-notes/2.16.0"], { encoding: "utf8" }), pushed);
-    assert.deepEqual(ghCalls().map((call) => call.split(" ").slice(0, 2).join(" ")), ["pr list", "pr merge"]);
-  });
+    test("sending a version pushes its notes on a branch of the site, dated the day of its tag, and merges their pull request", () => {
+      git("tag", "2.16.0");
+      send("2.16.0", withNew, site);
+      const pushed = execFileSync("git", ["--git-dir", origin, "show", "release-notes/2.16.0:release-notes/pt/2.16.0.json"], { encoding: "utf8" });
+      assert.deepEqual(JSON.parse(pushed).notes.map((each) => each.text), ["Listen to a chapter (pt)", "Blue accent (pt)", "The widget updates (pt)"]);
+      assert.equal(JSON.parse(pushed).date, tagDay("2.16.0"));
+      assert.equal(execFileSync("git", ["--git-dir", origin, "log", "-1", "--format=%s", "release-notes/2.16.0"], { encoding: "utf8" }).trim(), "chore: release notes of 2.16.0");
+      const calls = ghCalls();
+      assert.match(calls[0], /^pr list --head release-notes\/2\.16\.0 --state open/);
+      assert.match(calls[1], /^pr create --base main --head release-notes\/2\.16\.0 --title chore: release notes of 2\.16\.0/);
+      assert.equal(calls[2], "pr merge release-notes/2.16.0 --squash --delete-branch");
+      assert.equal(calls.length, 3);
+      // The repository the script is run from is left as it was, and the clone of the site keeps its own author.
+      assert.equal(git("status", "--porcelain"), "");
+      assert.equal(siteGit("config", "user.name").trim(), "Test");
+      assert.equal(execFileSync("git", ["--git-dir", origin, "log", "-1", "--format=%an", "release-notes/2.16.0"], { encoding: "utf8" }).trim(), "github-actions[bot]");
+    });
 
-  test("a version the site already has is not sent", () => {
-    git("tag", "2.16.0");
-    writeInSite("2.16.0");
-    siteGit("add", "-A");
-    siteGit("commit", "-q", "-m", "by hand");
-    siteGit("push", "-q", "origin", "main");
-    assert.match(send("2.16.0", withNew, site), /The site already has the release notes of 2\.16\.0/);
-    assert.deepEqual(ghCalls(), []);
-    assert.equal(siteNotes("2.16.0").date, "2026-12-01");
-  });
+    test("a site from before its feed gets nothing, and the release isn't failed for it", () => {
+      git("tag", "2.16.0");
+      siteGit("rm", "-q", "-r", "release-notes");
+      siteGit("commit", "-q", "-m", "before the feed");
+      siteGit("push", "-q", "origin", "main");
+      assert.match(send("2.16.0", withNew, site), /The site has no release-notes\/ folder yet/);
+      assert.deepEqual(ghCalls(), []);
+      assert.equal(existsSync(join(site, "release-notes")), false);
+    });
 
-  test("a version with no note sends nothing", () => {
-    git("tag", "2.15.1");
-    const first = git("rev-list", "--max-parents=0", "HEAD").trim();
-    assert.match(send("2.15.1", first, site), /2\.15\.1 has no release note to send/);
-    assert.deepEqual(ghCalls(), []);
-  });
+    test("sending again after a run that left its pull request open pushes over its branch and only merges", () => {
+      git("tag", "2.16.0");
+      sendFails(/didn't merge/, { GH_MERGE_FAILS: "1" }, "2.16.0", withNew, site);
+      assert.equal(ghCalls().filter((call) => call.startsWith("pr merge")).length, 5);
+      const pushed = execFileSync("git", ["--git-dir", origin, "rev-parse", "release-notes/2.16.0"], { encoding: "utf8" });
+      // The next run finds the checkout as the failed one left it, on its branch, with the notes committed.
+      rmSync(join(bin, "gh.log"));
+      sendWith({ GH_OPEN_PR: "12" }, "2.16.0", withNew, site);
+      // The same notes are not pushed again, which would restart the checks of the pull request.
+      assert.equal(execFileSync("git", ["--git-dir", origin, "rev-parse", "release-notes/2.16.0"], { encoding: "utf8" }), pushed);
+      assert.deepEqual(ghCalls().map((call) => call.split(" ").slice(0, 2).join(" ")), ["pr list", "pr merge"]);
+    });
 
-  test("a version that was never tagged is not sent", () => {
-    sendFails(/2\.16\.0 has no tag: it was never released/, {}, "2.16.0", withNew, site);
-    assert.equal(siteGit("status", "--porcelain"), "");
-  });
+    test("a version the site already has is not sent", () => {
+      git("tag", "2.16.0");
+      writeInSite("2.16.0");
+      siteGit("add", "-A");
+      siteGit("commit", "-q", "-m", "by hand");
+      siteGit("push", "-q", "origin", "main");
+      assert.match(send("2.16.0", withNew, site), /Nothing of 2\.16\.0 to send to the site: the site already has the version, left as it is/);
+      assert.deepEqual(ghCalls(), []);
+      assert.equal(siteNotes("2.16.0").date, "2026-12-01");
+    });
 
-  test("the site's own check stops the notes it refuses before anything is pushed", () => {
-    git("tag", "2.16.0");
-    mkdirSync(join(site, "scripts"));
-    writeFileSync(join(site, "scripts", "build-release-notes.mjs"), 'if (process.argv[2] !== "--check") process.exit(2);\nconsole.error("2.16.0: refused by the site");\nprocess.exit(1);\n');
-    sendFails(/2\.16\.0: refused by the site/, {}, "2.16.0", withNew, site);
-    assert.deepEqual(ghCalls(), []);
-    assert.equal(execFileSync("git", ["--git-dir", origin, "branch", "--list", "release-notes/*"], { encoding: "utf8" }), "");
-    // Once the site takes them, the files the refused run left in the checkout are not read as notes it has.
-    rmSync(join(site, "scripts"), { recursive: true });
-    send("2.16.0", withNew, site);
-    assert.equal(ghCalls().at(-1), "pr merge release-notes/2.16.0 --squash --delete-branch");
+    test("a version with no note sends nothing", () => {
+      git("tag", "2.15.1");
+      const first = git("rev-list", "--max-parents=0", "HEAD").trim();
+      assert.match(send("2.15.1", first, site), /Nothing of 2\.15\.1 to send to the site: nothing to write/);
+      assert.deepEqual(ghCalls(), []);
+    });
+
+    test("a version that was never tagged is not sent", () => {
+      sendFails(/2\.16\.0 has no tag: it was never released/, {}, "2.16.0", withNew, site);
+      assert.equal(siteGit("status", "--porcelain"), "");
+    });
+
+    test("the site's own check stops the notes it refuses before anything is pushed", () => {
+      git("tag", "2.16.0");
+      mkdirSync(join(site, "scripts"));
+      writeFileSync(join(site, "scripts", "build-release-notes.mjs"), 'if (process.argv[2] !== "--check") process.exit(2);\nconsole.error("2.16.0: refused by the site");\nprocess.exit(1);\n');
+      sendFails(/2\.16\.0: refused by the site/, {}, "2.16.0", withNew, site);
+      assert.deepEqual(ghCalls(), []);
+      assert.equal(execFileSync("git", ["--git-dir", origin, "branch", "--list", "release-notes/*"], { encoding: "utf8" }), "");
+      // Once the site takes them, what the refused run left in the checkout is not read as notes it has, staged or
+      // not, and another version's leftovers stay out of this one's pull request.
+      rmSync(join(site, "scripts"), { recursive: true });
+      siteGit("add", "release-notes");
+      writeFileSync(join(site, "release-notes", "en", "2.15.9.json"), "{}");
+      send("2.16.0", withNew, site);
+      assert.equal(ghCalls().at(-1), "pr merge release-notes/2.16.0 --squash --delete-branch");
+      const sent = execFileSync("git", ["--git-dir", origin, "show", "--name-only", "--format=", "release-notes/2.16.0"], { encoding: "utf8" });
+      assert.deepEqual(sent.trim().split("\n"), LANGS.map((lang) => `release-notes/${lang}/2.16.0.json`).sort());
+    });
   });
 
   test("check refuses a version added by hand to the bundled files, above the last stable one", () => {

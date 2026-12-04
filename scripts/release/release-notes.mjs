@@ -48,6 +48,8 @@ export const SITE_DIR = "release-notes";
 
 const VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-beta-([1-9]\d*))?$/;
 const STABLE = /^\d+\.\d+\.\d+$/;
+/** A language's folder in the site: a language code, with its region or script when it has one (pt, pt-PT, zh-Hant). */
+const LANG_FOLDER = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
 const FRAGMENT_NAME = /^[a-z0-9][a-z0-9-]*\.json$/;
 
 export class NotesError extends Error {}
@@ -290,7 +292,8 @@ const siteVersionFile = (site, lang, version) => join(site, SITE_DIR, lang, `${v
 function checkSite(site) {
   const dir = join(site, SITE_DIR);
   if (!existsSync(dir)) fail(dir, "the folder is missing: not a checkout of the site, or one from before it had release notes");
-  const langs = readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isDirectory() && !entry.name.startsWith("."));
+  // Why by its name: a folder the site keeps there for something else (a schema) is not a language to refuse.
+  const langs = readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isDirectory() && LANG_FOLDER.test(entry.name));
   const unknown = langs.find((entry) => !LANGS.includes(entry.name));
   if (unknown !== undefined) fail(join(dir, unknown.name), `the site has release notes in ${unknown.name} and the fragments don't: add it to LANGS and to the fragments`);
 }

@@ -377,7 +377,7 @@ group, so the next release queues behind it: approve it, or reject it and send t
 | What happened | What the job does |
 | --- | --- |
 | The `SITE_RELEASE_NOTES_TOKEN` secret is missing | Ends green, with a notice naming the secret. Nothing is sent |
-| The token expired or was revoked | Fails, naming the secret |
+| The token expired or was revoked | Fails, naming the secret. Any other failure of GitHub's API fails the job with GitHub's own words |
 | The site has no `release-notes/` folder: its feed isn't merged yet | Ends green, with a notice. Nothing is sent; run the job again once the feed is there |
 | The site already has the version, sent by an earlier run or written there by hand | Ends green, sends nothing |
 | The version has no note | Ends green, sends nothing |
@@ -402,7 +402,8 @@ Any of these sends the notes of a version already released, and none sends what 
   ```
 
 - **From a Mac**, signed in to the GitHub CLI as someone who can write to the site's repository, with a clone of
-  the site, which the script leaves on the branch `release-notes/X.Y.Z`, cut from the site's `main`:
+  the site. The script works on a branch `release-notes/X.Y.Z` cut from the site's `main`, and the clone ends on
+  `main` once the pull request merges; it stays on that branch only when the script stops before merging:
 
   ```bash
   ./scripts/release/send-release-notes-to-site.sh 2.16.0 <commit> ../bible-planner-landing-page

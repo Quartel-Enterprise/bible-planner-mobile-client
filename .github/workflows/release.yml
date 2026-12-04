@@ -661,4 +661,6 @@ jobs:
     with:
       version: ${{ needs.plan.outputs.version }}
       sha: ${{ needs.plan.outputs.notes_ref }}
+    # As android-screenshots passes them: the called job reads its token from the Production environment, and
+    # whether a called workflow's environment secrets arrive without this is not something a release should find out.
     secrets: inherit

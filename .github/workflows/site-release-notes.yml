@@ -59,7 +59,7 @@ jobs:
 
       # A missing token ends the job here, green, with a notice. An expired one fails it, naming the secret: the
       # checkout below would only say that the authentication failed. The site is public, and GitHub still refuses
-      # a token that isn't valid.
+      # a token that isn't valid, with a 401. Anything else GitHub answers is its own failure, shown as it is.
       - name: Check the site's token
         id: token
         env:
@@ -70,8 +70,12 @@ jobs:
             echo "::notice title=Release notes not sent to the site::The Production environment has no SITE_RELEASE_NOTES_TOKEN secret, so the notes of $VERSION were not sent to $SITE_REPOSITORY. Create it (docs/release-process.md#the-sites-token), then run this job again."
             exit 0
           fi
-          if ! GH_TOKEN="$SITE_RELEASE_NOTES_TOKEN" gh api "repos/$SITE_REPOSITORY" --silent; then
-            echo "::error::GitHub refused the SITE_RELEASE_NOTES_TOKEN secret: it expired or was revoked. See docs/release-process.md#the-sites-token."
+          if ! answer="$(GH_TOKEN="$SITE_RELEASE_NOTES_TOKEN" gh api "repos/$SITE_REPOSITORY" --silent 2>&1)"; then
+            if [[ "$answer" == *"HTTP 401"* ]]; then
+              echo "::error::GitHub refused the SITE_RELEASE_NOTES_TOKEN secret: it expired or was revoked. See docs/release-process.md#the-sites-token."
+            else
+              echo "::error::GitHub didn't answer for $SITE_REPOSITORY, which says nothing about the token: $answer. Run this job again."
+            fi
             exit 1
           fi
           echo "send=true" >> "$GITHUB_OUTPUT"

@@ -7,8 +7,9 @@
 # Usage: scripts/release/send-release-notes-to-site.sh <version> <commit> <site checkout>
 #   version        X.Y.Z, a stable version already tagged
 #   commit         the commit the release's plan read the notes from (the merge-back pull request names it)
-#   site checkout  a clone of the site's repository, whose `origin` can be pushed to. It is left on the branch
-#                  release-notes/<version>, cut from origin's main, whatever it was on
+#   site checkout  a clone of the site's repository, whose `origin` can be pushed to. Whatever it was on, it ends
+#                  on its main once the pull request merges, and on the branch release-notes/<version>, cut from
+#                  origin's main, when the script stops before that
 #
 # Needs the GitHub CLI, signed in or with GH_TOKEN, as someone who can write to the site's repository (in the
 # release, the SITE_RELEASE_NOTES_TOKEN secret: docs/release-process.md#the-sites-token). It can be run again: a
@@ -23,9 +24,14 @@ site="$(cd "${3:?path of the checkout of the site}" && pwd)"
 cd "$(dirname "$0")/../.."
 
 branch="release-notes/${version}"
+# The version's files in the site, one per language: the only ones this script cleans, counts and commits, so what
+# another version's failed run left in the checkout stays out of this one's pull request.
+files="release-notes/*/${version}.json"
 
 # Only a version that was released: finalize tags it. Notes sent for a version with no tag would be the ones the
-# site keeps when the release is made after all, with other notes.
+# site keeps when the release is made after all, with other notes. The tag is asked of origin first: a clone this is
+# run by hand from may be from before the release.
+git fetch --quiet origin "refs/tags/${version}:refs/tags/${version}" 2> /dev/null || true
 if ! git rev-parse --quiet --verify "refs/tags/${version}" > /dev/null; then
   echo "::error::${version} has no tag: it was never released. Re-run finalize first, then this job."
   exit 1
@@ -35,7 +41,9 @@ fi
 # files and its branch behind, and the next one must not read them as notes the site has.
 git -C "$site" fetch --quiet origin main
 git -C "$site" checkout --quiet -B "$branch" FETCH_HEAD
-git -C "$site" clean --quiet -f -- "release-notes/*/${version}.json"
+# Out of the index too: a run whose commit failed left them staged, and clean only takes what is untracked.
+git -C "$site" reset --quiet -- "$files"
+git -C "$site" clean --quiet -f -- "$files"
 
 # A site from before its feed has nowhere to put the notes, and nothing to read them: not a failure of the release.
 # Once the feed is there, running this again sends the version.
@@ -44,20 +52,18 @@ if [ ! -d "$site/release-notes" ]; then
   exit 0
 fi
 
-if compgen -G "$site/release-notes/*/${version}.json" > /dev/null; then
-  echo "::notice::The site already has the release notes of ${version}: nothing to send."
-  exit 0
-fi
-
 # The day the version was tagged, where the app is released from, so that sending it again later dates it the same.
 date="$(TZ=America/Sao_Paulo git log -1 --format=%cd --date=format-local:%Y-%m-%d "refs/tags/${version}")"
 
-node scripts/release/release-notes.mjs collect "$version" --ref "$sha" --site "$site" --date "$date"
+# It writes nothing for a version the site already has, sent by an earlier run or written there by hand, and
+# nothing for one with no note: the one place that decides either, and its line says which.
+written="$(node scripts/release/release-notes.mjs collect "$version" --ref "$sha" --site "$site" --date "$date")"
+echo "$written"
 
 # In a variable first: inside the test a git that fails would read as "nothing changed".
-changed="$(git -C "$site" status --porcelain -- release-notes)"
+changed="$(git -C "$site" status --porcelain --untracked-files=all -- "$files")"
 if [ -z "$changed" ]; then
-  echo "::notice::${version} has no release note to send."
+  echo "::notice::Nothing of ${version} to send to the site: ${written#*, }."
   exit 0
 fi
 
@@ -70,7 +76,7 @@ else
 fi
 
 title="chore: release notes of ${version}"
-git -C "$site" add release-notes
+git -C "$site" add -- "$files"
 # The author for this commit alone: run by hand, the clone is someone's own and keeps its identity.
 git -C "$site" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "$title"
 # Over a branch an earlier run left behind, unless it has these very files: pushing the same notes again would
@@ -90,6 +96,8 @@ if [ -z "$open" ]; then
   gh pr create --base main --head "$branch" --title "$title" --body "$body"
 fi
 
+# No --auto: the site's main asks for a pull request and for no check, so the merge goes through at once, and its
+# repository doesn't allow auto-merge. Should it come to require a check, this is where to wait for it.
 # GitHub recomputes mergeability asynchronously, so the merge right after the create can still read the pull
 # request as blocked. Retry instead of failing on a race that resolves itself in seconds.
 for _ in 1 2 3 4 5; do
