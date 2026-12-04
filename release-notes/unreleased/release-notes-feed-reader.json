@@ -1,0 +1,13 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": ["all"],
+      "text": {
+        "en": "The release notes now open right away, even without a connection, and stay up to date with what each version brought.",
+        "pt": "As notas de atualização agora abrem na hora, mesmo sem conexão, e ficam em dia com o que cada versão trouxe.",
+        "es": "Las notas de la versión ahora se abren al instante, incluso sin conexión, y se mantienen al día con lo que trajo cada versión."
+      }
+    }
+  ]
+}

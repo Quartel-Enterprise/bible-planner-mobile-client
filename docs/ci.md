@@ -648,7 +648,7 @@ only on `main`, in the `Production` environment, whose approval guards the `LOCA
 BuildKonfig bakes local.properties' keys into the shared library as plain strings that anyone can
 read in the published bundle, so the job writes only the keys a browser may see
 (`scripts/build_web_site.sh --write-properties`, which keeps its `BROWSER_KEYS`), and fails on an
-empty secret; the build itself stops when local.properties holds a server secret (`GH_TOKEN`).
+empty secret.
 It then runs `scripts/build_web_site.sh` (the library, `npm ci` and
 `npm run build`), lint and the Vitest tests, uploads `web/dist` as the `web-site` artifact, and
 deploys it with `wrangler pages deploy` to the Cloudflare Pages project `bible-planner-web`, served at

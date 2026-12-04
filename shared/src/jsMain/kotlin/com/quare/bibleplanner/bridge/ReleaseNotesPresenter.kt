@@ -22,7 +22,7 @@ class JsReleaseNotesState internal constructor(
 
 /*
  * Why: type is "latest", "upcoming" or "past"; an upcoming version has no GitHub page yet, so it isn't clickable. date
- * is null when GitHub gave none.
+ * is null for the bundled notes, read while the device has no feed.
  */
 class JsReleaseNote internal constructor(
     val version: String,

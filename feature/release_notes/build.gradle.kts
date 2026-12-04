@@ -1,5 +1,4 @@
 import com.codingfeline.buildkonfig.compiler.FieldSpec
-import java.util.Properties
 
 plugins {
     alias(libs.plugins.bibleplanner.kotlin.multiplatform)
@@ -24,9 +23,9 @@ kotlin {
             implementation(projects.core.provider.analytics)
             implementation(projects.core.provider.language)
             implementation(projects.core.provider.platform)
+            implementation(projects.core.provider.room)
             implementation(projects.core.utils)
             implementation(projects.core.utils.jsonReader)
-            implementation(projects.core.network)
             implementation(projects.core.date)
 
             // UI
@@ -60,17 +59,25 @@ kotlin {
 
             // Ktor
             implementation(libs.ktor.client.core)
+
+            // Room
+            implementation(libs.androidx.room.runtime)
+
+            // Serialization
+            implementation(libs.kotlinx.serialization.json)
+
+            // Logging
+            implementation(libs.kermit)
         }
 
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
+            implementation(projects.core.provider.room.testing)
         }
 
         jvmTest.dependencies {
             implementation(libs.ktor.client.mock)
-            implementation(libs.ktor.client.contentNegotiation)
-            implementation(libs.ktor.serialization.kotlinxJson)
         }
     }
 }
@@ -80,21 +87,6 @@ buildkonfig {
     objectName = "ReleaseNotesBuildKonfig"
 
     defaultConfigs {
-        val properties = Properties()
-        val localPropertiesFile = rootProject.file("local.properties")
-        if (localPropertiesFile.exists()) {
-            properties.load(localPropertiesFile.inputStream())
-        }
-        val ghToken = "GH_TOKEN"
-        val value = properties.getProperty(ghToken).orEmpty()
-
-        buildConfigField(FieldSpec.Type.STRING, ghToken, value)
         buildConfigField(FieldSpec.Type.STRING, "APP_VERSION", project.property("versionName").toString())
-
-        if (!properties.containsKey(ghToken) || value.isBlank() || value == "your_token_here") {
-            logger.warn(
-                "⚠️ $ghToken not found or not configured in local.properties. Release notes dates will not be fetched from GitHub.",
-            )
-        }
     }
 }

@@ -1,19 +1,25 @@
 package com.quare.bibleplanner.feature.releasenotes.presentation.viewmodel
 
+import com.quare.bibleplanner.core.date.DateRepresentation
 import com.quare.bibleplanner.core.model.NavigationCommand
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.platform.Platform
 import com.quare.bibleplanner.feature.releasenotes.domain.model.ReleaseNoteModel
-import com.quare.bibleplanner.feature.releasenotes.domain.usecase.GetReleaseNotesUseCase
+import com.quare.bibleplanner.feature.releasenotes.domain.usecase.RefreshReleaseNotes
 import com.quare.bibleplanner.feature.releasenotes.presentation.factory.ReleaseNotesUiStateFactory
 import com.quare.bibleplanner.feature.releasenotes.presentation.model.ReleaseNotesTab
 import com.quare.bibleplanner.feature.releasenotes.presentation.model.ReleaseNotesUiAction
 import com.quare.bibleplanner.feature.releasenotes.presentation.model.ReleaseNotesUiEvent
 import com.quare.bibleplanner.feature.releasenotes.presentation.model.ReleaseNotesUiState
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -33,6 +39,22 @@ internal class ReleaseNotesViewModelTest {
     private lateinit var actions: List<ReleaseNotesUiAction>
     private lateinit var commands: List<NavigationCommand>
     private lateinit var trackedEvents: List<Pair<String, Map<String, Any>>>
+
+    private val firstNote = ReleaseNoteModel(
+        version = "0.0.1",
+        changes = listOf("First change"),
+        dateRepresentation = null,
+    )
+    private val secondNote = ReleaseNoteModel(
+        version = "0.0.2",
+        changes = listOf("Second change"),
+        dateRepresentation = DateRepresentation.Yesterday,
+    )
+    private val upcomingNote = ReleaseNoteModel(
+        version = "999.0.0",
+        changes = listOf("Something new"),
+        dateRepresentation = null,
+    )
 
     @BeforeTest
     fun setUp() {
@@ -194,17 +216,158 @@ internal class ReleaseNotesViewModelTest {
             assertEquals(listOf<ReleaseNotesUiAction>(ReleaseNotesUiAction.OpenUrl(RELEASES_URL)), watchedActions)
         }
 
+    @Test
+    fun `GIVEN no notes emitted yet WHEN opening THEN shows the loading state`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario(notes = MutableSharedFlow())
+
+        // When
+        val state = viewModel.uiState.value
+
+        // Then
+        assertEquals(ReleaseNotesUiState.Loading, state)
+    }
+
+    @Test
+    fun `GIVEN the refresh has not answered yet WHEN opening THEN already shows the notes`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario(refresh = { awaitCancellation() })
+
+        // When
+        val state = viewModel.uiState.value
+
+        // Then
+        assertEquals(firstNote, assertIs<ReleaseNotesUiState.Success>(state).latestRelease)
+    }
+
+    @Test
+    fun `GIVEN the screen WHEN opening THEN refreshes the feed once`() = runTest(testDispatcher) {
+        // Given
+        var refreshCount = 0
+        prepareScenario(
+            refresh = {
+                refreshCount++
+                Result.success(Unit)
+            },
+        )
+
+        // When
+        val state = viewModel.uiState.value
+
+        // Then
+        assertIs<ReleaseNotesUiState.Success>(state)
+        assertEquals(1, refreshCount)
+    }
+
+    @Test
+    fun `GIVEN the refresh fails WHEN opening THEN keeps the notes on screen`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario(refresh = { Result.failure(IllegalStateException("offline")) })
+
+        // When
+        val state = viewModel.uiState.value
+
+        // Then
+        assertEquals(firstNote, assertIs<ReleaseNotesUiState.Success>(state).latestRelease)
+    }
+
+    @Test
+    fun `GIVEN the notes on screen WHEN the refreshed notes arrive THEN shows the new notes`() =
+        runTest(testDispatcher) {
+            // Given
+            val notes = MutableSharedFlow<List<ReleaseNoteModel>>()
+            prepareScenario(notes = notes)
+            notes.emit(listOf(firstNote))
+
+            // When
+            notes.emit(listOf(secondNote, firstNote))
+
+            // Then
+            val state = assertIs<ReleaseNotesUiState.Success>(viewModel.uiState.value)
+            assertEquals(secondNote, state.latestRelease)
+            assertEquals(listOf(firstNote), state.pastReleases)
+        }
+
+    @Test
+    fun `GIVEN the past versions tab selected WHEN the refreshed notes arrive THEN stays on that tab`() =
+        runTest(testDispatcher) {
+            // Given
+            val notes = MutableSharedFlow<List<ReleaseNoteModel>>()
+            prepareScenario(notes = notes)
+            notes.emit(listOf(firstNote))
+            viewModel.onEvent(ReleaseNotesUiEvent.OnTabSelected(ReleaseNotesTab.PAST_VERSIONS))
+
+            // When
+            notes.emit(listOf(secondNote, firstNote))
+
+            // Then
+            val state = assertIs<ReleaseNotesUiState.Success>(viewModel.uiState.value)
+            assertEquals(ReleaseNotesTab.PAST_VERSIONS, state.currentTab)
+            assertEquals(secondNote, state.latestRelease)
+        }
+
+    @Test
+    fun `GIVEN the upcoming tab selected WHEN the new notes still have upcoming versions THEN stays on that tab`() =
+        runTest(testDispatcher) {
+            // Given
+            val notes = MutableSharedFlow<List<ReleaseNoteModel>>()
+            prepareScenario(notes = notes)
+            notes.emit(listOf(upcomingNote, firstNote))
+            viewModel.onEvent(ReleaseNotesUiEvent.OnTabSelected(ReleaseNotesTab.UPCOMING))
+
+            // When
+            notes.emit(listOf(upcomingNote, secondNote, firstNote))
+
+            // Then
+            assertEquals(
+                ReleaseNotesTab.UPCOMING,
+                assertIs<ReleaseNotesUiState.Success>(viewModel.uiState.value).currentTab,
+            )
+        }
+
+    @Test
+    fun `GIVEN the upcoming tab selected WHEN the new notes have no upcoming version THEN goes back to the latest`() =
+        runTest(testDispatcher) {
+            // Given
+            val notes = MutableSharedFlow<List<ReleaseNoteModel>>()
+            prepareScenario(notes = notes)
+            notes.emit(listOf(upcomingNote, firstNote))
+            viewModel.onEvent(ReleaseNotesUiEvent.OnTabSelected(ReleaseNotesTab.UPCOMING))
+
+            // When
+            notes.emit(listOf(secondNote, firstNote))
+
+            // Then
+            val state = assertIs<ReleaseNotesUiState.Success>(viewModel.uiState.value)
+            assertEquals(ReleaseNotesTab.LATEST, state.currentTab)
+            assertEquals(listOf(ReleaseNotesTab.PAST_VERSIONS, ReleaseNotesTab.LATEST), state.availableTabs)
+        }
+
+    @Test
+    fun `GIVEN the notes on screen WHEN observing fails afterwards THEN shows the error state`() =
+        runTest(testDispatcher) {
+            // Given
+            val failure = CompletableDeferred<Unit>()
+            prepareScenario(
+                notes = flow {
+                    emit(listOf(firstNote))
+                    failure.await()
+                    throw IllegalStateException("boom")
+                },
+            )
+
+            // When
+            failure.complete(Unit)
+
+            // Then
+            assertEquals(ReleaseNotesUiState.Error, viewModel.uiState.value)
+        }
+
     private fun TestScope.prepareScenario(
         collectActions: Boolean = true,
-        result: Result<List<ReleaseNoteModel>> = Result.success(
-            listOf(
-                ReleaseNoteModel(
-                    version = "0.0.1",
-                    changes = listOf("First change"),
-                    dateRepresentation = null,
-                ),
-            ),
-        ),
+        result: Result<List<ReleaseNoteModel>> = Result.success(listOf(firstNote)),
+        notes: Flow<List<ReleaseNoteModel>> = flow { emit(result.getOrThrow()) },
+        refresh: RefreshReleaseNotes = RefreshReleaseNotes { Result.success(Unit) },
     ) {
         val navigator = Navigator()
         val recordedEvents = mutableListOf<Pair<String, Map<String, Any>>>()
@@ -213,7 +376,9 @@ internal class ReleaseNotesViewModelTest {
             backgroundScope.launch { navigator.commands.collect { collected += it } }
         }
         viewModel = ReleaseNotesViewModel(
-            uiStateFactory = ReleaseNotesUiStateFactory(GetReleaseNotesUseCase { result }),
+            uiStateFactory = ReleaseNotesUiStateFactory(),
+            observeReleaseNotes = { notes },
+            refreshReleaseNotes = refresh,
             navigator = navigator,
             platform = Platform.Android,
             trackEvent = { name, params -> recordedEvents += name to params },
