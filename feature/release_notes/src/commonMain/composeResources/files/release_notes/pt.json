@@ -3,9 +3,16 @@
     "common": [
       "Ao sair da conta, quando não dá para sincronizar o que ainda falta, o aviso agora fala das suas últimas alterações em vez de dizer que eram só os favoritos."
     ],
+    "android": [
+      "Em \"Apagar todo o progresso\", quando não dá para apagar, a janela agora avisa que algo deu errado em vez de só voltar para a confirmação."
+    ],
     "ios": [
       "Corrigimos um problema que, raramente, podia fechar o app sozinho logo ao abrir, quando a conexão com a internet mudava nesse momento (por exemplo, ao trocar entre Wi-Fi e dados móveis).",
-      "Ao abrir o app sem internet, as telas que dependem das configurações do app não ficam mais carregando sem parar."
+      "Ao abrir o app sem internet, as telas que dependem das configurações do app não ficam mais carregando sem parar.",
+      "O app ganhou o azul da logo como cor de destaque: botões, links, dias e capítulos lidos, livros concluídos, favoritos e interruptores agora usam esse azul, no lugar do verde, do laranja e do rosa."
+    ],
+    "desktop": [
+      "O app ganhou o azul da logo como cor de destaque: botões, links, dias e capítulos lidos, livros concluídos e favoritos agora usam esse azul, no lugar do verde, do laranja e do rosa."
     ]
   },
   "2.15.0": {

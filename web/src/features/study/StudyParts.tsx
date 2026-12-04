@@ -72,7 +72,7 @@ export function ExpandableText({ text, className }: { text: string; className?: 
 /** A topic that opens to its body on a click, as the other UIs' expandable study cards. */
 export function StudyTopicCard({ topic, defaultOpen = false }: { topic: StudyTopic; defaultOpen?: boolean }) {
   return (
-    <Collapsible defaultOpen={defaultOpen} className="group rounded-2xl bg-card">
+    <Collapsible defaultOpen={defaultOpen} className="group rounded-2xl border bg-card">
       <CollapsibleTrigger className="flex w-full items-center gap-2.5 rounded-2xl px-4 py-3.5 text-left text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
         <span className="min-w-0 flex-1">{topic.title}</span>
         <ChevronDown aria-hidden className="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" />

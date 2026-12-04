@@ -274,7 +274,7 @@ private struct ProfileProSection: View {
             ProfileRow(
                 title: strings.text("become_pro"),
                 systemImage: "star.fill",
-                tint: .yellow,
+                tint: .accentColor,
                 isSubtitleLoading: true,
                 action: {}
             )
@@ -285,7 +285,7 @@ private struct ProfileProSection: View {
                 ProfileRow(
                     title: strings.text("you_re_pro"),
                     systemImage: "star.fill",
-                    tint: .yellow,
+                    tint: .accentColor,
                     subtitle: strings.text("pro_description"),
                     action: { model.send(ProfileUiEventOnProCardClick.shared) }
                 )
@@ -293,7 +293,7 @@ private struct ProfileProSection: View {
                 ProfileRow(
                     title: strings.text("become_pro"),
                     systemImage: "star.fill",
-                    tint: .yellow,
+                    tint: .accentColor,
                     subtitle: strings.text("become_pro_subtitle"),
                     action: { model.select(.becomePro) }
                 )

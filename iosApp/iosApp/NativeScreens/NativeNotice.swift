@@ -45,6 +45,7 @@ enum NativeNotice {
         Self.window?.isHidden = true
         let window = UIWindow(windowScene: scene)
         window.windowLevel = .alert
+        window.tintColor = UIColor(resource: .accent)
         window.rootViewController = UIViewController()
         let content = NativeAlertContent(
             title: title,

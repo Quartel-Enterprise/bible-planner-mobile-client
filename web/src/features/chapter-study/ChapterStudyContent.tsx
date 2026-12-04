@@ -43,7 +43,7 @@ function ChapterStudyLoaded({
               <li key={index}>
                 <button
                   type="button"
-                  className="flex w-full items-center gap-3 rounded-xl bg-card px-3.5 py-2.5 text-left outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="flex w-full items-center gap-3 rounded-xl border bg-card px-3.5 py-2.5 text-left outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
                   onClick={() => {
                     events.handleOutlineSectionClick(index)
                   }}
@@ -72,7 +72,7 @@ function ChapterStudyLoaded({
       {keyVerse && (
         <>
           <StudySectionLabel>{keyVerseLabel(state, keyVerse, strings)}</StudySectionLabel>
-          <figure className="rounded-2xl bg-card px-4.5 py-4">
+          <figure className="rounded-2xl border bg-card px-4.5 py-4">
             {keyVerse.text && <blockquote className="font-serif text-base italic">{keyVerse.text}</blockquote>}
             <figcaption className="mt-2 text-xs font-semibold text-primary">
               {keyVerseCaption(state, keyVerse, bookNames, strings)}
@@ -115,7 +115,7 @@ function ChapterStudyLoaded({
           <StudySectionLabel>{sections.reflection}</StudySectionLabel>
           <ul className="flex flex-col gap-1.5">
             {study.reflectionQuestions.map((question, index) => (
-              <li key={index} className="rounded-xl bg-card px-3.5 py-3">
+              <li key={index} className="rounded-xl border bg-card px-3.5 py-3">
                 {question}
               </li>
             ))}

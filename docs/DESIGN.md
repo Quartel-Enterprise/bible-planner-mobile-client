@@ -350,6 +350,10 @@ rows inside a card.
 
 ## Colors
 
+> The native Apple screens (SwiftUI, iOS and macOS) don't follow this section: their only brand color is the accent,
+> with no green for done and no gold for Pro. See
+> [Colors in SwiftUI](architecture/native-ui-migration.md#colors-in-swiftui).
+
 The palette comes from `ui/theme/src/commonMain/.../color/Color.kt` (raw
 primitives) and `ColorScheme.kt` (the six MD3 `ColorScheme` instances:
 Light/Dark × Standard/Medium/High contrast). The native Android screens draw a
