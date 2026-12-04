@@ -2,29 +2,29 @@ package com.quare.bibleplanner.android.feature.books
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
@@ -41,28 +41,31 @@ import com.quare.bibleplanner.android.designsystem.transition.sharedElementOf
 import com.quare.bibleplanner.feature.books.presentation.model.BookPresentationModel
 import com.quare.bibleplanner.feature.books.presentation.utils.getShadowClip
 
-private val cardShape = RoundedCornerShape(16.dp)
-private val cardShadowClip = getShadowClip(cardShape)
+private val favoriteButtonSize = 48.dp
 
 @Composable
 internal fun BookCard(
     book: BookPresentationModel,
+    shape: Shape,
     transitionScopes: TransitionScopes?,
     onClick: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    ElevatedCard(
+    val shadowClip = remember(shape) { getShadowClip(shape) }
+    Surface(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
             .sharedBoundsOf(
                 transitionScopes = transitionScopes,
                 key = "book-${book.id.name}",
-                clipInOverlayDuringTransition = cardShadowClip,
+                clipInOverlayDuringTransition = shadowClip,
             ),
-        shape = cardShape,
-        content = content,
-    )
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(content = content)
+    }
 }
 
 @Composable
@@ -75,12 +78,6 @@ internal fun BookTypeIcon(
     modifier: Modifier = Modifier,
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val isSolidTile = iconAlpha <= 0.4f
-    val backgroundColor = if (book.isCompleted) {
-        colorScheme.primaryContainer.copy(alpha = if (isSolidTile) 1.0f else 0.5f)
-    } else {
-        colorScheme.surfaceVariant.copy(alpha = if (isSolidTile) 0.3f else 0.5f)
-    }
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
@@ -88,16 +85,16 @@ internal fun BookTypeIcon(
             .sharedBoundsOf(
                 transitionScopes = transitionScopes,
                 key = "icon-box-${book.id.name}",
-            ).background(backgroundColor),
+            ).background(if (book.isCompleted) colorScheme.secondaryContainer else colorScheme.surfaceContainerHigh),
     ) {
         Icon(
             imageVector = if (book.isCompleted) Icons.Default.Check else Icons.AutoMirrored.Filled.MenuBook,
             contentDescription = null,
             tint = when {
-                book.isCompleted && isSolidTile -> colorScheme.onPrimaryContainer
-                book.isCompleted || book.progress > 0f -> colorScheme.primary
-                else -> colorScheme.onSurfaceVariant.copy(alpha = iconAlpha)
-            },
+                book.isCompleted -> colorScheme.onSecondaryContainer
+                book.progress > 0f -> colorScheme.primary
+                else -> colorScheme.onSurfaceVariant
+            }.copy(alpha = iconAlpha),
             modifier = Modifier
                 .size(iconSize)
                 .sharedElementOf(
@@ -147,11 +144,7 @@ internal fun BookProgressText(
 ) {
     val parts = book.chapterProgressText.split(" ")
     val bookIdName = book.id.name
-    val textColor = if (book.isCompleted) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    val textColor = MaterialTheme.colorScheme.onSurfaceVariant
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = parts.getOrNull(0).orEmpty(),
@@ -230,7 +223,7 @@ internal fun BookProgressIndicator(
                 key = "progress-bar-${book.id.name}",
             ),
         color = MaterialTheme.colorScheme.primary,
-        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
         strokeCap = StrokeCap.Round,
         gapSize = (-15).dp,
         drawStopIndicator = {},
@@ -241,19 +234,22 @@ internal fun BookProgressIndicator(
 internal fun BookFavoriteButton(
     book: BookPresentationModel,
     transitionScopes: TransitionScopes?,
-    unselectedTint: Color,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     IconToggleButton(
         checked = book.isFavorite,
         onCheckedChange = { onToggle() },
-        modifier = modifier,
+        modifier = modifier.size(favoriteButtonSize),
     ) {
         Icon(
             imageVector = if (book.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
             contentDescription = stringResource(R.string.books_favorite),
-            tint = if (book.isFavorite) MaterialTheme.colorScheme.error else unselectedTint,
+            tint = if (book.isFavorite) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.outline
+            },
             modifier = Modifier.sharedElementOf(
                 transitionScopes = transitionScopes,
                 key = "favorite-${book.id.name}",
