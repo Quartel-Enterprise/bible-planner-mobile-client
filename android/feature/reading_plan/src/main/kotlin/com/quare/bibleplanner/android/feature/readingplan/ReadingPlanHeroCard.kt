@@ -479,3 +479,5 @@ private fun PlanMode.standardNote(
     PlanMode.Ahead -> pluralStringResource(R.plurals.reading_plan_days_ahead_note, daysAhead, animatedDaysAhead)
     else -> null
 }
+
+internal fun PlanStatus.hasHeroActions(): Boolean = nextDay != null && mode != PlanMode.Done

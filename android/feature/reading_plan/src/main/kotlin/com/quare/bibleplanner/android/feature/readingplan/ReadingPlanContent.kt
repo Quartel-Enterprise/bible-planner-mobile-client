@@ -26,14 +26,15 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.toSize
+import com.quare.bibleplanner.android.designsystem.fold.LocalWindowFold
 import com.quare.bibleplanner.android.designsystem.fold.WindowFold
 import com.quare.bibleplanner.android.designsystem.fold.WindowFoldOrientation
-import com.quare.bibleplanner.android.designsystem.fold.rememberWindowFold
 import com.quare.bibleplanner.android.designsystem.layout.LocalRevealHostedTabBar
 import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
 import com.quare.bibleplanner.feature.readingplan.presentation.content.buildReadingPlanWeekItems
@@ -49,7 +50,8 @@ import kotlinx.coroutines.launch
  * Why: the window's width decides the columns, not the room the rail leaves: from 600 to 839 (a tablet or an
  * unfolded foldable held upright) the plan stays in one readable column beside the rail, and two columns start at
  * the expanded width class. A phone on its side is narrower than that on many devices but too short for one column,
- * so a compact height splits it too, as long as the rail leaves room for two columns.
+ * so a compact height splits it too, as long as the rail leaves room for two columns. A fold only shapes the
+ * layout from 600 of width, so a flip phone keeps the phone's single column.
  */
 private const val SIDE_PANEL_ITEM_COUNT = 2
 private const val SCROLL_LAYOUT_SETTLE_MILLIS = 100L
@@ -60,6 +62,7 @@ private val headerHeight = 64.dp
 private val twoColumnWindowWidth = 840.dp
 private val landscapePhoneMinContentWidth = 600.dp
 private val compactWindowHeight = 480.dp
+private val foldLayoutMinWindowWidth = 600.dp
 
 @Composable
 internal fun ReadingPlanContent(
@@ -69,7 +72,9 @@ internal fun ReadingPlanContent(
 ) {
     val lazyListState = rememberLazyListState()
     val currentWeekListState = rememberLazyListState()
-    val fold = rememberWindowFold()
+    val windowInfo = LocalWindowInfo.current
+    val windowSize = with(LocalDensity.current) { windowInfo.containerSize.toSize().toDpSize() }
+    val fold = LocalWindowFold.current?.takeIf { windowSize.width >= foldLayoutMinWindowWidth }
     ReadingPlanScrollEffect(
         state = state,
         lazyListState = lazyListState,
@@ -91,6 +96,7 @@ internal fun ReadingPlanContent(
             lazyListState = lazyListState,
             currentWeekListState = currentWeekListState,
             fold = fold,
+            windowSize = windowSize,
             contentPadding = contentPadding,
             onEvent = onEvent,
         )
@@ -159,6 +165,7 @@ private fun ScrollToWeekEffect(
     val currentOnEvent by rememberUpdatedState(onEvent)
     val currentLoadedState by rememberUpdatedState(state as? ReadingPlanUiState.Loaded)
     val currentScrollToWeek by rememberUpdatedState(scrollToWeek)
+    val currentSkipsAutomaticScroll by rememberUpdatedState(skipsAutomaticScroll)
     val scrollToWeekNumber = state.scrollToWeekNumber
     val isLoaded = state is ReadingPlanUiState.Loaded
     /*
@@ -167,8 +174,9 @@ private fun ScrollToWeekEffect(
      */
     LaunchedEffect(scrollToWeekNumber, isLoaded) {
         if (scrollToWeekNumber <= 0 || !isLoaded) return@LaunchedEffect
-        if (!(state.scrollToWeekIsAutomatic && skipsAutomaticScroll)) {
-            delay(SCROLL_LAYOUT_SETTLE_MILLIS)
+        // Why: the layout is read after the pause, once the window's fold and size have been reported.
+        delay(SCROLL_LAYOUT_SETTLE_MILLIS)
+        if (!(state.scrollToWeekIsAutomatic && currentSkipsAutomaticScroll)) {
             currentLoadedState?.let { loadedState ->
                 currentScrollToWeek(loadedState, scrollToWeekNumber)
             }
@@ -184,6 +192,7 @@ private fun ReadingPlanList(
     lazyListState: LazyListState,
     currentWeekListState: LazyListState,
     fold: WindowFold?,
+    windowSize: DpSize,
     contentPadding: PaddingValues,
     onEvent: (ReadingPlanUiEvent) -> Unit,
 ) {
@@ -191,8 +200,6 @@ private fun ReadingPlanList(
     val shimmer = if (loadedState == null) rememberShimmer(shimmerBounds = ShimmerBounds.Window) else null
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
-    val windowInfo = LocalWindowInfo.current
-    val windowSize = with(density) { windowInfo.containerSize.toSize().toDpSize() }
     val bookFold = fold?.takeIf { it.orientation == WindowFoldOrientation.VERTICAL }
     val tabletopFold = fold?.takeIf { it.isTabletop }
     val isTabletop = tabletopFold != null
@@ -203,7 +210,8 @@ private fun ReadingPlanList(
             .fillMaxSize()
             .onGloballyPositioned { coordinates -> originInWindow = coordinates.positionInWindow().round() },
     ) {
-        val isSplit = bookFold != null ||
+        // Why: a fold lying flat divides nothing, so alone it doesn't split a window too narrow for two columns.
+        val isSplit = bookFold?.isHalfOpened == true ||
             windowSize.width >= twoColumnWindowWidth ||
             (maxWidth >= landscapePhoneMinContentWidth && windowSize.height < compactWindowHeight)
         ScrollToWeekEffect(
@@ -261,7 +269,7 @@ private fun ReadingPlanList(
                 shimmer = shimmer,
                 itemWidth = itemWidth,
                 transitionScopes = transitionScopes,
-                includesGroup = { true },
+                includesGroup = null,
                 onEvent = onEvent,
             )
         }

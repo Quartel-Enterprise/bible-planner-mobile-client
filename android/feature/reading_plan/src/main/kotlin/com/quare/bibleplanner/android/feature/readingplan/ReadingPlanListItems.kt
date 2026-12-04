@@ -92,11 +92,11 @@ internal fun LazyListScope.weekItems(
     shimmer: Shimmer?,
     itemWidth: Dp,
     transitionScopes: TransitionScopes?,
-    includesGroup: (WeekGroup) -> Boolean,
+    includesGroup: ((WeekGroup) -> Boolean)?,
     onEvent: (ReadingPlanUiEvent) -> Unit,
 ) {
     if (loadedState == null) {
-        if (shimmer != null && includesGroup(WeekGroup.Current)) {
+        if (shimmer != null && includesGroup?.invoke(WeekGroup.Current) != false) {
             weekSkeletonItems(
                 shimmer = shimmer,
                 itemWidth = itemWidth,
@@ -105,7 +105,9 @@ internal fun LazyListScope.weekItems(
         return
     }
     items(
-        items = buildReadingPlanWeekItems(loadedState).filter { item -> includesGroup(item.toGroup()) },
+        items = buildReadingPlanWeekItems(loadedState).let { weekItems ->
+            if (includesGroup == null) weekItems else weekItems.filter { item -> includesGroup(item.toGroup()) }
+        },
         key = ::getReadingPlanItemKey,
     ) { item ->
         CenteredItemBox(

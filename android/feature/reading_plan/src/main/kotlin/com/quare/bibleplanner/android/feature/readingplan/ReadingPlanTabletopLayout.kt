@@ -30,7 +30,6 @@ import com.quare.bibleplanner.feature.readingplan.presentation.model.WeekGroup
 import com.valentinilk.shimmer.Shimmer
 
 private const val HERO_ACTIONS_ITEM_KEY = "hero_actions"
-private const val HERO_ACTIONS_ITEM_COUNT = 1
 private val tabletopTopSpacing = 16.dp
 
 /*
@@ -116,7 +115,7 @@ internal fun ReadingPlanTabletopLayout(
                 contentPadding = listPadding,
                 verticalArrangement = Arrangement.spacedBy(readingPlanItemSpacing),
             ) {
-                if (loadedState != null) {
+                if (loadedState != null && loadedState.planStatus.hasHeroActions()) {
                     centeredItem(
                         key = HERO_ACTIONS_ITEM_KEY,
                         itemWidth = paneWidth,
@@ -182,7 +181,7 @@ internal suspend fun scrollTabletopToWeek(
     if (currentIndex >= 0) {
         // Why: the week that leads the list keeps the hero's buttons above it in view.
         currentWeekListState.animateScrollToItem(
-            index = if (currentIndex == 0) 0 else currentIndex + HERO_ACTIONS_ITEM_COUNT,
+            index = if (currentIndex == 0 || !state.planStatus.hasHeroActions()) currentIndex else currentIndex + 1,
         )
     } else if (otherIndex >= 0) {
         lazyListState.animateScrollToItem(index = otherIndex)
