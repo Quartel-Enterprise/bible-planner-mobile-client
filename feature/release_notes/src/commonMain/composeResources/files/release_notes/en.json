@@ -1,11 +1,16 @@
 {
   "2.15.1": {
     "android": [
+      "In \"Delete all progress\", when the progress can't be deleted, the window now tells you something went wrong instead of just going back to the confirmation.",
       "The app's colors now come from the blue of its icon: buttons, accents and backgrounds have a more vivid blue, in the light and dark themes and in the contrast options."
     ],
     "ios": [
       "Fixed a problem that could rarely close the app on its own right after opening it, when the internet connection changed at that moment (for example, switching between Wi-Fi and mobile data).",
-      "When you open the app without internet, screens that depend on the app's settings no longer keep loading forever."
+      "When you open the app without internet, screens that depend on the app's settings no longer keep loading forever.",
+      "The app now uses the logo's blue as its accent color: buttons, links, read days and chapters, completed books, favorites and switches now use that blue instead of green, orange and pink."
+    ],
+    "desktop": [
+      "The app now uses the logo's blue as its accent color: buttons, links, read days and chapters, completed books and favorites now use that blue instead of green, orange and pink."
     ]
   },
   "2.15.0": {

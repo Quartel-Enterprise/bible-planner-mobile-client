@@ -26,7 +26,6 @@ function DateColumn({ day }: { day: PlanDay }) {
   const full = formatPlanDate(day.plannedReadDate, locale, { dateStyle: 'long' })
   let color = 'text-foreground'
   if (day.isRead) color = 'text-muted-foreground line-through'
-  else if (day.isOverdue) color = 'text-orange-600 dark:text-orange-400'
   else if (day.isActive) color = 'text-primary'
   return (
     <time dateTime={day.plannedReadDate ?? undefined} className={cn('flex w-10 shrink-0 flex-col items-center', color)}>
@@ -91,11 +90,7 @@ export function DayRow({ weekNumber, day, isFlashing, bookNames, events }: Props
             {day.isToday && !day.isRead ? (
               <Badge>{strings.todayBadge}</Badge>
             ) : (
-              day.isOverdue && (
-                <Badge variant="outline" className="border-orange-600/40 text-orange-700 dark:text-orange-300">
-                  {strings.chipOverdue}
-                </Badge>
-              )
+              day.isOverdue && <Badge variant="outline">{strings.chipOverdue}</Badge>
             )}
           </span>
           <span className={cn('text-sm text-muted-foreground', day.isRead && 'line-through')}>

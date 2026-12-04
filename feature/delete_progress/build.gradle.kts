@@ -6,6 +6,7 @@ plugins {
 kotlin {
     android {
         namespace = "com.quare.bibleplanner.feature.deleteprogress"
+        withHostTest {}
     }
 
     jvm()
@@ -42,8 +43,11 @@ kotlin {
             implementation(libs.koin.compose.viewmodel)
         }
 
-        jvmTest.dependencies {
+        commonTest.dependencies {
             implementation(kotlin("test"))
+        }
+
+        jvmTest.dependencies {
             implementation(libs.kotlinx.coroutines.test)
 
             // In-memory Room database for the progress reset, on the bundled SQLite driver

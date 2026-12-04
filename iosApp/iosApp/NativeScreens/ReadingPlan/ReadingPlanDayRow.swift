@@ -77,7 +77,6 @@ struct ReadingPlanDayRow: View {
 
     private func dateColor(isRead: Bool) -> Color {
         if isRead { return .secondary }
-        if dayPlan.isOverdue { return .orange }
         if dayPlan.isActive { return .accentColor }
         return .primary
     }
@@ -92,7 +91,7 @@ struct ReadingPlanDayRow: View {
                 if day.isToday && !day.isRead {
                     chip(title: strings.text("today_badge"), color: .accentColor)
                 } else if dayPlan.isOverdue {
-                    chip(title: strings.text("chip_overdue"), color: .orange)
+                    chip(title: strings.text("chip_overdue"), color: .secondary)
                 }
             }
             Text(strings.readingLabel(day.passages))

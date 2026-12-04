@@ -249,6 +249,7 @@ private struct SettingToggle: View {
                 Image(systemName: systemImage)
             }
         }
+        .tint(.accentColor)
     }
 }
 

@@ -63,6 +63,7 @@ struct LoginSyncNudgeView: View {
                     get: { model.isDontShowAgainOn },
                     set: { model.send(LoginSyncNudgeUiEventOnDontShowAgainToggled(isChecked: $0)) }
                 ))
+                .tint(.accentColor)
                 Button {
                     model.close(with: LoginSyncNudgeUiEventOnLoginClick.shared)
                 } label: {

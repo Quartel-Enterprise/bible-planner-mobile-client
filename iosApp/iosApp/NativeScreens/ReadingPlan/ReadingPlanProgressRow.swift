@@ -41,9 +41,14 @@ struct ReadingPlanProgressRow: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         } else if status.shownStreakDays > 0 {
-            Label(strings.format("streak_days_label", Int(status.shownStreakDays)), systemImage: "flame.fill")
-                .font(.footnote)
-                .foregroundStyle(.orange)
+            Label {
+                Text(strings.format("streak_days_label", Int(status.shownStreakDays)))
+            } icon: {
+                Image(systemName: "flame.fill")
+                    .foregroundStyle(Color(.streakGold))
+            }
+            .font(.footnote)
+            .foregroundStyle(.secondary)
         }
     }
 }

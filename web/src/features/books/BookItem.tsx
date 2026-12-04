@@ -16,12 +16,7 @@ interface Props {
 
 function StatusIcon({ isCompleted, className }: { isCompleted: boolean; className?: string }) {
   const Icon = isCompleted ? CircleCheck : BookIcon
-  return (
-    <Icon
-      aria-hidden
-      className={cn(isCompleted ? 'text-green-600 dark:text-green-400' : 'text-primary', 'shrink-0', className)}
-    />
-  )
+  return <Icon aria-hidden className={cn('shrink-0 text-primary', className)} />
 }
 
 /*
@@ -73,11 +68,7 @@ function BookProgress({ book }: { book: Book }) {
   const strings = useMessages().books
   return (
     <div className="flex flex-col gap-1">
-      <Progress
-        aria-hidden
-        value={book.progress * 100}
-        className={cn(book.isCompleted && 'bg-green-600/20 [&>*]:bg-green-600 dark:[&>*]:bg-green-400')}
-      />
+      <Progress aria-hidden value={book.progress * 100} />
       <div aria-hidden className="flex justify-between gap-2 text-xs text-muted-foreground tabular-nums">
         <span>{book.chapterProgressText}</span>
         <span>{book.percentageText}</span>
@@ -106,7 +97,7 @@ function FavoriteButton({ book, nameId, onFavoriteToggle }: Props & { nameId: st
     >
       <Heart
         aria-hidden
-        className={cn('size-5', book.isFavorite ? 'fill-current text-rose-600 dark:text-rose-400' : 'text-muted-foreground')}
+        className={cn('size-5', book.isFavorite ? 'fill-current text-primary' : 'text-muted-foreground')}
       />
     </button>
   )

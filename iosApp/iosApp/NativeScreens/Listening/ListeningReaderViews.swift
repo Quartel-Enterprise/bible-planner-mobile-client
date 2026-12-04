@@ -147,7 +147,7 @@ struct ListeningMiniPlayer: View {
     private var content: some View {
         let status = ListeningStatusKind(player.status)
         if let copy = status.unavailableCopy {
-            leadingSymbol(copy.symbol, tint: .orange)
+            leadingSymbol(copy.symbol, tint: .secondary)
             titleColumn(
                 title: copy.title(strings, versionAbbreviation: player.versionAbbreviation),
                 subtitle: copy.body(strings),

@@ -39,15 +39,9 @@ function ProgressSection({ state }: { state: BookDetailsState }) {
       <Card className="gap-3 p-4">
         <div className="flex items-baseline justify-between gap-2 tabular-nums">
           <p className="text-lg font-semibold">{strings.readCount(state.readChaptersCount, state.totalChaptersCount)}</p>
-          <p className={cn('text-2xl font-bold', state.areAllChaptersRead ? 'text-green-600' : 'text-primary')}>
-            {percentage}
-          </p>
+          <p className="text-2xl font-bold text-primary">{percentage}</p>
         </div>
-        <Progress
-          aria-label={strings.readingProgress}
-          value={state.progress * 100}
-          className={cn(state.areAllChaptersRead && '[&>*]:bg-green-600')}
-        />
+        <Progress aria-label={strings.readingProgress} value={state.progress * 100} />
       </Card>
     </section>
   )
@@ -160,7 +154,7 @@ export function BookDetailsContent({ state, bookName, groupTitle, synopsis, even
         events.handleToggleFavorite()
       }}
     >
-      <Heart aria-hidden className={cn(state.isFavorite && 'fill-pink-500 text-pink-500')} />
+      <Heart aria-hidden className={cn(state.isFavorite && 'fill-current text-primary')} />
     </Button>
   )
   return (
