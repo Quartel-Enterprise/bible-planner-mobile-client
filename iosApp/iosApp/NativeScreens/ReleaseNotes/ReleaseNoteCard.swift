@@ -58,7 +58,7 @@ struct ReleaseNoteCard: View {
     private func tagLabel(_ text: String, kind: ReleaseVersionKind) -> some View {
         let color: Color
         switch kind {
-        case .upcoming: color = .orange
+        case .upcoming: color = .secondary
         case .latest, .past: color = .accentColor
         }
         return Text(text)

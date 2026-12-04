@@ -73,6 +73,7 @@ struct SyncAcrossDevicesToggle: View {
                 }
             }
         ))
+        .tint(.accentColor)
         .opacity(isLoggedIn ? 1 : loggedOutOpacity)
     }
 }

@@ -48,7 +48,7 @@ struct SubscriptionDetailsView: View {
                     }
                 } icon: {
                     Image(systemName: "checkmark.seal.fill")
-                        .foregroundStyle(.green)
+                        .foregroundStyle(Color.accentColor)
                 }
             }
             Section(strings.text("subscription_purchase_title")) {

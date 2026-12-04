@@ -174,6 +174,7 @@ private struct StudySuggestionSettingsSections: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            .tint(.accentColor)
         }
         Section(strings.text("how_it_appears")) {
             ForEach(StudySuggestionMode.entries, id: \.self) { mode in
