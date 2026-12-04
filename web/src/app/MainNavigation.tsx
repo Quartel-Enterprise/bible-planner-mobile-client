@@ -90,7 +90,7 @@ export function MainNavigation({ tabs, currentKey, onTabSelect, header, children
     <div className="flex min-h-dvh">
       <aside
         ref={railRef}
-        className="sticky top-0 hidden h-dvh w-20 shrink-0 flex-col border-e bg-card p-2 md:flex lg:w-60 lg:p-3"
+        className="sticky top-0 hidden h-dvh w-20 shrink-0 flex-col border-e bg-sidebar p-2 md:flex lg:w-60 lg:p-3"
       >
         <p className="hidden h-10 items-center px-2.5 text-lg font-semibold lg:flex">{strings.appName}</p>
         {/* Why: no navigation landmark, empty, until the shared ViewModel lists the tabs. */}

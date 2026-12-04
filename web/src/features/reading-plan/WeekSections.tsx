@@ -32,7 +32,7 @@ function WeekItem({ week, group, flashTargetGlobalIndex, bookNames, events }: We
         }}
       >
         <CollapsibleTrigger className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-          {group === 'completed' && <CircleCheck aria-hidden className="size-6 shrink-0 text-green-600 dark:text-green-400" />}
+          {group === 'completed' && <CircleCheck aria-hidden className="size-6 shrink-0 text-primary" />}
           <span className="flex min-w-0 flex-1 flex-col gap-1">
             <span className={cn('font-semibold', !isCurrent && 'text-muted-foreground')}>
               {strings.weekNumber(week.number)}

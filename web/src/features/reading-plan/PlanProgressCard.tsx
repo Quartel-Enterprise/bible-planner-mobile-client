@@ -37,7 +37,7 @@ export function PlanProgressCard({ loaded, bookNames }: { loaded: ReadingPlanLoa
           </p>
         ) : (
           status.shownStreakDays > 0 && (
-            <p className="flex items-center gap-1.5 text-sm font-medium text-orange-600 dark:text-orange-400 [&_svg]:size-4">
+            <p className="flex items-center gap-1.5 text-sm font-medium [&_svg]:size-4">
               <Flame aria-hidden />
               {strings.streakDays(status.shownStreakDays)}
             </p>
