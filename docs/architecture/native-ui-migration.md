@@ -327,7 +327,8 @@ name:
 - An iPhone on its side (`verticalSizeClass == .compact`) lays out in two columns, whatever its width class, with
   the compact version of a tall card.
 - Loading is a skeleton of the content's shape (`SkeletonBlock`), not a spinner in an empty screen. It pulses
-  unless Reduce Motion is on, and the screen labels it once for VoiceOver.
+  unless Reduce Motion is on, and the screen labels it once for VoiceOver. `.redacted(reason: .placeholder)` stays
+  for a value that loads inside content already on screen, such as the study badge.
 
 ### The SwiftUI root
 
