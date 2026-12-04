@@ -18,6 +18,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -122,6 +125,15 @@ private fun DeleteAllProgressConsequencesColumn(hasError: Boolean) {
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(consequenceSpacing),
     ) {
+        // Why: first in the column, so a dialog that has to scroll still opens on the failure.
+        if (hasError) {
+            Text(
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                text = stringResource(Res.string.delete_all_progress_error),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
         Text(
             text = stringResource(Res.string.delete_all_progress_message),
             style = MaterialTheme.typography.bodyMedium,
@@ -139,13 +151,6 @@ private fun DeleteAllProgressConsequencesColumn(hasError: Boolean) {
             type = DialogConsequenceType.KEPT,
             text = stringResource(Res.string.delete_all_progress_keeps_account),
         )
-        if (hasError) {
-            Text(
-                text = stringResource(Res.string.delete_all_progress_error),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
-            )
-        }
     }
 }
 
