@@ -225,6 +225,6 @@ internal class ReleaseNotesViewModelTest {
     }
 
     private companion object {
-        const val RELEASES_URL = "https://github.com/Quartel-Enterprise/bible-planner-mobile-client/releases"
+        const val RELEASES_URL = "https://github.com/Quartel-Enterprise/bible-planner-client/releases"
     }
 }

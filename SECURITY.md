@@ -16,7 +16,7 @@ https://web.bibleplanner.app only serves its latest version, so a fix reaches it
 
 Report it privately through GitHub instead:
 
-1. Open the [Security tab](https://github.com/Quartel-Enterprise/bible-planner-mobile-client/security)
+1. Open the [Security tab](https://github.com/Quartel-Enterprise/bible-planner-client/security)
    of this repository.
 2. Click **Report a vulnerability**.
 3. Describe the problem, the affected version and platform, and the steps to reproduce it. A proof

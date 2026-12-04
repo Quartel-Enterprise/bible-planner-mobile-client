@@ -8,6 +8,7 @@ import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEven
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.core.provider.platform.Platform
+import com.quare.bibleplanner.feature.releasenotes.domain.utils.GITHUB_REPOSITORY_SLUG
 import com.quare.bibleplanner.feature.releasenotes.presentation.factory.ReleaseNotesUiStateFactory
 import com.quare.bibleplanner.feature.releasenotes.presentation.model.ReleaseNotesTab
 import com.quare.bibleplanner.feature.releasenotes.presentation.model.ReleaseNotesUiAction
@@ -85,7 +86,7 @@ class ReleaseNotesViewModel internal constructor(
 
     companion object {
         private const val ALL_RELEASES_LINK =
-            "https://github.com/Quartel-Enterprise/bible-planner-mobile-client/releases"
+            "https://github.com/$GITHUB_REPOSITORY_SLUG/releases"
         private const val ALL_RELEASES_PREFIX = "$ALL_RELEASES_LINK/tag/"
     }
 }
