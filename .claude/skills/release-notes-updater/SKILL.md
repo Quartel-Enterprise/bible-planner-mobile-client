@@ -104,8 +104,10 @@ hyphens.
 }
 ```
 
-If the branch already has its fragment, add the note to it rather than writing a second file. Never touch another
-pull request's fragment.
+If this branch already wrote its fragment (`git diff --name-only --diff-filter=A origin/main...HEAD -- release-notes/unreleased/`
+lists it, or it is still uncommitted), add the note to it, after the ones it has, rather than writing a second file.
+A file of that name that `main` already has is another pull request's, not yet released: never touch it, and name
+yours with a suffix instead (`whitespace-below-search-bar-2.json`).
 
 ### 6. Check it
 

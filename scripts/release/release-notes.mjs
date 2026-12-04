@@ -21,6 +21,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 
 /** The languages of the notes, English first: the ones the bundled files have. */
 export const LANGS = ["en", "pt", "es"];
@@ -152,38 +153,42 @@ export function bump(stable, notes) {
 
 // --- What a release publishes ----------------------------------------------------------------------------------------
 
-/** A version's entry of the bundled file of one language: each bucket's notes, without the buckets that have none. */
-export function bundledEntry(notes, lang) {
-  const entry = {};
-  for (const [platform, bucket] of Object.entries(BUCKETS)) {
-    const told = notes.filter((note) => note.platforms.includes(platform)).map((note) => note.text[lang]);
-    if (told.length > 0) entry[bucket] = told;
-  }
-  return entry;
-}
+/** The buckets a note goes into: "common" for all, else each of its platforms'. */
+const bucketsOf = (note) => note.platforms.map((platform) => BUCKETS[platform]);
 
 /**
- * A bundled file with a version's entry in it, newest version first. An entry the file already has, written by hand
- * or by an earlier run, keeps its notes, and gets after them the ones it doesn't have: folding twice changes nothing.
+ * The bundled files (one object per language) with a version's notes in them, newest version first. An entry the
+ * files already have, written by hand or by an earlier run, keeps its notes, and gets after them the ones it lacks,
+ * so folding twice changes nothing. A note is one the entry has only when a bucket has its text in every language:
+ * judged per language, a note whose Portuguese alone was already there would leave the files with different counts.
  */
-export function withEntry(bundled, version, entry) {
-  const merged = { ...bundled[version] };
-  for (const [bucket, told] of Object.entries(entry)) {
-    const has = merged[bucket] ?? [];
-    merged[bucket] = [...has, ...told.filter((text) => !has.includes(text))];
+export function withNotes(bundled, version, notes) {
+  const entries = Object.fromEntries(LANGS.map((lang) => [lang, structuredClone(bundled[lang][version] ?? {})]));
+  for (const note of notes) {
+    for (const bucket of bucketsOf(note)) {
+      if (LANGS.every((lang) => entries[lang][bucket]?.includes(note.text[lang]))) continue;
+      for (const lang of LANGS) (entries[lang][bucket] ??= []).push(note.text[lang]);
+    }
   }
-  const ordered = Object.fromEntries(Object.values(BUCKETS).filter((bucket) => bucket in merged).map((bucket) => [bucket, merged[bucket]]));
-  const versions = [...new Set([...Object.keys(bundled), version])].sort(compareVersions).reverse();
-  return Object.fromEntries(versions.map((each) => [each, each === version ? ordered : bundled[each]]));
+  return Object.fromEntries(
+    LANGS.map((lang) => {
+      const ordered = Object.fromEntries(Object.values(BUCKETS).filter((bucket) => bucket in entries[lang]).map((bucket) => [bucket, entries[lang][bucket]]));
+      const versions = [...new Set([...Object.keys(bundled[lang]), version])].sort(compareVersions).reverse();
+      return [lang, Object.fromEntries(versions.map((each) => [each, each === version ? ordered : bundled[lang][each]]))];
+    }),
+  );
 }
 
 /**
  * What is left of a fragment once a stable version told `told`, the notes it had in that version's commit: the notes
- * a later pull request added, or null with none. A note is known by its English text.
+ * a later pull request added, or null with none. A note was told when its English text is one of the told ones, or
+ * when it stands where a told note stood whose text is gone: that note reworded since, which is not a new one to tell.
  */
 export function leftover(notes, told) {
   const english = new Set(told.map((note) => note.text.en));
-  const left = notes.filter((note) => !english.has(note.text.en));
+  const now = new Set(notes.map((note) => note.text.en));
+  const reworded = (index) => index < told.length && !now.has(told[index].text.en);
+  const left = notes.filter((note, index) => !english.has(note.text.en) && !reworded(index));
   if (left.length === 0) return null;
   const written = left.map(({ betaOnly, ...note }) => (betaOnly ? { ...note, betaOnly } : note));
   return `${JSON.stringify({ notes: written }, null, 2)}\n`;
@@ -206,11 +211,17 @@ function ensureCommit(ref) {
   }
 }
 
+/** An entry of the fragments' folder, which holds files only: a folder named as a fragment can't be read as one. */
+function fileName(entry) {
+  if (!entry.isFile()) fail(`${FRAGMENTS_DIR}/${entry.name}`, "not a file: the folder holds one fragment file per pull request");
+  return entry.name;
+}
+
 /** A source of the repository's files: the working tree, or with a ref that commit. */
 function source(ref) {
   if (ref === undefined) {
     return {
-      names: () => (existsSync(FRAGMENTS_DIR) ? readdirSync(FRAGMENTS_DIR) : []),
+      names: () => (existsSync(FRAGMENTS_DIR) ? readdirSync(FRAGMENTS_DIR, { withFileTypes: true }).map(fileName) : []),
       read: (path) => readFileSync(path, "utf8"),
     };
   }
@@ -247,13 +258,13 @@ export function nextVersion(ref) {
 
 const bundledFile = (lang) => `${BUNDLED_DIR}/${lang}.json`;
 
+const readBundled = () => Object.fromEntries(LANGS.map((lang) => [lang, JSON.parse(readFileSync(bundledFile(lang), "utf8"))]));
+
 /** Writes a version's notes into the files the apps bundle. Nothing with no note: a version has no empty entry. */
 function writeBundled(version, notes) {
   if (notes.length === 0) return;
-  for (const lang of LANGS) {
-    const bundled = JSON.parse(readFileSync(bundledFile(lang), "utf8"));
-    writeFileSync(bundledFile(lang), `${JSON.stringify(withEntry(bundled, entryKey(version), bundledEntry(notes, lang)), null, 2)}\n`);
-  }
+  const folded = withNotes(readBundled(), entryKey(version), notes);
+  for (const lang of LANGS) writeFileSync(bundledFile(lang), `${JSON.stringify(folded[lang], null, 2)}\n`);
 }
 
 /**
@@ -284,8 +295,23 @@ function removeTold(fragments) {
 
 // --- The commands ----------------------------------------------------------------------------------------------------
 
+/**
+ * A version the bundled files have and no release wrote: one above the last stable version. Only a release adds an
+ * entry, after raising the versionName, so an entry above it was added by hand, by a pull request from before the
+ * fragments for instance, and no store would ever read it.
+ */
+function checkBundled(from) {
+  const stable = stableVersionOf(from);
+  for (const [lang, bundled] of Object.entries(readBundled())) {
+    const ahead = Object.keys(bundled).find((version) => compareVersions(version, stable) > 0);
+    if (ahead !== undefined) fail(bundledFile(lang), `${ahead} is above ${stable}, the versionName of ${VERSION_FILE}: the next version's notes go in ${FRAGMENTS_DIR}/, and a release writes its entry here`);
+  }
+}
+
 function check() {
-  return fragmentsOf(source()).length;
+  const from = source();
+  checkBundled(from);
+  return fragmentsOf(from).length;
 }
 
 function collect(version, { ref, remove = false }) {
@@ -300,35 +326,33 @@ function collect(version, { ref, remove = false }) {
 }
 
 /**
- * A command's arguments: `positional` of them without a dash, then the options. One too many, or an option the
- * command doesn't take, is refused: `next-version <commit>` would otherwise read the working tree and say nothing.
+ * A command's arguments: `positional` of them, then its options. Anything else is refused, an option whose value is
+ * missing too: `next-version <commit>` would otherwise read the working tree and say nothing.
  */
-function options(args, positional, values, flags = []) {
-  const found = {};
-  const rest = [];
-  for (let index = 0; index < args.length; index += 1) {
-    const name = args[index].replace(/^--/, "");
-    if (!args[index].startsWith("-") && rest.length < positional) rest.push(args[index]);
-    else if (!args[index].startsWith("--")) throw new NotesError(`${args[index]}: not an argument of this command`);
-    else if (flags.includes(name)) found[name] = true;
-    // Why the value can't start with --: `--ref --remove` would otherwise read "--remove" as the commit.
-    else if (!values.includes(name) || args[index + 1] === undefined || args[index + 1].startsWith("--")) throw new NotesError(`${args[index]}: takes --${values.join(", --")} with a value${flags.map((flag) => `, --${flag}`).join("")}`);
-    else found[name] = args[(index += 1)];
+function options(args, positional, takes = {}) {
+  let parsed;
+  try {
+    parsed = parseArgs({ args, options: takes, allowPositionals: true, strict: true });
+  } catch (error) {
+    throw new NotesError(error.message);
   }
-  return [rest, found];
+  if (parsed.positionals.length > positional) throw new NotesError(`${parsed.positionals[positional]}: not an argument of this command`);
+  return [parsed.positionals, parsed.values];
 }
+
+const REF = { ref: { type: "string" } };
 
 function main([command, ...args]) {
   // The paths are the repository's, wherever the script is run from.
   process.chdir(join(dirname(fileURLToPath(import.meta.url)), "..", ".."));
   if (command === "check") {
-    options(args, 0, []);
+    options(args, 0);
     console.log(`${check()} fragment(s) in ${FRAGMENTS_DIR}/, all readable`);
   } else if (command === "next-version") {
-    const [, { ref }] = options(args, 0, ["ref"]);
+    const [, { ref }] = options(args, 0, REF);
     console.log(nextVersion(ref));
   } else if (command === "collect") {
-    const [[version], found] = options(args, 1, ["ref"], ["remove"]);
+    const [[version], found] = options(args, 1, { ...REF, remove: { type: "boolean" } });
     if (version === undefined) throw new NotesError("collect takes the version: 2.16.0, 2.16.0-beta-2");
     collect(version, found);
   } else {

@@ -14,9 +14,11 @@ name: release
 #      them alone. The App Store's are captured on a Mac and uploaded by hand
 #      (`fastlane ios upload_screenshots`, see docs/store-listing-screenshots.md):
 #      App Store Connect copies the previous version's onto the new one.
-#      Each job that packs or reads the release notes first folds the fragments
-#      of the commit `plan` read into the bundled JSON files: the jobs check out
-#      `main` on their own, and the notes must be the same in all of them.
+#      The builds check out the commit `plan` read, so the code that ships is
+#      the code the version was resolved from. Each job that packs or reads the
+#      release notes first folds that commit's fragments into the bundled JSON
+#      files: the upload jobs check out `main` on their own, for a lane fixed
+#      there to reach a job run again, and the notes must be the same in all.
 #      Every stage that can fail on its own is a job of its own — build, upload,
 #      screenshot render, review submission — because "Re-run failed jobs"
 #      repeats whole jobs: what already landed is not built, rendered or
@@ -126,10 +128,13 @@ jobs:
     runs-on: ubuntu-latest
     environment: Production
     steps:
+      # The commit `plan` read, not `main` as it is by now: the code that ships
+      # is the code its version and its notes were resolved from, whatever
+      # merged while the run waited for approval.
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          ref: main
+          ref: ${{ needs.plan.outputs.notes_ref }}
           fetch-depth: 1
 
       # Android takes the display version: Play accepts a suffixed versionName,
@@ -272,10 +277,13 @@ jobs:
           machine="$(sysctl -n machdep.cpu.brand_string), $(sysctl -n hw.ncpu) cores, $(( $(sysctl -n hw.memsize) / 1073741824 )) GB"
           echo "::notice title=iOS build runner::$machine"
 
+      # The commit `plan` read, not `main` as it is by now: the code that ships
+      # is the code its version and its notes were resolved from, whatever
+      # merged while the run waited for approval.
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          ref: main
+          ref: ${{ needs.plan.outputs.notes_ref }}
           fetch-depth: 1
 
       - name: Select the latest stable Xcode

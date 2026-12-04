@@ -36,7 +36,9 @@ dependencies, and [release-process.md](release-process.md) says how a release ru
 ```
 
 - **The file's name** is the branch's description (`feature/chapter-listening` writes `chapter-listening.json`), in
-  lowercase letters, digits and hyphens. One file per pull request, so two pull requests never edit the same file.
+  lowercase letters, digits and hyphens. One file per pull request, so two pull requests never edit the same file:
+  when `main` already has a fragment of that name, from another pull request not yet released, the new one takes
+  another name (`chapter-listening-2.json`). A branch adds notes only to the fragment it wrote itself.
 - **`notes`**: one per change the person notices, at least one.
 - **`kind`**: `new` (something the app couldn't do), `improved` (something it already did, now better) or `fixed`
   (something that was wrong). A version lists its notes in that order, and its number comes from them
@@ -52,7 +54,9 @@ dependencies, and [release-process.md](release-process.md) says how a release ru
   leaves it out, since nobody on a stable version saw the bug.
 
 `node scripts/release/release-notes.mjs check` fails on a fragment a release couldn't read, as the `translations`
-workflow does on the pull request.
+workflow does on the pull request. It also fails when a bundled file has a version above the `versionName` of
+`version.xcconfig`: only a release writes an entry there, so one above the last stable version was added by hand
+(by a pull request from before the fragments, rebased), and no store would ever read it.
 
 ### Which changes get one
 
@@ -120,20 +124,24 @@ out as a stable version.
   key, `X.Y.Z`: a beta shows everything its version will tell so far, as it did before the fragments, not only what
   the beta before it didn't have. Blitz Split tells each beta its own notes, from its tags; here the apps and the
   stores read one entry per version, and that was kept.
-- **The notes are the ones of the commit the release's plan read**, not of `main` when a job runs. The jobs of a
-  release check out `main` on their own, and a pull request may merge while the builds wait for approval: `plan`
-  records its commit (`notes_ref`), and every job folds that commit's fragments (`collect --ref`). A change merged
-  after the plan may still be in the build, since the builds take `main` as it is by then; its note waits for the
-  next version. Avoid merging a change people notice while a release is running.
+- **The notes are the ones of the commit the release's plan read**, not of `main` when a job runs: a pull request
+  may merge while the run waits for approval. `plan` records its commit (`notes_ref`), the builds check that commit
+  out, so the code that ships is the code the version and the notes were resolved from, and every job that reads
+  the notes folds that commit's fragments (`collect --ref`). The upload jobs and `finalize` still check out `main`,
+  so a lane fixed there reaches a job run again; a build that needs a fix in the code needs a new run. A change
+  merged after the plan is in neither the build nor its notes: both wait for the next version.
 
 The fragments stay in `release-notes/unreleased/` through the betas, and nothing of a beta's fold is committed: its
 jobs fold in their own checkouts. They leave `main` in the merge-back of a stable version, which commits the folded
 JSON files and removes the fragments its plan's commit had (`collect --ref <commit> --remove`), not the ones merged
 since. A fragment a later pull request added a note to keeps only that note, for the next version. A note is known
-there by its English text.
+there by its English text, and one reworded since the plan by where it stands in the file: it was told as it was
+then, and is not told again. So a note already merged is reworded in place, never moved, and a wording fixed after
+the plan reaches the apps only by editing the version's entry of the bundled files once it is released.
 
-A version the bundled files already have keeps its notes, and gets after them the ones it lacks: folding twice
-changes nothing, which is what lets every job of a release, and a job run again, fold on its own.
+A version the bundled files already have keeps its notes, and gets after them the ones it lacks (a note is there
+when a bucket has its text in every language): folding twice changes nothing, which is what lets every job of a
+release, and a job run again, fold on its own. The order new, improved, fixed holds for the notes one fold writes.
 
 ## Where the notes go
 

@@ -16,13 +16,12 @@ import {
   LANGS,
   NotesError,
   bump,
-  bundledEntry,
   compareVersions,
   entryKey,
   leftover,
   parseFragment,
   selectNotes,
-  withEntry,
+  withNotes,
 } from "./release-notes.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -130,33 +129,44 @@ describe("what a release publishes", () => {
     note("fixed", "The share sheet opens", { platforms: ["ios", "mac"] }),
   ];
 
+  const inEvery = (file) => Object.fromEntries(LANGS.map((lang) => [lang, file(lang)]));
+  const none = inEvery(() => ({}));
+
   test("a version's entry has each platform's notes in its bucket, the Mac's in desktop, and no empty bucket", () => {
-    assert.deepEqual(bundledEntry(notes, "pt"), {
+    assert.deepEqual(withNotes(none, "2.16.0", notes).pt["2.16.0"], {
       common: ["Listen to a chapter (pt)"],
       android: ["The widget updates (pt)"],
       ios: ["The share sheet opens (pt)"],
       desktop: ["The sidebar keeps its width (pt)", "The share sheet opens (pt)"],
       web: ["The sidebar keeps its width (pt)"],
     });
-    assert.deepEqual(bundledEntry([notes[2]], "en"), { android: ["The widget updates (en)"] });
+    assert.deepEqual(withNotes(none, "2.16.0", [notes[2]]).en, { "2.16.0": { android: ["The widget updates (en)"] } });
   });
 
   test("a new version goes first in the file, and the others stay as they are", () => {
-    const bundled = { "2.15.0": { common: ["a"] }, "2.14.0": { ios: ["b"] } };
-    const folded = withEntry(bundled, "2.16.0", { common: ["c"] });
+    const bundled = inEvery(() => ({ "2.15.0": { common: ["a"] }, "2.14.0": { ios: ["b"] } }));
+    const folded = withNotes(bundled, "2.16.0", [notes[0]]).es;
     assert.deepEqual(Object.keys(folded), ["2.16.0", "2.15.0", "2.14.0"]);
     assert.deepEqual(folded["2.15.0"], { common: ["a"] });
   });
 
   test("a patch of an older version goes where its number puts it", () => {
-    const folded = withEntry({ "2.16.0": { common: ["a"] }, "2.15.0": { common: ["b"] } }, "2.15.1", { common: ["c"] });
-    assert.deepEqual(Object.keys(folded), ["2.16.0", "2.15.1", "2.15.0"]);
+    const bundled = inEvery(() => ({ "2.16.0": { common: ["a"] }, "2.15.0": { common: ["b"] } }));
+    assert.deepEqual(Object.keys(withNotes(bundled, "2.15.1", [notes[0]]).en), ["2.16.0", "2.15.1", "2.15.0"]);
   });
 
-  test("an entry the file already has keeps its notes and gets the ones it lacks, so folding twice changes nothing", () => {
-    const once = withEntry({ "2.16.0": { ios: ["By hand"] } }, "2.16.0", { common: ["c"], ios: ["d"] });
-    assert.deepEqual(once, { "2.16.0": { common: ["c"], ios: ["By hand", "d"] } });
-    assert.deepEqual(withEntry(once, "2.16.0", { common: ["c"], ios: ["d"] }), once);
+  test("an entry the files already have keeps its notes and gets the ones it lacks, so folding twice changes nothing", () => {
+    const bundled = inEvery((lang) => ({ "2.16.0": { ios: [`By hand (${lang})`] } }));
+    const once = withNotes(bundled, "2.16.0", [notes[0], notes[3]]);
+    assert.deepEqual(once.pt, { "2.16.0": { common: ["Listen to a chapter (pt)"], ios: ["By hand (pt)", "The share sheet opens (pt)"], desktop: ["The share sheet opens (pt)"] } });
+    assert.deepEqual(withNotes(once, "2.16.0", [notes[0], notes[3]]), once);
+  });
+
+  test("a note the entry has in one language only is still added, in every language", () => {
+    // The Portuguese of a note written by hand happens to be the folded note's, and its English isn't.
+    const bundled = { en: { "2.16.0": { common: ["Another one"] } }, pt: { "2.16.0": { common: ["Listen to a chapter (pt)"] } }, es: { "2.16.0": { common: ["Otra"] } } };
+    const folded = withNotes(bundled, "2.16.0", [notes[0]]);
+    assert.deepEqual(LANGS.map((lang) => folded[lang]["2.16.0"].common.length), [2, 2, 2]);
   });
 
   test("a fragment a stable version told leaves nothing, unless a later pull request added a note to it", () => {
@@ -164,6 +174,15 @@ describe("what a release publishes", () => {
     assert.equal(leftover(told, told), null);
     const left = leftover([...told, note("fixed", "The player opens", { betaOnly: true })], told);
     assert.deepEqual(parseFragment("a.json", left), [note("fixed", "The player opens", { betaOnly: true })]);
+  });
+
+  test("a told note reworded since is not one to tell again, and one added after it still is", () => {
+    const told = [note("new", "Listen to a chapter"), note("fixed", "Totals add up")];
+    const reworded = [note("new", "Listen to any chapter"), told[1]];
+    assert.equal(leftover(reworded, told), null);
+    assert.deepEqual(parseFragment("a.json", leftover([...reworded, note("new", "Dark icon")], told)), [note("new", "Dark icon")]);
+    // A told note taken out, and another one written where it stood: its text is new, and the told one's is gone.
+    assert.equal(leftover([told[1], note("new", "Dark icon")], told), JSON.stringify({ notes: [{ kind: "new", platforms: ["all"], text: textOf("Dark icon") }] }, null, 2) + "\n");
   });
 });
 
@@ -299,15 +318,32 @@ describe("the commands", () => {
   });
 
   test("an option with no value of its own is refused, not read from the next one", () => {
-    assert.throws(() => run("collect", "2.16.0", "--ref", "--remove"), /--ref: takes --ref with a value/);
+    assert.throws(() => run("collect", "2.16.0", "--ref", "--remove"), /Option '--ref' argument is ambiguous/);
   });
 
   test("an argument a command doesn't take is refused, not left unread", () => {
     assert.throws(() => run("next-version", fixes), /not an argument of this command/);
-    assert.throws(() => run("check", "--ref", fixes), /--ref: takes/);
-    assert.throws(() => run("collect", "2.16.0", "-remove"), /-remove: not an argument of this command/);
+    assert.throws(() => run("check", "--ref", fixes), /Unknown option '--ref'/);
+    assert.throws(() => run("collect", "2.16.0", "-remove"), /Unknown option '-r'/);
     assert.throws(() => run("collect", "2.16.0", "2.17.0"), /2\.17\.0: not an argument of this command/);
     assert.equal(git("status", "--porcelain"), "");
+  });
+
+  test("check refuses a version added by hand to the bundled files, above the last stable one", () => {
+    write(`${BUNDLED_DIR}/pt.json`, JSON.stringify({ "2.15.1": { common: ["À mão"] }, "2.15.0": { common: ["Reading plans (pt)"] } }));
+    assert.throws(() => run("check"), /pt\.json: 2\.15\.1 is above 2\.15\.0, the versionName of version\.xcconfig/);
+  });
+
+  test("check passes on the entry a stable version's merge-back commits, with its version", () => {
+    run("collect", "2.16.0", "--remove");
+    assert.throws(() => run("check"), /2\.16\.0 is above 2\.15\.0/);
+    write("version.xcconfig", "versionName=2.16.0\nversionCode=65\n");
+    assert.match(run("check"), /0 fragment\(s\)/);
+  });
+
+  test("check names a folder among the fragments instead of failing to read it", () => {
+    write("release-notes/unreleased/folder.json/inside.json", "{}");
+    assert.throws(() => run("check"), /folder\.json: not a file/);
   });
 });
 
@@ -339,6 +375,13 @@ describe("the release workflow", () => {
       assert.ok(fold >= 0 && fold < text.lastIndexOf(reader), `${name} folds the notes before it reads them`);
     });
   }
+
+  test("builds the commit the plan read, so the code that ships is the code of its notes", () => {
+    for (const name of ["android-build", "ios-build"]) {
+      assert.match(jobs[name], /uses: actions\/checkout@v\d+\n        with:\n          ref: \$\{\{ needs\.plan\.outputs\.notes_ref \}\}/, name);
+      assert.equal(jobs[name].includes("ref: main"), false, name);
+    }
+  });
 
   test("no other job reads the notes", () => {
     const others = Object.entries(jobs).filter(([, text]) => !READERS.some((reader) => text.includes(reader)));

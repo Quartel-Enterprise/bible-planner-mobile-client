@@ -673,7 +673,7 @@ never writes over it.
 The `check-translations` job of the `translations` workflow, a required check with no `paths`
 filter, also checks the release notes: `scripts/check_release_notes.py` on the bundled JSON files,
 `node scripts/release/release-notes.mjs check` on the fragments pull requests leave in
-`release-notes/unreleased/`, and the script's tests
+`release-notes/unreleased/` (and on a version added by hand to the bundled files), and the script's tests
 (`node --test scripts/release/release-notes.test.mjs`), which also hold `release.yml` to folding
 the fragments in every job that packs or reads the notes. Node comes with the runner image, and
 the script has no dependencies. See [release-notes.md](release-notes.md).

@@ -39,10 +39,10 @@ flowchart TD
 | Job | Runner | Gated | What it does |
 |-----|--------|-------|--------------|
 | `plan` | ubuntu | no | Resolves the version from the release notes' fragments, records the commit it read them from, and shows the version in the run summary |
-| `android-build` | ubuntu | yes | Folds the release notes, builds the signed AAB and saves it as a build artifact |
+| `android-build` | ubuntu | yes | Checks out the commit `plan` read, folds the release notes, builds the signed AAB and saves it as a build artifact |
 | `android-upload` | ubuntu | yes | Folds the release notes and uploads the AAB to Google Play with its "What's new" |
 | `android-screenshots` | ubuntu | yes | Calls the `store screenshots` workflow: one job renders the Play screenshots, then one job per locale uploads them |
-| `ios-build` | macOS | yes | Folds the release notes, builds the signed IPA and saves it as a build artifact |
+| `ios-build` | macOS | yes | Checks out the commit `plan` read, folds the release notes, builds the signed IPA and saves it as a build artifact |
 | `ios-upload` | macOS | yes | Uploads the IPA to App Store Connect — the binary only |
 | `ios-prepare-version` | ubuntu | yes | Creates the editable App Store version next to `ios-build`, so App Store Connect has copied the previous version's screenshots into it long before `ios-submit`. Non-blocking |
 | `ios-submit` | macOS | yes | Folds the release notes, updates the App Store listing and submits the uploaded build for review |
@@ -73,6 +73,10 @@ The jobs that depend on the retried one run again after it. Three of them are bu
 - `finalize` does nothing once the GitHub release is published, so a retry that comes after the
   release was tagged — a retried review submission, say — does not try to tag it a second time.
 
+A retried `android-build` or `ios-build` builds the commit `plan` read again, not `main` as it
+is by then: a build that failed for something in the code needs the fix merged and a new run. The
+other jobs check out `main`, so a lane fixed there (`fastlane/Fastfile`) reaches the retry.
+
 The signed binaries are kept as artifacts for one day and the screenshots for seven, so a retry has
 to happen within that window. After it, start a new run.
 
@@ -84,8 +88,8 @@ are the exception to everything above: they never hold a release, see
 
 1. Nothing to prepare for the notes: every pull request with a change people notice left its
    fragment in `release-notes/unreleased/` (see [Release notes](#release-notes-whats-new)).
-   `./scripts/suggest-version.sh` prints the version they lead to. Avoid merging such a pull
-   request while the release runs: its note would wait for the next version.
+   `./scripts/suggest-version.sh` prints the version they lead to. What merges after `plan` ran
+   waits for the next version, code and note alike: the builds check out the commit `plan` read.
 2. Open **GitHub → Actions → release → Run workflow**.
 3. Fill in the inputs (all optional):
    - **version** — leave blank to auto-resolve, or type an explicit `X.Y.Z`.
@@ -181,8 +185,8 @@ flowchart TD
   [The version a release gets](release-notes.md#the-version-a-release-gets).
 - A major version is typed in the `version` input. The commits' prefixes are no longer read: a
   release with no fragment at all is a patch.
-- `plan` also records the commit it read (`notes_ref`). Every later job folds that commit's
-  fragments, wherever `main` is by then.
+- `plan` also records the commit it read (`notes_ref`). The builds check it out and every later
+  job folds its fragments, wherever `main` is by then.
 - For a pre-release, the resolved `X.Y.Z` additionally gets a `-beta-N` suffix, where `N` is
   one past the highest existing `X.Y.Z-beta-*` tag.
 
@@ -228,9 +232,10 @@ plain `X.Y.Z` key, new notes first and fixes last:
 
 - Every job that packs or reads the files folds first, in its own checkout: `android-build` and
   `ios-build` (the apps bundle them), `android-upload` and `ios-submit` (the stores' text) and
-  `finalize` (the GitHub release). They all fold the fragments of the commit `plan` read, so a pull
-  request merged meanwhile changes nothing; a test of the script fails when a job reads the notes
-  without folding.
+  `finalize` (the GitHub release). They all fold the fragments of the commit `plan` read, and the
+  two builds check that commit out, so a pull request merged while the run waits for approval is
+  in neither the build nor its notes; a test of the script fails when a job reads the notes without
+  folding. The upload jobs and `finalize` check out `main`.
 - A **stable** version leaves out the `betaOnly` notes. Its merge-back commits the folded files and
   removes from `release-notes/unreleased/` the fragments that commit had.
 - A **pre-release** folds every note, and commits nothing of it: the fragments stay for the next
