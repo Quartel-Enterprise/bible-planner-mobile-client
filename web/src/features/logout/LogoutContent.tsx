@@ -12,7 +12,7 @@ interface Props {
 
 /*
  * Why: the sign out confirmation. It asks first, shows the sync and the session's end while the ViewModel signs out,
- * and asks again when that fails: to sign out anyway when the favorites couldn't sync, or the same question after
+ * and asks again when that fails: to sign out anyway when the pending changes couldn't sync, or the same question after
  * another error, which it shows.
  */
 export function LogoutContent({ state, errorCount, events }: Props) {

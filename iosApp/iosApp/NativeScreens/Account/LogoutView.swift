@@ -66,7 +66,7 @@ final class LogoutScreenModel {
 }
 
 /// The sign out dialog: a system alert to confirm, a progress card while it syncs and ends the session, and the offer
-/// to sign out anyway when unsynced favorites would be lost.
+/// to sign out anyway when unsynced changes would be lost.
 struct LogoutView: View {
     @Bindable var model: LogoutScreenModel
     @State private var localization = NativeLocalization.current()
