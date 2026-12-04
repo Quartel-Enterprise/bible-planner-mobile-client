@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -202,7 +203,11 @@ private fun BookDetailsLoadedContent(
             },
         )
     }
-    if (isConfirmingUnmarkAll) {
+    // Why: a sync can unmark a chapter while the dialog is open, and confirming would then mark the whole book read.
+    LaunchedEffect(state.areAllChaptersRead) {
+        if (!state.areAllChaptersRead) isConfirmingUnmarkAll = false
+    }
+    if (isConfirmingUnmarkAll && state.areAllChaptersRead) {
         AppAlertDialog(
             title = androidStringResource(R.string.book_details_unmark_all_title),
             text = pluralStringResource(
@@ -218,6 +223,7 @@ private fun BookDetailsLoadedContent(
             },
             dismissText = androidStringResource(R.string.book_details_unmark_all_cancel),
             onDismiss = { isConfirmingUnmarkAll = false },
+            isDestructive = true,
         )
     }
     BoxWithConstraints(modifier = modifier.padding(horizontal = 16.dp)) {
