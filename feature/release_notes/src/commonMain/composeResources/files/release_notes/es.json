@@ -1,5 +1,8 @@
 {
   "2.15.1": {
+    "common": [
+      "Al cerrar sesión, cuando no se puede sincronizar lo que aún falta, el aviso ahora habla de tus últimos cambios en vez de decir que eran solo tus favoritos."
+    ],
     "ios": [
       "Corregimos un problema que, en raras ocasiones, podía cerrar la app sola justo al abrirla, cuando la conexión a internet cambiaba en ese momento (por ejemplo, al cambiar entre Wi-Fi y datos móviles).",
       "Al abrir la app sin internet, las pantallas que dependen de la configuración de la app ya no se quedan cargando sin parar."

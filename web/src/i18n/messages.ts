@@ -1523,7 +1523,7 @@ export const messages: Record<Locale, Messages> = {
         error: "Couldn't sign out. Please try again.",
         signOutAnyway: 'Sign out anyway',
         pendingChangesTitle: "Couldn't sign out",
-        pendingChangesMessage: "We couldn't sync your favorites before signing out. Try again, or stay signed in.",
+        pendingChangesMessage: "We couldn't sync your latest changes before signing out. Try again, or stay signed in.",
         syncing: 'Syncing your progress…',
         endingSession: 'Ending session…',
         success: 'You signed out safely',
@@ -2636,7 +2636,7 @@ export const messages: Record<Locale, Messages> = {
         signOutAnyway: 'Sair mesmo assim',
         pendingChangesTitle: 'Não foi possível sair',
         pendingChangesMessage:
-          'Não conseguimos sincronizar seus favoritos antes de sair. Tente novamente ou continue conectado.',
+          'Não conseguimos sincronizar suas últimas alterações antes de sair. Tente novamente ou continue conectado.',
         syncing: 'Sincronizando seu progresso…',
         endingSession: 'Encerrando sessão…',
         success: 'Você saiu com segurança',
@@ -3747,7 +3747,7 @@ export const messages: Record<Locale, Messages> = {
         signOutAnyway: 'Cerrar sesión de todos modos',
         pendingChangesTitle: 'No se pudo cerrar sesión',
         pendingChangesMessage:
-          'No pudimos sincronizar tus favoritos antes de cerrar sesión. Inténtalo de nuevo o mantén la sesión iniciada.',
+          'No pudimos sincronizar tus últimos cambios antes de cerrar sesión. Inténtalo de nuevo o mantén la sesión iniciada.',
         syncing: 'Sincronizando tu progreso…',
         endingSession: 'Cerrando sesión…',
         success: 'Cerraste sesión de forma segura',

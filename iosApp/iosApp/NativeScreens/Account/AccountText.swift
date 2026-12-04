@@ -74,10 +74,6 @@ struct AccountText: Equatable, LocalizedStringTable {
         }
     }
 
-    var logoutPendingChangesMessage: String {
-        format("logout_pending_changes_error_message", text("logout_pending_favorites"))
-    }
-
     // MARK: Delete account
 
     func deleteAccountProgress(_ phase: DeleteAccountPhase) -> String {

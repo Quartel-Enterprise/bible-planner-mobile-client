@@ -26,10 +26,7 @@ internal fun LogoutContent(
 
         LogoutUiState.PendingChangesError -> LogoutConfirmationDialog(
             title = stringResource(R.string.logout_pending_changes_error_title),
-            text = stringResource(
-                R.string.logout_pending_changes_error_message,
-                stringResource(R.string.logout_pending_favorites),
-            ),
+            text = stringResource(R.string.logout_pending_changes_error_message),
             confirmText = stringResource(R.string.logout_sign_out_anyway),
             confirmEvent = LogoutUiEvent.ConfirmLogoutClick.OnForceLogout,
             isDestructive = true,
