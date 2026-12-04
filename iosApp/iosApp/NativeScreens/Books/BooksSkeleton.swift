@@ -6,19 +6,10 @@ struct BooksSkeleton: View {
     let maxWidth: CGFloat
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                SkeletonBlock(height: 36, cornerRadius: 18)
-                SkeletonBlock(height: 300, cornerRadius: GroupedCard.cornerRadius)
-                SkeletonBlock(height: 300, cornerRadius: GroupedCard.cornerRadius)
-            }
-            .padding()
-            .frame(maxWidth: maxWidth)
-            .frame(maxWidth: .infinity)
+        SkeletonPage(label: label, maxWidth: maxWidth, spacing: 20) {
+            SkeletonBlock(height: 36, cornerRadius: 18)
+            SkeletonBlock(height: 300, cornerRadius: GroupedCard.cornerRadius)
+            SkeletonBlock(height: 300, cornerRadius: GroupedCard.cornerRadius)
         }
-        .scrollDisabled(true)
-        .background(Color(uiColor: .systemGroupedBackground))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label)
     }
 }

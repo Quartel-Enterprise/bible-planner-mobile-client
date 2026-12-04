@@ -84,14 +84,7 @@ struct BookColumns: View {
                     .contentShape(Rectangle())
                     // A list row offers the favorite on a swipe; outside a list it is the row's menu.
                     .contextMenu {
-                        Button {
-                            onEvent(BooksUiEventOnToggleFavorite(bookId: book.id))
-                        } label: {
-                            Label(
-                                strings.favoriteActionTitle(isFavorite: book.isFavorite),
-                                systemImage: strings.favoriteActionSymbol(isFavorite: book.isFavorite)
-                            )
-                        }
+                        BookFavoriteMenuButton(book: book, strings: strings, onEvent: onEvent)
                     }
                 if book.id != books.last?.id {
                     Divider()
@@ -148,14 +141,25 @@ struct BookCard: View {
                 .padding(12)
         }
         .contextMenu {
-            Button {
-                onEvent(BooksUiEventOnToggleFavorite(bookId: book.id))
-            } label: {
-                Label(
-                    strings.favoriteActionTitle(isFavorite: book.isFavorite),
-                    systemImage: strings.favoriteActionSymbol(isFavorite: book.isFavorite)
-                )
-            }
+            BookFavoriteMenuButton(book: book, strings: strings, onEvent: onEvent)
+        }
+    }
+}
+
+/// The favorite toggle in a book's context menu.
+private struct BookFavoriteMenuButton: View {
+    let book: BookPresentationModel
+    let strings: BooksText
+    let onEvent: (BooksUiEvent) -> Void
+
+    var body: some View {
+        Button {
+            onEvent(BooksUiEventOnToggleFavorite(bookId: book.id))
+        } label: {
+            Label(
+                strings.favoriteActionTitle(isFavorite: book.isFavorite),
+                systemImage: strings.favoriteActionSymbol(isFavorite: book.isFavorite)
+            )
         }
     }
 }

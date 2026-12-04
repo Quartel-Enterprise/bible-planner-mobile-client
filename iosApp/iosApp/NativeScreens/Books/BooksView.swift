@@ -100,7 +100,6 @@ private struct BooksContent: View {
     /// From this width a list row would stretch, so the list lays its books out in two columns.
     private let twoColumnListMinWidth: CGFloat = 600
 
-    @ViewBuilder
     private func layout(state: BooksUiStateSuccess) -> some View {
         Group {
             switch BookLayoutKind(state.layoutFormat) {

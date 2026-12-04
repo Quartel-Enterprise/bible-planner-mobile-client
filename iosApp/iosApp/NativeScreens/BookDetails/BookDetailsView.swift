@@ -69,16 +69,18 @@ struct BookDetailsView: View {
 /// Keeps the chapters grid and the synopsis from stretching across a wide iPad screen.
 private let bookDetailsMaxWidth: CGFloat = 760
 
-private struct BookDetailsList: View {
-    /// The inset grouped list's own horizontal margin.
-    private let listOwnMargin: CGFloat = 20
+/// The inset grouped list's own horizontal margin.
+private let bookDetailsListOwnMargin: CGFloat = 20
 
+private struct BookDetailsList: View {
     let state: BookDetailsUiStateSuccess
     let synopsis: String
     let strings: BookDetailsText
     let onEvent: (any BookDetailsUiEvent) -> Void
 
-    @State private var contentWidth: CGFloat = 0
+    /// The margin that centers the content on a wide screen. Nil until it passes the list's own, which a smaller value
+    /// would replace: a zero here takes the grouped list's inset away.
+    @State private var wideMargin: CGFloat?
     #if os(iOS)
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     #endif
@@ -93,11 +95,9 @@ private struct BookDetailsList: View {
         #endif
     }
 
-    /// Centers the content in a readable column on a wide screen. Nil until the margin passes the list's own, which
-    /// a smaller value would replace: a zero here takes the grouped list's inset away.
+    /// Centers the content in a readable column on a wide screen, except where the two columns already share it.
     private var readableMargin: CGFloat? {
-        let margin = (contentWidth - bookDetailsMaxWidth) / 2
-        return !isShort && margin > listOwnMargin ? margin : nil
+        isShort ? nil : wideMargin
     }
 
     var body: some View {
@@ -123,10 +123,12 @@ private struct BookDetailsList: View {
         }
         .groupedList()
         .contentMargins(.horizontal, readableMargin, for: .scrollContent)
-        .onGeometryChange(for: CGFloat.self) { geometry in
-            geometry.size.width
-        } action: { width in
-            contentWidth = width
+        // Why: the margin, not the width, so a resize below the readable column doesn't redraw the whole list.
+        .onGeometryChange(for: CGFloat?.self) { geometry in
+            let margin = (geometry.size.width - bookDetailsMaxWidth) / 2
+            return margin > bookDetailsListOwnMargin ? margin : nil
+        } action: { margin in
+            wideMargin = margin
         }
         .animation(.default, value: state.isSynopsisExpanded)
     }
@@ -258,19 +260,10 @@ private struct BookDetailsSkeleton: View {
     let label: String
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 22) {
-                SkeletonBlock(height: 110, cornerRadius: GroupedCard.cornerRadius)
-                SkeletonBlock(height: 170, cornerRadius: GroupedCard.cornerRadius)
-                SkeletonBlock(height: 260, cornerRadius: GroupedCard.cornerRadius)
-            }
-            .padding()
-            .frame(maxWidth: bookDetailsMaxWidth)
-            .frame(maxWidth: .infinity)
+        SkeletonPage(label: label, maxWidth: bookDetailsMaxWidth, spacing: 22) {
+            SkeletonBlock(height: 110, cornerRadius: GroupedCard.cornerRadius)
+            SkeletonBlock(height: 170, cornerRadius: GroupedCard.cornerRadius)
+            SkeletonBlock(height: 260, cornerRadius: GroupedCard.cornerRadius)
         }
-        .scrollDisabled(true)
-        .background(Color(uiColor: .systemGroupedBackground))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label)
     }
 }
