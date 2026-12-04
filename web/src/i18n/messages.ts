@@ -3778,7 +3778,7 @@ export const messages: Record<Locale, Messages> = {
       deleteProgress: {
         title: '¿Eliminar todo el progreso?',
         message: 'Se elimina de todos tus dispositivos y de la nube:',
-        messageSignedOut: 'Elimina de este dispositivo:',
+        messageSignedOut: 'Se elimina de este dispositivo:',
         removesChapters: 'Capítulos leídos y racha de lectura',
         removesPlans: 'Planes en curso y completados',
         keepsAccount: 'Tu cuenta, suscripción y preferencias se mantienen',

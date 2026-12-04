@@ -10,8 +10,11 @@ import com.quare.bibleplanner.core.provider.room.db.AppDatabase
 import com.quare.bibleplanner.feature.deleteprogress.presentation.model.DeleteAllProgressUiAction
 import com.quare.bibleplanner.feature.deleteprogress.presentation.model.DeleteAllProgressUiEvent
 import com.quare.bibleplanner.feature.deleteprogress.presentation.model.DeleteAllProgressUiState
+import io.github.jan.supabase.auth.status.RefreshFailureCause
+import io.github.jan.supabase.auth.status.SessionStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -31,6 +34,7 @@ import kotlin.time.Duration.Companion.milliseconds
 internal class DeleteAllProgressViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
     private val successFeedbackDuration = 700.milliseconds
+    private val accountSession = SessionStatus.RefreshFailure(RefreshFailureCause.NetworkError(Exception("offline")))
     private lateinit var viewModel: DeleteAllProgressViewModel
     private lateinit var database: AppDatabase
     private lateinit var commands: MutableList<NavigationCommand>
@@ -109,10 +113,38 @@ internal class DeleteAllProgressViewModelTest {
     }
 
     @Test
-    fun `GIVEN a signed in user WHEN opening THEN the confirmation knows the account is there`() =
+    fun `GIVEN nobody signed in WHEN the reset fails THEN returns to the signed out confirmation`() =
         runTest(testDispatcher) {
             // Given
-            prepareScenario()
+            prepareScenario(sessionStatus = SessionStatus.NotAuthenticated())
+            database.close()
+
+            // When
+            viewModel.onEvent(DeleteAllProgressUiEvent.OnConfirmDelete)
+            runCurrent()
+
+            // Then
+            assertEquals(DeleteAllProgressUiState.Idle(isSignedIn = false), viewModel.uiState.value)
+        }
+
+    @Test
+    fun `GIVEN a session that failed to refresh WHEN opening THEN the confirmation still counts the account`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(sessionStatus = accountSession)
+
+            // When
+            runCurrent()
+
+            // Then
+            assertEquals(DeleteAllProgressUiState.Idle(isSignedIn = true), viewModel.uiState.value)
+        }
+
+    @Test
+    fun `GIVEN a session still starting WHEN opening THEN the confirmation still counts the account`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(sessionStatus = SessionStatus.Initializing)
 
             // When
             runCurrent()
@@ -125,7 +157,7 @@ internal class DeleteAllProgressViewModelTest {
     fun `GIVEN nobody signed in WHEN opening THEN the confirmation knows there is no account`() =
         runTest(testDispatcher) {
             // Given
-            prepareScenario(authenticatedUserId = null)
+            prepareScenario(sessionStatus = SessionStatus.NotAuthenticated())
 
             // When
             runCurrent()
@@ -148,7 +180,7 @@ internal class DeleteAllProgressViewModelTest {
             assertEquals(listOf(AnalyticsEventNames.PROGRESS_RESET_CANCELLED), trackedEvents)
         }
 
-    private fun TestScope.prepareScenario(authenticatedUserId: String? = USER_ID) {
+    private fun TestScope.prepareScenario(sessionStatus: SessionStatus = accountSession) {
         val navigator = Navigator()
         database = Room
             .inMemoryDatabaseBuilder<AppDatabase>()
@@ -167,7 +199,7 @@ internal class DeleteAllProgressViewModelTest {
                 verseDao = database.verseDao(),
                 currentTimestampProvider = { NOW },
             ),
-            getAuthenticatedUserId = { authenticatedUserId },
+            sessionStatus = MutableStateFlow(sessionStatus),
             navigator = navigator,
             trackEvent = { name, _ -> trackedEvents += name },
         )
@@ -176,6 +208,5 @@ internal class DeleteAllProgressViewModelTest {
 
     private companion object {
         const val NOW = 1_700_000_000_000L
-        const val USER_ID = "user-id"
     }
 }

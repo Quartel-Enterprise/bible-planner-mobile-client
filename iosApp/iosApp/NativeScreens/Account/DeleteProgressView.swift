@@ -6,6 +6,8 @@ import SwiftUI
 @Observable
 final class DeleteProgressScreenModel {
     private(set) var state: (any DeleteAllProgressUiState)? = nil
+    /// From the last confirmation state, so the alert keeps its text while it leaves for the progress card.
+    private(set) var isSignedIn = false
     private var confirmationAnswer = AlertAnswer()
 
     @ObservationIgnored private let connection = ViewModelConnection<DeleteAllProgressViewModel> {
@@ -17,6 +19,7 @@ final class DeleteProgressScreenModel {
             [
                 viewModel.stateWatcher.observe { [weak self] state in
                     self?.state = state
+                    if let idle = state as? DeleteAllProgressUiStateIdle { self?.isSignedIn = idle.isSignedIn }
                     // A failure goes back to idle, which asks again.
                     self?.confirmationAnswer.reopen()
                 },
@@ -80,7 +83,7 @@ struct DeleteProgressView: View {
     /// An alert's message is plain text, so the removed and kept items become lines under the intro.
     private func consequences(_ strings: AccountText) -> String {
         // Without an account there is no cloud copy and no account to keep.
-        let isSignedIn = (model.state as? DeleteAllProgressUiStateIdle)?.isSignedIn ?? false
+        let isSignedIn = model.isSignedIn
         return [
             strings.text(isSignedIn ? "delete_all_progress_message" : "delete_all_progress_message_signed_out"),
             "",

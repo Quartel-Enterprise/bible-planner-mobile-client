@@ -1,7 +1,7 @@
 <resources>
     <string name="delete_all_progress_title">¿Eliminar todo el progreso?</string>
     <string name="delete_all_progress_message">Se elimina de todos tus dispositivos y de la nube:</string>
-    <string name="delete_all_progress_message_signed_out">Elimina de este dispositivo:</string>
+    <string name="delete_all_progress_message_signed_out">Se elimina de este dispositivo:</string>
     <string name="delete_all_progress_removes_chapters">Capítulos leídos y racha de lectura</string>
     <string name="delete_all_progress_removes_plans">Planes en curso y completados</string>
     <string name="delete_all_progress_keeps_account">Tu cuenta, suscripción y preferencias se mantienen</string>
