@@ -34,6 +34,7 @@ flowchart TD
     F --> F1[Create release/X.Y.Z branch + version bump<br/>stable: folded notes, fragments removed]
     F1 --> F2[Open + squash-merge the merge-back PR into main]
     F2 --> F3([Publish GitHub Release X.Y.Z])
+    F3 -.->|stable only, never blocks| S[site-release-notes<br/>notes to bibleplanner.app]
 ```
 
 | Job | Runner | Gated | What it does |
@@ -47,6 +48,7 @@ flowchart TD
 | `ios-prepare-version` | ubuntu | yes | Creates the editable App Store version next to `ios-build`, so App Store Connect has copied the previous version's screenshots into it long before `ios-submit`. Non-blocking |
 | `ios-submit` | macOS | yes | Folds the release notes, updates the App Store listing and submits the uploaded build for review |
 | `finalize` | ubuntu | no | Branch + version bump (for a stable version, with the folded notes and without the fragments it told), merge-back PR, GitHub Release |
+| `site-release-notes` | ubuntu | yes | Sends a stable version's notes to the site through a pull request there. Nothing waits on it, and without its token it ends green with a notice ([below](#the-sites-release-notes)) |
 
 ## Retrying a failed run
 
@@ -72,6 +74,9 @@ The jobs that depend on the retried one run again after it. Three of them are bu
   back to the upload.
 - `finalize` does nothing once the GitHub release is published, so a retry that comes after the
   release was tagged — a retried review submission, say — does not try to tag it a second time.
+
+`site-release-notes` runs again after `finalize` too, and sends nothing the site already has; it can
+also be run on its own ([The site's release notes](#the-sites-release-notes)).
 
 A retried `android-build` or `ios-build` builds the commit `plan` read again, not `main` as it
 is by then: a build that failed for something in the code needs the fix merged and a new run. The
@@ -340,9 +345,95 @@ Once the store uploads succeed, `finalize`:
    `duplication`, running the copied-code check only when the bump commit touches what it scans.
 3. Publishes a **GitHub Release** `X.Y.Z` with auto-generated notes.
 
+Then, for a stable version, `site-release-notes` sends its notes to the site
+([The site's release notes](#the-sites-release-notes)).
+
 For a pre-release the branch is `release/X.Y.Z-beta-N`, the bump commit only advances the
 `versionCode` (the fragments and the JSON files stay as they are), and the GitHub Release `X.Y.Z-beta-N` carries the **pre-release** badge. Pre-releases are never marked "Latest", so anything that consumes the latest
 release (like `scripts/install-latest-release-android.sh`) keeps seeing the last stable.
+
+## The site's release notes
+
+The site, bibleplanner.app, publishes the feed the apps read a version's notes from. Its repository,
+[`Quartel-Enterprise/bible-planner-landing-page`](https://github.com/Quartel-Enterprise/bible-planner-landing-page),
+keeps one file per version and language ([release-notes.md](release-notes.md#the-site)), and deploys when its
+`main` changes.
+
+`site-release-notes`, the last job of a stable release, calls the
+[`site release notes`](../.github/workflows/site-release-notes.yml) workflow once `finalize` tagged the version. It
+checks the site out, writes the version's files from the fragments of the commit `plan` read
+([`scripts/release/send-release-notes-to-site.sh`](../scripts/release/send-release-notes-to-site.sh)), runs the
+site's own check, and opens and squash-merges a pull request there from `release-notes/X.Y.Z`. A pre-release sends
+nothing.
+
+The release never depends on it. By the time it runs the builds are in the stores, the version is tagged and the
+merge-back is in `main`, and no job waits on it, so a failure only shows as a red job of a finished release.
+
+The job runs in the `Production` environment, where its token is. While that environment has required reviewers
+it asks for one more approval after `finalize`, and a run left waiting for it holds the `release` concurrency
+group, so the next release queues behind it: approve it, or reject it and send the notes later
+([Sending a version again](#sending-a-version-again)).
+
+| What happened | What the job does |
+| --- | --- |
+| The `SITE_RELEASE_NOTES_TOKEN` secret is missing | Ends green, with a notice naming the secret. Nothing is sent |
+| The token expired or was revoked | Fails, naming the secret. Any other failure of GitHub's API fails the job with GitHub's own words |
+| The site has no `release-notes/` folder: its feed isn't merged yet | Ends green, with a notice. Nothing is sent; run the job again once the feed is there |
+| The site already has the version, sent by an earlier run or written there by hand | Ends green, sends nothing |
+| The version has no note | Ends green, sends nothing |
+| The site's check refuses the files, or its pull request doesn't merge | Fails. Nothing is pushed before the check passes; a pull request left open is merged by the next run |
+
+### Sending a version again
+
+Any of these sends the notes of a version already released, and none sends what the site already has:
+
+- **Re-run the job**: open the release's run and re-run `Site — release notes / Send`. GitHub allows it for 30
+  days.
+- **Run the workflow**: **Actions → site release notes → Run workflow** on `main`, with the version and the commit
+  its plan read the notes from. The merge-back pull request of the version names that commit ("Its notes were read
+  from …"):
+
+  ```bash
+  gh pr list --state merged --search "merge back 2.16.0 into main in:title" --json body --jq '.[0].body'
+  ```
+
+  ```bash
+  gh workflow run site-release-notes.yml -f version=2.16.0 -f sha=<commit>
+  ```
+
+- **From a Mac**, signed in to the GitHub CLI as someone who can write to the site's repository, with a clone of
+  the site. The script works on a branch `release-notes/X.Y.Z` cut from the site's `main`, and the clone ends on
+  `main` once the pull request merges; it stays on that branch only when the script stops before merging:
+
+  ```bash
+  ./scripts/release/send-release-notes-to-site.sh 2.16.0 <commit> ../bible-planner-landing-page
+  ```
+
+To replace notes the site already has, edit its files there, in a pull request of the site. To have a version
+written from the fragments again, delete its files there first.
+
+### The site's token
+
+`GITHUB_TOKEN` can't write to another repository, so the job pushes and merges with a token of its own, the
+`SITE_RELEASE_NOTES_TOKEN` secret of the `Production` environment. To create it:
+
+1. **GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**,
+   as someone with write access to the site's repository.
+2. **Resource owner**: `Quartel-Enterprise`. **Repository access**: only select repositories,
+   `Quartel-Enterprise/bible-planner-landing-page`.
+3. **Repository permissions**: **Contents**: Read and write (the branch's push), **Pull requests**: Read and write
+   (opening and merging the pull request). Metadata: Read-only comes with them. Nothing else.
+4. Save it as an environment secret, pasting the token when asked:
+
+   ```bash
+   gh secret set SITE_RELEASE_NOTES_TOKEN --env Production --repo Quartel-Enterprise/bible-planner-client
+   ```
+
+The secret can be created before the site has its feed: until then the job sends nothing and says so.
+
+A fine-grained token expires, in a year at most when the organization caps it: note the date, and make it again
+before then. With it expired the job fails naming the secret, the release itself is untouched, and running the job
+again after renewing the secret sends the notes.
 
 ## If a store rejects the build
 
@@ -376,7 +467,8 @@ All secrets are stored in the `Production` environment, never committed:
 `ANDROID_KEY_PASSWORD`, `PLAY_STORE_SERVICE_ACCOUNT_JSON`, `GOOGLE_SERVICES_JSON`,
 `GOOGLE_SERVICE_INFO_PLIST`, `APP_STORE_CONNECT_API_KEY_ID`,
 `APP_STORE_CONNECT_API_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_P8`, `MATCH_PASSWORD`,
-`MATCH_SSH_PRIVATE_KEY`, `LOCAL_PROPERTIES`.
+`MATCH_SSH_PRIVATE_KEY`, `LOCAL_PROPERTIES`, and `SITE_RELEASE_NOTES_TOKEN`
+([The site's token](#the-sites-token)), the only one a release works without.
 
 `LOCAL_PROPERTIES` holds the contents of `local.properties` (minus `sdk.dir`) — the
 build-time values consumed by BuildKonfig (Supabase, RevenueCat, donation addresses, the

@@ -675,7 +675,8 @@ filter, also checks the release notes: `scripts/check_release_notes.py` on the b
 `node scripts/release/release-notes.mjs check` on the fragments pull requests leave in
 `release-notes/unreleased/` (and on a version added by hand to the bundled files), and the script's tests
 (`node --test scripts/release/release-notes.test.mjs`), which also hold `release.yml` to folding
-the fragments in every job that packs or reads the notes. Node comes with the runner image, and
+the fragments in every job that packs or reads the notes, and run the script that sends a version's
+notes to the site against a site made for the test. Node comes with the runner image, and
 the script has no dependencies. See [release-notes.md](release-notes.md).
 
 ## Adding a workflow

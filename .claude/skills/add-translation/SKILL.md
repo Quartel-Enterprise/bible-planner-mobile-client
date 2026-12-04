@@ -103,7 +103,8 @@ the `release-notes-updater` skill, and add the language code to `LANGUAGES` in
 The notes of the next version are not in those files yet: they wait as fragments in
 `release-notes/unreleased/` ([docs/release-notes.md](../../../docs/release-notes.md)). Add the
 language code to `LANGS` in `scripts/release/release-notes.mjs` and its text to every note of every
-fragment there. Then:
+fragment there. The site gets the language's folder with the next stable version the release sends
+it; its earlier versions are added in the site's repository. Then:
 
 ```bash
 python3 scripts/check_release_notes.py
