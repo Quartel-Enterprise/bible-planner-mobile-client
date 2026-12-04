@@ -1,0 +1,26 @@
+{
+  "notes": [
+    {
+      "kind": "fixed",
+      "platforms": [
+        "ios"
+      ],
+      "text": {
+        "en": "Fixed a problem that could rarely close the app on its own right after opening it, when the internet connection changed at that moment (for example, switching between Wi-Fi and mobile data).",
+        "pt": "Corrigimos um problema que, raramente, podia fechar o app sozinho logo ao abrir, quando a conexão com a internet mudava nesse momento (por exemplo, ao trocar entre Wi-Fi e dados móveis).",
+        "es": "Corregimos un problema que, en raras ocasiones, podía cerrar la app sola justo al abrirla, cuando la conexión a internet cambiaba en ese momento (por ejemplo, al cambiar entre Wi-Fi y datos móviles)."
+      }
+    },
+    {
+      "kind": "fixed",
+      "platforms": [
+        "ios"
+      ],
+      "text": {
+        "en": "When you open the app without internet, screens that depend on the app's settings no longer keep loading forever.",
+        "pt": "Ao abrir o app sem internet, as telas que dependem das configurações do app não ficam mais carregando sem parar.",
+        "es": "Al abrir la app sin internet, las pantallas que dependen de la configuración de la app ya no se quedan cargando sin parar."
+      }
+    }
+  ]
+}
