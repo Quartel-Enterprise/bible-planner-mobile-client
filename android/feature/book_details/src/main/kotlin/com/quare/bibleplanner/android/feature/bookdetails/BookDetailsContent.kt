@@ -1,7 +1,6 @@
 package com.quare.bibleplanner.android.feature.bookdetails
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,7 +16,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -67,14 +65,11 @@ internal fun BookDetailsContent(
         },
     ) { innerPadding ->
         when (state) {
-            BookDetailsUiState.Loading -> Box(
+            BookDetailsUiState.Loading -> BookDetailsSkeleton(
                 modifier = Modifier
                     .padding(innerPadding)
                     .fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator()
-            }
+            )
 
             is BookDetailsUiState.Success -> BookDetailsLoadedContent(
                 state = state,
@@ -132,7 +127,7 @@ private fun BookDetailsTopBar(
                         imageVector = if (state.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                         contentDescription = androidStringResource(R.string.book_details_favorite),
                         tint = if (state.isFavorite) {
-                            MaterialTheme.colorScheme.error
+                            MaterialTheme.colorScheme.primary
                         } else {
                             MaterialTheme.colorScheme.onSurface
                         },

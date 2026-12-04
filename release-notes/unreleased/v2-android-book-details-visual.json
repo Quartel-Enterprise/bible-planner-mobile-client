@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "A book's screen has a new look: a calmer progress card, the favorite heart and read chapters in the app's blue, and placeholders instead of a spinner while it loads.",
+        "pt": "A tela do livro está de cara nova: cartão de progresso mais discreto, coração de favorito e capítulos lidos no azul do app, e blocos de carregamento no lugar do indicador circular.",
+        "es": "La pantalla del libro tiene un nuevo aspecto: tarjeta de progreso más discreta, corazón de favorito y capítulos leídos en el azul de la app, y bloques de carga en lugar del indicador circular."
+      }
+    }
+  ]
+}

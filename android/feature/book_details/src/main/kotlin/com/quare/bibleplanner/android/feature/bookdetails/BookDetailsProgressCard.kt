@@ -45,21 +45,21 @@ internal fun BookDetailsProgressCard(
     bookIdName: String,
     transitionScopes: TransitionScopes?,
 ) {
-    val secondaryTextColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+    val secondaryTextColor = MaterialTheme.colorScheme.onSurfaceVariant
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(32.dp),
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
     ) {
         Column(modifier = Modifier.padding(24.dp)) {
             Text(
                 text = stringResource(R.string.book_details_reading_progress),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurface,
             )
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -129,7 +129,7 @@ internal fun BookDetailsProgressCard(
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(14.dp))
             LinearProgressIndicator(
                 progress = { progress },
                 modifier = Modifier
@@ -140,7 +140,7 @@ internal fun BookDetailsProgressCard(
                         transitionScopes = transitionScopes,
                         key = "progress-bar-$bookIdName",
                     ),
-                trackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 strokeCap = StrokeCap.Round,
                 // Why: a negative gap makes the track run under the rounded indicator, as on the books list's bar.
                 gapSize = (-15).dp,
