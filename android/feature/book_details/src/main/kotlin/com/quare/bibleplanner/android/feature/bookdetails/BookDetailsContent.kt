@@ -194,7 +194,7 @@ private fun BookDetailsLoadedContent(
             transitionScopes = transitionScopes,
             onChapterClick = { chapterNumber -> onEvent(BookDetailsUiEvent.OnChapterClick(chapterNumber)) },
             onToggleAllClick = {
-                // Why: marking a book read is undone with one tap, but unmarking it throws its whole progress away.
+                // Why: unmarking a finished book throws its whole progress away, so that direction asks first.
                 if (state.areAllChaptersRead) {
                     isConfirmingUnmarkAll = true
                 } else {

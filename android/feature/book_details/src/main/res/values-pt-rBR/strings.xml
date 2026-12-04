@@ -14,7 +14,7 @@
     <string name="book_details_chapter_unread">Não lido</string>
     <string name="book_details_unmark_all_title">Marcar todos como não lidos?</string>
     <plurals name="book_details_unmark_all_message">
-        <item quantity="one">O único capítulo de %2$s volta a ficar como não lido.</item>
+        <item quantity="one">O capítulo de %2$s volta a ficar como não lido.</item>
         <item quantity="other">Os %1$d capítulos de %2$s voltam a ficar como não lidos.</item>
     </plurals>
     <string name="book_details_unmark_all_cancel">Cancelar</string>

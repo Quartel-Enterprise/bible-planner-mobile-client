@@ -14,8 +14,8 @@
     <string name="book_details_chapter_unread">Unread</string>
     <string name="book_details_unmark_all_title">Mark all as unread?</string>
     <plurals name="book_details_unmark_all_message">
-        <item quantity="one">The only chapter of %2$s goes back to unread.</item>
-        <item quantity="other">All %1$d chapters of %2$s go back to unread.</item>
+        <item quantity="one">The chapter of %2$s goes back to unread.</item>
+        <item quantity="other">The %1$d chapters of %2$s go back to unread.</item>
     </plurals>
     <string name="book_details_unmark_all_cancel">Cancel</string>
     <string name="book_details_unmark_all_confirm">Unmark</string>
