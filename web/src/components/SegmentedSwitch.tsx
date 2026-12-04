@@ -35,7 +35,7 @@ export function SegmentedSwitch({
         <ToggleGroupItem
           key={option.value}
           value={option.value}
-          className="h-[30px] flex-auto rounded-md px-3.5 text-muted-foreground first:rounded-l-md last:rounded-r-md hover:bg-transparent hover:text-foreground data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm"
+          className="h-[30px] flex-auto rounded-md px-3.5 text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm"
         >
           {option.label}
         </ToggleGroupItem>

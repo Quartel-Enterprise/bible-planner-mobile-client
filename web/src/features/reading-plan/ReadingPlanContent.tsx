@@ -69,7 +69,7 @@ export function ReadingPlanContent({ state, bookNames, events }: Props) {
   return (
     <div className="grid gap-4 lg:grid-cols-[26rem_minmax(0,1fr)] lg:items-start lg:gap-6">
       {!loaded && <PlanLoadingStatus />}
-      <div className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-height,0px)+1.5rem)]">
+      <div className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-height,4rem)+1.5rem)]">
         <div className="w-fit max-w-full">
           <PlanOrderSwitch
             plan={state.plan}

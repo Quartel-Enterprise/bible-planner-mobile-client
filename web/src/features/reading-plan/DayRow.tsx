@@ -66,7 +66,7 @@ export function DayRow({ weekNumber, day, isFlashing, bookNames, events }: Props
     >
       <Checkbox
         ref={checkboxRef}
-        className="size-[18px] border-muted-foreground"
+        className={cn('size-[18px] border-muted-foreground', day.isAccented && !day.isRead && 'border-primary')}
         checked={day.isRead}
         aria-label={strings.dayRead(day.globalIndex)}
         aria-describedby={labelId}
