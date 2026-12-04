@@ -8,7 +8,8 @@ Usage: github_release_notes.py <version>
 Reads the English release notes JSON and renders the entry of the given version
 with one section per platform bucket. A pre-release version such as
 2.4.0-beta-1 is looked up by its X.Y.Z prefix, since the JSON is keyed by plain
-versions. Prints nothing when the version has no entry, so the caller can fall
+versions. The release folds the fragments of release-notes/unreleased/ into
+that file before this runs (scripts/release/release-notes.mjs). Prints nothing when the version has no entry, so the caller can fall
 back to GitHub's generated notes alone.
 """
 
@@ -23,6 +24,7 @@ SECTIONS = (
     ('android', 'Android'),
     ('ios', 'iOS'),
     ('desktop', 'macOS'),
+    ('web', 'Web'),
 )
 
 

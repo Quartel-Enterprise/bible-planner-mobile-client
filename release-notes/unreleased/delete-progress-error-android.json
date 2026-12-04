@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "fixed",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "In \"Delete all progress\", when the progress can't be deleted, the window now tells you something went wrong instead of just going back to the confirmation.",
+        "pt": "Em \"Apagar todo o progresso\", quando não dá para apagar, a janela agora avisa que algo deu errado em vez de só voltar para a confirmação.",
+        "es": "En \"Eliminar todo el progreso\", cuando no se puede eliminar, la ventana ahora avisa que algo salió mal en vez de solo volver a la confirmación."
+      }
+    }
+  ]
+}
