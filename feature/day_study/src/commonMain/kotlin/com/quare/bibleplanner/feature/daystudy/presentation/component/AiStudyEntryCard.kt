@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -134,18 +135,27 @@ private fun IdleCardContent(
                     text = stringResource(Res.string.ai_study_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = if (isLocked) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    },
                 )
                 CardBadge(card)
             }
             Text(
                 text = dayStudyCardSubtitle(card),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (isLocked) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                },
             )
         }
         CardButton(
             card = card,
+            isLocked = isLocked,
             isLoading = isOpening,
             onClick = onClick,
         )
@@ -174,24 +184,29 @@ private fun GeneratingCardContent(
                 text = stringResource(Res.string.ai_study_generating_card_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             Text(
                 text = stringResource(generation.activePhase.titleRes),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             VerticalSpacer(7)
             LinearProgressIndicator(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(4.dp),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.primary.copy(alpha = SOFT_PRIMARY_ALPHA),
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = SOFT_PRIMARY_ALPHA),
                 strokeCap = StrokeCap.Round,
             )
         }
-        TextButton(onClick = onViewClick) {
+        TextButton(
+            onClick = onViewClick,
+            colors = ButtonDefaults.textButtonColors(
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            ),
+        ) {
             Text(text = stringResource(Res.string.ai_study_view))
         }
     }
@@ -313,12 +328,25 @@ internal fun CardBadge(card: DayStudyCardUiModel) {
 @Composable
 private fun CardButton(
     card: DayStudyCardUiModel,
+    isLocked: Boolean,
     isLoading: Boolean,
     onClick: () -> Unit,
 ) {
     Button(
         onClick = onClick,
         enabled = !isLoading,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (isLocked) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            },
+            contentColor = if (isLocked) {
+                MaterialTheme.colorScheme.onPrimary
+            } else {
+                MaterialTheme.colorScheme.primaryContainer
+            },
+        ),
         contentPadding = PaddingValues(
             horizontal = 16.dp,
             vertical = 8.dp,

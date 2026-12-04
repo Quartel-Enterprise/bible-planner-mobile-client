@@ -4,8 +4,8 @@
 :root { color-scheme: light; }
 
 html, body {
-    background: #FAF8FF;
-    color: #1A1B21;
+    background: #FBF8FF;
+    color: #1A1B23;
 }
 
 .badge {
@@ -18,5 +18,5 @@ html, body {
 }
 
 p {
-    color: rgba(26, 27, 33, 0.65);
+    color: rgba(26, 27, 35, 0.65);
 }

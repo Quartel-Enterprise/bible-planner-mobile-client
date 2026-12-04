@@ -47,10 +47,10 @@ internal fun BookTypeIcon(
             Icon(
                 icon = if (book.isCompleted) AppIcon.Check else AppIcon.MenuBook,
                 contentDescription = null,
-                tint = if (book.isCompleted || book.progress > 0f) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = iconAlpha)
+                tint = when {
+                    book.isCompleted && iconAlpha <= 0.4f -> MaterialTheme.colorScheme.onPrimaryContainer
+                    book.isCompleted || book.progress > 0f -> MaterialTheme.colorScheme.primary
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = iconAlpha)
                 },
                 modifier = Modifier
                     .size(iconSize)

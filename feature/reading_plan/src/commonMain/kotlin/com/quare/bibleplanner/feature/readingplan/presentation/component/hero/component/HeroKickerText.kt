@@ -30,7 +30,7 @@ internal fun HeroKickerText(
                 modifier = Modifier.size(17.dp),
                 icon = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
         Text(
@@ -38,7 +38,7 @@ internal fun HeroKickerText(
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
             letterSpacing = 0.8.sp,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
         )
     }
 }

@@ -1,5 +1,8 @@
 {
   "2.15.1": {
+    "android": [
+      "Los colores de la app ahora vienen del azul de su ícono: botones, acentos y fondos tienen un azul más vivo, en los temas claro y oscuro y en las opciones de contraste."
+    ],
     "ios": [
       "Corregimos un problema que, en raras ocasiones, podía cerrar la app sola justo al abrirla, cuando la conexión a internet cambiaba en ese momento (por ejemplo, al cambiar entre Wi-Fi y datos móviles).",
       "Al abrir la app sin internet, las pantallas que dependen de la configuración de la app ya no se quedan cargando sin parar."

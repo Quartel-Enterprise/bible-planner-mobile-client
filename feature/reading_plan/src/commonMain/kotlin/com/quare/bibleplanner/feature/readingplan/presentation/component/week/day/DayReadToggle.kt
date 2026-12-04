@@ -31,6 +31,7 @@ import com.quare.bibleplanner.ui.icons.Icon
 internal fun DayReadToggle(
     isRead: Boolean,
     isAccented: Boolean,
+    isHighlighted: Boolean,
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -42,6 +43,7 @@ internal fun DayReadToggle(
     val borderColor by animateColorAsState(
         targetValue = when {
             isRead -> Color.Transparent
+            isHighlighted -> MaterialTheme.colorScheme.onPrimaryContainer
             isAccented -> MaterialTheme.colorScheme.primary
             else -> MaterialTheme.colorScheme.outlineVariant
         },

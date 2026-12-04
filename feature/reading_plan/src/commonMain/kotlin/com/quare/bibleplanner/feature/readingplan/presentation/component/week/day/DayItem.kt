@@ -62,6 +62,7 @@ internal fun SharedTransitionScope.DayItem(
     val sideBarColor by animateColorAsState(
         targetValue = when {
             isRead -> MaterialTheme.colorScheme.secondary
+            isActive && isNextToRead -> MaterialTheme.colorScheme.onPrimaryContainer
             isNextToRead -> MaterialTheme.colorScheme.primary
             else -> MaterialTheme.colorScheme.outlineVariant
         },
@@ -154,6 +155,7 @@ internal fun SharedTransitionScope.DayItem(
             DayReadToggle(
                 isRead = isRead,
                 isAccented = dayPlan.isAccented,
+                isHighlighted = isActive,
                 contentDescription = stringResource(
                     Res.string.day_read,
                     dayNumber,
@@ -170,7 +172,11 @@ internal fun SharedTransitionScope.DayItem(
             Icon(
                 icon = AppIcon.ChevronForward,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.outline,
+                tint = if (isActive) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.outline
+                },
             )
         }
     }

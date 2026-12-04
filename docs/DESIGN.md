@@ -6,19 +6,20 @@ description: >-
   system is rooted in Material Design 3 with a single Compose theme used across
   Android, iOS, and the web. Color, typography, spacing, and shape are derived
   from the canonical MD3 type scale and a project-specific color scheme
-  generated from the brand seed `#4C5C92` (a calm periwinkle blue).
+  generated from the logo blue `#4A6CF7` with Google's material-color-utilities
+  (scheme Fidelity).
 
 colors:
   # ── Primary ──
-  primary: "#4C5C92"
+  primary: "#264DD9"
   on-primary: "#FFFFFF"
-  primary-container: "#DCE1FF"
-  on-primary-container: "#344479"
+  primary-container: "#4568F3"
+  on-primary-container: "#FFFBFF"
   # ── Secondary ──
-  secondary: "#595E72"
+  secondary: "#4E5B95"
   on-secondary: "#FFFFFF"
-  secondary-container: "#DEE1F9"
-  on-secondary-container: "#414659"
+  secondary-container: "#B1BEFE"
+  on-secondary-container: "#3F4B84"
   # ── Tertiary ──
   tertiary: "#755470"
   on-tertiary: "#FFFFFF"
@@ -30,26 +31,26 @@ colors:
   error-container: "#FFDAD6"
   on-error-container: "#93000A"
   # ── Background & Surface ──
-  background: "#FAF8FF"
-  on-background: "#1A1B21"
-  surface: "#FAF8FF"
-  on-surface: "#1A1B21"
-  surface-variant: "#E2E1EC"
-  on-surface-variant: "#45464F"
-  surface-dim: "#DAD9E0"
-  surface-bright: "#FAF8FF"
+  background: "#FBF8FF"
+  on-background: "#1A1B23"
+  surface: "#FBF8FF"
+  on-surface: "#1A1B23"
+  surface-variant: "#E0E1F4"
+  on-surface-variant: "#444655"
+  surface-dim: "#DAD9E5"
+  surface-bright: "#FBF8FF"
   surface-container-lowest: "#FFFFFF"
-  surface-container-low: "#F4F3FA"
-  surface-container: "#EEEDF4"
-  surface-container-high: "#E9E7EF"
-  surface-container-highest: "#E3E1E9"
+  surface-container-low: "#F3F2FE"
+  surface-container: "#EEEDF9"
+  surface-container-high: "#E8E7F3"
+  surface-container-highest: "#E2E1ED"
   # ── Outline & Inverse ──
-  outline: "#767680"
-  outline-variant: "#C6C6D0"
+  outline: "#747686"
+  outline-variant: "#C4C5D7"
   scrim: "#000000"
-  inverse-surface: "#2F3036"
-  inverse-on-surface: "#F1F0F7"
-  inverse-primary: "#B6C4FF"
+  inverse-surface: "#2F3039"
+  inverse-on-surface: "#F1EFFB"
+  inverse-primary: "#B8C3FF"
   # ── Brand accents (not part of the MD3 ColorScheme) ──
   gold: "#DAA520"
   success: "#2E7D32"
@@ -328,7 +329,7 @@ brand wants to feel like the inside cover of a beloved hardcover Bible —
 restrained, slightly serious, never gamified. Color and motion are used
 sparingly so the user's attention stays on the reading content.
 
-**Atmosphere:** monastic quiet, periwinkle blue as the only assertive hue, warm
+**Atmosphere:** monastic quiet, the logo blue as the only assertive hue, warm
 near-white surfaces in Light and cool charcoal in Dark. Round shapes
 (corner-radius `md`+) dominate; sharp edges only appear when stacking flush
 rows inside a card.
@@ -354,17 +355,22 @@ The palette comes from `ui/theme/src/commonMain/.../color/Color.kt` (raw
 primitives) and `ColorScheme.kt` (the six MD3 `ColorScheme` instances:
 Light/Dark × Standard/Medium/High contrast). The native Android screens draw a
 copy of both in `android/designsystem/.../theme/color/`, so a palette change goes
-to both until the shared Compose UI leaves Android. The tokens above hold the
+to both until the shared Compose UI leaves Android. The website copies the same
+roles into `web/src/index.css`, and the Apple apps take only the accent color
+(`AccentColor`) from this palette. The tokens above hold the
 **Light + Standard contrast** values, which is the canonical reference. Dark
-and contrast variants are generated from the same brand seed and are
-maintained in lockstep — see the source files.
+and contrast variants are generated from the same seed (`SchemeFidelity`,
+contrast levels 0 / 0.5 / 1.0) and are maintained in lockstep — see the source
+files. Never hand-pick a role: regenerate the scheme. The tertiary roles are the
+exception: they still hold the values of the previous palette (seed `#4C5C92`)
+until a tertiary is chosen.
 
 **Roles in this product**
 
 | Role | Where it shows up |
 |:---|:---|
-| `primary` | Selected items, primary CTAs, today's accent bar, plan progress fill, the "Hoje" pill, the trending-up icon on the progress card |
-| `primary-container` / `on-primary-container` | Selected day row highlight, today's date box, container-style buttons |
+| `primary` | Selected items, primary CTAs, plan progress fill, the trending-up icon on the progress card |
+| `primary-container` / `on-primary-container` | Selected day row highlight with its accent bar and "Hoje" pill, today's date box, the reading plan hero, container-style buttons. Only `on-primary-container` is legible on it |
 | `secondary-container` / `on-secondary-container` | Segmented button selected state, navigation-bar selected indicator pill |
 | `tertiary` family | Reserved — not currently used in shipping screens |
 | `error` family | Destructive dialogs (delete plan, delete version) |

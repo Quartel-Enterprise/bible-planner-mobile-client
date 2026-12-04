@@ -92,10 +92,10 @@ internal fun BookTypeIcon(
         Icon(
             imageVector = if (book.isCompleted) Icons.Default.Check else Icons.AutoMirrored.Filled.MenuBook,
             contentDescription = null,
-            tint = if (book.isCompleted || book.progress > 0f) {
-                colorScheme.primary
-            } else {
-                colorScheme.onSurfaceVariant.copy(alpha = iconAlpha)
+            tint = when {
+                book.isCompleted && iconAlpha <= 0.4f -> colorScheme.onPrimaryContainer
+                book.isCompleted || book.progress > 0f -> colorScheme.primary
+                else -> colorScheme.onSurfaceVariant.copy(alpha = iconAlpha)
             },
             modifier = Modifier
                 .size(iconSize)
