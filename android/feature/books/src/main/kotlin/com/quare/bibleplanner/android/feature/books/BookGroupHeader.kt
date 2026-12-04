@@ -1,6 +1,5 @@
 package com.quare.bibleplanner.android.feature.books
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,7 +27,6 @@ internal fun BookGroupHeader(
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier
-            .fillMaxWidth()
             .padding(horizontal = 8.dp)
             .semantics { heading() }
             .sharedElementOf(
