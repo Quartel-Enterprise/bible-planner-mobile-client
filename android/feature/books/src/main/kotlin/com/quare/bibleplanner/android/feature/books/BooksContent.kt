@@ -171,10 +171,9 @@ private fun LazyGridScope.booksGridItems(
             span = { GridItemSpan(totalColumns) },
         ) {
             BookGroupHeader(
-                // Why: the gap after a title is the same in the list, whose rows sit a hair apart, and in the grid.
                 modifier = Modifier.padding(
-                    top = groupTopSpacing,
-                    bottom = if (state.layoutFormat == BookLayoutFormat.Grid) 0.dp else gridSpacing - segmentedListGap,
+                    top = groupTopSpacing + state.layoutFormat.toTitleSpacing(),
+                    bottom = state.layoutFormat.toTitleSpacing(),
                 ),
                 group = presentationGroup.group,
                 transitionScopes = transitionScopes,
@@ -223,4 +222,11 @@ private fun LazyGridScope.bookItems(
             )
         }
     }
+}
+
+// Why: the gaps around a title are the same in the list, whose rows sit a hair apart, and in the grid.
+private fun BookLayoutFormat.toTitleSpacing(): Dp = if (this == BookLayoutFormat.Grid) {
+    0.dp
+} else {
+    gridSpacing - segmentedListGap
 }

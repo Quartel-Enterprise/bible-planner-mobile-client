@@ -93,8 +93,8 @@ internal fun BookTypeIcon(
             tint = when {
                 book.isCompleted -> colorScheme.onSecondaryContainer
                 book.progress > 0f -> colorScheme.primary
-                else -> colorScheme.onSurfaceVariant
-            }.copy(alpha = iconAlpha),
+                else -> colorScheme.onSurfaceVariant.copy(alpha = iconAlpha)
+            },
             modifier = Modifier
                 .size(iconSize)
                 .sharedElementOf(
