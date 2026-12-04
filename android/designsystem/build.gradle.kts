@@ -12,6 +12,9 @@ dependencies {
     implementation(projects.core.verseAnnotations)
     implementation(libs.coil.compose)
     implementation(libs.kotlinx.datetime)
+    // Why: the screens read the hinge of a foldable to keep panes off it.
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.window)
 
     testImplementation(libs.kotlin.test.junit)
 }

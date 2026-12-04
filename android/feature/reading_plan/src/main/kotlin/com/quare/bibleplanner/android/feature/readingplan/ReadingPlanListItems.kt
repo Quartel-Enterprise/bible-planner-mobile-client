@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -45,6 +46,7 @@ internal fun LazyListScope.sidePanelItems(
     state: ReadingPlanUiState,
     shimmer: Shimmer?,
     itemWidth: Dp,
+    showsHeroActions: Boolean,
     onEvent: (ReadingPlanUiEvent) -> Unit,
 ) {
     val loadedState = state as? ReadingPlanUiState.Loaded
@@ -59,6 +61,7 @@ internal fun LazyListScope.sidePanelItems(
             ReadingPlanHeroCard(
                 modifier = sectionModifier,
                 planStatus = loadedState.planStatus,
+                showsActions = showsHeroActions,
                 onEvent = onEvent,
             )
         } else if (shimmer != null) {
@@ -91,10 +94,11 @@ internal fun LazyListScope.weekItems(
     shimmer: Shimmer?,
     itemWidth: Dp,
     transitionScopes: TransitionScopes?,
+    includesGroup: (WeekGroup) -> Boolean,
     onEvent: (ReadingPlanUiEvent) -> Unit,
 ) {
     if (loadedState == null) {
-        if (shimmer != null) {
+        if (shimmer != null && includesGroup(WeekGroup.Current)) {
             weekSkeletonItems(
                 shimmer = shimmer,
                 itemWidth = itemWidth,
@@ -103,7 +107,7 @@ internal fun LazyListScope.weekItems(
         return
     }
     items(
-        items = buildReadingPlanWeekItems(loadedState),
+        items = buildReadingPlanWeekItems(loadedState).filter { item -> includesGroup(item.toGroup()) },
         key = ::getReadingPlanItemKey,
     ) { item ->
         CenteredItemBox(
@@ -163,7 +167,7 @@ private fun LazyListScope.weekSkeletonItems(
     }
 }
 
-private fun LazyListScope.centeredItem(
+internal fun LazyListScope.centeredItem(
     key: Any,
     itemWidth: Dp,
     content: @Composable () -> Unit,
@@ -244,6 +248,12 @@ private fun ReadingPlanShowMoreButton(
             )
         }
     }
+}
+
+internal fun ReadingPlanListItem.toGroup(): WeekGroup = when (this) {
+    is ReadingPlanListItem.SectionHeader -> group
+    is ReadingPlanListItem.Week -> week.group
+    is ReadingPlanListItem.ShowMore -> group
 }
 
 private fun WeekGroup.toSectionRes(isBehind: Boolean): Int = when (this) {

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.DateRange
@@ -43,6 +44,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.avatar.ProfileAvatarImage
+import com.quare.bibleplanner.android.designsystem.fold.WindowFoldOrientation
+import com.quare.bibleplanner.android.designsystem.fold.rememberWindowFold
 import com.quare.bibleplanner.android.designsystem.layout.LocalHostedTabBarHeight
 import com.quare.bibleplanner.android.designsystem.layout.LocalHostedTabBarHeightOffset
 import com.quare.bibleplanner.android.designsystem.layout.LocalRevealHostedTabBar
@@ -74,8 +77,20 @@ internal fun MainContent(
     val barState = barScrollController.state
     val barHeightOffset = remember(barState) { { barState.heightOffset } }
     val revealBar = remember(barScrollController) { barScrollController::reveal }
+    val fold = rememberWindowFold()
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isWide = maxWidth > wideScreenWidth
+        /*
+         * Why: on a foldable standing like a laptop the upright half is for reading and the half lying flat for
+         * touching, so the destinations start below the hinge.
+         */
+        val railTopPadding = if (fold != null && fold.orientation == WindowFoldOrientation.HORIZONTAL &&
+            fold.isHalfOpened
+        ) {
+            with(density) { fold.bounds.bottom.toDp() }
+        } else {
+            0.dp
+        }
         // Why: a tab the bar was hidden on, or a rail that replaced it, would otherwise leave a new tab without it.
         LaunchedEffect(
             selectedTab,
@@ -91,6 +106,7 @@ internal fun MainContent(
             if (isWide) {
                 ExpressiveTheme {
                     MainNavigationRail(
+                        modifier = Modifier.padding(top = railTopPadding),
                         tabItems = tabItems,
                         selectedTab = selectedTab,
                         onEvent = onEvent,
@@ -165,11 +181,12 @@ private fun MainNavigationBar(
 
 @Composable
 private fun MainNavigationRail(
+    modifier: Modifier,
     tabItems: List<MainNavigationItemModel<MainNavRouteDestination>>,
     selectedTab: MainNavRouteDestination,
     onEvent: (MainScreenUiEvent) -> Unit,
 ) {
-    NavigationRail {
+    NavigationRail(modifier = modifier) {
         tabItems.forEach { tabItem ->
             NavigationRailItem(
                 modifier = Modifier.testTag(tabItem.presentationModel.testTag),

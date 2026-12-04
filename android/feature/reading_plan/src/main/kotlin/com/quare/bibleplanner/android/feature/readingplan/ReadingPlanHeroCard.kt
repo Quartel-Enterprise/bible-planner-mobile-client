@@ -51,6 +51,7 @@ private val heroButtonHeight = 56.dp
 @Composable
 internal fun ReadingPlanHeroCard(
     planStatus: PlanStatus,
+    showsActions: Boolean,
     onEvent: (ReadingPlanUiEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -62,12 +63,41 @@ internal fun ReadingPlanHeroCard(
 
         PlanMode.Behind -> BehindHeroCard(
             planStatus = planStatus,
+            showsActions = showsActions,
             onEvent = onEvent,
             modifier = modifier,
         )
 
         else -> StandardHeroCard(
             planStatus = planStatus,
+            showsActions = showsActions,
+            onEvent = onEvent,
+            modifier = modifier,
+        )
+    }
+}
+
+// Why: on a foldable standing like a laptop the buttons sit apart from the card, on the half that lies flat.
+@Composable
+internal fun ReadingPlanHeroActionsRow(
+    planStatus: PlanStatus,
+    onEvent: (ReadingPlanUiEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val next = planStatus.nextDay ?: return
+    when (planStatus.mode) {
+        PlanMode.Done -> Unit
+
+        PlanMode.Behind -> BehindHeroActionsColumn(
+            next = next,
+            today = planStatus.todayDay,
+            onEvent = onEvent,
+            modifier = modifier,
+        )
+
+        else -> StandardHeroActionsRow(
+            mode = planStatus.mode,
+            next = next,
             onEvent = onEvent,
             modifier = modifier,
         )
@@ -77,6 +107,7 @@ internal fun ReadingPlanHeroCard(
 @Composable
 private fun StandardHeroCard(
     planStatus: PlanStatus,
+    showsActions: Boolean,
     onEvent: (ReadingPlanUiEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -134,27 +165,43 @@ private fun StandardHeroCard(
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
             }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 14.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            HeroPrimaryButton(
-                modifier = Modifier.weight(1f),
-                text = stringResource(mode.toPrimaryRes()),
-                icon = Icons.AutoMirrored.Filled.ArrowForward,
-                onClick = { onEvent(next.toDayClick()) },
+        if (showsActions) {
+            StandardHeroActionsRow(
+                modifier = Modifier.padding(top = 14.dp),
+                mode = mode,
+                next = next,
+                onEvent = onEvent,
             )
-            HeroMarkButton(onClick = { onEvent(next.toReadClick()) })
         }
+    }
+}
+
+@Composable
+private fun StandardHeroActionsRow(
+    mode: PlanMode,
+    next: PlanDayRef,
+    onEvent: (ReadingPlanUiEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        HeroPrimaryButton(
+            modifier = Modifier.weight(1f),
+            text = stringResource(mode.toPrimaryRes()),
+            icon = Icons.AutoMirrored.Filled.ArrowForward,
+            onClick = { onEvent(next.toDayClick()) },
+        )
+        HeroMarkButton(onClick = { onEvent(next.toReadClick()) })
     }
 }
 
 @Composable
 private fun BehindHeroCard(
     planStatus: PlanStatus,
+    showsActions: Boolean,
     onEvent: (ReadingPlanUiEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -194,15 +241,32 @@ private fun BehindHeroCard(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSecondaryContainer,
         )
+        if (showsActions) {
+            BehindHeroActionsColumn(
+                modifier = Modifier.padding(top = 14.dp),
+                next = next,
+                today = planStatus.todayDay,
+                onEvent = onEvent,
+            )
+        }
+    }
+}
+
+@Composable
+private fun BehindHeroActionsColumn(
+    next: PlanDayRef,
+    today: PlanDayRef?,
+    onEvent: (ReadingPlanUiEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
         HeroPrimaryButton(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 14.dp),
+            modifier = Modifier.fillMaxWidth(),
             text = stringResource(R.string.reading_plan_hero_primary_resume),
             icon = Icons.Default.PlayArrow,
             onClick = { onEvent(next.toResumeReadingClick()) },
         )
-        planStatus.todayDay?.let { today ->
+        if (today != null) {
             TextButton(
                 modifier = Modifier.fillMaxWidth(),
                 onClick = { onEvent(ReadingPlanUiEvent.OnSkipToTodayClick) },
