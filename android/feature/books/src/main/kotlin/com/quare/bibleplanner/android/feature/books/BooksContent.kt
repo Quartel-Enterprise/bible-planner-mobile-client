@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.runtime.Composable
@@ -25,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.list.createSegmentedListItemShape
@@ -77,9 +77,9 @@ internal fun BooksContent(
         when (state) {
             BooksUiState.Loading -> Box(
                 modifier = bodyModifier.padding(bottom = bottomPadding),
-                contentAlignment = Alignment.Center,
+                contentAlignment = Alignment.TopCenter,
             ) {
-                CircularProgressIndicator()
+                BooksSkeleton()
             }
 
             is BooksUiState.Success -> BooksGrid(
@@ -145,6 +145,20 @@ private fun LazyGridScope.booksGridItems(
     onEvent: (BooksUiEvent) -> Unit,
 ) {
     if (!state.shouldShowTestamentToggle) {
+        val resultsCount = state.filteredBooks.size
+        item(
+            key = "results_header_item",
+            span = { GridItemSpan(totalColumns) },
+        ) {
+            if (resultsCount == 0) {
+                BooksEmptyContent()
+            } else {
+                BooksSectionTitleText(
+                    modifier = Modifier.padding(bottom = state.layoutFormat.toTitleSpacing()),
+                    text = pluralStringResource(R.plurals.books_results_count, resultsCount, resultsCount),
+                )
+            }
+        }
         bookItems(
             books = state.filteredBooks,
             state = state,
