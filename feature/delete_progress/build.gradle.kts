@@ -48,7 +48,6 @@ kotlin {
         }
 
         jvmTest.dependencies {
-            implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
 
             // In-memory Room database for the progress reset, on the bundled SQLite driver
