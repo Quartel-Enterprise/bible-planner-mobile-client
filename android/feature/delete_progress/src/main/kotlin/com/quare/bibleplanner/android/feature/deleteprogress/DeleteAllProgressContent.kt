@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DeleteSweep
@@ -18,6 +20,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -36,11 +41,18 @@ private val progressSpacing = 18.dp
 @Composable
 internal fun DeleteAllProgressContent(
     uiState: DeleteAllProgressUiState,
+    errorCount: Int,
     onEvent: (DeleteAllProgressUiEvent) -> Unit,
 ) {
     val isIdle = uiState == DeleteAllProgressUiState.Idle
-    // Why: a failed reset returns to Idle, where the user may confirm again.
-    val resolution = rememberAlertDialogResolution(isIdle)
+    /*
+     * Why: a failed reset returns to Idle, where the user may confirm again. One that fails within a frame never
+     * reports Loading, so the count of failures reopens the dialog too.
+     */
+    val resolution = rememberAlertDialogResolution(
+        isIdle,
+        errorCount,
+    )
     HideSceneDialogScrimEffect()
     AlertDialog(
         onDismissRequest = { resolution.resolve { onEvent(DeleteAllProgressUiEvent.OnCancel) } },
@@ -71,7 +83,7 @@ internal fun DeleteAllProgressContent(
         },
         text = {
             if (isIdle) {
-                ConsequencesColumn()
+                ConsequencesColumn(hasError = errorCount > 0)
             } else {
                 StatusColumn(isDeleted = uiState == DeleteAllProgressUiState.Success)
             }
@@ -97,11 +109,22 @@ internal fun DeleteAllProgressContent(
 }
 
 @Composable
-private fun ConsequencesColumn() {
+private fun ConsequencesColumn(hasError: Boolean) {
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(consequenceSpacing),
     ) {
+        // Why: first in the column, so a dialog that has to scroll still opens on the failure.
+        if (hasError) {
+            Text(
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                text = stringResource(R.string.delete_all_progress_error),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
         Text(
             text = stringResource(R.string.delete_all_progress_message),
             style = MaterialTheme.typography.bodyMedium,

@@ -1,5 +1,8 @@
 {
   "2.15.1": {
+    "android": [
+      "En \"Eliminar todo el progreso\", cuando no se puede eliminar, la ventana ahora avisa que algo salió mal en vez de solo volver a la confirmación."
+    ],
     "ios": [
       "Corregimos un problema que, en raras ocasiones, podía cerrar la app sola justo al abrirla, cuando la conexión a internet cambiaba en ese momento (por ejemplo, al cambiar entre Wi-Fi y datos móviles).",
       "Al abrir la app sin internet, las pantallas que dependen de la configuración de la app ya no se quedan cargando sin parar.",
