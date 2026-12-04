@@ -9,6 +9,6 @@ sealed interface LogoutUiState {
         val phase: LogoutPhase,
     ) : LogoutUiState
 
-    // Why: the flush pushes every synchronizer and stops at the first failure, so the UI can't name what is unsynced.
+    // Why: the flush fails on any synchronizer's error or on its timeout, so the UI can't name what is unsynced.
     data object PendingChangesError : LogoutUiState
 }

@@ -31,8 +31,8 @@ internal class FlushPendingChangesUseCaseTest {
 
     // ... tests call prepareScenario(...) then use `useCase` ...
 
-    private fun prepareScenario(push: PushPendingFavorites) {
-        useCase = FlushPendingChangesUseCase(pushPendingFavorites = push, flushTimeout = flushTimeout)
+    private fun prepareScenario(push: PushAllPending) {
+        useCase = FlushPendingChangesUseCase(pushAllPending = push, flushTimeout = flushTimeout)
     }
 }
 ```

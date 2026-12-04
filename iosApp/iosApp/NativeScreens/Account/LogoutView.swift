@@ -92,7 +92,7 @@ struct LogoutView: View {
                     model.send(LogoutUiEventOnCancel.shared)
                 }
             } message: {
-                Text(isPendingChangesError ? strings.text("logout_pending_changes_error_message") : strings.text("logout_message"))
+                Text(strings.text(isPendingChangesError ? "logout_pending_changes_error_message" : "logout_message"))
             }
             .environment(\.locale, localization.locale)
             .followingAppLanguage($localization)
