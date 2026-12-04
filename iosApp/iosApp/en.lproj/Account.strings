@@ -86,7 +86,7 @@
 "delete_all_progress_removes_chapters" = "Chapters you have read and your reading streak";
 "delete_all_progress_removes_plans" = "Plans in progress and completed ones";
 "delete_all_progress_keeps_account" = "Your account, subscription and preferences are kept";
-"delete_all_progress_keeps_preferences" = "Your preferences are kept";
+"delete_all_progress_keeps_preferences" = "Your subscription and preferences are kept";
 "delete_all_progress_deleting" = "Deleting your progress…";
 "delete_all_progress_deleted" = "Progress deleted";
 "delete_all_progress_cancel" = "Cancel";

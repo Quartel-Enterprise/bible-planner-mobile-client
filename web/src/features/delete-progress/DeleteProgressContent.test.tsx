@@ -38,7 +38,7 @@ describe('DeleteProgressContent', () => {
 
     const dialog = screen.getByRole('alertdialog', { name: 'Delete all progress?' })
     expect(dialog.textContent).toContain('This removes from this device:')
-    expect(dialog.textContent).toContain('Your preferences are kept')
+    expect(dialog.textContent).toContain('Your subscription and preferences are kept')
     expect(dialog.textContent).not.toContain('cloud')
     expect(dialog.textContent).not.toContain('account')
   })
