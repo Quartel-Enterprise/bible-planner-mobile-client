@@ -144,6 +144,12 @@ function ChaptersSection({
   const { bookDetails: strings } = useMessages()
   const headingId = useId()
   const [isAsking, setIsAsking] = useState(false)
+  // Why: reset while rendering, so a question the book's change closed doesn't open again once the book is complete.
+  const [wasComplete, setWasComplete] = useState(state.areAllChaptersRead)
+  if (wasComplete !== state.areAllChaptersRead) {
+    setWasComplete(state.areAllChaptersRead)
+    if (!state.areAllChaptersRead) setIsAsking(false)
+  }
   const isAskingShown = useDismissWhenCovered(isAsking && state.areAllChaptersRead, () => {
     setIsAsking(false)
   })
@@ -173,12 +179,18 @@ function ChaptersSection({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{strings.unmarkAllTitle}</AlertDialogTitle>
-            <AlertDialogDescription>{strings.unmarkAllMessage(state.totalChaptersCount, bookName)}</AlertDialogDescription>
+            <AlertDialogDescription>
+              {strings.unmarkAllMessage(state.totalChaptersCount, bookName || state.bookId)}
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{strings.unmarkAllCancel}</AlertDialogCancel>
             <AlertDialogAction
+              className="bg-destructive text-white hover:bg-destructive/90"
               onClick={() => {
+                // Why: the event toggles, so a second click during the exit animation would mark the chapters again.
+                if (!isAskingShown) return
+                setIsAsking(false)
                 events.handleToggleAllChapters()
               }}
             >

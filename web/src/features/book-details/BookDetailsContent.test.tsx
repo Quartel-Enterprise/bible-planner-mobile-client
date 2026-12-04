@@ -132,7 +132,13 @@ describe('BookDetailsContent', () => {
   })
 
   describe('unmarking every chapter', () => {
-    const allRead = { areAllChaptersRead: true, readChaptersCount: 4, progress: 1, readPercentage: 100 }
+    const allRead = {
+      chapters: [1, 2, 3, 4].map((number) => ({ number, isRead: true })),
+      areAllChaptersRead: true,
+      readChaptersCount: 4,
+      progress: 1,
+      readPercentage: 100,
+    }
 
     it('asks first, naming the book and its chapters', () => {
       const events = renderContent(aState(allRead))
@@ -177,6 +183,19 @@ describe('BookDetailsContent', () => {
       expect(screen.queryByRole('alertdialog')).toBeNull()
     })
 
+    it('does not ask again by itself once the book is complete again', () => {
+      const events = fakeEvents()
+      const content = (state: BookDetailsState) => (
+        <BookDetailsContent state={state} bookName="Ruth" groupTitle="History" synopsis="" events={events} />
+      )
+      const { rerender } = render(content(aState(allRead)))
+      fireEvent.click(screen.getByRole('button', { name: 'Mark All as Unread' }))
+      rerender(content(aState()))
+
+      rerender(content(aState(allRead)))
+
+      expect(screen.queryByRole('alertdialog')).toBeNull()
+    })
     it('names a book of one chapter in the singular', () => {
       renderContent(aState({ ...allRead, chapters: [{ number: 1, isRead: true }], totalChaptersCount: 1 }))
 
