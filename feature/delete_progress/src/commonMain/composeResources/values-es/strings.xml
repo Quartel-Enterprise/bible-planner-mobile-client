@@ -6,6 +6,7 @@
     <string name="delete_all_progress_keeps_account">Tu cuenta, suscripción y preferencias se mantienen</string>
     <string name="delete_all_progress_deleting">Eliminando tu progreso…</string>
     <string name="delete_all_progress_deleted">Progreso eliminado</string>
+    <string name="delete_all_progress_error">Algo salió mal. Inténtalo de nuevo.</string>
     <string name="cancel">Cancelar</string>
     <string name="delete">Eliminar</string>
 </resources>

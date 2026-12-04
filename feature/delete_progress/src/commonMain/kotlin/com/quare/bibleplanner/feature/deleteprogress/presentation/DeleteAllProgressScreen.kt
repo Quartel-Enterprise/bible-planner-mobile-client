@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DeleteSweep
@@ -24,6 +26,7 @@ import bibleplanner.feature.delete_progress.generated.resources.cancel
 import bibleplanner.feature.delete_progress.generated.resources.delete
 import bibleplanner.feature.delete_progress.generated.resources.delete_all_progress_deleted
 import bibleplanner.feature.delete_progress.generated.resources.delete_all_progress_deleting
+import bibleplanner.feature.delete_progress.generated.resources.delete_all_progress_error
 import bibleplanner.feature.delete_progress.generated.resources.delete_all_progress_keeps_account
 import bibleplanner.feature.delete_progress.generated.resources.delete_all_progress_message
 import bibleplanner.feature.delete_progress.generated.resources.delete_all_progress_removes_chapters
@@ -42,6 +45,7 @@ private val progressSpacing = 18.dp
 @Composable
 internal fun DeleteAllProgressScreen(
     uiState: DeleteAllProgressUiState,
+    hasError: Boolean,
     onEvent: (DeleteAllProgressUiEvent) -> Unit,
 ) {
     val isIdle = uiState == DeleteAllProgressUiState.Idle
@@ -77,7 +81,7 @@ internal fun DeleteAllProgressScreen(
         },
         text = {
             if (isIdle) {
-                DeleteAllProgressConsequencesColumn()
+                DeleteAllProgressConsequencesColumn(hasError = hasError)
             } else {
                 DeleteAllProgressStatusColumn(uiState = uiState)
             }
@@ -111,9 +115,11 @@ internal fun DeleteAllProgressScreen(
 }
 
 @Composable
-private fun DeleteAllProgressConsequencesColumn() {
+private fun DeleteAllProgressConsequencesColumn(hasError: Boolean) {
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(consequenceSpacing),
     ) {
         Text(
@@ -133,6 +139,13 @@ private fun DeleteAllProgressConsequencesColumn() {
             type = DialogConsequenceType.KEPT,
             text = stringResource(Res.string.delete_all_progress_keeps_account),
         )
+        if (hasError) {
+            Text(
+                text = stringResource(Res.string.delete_all_progress_error),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
     }
 }
 

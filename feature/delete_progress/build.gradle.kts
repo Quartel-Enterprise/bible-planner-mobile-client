@@ -6,6 +6,7 @@ plugins {
 kotlin {
     android {
         namespace = "com.quare.bibleplanner.feature.deleteprogress"
+        withHostTest {}
     }
 
     jvm()
@@ -40,6 +41,10 @@ kotlin {
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
+        }
+
+        commonTest.dependencies {
+            implementation(kotlin("test"))
         }
 
         jvmTest.dependencies {

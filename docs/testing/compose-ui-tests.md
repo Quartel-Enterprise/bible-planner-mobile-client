@@ -159,6 +159,7 @@ screen's main one:
 | Book details | `feature/book_details/.../presentation/BookDetailsUiTest.kt` |
 | Read | `feature/read/.../presentation/screen/ReadUiTest.kt` |
 | Profile (preferences and account) | `feature/profile/.../presentation/ProfileUiTest.kt` |
+| Delete all progress | `feature/delete_progress/.../presentation/DeleteAllProgressUiTest.kt` |
 | Annotations | `feature/verse/annotations/.../presentation/content/AnnotationsUiTest.kt` |
 | Release notes (top bar title and tabs) | `feature/release_notes/.../presentation/ReleaseNotesUiTest.kt` |
 | Top bar titles in a shared transition | `PaywallTopBarUiTest`, `BookDetailsTopBarUiTest`, `DayScreenTopBarUiTest` |
