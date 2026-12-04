@@ -1,9 +1,19 @@
 import { Check, Heart } from 'lucide-react'
-import { useId } from 'react'
+import { useId, useState } from 'react'
 
 import { LoadingState } from '@/components/LoadingState'
 import { SkeletonBlock } from '@/components/SkeletonBlock'
 import { ScreenHeader } from '@/components/ScreenHeader'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -11,6 +21,7 @@ import { Progress } from '@/components/ui/progress'
 import { useLocale, useMessages } from '@/i18n/I18nProvider'
 import { useOnce } from '@/lib/useOnce'
 import { cn } from '@/lib/utils'
+import { useDismissWhenCovered } from '@/navigation/screenVisibility'
 import type { BookChapter, BookDetailsEvents, BookDetailsState } from './model'
 
 interface Props {
@@ -116,9 +127,26 @@ function ChapterCell({ chapter, events }: { chapter: BookChapter; events: BookDe
   )
 }
 
-function ChaptersSection({ state, events }: { state: BookDetailsState; events: BookDetailsEvents }) {
+/*
+ * Why: marking every chapter as read is one click, but the way back loses what was read, chapter by chapter, so only
+ * unmarking asks first. The question closes if the book stops being complete meanwhile (a chapter unmarked on another
+ * device), since the button would then mark the chapters instead.
+ */
+function ChaptersSection({
+  state,
+  bookName,
+  events,
+}: {
+  state: BookDetailsState
+  bookName: string
+  events: BookDetailsEvents
+}) {
   const { bookDetails: strings } = useMessages()
   const headingId = useId()
+  const [isAsking, setIsAsking] = useState(false)
+  const isAskingShown = useDismissWhenCovered(isAsking && state.areAllChaptersRead, () => {
+    setIsAsking(false)
+  })
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-2">
       <div className="flex min-h-8 items-center justify-between gap-3">
@@ -129,7 +157,8 @@ function ChaptersSection({ state, events }: { state: BookDetailsState; events: B
           variant="link"
           className="h-8 px-0"
           onClick={() => {
-            events.handleToggleAllChapters()
+            if (state.areAllChaptersRead) setIsAsking(true)
+            else events.handleToggleAllChapters()
           }}
         >
           {state.areAllChaptersRead ? strings.markAllAsUnread : strings.markAllAsRead}
@@ -140,6 +169,24 @@ function ChaptersSection({ state, events }: { state: BookDetailsState; events: B
           <ChapterCell key={chapter.number} chapter={chapter} events={events} />
         ))}
       </Card>
+      <AlertDialog open={isAskingShown} onOpenChange={setIsAsking}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{strings.unmarkAllTitle}</AlertDialogTitle>
+            <AlertDialogDescription>{strings.unmarkAllMessage(state.totalChaptersCount, bookName)}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{strings.unmarkAllCancel}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                events.handleToggleAllChapters()
+              }}
+            >
+              {strings.unmarkAllConfirm}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   )
 }
@@ -190,7 +237,7 @@ export function BookDetailsContent({ state, bookName, groupTitle, synopsis, even
         <main className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6">
           <ProgressSection state={state} />
           <SynopsisSection state={state} groupTitle={groupTitle} synopsis={synopsis} events={events} />
-          <ChaptersSection state={state} events={events} />
+          <ChaptersSection state={state} bookName={bookName} events={events} />
         </main>
       ) : (
         <BookDetailsSkeleton />
