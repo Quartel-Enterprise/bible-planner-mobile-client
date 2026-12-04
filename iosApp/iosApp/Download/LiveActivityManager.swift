@@ -149,7 +149,7 @@ class LiveActivityManager {
         estimatedSecondsLeft: Double?
     ) -> BibleDownloadAttributes.ContentState {
         let text = LiveActivityText(localization: NativeLocalization.current())
-        let progressStr = formatProgress(progress)
+        let progressStr = formatProgress(progress, decimalSeparator: text.locale.decimalSeparator ?? ".")
         return BibleDownloadAttributes.ContentState(
             progress: progress,
             progressStr: progressStr,
@@ -160,11 +160,11 @@ class LiveActivityManager {
         )
     }
 
-    private func formatProgress(_ progress: Double) -> String {
+    private func formatProgress(_ progress: Double, decimalSeparator: String) -> String {
         let rounded = Int((progress * 10000).rounded())
         let intPart = rounded / 100
         let fracPart = rounded % 100
-        return fracPart == 0 ? "\(intPart)" : "\(intPart).\(String(format: "%02d", fracPart))"
+        return fracPart == 0 ? "\(intPart)" : "\(intPart)\(decimalSeparator)\(String(format: "%02d", fracPart))"
     }
 }
 
@@ -187,12 +187,8 @@ private struct LiveActivityText: LocalizedStringTable {
         }
     }
 
-    /// `progressStr` always has a dot; the label takes the language's decimal separator.
     func progress(_ progressStr: String) -> String {
-        format(
-            "live_activity_progress",
-            progressStr.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
-        )
+        format("live_activity_progress", progressStr)
     }
 
     func timeLeft(_ seconds: Double) -> String {

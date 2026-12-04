@@ -10,7 +10,7 @@ struct BibleDownloadAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
         /// Download progress from 0.0 to 1.0
         var progress: Double
-        /// Formatted string, e.g. "67" or "67.25"
+        /// Formatted string with the in-app language's decimal separator, e.g. "67" or "67.25"
         var progressStr: String
         var downloadState: BibleDownloadState
         /// Optional label shown on lock screen, e.g. "Est. 45s left"
