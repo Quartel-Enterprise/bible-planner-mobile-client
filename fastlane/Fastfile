@@ -56,7 +56,9 @@ TRUNCATION_SUFFIX = {
 }.freeze
 
 # Each version in the release notes JSON groups its notes into platform buckets:
-# every store gets the "common" notes plus the ones of its own platform.
+# every store gets the "common" notes plus the ones of its own platform. The
+# release workflow writes the version's entry from the fragments of
+# release-notes/unreleased/ before a lane reads it (docs/release-notes.md).
 RELEASE_NOTES_COMMON_BUCKET = "common".freeze
 
 # Used when the version has notes, but none for the store's platform: the App

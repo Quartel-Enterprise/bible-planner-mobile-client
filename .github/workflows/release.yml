@@ -3,9 +3,9 @@ name: release
 # Release pipeline — versions, builds and ships Bible Planner to the stores.
 #
 # Run it manually from the Actions tab:
-#   1. `plan` resolves the version — auto-inferred from the commits since the
-#      last release, or taken from the optional `version` input — and shows it
-#      in the run summary.
+#   1. `plan` resolves the version — taken from the release notes' fragments
+#      (release-notes/unreleased/, see docs/release-notes.md), or from the
+#      optional `version` input — and shows it in the run summary.
 #   2. The run pauses on the `Production` environment. Review the planned
 #      version in the summary, then approve to continue (or reject and start a
 #      new run with the `version` input to override).
@@ -14,12 +14,19 @@ name: release
 #      them alone. The App Store's are captured on a Mac and uploaded by hand
 #      (`fastlane ios upload_screenshots`, see docs/store-listing-screenshots.md):
 #      App Store Connect copies the previous version's onto the new one.
+#      The builds check out the commit `plan` read, so the code that ships is
+#      the code the version was resolved from. Each job that packs or reads the
+#      release notes first folds that commit's fragments into the bundled JSON
+#      files: the upload jobs check out `main` on their own, for a lane fixed
+#      there to reach a job run again, and the notes must be the same in all.
 #      Every stage that can fail on its own is a job of its own — build, upload,
 #      screenshot render, review submission — because "Re-run failed jobs"
 #      repeats whole jobs: what already landed is not built, rendered or
 #      uploaded a second time.
-#   4. `finalize` bumps the version on a release branch, opens and squash-merges
-#      the merge-back PR into main, and publishes the GitHub release. It runs
+#   4. `finalize` bumps the version on a release branch — with, for a stable
+#      version, its notes folded into the JSON files and the fragments it told
+#      removed — opens and squash-merges the merge-back PR into main, and
+#      publishes the GitHub release. It runs
 #      for the `all` platform selection only — the store release of both apps
 #      is what the tag and the version bump record.
 #
@@ -31,7 +38,8 @@ name: release
 # published with the pre-release flag. Apple rejects suffixed version strings,
 # so the iOS build keeps the plain X.Y.Z and is told apart by its build number.
 # `finalize` still runs, committing only the versionCode (the versionName in
-# version.xcconfig stays at the last stable until the real release).
+# version.xcconfig stays at the last stable until the real release, and the
+# fragments stay for it).
 #
 # Secrets live exclusively in the `Production` environment.
 
@@ -39,7 +47,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version X.Y.Z — leave blank to auto-infer from commits"
+        description: "Version X.Y.Z — leave blank to take it from the release notes' fragments"
         type: string
         required: false
       platforms:
@@ -90,6 +98,7 @@ jobs:
       version_code: ${{ steps.resolve.outputs.version_code }}
       branch: ${{ steps.resolve.outputs.branch }}
       prerelease: ${{ steps.resolve.outputs.prerelease }}
+      notes_ref: ${{ steps.resolve.outputs.notes_ref }}
     steps:
       # A single-platform pre-release would skip finalize, leaving its
       # versionCode uncommitted — the next run would reuse it and Google Play
@@ -119,16 +128,24 @@ jobs:
     runs-on: ubuntu-latest
     environment: Production
     steps:
+      # The commit `plan` read, not `main` as it is by now: the code that ships
+      # is the code its version and its notes were resolved from, whatever
+      # merged while the run waited for approval.
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          ref: main
+          ref: ${{ needs.plan.outputs.notes_ref }}
           fetch-depth: 1
 
       # Android takes the display version: Play accepts a suffixed versionName,
       # so beta builds carry X.Y.Z-beta-N (on stable runs it equals X.Y.Z).
       - name: Bump version
         run: ./scripts/bump-version.sh "${{ needs.plan.outputs.display_version }}" "${{ needs.plan.outputs.version_code }}"
+
+      # The notes of the commit `plan` read, as the version's entry of the JSON
+      # files the app bundles. See docs/release-notes.md.
+      - name: Fold the release notes
+        run: node scripts/release/release-notes.mjs collect "${{ needs.plan.outputs.display_version }}" --ref "${{ needs.plan.outputs.notes_ref }}"
 
       - name: Setup Gradle and Java
         uses: ./.github/actions/gradle
@@ -183,6 +200,11 @@ jobs:
 
       - name: Bump version
         run: ./scripts/bump-version.sh "${{ needs.plan.outputs.display_version }}" "${{ needs.plan.outputs.version_code }}"
+
+      # The notes of the commit `plan` read, as the version's entry of the JSON
+      # files the lane writes Play's "What's new" from. See docs/release-notes.md.
+      - name: Fold the release notes
+        run: node scripts/release/release-notes.mjs collect "${{ needs.plan.outputs.display_version }}" --ref "${{ needs.plan.outputs.notes_ref }}"
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -255,10 +277,13 @@ jobs:
           machine="$(sysctl -n machdep.cpu.brand_string), $(sysctl -n hw.ncpu) cores, $(( $(sysctl -n hw.memsize) / 1073741824 )) GB"
           echo "::notice title=iOS build runner::$machine"
 
+      # The commit `plan` read, not `main` as it is by now: the code that ships
+      # is the code its version and its notes were resolved from, whatever
+      # merged while the run waited for approval.
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          ref: main
+          ref: ${{ needs.plan.outputs.notes_ref }}
           fetch-depth: 1
 
       - name: Select the latest stable Xcode
@@ -268,6 +293,11 @@ jobs:
 
       - name: Bump version
         run: ./scripts/bump-version.sh "${{ needs.plan.outputs.version }}" "${{ needs.plan.outputs.version_code }}"
+
+      # The notes of the commit `plan` read, as the version's entry of the JSON
+      # files the app bundles. See docs/release-notes.md.
+      - name: Fold the release notes
+        run: node scripts/release/release-notes.mjs collect "${{ needs.plan.outputs.display_version }}" --ref "${{ needs.plan.outputs.notes_ref }}"
 
       - name: Setup Gradle and Java
         uses: ./.github/actions/gradle
@@ -429,6 +459,11 @@ jobs:
       - name: Bump version
         run: ./scripts/bump-version.sh "${{ needs.plan.outputs.version }}" "${{ needs.plan.outputs.version_code }}"
 
+      # The notes of the commit `plan` read, as the version's entry of the JSON
+      # files the lane writes the App Store's "What's New" from. See docs/release-notes.md.
+      - name: Fold the release notes
+        run: node scripts/release/release-notes.mjs collect "${{ needs.plan.outputs.display_version }}" --ref "${{ needs.plan.outputs.notes_ref }}"
+
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
@@ -500,8 +535,11 @@ jobs:
           fi
 
       # A pre-release commits only the versionCode it consumed: versionName in
-      # version.xcconfig stays at the last stable so the next run keeps
-      # resolving the upcoming version from the release notes JSON.
+      # version.xcconfig stays at the last stable and the fragments stay in
+      # release-notes/unreleased/, so the next run keeps resolving the upcoming
+      # version from them. A stable version also commits its notes, folded into
+      # the JSON files, and removes the fragments it told: the ones the commit
+      # `plan` read had, not the ones merged since (docs/release-notes.md).
       - name: Create release branch with version bump
         if: ${{ steps.published.outputs.done != 'true' }}
         run: |
@@ -514,6 +552,7 @@ jobs:
             git commit -am "chore: bump versionCode to ${{ needs.plan.outputs.version_code }} for ${{ needs.plan.outputs.display_version }}"
           else
             ./scripts/bump-version.sh "${{ needs.plan.outputs.version }}" "${{ needs.plan.outputs.version_code }}"
+            node scripts/release/release-notes.mjs collect "${{ needs.plan.outputs.version }}" --ref "${{ needs.plan.outputs.notes_ref }}" --remove
             git commit -am "chore: bump version to ${{ needs.plan.outputs.version }}"
           fi
           git push -u origin "${{ needs.plan.outputs.branch }}"
@@ -531,6 +570,7 @@ jobs:
         run: |
           python3 scripts/check_translations.py
           python3 scripts/check_release_notes.py
+          node scripts/release/release-notes.mjs check
           gh api --method POST "repos/${{ github.repository }}/check-runs" \
             -f name=check-translations \
             -f head_sha="$(git rev-parse HEAD)" \
@@ -591,7 +631,10 @@ jobs:
             flags+=(--prerelease)
           fi
           # The in-app release notes, one section per platform, go above
-          # GitHub's generated list of pull requests.
+          # GitHub's generated list of pull requests. Folded here for a
+          # pre-release, whose merge-back doesn't commit them; folding a stable
+          # version's again changes nothing.
+          node scripts/release/release-notes.mjs collect "${{ needs.plan.outputs.display_version }}" --ref "${{ needs.plan.outputs.notes_ref }}"
           notes="$(python3 scripts/github_release_notes.py "${{ needs.plan.outputs.display_version }}")"
           if [ -n "$notes" ]; then
             flags+=(--notes "$notes")

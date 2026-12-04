@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "fixed",
+      "platforms": [
+        "all"
+      ],
+      "text": {
+        "en": "When you sign out and what is still pending can't be synced, the warning now talks about your latest changes instead of saying it was only your favorites.",
+        "pt": "Ao sair da conta, quando não dá para sincronizar o que ainda falta, o aviso agora fala das suas últimas alterações em vez de dizer que eram só os favoritos.",
+        "es": "Al cerrar sesión, cuando no se puede sincronizar lo que aún falta, el aviso ahora habla de tus últimos cambios en vez de decir que eran solo tus favoritos."
+      }
+    }
+  ]
+}

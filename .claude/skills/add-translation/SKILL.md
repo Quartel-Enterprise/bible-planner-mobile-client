@@ -98,10 +98,16 @@ The release notes shown in the app and in the stores are JSON per language in
 `feature/release_notes/src/commonMain/composeResources/files/release_notes/`. Create
 `<language>.json` with every version, bucket and item of `en.json`, translated with the tone rules of
 the `release-notes-updater` skill, and add the language code to `LANGUAGES` in
-`scripts/check_release_notes.py`. Then:
+`scripts/check_release_notes.py`.
+
+The notes of the next version are not in those files yet: they wait as fragments in
+`release-notes/unreleased/` ([docs/release-notes.md](../../../docs/release-notes.md)). Add the
+language code to `LANGS` in `scripts/release/release-notes.mjs` and its text to every note of every
+fragment there. Then:
 
 ```bash
 python3 scripts/check_release_notes.py
+node scripts/release/release-notes.mjs check
 ```
 
 `fastlane/Fastfile` maps each release notes language to its store locales. Add the new language

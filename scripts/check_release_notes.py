@@ -8,7 +8,10 @@ Every file maps a plain X.Y.Z version to an object of platform buckets:
     {"2.9.0": {"common": ["..."], "ios": ["..."]}}
 
 The app shows `common` plus the bucket of the platform it runs on, and the store
-pipeline (fastlane/Fastfile) does the same for each store. This script guards:
+pipeline (fastlane/Fastfile) does the same for each store. A release writes the
+entry of its version from the fragments of release-notes/unreleased/
+(scripts/release/release-notes.mjs, docs/release-notes.md), so nobody edits these
+files by hand; this script guards what the releases wrote:
 
 - only the known buckets are used, each a non-empty list of non-empty strings;
 - no version is left without any note;
@@ -26,7 +29,7 @@ from pathlib import Path
 RELEASE_NOTES_DIR = Path('feature/release_notes/src/commonMain/composeResources/files/release_notes')
 LANGUAGES = ('en', 'pt', 'es')
 REFERENCE_LANGUAGE = 'en'
-BUCKETS = ('common', 'android', 'ios', 'desktop')
+BUCKETS = ('common', 'android', 'ios', 'desktop', 'web')
 VERSION_PATTERN = re.compile(r'^\d+\.\d+\.\d+$')
 
 

@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "fixed",
+      "platforms": [
+        "ios"
+      ],
+      "text": {
+        "en": "The Bible download progress on the Lock Screen and in the Dynamic Island now shows in the app's language instead of always in English.",
+        "pt": "O acompanhamento do download da Bíblia na tela de bloqueio e na Dynamic Island agora aparece no idioma do app, em vez de sempre em inglês.",
+        "es": "El progreso de la descarga de la Biblia en la pantalla de bloqueo y en la Dynamic Island ahora aparece en el idioma de la app, en vez de siempre en inglés."
+      }
+    }
+  ]
+}

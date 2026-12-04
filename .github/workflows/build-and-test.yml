@@ -14,6 +14,8 @@ on:
       - '.claude/**'
       - 'store_listings/**'
       - 'fastlane/**'
+      # The fragments of the next version's notes: the translations workflow checks them
+      - 'release-notes/**'
   push:
     branches:
       - main
@@ -23,6 +25,8 @@ on:
       - '.claude/**'
       - 'store_listings/**'
       - 'fastlane/**'
+      # The fragments of the next version's notes: the translations workflow checks them
+      - 'release-notes/**'
 
 permissions:
   contents: read

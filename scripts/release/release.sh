@@ -40,7 +40,7 @@ esac
 echo
 
 # --- version --------------------------------------------------------------
-echo "Version name (X.Y.Z). Leave blank to auto-infer from commits."
+echo "Version name (X.Y.Z). Leave blank to take it from the release notes' fragments."
 if [ "$prerelease" = "true" ]; then
   echo "The beta number is appended automatically (e.g. 2.4.0-beta-1)."
 fi
@@ -108,7 +108,7 @@ fi
 # --- summary & confirm ----------------------------------------------------
 echo "Review:"
 echo "  release type             : $([ "$prerelease" = "true" ] && echo "pre-release (beta)" || echo "production")"
-echo "  version                  : ${version:-(auto-infer)}"
+echo "  version                  : ${version:-(from the release notes)}"
 echo "  platforms                : $platforms"
 echo "  track                    : $track"
 echo "  complete_android_release : $complete_android"

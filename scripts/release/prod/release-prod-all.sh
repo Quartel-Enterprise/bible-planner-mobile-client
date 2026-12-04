@@ -3,7 +3,7 @@
 # Trigger the Bible Planner release workflow for a full production release
 # on every platform — no prompts, no menu.
 #
-# Version is auto-inferred from commits. Android rolls out to production,
+# Version is taken from the release notes' fragments. Android rolls out to production,
 # and iOS is submitted for App Store review.
 #
 # Requires the GitHub CLI (gh), installed and authenticated:

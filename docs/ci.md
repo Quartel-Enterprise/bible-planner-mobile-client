@@ -165,7 +165,7 @@ Claude reviews pull requests at three points:
   `review-conventions` skill, which checks the change against the docs under `docs/`, the
   product invariants listed in the skill, and the pull request description written before the
   review. Findings stop the skill until the author fixes them or chooses to go on. It is skipped
-  when the author asks, and when the branch only changes docs, release notes, the version, the
+  when the author asks, and when the branch only changes docs, release notes (fragments included), the version, the
   version catalog or store metadata. This runs on the author's Claude subscription.
 - **On GitHub, when it opens**, `ai-review` runs the same `/code-review high`, on Opus, with
   `--fix`: a second opinion on the code the author pushed, which applies its findings and pushes
@@ -667,6 +667,16 @@ root. The app never changes the URL, so it needs no rewrite of other paths to `i
 is named `react` like `web.yml`'s, since the Gradle cache is keyed by the job id: it restores that
 job's entry on `main`, which holds the same js targets, and reads `GRADLE_CACHE_READ_ONLY` so it
 never writes over it.
+
+## Release notes check
+
+The `check-translations` job of the `translations` workflow, a required check with no `paths`
+filter, also checks the release notes: `scripts/check_release_notes.py` on the bundled JSON files,
+`node scripts/release/release-notes.mjs check` on the fragments pull requests leave in
+`release-notes/unreleased/` (and on a version added by hand to the bundled files), and the script's tests
+(`node --test scripts/release/release-notes.test.mjs`), which also hold `release.yml` to folding
+the fragments in every job that packs or reads the notes. Node comes with the runner image, and
+the script has no dependencies. See [release-notes.md](release-notes.md).
 
 ## Adding a workflow
 

@@ -29,7 +29,7 @@ final class BibleDownloadLiveActivity: IosDownloadLiveActivity {
             versionId: versionId,
             versionName: versionName,
             progress: progress,
-            estimatedTimeLabel: estimatedTimeLabel(progress: progress, runStart: runStart)
+            estimatedSecondsLeft: estimatedSecondsLeft(progress: progress, runStart: runStart)
         )
     }
 
@@ -104,13 +104,12 @@ final class BibleDownloadLiveActivity: IosDownloadLiveActivity {
         lock.unlock()
     }
 
-    private func estimatedTimeLabel(progress: Double, runStart: (time: Date, progress: Double)) -> String? {
+    private func estimatedSecondsLeft(progress: Double, runStart: (time: Date, progress: Double)) -> Double? {
         let done = progress - runStart.progress
         guard done > 0.01 else { return nil }
         let rate = done / Date().timeIntervalSince(runStart.time)
         guard rate > 0 else { return nil }
-        let remaining = (1.0 - progress) / rate
-        return remaining < 60 ? "Est. \(Int(remaining))s left" : "Est. \(Int(remaining / 60))m left"
+        return (1.0 - progress) / rate
     }
 }
 

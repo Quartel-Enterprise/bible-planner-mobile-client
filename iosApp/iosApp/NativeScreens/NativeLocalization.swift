@@ -10,6 +10,8 @@ struct NativeLocalization: Equatable {
     private let bundle: Bundle
 
     private static var bundlesByLanguage: [String: Bundle] = [:]
+    /// The download's Live Activity resolves its text off the main thread.
+    private static let bundlesLock = NSLock()
 
     /// The first of `AppleLanguages`, which the app language screen sets.
     static func currentLanguageTag() -> String {
@@ -30,6 +32,8 @@ struct NativeLocalization: Equatable {
     }
 
     private static func resolveBundle(for languageTag: String) -> Bundle {
+        bundlesLock.lock()
+        defer { bundlesLock.unlock() }
         if let cached = bundlesByLanguage[languageTag] { return cached }
         let folder = appLanguageFolder(for: languageTag)
         let resolved = Bundle.main.path(forResource: folder, ofType: "lproj").flatMap(Bundle.init(path:)) ?? Bundle.main

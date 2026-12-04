@@ -7,8 +7,9 @@ This document explains how Bible Planner is released to the **Google Play Store*
 ## Overview
 
 A release is a single manual action: you run the **release** workflow from the GitHub Actions
-tab. The pipeline resolves the version, pauses for your approval, builds and uploads the mobile
-apps, and then tags the release and merges the version bump back into `main`.
+tab. The pipeline resolves the version from the [release notes](release-notes.md) the pull requests
+left, pauses for your approval, builds and uploads the mobile apps with those notes, and then tags
+the release and merges the version bump back into `main`.
 
 Nothing is created or published before you approve the run, and all credentials live in the
 `Production` GitHub Environment — only jobs that pass the approval gate can read them.
@@ -30,22 +31,22 @@ flowchart TD
     V -.->|never blocks| E3
     D2 --> F[finalize]
     E3 --> F
-    F --> F1[Create release/X.Y.Z branch + version bump]
+    F --> F1[Create release/X.Y.Z branch + version bump<br/>stable: folded notes, fragments removed]
     F1 --> F2[Open + squash-merge the merge-back PR into main]
     F2 --> F3([Publish GitHub Release X.Y.Z])
 ```
 
 | Job | Runner | Gated | What it does |
 |-----|--------|-------|--------------|
-| `plan` | ubuntu | no | Resolves the version and shows it in the run summary |
-| `android-build` | ubuntu | yes | Builds the signed AAB and saves it as a build artifact |
-| `android-upload` | ubuntu | yes | Uploads the AAB to Google Play |
+| `plan` | ubuntu | no | Resolves the version from the release notes' fragments, records the commit it read them from, and shows the version in the run summary |
+| `android-build` | ubuntu | yes | Checks out the commit `plan` read, folds the release notes, builds the signed AAB and saves it as a build artifact |
+| `android-upload` | ubuntu | yes | Folds the release notes and uploads the AAB to Google Play with its "What's new" |
 | `android-screenshots` | ubuntu | yes | Calls the `store screenshots` workflow: one job renders the Play screenshots, then one job per locale uploads them |
-| `ios-build` | macOS | yes | Builds the signed IPA and saves it as a build artifact |
+| `ios-build` | macOS | yes | Checks out the commit `plan` read, folds the release notes, builds the signed IPA and saves it as a build artifact |
 | `ios-upload` | macOS | yes | Uploads the IPA to App Store Connect — the binary only |
 | `ios-prepare-version` | ubuntu | yes | Creates the editable App Store version next to `ios-build`, so App Store Connect has copied the previous version's screenshots into it long before `ios-submit`. Non-blocking |
-| `ios-submit` | macOS | yes | Updates the App Store listing and submits the uploaded build for review |
-| `finalize` | ubuntu | no | Branch + version bump, merge-back PR, GitHub Release |
+| `ios-submit` | macOS | yes | Folds the release notes, updates the App Store listing and submits the uploaded build for review |
+| `finalize` | ubuntu | no | Branch + version bump (for a stable version, with the folded notes and without the fragments it told), merge-back PR, GitHub Release |
 
 ## Retrying a failed run
 
@@ -72,6 +73,10 @@ The jobs that depend on the retried one run again after it. Three of them are bu
 - `finalize` does nothing once the GitHub release is published, so a retry that comes after the
   release was tagged — a retried review submission, say — does not try to tag it a second time.
 
+A retried `android-build` or `ios-build` builds the commit `plan` read again, not `main` as it
+is by then: a build that failed for something in the code needs the fix merged and a new run. The
+other jobs check out `main`, so a lane fixed there (`fastlane/Fastfile`) reaches the retry.
+
 The signed binaries are kept as artifacts for one day and the screenshots for seven, so a retry has
 to happen within that window. After it, start a new run.
 
@@ -81,8 +86,10 @@ are the exception to everything above: they never hold a release, see
 
 ## Triggering a release
 
-1. Make sure the in-app release notes JSON has an entry for the upcoming version
-   (see [Release notes](#release-notes-whats-new)).
+1. Nothing to prepare for the notes: every pull request with a change people notice left its
+   fragment in `release-notes/unreleased/` (see [Release notes](#release-notes-whats-new)).
+   `./scripts/suggest-version.sh` prints the version they lead to. What merges after `plan` ran
+   waits for the next version, code and note alike: the builds check out the commit `plan` read.
 2. Open **GitHub → Actions → release → Run workflow**.
 3. Fill in the inputs (all optional):
    - **version** — leave blank to auto-resolve, or type an explicit `X.Y.Z`.
@@ -111,7 +118,7 @@ for a pre-release beta with no prompts, run `./scripts/release/release-beta.sh`.
 ### Example — full production release of 1.14.0
 
 ```text
-version:                  (blank — auto-resolved to 1.14.0 from the release notes JSON)
+version:                  (blank — auto-resolved to 1.14.0 from the release notes' fragments)
 platforms:                all
 track:                    production
 complete_android_release: true
@@ -151,7 +158,9 @@ The beta number `N` is computed automatically from the existing
 `2.4.0-beta-*` tags. The `beta-N` suffix appears on the Android `versionName`, the tag and the
 GitHub Release — Apple rejects suffixed version strings, so the iOS build keeps the plain
 `X.Y.Z` and is distinguished in TestFlight by its build number (the `versionCode`). The store
-"What's New" still comes from the plain `X.Y.Z` entry in the release notes JSON.
+"What's New" still comes from the plain `X.Y.Z` entry of the release notes, which a beta's jobs
+fold from the fragments without committing it: the fragments stay in `main` until the stable
+version.
 
 ## How the version is resolved
 
@@ -162,22 +171,35 @@ the version in this order:
 flowchart TD
     A([Resolve version]) --> B{version input<br/>provided?}
     B -->|yes| C[Use the input]
-    B -->|no| D{Release notes JSON<br/>ahead of the released version?}
-    D -->|yes| E[Use the JSON's highest version key]
-    D -->|no| F[Infer from commits since the last release:<br/>any feature or feat commit gives a minor bump<br/>otherwise a patch bump]
+    B -->|no| D{A new or improved note among<br/>the fragments of release-notes/unreleased?}
+    D -->|yes| E[Minor bump of versionName in version.xcconfig]
+    D -->|no: only fixed notes, or no fragment| F[Patch bump of versionName in version.xcconfig]
 ```
 
 - The **`versionCode`** (Android) / **`CURRENT_PROJECT_VERSION`** (iOS) is always the current
   value **+ 1** — including for pre-releases, which is why each beta merges a versionCode-only
   bump back into `main`.
-- The release notes JSON is the preferred source: its newest key is the version the team has
-  been accumulating notes for, so the version and the "What's New" come from the same place.
+- The version comes from the notes, so the number and the "What's New" tell the same story:
+  `versionName` in `version.xcconfig` is the last stable version, the fragments are what changed
+  since it, and `betaOnly` notes don't count. See
+  [The version a release gets](release-notes.md#the-version-a-release-gets).
+- A major version is typed in the `version` input. The commits' prefixes are no longer read: a
+  release with no fragment at all is a patch.
+- `plan` also records the commit it read (`notes_ref`). The builds check it out and every later
+  job folds its fragments, wherever `main` is by then.
 - For a pre-release, the resolved `X.Y.Z` additionally gets a `-beta-N` suffix, where `N` is
   one past the highest existing `X.Y.Z-beta-*` tag.
 
 ## Release notes ("What's New")
 
-Release notes live in three JSON files, keyed by version and grouped into platform buckets:
+Release notes are written by the pull requests, one **fragment** each in
+`release-notes/unreleased/`, with a note's kind (`new`, `improved`, `fixed`), platforms and text in
+`en`, `pt` and `es`. [release-notes.md](release-notes.md) has the format, which changes get one and
+how a note is written; the `release-notes-updater` skill writes them, and the `translations`
+workflow checks them (`node scripts/release/release-notes.mjs check`).
+
+The apps, the stores and the GitHub release read three JSON files, keyed by version and grouped
+into platform buckets:
 
 ```
 feature/release_notes/src/commonMain/composeResources/files/release_notes/{en,pt,es}.json
@@ -199,15 +221,29 @@ feature/release_notes/src/commonMain/composeResources/files/release_notes/{en,pt
 }
 ```
 
-The buckets are `common`, `android`, `ios` and `desktop` (the Mac app), all optional. Every platform shows
-`common` followed by its own bucket, so a platform-specific note never reaches users who can't see
-the change. In the app's release notes screen, a version with nothing for the current platform is
-hidden.
+The buckets are `common`, `android`, `ios`, `desktop` (the Mac app) and `web`, all optional. Every
+platform shows `common` followed by its own bucket, so a platform-specific note never reaches users
+who can't see the change. In the app's release notes screen, a version with nothing for the current
+platform is hidden.
 
-Keep them updated during the development cycle with the `release-notes-updater` skill.
+Nobody edits those files for a new version. The release **folds** the fragments into them
+(`node scripts/release/release-notes.mjs collect <version> --ref <commit>`), under the version's
+plain `X.Y.Z` key, new notes first and fixes last:
+
+- Every job that packs or reads the files folds first, in its own checkout: `android-build` and
+  `ios-build` (the apps bundle them), `android-upload` and `ios-submit` (the stores' text) and
+  `finalize` (the GitHub release). They all fold the fragments of the commit `plan` read, and the
+  two builds check that commit out, so a pull request merged while the run waits for approval is
+  in neither the build nor its notes; a test of the script fails when a job reads the notes without
+  folding. The upload jobs and `finalize` check out `main`.
+- A **stable** version leaves out the `betaOnly` notes. Its merge-back commits the folded files and
+  removes from `release-notes/unreleased/` the fragments that commit had.
+- A **pre-release** folds every note, and commits nothing of it: the fragments stay for the next
+  beta and for the stable version.
+
 [`scripts/check_release_notes.py`](../scripts/check_release_notes.py) runs in the `translations`
-workflow and fails the PR when a bucket is unknown or empty, or when the three languages disagree
-on versions, buckets or number of notes.
+workflow and fails the PR when a bucket of the JSON files is unknown or empty, or when the three
+languages disagree on versions, buckets or number of notes.
 
 At release time the pipeline reads the entry for the version being shipped:
 
@@ -219,8 +255,9 @@ At release time the pipeline reads the entry for the version being shipped:
   ([`scripts/github_release_notes.py`](../scripts/github_release_notes.py)), above GitHub's
   generated list of pull requests.
 
-If no JSON entry exists for the version, the build still ships — the store "What's New" is just
-left unchanged. If the entry exists but has nothing for a store's platform, that store gets a
+If there is no fragment, and so no JSON entry for the version, the build still ships — the store
+"What's New" is just left unchanged, and `ios-submit` leaves the build unsubmitted, since the App
+Store refuses a review without one. If the entry exists but has nothing for a store's platform, that store gets a
 generic "Bug fixes and performance improvements" instead, so the iOS submission for review isn't
 held back by a release whose notes are all for other platforms.
 
@@ -295,15 +332,16 @@ the `version` input set.
 Once the store uploads succeed, `finalize`:
 
 1. Creates the `release/X.Y.Z` branch with the version bump commit (Android, iOS and macOS —
-   see [`scripts/bump-version.sh`](../scripts/bump-version.sh)).
+   see [`scripts/bump-version.sh`](../scripts/bump-version.sh)). The same commit carries the
+   version's notes, folded into the JSON files, and removes the fragments it told.
 2. Opens a `chore: merge back X.Y.Z into main` pull request and squash-merges it into `main`. A pull
    request opened with `GITHUB_TOKEN` starts no workflow, so it reports the two checks `main`'s
-   ruleset requires itself: `check-translations` after running the translation scripts, and
+   ruleset requires itself: `check-translations` after running the translation and release notes scripts, and
    `duplication`, running the copied-code check only when the bump commit touches what it scans.
 3. Publishes a **GitHub Release** `X.Y.Z` with auto-generated notes.
 
 For a pre-release the branch is `release/X.Y.Z-beta-N`, the bump commit only advances the
-`versionCode`, and the GitHub Release `X.Y.Z-beta-N` carries the **pre-release** badge. Pre-releases are never marked "Latest", so anything that consumes the latest
+`versionCode` (the fragments and the JSON files stay as they are), and the GitHub Release `X.Y.Z-beta-N` carries the **pre-release** badge. Pre-releases are never marked "Latest", so anything that consumes the latest
 release (like `scripts/install-latest-release-android.sh`) keeps seeing the last stable.
 
 ## If a store rejects the build
