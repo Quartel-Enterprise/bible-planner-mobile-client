@@ -1,7 +1,8 @@
-import { ChevronDown, ChevronUp, CircleCheck } from 'lucide-react'
+import { Check, ChevronDown, ChevronUp } from 'lucide-react'
 import { useId } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Progress } from '@/components/ui/progress'
 import { useMessages } from '@/i18n/I18nProvider'
@@ -24,50 +25,59 @@ function WeekItem({ week, group, flashTargetGlobalIndex, bookNames, events }: We
   const { readingPlan: strings } = useMessages()
   const isCurrent = group === 'current'
   return (
-    <li id={weekElementId(week.number)} className="scroll-mt-[calc(var(--header-height,4rem)+1rem)] rounded-xl border bg-card text-card-foreground">
-      <Collapsible
-        open={week.isExpanded}
-        onOpenChange={() => {
-          events.handleWeekExpandClick(week.number)
-        }}
-      >
-        <CollapsibleTrigger className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-          {group === 'completed' && <CircleCheck aria-hidden className="size-6 shrink-0 text-primary" />}
-          <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className={cn('font-semibold', !isCurrent && 'text-muted-foreground')}>
-              {strings.weekNumber(week.number)}
-            </span>
-            <span className="flex items-center gap-3 text-sm text-muted-foreground">
-              {strings.weekProgressSummary(week.readDaysCount, week.totalDays)}
+    <li id={weekElementId(week.number)} className="scroll-mt-[calc(var(--header-height,4rem)+1rem)]">
+      <Card className="gap-0 overflow-hidden py-0">
+        <Collapsible
+          open={week.isExpanded}
+          onOpenChange={() => {
+            events.handleWeekExpandClick(week.number)
+          }}
+        >
+          <CollapsibleTrigger className="flex min-h-[52px] w-full items-center gap-3 px-4 py-2 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset">
+            {group === 'completed' && (
+              <span
+                aria-hidden
+                className="flex size-[18px] shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
+              >
+                <Check className="size-3" strokeWidth={3} />
+              </span>
+            )}
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className={cn('text-sm leading-5', isCurrent ? 'font-semibold' : 'font-medium')}>
+                {strings.weekNumber(week.number)}
+              </span>
+              <span className="text-[13px] leading-[18px] text-muted-foreground">
+                {strings.weekProgressSummary(week.readDaysCount, week.totalDays)}
+              </span>
               {isCurrent && (
                 <Progress
-                  className="max-w-40"
+                  className="mt-2 h-1"
                   aria-hidden
                   value={(week.readDaysCount / Math.max(week.totalDays, 1)) * 100}
                 />
               )}
             </span>
-          </span>
-          <ChevronDown
-            aria-hidden
-            className={cn('size-5 shrink-0 text-muted-foreground transition-transform', week.isExpanded && 'rotate-180')}
-          />
-        </CollapsibleTrigger>
-        <CollapsibleContent>
-          <ul className="flex flex-col gap-1 px-1 pb-2">
-            {week.days.map((day) => (
-              <DayRow
-                key={day.globalIndex}
-                weekNumber={week.number}
-                day={day}
-                isFlashing={flashTargetGlobalIndex !== 0 && day.globalIndex === flashTargetGlobalIndex}
-                bookNames={bookNames}
-                events={events}
-              />
-            ))}
-          </ul>
-        </CollapsibleContent>
-      </Collapsible>
+            <ChevronDown
+              aria-hidden
+              className={cn('size-4 shrink-0 text-muted-foreground transition-transform', week.isExpanded && 'rotate-180')}
+            />
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <ul>
+              {week.days.map((day) => (
+                <DayRow
+                  key={day.globalIndex}
+                  weekNumber={week.number}
+                  day={day}
+                  isFlashing={flashTargetGlobalIndex !== 0 && day.globalIndex === flashTargetGlobalIndex}
+                  bookNames={bookNames}
+                  events={events}
+                />
+              ))}
+            </ul>
+          </CollapsibleContent>
+        </Collapsible>
+      </Card>
     </li>
   )
 }
@@ -97,11 +107,17 @@ function SectionBlock({ section, isBehind, flashTargetGlobalIndex, bookNames, ev
   const listId = useId()
   const totalWeeks = section.totalWeeks
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-2">
-      <h2 id={titleId} className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+    <section aria-labelledby={titleId} className="flex flex-col gap-3">
+      <h2
+        id={titleId}
+        className={cn(
+          'mt-1 text-xs font-medium tracking-wider uppercase',
+          section.group !== 'current' && 'text-muted-foreground',
+        )}
+      >
         {sectionTitle(section.group, isBehind, strings)}
       </h2>
-      <ul id={listId} className="flex flex-col gap-2">
+      <ul id={listId} className="flex flex-col gap-3">
         {section.weeks.map((week) => (
           <WeekItem
             key={week.number}
@@ -116,7 +132,8 @@ function SectionBlock({ section, isBehind, flashTargetGlobalIndex, bookNames, ev
       {totalWeeks != null && (
         <Button
           variant="ghost"
-          className="self-start"
+          size="sm"
+          className="self-center"
           aria-expanded={section.isExpanded}
           aria-controls={listId}
           onClick={() => {
@@ -124,8 +141,8 @@ function SectionBlock({ section, isBehind, flashTargetGlobalIndex, bookNames, ev
             else events.handleToggleUpcomingExpanded()
           }}
         >
-          {section.isExpanded ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}
           {section.isExpanded ? strings.seeLess : strings.seeMoreWeeks(Math.max(totalWeeks - section.weeks.length, 0))}
+          {section.isExpanded ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}
         </Button>
       )}
     </section>
@@ -135,7 +152,7 @@ function SectionBlock({ section, isBehind, flashTargetGlobalIndex, bookNames, ev
 /** The plan's weeks in their groups (this week, up next, completed), each group collapsed to a few weeks. */
 export function WeekSections({ sections, ...rest }: Props) {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       {sections.map((section) => (
         <SectionBlock key={section.group} section={section} {...rest} />
       ))}
