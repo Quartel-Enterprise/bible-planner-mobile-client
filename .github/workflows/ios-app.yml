@@ -151,21 +151,23 @@ jobs:
       # dSYMs" build phase looks for Firebase's run script (${BUILD_DIR%/Build/*}/SourcePackages):
       # -clonedSourcePackagesDirPath would move them out of its reach and fail the build. As with ~/.konan,
       # only main saves them, and only this job, so a pull request never stores a copy of its own.
+      # The key names the repository: the cached folder holds absolute paths into the workspace, which a
+      # rename moves, and a build that restores the old ones finds no XCFramework.
       - name: Cache the Swift packages
         if: github.ref == 'refs/heads/main'
         uses: actions/cache@v6
         with:
           path: iosApp/build/DerivedData/SourcePackages
-          key: spm-${{ runner.os }}-${{ hashFiles('iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
-          restore-keys: spm-${{ runner.os }}-
+          key: spm-${{ runner.os }}-${{ github.event.repository.name }}-${{ hashFiles('iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-${{ github.event.repository.name }}-
 
       - name: Restore the Swift packages
         if: github.ref != 'refs/heads/main'
         uses: actions/cache/restore@v6
         with:
           path: iosApp/build/DerivedData/SourcePackages
-          key: spm-${{ runner.os }}-${{ hashFiles('iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
-          restore-keys: spm-${{ runner.os }}-
+          key: spm-${{ runner.os }}-${{ github.event.repository.name }}-${{ hashFiles('iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-${{ github.event.repository.name }}-
 
       # No shared scheme is committed: xcodebuild creates the iosAppStoreScreenshots one from the target, as it
       # does the iosApp one for fastlane's build in release.yml. Building it for testing builds the app, with the
@@ -236,8 +238,8 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: iosApp/build/DerivedData/SourcePackages
-          key: spm-${{ runner.os }}-${{ hashFiles('iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
-          restore-keys: spm-${{ runner.os }}-
+          key: spm-${{ runner.os }}-${{ github.event.repository.name }}-${{ hashFiles('iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-${{ github.event.repository.name }}-
 
       - name: Compile every module for macOS
         run: ./gradlew compileKotlinMacosArm64 :shared:compileTestKotlinMacosArm64

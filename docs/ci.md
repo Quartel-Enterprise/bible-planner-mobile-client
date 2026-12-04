@@ -536,7 +536,8 @@ would merge and only fail the next release.
   ads), which no CI step reads.
 - **Swift packages.** `-derivedDataPath iosApp/build/DerivedData` puts the packages in
   `iosApp/build/DerivedData/SourcePackages`, where the `Upload Crashlytics dSYMs` build phase finds
-  Firebase's run script (`-clonedSourcePackagesDirPath` would move them out of its reach). They are cached under a key from `Package.resolved`: fetching them took 1 to
+  Firebase's run script (`-clonedSourcePackagesDirPath` would move them out of its reach). They are cached under a key from the repository's name (the folder holds
+  absolute paths into the workspace, which a rename moves) and `Package.resolved`: fetching them took 1 to
   2.5 minutes per job. Only this job saves the entry, on `main`; `macos-app` and pull requests restore
   it.
 
