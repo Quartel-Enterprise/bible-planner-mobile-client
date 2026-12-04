@@ -1,5 +1,8 @@
 {
   "2.15.1": {
+    "common": [
+      "In \"Delete all progress\", when you are not signed in to an account, the confirmation no longer mentions the cloud or an account: it says the progress is removed from this device."
+    ],
     "android": [
       "In \"Delete all progress\", when the progress can't be deleted, the window now tells you something went wrong instead of just going back to the confirmation."
     ],

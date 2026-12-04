@@ -8,6 +8,7 @@ import { DeleteProgressContent } from './DeleteProgressContent'
 export function DeleteProgressDialog() {
   const presenter = usePresenter(() => new DeleteAllProgressPresenter())
   const status = useWatch(presenter, (p, onChange: (status: string) => void) => p.observeStatus(onChange))
+  const isSignedIn = useWatch(presenter, (p, onChange: (isSignedIn: boolean) => void) => p.observeSignedIn(onChange))
   const [errorCount, setErrorCount] = useState(0)
   useAction(
     presenter,
@@ -17,5 +18,12 @@ export function DeleteProgressDialog() {
     },
   )
   if (!presenter) return null
-  return <DeleteProgressContent status={status} errorCount={errorCount} events={presenter} />
+  return (
+    <DeleteProgressContent
+      status={status}
+      isSignedIn={isSignedIn === true}
+      errorCount={errorCount}
+      events={presenter}
+    />
+  )
 }

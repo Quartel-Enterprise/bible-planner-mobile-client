@@ -1,5 +1,8 @@
 {
   "2.15.1": {
+    "common": [
+      "Em \"Apagar todo o progresso\", quando você não está conectado a uma conta, a confirmação não fala mais em nuvem nem em conta: diz que o progresso sai deste dispositivo."
+    ],
     "android": [
       "Em \"Apagar todo o progresso\", quando não dá para apagar, a janela agora avisa que algo deu errado em vez de só voltar para a confirmação."
     ],

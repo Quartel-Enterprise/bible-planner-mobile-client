@@ -89,7 +89,7 @@ internal class DeleteAllProgressViewModelTest {
         runCurrent()
 
         // Then
-        assertEquals(DeleteAllProgressUiState.Idle, viewModel.uiState.value)
+        assertEquals(DeleteAllProgressUiState.Idle(isSignedIn = true), viewModel.uiState.value)
         assertTrue(trackedEvents.isEmpty())
         assertTrue(commands.isEmpty())
     }
@@ -109,6 +109,32 @@ internal class DeleteAllProgressViewModelTest {
     }
 
     @Test
+    fun `GIVEN a signed in user WHEN opening THEN the confirmation knows the account is there`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+
+            // When
+            runCurrent()
+
+            // Then
+            assertEquals(DeleteAllProgressUiState.Idle(isSignedIn = true), viewModel.uiState.value)
+        }
+
+    @Test
+    fun `GIVEN nobody signed in WHEN opening THEN the confirmation knows there is no account`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(authenticatedUserId = null)
+
+            // When
+            runCurrent()
+
+            // Then
+            assertEquals(DeleteAllProgressUiState.Idle(isSignedIn = false), viewModel.uiState.value)
+        }
+
+    @Test
     fun `GIVEN the confirmation WHEN cancelling THEN closes the dialog and tracks the cancellation`() =
         runTest(testDispatcher) {
             // Given
@@ -122,7 +148,7 @@ internal class DeleteAllProgressViewModelTest {
             assertEquals(listOf(AnalyticsEventNames.PROGRESS_RESET_CANCELLED), trackedEvents)
         }
 
-    private fun TestScope.prepareScenario() {
+    private fun TestScope.prepareScenario(authenticatedUserId: String? = USER_ID) {
         val navigator = Navigator()
         database = Room
             .inMemoryDatabaseBuilder<AppDatabase>()
@@ -141,6 +167,7 @@ internal class DeleteAllProgressViewModelTest {
                 verseDao = database.verseDao(),
                 currentTimestampProvider = { NOW },
             ),
+            getAuthenticatedUserId = { authenticatedUserId },
             navigator = navigator,
             trackEvent = { name, _ -> trackedEvents += name },
         )
@@ -149,5 +176,6 @@ internal class DeleteAllProgressViewModelTest {
 
     private companion object {
         const val NOW = 1_700_000_000_000L
+        const val USER_ID = "user-id"
     }
 }

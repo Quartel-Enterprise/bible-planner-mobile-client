@@ -7,6 +7,7 @@ import com.quare.bibleplanner.core.presentation.TrackedViewModel
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
+import com.quare.bibleplanner.core.user.domain.usecase.GetAuthenticatedUserId
 import com.quare.bibleplanner.core.utils.suspendRunCatching
 import com.quare.bibleplanner.feature.deleteprogress.presentation.model.DeleteAllProgressUiAction
 import com.quare.bibleplanner.feature.deleteprogress.presentation.model.DeleteAllProgressUiEvent
@@ -24,12 +25,15 @@ import kotlin.time.Duration.Companion.milliseconds
 class DeleteAllProgressViewModel internal constructor(
     private val resetAllProgress: ResetAllProgressUseCase,
     private val navigator: Navigator,
+    getAuthenticatedUserId: GetAuthenticatedUserId,
     trackEvent: TrackEvent,
 ) : TrackedViewModel<DeleteAllProgressUiEvent>(trackEvent) {
     private val successFeedbackDuration: Duration = 700.milliseconds
 
+    private var isSignedIn = false
+
     val uiState: StateFlow<DeleteAllProgressUiState>
-        field = MutableStateFlow<DeleteAllProgressUiState>(DeleteAllProgressUiState.Idle)
+        field = MutableStateFlow<DeleteAllProgressUiState>(DeleteAllProgressUiState.Idle(isSignedIn = false))
 
     val uiAction: SharedFlow<DeleteAllProgressUiAction>
         field = MutableSharedFlow<DeleteAllProgressUiAction>()
@@ -38,6 +42,15 @@ class DeleteAllProgressViewModel internal constructor(
     val stateWatcher: FlowWatcher<DeleteAllProgressUiState> by lazy { FlowWatcher(uiState, viewModelScope) }
 
     val actionWatcher: FlowWatcher<DeleteAllProgressUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
+
+    init {
+        viewModelScope.launch {
+            isSignedIn = getAuthenticatedUserId() != null
+            uiState.update { state ->
+                if (state is DeleteAllProgressUiState.Idle) DeleteAllProgressUiState.Idle(isSignedIn) else state
+            }
+        }
+    }
 
     override fun handleEvent(event: DeleteAllProgressUiEvent) {
         when (event) {
@@ -54,7 +67,7 @@ class DeleteAllProgressViewModel internal constructor(
                             delay(successFeedbackDuration)
                             navigator.navigateBack()
                         }.onFailure {
-                            uiState.update { DeleteAllProgressUiState.Idle }
+                            uiState.update { DeleteAllProgressUiState.Idle(isSignedIn = isSignedIn) }
                             uiAction.emit(DeleteAllProgressUiAction.ShowError)
                         }
                 }

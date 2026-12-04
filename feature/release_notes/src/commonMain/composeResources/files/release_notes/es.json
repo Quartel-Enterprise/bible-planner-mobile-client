@@ -1,5 +1,8 @@
 {
   "2.15.1": {
+    "common": [
+      "En \"Eliminar todo el progreso\", cuando no has iniciado sesión en una cuenta, la confirmación ya no habla de la nube ni de una cuenta: dice que el progreso se elimina de este dispositivo."
+    ],
     "android": [
       "En \"Eliminar todo el progreso\", cuando no se puede eliminar, la ventana ahora avisa que algo salió mal en vez de solo volver a la confirmación."
     ],

@@ -79,13 +79,17 @@ struct DeleteProgressView: View {
 
     /// An alert's message is plain text, so the removed and kept items become lines under the intro.
     private func consequences(_ strings: AccountText) -> String {
-        [
-            strings.text("delete_all_progress_message"),
+        // Without an account there is no cloud copy and no account to keep.
+        let isSignedIn = (model.state as? DeleteAllProgressUiStateIdle)?.isSignedIn ?? false
+        return [
+            strings.text(isSignedIn ? "delete_all_progress_message" : "delete_all_progress_message_signed_out"),
             "",
             "– " + strings.text("delete_all_progress_removes_chapters"),
             "– " + strings.text("delete_all_progress_removes_plans"),
             "",
-            "✓ " + strings.text("delete_all_progress_keeps_account"),
+            "✓ " + strings.text(
+                isSignedIn ? "delete_all_progress_keeps_account" : "delete_all_progress_keeps_preferences"
+            ),
         ].joined(separator: "\n")
     }
 }
