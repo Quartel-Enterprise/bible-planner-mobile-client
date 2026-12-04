@@ -124,7 +124,7 @@ private struct ListeningPlayerList: View {
                 }
             } icon: {
                 Image(systemName: copy.symbol)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(.secondary)
             }
             if let actionKey = copy.actionKey {
                 Button(strings.text(actionKey)) {
@@ -295,12 +295,14 @@ private struct ListeningPlayerList: View {
         }
         Section {
             Toggle(strings.text("auto_next"), isOn: autoNextBinding)
+                .tint(.accentColor)
                 .disabled(state.isAutoNextLocked)
         } footer: {
             Text(autoNextFooter)
         }
         Section {
             Toggle(strings.text("word_highlight"), isOn: wordHighlightBinding)
+                .tint(.accentColor)
         } footer: {
             VStack(alignment: .leading, spacing: 12) {
                 Text(strings.text(state.isWordHighlightEnabled ? "word_highlight_on" : "word_highlight_off"))

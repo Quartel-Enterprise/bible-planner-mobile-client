@@ -281,6 +281,23 @@ SwiftUI root draws the same screens:
   only expands the Compose row, never comes from iOS. History section months come from the system calendar
   (`RelativeDateText.monthName`).
 
+### Colors in SwiftUI
+
+The brand is one color on Apple platforms: `AccentColor` (the logo's blue, with dark and high contrast variants), in
+the app's asset catalog, which the Mac target shares, and in the widget's. Everything else is a system color (labels,
+backgrounds, fills, separators, system red for a destructive action), so the screens follow the system's appearance
+and accessibility settings.
+
+- State is drawn in the tint: a read day or chapter, a completed week or book, progress, a favorite, a selected
+  option. No green for done, no orange for late (a neutral label), no gold for Pro.
+- A `Toggle` drawn as a switch takes `.tint(.accentColor)`, since the system's default is green.
+- `StreakGold` is the one other named color, for the streak's flame only: never for text, which it can't carry in
+  the light appearance.
+- Verse highlight colors, the share card's gradients and the donation methods' own brand colors are content, not
+  theme, and stay as they are.
+- The Bible download Live Activity draws on its own dark surface in every appearance, so it uses the accent's dark
+  value as a literal rather than `AccentColor`.
+
 ### The SwiftUI root
 
 `ContentView` picks the root that draws the app on iOS (`AppRootKind`): the SwiftUI root (`NativeRootView`, the

@@ -39,7 +39,7 @@ struct BookDetailsView: View {
                         model.send(BookDetailsUiEventOnToggleFavorite.shared)
                     } label: {
                         Image(systemName: success.isFavorite ? "heart.fill" : "heart")
-                            .foregroundStyle(success.isFavorite ? Color.pink : Color.primary)
+                            .foregroundStyle(success.isFavorite ? Color.accentColor : Color.primary)
                             .contentTransition(.symbolEffect(.replace))
                     }
                     .accessibilityLabel(strings.text("favorite"))
@@ -109,12 +109,12 @@ private struct BookDetailsList: View {
                     Spacer(minLength: 8)
                     Text(percentage.formatted(.percent))
                         .font(.title2.bold())
-                        .foregroundStyle(state.areAllChaptersRead ? Color.green : Color.accentColor)
+                        .foregroundStyle(Color.accentColor)
                         .contentTransition(.numericText())
                 }
                 .monospacedDigit()
                 ProgressView(value: Double(state.progress))
-                    .tint(state.areAllChaptersRead ? Color.green : Color.accentColor)
+                    .tint(.accentColor)
             }
             .padding(.vertical, 4)
             .accessibilityElement(children: .combine)

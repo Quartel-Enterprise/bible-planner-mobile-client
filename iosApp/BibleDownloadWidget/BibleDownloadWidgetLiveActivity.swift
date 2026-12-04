@@ -90,21 +90,21 @@ private struct DownloadActionButtons: View {
             if context.state.downloadState == .downloading {
                 LiveActivityButton(
                     systemImage: "pause.fill",
-                    tint: Color(hex: "B6C4FF"),
+                    tint: Color(hex: "6D88FF"),
                     size: buttonSize,
                     intent: context.attributes.pauseIntent()
                 )
             } else if context.state.downloadState == .paused {
                 LiveActivityButton(
                     systemImage: "play.fill",
-                    tint: Color(hex: "B6C4FF"),
+                    tint: Color(hex: "6D88FF"),
                     size: buttonSize,
                     intent: context.attributes.resumeIntent()
                 )
             }
             LiveActivityButton(
                 systemImage: "xmark",
-                tint: Color(hex: "FFB4AB"),
+                tint: Color(hex: "FF453A"),
                 size: buttonSize,
                 intent: context.attributes.cancelIntent()
             )
@@ -124,7 +124,7 @@ struct LockScreenLiveActivityView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(context.attributes.versionId.uppercased())
                         .font(.system(size: 34, weight: .black))
-                        .foregroundColor(Color(hex: "FFD700"))
+                        .foregroundColor(Color(hex: "FFFFFF"))
                         .lineLimit(1)
                     Text(context.state.downloadState.label)
                         .font(.system(size: 13, weight: .medium))
@@ -143,7 +143,7 @@ struct LockScreenLiveActivityView: View {
                 HStack(alignment: .lastTextBaseline) {
                     Text("\(context.state.progressStr)%")
                         .font(.system(size: 28, weight: .bold))
-                        .foregroundColor(Color(hex: "B6C4FF"))
+                        .foregroundColor(Color(hex: "6D88FF"))
                     Spacer()
                     if let label = context.state.estimatedTimeLabel {
                         Text(label.uppercased())
@@ -175,14 +175,14 @@ struct DynamicIslandLeadingView: View {
             Circle()
                 .trim(from: 0, to: context.state.progress)
                 .stroke(
-                    Color(hex: "B6C4FF"),
+                    Color(hex: "6D88FF"),
                     style: StrokeStyle(lineWidth: 4, lineCap: .round)
                 )
                 .frame(width: 44, height: 44)
                 .rotationEffect(.degrees(-90))
             Text(context.attributes.versionId.uppercased())
                 .font(.system(size: 9, weight: .black))
-                .foregroundColor(Color(hex: "FFD700"))
+                .foregroundColor(Color(hex: "FFFFFF"))
                 .lineLimit(1)
         }
         .padding(.leading, 4)
@@ -199,7 +199,7 @@ struct DynamicIslandCenterView: View {
         VStack(alignment: .leading, spacing: 2) {
             Text("\(context.state.progressStr)% Complete")
                 .font(.system(size: 13, weight: .bold))
-                .foregroundColor(Color(hex: "B6C4FF"))
+                .foregroundColor(Color(hex: "6D88FF"))
             Text(context.state.downloadState.label.uppercased())
                 .font(.system(size: 10, weight: .medium))
                 .foregroundColor(Color(hex: "C6C6D0"))
@@ -238,7 +238,7 @@ struct CompactLeadingView: View {
                 Circle()
                     .trim(from: 0, to: context.state.progress)
                     .stroke(
-                        Color(hex: "B6C4FF"),
+                        Color(hex: "6D88FF"),
                         style: StrokeStyle(lineWidth: 2.5, lineCap: .round)
                     )
                     .frame(width: 20, height: 20)
@@ -246,7 +246,7 @@ struct CompactLeadingView: View {
             }
             Text(context.attributes.versionId.uppercased())
                 .font(.system(size: 11, weight: .black))
-                .foregroundColor(Color(hex: "FFD700"))
+                .foregroundColor(Color(hex: "FFFFFF"))
                 .lineLimit(1)
         }
         .padding(.leading, 4)
@@ -263,7 +263,7 @@ struct CompactTrailingView: View {
     var body: some View {
         Text("\(context.state.progressStr)%")
             .font(.system(size: 11, weight: .bold))
-            .foregroundColor(Color(hex: "B6C4FF"))
+            .foregroundColor(Color(hex: "6D88FF"))
             .padding(.trailing, 4)
             .widgetURL(bibleVersionsURL)
     }
@@ -282,7 +282,7 @@ struct MinimalView: View {
             Circle()
                 .trim(from: 0, to: context.state.progress)
                 .stroke(
-                    Color(hex: "B6C4FF"),
+                    Color(hex: "6D88FF"),
                     style: StrokeStyle(lineWidth: 2.5, lineCap: .round)
                 )
                 .rotationEffect(.degrees(-90))
@@ -304,7 +304,7 @@ struct ProgressBarView: View {
                     .fill(Color(hex: "45464F"))
                     .frame(height: 10)
                 Capsule()
-                    .fill(Color(hex: "B6C4FF"))
+                    .fill(Color(hex: "6D88FF"))
                     .frame(width: max(0, geo.size.width * progress), height: 10)
                     .animation(.easeInOut(duration: 0.6), value: progress)
             }

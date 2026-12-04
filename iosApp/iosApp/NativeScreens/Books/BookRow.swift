@@ -48,7 +48,7 @@ struct BookRow: View {
                     systemImage: strings.favoriteActionSymbol(isFavorite: book.isFavorite)
                 )
             }
-            .tint(.pink)
+            .tint(.accentColor)
         }
     }
 }
@@ -114,7 +114,7 @@ private struct BookStatusIcon: View {
 
     var body: some View {
         Image(systemName: strings.statusSymbol(isCompleted: book.isCompleted))
-            .foregroundStyle(book.isCompleted ? Color.green : Color.accentColor)
+            .foregroundStyle(Color.accentColor)
             .accessibilityHidden(true)
     }
 }
@@ -126,7 +126,7 @@ private struct BookProgress: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             ProgressView(value: Double(book.progress))
-                .tint(book.isCompleted ? Color.green : Color.accentColor)
+                .tint(.accentColor)
             HStack {
                 Text(book.chapterProgressText)
                 Spacer(minLength: 8)
@@ -148,7 +148,7 @@ private struct BookFavoriteButton: View {
             onEvent(BooksUiEventOnToggleFavorite(bookId: book.id))
         } label: {
             Image(systemName: strings.favoriteSymbol(isFavorite: book.isFavorite))
-                .foregroundStyle(book.isFavorite ? Color.pink : Color.secondary)
+                .foregroundStyle(book.isFavorite ? Color.accentColor : Color.secondary)
                 .contentTransition(.symbolEffect(.replace))
         }
         .buttonStyle(.borderless)
