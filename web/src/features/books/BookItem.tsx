@@ -15,6 +15,9 @@ interface Props {
   onBookClick: (bookId: string) => void
 }
 
+/** The hover of a row or a card: the accent mixed into the card's own surface, which each item paints itself. */
+const hoverTint = 'hover:bg-[color-mix(in_srgb,var(--accent)_50%,var(--card))]'
+
 /** A book in primary, or the check of a completed one. */
 function StatusIcon({ isCompleted }: { isCompleted: boolean }) {
   if (isCompleted) return <CheckDot />
@@ -24,8 +27,8 @@ function StatusIcon({ isCompleted }: { isCompleted: boolean }) {
 /*
  * The name, with the part the search matched in bold and the primary color, as the other UIs mark it. It is the button
  * that opens the book, stretched over the whole row or card (the item is its positioned ancestor), so the favorite
- * toggle stays a separate button above it instead of one nested inside. className styles the text itself, so a line
- * clamp holds the name directly.
+ * toggle stays a separate button above it instead of one nested inside. Its focus ring is drawn inside the item, which
+ * clips it to its own corners. className styles the text itself, so a line clamp holds the name directly.
  */
 function BookName({
   id,
@@ -40,14 +43,14 @@ function BookName({
   searchQuery: string
   onBookClick: (bookId: string) => void
   /** The weight of the name: medium in a row, semibold on a card. */
-  weight: string
+  weight: 'font-medium' | 'font-semibold'
   className?: string
 }) {
   return (
     <p id={id} className={cn('text-sm leading-5', weight)}>
       <button
         type="button"
-        className="block w-full text-left outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
+        className="block w-full text-left outline-none after:absolute after:inset-0 focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50 focus-visible:after:ring-inset"
         onClick={() => {
           onBookClick(book.id)
         }}
@@ -110,14 +113,16 @@ function FavoriteButton({ book, nameId, onFavoriteToggle }: Props & { nameId: st
 
 /**
  * A book in the list layout: its status, name and chapter progress, and a favorite toggle; the row opens the book.
- * className draws the row's place in its card (the first and last rows of a column round its corners).
+ * The rows of a list draw one card between them: each has the side borders and its lower one, and the first and last
+ * round the card's corners; className adds the corners where a second column starts.
  */
 export function BookRow({ className, ...props }: Props & { className?: string }) {
   const nameId = useId()
   return (
     <li
       className={cn(
-        'relative flex min-h-[52px] items-center gap-3 border-x border-b bg-card px-4 py-2 text-card-foreground shadow-sm hover:bg-accent/50',
+        'relative flex min-h-[52px] items-center gap-3 overflow-hidden border-x border-b bg-card px-4 py-2 text-card-foreground first:rounded-t-xl first:border-t last:rounded-b-xl',
+        hoverTint,
         className,
       )}
     >
@@ -142,7 +147,12 @@ export function BookRow({ className, ...props }: Props & { className?: string })
 export function BookCard(props: Props) {
   const nameId = useId()
   return (
-    <li className="relative flex flex-col gap-1.5 rounded-xl border bg-card p-3.5 text-card-foreground shadow-sm hover:bg-accent/50">
+    <li
+      className={cn(
+        'relative flex flex-col gap-1.5 overflow-hidden rounded-xl border bg-card p-3.5 text-card-foreground shadow-sm',
+        hoverTint,
+      )}
+    >
       <div className="flex min-h-7 items-center justify-between gap-2">
         <StatusIcon isCompleted={props.book.isCompleted} />
         <span className="-m-1.5 flex">

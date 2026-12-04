@@ -2,7 +2,7 @@ import { BookX } from 'lucide-react'
 import { useId, type CSSProperties } from 'react'
 
 import { LoadingState } from '@/components/LoadingState'
-import { Skeleton } from '@/components/ui/skeleton'
+import { SkeletonBlock } from '@/components/SkeletonBlock'
 import type { BookTitles } from '@/bridge/useBookTitles'
 import { useMessages } from '@/i18n/I18nProvider'
 import { cn } from '@/lib/utils'
@@ -41,18 +41,17 @@ function BookList({ books, actions }: { books: readonly Book[]; actions: BookIte
   return (
     <ul
       style={{ '--rows': rows } as CSSProperties}
-      className="grid @[600px]:grid-flow-col @[600px]:grid-cols-2 @[600px]:grid-rows-[repeat(var(--rows),auto)] @[600px]:gap-x-4"
+      className="grid @books:grid-flow-col @books:grid-cols-2 @books:grid-rows-[repeat(var(--rows),auto)] @books:gap-x-4"
     >
       {books.map((book, index) => (
         <BookRow
           key={book.id}
           book={book}
           {...actions}
+          // Why: the list's own ends come from first: and last: in the row; only the column split needs the index.
           className={cn(
-            index === 0 && 'rounded-t-xl border-t',
-            index === books.length - 1 && 'rounded-b-xl',
-            isSplit && index === rows - 1 && '@[600px]:rounded-b-xl',
-            isSplit && index === rows && '@[600px]:rounded-t-xl @[600px]:border-t',
+            isSplit && index === rows - 1 && '@books:rounded-b-xl',
+            isSplit && index === rows && '@books:rounded-t-xl @books:border-t',
           )}
         />
       ))}
@@ -63,7 +62,7 @@ function BookList({ books, actions }: { books: readonly Book[]; actions: BookIte
 /** The books as a grid of cards: two columns, three and four as the width allows. */
 function BookGrid({ books, actions }: { books: readonly Book[]; actions: BookItemActions }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 @[600px]:grid-cols-3 @[700px]:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-3 @books:grid-cols-3 @books-wide:grid-cols-4">
       {books.map((book) => (
         <BookCard key={book.id} book={book} {...actions} />
       ))}
@@ -140,20 +139,16 @@ function BookSections({ state, titles, events }: { state: BooksState; titles: Bo
   )
 }
 
-const block = 'rounded-lg motion-reduce:animate-none'
-
 /** The Books tab while its books or titles load: the toolbar and two groups as shapes. */
 export function BooksSkeleton() {
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-4">
       <LoadingState isVisuallyHidden />
-      <div aria-hidden className="flex flex-col gap-4">
-        <Skeleton className={cn(block, 'h-9')} />
-        <Skeleton className={cn(block, 'mt-1 h-3 w-24')} />
-        <Skeleton className={cn(block, 'h-[280px]')} />
-        <Skeleton className={cn(block, 'mt-1 h-3 w-32')} />
-        <Skeleton className={cn(block, 'h-[300px]')} />
-      </div>
+      <SkeletonBlock className="h-9" />
+      <SkeletonBlock className="mt-1 h-3 w-24" />
+      <SkeletonBlock className="h-[280px]" />
+      <SkeletonBlock className="mt-1 h-3 w-32" />
+      <SkeletonBlock className="h-[300px]" />
     </div>
   )
 }

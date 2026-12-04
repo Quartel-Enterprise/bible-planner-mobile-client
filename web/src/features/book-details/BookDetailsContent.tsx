@@ -2,12 +2,12 @@ import { Check, Heart } from 'lucide-react'
 import { useId } from 'react'
 
 import { LoadingState } from '@/components/LoadingState'
+import { SkeletonBlock } from '@/components/SkeletonBlock'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
-import { Skeleton } from '@/components/ui/skeleton'
 import { useLocale, useMessages } from '@/i18n/I18nProvider'
 import { useOnce } from '@/lib/useOnce'
 import { cn } from '@/lib/utils'
@@ -144,18 +144,14 @@ function ChaptersSection({ state, events }: { state: BookDetailsState; events: B
   )
 }
 
-const block = 'rounded-lg motion-reduce:animate-none'
-
 /** The book while it loads: its progress, synopsis and chapters as shapes. */
 function BookDetailsSkeleton() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6">
       <LoadingState isVisuallyHidden />
-      <div aria-hidden className="flex flex-col gap-6">
-        <Skeleton className={cn(block, 'h-[108px]')} />
-        <Skeleton className={cn(block, 'h-[180px]')} />
-        <Skeleton className={cn(block, 'h-[240px]')} />
-      </div>
+      <SkeletonBlock className="h-[108px]" />
+      <SkeletonBlock className="h-[180px]" />
+      <SkeletonBlock className="h-[240px]" />
     </div>
   )
 }

@@ -95,7 +95,7 @@ function MenuButton({
         className={isActive ? undefined : 'bg-background'}
       >
         <Icon aria-hidden />
-        <span className={isIconOnly ? 'sr-only' : 'sr-only @[600px]:not-sr-only'}>{label}</span>
+        <span className={isIconOnly ? 'sr-only' : 'sr-only @books:not-sr-only'}>{label}</span>
       </Button>
     </DropdownMenuTrigger>
   )

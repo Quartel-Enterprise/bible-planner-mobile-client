@@ -113,6 +113,9 @@
 }
 
 @theme inline {
+  /* The widths the Books tab's own container changes at: two columns of rows, three cards (books) and four (wide). */
+  --container-books: 37.5rem;
+  --container-books-wide: 43.75rem;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
