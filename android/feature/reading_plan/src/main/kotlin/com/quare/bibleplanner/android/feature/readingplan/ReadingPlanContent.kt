@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.toSize
@@ -40,7 +41,9 @@ import com.quare.bibleplanner.feature.readingplan.presentation.model.ReadingPlan
 import com.quare.bibleplanner.feature.readingplan.presentation.model.ReadingPlanUiState
 import com.valentinilk.shimmer.ShimmerBounds
 import com.valentinilk.shimmer.rememberShimmer
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /*
  * Why: the window's width decides the columns, not the room the rail leaves: from 600 to 839 (a tablet or an
@@ -65,12 +68,13 @@ internal fun ReadingPlanContent(
     onEvent: (ReadingPlanUiEvent) -> Unit,
 ) {
     val lazyListState = rememberLazyListState()
+    val currentWeekListState = rememberLazyListState()
     val fold = rememberWindowFold()
-    val isTabletop = fold?.isTabletop() == true
     ReadingPlanScrollEffect(
         state = state,
         lazyListState = lazyListState,
-        isHeroPinned = isTabletop,
+        currentWeekListState = currentWeekListState,
+        isHeroPinned = fold?.isTabletop == true,
         onEvent = onEvent,
     )
     ReadingPlanTabScaffold(
@@ -85,6 +89,7 @@ internal fun ReadingPlanContent(
             state = state,
             transitionScopes = transitionScopes,
             lazyListState = lazyListState,
+            currentWeekListState = currentWeekListState,
             fold = fold,
             contentPadding = contentPadding,
             onEvent = onEvent,
@@ -96,6 +101,7 @@ internal fun ReadingPlanContent(
 private fun ReadingPlanScrollEffect(
     state: ReadingPlanUiState,
     lazyListState: LazyListState,
+    currentWeekListState: LazyListState,
     isHeroPinned: Boolean,
     onEvent: (ReadingPlanUiEvent) -> Unit,
 ) {
@@ -103,24 +109,40 @@ private fun ReadingPlanScrollEffect(
     val activeWeekNumber = (state as? ReadingPlanUiState.Loaded)?.planStatus?.nextDay?.weekNumber
     LaunchedEffect(
         lazyListState,
+        currentWeekListState,
         activeWeekNumber,
         isHeroPinned,
     ) {
-        snapshotFlow { lazyListState.firstVisibleItemIndex to lazyListState.firstVisibleItemScrollOffset }
-            .collect { (index, offset) ->
-                currentOnEvent(ReadingPlanUiEvent.OnScrollStateChange(isScrolledDown = index > 0 || offset > 0))
-                val visibleKeys = lazyListState.layoutInfo.visibleItemsInfo.map { it.key }
-                val isActiveRowVisible = isHeroPinned ||
-                    HERO_ITEM_KEY in visibleKeys ||
-                    (activeWeekNumber != null && activeWeekNumber in visibleKeys)
-                currentOnEvent(ReadingPlanUiEvent.OnActiveRowVisibilityChange(isActiveRowVisible))
-            }
+        // Why: on a foldable standing like a laptop the current week scrolls in a list of its own.
+        snapshotFlow {
+            Triple(
+                first = lazyListState.firstVisibleItemIndex,
+                second = lazyListState.firstVisibleItemScrollOffset,
+                third = isHeroPinned && currentWeekListState.canScrollBackward,
+            )
+        }.collect { (index, offset, isCurrentWeekListScrolledDown) ->
+            currentOnEvent(
+                ReadingPlanUiEvent.OnScrollStateChange(
+                    isScrolledDown = index > 0 || offset > 0 || isCurrentWeekListScrolledDown,
+                ),
+            )
+            val visibleKeys = lazyListState.layoutInfo.visibleItemsInfo.map { it.key }
+            val isActiveRowVisible = isHeroPinned ||
+                HERO_ITEM_KEY in visibleKeys ||
+                (activeWeekNumber != null && activeWeekNumber in visibleKeys)
+            currentOnEvent(ReadingPlanUiEvent.OnActiveRowVisibilityChange(isActiveRowVisible))
+        }
     }
     val revealHostedTabBar = LocalRevealHostedTabBar.current
     LaunchedEffect(state.scrollToTop) {
         if (state.scrollToTop) {
             revealHostedTabBar()
-            lazyListState.animateScrollToItem(index = 0)
+            coroutineScope {
+                launch { lazyListState.animateScrollToItem(index = 0) }
+                if (isHeroPinned) {
+                    launch { currentWeekListState.animateScrollToItem(index = 0) }
+                }
+            }
             delay(SCROLL_TO_TOP_SETTLE_MILLIS)
             currentOnEvent(ReadingPlanUiEvent.OnScrollToTopCompleted)
         }
@@ -160,6 +182,7 @@ private fun ReadingPlanList(
     state: ReadingPlanUiState,
     transitionScopes: TransitionScopes?,
     lazyListState: LazyListState,
+    currentWeekListState: LazyListState,
     fold: WindowFold?,
     contentPadding: PaddingValues,
     onEvent: (ReadingPlanUiEvent) -> Unit,
@@ -171,8 +194,8 @@ private fun ReadingPlanList(
     val windowInfo = LocalWindowInfo.current
     val windowSize = with(density) { windowInfo.containerSize.toSize().toDpSize() }
     val bookFold = fold?.takeIf { it.orientation == WindowFoldOrientation.VERTICAL }
-    val isTabletop = fold?.isTabletop() == true
-    val currentWeekListState = rememberLazyListState()
+    val tabletopFold = fold?.takeIf { it.isTabletop }
+    val isTabletop = tabletopFold != null
     val revealHostedTabBar = LocalRevealHostedTabBar.current
     var originInWindow by remember { mutableStateOf(IntOffset.Zero) }
     BoxWithConstraints(
@@ -189,6 +212,7 @@ private fun ReadingPlanList(
             onEvent = onEvent,
         ) { targetState, weekNumber ->
             if (isTabletop) {
+                revealHostedTabBar()
                 scrollTabletopToWeek(
                     state = targetState,
                     weekNumber = weekNumber,
@@ -242,13 +266,15 @@ private fun ReadingPlanList(
             )
         }
         when {
-            fold != null && isTabletop -> ReadingPlanTabletopLayout(
+            tabletopFold != null -> ReadingPlanTabletopLayout(
                 state = state,
                 shimmer = shimmer,
                 transitionScopes = transitionScopes,
                 maxWidth = maxWidth,
-                foldTop = with(density) { (fold.bounds.top - originInWindow.y).coerceAtLeast(0).toDp() },
-                foldBottom = with(density) { (fold.bounds.bottom - originInWindow.y).coerceAtLeast(0).toDp() },
+                foldTop = with(density) { (tabletopFold.bounds.top - originInWindow.y).coerceAtLeast(0).toDp() },
+                foldBottom = with(density) {
+                    (tabletopFold.bounds.bottom - originInWindow.y).coerceAtLeast(0).toDp()
+                },
                 contentPadding = contentPadding,
                 currentWeekListState = currentWeekListState,
                 lazyListState = lazyListState,
@@ -261,14 +287,26 @@ private fun ReadingPlanList(
                 val endPadding = contentPadding.calculateEndPadding(layoutDirection)
                 ReadingPlanSplitList(
                     panes = if (bookFold != null) {
+                        /*
+                         * Why: the fold's bounds are in the window's left-to-right pixels, while the panes are laid
+                         * out from the start edge, which is the right one in a right-to-left layout.
+                         */
+                        val isLtr = layoutDirection == LayoutDirection.Ltr
+                        val boxRight = originInWindow.x + constraints.maxWidth
+                        val foldStartPx = if (isLtr) {
+                            bookFold.bounds.left - originInWindow.x
+                        } else {
+                            boxRight - bookFold.bounds.right
+                        }
+                        val foldEndPx = if (isLtr) {
+                            bookFold.bounds.right - originInWindow.x
+                        } else {
+                            boxRight - bookFold.bounds.left
+                        }
                         createFoldSplitPanes(
                             maxWidth = maxWidth,
-                            foldStart = with(
-                                density,
-                            ) { (bookFold.bounds.left - originInWindow.x).coerceAtLeast(0).toDp() },
-                            foldEnd = with(
-                                density,
-                            ) { (bookFold.bounds.right - originInWindow.x).coerceAtLeast(0).toDp() },
+                            foldStart = with(density) { foldStartPx.coerceAtLeast(0).toDp() },
+                            foldEnd = with(density) { foldEndPx.coerceAtLeast(0).toDp() },
                             startPadding = startPadding,
                             endPadding = endPadding,
                         )
@@ -303,5 +341,3 @@ private fun ReadingPlanList(
         }
     }
 }
-
-private fun WindowFold.isTabletop(): Boolean = orientation == WindowFoldOrientation.HORIZONTAL && isHalfOpened

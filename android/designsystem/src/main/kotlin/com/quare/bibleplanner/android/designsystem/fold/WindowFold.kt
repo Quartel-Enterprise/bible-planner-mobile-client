@@ -6,4 +6,7 @@ data class WindowFold(
     val bounds: IntRect,
     val orientation: WindowFoldOrientation,
     val isHalfOpened: Boolean,
-)
+) {
+    val isTabletop: Boolean
+        get() = orientation == WindowFoldOrientation.HORIZONTAL && isHalfOpened
+}

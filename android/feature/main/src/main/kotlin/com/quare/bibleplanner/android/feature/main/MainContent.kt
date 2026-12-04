@@ -44,7 +44,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.avatar.ProfileAvatarImage
-import com.quare.bibleplanner.android.designsystem.fold.WindowFoldOrientation
 import com.quare.bibleplanner.android.designsystem.fold.rememberWindowFold
 import com.quare.bibleplanner.android.designsystem.layout.LocalHostedTabBarHeight
 import com.quare.bibleplanner.android.designsystem.layout.LocalHostedTabBarHeightOffset
@@ -84,13 +83,10 @@ internal fun MainContent(
          * Why: on a foldable standing like a laptop the upright half is for reading and the half lying flat for
          * touching, so the destinations start below the hinge.
          */
-        val railTopPadding = if (fold != null && fold.orientation == WindowFoldOrientation.HORIZONTAL &&
-            fold.isHalfOpened
-        ) {
-            with(density) { fold.bounds.bottom.toDp() }
-        } else {
-            0.dp
-        }
+        val railTopPadding = fold
+            ?.takeIf { it.isTabletop }
+            ?.let { tabletopFold -> with(density) { tabletopFold.bounds.bottom.toDp() } }
+            ?: 0.dp
         // Why: a tab the bar was hidden on, or a rail that replaced it, would otherwise leave a new tab without it.
         LaunchedEffect(
             selectedTab,
