@@ -72,13 +72,30 @@ function BooksSearchField({ initialQuery, events }: { initialQuery: string; even
   )
 }
 
-/** A menu button: its icon, and its name beside it where there is room (always its accessible name). */
-function MenuButton({ icon: Icon, label, isActive }: { icon: LucideIcon; label: string; isActive?: boolean }) {
+/*
+ * A menu button, on the secondary surface while what it opens is in effect: its icon alone, or with its name beside it
+ * where the books have room (not on a phone); the name is always its accessible name.
+ */
+function MenuButton({
+  icon: Icon,
+  label,
+  isActive,
+  isIconOnly,
+}: {
+  icon: LucideIcon
+  label: string
+  isActive: boolean
+  isIconOnly: boolean
+}) {
   return (
     <DropdownMenuTrigger asChild>
-      <Button variant={isActive ? 'secondary' : 'outline'} className={isActive ? undefined : 'bg-background'}>
+      <Button
+        variant={isActive ? 'secondary' : 'outline'}
+        size={isIconOnly ? 'icon' : 'default'}
+        className={isActive ? undefined : 'bg-background'}
+      >
         <Icon aria-hidden />
-        <span className="sr-only sm:not-sr-only">{label}</span>
+        <span className={isIconOnly ? 'sr-only' : 'sr-only @books:not-sr-only'}>{label}</span>
       </Button>
     </DropdownMenuTrigger>
   )
@@ -93,7 +110,7 @@ function FilterMenu({ state, events }: { state: BooksState; events: BooksEvents 
   })
   return (
     <DropdownMenu {...menu}>
-      <MenuButton icon={ListFilter} label={strings.filter} isActive={isFiltering} />
+      <MenuButton icon={ListFilter} label={strings.filter} isActive={isFiltering} isIconOnly={false} />
       <DropdownMenuContent align="end">
         <DropdownMenuGroup aria-label={strings.filter}>
           {state.filters.map((filter) => {
@@ -127,7 +144,7 @@ function ViewOptionsMenu({ state, events }: { state: BooksState; events: BooksEv
   })
   return (
     <DropdownMenu {...menu}>
-      <MenuButton icon={SlidersHorizontal} label={strings.viewOptions} />
+      <MenuButton icon={SlidersHorizontal} label={strings.viewOptions} isActive={state.sortOrder != null} isIconOnly />
       <DropdownMenuContent align="end" className="min-w-52">
         <DropdownMenuLabel id={layoutLabelId}>{strings.layout}</DropdownMenuLabel>
         <DropdownMenuRadioGroup

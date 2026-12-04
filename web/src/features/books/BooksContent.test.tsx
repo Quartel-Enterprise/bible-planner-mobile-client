@@ -28,6 +28,11 @@ function bookItem(name: string): HTMLElement {
   return item
 }
 
+/** The book item's classes one by one, so 'first:rounded-t-xl' doesn't pass for '@books:rounded-t-xl'. */
+function classesOf(name: string): string[] {
+  return [...bookItem(name).classList]
+}
+
 describe('BooksContent', () => {
   describe('loading', () => {
     it('shows a loading status before the first state', () => {
@@ -283,6 +288,33 @@ describe('BooksContent', () => {
 
       expect(events.handleBookClick).toHaveBeenCalledWith('GEN')
       expect(events.handleFavoriteToggle).not.toHaveBeenCalled()
+    })
+
+    it('flows a group in two columns read one after the other, each a card of its own', () => {
+      const leviticus = aBook({ id: 'LEV', name: 'Leviticus' })
+      renderContent(aState({ groups: [aGroup({ books: [genesis, exodus, leviticus] })] }))
+
+      const list = within(screen.getByRole('region', { name: 'Pentateuch' })).getByRole('list')
+      // Why: jsdom applies no CSS, so the columns can only be read from the rows per column and the corner classes.
+      expect(list.style.getPropertyValue('--rows')).toBe('2')
+      expect(list.className).toContain('@books:grid-flow-col')
+      const names = within(list)
+        .getAllByRole('listitem')
+        .map((item) => item.querySelector('p')?.textContent)
+      expect(names).toEqual(['Genesis', 'Exodus', 'Leviticus'])
+      // Why: every row rounds the list's own ends with first: and last:, so only the column split differs by row.
+      expect(classesOf('Genesis')).toEqual(expect.arrayContaining(['first:rounded-t-xl', 'last:rounded-b-xl']))
+      expect(classesOf('Genesis')).not.toContain('@books:rounded-b-xl')
+      expect(classesOf('Exodus')).toContain('@books:rounded-b-xl')
+      expect(classesOf('Exodus')).not.toContain('@books:rounded-t-xl')
+      expect(classesOf('Leviticus')).toContain('@books:rounded-t-xl')
+      expect(classesOf('Leviticus')).not.toContain('@books:rounded-b-xl')
+    })
+
+    it('keeps a group of one book in one card', () => {
+      renderContent(aState({ groups: [aGroup({ books: [genesis] })] }))
+
+      expect(bookItem('Genesis').className).not.toContain('@books')
     })
 
     it('opens a book from its card in the grid layout', () => {

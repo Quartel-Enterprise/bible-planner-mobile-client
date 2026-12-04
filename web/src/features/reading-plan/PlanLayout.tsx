@@ -19,7 +19,7 @@ export function PlanLayout({ overview, weeks, isLoading }: Props) {
     // Why: one column that may shrink under its content, or a long order label would widen the whole tab on a phone.
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[26rem_minmax(0,1fr)] lg:items-start lg:gap-6">
       {isLoading && <LoadingState isVisuallyHidden />}
-      <div className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-height,4rem)+1.5rem)]">{overview}</div>
+      <div className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-height,0px)+1.5rem)]">{overview}</div>
       {weeks}
     </div>
   )

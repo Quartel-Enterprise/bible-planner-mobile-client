@@ -1,9 +1,11 @@
 import { BookX } from 'lucide-react'
-import { useId } from 'react'
+import { useId, type CSSProperties } from 'react'
 
 import { LoadingState } from '@/components/LoadingState'
+import { SkeletonBlock } from '@/components/SkeletonBlock'
 import type { BookTitles } from '@/bridge/useBookTitles'
 import { useMessages } from '@/i18n/I18nProvider'
+import { cn } from '@/lib/utils'
 import { BookCard, BookRow } from './BookItem'
 import { BooksToolbar } from './BooksToolbar'
 import type { Book, BooksEvents, BooksState } from './model'
@@ -12,47 +14,57 @@ import { TestamentSwitch } from './TestamentSwitch'
 function EmptyState() {
   const strings = useMessages().books
   return (
-    <div role="status" className="flex flex-col items-center gap-2 py-16 text-center">
-      <BookX aria-hidden className="size-10 text-muted-foreground" />
-      <p className="font-semibold">{strings.emptyTitle}</p>
+    <div role="status" className="flex flex-col items-center gap-2 px-6 pt-16 text-center">
+      <BookX aria-hidden className="size-10 text-muted-foreground" strokeWidth={1.6} />
+      <p className="text-lg leading-7 font-semibold">{strings.emptyTitle}</p>
       <p className="text-sm text-muted-foreground">{strings.emptyMessage}</p>
     </div>
   )
 }
 
-/** The books as rows of one card in the list layout, or as a grid of cards. */
-function BookCollection({ books, state, events }: { books: readonly Book[]; state: BooksState; events: BooksEvents }) {
-  const onFavoriteToggle = (bookId: string) => {
-    events.handleFavoriteToggle(bookId)
-  }
-  const onBookClick = (bookId: string) => {
-    events.handleBookClick(bookId)
-  }
-  if (state.layout === 'grid') {
-    return (
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {books.map((book) => (
-          <BookCard
-            key={book.id}
-            book={book}
-            searchQuery={state.searchQuery}
-            onFavoriteToggle={onFavoriteToggle}
-            onBookClick={onBookClick}
-          />
-        ))}
-      </ul>
-    )
-  }
+/** What every book of a section shares: the search its name marks, and the events it sends. */
+interface BookItemActions {
+  searchQuery: string
+  onFavoriteToggle: (bookId: string) => void
+  onBookClick: (bookId: string) => void
+}
+
+/*
+ * Why: a row stretched over a wide screen is hard to follow, so from about 600 of width the list comes in two columns
+ * read one after the other (down the left, then the right), each a card of its own. One list in a grid that flows by
+ * column keeps that reading order for the keyboard and for screen readers; narrower (a phone, or the list beside an
+ * open book) it is one column again.
+ */
+function BookList({ books, actions }: { books: readonly Book[]; actions: BookItemActions }) {
+  const rows = Math.ceil(books.length / 2)
+  const isSplit = books.length > 1
   return (
-    <ul className="divide-y overflow-hidden rounded-xl border bg-card text-card-foreground">
-      {books.map((book) => (
+    <ul
+      style={{ '--rows': rows } as CSSProperties}
+      className="grid @books:grid-flow-col @books:grid-cols-2 @books:grid-rows-[repeat(var(--rows),auto)] @books:gap-x-4"
+    >
+      {books.map((book, index) => (
         <BookRow
           key={book.id}
           book={book}
-          searchQuery={state.searchQuery}
-          onFavoriteToggle={onFavoriteToggle}
-          onBookClick={onBookClick}
+          {...actions}
+          // Why: the list's own ends come from first: and last: in the row; only the column split needs the index.
+          className={cn(
+            isSplit && index === rows - 1 && '@books:rounded-b-xl',
+            isSplit && index === rows && '@books:rounded-t-xl @books:border-t',
+          )}
         />
+      ))}
+    </ul>
+  )
+}
+
+/** The books as a grid of cards: two columns, three and four as the width allows. */
+function BookGrid({ books, actions }: { books: readonly Book[]; actions: BookItemActions }) {
+  return (
+    <ul className="grid grid-cols-2 gap-3 @books:grid-cols-3 @books-wide:grid-cols-4">
+      {books.map((book) => (
+        <BookCard key={book.id} book={book} {...actions} />
       ))}
     </ul>
   )
@@ -71,12 +83,25 @@ function BookSection({
   events: BooksEvents
 }) {
   const titleId = useId()
+  const actions: BookItemActions = {
+    searchQuery: state.searchQuery,
+    onFavoriteToggle: (bookId) => {
+      events.handleFavoriteToggle(bookId)
+    },
+    onBookClick: (bookId) => {
+      events.handleBookClick(bookId)
+    },
+  }
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-2">
-      <h2 id={titleId} className="px-1 text-sm font-semibold text-muted-foreground">
+      <h2 id={titleId} className="text-sm leading-5 font-semibold text-muted-foreground">
         {title}
       </h2>
-      <BookCollection books={books} state={state} events={events} />
+      {state.layout === 'grid' ? (
+        <BookGrid books={books} actions={actions} />
+      ) : (
+        <BookList books={books} actions={actions} />
+      )}
     </section>
   )
 }
@@ -114,6 +139,20 @@ function BookSections({ state, titles, events }: { state: BooksState; titles: Bo
   )
 }
 
+/** The Books tab while its books or titles load: the toolbar and two groups as shapes. */
+export function BooksSkeleton() {
+  return (
+    <div className="mx-auto flex max-w-4xl flex-col gap-4">
+      <LoadingState isVisuallyHidden />
+      <SkeletonBlock className="h-9" />
+      <SkeletonBlock className="mt-1 h-3 w-24" />
+      <SkeletonBlock className="h-[280px]" />
+      <SkeletonBlock className="mt-1 h-3 w-32" />
+      <SkeletonBlock className="h-[300px]" />
+    </div>
+  )
+}
+
 interface Props {
   /** null until the presenter's first state, while the books load and while the books table is still empty. */
   state: BooksState | null | undefined
@@ -128,19 +167,21 @@ interface Props {
  * events; BooksScreen connects it to the shared ViewModel.
  */
 export function BooksContent({ state, titles, events }: Props) {
-  if (!state || !titles) return <LoadingState />
+  if (!state || !titles) return <BooksSkeleton />
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-4">
-      <div className="sticky top-(--header-height,4rem) z-[5] -mx-4 flex flex-col gap-3 bg-background/90 px-4 py-3 backdrop-blur">
+    <div className="@container mx-auto flex max-w-4xl flex-col gap-4">
+      <div className="sticky top-(--header-height,0px) z-[5] -mx-4 -mt-3 flex flex-col gap-4 bg-background/90 px-4 py-3 backdrop-blur">
         <BooksToolbar state={state} events={events} />
         {state.showsTestamentToggle && (
-          <TestamentSwitch
-            testament={state.testament}
-            titles={titles.testaments}
-            onTestamentChange={(testament) => {
-              events.handleTestamentSelect(testament)
-            }}
-          />
+          <div className="w-fit max-w-full">
+            <TestamentSwitch
+              testament={state.testament}
+              titles={titles.testaments}
+              onTestamentChange={(testament) => {
+                events.handleTestamentSelect(testament)
+              }}
+            />
+          </div>
         )}
       </div>
       <BookSections state={state} titles={titles} events={events} />
