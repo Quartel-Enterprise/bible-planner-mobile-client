@@ -8,6 +8,16 @@ class LiveActivityManager {
     private var lastReportedProgress: [String: Double] = [:]
     private var pausedVersionIds = Set<String>()
     private let lock = NSLock()
+    private var languageTag = NativeLocalization.currentLanguageTag()
+    private var languageObserver: NSObjectProtocol?
+
+    init() {
+        languageObserver = NotificationCenter.default.addObserver(
+            forName: UserDefaults.didChangeNotification,
+            object: nil,
+            queue: nil
+        ) { [weak self] _ in self?.resendTextIfLanguageChanged() }
+    }
 
     // MARK: - Lifecycle
 
@@ -15,6 +25,8 @@ class LiveActivityManager {
     /// always switches back to downloading; otherwise changes below 1% are skipped.
     func show(versionId: String, versionName: String, progress: Double, estimatedSecondsLeft: Double?) {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        // Resolved before the lock: it reads the defaults and may look a bundle up.
+        let text = LiveActivityText.current()
         lock.lock()
         if let stored = activities[versionId], !stored.isLive {
             activities.removeValue(forKey: versionId)
@@ -24,7 +36,12 @@ class LiveActivityManager {
         let wasPaused = pausedVersionIds.remove(versionId) != nil
         guard let activity = activities[versionId] else {
             // Still under the lock, so two progress updates can't each start an activity for the version.
-            startLocked(versionId: versionId, versionName: versionName, progress: progress)
+            startLocked(
+                versionId: versionId,
+                versionName: versionName,
+                progress: progress,
+                text: text
+            )
             lock.unlock()
             return
         }
@@ -35,6 +52,7 @@ class LiveActivityManager {
 
         guard shouldUpdate else { return }
         let state = makeState(
+            text: text,
             progress: progress,
             downloadState: .downloading,
             estimatedSecondsLeft: estimatedSecondsLeft
@@ -64,6 +82,7 @@ class LiveActivityManager {
 
         dlog("pause — \(versionId) at \(Int(progress * 100))%", tag: "LIVE_ACTIVITY")
         let state = makeState(
+            text: LiveActivityText.current(),
             progress: progress,
             downloadState: .paused,
             estimatedSecondsLeft: nil
@@ -79,6 +98,7 @@ class LiveActivityManager {
         guard let activity = remove(versionId: versionId) else { return }
         dlog("complete — \(versionId), dismissing in 5s", tag: "LIVE_ACTIVITY")
         let finalState = makeState(
+            text: LiveActivityText.current(),
             progress: 1.0,
             downloadState: .complete,
             estimatedSecondsLeft: nil
@@ -98,25 +118,29 @@ class LiveActivityManager {
         let all = Activity<BibleDownloadAttributes>.activities
         dlog("adoptOrphanedActivities — found \(all.count) system activities", tag: "LIVE_ACTIVITY")
         lock.lock()
-        defer { lock.unlock() }
-        return all.compactMap { activity in
+        let adopted = all.filter { activity in
             let versionId = activity.attributes.versionId
-            guard activity.isLive, activities[versionId] == nil else { return nil }
+            guard activity.isLive, activities[versionId] == nil else { return false }
             activities[versionId] = activity
             lastReportedProgress[versionId] = activity.content.state.progress
             if activity.content.state.downloadState == .paused {
                 pausedVersionIds.insert(versionId)
             }
-            return versionId
+            return true
         }
+        lock.unlock()
+        // Their text is in the language of the launch that left them, or from a build that sent none.
+        resendText(of: adopted)
+        return adopted.map(\.attributes.versionId)
     }
 
     // MARK: - Helpers
 
     /// Must be called with `lock` held.
-    private func startLocked(versionId: String, versionName: String, progress: Double) {
+    private func startLocked(versionId: String, versionName: String, progress: Double, text: LiveActivityText) {
         let attributes = BibleDownloadAttributes(versionId: versionId, versionName: versionName)
         let initialState = makeState(
+            text: text,
             progress: progress,
             downloadState: .downloading,
             estimatedSecondsLeft: nil
@@ -144,27 +168,59 @@ class LiveActivityManager {
 
     /// The state with its text in the in-app language, which the widget extension has no way to read.
     private func makeState(
+        text: LiveActivityText,
         progress: Double,
         downloadState: BibleDownloadState,
         estimatedSecondsLeft: Double?
     ) -> BibleDownloadAttributes.ContentState {
-        let text = LiveActivityText(localization: NativeLocalization.current())
-        let progressStr = formatProgress(progress, decimalSeparator: text.locale.decimalSeparator ?? ".")
+        let percentLabel = text.percent(progress)
         return BibleDownloadAttributes.ContentState(
             progress: progress,
-            progressStr: progressStr,
+            progressStr: formatProgress(progress),
             downloadState: downloadState,
             estimatedTimeLabel: estimatedSecondsLeft.map(text.timeLeft),
             stateLabel: text.state(downloadState),
-            progressLabel: text.progress(progressStr)
+            progressLabel: text.progress(percentLabel),
+            percentLabel: percentLabel
         )
     }
 
-    private func formatProgress(_ progress: Double, decimalSeparator: String) -> String {
+    /// The percentage as an older build of the widget shows it, with a dot.
+    private func formatProgress(_ progress: Double) -> String {
         let rounded = Int((progress * 10000).rounded())
         let intPart = rounded / 100
         let fracPart = rounded % 100
-        return fracPart == 0 ? "\(intPart)" : "\(intPart)\(decimalSeparator)\(String(format: "%02d", fracPart))"
+        return fracPart == 0 ? "\(intPart)" : "\(intPart).\(String(format: "%02d", fracPart))"
+    }
+
+    /// Any defaults write posts the notification; only a new `AppleLanguages`, set by the app language screen, matters.
+    private func resendTextIfLanguageChanged() {
+        let currentTag = NativeLocalization.currentLanguageTag()
+        lock.lock()
+        guard currentTag != languageTag else {
+            lock.unlock()
+            return
+        }
+        languageTag = currentTag
+        let shown = activities.values.filter(\.isLive)
+        lock.unlock()
+        resendText(of: shown)
+    }
+
+    /// Sends each Live Activity its current state again, with the text in the in-app language of now.
+    private func resendText(of shown: [Activity<BibleDownloadAttributes>]) {
+        guard !shown.isEmpty else { return }
+        let text = LiveActivityText.current()
+        for activity in shown {
+            let current = activity.content.state
+            let state = makeState(
+                text: text,
+                progress: current.progress,
+                downloadState: current.downloadState,
+                estimatedSecondsLeft: nil
+            )
+            Task { await activity.update(.init(state: state, staleDate: nil)) }
+        }
     }
 }
 
@@ -179,6 +235,10 @@ private struct LiveActivityText: LocalizedStringTable {
 
     let localization: NativeLocalization
 
+    static func current() -> LiveActivityText {
+        LiveActivityText(localization: NativeLocalization.current())
+    }
+
     func state(_ state: BibleDownloadState) -> String {
         switch state {
         case .downloading: text("live_activity_downloading")
@@ -187,13 +247,20 @@ private struct LiveActivityText: LocalizedStringTable {
         }
     }
 
-    func progress(_ progressStr: String) -> String {
-        format("live_activity_progress", progressStr)
+    /// The same format as the reading plan's progress, e.g. "67.25%", or "67,25 %" in Spanish.
+    func percent(_ progress: Double) -> String {
+        progress.formatted(.percent.precision(.fractionLength(0...2)).locale(locale))
+    }
+
+    func progress(_ percentLabel: String) -> String {
+        format("live_activity_progress", percentLabel)
     }
 
     func timeLeft(_ seconds: Double) -> String {
-        seconds < 60
-            ? format("live_activity_seconds_left", Int(seconds))
-            : format("live_activity_minutes_left", Int(seconds / 60))
+        // Rounded up, so the last second doesn't read as none left.
+        let wholeSeconds = max(1, Int(seconds.rounded(.up)))
+        return wholeSeconds < 60
+            ? format("live_activity_seconds_left", wholeSeconds)
+            : format("live_activity_minutes_left", wholeSeconds / 60)
     }
 }

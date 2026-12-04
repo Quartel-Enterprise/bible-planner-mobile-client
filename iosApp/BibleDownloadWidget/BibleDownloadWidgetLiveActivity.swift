@@ -59,6 +59,10 @@ private extension BibleDownloadAttributes.ContentState {
     var progressText: String {
         progressLabel ?? "\(progressStr)% Complete"
     }
+
+    var percentText: String {
+        percentLabel ?? "\(progressStr)%"
+    }
 }
 
 @available(iOS 16.2, *)
@@ -147,7 +151,7 @@ struct LockScreenLiveActivityView: View {
 
             VStack(spacing: 8) {
                 HStack(alignment: .lastTextBaseline) {
-                    Text("\(context.state.progressStr)%")
+                    Text(context.state.percentText)
                         .font(.system(size: 28, weight: .bold))
                         .foregroundColor(Color(hex: "B6C4FF"))
                     Spacer()
@@ -267,7 +271,7 @@ struct CompactTrailingView: View {
     let context: ActivityViewContext<BibleDownloadAttributes>
 
     var body: some View {
-        Text("\(context.state.progressStr)%")
+        Text(context.state.percentText)
             .font(.system(size: 11, weight: .bold))
             .foregroundColor(Color(hex: "B6C4FF"))
             .padding(.trailing, 4)

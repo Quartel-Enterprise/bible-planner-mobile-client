@@ -27,6 +27,6 @@
 "live_activity_downloading" = "Downloading…";
 "live_activity_paused" = "Paused";
 "live_activity_complete" = "Ready!";
-"live_activity_progress" = "%@%% Complete";
+"live_activity_progress" = "%@ Complete";
 "live_activity_seconds_left" = "Est. %lds left";
 "live_activity_minutes_left" = "Est. %ldm left";
