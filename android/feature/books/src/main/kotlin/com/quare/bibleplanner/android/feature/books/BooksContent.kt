@@ -25,6 +25,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.list.createSegmentedListItemShape
@@ -58,6 +61,7 @@ private val gridSpacing = 8.dp
 private val listColumnSpacing = 12.dp
 private val groupTopSpacing = 12.dp
 private const val BOOKS_CONTENT_TAG = "books_content"
+private const val SECTION_TRAVERSAL_STEP = 1000f
 
 @Composable
 internal fun BooksContent(
@@ -169,13 +173,16 @@ private fun LazyGridScope.booksGridItems(
                 BooksEmptyContent()
             } else {
                 BooksSectionTitleText(
-                    modifier = Modifier.padding(bottom = state.layoutFormat.toTitleSpacing()),
+                    modifier = Modifier
+                        .padding(bottom = state.layoutFormat.toTitleSpacing())
+                        .semantics { traversalIndex = getSectionTraversalIndex(sectionIndex = 0) },
                     text = pluralStringResource(R.plurals.books_results_count, resultsCount, resultsCount),
                 )
             }
         }
         bookItems(
             books = state.filteredBooks,
+            sectionIndex = 0,
             state = state,
             spans = spans,
             transitionScopes = transitionScopes,
@@ -194,22 +201,24 @@ private fun LazyGridScope.booksGridItems(
             onEvent = onEvent,
         )
     }
-    state.visibleGroups.forEach { presentationGroup ->
+    state.visibleGroups.forEachIndexed { sectionIndex, presentationGroup ->
         item(
             key = "header-${presentationGroup.group}",
             span = { GridItemSpan(spans.total) },
         ) {
             BookGroupHeader(
-                modifier = Modifier.padding(
-                    top = groupTopSpacing + state.layoutFormat.toTitleSpacing(),
-                    bottom = state.layoutFormat.toTitleSpacing(),
-                ),
+                modifier = Modifier
+                    .padding(
+                        top = groupTopSpacing + state.layoutFormat.toTitleSpacing(),
+                        bottom = state.layoutFormat.toTitleSpacing(),
+                    ).semantics { traversalIndex = getSectionTraversalIndex(sectionIndex = sectionIndex) },
                 group = presentationGroup.group,
                 transitionScopes = transitionScopes,
             )
         }
         bookItems(
             books = presentationGroup.books,
+            sectionIndex = sectionIndex,
             state = state,
             spans = spans,
             transitionScopes = transitionScopes,
@@ -220,23 +229,27 @@ private fun LazyGridScope.booksGridItems(
 
 private fun LazyGridScope.bookItems(
     books: List<BookPresentationModel>,
+    sectionIndex: Int,
     state: BooksUiState.Success,
     spans: BooksGridSpans,
     transitionScopes: TransitionScopes?,
     onEvent: (BooksUiEvent) -> Unit,
 ) {
+    val sectionTraversalIndex = getSectionTraversalIndex(sectionIndex = sectionIndex)
     if (state.layoutFormat == BookLayoutFormat.Grid) {
         items(
             items = books,
             key = { book -> "book-${book.id.name}" },
             span = { GridItemSpan(spans.gridCard) },
         ) { book ->
-            BookGridItem(
-                book = book,
-                searchQuery = state.searchQuery,
-                transitionScopes = transitionScopes,
-                onEvent = onEvent,
-            )
+            Box(modifier = Modifier.semantics { traversalIndex = sectionTraversalIndex + 1 }) {
+                BookGridItem(
+                    book = book,
+                    searchQuery = state.searchQuery,
+                    transitionScopes = transitionScopes,
+                    onEvent = onEvent,
+                )
+            }
         }
         return
     }
@@ -248,16 +261,27 @@ private fun LazyGridScope.bookItems(
         key = { placement -> "book-${placement.book.id.name}" },
         span = { GridItemSpan(spans.listRow) },
     ) { placement ->
-        BookListItem(
-            book = placement.book,
-            searchQuery = state.searchQuery,
-            shape = createSegmentedListItemShape(
-                index = placement.indexInColumn,
-                count = placement.columnSize,
-            ),
-            transitionScopes = transitionScopes,
-            onEvent = onEvent,
-        )
+        /*
+         * Why: the rows are laid out interleaved to draw two columns, so a screen reader and the Tab key are told the
+         * reading order instead: down the first column, then down the second.
+         */
+        Box(
+            modifier = Modifier.semantics {
+                isTraversalGroup = true
+                traversalIndex = sectionTraversalIndex + 1 + placement.readingIndex
+            },
+        ) {
+            BookListItem(
+                book = placement.book,
+                searchQuery = state.searchQuery,
+                shape = createSegmentedListItemShape(
+                    index = placement.indexInColumn,
+                    count = placement.columnSize,
+                ),
+                transitionScopes = transitionScopes,
+                onEvent = onEvent,
+            )
+        }
     }
 }
 
@@ -267,3 +291,6 @@ private fun BookLayoutFormat.toTitleSpacing(): Dp = if (this == BookLayoutFormat
 } else {
     gridSpacing - segmentedListGap
 }
+
+// Why: every section's title and books sort after the section before it, whatever order its rows were laid out in.
+private fun getSectionTraversalIndex(sectionIndex: Int): Float = (sectionIndex + 1) * SECTION_TRAVERSAL_STEP

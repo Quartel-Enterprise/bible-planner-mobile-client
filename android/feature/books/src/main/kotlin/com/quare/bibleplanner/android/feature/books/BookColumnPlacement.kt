@@ -4,6 +4,7 @@ import com.quare.bibleplanner.feature.books.presentation.model.BookPresentationM
 
 internal data class BookColumnPlacement(
     val book: BookPresentationModel,
+    val readingIndex: Int,
     val indexInColumn: Int,
     val columnSize: Int,
 )
