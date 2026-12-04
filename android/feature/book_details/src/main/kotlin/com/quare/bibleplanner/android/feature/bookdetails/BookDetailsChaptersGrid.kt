@@ -41,7 +41,7 @@ import com.quare.bibleplanner.android.designsystem.transition.SharedTransitionMo
 import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
 import com.quare.bibleplanner.core.model.book.BookChapterModel
 
-// Why: 50dp fits six chapters per row with the spacing.
+// Why: 50dp per chapter fits six in a row with the spacing; read ones get a faint primary wash.
 private const val READ_BACKGROUND_ALPHA = 0.14f
 private val chapterItemWidth = 50.dp
 
