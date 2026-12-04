@@ -80,7 +80,7 @@ struct BookColumns: View {
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
                     // On the row, so the menu's lifted preview is the row on its card and the padding takes the press.
-                    .background(Color(uiColor: .secondarySystemGroupedBackground))
+                    .background(GroupedCard.rowBackground)
                     .contentShape(Rectangle())
                     // A list row offers the favorite on a swipe; outside a list it is the row's menu.
                     .contextMenu {
@@ -93,7 +93,7 @@ struct BookColumns: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .background(Color(uiColor: .secondarySystemGroupedBackground))
+        .background(GroupedCard.background)
         .clipShape(RoundedRectangle(cornerRadius: GroupedCard.cornerRadius, style: .continuous))
     }
 }
