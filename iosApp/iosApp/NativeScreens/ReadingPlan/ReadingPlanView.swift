@@ -51,6 +51,9 @@ private struct ReadingPlanContent: View {
     @State private var isWideWindow = false
     #endif
     @StateObject private var rowVisibility = ReadingPlanRowVisibility()
+    /// The room at the end of a list for its last row to scroll clear of the floating shortcut, which grows with the
+    /// text size.
+    @ScaledMetric(relativeTo: .subheadline) private var floatingShortcutRoom: CGFloat = 64
 
     private var loaded: ReadingPlanUiStateLoaded? {
         state as? ReadingPlanUiStateLoaded
@@ -135,27 +138,30 @@ private struct ReadingPlanContent: View {
                     List { overviewSections }
                         .frame(maxWidth: overviewMaxWidth)
                     List { weekSections }
-                        .floatingShortcut(isShown: floatingShortcutMode != nil) { floatingShortcut }
+                        .withFloatingShortcut(room: floatingShortcutMode == nil ? 0 : floatingShortcutRoom) {
+                            floatingShortcut
+                        }
                 }
             } else {
                 List {
                     overviewSections
                     weekSections
                 }
-                .floatingShortcut(isShown: floatingShortcutMode != nil) { floatingShortcut }
+                .withFloatingShortcut(room: floatingShortcutMode == nil ? 0 : floatingShortcutRoom) {
+                    floatingShortcut
+                }
             }
         }
         .groupedList()
         .compactListSections(isShort)
         .animation(.snappy, value: floatingShortcutMode)
-        .animation(.snappy, value: RootBottomOverlay.shared.height)
     }
 
     // MARK: Overview
 
     @ViewBuilder
     private var overviewSections: some View {
-        let layout = ReadingPlanRowVisibility.layout(isSplit: isSplit)
+        let layout = ReadingPlanRowVisibility.Layout(isSplit: isSplit)
         if !showsOrderInBar, let state {
             Section {
                 planOrderPicker(state: state)
@@ -208,7 +214,7 @@ private struct ReadingPlanContent: View {
     @ViewBuilder
     private var weekSections: some View {
         if let loaded {
-            let layout = ReadingPlanRowVisibility.layout(isSplit: isSplit)
+            let layout = ReadingPlanRowVisibility.Layout(isSplit: isSplit)
             let isBehind = PlanModeKind(loaded.planStatus.mode) == .behind
             ForEach(ReadingPlanWeekSection.build(from: loaded)) { section in
                 Section(strings.sectionTitle(section.group, isBehind: isBehind)) {
@@ -306,15 +312,16 @@ private struct ReadingPlanContent: View {
     @ViewBuilder
     private var floatingShortcut: some View {
         if let mode = floatingShortcutMode, let title = strings.shortcutTitle(mode) {
-            Button {
-                onEvent(ReadingPlanUiEventOnGoToActiveRowClick.shared)
-            } label: {
-                Label(title, systemImage: strings.shortcutSymbol(mode))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.tint)
+            AboveRootBottomOverlay {
+                Button {
+                    onEvent(ReadingPlanUiEventOnGoToActiveRowClick.shared)
+                } label: {
+                    Label(title, systemImage: strings.shortcutSymbol(mode))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.tint)
+                }
+                .floatingGlassButtonStyle()
             }
-            .floatingGlassButtonStyle()
-            .padding(.bottom, 8 + RootBottomOverlay.shared.height)
             .transition(.opacity.combined(with: .move(edge: .bottom)))
         }
     }
@@ -337,7 +344,7 @@ private struct ReadingPlanContent: View {
             isLoaded: loaded != nil,
             activeWeekNumber: loaded?.planStatus.nextDay?.weekNumber,
             countsHero: !isSplit,
-            layout: ReadingPlanRowVisibility.layout(isSplit: isSplit)
+            layout: ReadingPlanRowVisibility.Layout(isSplit: isSplit)
         )
     }
 
@@ -358,11 +365,24 @@ private struct ReadingPlanContent: View {
 }
 
 private extension View {
-    /// Floats the shortcut over the end of the list it scrolls, with room for the last row to scroll clear of it.
-    func floatingShortcut(isShown: Bool, @ViewBuilder _ shortcut: () -> some View) -> some View {
+    /// Floats the shortcut over the end of the list it scrolls, with `room` for the last row to scroll clear of it.
+    func withFloatingShortcut(room: CGFloat, @ViewBuilder _ shortcut: () -> some View) -> some View {
         let shortcut = shortcut()
-        return contentMargins(.bottom, isShown ? 64 : 0, for: .scrollContent)
+        return contentMargins(.bottom, room, for: .scrollContent)
             .overlay(alignment: .bottom) { shortcut }
+    }
+}
+
+/// Keeps a floating control above the root's snackbar and background study card. It reads their room itself, so a
+/// change of it redraws only the control, not the lists and their week sections around it.
+private struct AboveRootBottomOverlay<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        let height = RootBottomOverlay.shared.height
+        content
+            .padding(.bottom, 8 + height)
+            .animation(.snappy, value: height)
     }
 }
 
