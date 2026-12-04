@@ -29,6 +29,9 @@ name: release
 #      publishes the GitHub release. It runs
 #      for the `all` platform selection only — the store release of both apps
 #      is what the tag and the version bump record.
+#   5. `site-release-notes` sends a stable version's notes to the site, whose
+#      feed the apps read. Nothing waits on it: the release is in the stores
+#      and tagged by then, and the job can be run again on its own.
 #
 # Pre-release mode (`prerelease: true`) ships a beta build that never reaches
 # the public: Android goes to the Play internal track, iOS to TestFlight only
@@ -607,7 +610,7 @@ jobs:
             --base main \
             --head "${{ needs.plan.outputs.branch }}" \
             --title "chore: merge back ${{ needs.plan.outputs.display_version }} into main" \
-            --body "Merges the ${{ needs.plan.outputs.display_version }} release (build ${{ needs.plan.outputs.version_code }}) back into main." \
+            --body "Merges the ${{ needs.plan.outputs.display_version }} release (build ${{ needs.plan.outputs.version_code }}) back into main. Its notes were read from ${{ needs.plan.outputs.notes_ref }}." \
             --label bump \
             --assignee "${{ github.actor }}"
           # GitHub recomputes mergeability asynchronously, so the merge right
@@ -644,3 +647,20 @@ jobs:
             --title "${{ needs.plan.outputs.display_version }}" \
             --generate-notes \
             "${flags[@]}"
+
+  # The version's notes, sent to the site once the release is tagged: finalize
+  # is done by then, so a failure here undoes nothing and holds nothing. A
+  # pre-release sends none: the site tells stable versions. Asked for
+  # finalize's success by name, since a job skipped before it (a beta's
+  # ios-prepare-version) would otherwise skip this one too.
+  site-release-notes:
+    name: Site — release notes
+    needs: [plan, finalize]
+    if: ${{ !cancelled() && needs.finalize.result == 'success' && needs.plan.outputs.prerelease != 'true' }}
+    uses: ./.github/workflows/site-release-notes.yml
+    with:
+      version: ${{ needs.plan.outputs.version }}
+      sha: ${{ needs.plan.outputs.notes_ref }}
+    # As android-screenshots passes them: the called job reads its token from the Production environment, and
+    # whether a called workflow's environment secrets arrive without this is not something a release should find out.
+    secrets: inherit

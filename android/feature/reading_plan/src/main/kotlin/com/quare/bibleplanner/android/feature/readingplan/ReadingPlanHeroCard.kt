@@ -1,16 +1,15 @@
 package com.quare.bibleplanner.android.feature.readingplan
 
 import androidx.compose.animation.core.animateIntAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -23,7 +22,9 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,7 +32,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -44,9 +44,9 @@ import com.quare.bibleplanner.feature.readingplan.domain.model.PlanMode
 import com.quare.bibleplanner.feature.readingplan.domain.model.PlanStatus
 import com.quare.bibleplanner.feature.readingplan.presentation.model.ReadingPlanUiEvent
 
-private val heroShape = RoundedCornerShape(24.dp)
-private val heroButtonShape = RoundedCornerShape(16.dp)
-private val heroButtonHeight = 48.dp
+private const val MARK_BUTTON_BORDER_ALPHA = 0.5f
+private val heroShape = RoundedCornerShape(28.dp)
+private val heroButtonHeight = 56.dp
 
 @Composable
 internal fun ReadingPlanHeroCard(
@@ -105,7 +105,7 @@ private fun StandardHeroCard(
                     Text(
                         text = date.toShortDateLabel(),
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
                 }
             }
@@ -121,7 +121,7 @@ private fun StandardHeroCard(
                 else -> stringResource(R.string.reading_plan_hero_day_of_total, animatedDayIndex, planStatus.totalDays)
             },
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
         )
         mode
             .standardNote(
@@ -131,13 +131,13 @@ private fun StandardHeroCard(
                 Text(
                     text = note,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
             }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 12.dp),
+                .padding(top = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -183,7 +183,7 @@ private fun BehindHeroCard(
                 next.plannedReadDate?.toShortDateLabel().orEmpty(),
             ),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
         )
         Text(
             text = pluralStringResource(
@@ -192,12 +192,12 @@ private fun BehindHeroCard(
                 animatedDaysBehind,
             ),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
         )
         HeroPrimaryButton(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 12.dp),
+                .padding(top = 14.dp),
             text = stringResource(R.string.reading_plan_hero_primary_resume),
             icon = Icons.Default.PlayArrow,
             onClick = { onEvent(next.toResumeReadingClick()) },
@@ -207,7 +207,7 @@ private fun BehindHeroCard(
                 modifier = Modifier.fillMaxWidth(),
                 onClick = { onEvent(ReadingPlanUiEvent.OnSkipToTodayClick) },
                 colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 ),
             ) {
                 Text(
@@ -236,19 +236,19 @@ private fun DoneHeroCard(
             modifier = Modifier.size(40.dp),
             imageVector = Icons.Default.MilitaryTech,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = MaterialTheme.colorScheme.onSecondaryContainer,
         )
         Text(
             modifier = Modifier.padding(top = 4.dp),
             text = stringResource(R.string.reading_plan_done_title),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
         )
         Text(
             text = pluralStringResource(R.plurals.reading_plan_done_subtitle, totalDays, totalDays),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
         )
     }
 }
@@ -261,7 +261,7 @@ private fun HeroSurface(
 ) {
     Surface(
         modifier = modifier,
-        color = MaterialTheme.colorScheme.primaryContainer,
+        color = MaterialTheme.colorScheme.secondaryContainer,
         shape = heroShape,
     ) {
         Column(
@@ -288,15 +288,15 @@ private fun HeroKickerText(
                 modifier = Modifier.size(17.dp),
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
             )
         }
         Text(
             text = text,
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
-            letterSpacing = 0.8.sp,
-            color = MaterialTheme.colorScheme.primary,
+            letterSpacing = 0.7.sp,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
         )
     }
 }
@@ -309,10 +309,10 @@ private fun HeroPassageText(
     Text(
         modifier = modifier,
         text = text,
-        fontSize = 26.sp,
-        lineHeight = 30.sp,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onPrimaryContainer,
+        fontSize = 28.sp,
+        lineHeight = 34.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onSecondaryContainer,
     )
 }
 
@@ -324,17 +324,18 @@ private fun HeroPrimaryButton(
     modifier: Modifier = Modifier,
 ) {
     Button(
-        modifier = modifier.height(heroButtonHeight),
+        modifier = modifier.heightIn(min = heroButtonHeight),
         onClick = onClick,
-        shape = heroButtonShape,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-        ),
+        shape = CircleShape,
     ) {
         Text(
+            modifier = Modifier.weight(
+                weight = 1f,
+                fill = false,
+            ),
             text = text,
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
         )
         Icon(
             modifier = Modifier
@@ -348,19 +349,21 @@ private fun HeroPrimaryButton(
 
 @Composable
 private fun HeroMarkButton(onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .size(heroButtonHeight)
-            .clip(heroButtonShape)
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
+    OutlinedIconButton(
+        modifier = Modifier.size(heroButtonHeight),
+        onClick = onClick,
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = MARK_BUTTON_BORDER_ALPHA),
+        ),
+        colors = IconButtonDefaults.outlinedIconButtonColors(
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        ),
     ) {
         Icon(
             modifier = Modifier.size(22.dp),
             imageVector = Icons.Default.Check,
             contentDescription = stringResource(R.string.reading_plan_mark_as_read),
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
         )
     }
 }

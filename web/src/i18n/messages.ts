@@ -1195,6 +1195,7 @@ export const messages: Record<Locale, Messages> = {
     },
     bookDetails: {
       back: 'Back',
+      close: 'Close',
       favorite: 'Favorite',
       readingProgress: 'Reading Progress',
       readCount: (read, total) => `${String(read)} / ${String(total)} read`,
@@ -1204,6 +1205,15 @@ export const messages: Record<Locale, Messages> = {
       chapters: 'Chapters',
       markAllAsRead: 'Mark All as Read',
       markAllAsUnread: 'Mark All as Unread',
+      unmarkAllTitle: 'Mark all as unread?',
+      unmarkAllMessage: (chapters, book) =>
+        plural(
+          'en',
+          () => `The chapter of ${book} goes back to unread.`,
+          (n) => `The ${String(n)} chapters of ${book} go back to unread.`,
+        )(chapters),
+      unmarkAllCancel: 'Cancel',
+      unmarkAllConfirm: 'Unmark',
       chapterRead: 'Read',
       chapterUnread: 'Unread',
     },
@@ -1554,9 +1564,11 @@ export const messages: Record<Locale, Messages> = {
       deleteProgress: {
         title: 'Delete all progress?',
         message: 'This removes from all your devices and from the cloud:',
+        messageSignedOut: 'This removes from this device:',
         removesChapters: 'Chapters you have read and your reading streak',
         removesPlans: 'Plans in progress and completed ones',
         keepsAccount: 'Your account, subscription and preferences are kept',
+        keepsPreferences: 'Your subscription and preferences are kept',
         deleting: 'Deleting your progress…',
         deleted: 'Progress deleted',
         cancel: 'Cancel',
@@ -2307,6 +2319,7 @@ export const messages: Record<Locale, Messages> = {
     },
     bookDetails: {
       back: 'Voltar',
+      close: 'Fechar',
       favorite: 'Favorito',
       readingProgress: 'Progresso de Leitura',
       readCount: (read, total) => `${String(read)} / ${String(total)} lidos`,
@@ -2316,6 +2329,15 @@ export const messages: Record<Locale, Messages> = {
       chapters: 'Capítulos',
       markAllAsRead: 'Marcar Todos como Lidos',
       markAllAsUnread: 'Marcar Todos como Não Lidos',
+      unmarkAllTitle: 'Marcar todos como não lidos?',
+      unmarkAllMessage: (chapters, book) =>
+        plural(
+          'pt-BR',
+          () => `O capítulo de ${book} volta a ficar como não lido.`,
+          (n) => `Os ${String(n)} capítulos de ${book} voltam a ficar como não lidos.`,
+        )(chapters),
+      unmarkAllCancel: 'Cancelar',
+      unmarkAllConfirm: 'Desmarcar',
       chapterRead: 'Lido',
       chapterUnread: 'Não lido',
     },
@@ -2663,9 +2685,11 @@ export const messages: Record<Locale, Messages> = {
       deleteProgress: {
         title: 'Apagar todo o progresso?',
         message: 'Remove de todos os seus dispositivos e da nuvem:',
+        messageSignedOut: 'Remove deste dispositivo:',
         removesChapters: 'Capítulos lidos e sequência de leitura',
         removesPlans: 'Planos em andamento e concluídos',
         keepsAccount: 'Sua conta, assinatura e preferências são mantidas',
+        keepsPreferences: 'Sua assinatura e preferências são mantidas',
         deleting: 'Apagando seu progresso…',
         deleted: 'Progresso apagado',
         cancel: 'Cancelar',
@@ -3418,6 +3442,7 @@ export const messages: Record<Locale, Messages> = {
     },
     bookDetails: {
       back: 'Volver',
+      close: 'Cerrar',
       favorite: 'Favorito',
       readingProgress: 'Progreso de Lectura',
       readCount: (read, total) => `${String(read)} / ${String(total)} leídos`,
@@ -3427,6 +3452,15 @@ export const messages: Record<Locale, Messages> = {
       chapters: 'Capítulos',
       markAllAsRead: 'Marcar Todos como Leídos',
       markAllAsUnread: 'Marcar Todos como No Leídos',
+      unmarkAllTitle: '¿Marcar todos como no leídos?',
+      unmarkAllMessage: (chapters, book) =>
+        plural(
+          'es',
+          () => `El capítulo de ${book} vuelve a quedar como no leído.`,
+          (n) => `Los ${String(n)} capítulos de ${book} vuelven a quedar como no leídos.`,
+        )(chapters),
+      unmarkAllCancel: 'Cancelar',
+      unmarkAllConfirm: 'Desmarcar',
       chapterRead: 'Leído',
       chapterUnread: 'No leído',
     },
@@ -3774,9 +3808,11 @@ export const messages: Record<Locale, Messages> = {
       deleteProgress: {
         title: '¿Eliminar todo el progreso?',
         message: 'Se elimina de todos tus dispositivos y de la nube:',
+        messageSignedOut: 'Se elimina de este dispositivo:',
         removesChapters: 'Capítulos leídos y racha de lectura',
         removesPlans: 'Planes en curso y completados',
         keepsAccount: 'Tu cuenta, suscripción y preferencias se mantienen',
+        keepsPreferences: 'Tu suscripción y preferencias se mantienen',
         deleting: 'Eliminando tu progreso…',
         deleted: 'Progreso eliminado',
         cancel: 'Cancelar',
@@ -3946,6 +3982,7 @@ export interface ReaderAppearanceMessages {
 /** The book details screen, from the SwiftUI screen's BookDetails.strings. */
 export interface BookDetailsMessages {
   back: string
+  close: string
   favorite: string
   readingProgress: string
   readCount: (read: number, total: number) => string
@@ -3955,6 +3992,10 @@ export interface BookDetailsMessages {
   chapters: string
   markAllAsRead: string
   markAllAsUnread: string
+  unmarkAllTitle: string
+  unmarkAllMessage: (chapters: number, book: string) => string
+  unmarkAllCancel: string
+  unmarkAllConfirm: string
   chapterRead: string
   chapterUnread: string
 }
@@ -4388,9 +4429,11 @@ export interface AccountMessages {
   deleteProgress: {
     title: string
     message: string
+    messageSignedOut: string
     removesChapters: string
     removesPlans: string
     keepsAccount: string
+    keepsPreferences: string
     deleting: string
     deleted: string
     cancel: string

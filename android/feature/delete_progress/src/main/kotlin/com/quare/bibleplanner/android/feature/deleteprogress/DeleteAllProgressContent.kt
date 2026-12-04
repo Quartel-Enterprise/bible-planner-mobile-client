@@ -44,7 +44,7 @@ internal fun DeleteAllProgressContent(
     errorCount: Int,
     onEvent: (DeleteAllProgressUiEvent) -> Unit,
 ) {
-    val isIdle = uiState == DeleteAllProgressUiState.Idle
+    val isIdle = uiState is DeleteAllProgressUiState.Idle
     /*
      * Why: a failed reset returns to Idle, where the user may confirm again. One that fails within a frame never
      * reports Loading, so the count of failures reopens the dialog too.
@@ -82,8 +82,11 @@ internal fun DeleteAllProgressContent(
             null
         },
         text = {
-            if (isIdle) {
-                ConsequencesColumn(hasError = errorCount > 0)
+            if (uiState is DeleteAllProgressUiState.Idle) {
+                ConsequencesColumn(
+                    isSignedIn = uiState.isSignedIn,
+                    hasError = errorCount > 0,
+                )
             } else {
                 StatusColumn(isDeleted = uiState == DeleteAllProgressUiState.Success)
             }
@@ -109,7 +112,10 @@ internal fun DeleteAllProgressContent(
 }
 
 @Composable
-private fun ConsequencesColumn(hasError: Boolean) {
+private fun ConsequencesColumn(
+    isSignedIn: Boolean,
+    hasError: Boolean,
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -126,7 +132,13 @@ private fun ConsequencesColumn(hasError: Boolean) {
             )
         }
         Text(
-            text = stringResource(R.string.delete_all_progress_message),
+            text = stringResource(
+                if (isSignedIn) {
+                    R.string.delete_all_progress_message
+                } else {
+                    R.string.delete_all_progress_message_signed_out
+                },
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -140,7 +152,13 @@ private fun ConsequencesColumn(hasError: Boolean) {
         )
         DialogConsequenceRow(
             type = DialogConsequenceType.KEPT,
-            text = stringResource(R.string.delete_all_progress_keeps_account),
+            text = stringResource(
+                if (isSignedIn) {
+                    R.string.delete_all_progress_keeps_account
+                } else {
+                    R.string.delete_all_progress_keeps_preferences
+                },
+            ),
         )
     }
 }

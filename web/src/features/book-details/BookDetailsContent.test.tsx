@@ -80,6 +80,23 @@ describe('BookDetailsContent', () => {
     expect(events.handleBack).toHaveBeenCalledOnce()
   })
 
+  it('closes from the panel button as from the bar, once between the two', () => {
+    const events = renderContent(aState())
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+
+    expect(events.handleBack).toHaveBeenCalledOnce()
+  })
+
+  it('shows the way back on a phone or a tablet and the close button on the desktop', () => {
+    renderContent(aState())
+
+    // Why: jsdom applies no CSS, so which button a width shows can only be read from its breakpoint classes.
+    expect(screen.getByRole('button', { name: 'Back' }).className.split(' ')).toContain('lg:hidden')
+    expect(screen.getByRole('button', { name: 'Close' }).className.split(' ')).toContain('max-lg:hidden')
+  })
+
   it('toggles the favorite, showing whether it is one', () => {
     const events = renderContent(aState({ isFavorite: true }))
 
@@ -129,6 +146,101 @@ describe('BookDetailsContent', () => {
 
     expect(screen.getByRole('button', { name: 'Mark All as Unread' })).toBeTruthy()
     expect(screen.getByRole('region', { name: 'Reading Progress' }).textContent).toContain('100%')
+  })
+
+  describe('unmarking every chapter', () => {
+    const allRead = {
+      chapters: [1, 2, 3, 4].map((number) => ({ number, isRead: true })),
+      areAllChaptersRead: true,
+      readChaptersCount: 4,
+      progress: 1,
+      readPercentage: 100,
+    }
+
+    it('asks first, naming the book and its chapters', () => {
+      const events = renderContent(aState(allRead))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Mark All as Unread' }))
+
+      const dialog = screen.getByRole('alertdialog', { name: 'Mark all as unread?' })
+      expect(within(dialog).getByText('The 4 chapters of Ruth go back to unread.')).toBeTruthy()
+      expect(events.handleToggleAllChapters).not.toHaveBeenCalled()
+    })
+
+    it('unmarks them once confirmed, and closes', () => {
+      const events = renderContent(aState(allRead))
+      fireEvent.click(screen.getByRole('button', { name: 'Mark All as Unread' }))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Unmark' }))
+
+      expect(events.handleToggleAllChapters).toHaveBeenCalledOnce()
+      expect(screen.queryByRole('alertdialog')).toBeNull()
+    })
+
+    it('leaves them read when cancelled', () => {
+      const events = renderContent(aState(allRead))
+      fireEvent.click(screen.getByRole('button', { name: 'Mark All as Unread' }))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+      expect(events.handleToggleAllChapters).not.toHaveBeenCalled()
+      expect(screen.queryByRole('alertdialog')).toBeNull()
+    })
+
+    it('stops asking when the book is no longer complete, since the button would mark the chapters instead', () => {
+      const events = fakeEvents()
+      const content = (state: BookDetailsState) => (
+        <BookDetailsContent state={state} bookName="Ruth" groupTitle="History" synopsis="" events={events} />
+      )
+      const { rerender } = render(content(aState(allRead)))
+      fireEvent.click(screen.getByRole('button', { name: 'Mark All as Unread' }))
+
+      rerender(content(aState()))
+
+      expect(screen.queryByRole('alertdialog')).toBeNull()
+    })
+
+    it('does not ask again by itself once the book is complete again', () => {
+      const events = fakeEvents()
+      const content = (state: BookDetailsState) => (
+        <BookDetailsContent state={state} bookName="Ruth" groupTitle="History" synopsis="" events={events} />
+      )
+      const { rerender } = render(content(aState(allRead)))
+      fireEvent.click(screen.getByRole('button', { name: 'Mark All as Unread' }))
+      rerender(content(aState()))
+
+      rerender(content(aState(allRead)))
+
+      expect(screen.queryByRole('alertdialog')).toBeNull()
+    })
+    it('names a book of one chapter in the singular', () => {
+      renderContent(aState({ ...allRead, chapters: [{ number: 1, isRead: true }], totalChaptersCount: 1 }))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Mark All as Unread' }))
+
+      expect(screen.getByText('The chapter of Ruth goes back to unread.')).toBeTruthy()
+    })
+
+    it('asks in the provider locale', () => {
+      render(
+        <I18nProvider locale="pt-BR">
+          <BookDetailsContent
+            state={aState(allRead)}
+            bookName="Rute"
+            groupTitle="Históricos"
+            synopsis=""
+            events={fakeEvents()}
+          />
+        </I18nProvider>,
+      )
+
+      fireEvent.click(screen.getByRole('button', { name: 'Marcar Todos como Não Lidos' }))
+
+      const dialog = screen.getByRole('alertdialog', { name: 'Marcar todos como não lidos?' })
+      expect(within(dialog).getByText('Os 4 capítulos de Rute voltam a ficar como não lidos.')).toBeTruthy()
+      expect(within(dialog).getByRole('button', { name: 'Desmarcar' })).toBeTruthy()
+      expect(within(dialog).getByRole('button', { name: 'Cancelar' })).toBeTruthy()
+    })
   })
 
   it("shows the ViewModel's percentage rather than working out its own", () => {

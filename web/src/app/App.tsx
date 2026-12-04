@@ -53,13 +53,23 @@ import { NavigationHost, type ScreenControls } from '@/navigation/NavigationHost
 import { UnsupportedRouteScreen } from '@/navigation/UnsupportedRouteScreen'
 import { useHistorySync } from '@/navigation/useHistorySync'
 
-function renderScreen(route: JsRoute, controls: ScreenControls) {
-  if (route.kind === 'main') return <MainScreen />
+function renderScreen(route: JsRoute, controls: ScreenControls<JsRoute>) {
+  if (route.kind === 'main') return <MainScreen panel={controls.panel ?? null} onPanelClose={controls.onBack} />
   if (route.kind === 'day' && route.day) return <DayScreen route={route.day} />
   if (route.kind === 'read' && route.read) return <ReadScreen route={route.read} />
   if (route.kind === 'release_notes') return <ReleaseNotesScreen />
   if (route.kind === 'annotations') return <AnnotationsScreen />
-  if (route.kind === 'book_details' && route.bookDetails) return <BookDetailsScreen route={route.bookDetails} />
+  if (route.kind === 'book_details' && route.bookDetails) {
+    /*
+     * Why: a book is laid out for the main screen's padded frame, which draws it as a panel. Should one ever sit
+     * anywhere but right above the main screen, the host draws it here, so it gets the same frame.
+     */
+    return (
+      <main className="mx-auto w-full max-w-6xl p-4 md:p-6 lg:px-8">
+        <BookDetailsScreen route={route.bookDetails} />
+      </main>
+    )
+  }
   if (route.kind === 'chapter_study' && route.chapterStudy) {
     return <ChapterStudyScreen route={route.chapterStudy} onBack={controls.onBack} />
   }

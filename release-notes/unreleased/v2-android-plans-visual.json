@@ -1,0 +1,26 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "The Plans tab has a new look: the reading order selector stays at the top while you scroll, today's reading stands out with a single main button, and each week is easier to scan.",
+        "pt": "A aba Planos está de cara nova: o seletor de ordem de leitura fica no topo enquanto você rola, a leitura de hoje ganha destaque com um único botão principal e cada semana ficou mais fácil de acompanhar.",
+        "es": "La pestaña Planes tiene un nuevo aspecto: el selector de orden de lectura queda arriba mientras te desplazas, la lectura de hoy se destaca con un único botón principal y cada semana es más fácil de seguir."
+      }
+    },
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "On tablets and unfolded foldables held upright, the Plans tab now keeps a single comfortable column, and splits into two columns only on wider screens.",
+        "pt": "Em tablets e dobráveis abertos em pé, a aba Planos agora fica em uma única coluna confortável, e só se divide em duas colunas em telas mais largas.",
+        "es": "En tabletas y plegables abiertos en vertical, la pestaña Planes ahora mantiene una sola columna cómoda, y solo se divide en dos columnas en pantallas más anchas."
+      }
+    }
+  ]
+}

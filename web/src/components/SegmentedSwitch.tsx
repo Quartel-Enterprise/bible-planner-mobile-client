@@ -6,8 +6,8 @@ export interface SegmentedOption {
 }
 
 /**
- * Picks one of a few options, one always selected; arrow keys move between them. onChange runs only for another
- * option than the selected one.
+ * Picks one of a few options, one always selected, drawn as shadcn/ui's tabs list (a muted track with the selected
+ * option raised on it); arrow keys move between them. onChange runs only for another option than the selected one.
  */
 export function SegmentedSwitch({
   label,
@@ -23,8 +23,7 @@ export function SegmentedSwitch({
   return (
     <ToggleGroup
       type="single"
-      variant="outline"
-      className="w-full bg-background"
+      className="w-full rounded-lg bg-muted p-[3px]"
       aria-label={label}
       value={value}
       onValueChange={(next) => {
@@ -36,9 +35,14 @@ export function SegmentedSwitch({
         <ToggleGroupItem
           key={option.value}
           value={option.value}
-          className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+          /*
+           * Why: the border, which the contrast levels strengthen, marks the selected option where the surfaces alone
+           * are faint. The labels keep the foreground in the light theme, as shadcn/ui's tabs do: muted text on the
+           * muted track falls under AA there.
+           */
+          className="h-[30px] flex-auto rounded-md border border-transparent px-2.5 hover:bg-transparent hover:text-foreground data-[state=on]:border-border data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm sm:px-3.5 dark:text-muted-foreground"
         >
-          {option.label}
+          <span className="truncate">{option.label}</span>
         </ToggleGroupItem>
       ))}
     </ToggleGroup>

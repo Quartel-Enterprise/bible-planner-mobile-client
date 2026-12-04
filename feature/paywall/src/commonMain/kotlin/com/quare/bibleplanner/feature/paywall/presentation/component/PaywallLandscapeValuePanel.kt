@@ -91,7 +91,7 @@ internal fun PaywallLandscapeValuePanel(
                     iconBoxCornerRadius = heroIcon.boxCornerRadius,
                     iconBoxColor = MaterialTheme.colorScheme.surface,
                     iconSize = heroIcon.iconSize,
-                    iconTint = contentColor,
+                    iconTint = MaterialTheme.colorScheme.primary,
                     horizontalAlignment = Alignment.Start,
                     textAlign = TextAlign.Start,
                 )

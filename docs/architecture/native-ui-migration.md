@@ -462,11 +462,18 @@ can't follow is undone). The URL never changes, so a reload starts from the main
 The main route shows the main screen's tabs as Blitz Split's home does (`src/app/MainNavigation.tsx`): from 768 pixels
 wide an icon rail on the left, which widens into a sidebar with the app's name from 1024, and on a phone a bottom
 navigation (the snackbar stands on it through `--bottom-bar-height` and centers beside the rail through `--rail-width`,
-which `useElementSizeVariable` sets), with the selected tab beside them: the Plans tab
+which `useElementSizeVariable` sets), with the selected tab beside them, from the tablet up in a panel on the sidebar
+surface. The navigation names the tab on the desktop and on the phone, so only the tablet, whose rail draws the icons
+alone, shows the tab's title over it; the others keep the heading for screen readers. The Plans tab
 (`src/features/reading-plan`, over `ReadingPlanPresenter`) and the Books tab (`src/features/books`, over
 `BooksPresenter`) and the Profile tab (`src/features/profile`, over `ProfilePresenter`) switch with plain state, which
 unmounts the hidden tab (so its presenter is disposed). A day of the plan opens the Day screen (`src/features/day`, over `DayPresenter`), and a book its
-details route (`src/features/book-details`, over `BookDetailsPresenter`). The Day screen follows the SwiftUI one: its notes field
+details route (`src/features/book-details`, over `BookDetailsPresenter`), which is a panel route: `NavigationHost`
+hands it to the main screen right below it (`ScreenControls.panel`) instead of drawing it in the main screen's place,
+so the main screen stays the one that shows and draws the book inside its frame, beside the books on the desktop (1024+)
+and in the tab's place on a tablet or a phone. Picking another book beside the open one pops it first, so the back
+stack holds one book, and `usePanelPlace` keeps the page's scroll position and the keyboard focus across the two
+layouts. The Day screen follows the SwiftUI one: its notes field
 keeps what the user types and skips the state's echoes of it (`useEchoedText`), the completed date is one form with the
 browser's date and time inputs that sends the ViewModel's two steps together, and the daily study, the chat and the
 reader open through the back stack. The Profile tab follows the SwiftUI one: every row sends its `UiEvent`, so the

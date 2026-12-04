@@ -1,14 +1,20 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import type { BookTitles } from '@/bridge/useBookTitles'
 import { I18nProvider } from '@/i18n/I18nProvider'
 import { BooksContent } from './BooksContent'
 import type { BooksState } from './model'
+import type { OpenBook } from './openBook'
 import { aBook, aGroup, aState, exodus, fakeEvents, genesis, matthew, titles } from './testData'
 
-function renderContent(state: BooksState | null, bookTitles: BookTitles | null = titles, events = fakeEvents()) {
-  const view = render(<BooksContent state={state} titles={bookTitles} events={events} />)
+function renderContent(
+  state: BooksState | null,
+  bookTitles: BookTitles | null = titles,
+  events = fakeEvents(),
+  openBook: OpenBook | null = null,
+) {
+  const view = render(<BooksContent state={state} titles={bookTitles} events={events} openBook={openBook} />)
   return { events, ...view }
 }
 
@@ -26,6 +32,11 @@ function bookItem(name: string): HTMLElement {
   const item = screen.getAllByRole('listitem').find((element) => within(element).queryByText(name))
   if (!item) throw new Error(`No book ${name}`)
   return item
+}
+
+/** The book item's classes one by one, so 'first:rounded-t-xl' doesn't pass for '@books:rounded-t-xl'. */
+function classesOf(name: string): string[] {
+  return [...bookItem(name).classList]
 }
 
 describe('BooksContent', () => {
@@ -285,6 +296,66 @@ describe('BooksContent', () => {
       expect(events.handleFavoriteToggle).not.toHaveBeenCalled()
     })
 
+    it('flows a group in two columns read one after the other, each a card of its own', () => {
+      const leviticus = aBook({ id: 'LEV', name: 'Leviticus' })
+      renderContent(aState({ groups: [aGroup({ books: [genesis, exodus, leviticus] })] }))
+
+      const list = within(screen.getByRole('region', { name: 'Pentateuch' })).getByRole('list')
+      // Why: jsdom applies no CSS, so the columns can only be read from the rows per column and the corner classes.
+      expect(list.style.getPropertyValue('--rows')).toBe('2')
+      expect(list.className).toContain('@books:grid-flow-col')
+      const names = within(list)
+        .getAllByRole('listitem')
+        .map((item) => item.querySelector('p')?.textContent)
+      expect(names).toEqual(['Genesis', 'Exodus', 'Leviticus'])
+      // Why: every row rounds the list's own ends with first: and last:, so only the column split differs by row.
+      expect(classesOf('Genesis')).toEqual(expect.arrayContaining(['first:rounded-t-xl', 'last:rounded-b-xl']))
+      expect(classesOf('Genesis')).not.toContain('@books:rounded-b-xl')
+      expect(classesOf('Exodus')).toContain('@books:rounded-b-xl')
+      expect(classesOf('Exodus')).not.toContain('@books:rounded-t-xl')
+      expect(classesOf('Leviticus')).toContain('@books:rounded-t-xl')
+      expect(classesOf('Leviticus')).not.toContain('@books:rounded-b-xl')
+    })
+
+    it('keeps a group of one book in one card', () => {
+      renderContent(aState({ groups: [aGroup({ books: [genesis] })] }))
+
+      expect(bookItem('Genesis').className).not.toContain('@books')
+    })
+
+    it('marks the book that is open beside the books', () => {
+      renderContent(aState(), titles, fakeEvents(), { bookId: 'EXO', close: vi.fn() })
+
+      const current = screen.getAllByRole('button').filter((button) => button.getAttribute('aria-current') === 'true')
+      expect(current.map((button) => button.textContent)).toEqual(['Exodus'])
+    })
+
+    it('closes the open book before opening another, so only one is on the back stack', () => {
+      const calls: string[] = []
+      const events = fakeEvents()
+      events.handleBookClick.mockImplementation((bookId) => {
+        calls.push(`open ${bookId}`)
+      })
+      const close = vi.fn(() => {
+        calls.push('close')
+      })
+      renderContent(aState(), titles, events, { bookId: 'EXO', close })
+
+      fireEvent.click(within(bookItem('Genesis')).getByRole('button', { name: 'Genesis' }))
+
+      expect(calls).toEqual(['close', 'open GEN'])
+    })
+
+    it('does nothing when the open book is picked again', () => {
+      const close = vi.fn()
+      const { events } = renderContent(aState(), titles, fakeEvents(), { bookId: 'EXO', close })
+
+      fireEvent.click(within(bookItem('Exodus')).getByRole('button', { name: 'Exodus' }))
+
+      expect(close).not.toHaveBeenCalled()
+      expect(events.handleBookClick).not.toHaveBeenCalled()
+    })
+
     it('opens a book from its card in the grid layout', () => {
       const { events } = renderContent(aState({ layout: 'grid' }))
 
@@ -309,6 +380,7 @@ describe('BooksContent', () => {
           state={aState({ showsTestamentToggle: false, filteredBooks: [genesis] })}
           titles={titles}
           events={fakeEvents()}
+          openBook={null}
         />
       </I18nProvider>,
     )

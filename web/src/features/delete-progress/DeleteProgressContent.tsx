@@ -14,6 +14,8 @@ export interface DeleteProgressEvents {
 interface Props {
   /** "idle", "loading" or "success"; null until the first state. */
   status: string | null
+  /** Whether an account is signed in: without one there is no cloud copy and no account to keep. */
+  isSignedIn: boolean
   /** How many resets failed, each shown and letting the dialog answer again. */
   errorCount: number
   events: DeleteProgressEvents
@@ -23,7 +25,7 @@ interface Props {
  * Why: the delete all progress confirmation: what goes and what stays, then the reset's progress and its check until
  * the ViewModel closes the dialog. A failed reset asks again, as the SwiftUI dialog does.
  */
-export function DeleteProgressContent({ status, errorCount, events }: Props) {
+export function DeleteProgressContent({ status, isSignedIn, errorCount, events }: Props) {
   const { account: strings } = useMessages()
   if (status === null) return null
   const progress =
@@ -37,7 +39,7 @@ export function DeleteProgressContent({ status, errorCount, events }: Props) {
     <AccountAlertDialog
       icon={<ListX aria-hidden className="size-6 text-destructive" />}
       title={strings.deleteProgress.title}
-      description={strings.deleteProgress.message}
+      description={isSignedIn ? strings.deleteProgress.message : strings.deleteProgress.messageSignedOut}
       progress={progress}
       cancelLabel={strings.deleteProgress.cancel}
       confirmLabel={strings.deleteProgress.confirm}
@@ -54,7 +56,10 @@ export function DeleteProgressContent({ status, errorCount, events }: Props) {
         items={[
           { text: strings.deleteProgress.removesChapters, isKept: false },
           { text: strings.deleteProgress.removesPlans, isKept: false },
-          { text: strings.deleteProgress.keepsAccount, isKept: true },
+          {
+            text: isSignedIn ? strings.deleteProgress.keepsAccount : strings.deleteProgress.keepsPreferences,
+            isKept: true,
+          },
         ]}
       />
       {errorCount > 0 && status === 'idle' && <ErrorNotice text={strings.deleteProgress.error} />}

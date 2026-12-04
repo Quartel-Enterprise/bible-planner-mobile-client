@@ -29,7 +29,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
@@ -65,18 +64,19 @@ internal fun ReadingPlanProgressCard(
     val totalDaysCount = state.totalDaysCount
     Card(
         modifier = modifier,
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
     ) {
         Column(
             modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             ProgressHeader()
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(20.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 ProgressRingIndicator(
                     progress = animatedProgress,
@@ -128,11 +128,12 @@ private fun ProgressHeader() {
             modifier = Modifier.size(20.dp),
             imageVector = Icons.AutoMirrored.Filled.TrendingUp,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.secondary,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
             text = stringResource(R.string.reading_plan_progress_title),
             style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
         )
     }
@@ -145,10 +146,10 @@ private fun ProgressRingIndicator(
 ) {
     Box(contentAlignment = Alignment.Center) {
         CircularProgressIndicator(
-            modifier = Modifier.size(100.dp),
+            modifier = Modifier.size(96.dp),
             progress = { (progress / 100f).coerceIn(0f, 1f) },
             color = MaterialTheme.colorScheme.primary,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             strokeWidth = 9.dp,
             strokeCap = StrokeCap.Round,
             gapSize = 0.dp,
@@ -158,7 +159,7 @@ private fun ProgressRingIndicator(
             text = text,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
             maxLines = 1,
             autoSize = TextAutoSize.StepBased(
@@ -187,9 +188,6 @@ private fun PlanStatusChip(planStatus: PlanStatus) {
                 daysSinceLastRead,
                 animatedLapse,
             ),
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
         planStatus.shownStreakDays > 0 -> StatusChip(
@@ -199,9 +197,6 @@ private fun PlanStatusChip(planStatus: PlanStatus) {
                 planStatus.shownStreakDays,
                 animatedStreak,
             ),
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            iconColor = MaterialTheme.colorScheme.secondary,
         )
     }
 }
@@ -210,13 +205,10 @@ private fun PlanStatusChip(planStatus: PlanStatus) {
 private fun StatusChip(
     icon: ImageVector,
     text: String,
-    containerColor: Color,
-    contentColor: Color,
-    iconColor: Color,
 ) {
     Surface(
-        color = containerColor,
-        contentColor = contentColor,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         shape = RoundedCornerShape(50),
     ) {
         Row(
@@ -231,12 +223,12 @@ private fun StatusChip(
                 modifier = Modifier.size(18.dp),
                 imageVector = icon,
                 contentDescription = null,
-                tint = iconColor,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 text = text,
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.Medium,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
             )
         }
     }

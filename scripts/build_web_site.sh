@@ -7,11 +7,10 @@
 #
 # The keys the app reaches (Supabase, RevenueCat, analytics...) come from local.properties, which
 # BuildKonfig bakes into the library as plain strings: anyone can read them in the published
-# bundle. So the site only builds with keys a browser may see: the build stops when local.properties
-# holds a server secret (SERVER_SECRET_KEYS), and `--write-properties` writes a local.properties
-# from a full one on stdin, keeping only BROWSER_KEYS. The web-site workflow does that with the
-# Production environment's secret before building. Without local.properties the site builds with
-# empty keys and can't sign in or sync, which is all web.yml's checks need.
+# bundle. So the site only builds with keys a browser may see: `--write-properties` writes a
+# local.properties from a full one on stdin, keeping only BROWSER_KEYS. The web-site workflow does
+# that with the Production environment's secret before building. Without local.properties the site
+# builds with empty keys and can't sign in or sync, which is all web.yml's checks need.
 #
 # Usage:
 #   scripts/build_web_site.sh                                  build web/dist
@@ -38,9 +37,6 @@ BROWSER_KEYS=(
   USDT_TRC20
 )
 
-# Secrets that must never reach the bundle: a GitHub token (release notes).
-SERVER_SECRET_KEYS=(GH_TOKEN)
-
 if [ "${1:-}" = "--write-properties" ]; then
   pattern="^[[:space:]]*($(IFS='|'; echo "${BROWSER_KEYS[*]}"))[[:space:]]*[=:]"
   grep -E "$pattern" > "$PROPERTIES_FILE" || true
@@ -51,15 +47,7 @@ if [ "${1:-}" = "--write-properties" ]; then
   exit 0
 fi
 
-if [ -f "$PROPERTIES_FILE" ]; then
-  for key in "${SERVER_SECRET_KEYS[@]}"; do
-    if grep -qE "^[[:space:]]*$key[[:space:]]*[=:][[:space:]]*[^[:space:]]" "$PROPERTIES_FILE"; then
-      echo "::error::local.properties holds $key, which the site would publish. Build it with the" \
-        "web-site workflow, or write a browser-safe local.properties with --write-properties." >&2
-      exit 1
-    fi
-  done
-elif [ -z "${GITHUB_ACTIONS:-}" ]; then
+if [ ! -f "$PROPERTIES_FILE" ] && [ -z "${GITHUB_ACTIONS:-}" ]; then
   echo "⚠️ local.properties not found: the site builds with empty keys and can't reach the backend." >&2
 fi
 

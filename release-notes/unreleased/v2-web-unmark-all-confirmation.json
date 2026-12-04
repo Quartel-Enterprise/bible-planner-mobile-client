@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "web"
+      ],
+      "text": {
+        "en": "Mark All as Unread now asks for confirmation before clearing a book's chapters, so a click by mistake no longer loses what you read.",
+        "pt": "Marcar Todos como Não Lidos agora pede confirmação antes de limpar os capítulos de um livro, para um clique por engano não apagar o que você já leu.",
+        "es": "Marcar Todos como No Leídos ahora pide confirmación antes de limpiar los capítulos de un libro, para que un clic por error no borre lo que ya leíste."
+      }
+    }
+  ]
+}

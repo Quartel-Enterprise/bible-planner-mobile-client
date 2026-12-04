@@ -8,6 +8,8 @@ change, and published by the release:
 2. A release takes its version number from the fragments and folds them into the three JSON files the apps bundle,
    under that version's key. The app's "Release notes" screen, the stores' "What's New" and the GitHub release are
    read from those files, as before the fragments.
+3. A stable release then sends the same notes to [the site](#the-site), bibleplanner.app, whose feed the apps are to
+   read them from.
 
 Nobody edits the bundled files by hand anymore: every pull request used to add its notes to the same entry of the
 same three files, and two of them open at once conflicted there. A fragment is a file only its pull request touches.
@@ -151,17 +153,115 @@ release, and a job run again, fold on its own. The order new, improved, fixed ho
 | Google Play | `common` + `android` of the entry, per listing locale, cut to 500 characters (`fastlane android upload`) | Every release |
 | The App Store | `common` + `ios`, per listing locale (`fastlane ios submit`) | Every release |
 | The GitHub release | The English entry, one section per platform ([`scripts/github_release_notes.py`](../scripts/github_release_notes.py)) | Every release |
+| [The site](#the-site) | `release-notes/<language>/<version>.json` in its repository, through a pull request the release opens and merges | Every stable release with a note, once it is tagged |
 
 A version with no note at all (no fragment, or only `betaOnly` notes in a stable version) folds nothing: the build
 ships and the stores' "What's New" is left as it was, but `ios-submit` leaves the build unsubmitted, since the App
 Store refuses a review without one. A version with notes but none for a store's platform gets "Bug fixes and performance improvements." there
 ([release-process.md](release-process.md#release-notes-whats-new)).
 
-The script's `collect` hands the version and its notes to a list of writers, and the bundled files are the only one
-today. The feed of the site, which the apps are to read the notes from, is a second writer of the same notes.
+## The site
+
+The site, bibleplanner.app, lives in
+[`Quartel-Enterprise/bible-planner-landing-page`](https://github.com/Quartel-Enterprise/bible-planner-landing-page)
+(named `bible-planner-web-client` before, a name GitHub still redirects) and deploys when its `main` changes. It
+keeps one file per version and language, `release-notes/<language>/<version>.json`, and builds from them the feed the
+apps read:
+
+```json
+{
+  "date": "2026-12-04",
+  "notes": [
+    { "text": "You can now listen to a chapter while you read it.", "platforms": ["all"] },
+    { "text": "The share sheet opens again.", "platforms": ["ios", "mac"] }
+  ]
+}
+```
+
+`date` is the day the version was released, and each note has its text in the file's language and the `platforms`
+of its fragment, as they are: `["all"]`, or some of `android`, `ios`, `mac` and `web`. No buckets here, and no
+`kind`: the notes come in the order new, improved, fixed.
+
+`node scripts/release/release-notes.mjs collect <version> --ref <commit> --site <checkout> [--date YYYY-MM-DD]`
+writes those files in a checkout of the site, from the same fragments the release folded, and leaves the bundled
+files alone. [`scripts/release/send-release-notes-to-site.sh`](../scripts/release/send-release-notes-to-site.sh)
+runs it, then the site's own check (`scripts/build-release-notes.mjs --check`, when the site has it), and opens and
+merges a pull request from `release-notes/<version>` there. The release's last job, `site-release-notes`, runs the
+script once `finalize` tagged the version ([release-process.md](release-process.md#the-sites-release-notes)).
+
+- **Only stable versions are sent.** A beta tells every note of its version so far under the plain `X.Y.Z`
+  ([above](#which-notes-a-version-tells)), so it has nothing of its own to tell, and `collect --site` refuses one.
+  The `betaOnly` notes are never sent.
+- **The date** is the day of the version's tag in São Paulo's time, where the app is released from, so sending a
+  version again later dates it the same.
+- **A version the site already has is left as it is**, in every language, whether an earlier run sent it or someone
+  wrote it there by hand: the script sends nothing. So a version's notes are corrected on the site by editing its
+  files there, and sent again from here only after deleting them there.
+- **Notes written by hand on the site don't come back.** The stores, the bundled files and the GitHub release tell
+  the fragments' notes, whatever the site has for the version: the jobs that fold have no checkout of the site, and
+  reading it in each of them would tie the stores' text to another repository's state at five different moments.
+  The fragments are the one place to write a version's notes before its release.
+- **A version with no note** (no fragment, or only `betaOnly` ones) gets no file.
+- **The languages** written are `LANGS`. A site with a folder for a language the fragments don't have stops the
+  job, naming it: the site would refuse a version without it.
+
+## How the apps read the notes
+
+Every app's "Release notes" screen goes through the shared `ReleaseNotesViewModel` (Compose, the native Android
+screen, SwiftUI on iPhone, iPad and Mac, and the web through `ReleaseNotesPresenter`), and reads the notes from the
+feed the site publishes, `https://bibleplanner.app/release-notes/<language>.json` for `en`, `pt` and `es`:
+
+```json
+{
+  "releases": [
+    {
+      "version": "2.15.0",
+      "beta": false,
+      "date": "2026-12-01",
+      "notes": [{ "text": "You can now listen to a chapter while you read it.", "platforms": ["all"] }]
+    }
+  ]
+}
+```
+
+`ReleaseNotesRepositoryImpl` takes them from three places, in this order:
+
+1. **The feed, fresh.** Opening the screen asks the site for the app language's feed, and for the English one when
+   that language has none, unless the device has that language's own feed saved.
+2. **The last feed saved on the device**, in Room (`release_notes_releases` and `release_notes_notes`, one set per
+   language). A feed the app could read replaces it; nothing else does.
+3. **The bundled files**, while the device has no feed saved: a first launch offline, or the site without a feed.
+   With a feed saved, they still add the versions above every saved one, for a build ahead of the feed: the app
+   updated offline, or the site not yet telling the installed version.
+
+The screen never waits on the network: it shows what is saved, or the bundled notes, at once, and changes when the
+refresh saves a new feed, keeping the tab the person is on.
+
+- **No feed** is any answer that isn't one: a status other than success (a 404 for a language the site doesn't
+  write), the site's HTML page answered with a 200, a body that isn't JSON or has no `releases`, a feed with no
+  release the app can read or with nothing for the device's platform, or no connection. None of them touches the saved feed.
+- **The feed is read key by key** (`ReleaseNotesFeedParser`), since apps in people's hands read it for years: a key
+  the app doesn't know is skipped, and a release or a note it can't read is left out without taking the others with
+  it. A date it can't read leaves the release without one. So the feed can gain keys, never lose or rename
+  `releases`, `version`, `notes`, `text` and `platforms`.
+- **Platforms**: a note shows when its `platforms` has `all` or the running platform's name, `android`, `ios`, `mac`
+  (the Mac app) or `web`; a name the app doesn't know matches nothing. Only the device's own notes are saved, and a
+  version with none of them stays hidden, as with the buckets.
+- **Dates** come from the feed's `date`. The app no longer asks the GitHub API for them, and no build carries a
+  GitHub token (`GH_TOKEN` left `local.properties`). The bundled files tell no date, so the notes read from them
+  show without one.
+- **Versions**: "Latest" is the newest version that is out, even one above the installed version, which the feed
+  tells with its date; the rest are past versions. "Upcoming" is left for undated versions above the installed one:
+  the bundled notes of a build ahead of the stores. A beta build named `2.15.1-beta-1` counts as 2.15.1.
+- **Betas**: a release with `beta: true` shows only on the build of that same version. An older one was replaced by
+  its stable version or never became one, and a newer one isn't out for the person reading, and tells of bugs no
+  stable version had.
+- **The web app** is served from `web.bibleplanner.app`, another origin: the site has to answer the feed with
+  `Access-Control-Allow-Origin`, or the web keeps reading the bundled files.
 
 ## Adding a language
 
 The languages are `LANGS` in `release-notes.mjs` and `LANGUAGES` in `check_release_notes.py`: a language goes in
 both, every fragment in `release-notes/unreleased/` gets its text, or the check fails, and the bundled files get a
-`<language>.json`. The `add-translation` skill lists it.
+`<language>.json`. The `add-translation` skill lists it. The site gets the language's folder with the next version
+sent; the versions before it are the site's to add.

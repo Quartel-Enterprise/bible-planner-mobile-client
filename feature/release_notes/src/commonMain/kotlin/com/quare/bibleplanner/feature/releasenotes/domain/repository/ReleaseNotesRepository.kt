@@ -1,7 +1,10 @@
 package com.quare.bibleplanner.feature.releasenotes.domain.repository
 
 import com.quare.bibleplanner.feature.releasenotes.domain.model.ReleaseNoteModel
+import kotlinx.coroutines.flow.Flow
 
-fun interface ReleaseNotesRepository {
-    suspend fun getReleaseNotes(): Result<List<ReleaseNoteModel>>
+interface ReleaseNotesRepository {
+    fun observeReleaseNotes(): Flow<List<ReleaseNoteModel>>
+
+    suspend fun refreshReleaseNotes(): Result<Unit>
 }

@@ -17,11 +17,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -134,18 +136,30 @@ private fun IdleCardContent(
                     text = stringResource(Res.string.ai_study_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = if (isLocked) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    },
                 )
-                CardBadge(card)
+                CardBadge(
+                    card = card,
+                    isOnPrimaryContainer = !isLocked,
+                )
             }
             Text(
                 text = dayStudyCardSubtitle(card),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (isLocked) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                },
             )
         }
         CardButton(
             card = card,
+            isLocked = isLocked,
             isLoading = isOpening,
             onClick = onClick,
         )
@@ -174,24 +188,29 @@ private fun GeneratingCardContent(
                 text = stringResource(Res.string.ai_study_generating_card_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             Text(
                 text = stringResource(generation.activePhase.titleRes),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             VerticalSpacer(7)
             LinearProgressIndicator(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(4.dp),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.primary.copy(alpha = SOFT_PRIMARY_ALPHA),
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = SOFT_PRIMARY_ALPHA),
                 strokeCap = StrokeCap.Round,
             )
         }
-        TextButton(onClick = onViewClick) {
+        TextButton(
+            onClick = onViewClick,
+            colors = ButtonDefaults.textButtonColors(
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            ),
+        ) {
             Text(text = stringResource(Res.string.ai_study_view))
         }
     }
@@ -285,7 +304,10 @@ private fun CardIcon(
 }
 
 @Composable
-internal fun CardBadge(card: DayStudyCardUiModel) {
+internal fun CardBadge(
+    card: DayStudyCardUiModel,
+    isOnPrimaryContainer: Boolean,
+) {
     if (card.mode == null) return
     val isGenerated = card.mode == DayStudyCardMode.VIEW
     val isProBadge = card.isPro || card.mode == DayStudyCardMode.LOCKED
@@ -306,19 +328,33 @@ internal fun CardBadge(card: DayStudyCardUiModel) {
     }
     AiStudyBadge(
         text = text,
-        isAccent = isGenerated || isProBadge,
+        // Why: the accent style is primary on a primary tint, which can't be read on primaryContainer.
+        isAccent = (isGenerated || isProBadge) && !isOnPrimaryContainer,
     )
 }
 
 @Composable
 private fun CardButton(
     card: DayStudyCardUiModel,
+    isLocked: Boolean,
     isLoading: Boolean,
     onClick: () -> Unit,
 ) {
     Button(
         onClick = onClick,
         enabled = !isLoading,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (isLocked) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            },
+            contentColor = if (isLocked) {
+                MaterialTheme.colorScheme.onPrimary
+            } else {
+                MaterialTheme.colorScheme.primaryContainer
+            },
+        ),
         contentPadding = PaddingValues(
             horizontal = 16.dp,
             vertical = 8.dp,
@@ -327,7 +363,7 @@ private fun CardButton(
         if (isLoading) {
             CircularProgressIndicator(
                 modifier = Modifier.size(16.dp),
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = LocalContentColor.current,
                 strokeWidth = 2.dp,
             )
         } else {

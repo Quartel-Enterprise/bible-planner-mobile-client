@@ -83,7 +83,7 @@ internal fun PaywallLandscapeValuePanel(
                             modifier = Modifier.size(heroIcon.iconSize),
                             imageVector = Icons.Rounded.WorkspacePremium,
                             contentDescription = null,
-                            tint = contentColor,
+                            tint = MaterialTheme.colorScheme.primary,
                         )
                     }
                     Spacer(modifier = Modifier.height(16.dp))

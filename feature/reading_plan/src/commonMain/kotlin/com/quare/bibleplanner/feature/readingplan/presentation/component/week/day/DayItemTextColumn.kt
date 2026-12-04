@@ -101,8 +101,8 @@ private fun DayStateChip(
         isToday -> StateChip(
             modifier = modifier,
             text = stringResource(Res.string.today_badge),
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+            containerColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            contentColor = MaterialTheme.colorScheme.primaryContainer,
         )
 
         isOverdue -> StateChip(

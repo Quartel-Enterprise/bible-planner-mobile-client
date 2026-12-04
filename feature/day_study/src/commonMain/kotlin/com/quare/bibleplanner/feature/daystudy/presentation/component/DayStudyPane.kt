@@ -112,7 +112,12 @@ private fun DayStudyPaneHero(
         isLoading = isOpening,
         onClick = onClick,
         modifier = modifier,
-        badge = { CardBadge(card) },
+        badge = {
+            CardBadge(
+                card = card,
+                isOnPrimaryContainer = false,
+            )
+        },
     )
 }
 

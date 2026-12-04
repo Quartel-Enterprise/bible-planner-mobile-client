@@ -31,7 +31,9 @@ import bibleplanner.feature.delete_progress.generated.resources.delete_all_progr
 import bibleplanner.feature.delete_progress.generated.resources.delete_all_progress_deleting
 import bibleplanner.feature.delete_progress.generated.resources.delete_all_progress_error
 import bibleplanner.feature.delete_progress.generated.resources.delete_all_progress_keeps_account
+import bibleplanner.feature.delete_progress.generated.resources.delete_all_progress_keeps_preferences
 import bibleplanner.feature.delete_progress.generated.resources.delete_all_progress_message
+import bibleplanner.feature.delete_progress.generated.resources.delete_all_progress_message_signed_out
 import bibleplanner.feature.delete_progress.generated.resources.delete_all_progress_removes_chapters
 import bibleplanner.feature.delete_progress.generated.resources.delete_all_progress_removes_plans
 import bibleplanner.feature.delete_progress.generated.resources.delete_all_progress_title
@@ -51,7 +53,7 @@ internal fun DeleteAllProgressScreen(
     hasError: Boolean,
     onEvent: (DeleteAllProgressUiEvent) -> Unit,
 ) {
-    val isIdle = uiState == DeleteAllProgressUiState.Idle
+    val isIdle = uiState is DeleteAllProgressUiState.Idle
     AlertDialog(
         onDismissRequest = {
             onEvent(DeleteAllProgressUiEvent.OnCancel)
@@ -83,8 +85,11 @@ internal fun DeleteAllProgressScreen(
             null
         },
         text = {
-            if (isIdle) {
-                DeleteAllProgressConsequencesColumn(hasError = hasError)
+            if (uiState is DeleteAllProgressUiState.Idle) {
+                DeleteAllProgressConsequencesColumn(
+                    isSignedIn = uiState.isSignedIn,
+                    hasError = hasError,
+                )
             } else {
                 DeleteAllProgressStatusColumn(uiState = uiState)
             }
@@ -118,7 +123,10 @@ internal fun DeleteAllProgressScreen(
 }
 
 @Composable
-private fun DeleteAllProgressConsequencesColumn(hasError: Boolean) {
+private fun DeleteAllProgressConsequencesColumn(
+    isSignedIn: Boolean,
+    hasError: Boolean,
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -135,7 +143,13 @@ private fun DeleteAllProgressConsequencesColumn(hasError: Boolean) {
             )
         }
         Text(
-            text = stringResource(Res.string.delete_all_progress_message),
+            text = stringResource(
+                if (isSignedIn) {
+                    Res.string.delete_all_progress_message
+                } else {
+                    Res.string.delete_all_progress_message_signed_out
+                },
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -149,7 +163,13 @@ private fun DeleteAllProgressConsequencesColumn(hasError: Boolean) {
         )
         DialogConsequenceRow(
             type = DialogConsequenceType.KEPT,
-            text = stringResource(Res.string.delete_all_progress_keeps_account),
+            text = stringResource(
+                if (isSignedIn) {
+                    Res.string.delete_all_progress_keeps_account
+                } else {
+                    Res.string.delete_all_progress_keeps_preferences
+                },
+            ),
         )
     }
 }

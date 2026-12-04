@@ -343,13 +343,25 @@ private fun CopyAddressItem(
             .padding(horizontal = 8.dp)
             .clip(MaterialTheme.shapes.medium)
             .clickable { onEvent(DonationUiEvent.Copy(type)) },
-        colors = ListItemDefaults.colors(containerColor = copyItemContainerColor(isCopied)),
+        colors = ListItemDefaults.colors(
+            containerColor = copyItemContainerColor(isCopied),
+            headlineColor = if (isCopied) {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
+            leadingIconColor = if (isCopied) {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+        ),
         headlineContent = { Text(text = title) },
         supportingContent = {
             if (isCopied) {
                 Text(
                     text = stringResource(R.string.donation_address_copied),
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     fontWeight = FontWeight.SemiBold,
                 )
             } else {
@@ -369,7 +381,7 @@ private fun CopyAddressItem(
                 Icon(
                     imageVector = Icons.Rounded.CheckCircle,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             } else {
                 Icon(

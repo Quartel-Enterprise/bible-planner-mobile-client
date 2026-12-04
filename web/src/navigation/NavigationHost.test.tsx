@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { useEffect, useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -17,6 +17,7 @@ function Screen({ route, controls }: { route: Route; controls: ScreenControls })
   if (route.kind === 'unsupported') return <UnsupportedRouteScreen onBack={controls.onBack} />
   return (
     <main>
+      {controls.panel && <section aria-label={`panel of ${route.id}`}>{controls.panel.content}</section>}
       <h1>{route.id}</h1>
       <p>{`${route.id} is ${isTop ? 'on top' : 'covered'}`}</p>
       <button
@@ -179,6 +180,59 @@ describe('NavigationHost', () => {
     rerender([aRoute('main')])
 
     expect(document.activeElement).toBe(opener)
+  })
+
+  it('hands a book to the main screen below it, which stays the screen that shows', () => {
+    renderHost([aRoute('main'), aRoute('book', 'book_details')])
+
+    const panel = screen.getByRole('region', { name: 'panel of main' })
+    expect(within(panel).getByRole('heading', { level: 1, name: 'book' })).toBeTruthy()
+    expect(visibleHeadings()).toEqual(['book', 'main'])
+    expect(screen.getByText('main is on top')).toBeTruthy()
+    expect(screen.getByText('book is on top')).toBeTruthy()
+  })
+
+  it('keeps the book and the main screen as they were while a screen covers them', () => {
+    const { rerender } = renderHost([aRoute('main'), aRoute('book', 'book_details')])
+    fireEvent.click(screen.getByRole('button', { name: 'Open from book' }))
+
+    rerender([aRoute('main'), aRoute('book', 'book_details'), aRoute('read')])
+
+    expect(visibleHeadings()).toEqual(['read'])
+    expect(screen.getByText('book is covered')).toBeTruthy()
+    expect(screen.getByText('main is covered')).toBeTruthy()
+
+    rerender([aRoute('main'), aRoute('book', 'book_details')])
+
+    expect(screen.getByText('book clicked 1')).toBeTruthy()
+    expect(screen.getByText('book is on top')).toBeTruthy()
+  })
+
+  it('keeps the main screen where it was when a book opens and closes over it', () => {
+    const { rerender } = renderHost([aRoute('main')])
+    const opener = screen.getByRole('button', { name: 'Open from main' })
+    opener.focus()
+    fireEvent.click(opener)
+
+    rerender([aRoute('main'), aRoute('book', 'book_details')])
+    rerender([aRoute('main')])
+
+    expect(screen.queryByRole('region', { name: 'panel of main' })).toBeNull()
+    expect(screen.getByText('main clicked 1')).toBeTruthy()
+    expect(document.activeElement).toBe(opener)
+  })
+
+  it('draws a dialog over an open book', () => {
+    renderHost([aRoute('main'), aRoute('book', 'book_details'), aRoute('nudge', 'login_sync_nudge')])
+
+    expect(screen.getByRole('dialog', { name: 'nudge' })).toBeTruthy()
+    expect(screen.getByText('book is on top')).toBeTruthy()
+  })
+
+  it('draws a panel entry as a screen when no main screen is right below it to draw it', () => {
+    renderHost([aRoute('main'), aRoute('day'), aRoute('book', 'book_details')])
+
+    expect(visibleHeadings()).toEqual(['book'])
   })
 
   it('shows the placeholder for a route the web lacks, whose back pops the stack once', () => {

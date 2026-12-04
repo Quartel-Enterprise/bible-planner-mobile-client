@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "web"
+      ],
+      "text": {
+        "en": "The Books tab has a new look: on wider screens the list comes in two columns, so the rows no longer stretch across the screen, and the book's page is cleaner.",
+        "pt": "A aba Livros ficou de cara nova: em telas mais largas a lista vem em duas colunas, para as linhas não esticarem pela tela, e a página do livro ficou mais limpa.",
+        "es": "La pestaña Libros tiene una nueva apariencia: en pantallas más anchas la lista viene en dos columnas, para que las filas no se estiren por la pantalla, y la página del libro quedó más limpia."
+      }
+    }
+  ]
+}

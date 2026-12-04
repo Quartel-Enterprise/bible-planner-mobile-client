@@ -7,10 +7,14 @@ function fakeEvents() {
   return { handleConfirm: vi.fn<() => void>(), handleCancel: vi.fn<() => void>() } satisfies DeleteProgressEvents
 }
 
-function renderContent(status: string | null, errorCount = 0, events = fakeEvents()) {
-  const view = render(<DeleteProgressContent status={status} errorCount={errorCount} events={events} />)
+function renderContent(status: string | null, errorCount = 0, events = fakeEvents(), isSignedIn = true) {
+  const view = render(
+    <DeleteProgressContent status={status} isSignedIn={isSignedIn} errorCount={errorCount} events={events} />,
+  )
   const rerender = (next: string, nextErrorCount = errorCount) => {
-    view.rerender(<DeleteProgressContent status={next} errorCount={nextErrorCount} events={events} />)
+    view.rerender(
+      <DeleteProgressContent status={next} isSignedIn={isSignedIn} errorCount={nextErrorCount} events={events} />,
+    )
   }
   return { events, rerender }
 }
@@ -27,6 +31,16 @@ describe('DeleteProgressContent', () => {
 
     expect(events.handleConfirm).toHaveBeenCalledOnce()
     expect(events.handleCancel).not.toHaveBeenCalled()
+  })
+
+  it('mentions neither the cloud nor an account when nobody is signed in', () => {
+    renderContent('idle', 0, fakeEvents(), false)
+
+    const dialog = screen.getByRole('alertdialog', { name: 'Delete all progress?' })
+    expect(dialog.textContent).toContain('This removes from this device:')
+    expect(dialog.textContent).toContain('Your subscription and preferences are kept')
+    expect(dialog.textContent).not.toContain('cloud')
+    expect(dialog.textContent).not.toContain('account')
   })
 
   it('cancels from Escape', () => {
