@@ -85,7 +85,7 @@ class ReleaseNotesViewModel internal constructor(
 
     companion object {
         private const val ALL_RELEASES_LINK =
-            "https://github.com/Quartel-Enterprise/bible-planner-mobile-client/releases"
+            "https://github.com/Quartel-Enterprise/bible-planner-client/releases"
         private const val ALL_RELEASES_PREFIX = "$ALL_RELEASES_LINK/tag/"
     }
 }

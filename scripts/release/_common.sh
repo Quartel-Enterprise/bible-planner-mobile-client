@@ -3,7 +3,7 @@
 # Shared helpers for the release scripts in this directory.
 # Sourced — not executed directly.
 
-REPO="Quartel-Enterprise/bible-planner-mobile-client"
+REPO="Quartel-Enterprise/bible-planner-client"
 WORKFLOW="release.yml"
 
 # Dispatches the release workflow with the given inputs, then waits for the

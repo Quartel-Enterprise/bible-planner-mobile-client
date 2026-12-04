@@ -76,6 +76,6 @@ class GitHubReleaseNotesRepository(
 
     companion object {
         private const val REQUEST_URL =
-            "https://api.github.com/repos/Quartel-Enterprise/bible-planner-mobile-client/releases"
+            "https://api.github.com/repos/Quartel-Enterprise/bible-planner-client/releases"
     }
 }
