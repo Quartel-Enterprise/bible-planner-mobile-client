@@ -23,6 +23,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -141,7 +142,10 @@ private fun IdleCardContent(
                         MaterialTheme.colorScheme.onPrimaryContainer
                     },
                 )
-                CardBadge(card)
+                CardBadge(
+                    card = card,
+                    isOnPrimaryContainer = !isLocked,
+                )
             }
             Text(
                 text = dayStudyCardSubtitle(card),
@@ -300,7 +304,10 @@ private fun CardIcon(
 }
 
 @Composable
-internal fun CardBadge(card: DayStudyCardUiModel) {
+internal fun CardBadge(
+    card: DayStudyCardUiModel,
+    isOnPrimaryContainer: Boolean,
+) {
     if (card.mode == null) return
     val isGenerated = card.mode == DayStudyCardMode.VIEW
     val isProBadge = card.isPro || card.mode == DayStudyCardMode.LOCKED
@@ -321,7 +328,8 @@ internal fun CardBadge(card: DayStudyCardUiModel) {
     }
     AiStudyBadge(
         text = text,
-        isAccent = isGenerated || isProBadge,
+        // Why: the accent style is primary on a primary tint, which can't be read on primaryContainer.
+        isAccent = (isGenerated || isProBadge) && !isOnPrimaryContainer,
     )
 }
 
@@ -355,7 +363,7 @@ private fun CardButton(
         if (isLoading) {
             CircularProgressIndicator(
                 modifier = Modifier.size(16.dp),
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = LocalContentColor.current,
                 strokeWidth = 2.dp,
             )
         } else {

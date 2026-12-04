@@ -88,8 +88,8 @@ internal fun ReadingPlanDayItem(
     )
     val sideBarColor by animateColorAsState(
         targetValue = when {
+            isActive -> MaterialTheme.colorScheme.onPrimaryContainer
             isRead -> MaterialTheme.colorScheme.secondary
-            isActive && dayPlan.isNextToRead -> MaterialTheme.colorScheme.onPrimaryContainer
             dayPlan.isNextToRead -> MaterialTheme.colorScheme.primary
             else -> MaterialTheme.colorScheme.outlineVariant
         },

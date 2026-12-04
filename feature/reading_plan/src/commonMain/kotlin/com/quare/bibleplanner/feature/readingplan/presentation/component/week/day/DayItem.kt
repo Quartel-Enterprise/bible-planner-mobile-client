@@ -61,8 +61,8 @@ internal fun SharedTransitionScope.DayItem(
     )
     val sideBarColor by animateColorAsState(
         targetValue = when {
+            isActive -> MaterialTheme.colorScheme.onPrimaryContainer
             isRead -> MaterialTheme.colorScheme.secondary
-            isActive && isNextToRead -> MaterialTheme.colorScheme.onPrimaryContainer
             isNextToRead -> MaterialTheme.colorScheme.primary
             else -> MaterialTheme.colorScheme.outlineVariant
         },
