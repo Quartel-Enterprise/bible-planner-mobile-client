@@ -184,6 +184,36 @@ describe('usePanelPlace', () => {
     expect(panel.scrollTop).toBe(0)
   })
 
+  it('does not take an old click for what opened a book the stack brought back on its own', () => {
+    vi.useFakeTimers()
+    const { rerender } = render(<Frame panelId={undefined} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Genesis' }))
+    vi.advanceTimersByTime(5000)
+    const focused = screen.getByRole('button', { name: 'Exodus' })
+    focused.focus()
+
+    rerender(<Frame panelId="gen" />)
+    rerender(<Frame panelId={undefined} />)
+    vi.useRealTimers()
+
+    expect(document.activeElement).toBe(focused)
+  })
+
+  it('leaves the books where they are when the window became wide while the book was open', () => {
+    // Why: one query list whose answer changes, as the browser's does when the window is resized.
+    const query = { matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }
+    vi.stubGlobal('matchMedia', vi.fn(() => query))
+    const { rerender } = render(<Frame panelId={undefined} />)
+    setScrollY(900)
+    open('Genesis', rerender, 'gen')
+    scrollTo.mockClear()
+    query.matches = true
+
+    rerender(<Frame panelId={undefined} />)
+
+    expect(scrollTo).not.toHaveBeenCalled()
+  })
+
   it('keeps the place of the first book when another replaces it on a narrow window', () => {
     const { rerender } = render(<Frame panelId={undefined} />)
     setScrollY(900)

@@ -4,6 +4,7 @@ import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { usePresenter, useWatch } from '@/bridge/usePresenter'
 import { MainNavigation, type TabKey } from '@/app/MainNavigation'
 import { usePanelPlace } from '@/app/usePanelPlace'
+import { BOOK_TITLE_ID } from '@/features/book-details/model'
 import { BooksScreen } from '@/features/books/BooksScreen'
 import { OpenBookContext, type OpenBook } from '@/features/books/openBook'
 import { ProfileScreen } from '@/features/profile/ProfileScreen'
@@ -121,6 +122,8 @@ export function MainScreen({ panel: stackPanel, onPanelClose }: Props) {
               <section
                 ref={panelRef}
                 tabIndex={-1}
+                role="region"
+                aria-labelledby={BOOK_TITLE_ID}
                 onScroll={place.notePanelScroll}
                 className="outline-none lg:sticky lg:top-6 lg:max-h-[calc(100dvh-4rem)] lg:overflow-y-auto lg:border-s lg:ps-6"
               >

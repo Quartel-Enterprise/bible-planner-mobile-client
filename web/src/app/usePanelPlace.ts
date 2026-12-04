@@ -12,6 +12,9 @@ export interface PanelPlace {
   forgetTabPlace: () => void
 }
 
+/** How long after a click in the tab a book that opens is taken to be what the click opened. */
+const CLICK_TO_OPEN_MS = 1000
+
 /*
  * Why: the host leaves the main screen showing while it draws a book, so the book's place on the page is kept here. On
  * the desktop the book opens beside the books, which stay where they were scrolled; narrower it takes the tab's place,
@@ -26,7 +29,7 @@ export function usePanelPlace(
 ): PanelPlace {
   const isBeside = useMediaQuery('(min-width: 1024px)')
   const shownId = useRef<string | undefined>(undefined)
-  const clicked = useRef<Element | null>(null)
+  const clicked = useRef<{ element: Element | null; at: number } | null>(null)
   const opener = useRef<Element | null>(null)
   const tabScrollY = useRef(0)
   const scrollToRestore = useRef<number | null>(null)
@@ -39,7 +42,8 @@ export function usePanelPlace(
     shownId.current = panelId
     panelScrollTop.current = 0
     if (panelId === undefined) {
-      if (scrollToRestore.current !== null) window.scrollTo({ top: scrollToRestore.current })
+      // Why: decided as the book closes, since the window may have been resized across the two layouts meanwhile.
+      if (scrollToRestore.current !== null && !isBeside) window.scrollTo({ top: scrollToRestore.current })
       scrollToRestore.current = null
       const target = opener.current
       opener.current = null
@@ -50,10 +54,17 @@ export function usePanelPlace(
      * Why: the row that was clicked, not the focused element: a book picked beside the open one becomes what closing
      * goes back to even if a render came between the two, and Safari doesn't focus a button on a click.
      */
-    opener.current = clicked.current ?? document.activeElement
-    if (!wasOpen && !isBeside) {
-      scrollToRestore.current = tabScrollY.current
-      window.scrollTo({ top: 0 })
+    const click = clicked.current
+    clicked.current = null
+    /*
+     * Why: only a click that led straight to this book opened it. An older one is some other button, clicked before a
+     * book the stack brought back on its own (the browser's Forward).
+     */
+    const isRecentClick = click !== null && performance.now() - click.at < CLICK_TO_OPEN_MS
+    opener.current = isRecentClick ? (click.element ?? document.activeElement) : document.activeElement
+    if (!wasOpen) {
+      scrollToRestore.current = isRecentClick ? tabScrollY.current : window.scrollY
+      if (!isBeside) window.scrollTo({ top: 0 })
     }
     // Why: the panel's element stays while another book replaces the open one, which starts from its top.
     if (panelRef.current) panelRef.current.scrollTop = 0
@@ -76,7 +87,7 @@ export function usePanelPlace(
      */
     noteTabClick: (target) => {
       tabScrollY.current = window.scrollY
-      clicked.current = target instanceof Element ? target.closest('button, a') : null
+      clicked.current = { element: target instanceof Element ? target.closest('button, a') : null, at: performance.now() }
     },
     notePanelScroll: () => {
       // Why: not while hidden, when the browser reports the forgotten position.

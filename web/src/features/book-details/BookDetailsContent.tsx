@@ -10,7 +10,7 @@ import { Progress } from '@/components/ui/progress'
 import { useLocale, useMessages } from '@/i18n/I18nProvider'
 import { useOnce } from '@/lib/useOnce'
 import { cn } from '@/lib/utils'
-import type { BookChapter, BookDetailsEvents, BookDetailsState } from './model'
+import { BOOK_TITLE_ID, type BookChapter, type BookDetailsEvents, type BookDetailsState } from './model'
 
 interface Props {
   /** null while the book loads. */
@@ -176,7 +176,10 @@ export function BookDetailsContent({ state, bookName, groupTitle, synopsis, even
         <Button variant="ghost" size="icon" className="lg:hidden" aria-label={strings.back} onClick={close}>
           <ArrowLeft aria-hidden />
         </Button>
-        <h1 className="min-w-0 flex-1 truncate text-lg font-semibold lg:text-2xl lg:leading-8 lg:tracking-tight">
+        <h1
+          id={BOOK_TITLE_ID}
+          className="min-w-0 flex-1 truncate text-lg font-semibold lg:text-2xl lg:leading-8 lg:tracking-tight"
+        >
           {bookName}
         </h1>
         {state && (
