@@ -1,6 +1,6 @@
 ---
 name: create-pr
-description: "Create a pull request following all project conventions: ktlint formatting, AI review of the changes, unit tests, release notes, Conventional Commits title, description template, assignee, and labels."
+description: "Create a pull request following all project conventions: ktlint formatting, AI review of the changes, unit tests, the release notes fragment of a change people notice, Conventional Commits title, description template, assignee, and labels."
 ---
 
 # Create PR
@@ -88,19 +88,44 @@ git checkout -b <type>/<short-description>
 Examples: `fix/whitespace-below-search-bar`, `feature/offline-bible-reading`,
 `enhancement/books-screen-filters`, `refactor/release-notes-viewmodel`, `chore/ci-module-graph`.
 
-### 6. Update release notes (if user-facing)
+### 6. Write the release notes fragment (if user-facing)
 
-Before committing, decide whether the change is user-facing:
+Before committing, decide whether the person using the app would notice this change, and write its
+release notes if they would. The releases publish them and take the version number from them, so
+this is the one place a change is told to the people who use the app:
+[docs/release-notes.md](../../../docs/release-notes.md) has the format and the rules.
 
-- **Run the `release-notes-updater` skill** if the type is `fix`, `feature`, or `enhancement` AND
-  the change has a visible impact on the user (UI, behavior, new screen, crash fix, etc.)
-- **Skip it** if the type is `refactor` or `chore`, or if the change is purely internal with no
-  perceptible effect on the user (e.g. dependency update, build config, architecture cleanup, test
-  additions)
+| The change | The fragment |
+|---|---|
+| The app does something it couldn't (usually a `feature` branch) | A `new` note |
+| Something it already did works or looks better (usually `enhancement`) | An `improved` note |
+| Something a person could see going wrong is fixed (usually `fix`) | A `fixed` note |
+| A refactor, tests, the build, CI, docs, skills, a dependency bump with no visible effect, code no screen reaches yet | None: skip this step |
 
-When in doubt, lean toward running the skill — it's better to have an extra release note than
-to miss a user-facing change. The changes inferred in steps 1 and 4 should be enough context — pass
-them along so the skill doesn't need to re-run the git commands.
+Go by what the person sees, not by the branch type: a `fix` of a crash nobody could reach has no
+note, and a `chore` that makes the app open faster has an `improved` one. When unsure whether a
+change is visible, it has no note: an empty "what's new" is better than one about nothing. The kind
+is not a matter of tone: only `fixed` notes leave the next version a patch, and one `new` or
+`improved` note makes it a minor.
+
+**Run the `release-notes-updater` skill** to write
+`release-notes/unreleased/<short-description>.json`, named after the branch's description, with one
+note per change the person notices: its `kind`, the `platforms` whose UI the change reaches
+(`["all"]`, or some of `android`, `ios`, `mac`, `web`) and its `text` in `en`, `pt` and `es`. The
+changes inferred in steps 1 and 4 should be enough context: pass them along so the skill doesn't
+need to re-run the git commands.
+
+Never add the note to the JSON files under
+`feature/release_notes/src/commonMain/composeResources/files/release_notes/`: the release writes
+them from the fragments, and a pull request that edits them conflicts with every other one. When
+the branch is rebased onto a `main` that still has its notes in those files (a branch from before
+the fragments), move them to its fragment.
+
+Then check it:
+
+```bash
+node scripts/release/release-notes.mjs check
+```
 
 ### 7. Verify analytics catalog (feature/enhancement)
 
@@ -149,7 +174,8 @@ file the branch changes, as gathered in step 1 (commits ahead of `main` and unco
 alike), is one of these:
 
 - Markdown (`.md`), skills included
-- The release notes under `feature/release_notes/src/commonMain/composeResources/files/release_notes/`
+- The release notes: the fragments under `release-notes/unreleased/`, and the bundled files under
+  `feature/release_notes/src/commonMain/composeResources/files/release_notes/`
 - `version.xcconfig`, the only file a version bump touches
 - `gradle/libs.versions.toml`, for a dependency bump with no code changes
 - Store metadata under `fastlane/metadata/`
@@ -220,13 +246,13 @@ user.
 
 ### 11. Commit all uncommitted changes
 
-If the `release-notes-updater` skill was run in step 6, show the user what was written and ask:
-> "The release notes have been updated. Want me to commit now?"
+If the `release-notes-updater` skill was run in step 6, show the user the fragment it wrote and ask:
+> "The release notes fragment has been written. Want me to commit now?"
 
 Wait for confirmation before proceeding. If the user wants to adjust the notes first, let them —
 then ask again.
 
-Stage everything (including any release notes updates) and create a single commit:
+Stage everything (including the release notes fragment) and create a single commit:
 
 ```bash
 git add -A
@@ -402,5 +428,5 @@ the branch (and the worktree, if there is one), so don't duplicate its logic her
   run the reviews (steps 8 and 9), then go directly to PR creation
 - If the branch already has an open PR, notify the user instead of creating a duplicate
 - Always target `main` as the base branch for the PR
-- Release notes updates (step 6) are included in the same commit as the rest of the changes — do
-  not create a separate commit for them
+- The release notes fragment (step 6) is included in the same commit as the rest of the changes — do
+  not create a separate commit for it

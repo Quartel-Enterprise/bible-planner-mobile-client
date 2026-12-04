@@ -50,3 +50,16 @@ jobs:
       # declare the same versions and platform buckets
       - name: Check release notes
         run: python3 scripts/check_release_notes.py
+
+      # The fragments a pull request leaves in release-notes/unreleased/, which a
+      # release folds into that JSON: every language, a known kind and platforms,
+      # plain text (docs/release-notes.md). Here rather than in a workflow of its
+      # own with a paths filter, so the check is required like the ones above.
+      # Node ships with the runner image and the script has no dependencies
+      - name: Check release note fragments
+        run: node scripts/release/release-notes.mjs check
+
+      # The script the releases fold the fragments with, and the release
+      # workflow's use of it
+      - name: Test the release notes script
+        run: node --test scripts/release/release-notes.test.mjs
