@@ -6,7 +6,6 @@ import {
   type JsBookDetailsState,
 } from 'bibleplanner-shared'
 
-import { LoadingState } from '@/components/LoadingState'
 import { useBookNames } from '@/bridge/useBookNames'
 import { useBookTitles } from '@/bridge/useBookTitles'
 import { usePresenter, useWatch } from '@/bridge/usePresenter'
@@ -21,7 +20,8 @@ export function BookDetailsScreen({ route }: { route: JsBookDetailsRoute }) {
   const synopsis = useWatch(presenter, (p, onLoaded: (synopsis: string) => void) => p.loadSynopsis(onLoaded))
   const bookNames = useBookNames(loadBookNames)
   const titles = useBookTitles(loadBookTitles)
-  if (!presenter) return <LoadingState />
+  // Why: until the presenter exists there is nothing to send events to; it comes within a frame.
+  if (!presenter) return null
   return (
     <BookDetailsContent
       state={state ?? null}

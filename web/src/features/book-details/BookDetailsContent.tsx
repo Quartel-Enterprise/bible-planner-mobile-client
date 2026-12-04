@@ -1,9 +1,8 @@
-import { Check, Heart } from 'lucide-react'
+import { ArrowLeft, Check, Heart, X } from 'lucide-react'
 import { useId, useState } from 'react'
 
 import { LoadingState } from '@/components/LoadingState'
 import { SkeletonBlock } from '@/components/SkeletonBlock'
-import { ScreenHeader } from '@/components/ScreenHeader'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,7 +21,7 @@ import { useLocale, useMessages } from '@/i18n/I18nProvider'
 import { useOnce } from '@/lib/useOnce'
 import { cn } from '@/lib/utils'
 import { useDismissWhenCovered } from '@/navigation/screenVisibility'
-import type { BookChapter, BookDetailsEvents, BookDetailsState } from './model'
+import { BOOK_TITLE_ID, type BookChapter, type BookDetailsEvents, type BookDetailsState } from './model'
 
 interface Props {
   /** null while the book loads. */
@@ -206,54 +205,70 @@ function ChaptersSection({
 /** The book while it loads: its progress, synopsis and chapters as shapes. */
 function BookDetailsSkeleton() {
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6">
+    <>
       <LoadingState isVisuallyHidden />
       <SkeletonBlock className="h-[108px]" />
       <SkeletonBlock className="h-[180px]" />
       <SkeletonBlock className="h-[240px]" />
-    </div>
+    </>
   )
 }
 
-/** A book: its reading progress, its synopsis and group, and its chapters, each opening the reader. */
+/**
+ * A book: its reading progress, its synopsis and group, and its chapters, each opening the reader. The main screen
+ * draws it inside its frame: in the tab's place on a phone or a tablet, under a bar with the way back, and beside the
+ * books on the desktop, where it is a panel with a close button instead.
+ */
 export function BookDetailsContent({ state, bookName, groupTitle, synopsis, events }: Props) {
   const { bookDetails: strings } = useMessages()
   // Why: back pops the route once it lands, so a second click meanwhile would pop the screen below too.
   const once = useOnce()
-  const favorite = state && (
-    <Button
-      variant="ghost"
-      size="icon"
-      aria-label={strings.favorite}
-      aria-pressed={state.isFavorite}
-      onClick={() => {
-        events.handleToggleFavorite()
-      }}
-    >
-      <Heart aria-hidden className={cn(state.isFavorite ? 'fill-current text-primary' : 'text-muted-foreground')} />
-    </Button>
-  )
+  const close = () => {
+    once(() => {
+      events.handleBack()
+    })
+  }
   return (
     <>
-      <ScreenHeader
-        title={bookName}
-        backLabel={strings.back}
-        onBack={() => {
-          once(() => {
-            events.handleBack()
-          })
-        }}
-        actions={favorite}
-      />
-      {state ? (
-        <main className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6">
-          <ProgressSection state={state} />
-          <SynopsisSection state={state} groupTitle={groupTitle} synopsis={synopsis} events={events} />
-          <ChaptersSection state={state} bookName={bookName} events={events} />
-        </main>
-      ) : (
-        <BookDetailsSkeleton />
-      )}
+      {/* Why: the bar spans the frame, so it undoes the padding the main screen gives its tab (4, or 6 on a tablet). */}
+      <header className="sticky top-0 z-10 -mx-4 -mt-4 mb-4 flex h-14 items-center gap-2 border-b bg-background/90 px-2 backdrop-blur md:-mx-6 md:-mt-6 md:mb-6 md:px-4 lg:static lg:m-0 lg:mb-5 lg:h-auto lg:border-b-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none">
+        <Button variant="ghost" size="icon" className="lg:hidden" aria-label={strings.back} onClick={close}>
+          <ArrowLeft aria-hidden />
+        </Button>
+        <h1
+          id={BOOK_TITLE_ID}
+          className="min-w-0 flex-1 truncate text-lg font-semibold lg:text-2xl lg:leading-8 lg:tracking-tight"
+        >
+          {bookName}
+        </h1>
+        {state && (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={strings.favorite}
+            aria-pressed={state.isFavorite}
+            onClick={() => {
+              events.handleToggleFavorite()
+            }}
+          >
+            <Heart aria-hidden className={cn(state.isFavorite ? 'fill-current text-primary' : 'text-muted-foreground')} />
+          </Button>
+        )}
+        <Button variant="ghost" size="icon" className="max-lg:hidden" aria-label={strings.close} onClick={close}>
+          <X aria-hidden />
+        </Button>
+      </header>
+      <div className="mx-auto flex max-w-3xl flex-col gap-6">
+        {state ? (
+          <>
+            <ProgressSection state={state} />
+            <SynopsisSection state={state} groupTitle={groupTitle} synopsis={synopsis} events={events} />
+            <ChaptersSection state={state} bookName={bookName} events={events} />
+          </>
+        ) : (
+          <BookDetailsSkeleton />
+        )}
+      </div>
     </>
   )
 }

@@ -1,14 +1,20 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import type { BookTitles } from '@/bridge/useBookTitles'
 import { I18nProvider } from '@/i18n/I18nProvider'
 import { BooksContent } from './BooksContent'
 import type { BooksState } from './model'
+import type { OpenBook } from './openBook'
 import { aBook, aGroup, aState, exodus, fakeEvents, genesis, matthew, titles } from './testData'
 
-function renderContent(state: BooksState | null, bookTitles: BookTitles | null = titles, events = fakeEvents()) {
-  const view = render(<BooksContent state={state} titles={bookTitles} events={events} />)
+function renderContent(
+  state: BooksState | null,
+  bookTitles: BookTitles | null = titles,
+  events = fakeEvents(),
+  openBook: OpenBook | null = null,
+) {
+  const view = render(<BooksContent state={state} titles={bookTitles} events={events} openBook={openBook} />)
   return { events, ...view }
 }
 
@@ -317,6 +323,39 @@ describe('BooksContent', () => {
       expect(bookItem('Genesis').className).not.toContain('@books')
     })
 
+    it('marks the book that is open beside the books', () => {
+      renderContent(aState(), titles, fakeEvents(), { bookId: 'EXO', close: vi.fn() })
+
+      const current = screen.getAllByRole('button').filter((button) => button.getAttribute('aria-current') === 'true')
+      expect(current.map((button) => button.textContent)).toEqual(['Exodus'])
+    })
+
+    it('closes the open book before opening another, so only one is on the back stack', () => {
+      const calls: string[] = []
+      const events = fakeEvents()
+      events.handleBookClick.mockImplementation((bookId) => {
+        calls.push(`open ${bookId}`)
+      })
+      const close = vi.fn(() => {
+        calls.push('close')
+      })
+      renderContent(aState(), titles, events, { bookId: 'EXO', close })
+
+      fireEvent.click(within(bookItem('Genesis')).getByRole('button', { name: 'Genesis' }))
+
+      expect(calls).toEqual(['close', 'open GEN'])
+    })
+
+    it('does nothing when the open book is picked again', () => {
+      const close = vi.fn()
+      const { events } = renderContent(aState(), titles, fakeEvents(), { bookId: 'EXO', close })
+
+      fireEvent.click(within(bookItem('Exodus')).getByRole('button', { name: 'Exodus' }))
+
+      expect(close).not.toHaveBeenCalled()
+      expect(events.handleBookClick).not.toHaveBeenCalled()
+    })
+
     it('opens a book from its card in the grid layout', () => {
       const { events } = renderContent(aState({ layout: 'grid' }))
 
@@ -341,6 +380,7 @@ describe('BooksContent', () => {
           state={aState({ showsTestamentToggle: false, filteredBooks: [genesis] })}
           titles={titles}
           events={fakeEvents()}
+          openBook={null}
         />
       </I18nProvider>,
     )

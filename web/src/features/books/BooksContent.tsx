@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import { BookCard, BookRow } from './BookItem'
 import { BooksToolbar } from './BooksToolbar'
 import type { Book, BooksEvents, BooksState } from './model'
+import type { OpenBook } from './openBook'
 import { TestamentSwitch } from './TestamentSwitch'
 
 function EmptyState() {
@@ -25,6 +26,8 @@ function EmptyState() {
 /** What every book of a section shares: the search its name marks, and the events it sends. */
 interface BookItemActions {
   searchQuery: string
+  /** The book open beside the books, if one is. */
+  openBookId: string | null
   onFavoriteToggle: (bookId: string) => void
   onBookClick: (bookId: string) => void
 }
@@ -47,7 +50,10 @@ function BookList({ books, actions }: { books: readonly Book[]; actions: BookIte
         <BookRow
           key={book.id}
           book={book}
-          {...actions}
+          isOpen={book.id === actions.openBookId}
+          searchQuery={actions.searchQuery}
+          onFavoriteToggle={actions.onFavoriteToggle}
+          onBookClick={actions.onBookClick}
           // Why: the list's own ends come from first: and last: in the row; only the column split needs the index.
           className={cn(
             isSplit && index === rows - 1 && '@books:rounded-b-xl',
@@ -64,10 +70,25 @@ function BookGrid({ books, actions }: { books: readonly Book[]; actions: BookIte
   return (
     <ul className="grid grid-cols-2 gap-3 @books:grid-cols-3 @books-wide:grid-cols-4">
       {books.map((book) => (
-        <BookCard key={book.id} book={book} {...actions} />
+        <BookCard
+          key={book.id}
+          book={book}
+          isOpen={book.id === actions.openBookId}
+          searchQuery={actions.searchQuery}
+          onFavoriteToggle={actions.onFavoriteToggle}
+          onBookClick={actions.onBookClick}
+        />
       ))}
     </ul>
   )
+}
+
+/** What the sections share: the state they draw, the open book, and where a click on a book goes. */
+interface SectionProps {
+  state: BooksState
+  openBookId: string | null
+  onBookClick: (bookId: string) => void
+  events: BooksEvents
 }
 
 /** A titled part of the books: a book group, or the count of the books a search or filter found. */
@@ -75,22 +96,18 @@ function BookSection({
   title,
   books,
   state,
+  openBookId,
+  onBookClick,
   events,
-}: {
-  title: string
-  books: readonly Book[]
-  state: BooksState
-  events: BooksEvents
-}) {
+}: SectionProps & { title: string; books: readonly Book[] }) {
   const titleId = useId()
   const actions: BookItemActions = {
     searchQuery: state.searchQuery,
+    openBookId,
     onFavoriteToggle: (bookId) => {
       events.handleFavoriteToggle(bookId)
     },
-    onBookClick: (bookId) => {
-      events.handleBookClick(bookId)
-    },
+    onBookClick,
   }
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-2">
@@ -110,7 +127,8 @@ function BookSection({
  * Why: as on the other UIs, a search, filter or sort shows every match in one list with its count and hides the
  * testament toggle; otherwise the books of the selected testament come by group.
  */
-function BookSections({ state, titles, events }: { state: BooksState; titles: BookTitles; events: BooksEvents }) {
+function BookSections({ titles, ...section }: SectionProps & { titles: BookTitles }) {
+  const { state } = section
   const strings = useMessages().books
   if (!state.showsTestamentToggle) {
     if (state.filteredBooks.length === 0) return <EmptyState />
@@ -118,8 +136,7 @@ function BookSections({ state, titles, events }: { state: BooksState; titles: Bo
       <BookSection
         title={strings.booksCount(state.filteredBooks.length)}
         books={state.filteredBooks}
-        state={state}
-        events={events}
+        {...section}
       />
     )
   }
@@ -131,8 +148,7 @@ function BookSections({ state, titles, events }: { state: BooksState; titles: Bo
           key={group.key}
           title={titles.groups.get(group.key) ?? group.key}
           books={group.books}
-          state={state}
-          events={events}
+          {...section}
         />
       ))}
     </>
@@ -159,6 +175,8 @@ interface Props {
   /** null until the group and testament titles are read from the shared resources. */
   titles: BookTitles | null
   events: BooksEvents
+  /** The book the main screen shows beside the books, and how to close it; null while none is open. */
+  openBook: OpenBook | null
 }
 
 /**
@@ -166,8 +184,17 @@ interface Props {
  * A book opens its details through the shared back stack, and has a favorite toggle. It only draws the state and sends
  * events; BooksScreen connects it to the shared ViewModel.
  */
-export function BooksContent({ state, titles, events }: Props) {
+export function BooksContent({ state, titles, events, openBook }: Props) {
   if (!state || !titles) return <BooksSkeleton />
+  /*
+   * Why: the ViewModel pushes a book on every click. With one already open beside the books, the open one is popped
+   * first, so the back stack holds one book and closing it returns to the books; the open book's own row does nothing.
+   */
+  const onBookClick = (bookId: string) => {
+    if (bookId === openBook?.bookId) return
+    openBook?.close()
+    events.handleBookClick(bookId)
+  }
   return (
     <div className="@container mx-auto flex max-w-4xl flex-col gap-4">
       <div className="sticky top-(--header-height,0px) z-[5] -mx-4 -mt-3 flex flex-col gap-4 bg-background/90 px-4 py-3 backdrop-blur">
@@ -184,7 +211,13 @@ export function BooksContent({ state, titles, events }: Props) {
           </div>
         )}
       </div>
-      <BookSections state={state} titles={titles} events={events} />
+      <BookSections
+        state={state}
+        titles={titles}
+        openBookId={openBook?.bookId ?? null}
+        onBookClick={onBookClick}
+        events={events}
+      />
     </div>
   )
 }

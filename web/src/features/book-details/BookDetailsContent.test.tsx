@@ -80,6 +80,23 @@ describe('BookDetailsContent', () => {
     expect(events.handleBack).toHaveBeenCalledOnce()
   })
 
+  it('closes from the panel button as from the bar, once between the two', () => {
+    const events = renderContent(aState())
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+
+    expect(events.handleBack).toHaveBeenCalledOnce()
+  })
+
+  it('shows the way back on a phone or a tablet and the close button on the desktop', () => {
+    renderContent(aState())
+
+    // Why: jsdom applies no CSS, so which button a width shows can only be read from its breakpoint classes.
+    expect(screen.getByRole('button', { name: 'Back' }).className.split(' ')).toContain('lg:hidden')
+    expect(screen.getByRole('button', { name: 'Close' }).className.split(' ')).toContain('max-lg:hidden')
+  })
+
   it('toggles the favorite, showing whether it is one', () => {
     const events = renderContent(aState({ isFavorite: true }))
 
