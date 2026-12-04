@@ -13,7 +13,7 @@ class LiveActivityManager {
 
     /// Starts the version's Live Activity on its first progress, then updates it. A paused one
     /// always switches back to downloading; otherwise changes below 1% are skipped.
-    func show(versionId: String, versionName: String, progress: Double, estimatedTimeLabel: String?) {
+    func show(versionId: String, versionName: String, progress: Double, estimatedSecondsLeft: Double?) {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         lock.lock()
         if let stored = activities[versionId], !stored.isLive {
@@ -34,11 +34,10 @@ class LiveActivityManager {
         lock.unlock()
 
         guard shouldUpdate else { return }
-        let state = BibleDownloadAttributes.ContentState(
+        let state = makeState(
             progress: progress,
-            progressStr: formatProgress(progress),
             downloadState: .downloading,
-            estimatedTimeLabel: estimatedTimeLabel
+            estimatedSecondsLeft: estimatedSecondsLeft
         )
         Task { await activity.update(.init(state: state, staleDate: nil)) }
     }
@@ -64,11 +63,10 @@ class LiveActivityManager {
         lock.unlock()
 
         dlog("pause — \(versionId) at \(Int(progress * 100))%", tag: "LIVE_ACTIVITY")
-        let state = BibleDownloadAttributes.ContentState(
+        let state = makeState(
             progress: progress,
-            progressStr: formatProgress(progress),
             downloadState: .paused,
-            estimatedTimeLabel: nil
+            estimatedSecondsLeft: nil
         )
         Task {
             await activity.update(.init(state: state, staleDate: nil))
@@ -80,11 +78,10 @@ class LiveActivityManager {
     func complete(versionId: String) {
         guard let activity = remove(versionId: versionId) else { return }
         dlog("complete — \(versionId), dismissing in 5s", tag: "LIVE_ACTIVITY")
-        let finalState = BibleDownloadAttributes.ContentState(
+        let finalState = makeState(
             progress: 1.0,
-            progressStr: "100",
             downloadState: .complete,
-            estimatedTimeLabel: nil
+            estimatedSecondsLeft: nil
         )
         Task { await activity.end(.init(state: finalState, staleDate: nil), dismissalPolicy: .after(.now + 5)) }
     }
@@ -119,11 +116,10 @@ class LiveActivityManager {
     /// Must be called with `lock` held.
     private func startLocked(versionId: String, versionName: String, progress: Double) {
         let attributes = BibleDownloadAttributes(versionId: versionId, versionName: versionName)
-        let initialState = BibleDownloadAttributes.ContentState(
+        let initialState = makeState(
             progress: progress,
-            progressStr: formatProgress(progress),
             downloadState: .downloading,
-            estimatedTimeLabel: nil
+            estimatedSecondsLeft: nil
         )
         do {
             let activity = try Activity.request(
@@ -146,6 +142,24 @@ class LiveActivityManager {
         return activities.removeValue(forKey: versionId)
     }
 
+    /// The state with its text in the in-app language, which the widget extension has no way to read.
+    private func makeState(
+        progress: Double,
+        downloadState: BibleDownloadState,
+        estimatedSecondsLeft: Double?
+    ) -> BibleDownloadAttributes.ContentState {
+        let text = LiveActivityText(localization: NativeLocalization.current())
+        let progressStr = formatProgress(progress)
+        return BibleDownloadAttributes.ContentState(
+            progress: progress,
+            progressStr: progressStr,
+            downloadState: downloadState,
+            estimatedTimeLabel: estimatedSecondsLeft.map(text.timeLeft),
+            stateLabel: text.state(downloadState),
+            progressLabel: text.progress(progressStr)
+        )
+    }
+
     private func formatProgress(_ progress: Double) -> String {
         let rounded = Int((progress * 10000).rounded())
         let intPart = rounded / 100
@@ -157,4 +171,29 @@ class LiveActivityManager {
 private extension Activity where Attributes == BibleDownloadAttributes {
     /// Ended or dismissed activities stay listed for a while but ignore updates.
     var isLive: Bool { activityState == .active || activityState == .stale }
+}
+
+/// The Live Activity's text, from the Bible version table.
+private struct LiveActivityText: LocalizedStringTable {
+    static let table = "BibleVersion"
+
+    let localization: NativeLocalization
+
+    func state(_ state: BibleDownloadState) -> String {
+        switch state {
+        case .downloading: text("live_activity_downloading")
+        case .paused: text("live_activity_paused")
+        case .complete: text("live_activity_complete")
+        }
+    }
+
+    func progress(_ progressStr: String) -> String {
+        format("live_activity_progress", progressStr)
+    }
+
+    func timeLeft(_ seconds: Double) -> String {
+        seconds < 60
+            ? format("live_activity_seconds_left", Int(seconds))
+            : format("live_activity_minutes_left", Int(seconds / 60))
+    }
 }

@@ -2,7 +2,8 @@
   "2.15.1": {
     "ios": [
       "Corregimos un problema que, en raras ocasiones, podía cerrar la app sola justo al abrirla, cuando la conexión a internet cambiaba en ese momento (por ejemplo, al cambiar entre Wi-Fi y datos móviles).",
-      "Al abrir la app sin internet, las pantallas que dependen de la configuración de la app ya no se quedan cargando sin parar."
+      "Al abrir la app sin internet, las pantallas que dependen de la configuración de la app ya no se quedan cargando sin parar.",
+      "El progreso de la descarga de la Biblia en la pantalla de bloqueo y en la Dynamic Island ahora aparece en el idioma de la app, en vez de siempre en inglés."
     ]
   },
   "2.15.0": {

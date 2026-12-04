@@ -44,14 +44,20 @@ private let bibleVersionsURL = URL(string: "bibleplanner://navigate/bible-versio
 
 // MARK: - Extensions
 
+/// The app sends the text in its own language; a state an older build left behind has none and shows English.
 @available(iOS 16.2, *)
-private extension BibleDownloadState {
-    var label: String {
-        switch self {
-        case .downloading: return "Downloading..."
+private extension BibleDownloadAttributes.ContentState {
+    var stateText: String {
+        if let stateLabel { return stateLabel }
+        switch downloadState {
+        case .downloading: return "Downloading…"
         case .paused:      return "Paused"
         case .complete:    return "Ready!"
         }
+    }
+
+    var progressText: String {
+        progressLabel ?? "\(progressStr)% complete"
     }
 }
 
@@ -126,7 +132,7 @@ struct LockScreenLiveActivityView: View {
                         .font(.system(size: 34, weight: .black))
                         .foregroundColor(Color(hex: "FFD700"))
                         .lineLimit(1)
-                    Text(context.state.downloadState.label)
+                    Text(context.state.stateText)
                         .font(.system(size: 13, weight: .medium))
                         .foregroundColor(Color(hex: "C6C6D0"))
                         .kerning(0.3)
@@ -197,10 +203,10 @@ struct DynamicIslandCenterView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("\(context.state.progressStr)% Complete")
+            Text(context.state.progressText)
                 .font(.system(size: 13, weight: .bold))
                 .foregroundColor(Color(hex: "B6C4FF"))
-            Text(context.state.downloadState.label.uppercased())
+            Text(context.state.stateText.uppercased())
                 .font(.system(size: 10, weight: .medium))
                 .foregroundColor(Color(hex: "C6C6D0"))
                 .kerning(1.2)
