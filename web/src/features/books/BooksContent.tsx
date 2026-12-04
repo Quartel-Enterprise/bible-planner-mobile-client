@@ -83,7 +83,6 @@ function BookGrid({ books, actions }: { books: readonly Book[]; actions: BookIte
   )
 }
 
-/** A titled part of the books: a book group, or the count of the books a search or filter found. */
 /** What the sections share: the state they draw, the open book, and where a click on a book goes. */
 interface SectionProps {
   state: BooksState
@@ -92,6 +91,7 @@ interface SectionProps {
   events: BooksEvents
 }
 
+/** A titled part of the books: a book group, or the count of the books a search or filter found. */
 function BookSection({
   title,
   books,

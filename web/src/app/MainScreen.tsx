@@ -47,6 +47,16 @@ export function MainScreen({ panel: stackPanel, onPanelClose }: Props) {
   const tabs = useWatch(presenter, (p, onChange: (tabs: JsMainTab[]) => void) => p.observeTabs(onChange))
   const headerRef = useHeaderHeightVariable()
   const [currentKey, setCurrentKey] = useState<TabKey>('plans')
+  /*
+   * Why: a book the stack brings back on its own (the browser's Forward after a tab switch closed it) belongs to the
+   * Books tab, so the tab follows it instead of leaving an entry on the stack that nothing shows.
+   */
+  const stackPanelId = stackPanel?.route.id
+  const [seenPanelId, setSeenPanelId] = useState(stackPanelId)
+  if (stackPanelId !== seenPanelId) {
+    setSeenPanelId(stackPanelId)
+    if (stackPanelId !== undefined && currentKey !== 'books') setCurrentKey('books')
+  }
   const Screen = screens[currentKey]
   const title = strings.tabs[currentKey]
   const panelRef = useRef<HTMLElement>(null)
