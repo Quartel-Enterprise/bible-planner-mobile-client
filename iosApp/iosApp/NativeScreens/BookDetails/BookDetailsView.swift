@@ -69,18 +69,12 @@ struct BookDetailsView: View {
 /// Keeps the chapters grid and the synopsis from stretching across a wide iPad screen.
 private let bookDetailsMaxWidth: CGFloat = 760
 
-/// The inset grouped list's own horizontal margin.
-private let bookDetailsListOwnMargin: CGFloat = 20
-
 private struct BookDetailsList: View {
     let state: BookDetailsUiStateSuccess
     let synopsis: String
     let strings: BookDetailsText
     let onEvent: (any BookDetailsUiEvent) -> Void
 
-    /// The margin that centers the content on a wide screen. Nil until it passes the list's own, which a smaller value
-    /// would replace: a zero here takes the grouped list's inset away.
-    @State private var wideMargin: CGFloat?
     #if os(iOS)
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     #endif
@@ -93,11 +87,6 @@ private struct BookDetailsList: View {
         #else
         false
         #endif
-    }
-
-    /// Centers the content in a readable column on a wide screen, except where the two columns already share it.
-    private var readableMargin: CGFloat? {
-        isShort ? nil : wideMargin
     }
 
     var body: some View {
@@ -122,14 +111,8 @@ private struct BookDetailsList: View {
             }
         }
         .groupedList()
-        .contentMargins(.horizontal, readableMargin, for: .scrollContent)
-        // Why: the margin, not the width, so a resize below the readable column doesn't redraw the whole list.
-        .onGeometryChange(for: CGFloat?.self) { geometry in
-            let margin = (geometry.size.width - bookDetailsMaxWidth) / 2
-            return margin > bookDetailsListOwnMargin ? margin : nil
-        } action: { margin in
-            wideMargin = margin
-        }
+        // Not where the two columns already share the width.
+        .readableColumn(maxWidth: bookDetailsMaxWidth, isEnabled: !isShort)
         .animation(.default, value: state.isSynopsisExpanded)
     }
 

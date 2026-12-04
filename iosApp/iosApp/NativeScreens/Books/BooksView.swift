@@ -63,6 +63,7 @@ private struct BooksContent: View {
     let onEvent: (BooksUiEvent) -> Void
 
     @State private var usesTwoColumnList = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         // Success with no books at all means the books aren't loaded yet (the database is still being seeded).
@@ -104,7 +105,8 @@ private struct BooksContent: View {
         Group {
             switch BookLayoutKind(state.layoutFormat) {
             case .list:
-                if usesTwoColumnList {
+                // An accessibility text size needs the whole width for a row.
+                if usesTwoColumnList, !dynamicTypeSize.isAccessibilitySize {
                     twoColumnList(state: state)
                 } else {
                     list(state: state)

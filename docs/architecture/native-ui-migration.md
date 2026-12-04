@@ -332,8 +332,9 @@ name:
   side by side, read down the first and then the second (`BookColumns`), in a scroll view, since two `List`s would
   scroll apart. A card drawn by hand takes `GroupedCard.cornerRadius`, the system's own for a grouped section, and a
   row's swipe action becomes its context menu there.
-- `contentMargins(.horizontal, 0, for: .scrollContent)` takes an inset grouped list's own margins away, so a screen
-  that centers its content on wide screens passes `nil` when there is nothing to add (`BookDetailsView`).
+- A list centers its content in a readable column on a wide screen with `readableColumn(maxWidth:)` (the book
+  page, Profile): safe area padding, which adds to the list's own margins. `contentMargins(.horizontal, 0, for:
+  .scrollContent)` replaces them instead, and takes an inset grouped list's inset away.
 - Loading is a skeleton of the content's shape (`SkeletonBlock`), not a spinner in an empty screen. It pulses
   unless Reduce Motion is on, and the screen labels it once for VoiceOver. `.redacted(reason: .placeholder)` stays
   for a value that loads inside content already on screen, such as the study badge.

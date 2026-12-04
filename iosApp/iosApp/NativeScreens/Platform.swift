@@ -178,6 +178,32 @@ extension View {
     }
 }
 
+extension View {
+    /// Centers a list's content in a column of at most `maxWidth` on a wide screen. As safe area padding, which adds
+    /// to the list's own margins: a content margin replaces them, so a zero would take a grouped list's inset away.
+    func readableColumn(maxWidth: CGFloat, isEnabled: Bool = true) -> some View {
+        modifier(ReadableColumn(maxWidth: maxWidth, isEnabled: isEnabled))
+    }
+}
+
+private struct ReadableColumn: ViewModifier {
+    let maxWidth: CGFloat
+    let isEnabled: Bool
+
+    /// The padding, not the width, so a resize below the column's width doesn't redraw the list.
+    @State private var padding: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaPadding(.horizontal, isEnabled ? padding : 0)
+            .onGeometryChange(for: CGFloat.self) { geometry in
+                max(((geometry.size.width - maxWidth) / 2).rounded(), 0)
+            } action: { padding in
+                self.padding = padding
+            }
+    }
+}
+
 extension ToolbarItemPlacement {
     /// The navigation bar's leading side on iOS, and the toolbar's leading side on the Mac.
     static var leadingBar: ToolbarItemPlacement {
