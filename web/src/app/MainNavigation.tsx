@@ -114,11 +114,12 @@ export function MainNavigation({ tabs, currentKey, onTabSelect, header, children
                   select(key)
                 }}
                 className={cn(
-                  'size-10 rounded-lg text-sm transition-colors lg:h-9 lg:w-full lg:justify-start lg:gap-2.5 lg:rounded-md lg:px-2.5',
+                  'size-10 rounded-lg border border-transparent text-sm transition-colors lg:h-9 lg:w-full lg:justify-start lg:gap-2.5 lg:rounded-md lg:px-2.5',
                   // Why: the tablet's rail draws the icons alone, and the muted fill barely shows on the sidebar
-                  // surface, so the icon's color tells the shown tab too, as the bottom bar's does.
+                  // surface, so the icon's color tells the shown tab too, as the bottom bar's does, and so does the
+                  // border, which the contrast levels strengthen.
                   isCurrent
-                    ? 'bg-muted font-medium text-foreground'
+                    ? 'border-border bg-muted font-medium text-foreground'
                     : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
                 )}
                 // Why: the tablet's rail draws the icons alone, so the label stays for screen readers only.
