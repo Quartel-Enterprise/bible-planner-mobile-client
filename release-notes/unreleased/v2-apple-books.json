@@ -1,0 +1,26 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "ios"
+      ],
+      "text": {
+        "en": "The Books tab and each book's page have a new look: on wide screens the list shows its books in two columns, and with an iPhone on its side a book shows its chapters beside its progress and synopsis.",
+        "pt": "A aba Livros e a página de cada livro estão de cara nova: em telas largas a lista mostra os livros em duas colunas e, com o iPhone deitado, o livro mostra os capítulos ao lado do progresso e da sinopse.",
+        "es": "La pestaña Libros y la página de cada libro tienen un nuevo aspecto: en pantallas anchas la lista muestra los libros en dos columnas y, con el iPhone en horizontal, el libro muestra los capítulos junto al progreso y la sinopsis."
+      }
+    },
+    {
+      "kind": "improved",
+      "platforms": [
+        "mac"
+      ],
+      "text": {
+        "en": "The Books tab and each book's page have a new look, and the list shows its books in two columns.",
+        "pt": "A aba Livros e a página de cada livro estão de cara nova, e a lista mostra os livros em duas colunas.",
+        "es": "La pestaña Libros y la página de cada libro tienen un nuevo aspecto, y la lista muestra los libros en dos columnas."
+      }
+    }
+  ]
+}

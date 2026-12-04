@@ -18,8 +18,7 @@ struct BookDetailsView: View {
             if let success {
                 BookDetailsList(state: success, synopsis: synopsis, strings: strings, onEvent: model.send)
             } else {
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                BookDetailsSkeleton(label: strings.text("loading"))
             }
         }
         .navigationTitle(strings.bookName)
@@ -67,9 +66,12 @@ struct BookDetailsView: View {
     }
 }
 
+/// Keeps the chapters grid and the synopsis from stretching across a wide iPad screen.
+private let bookDetailsMaxWidth: CGFloat = 760
+
 private struct BookDetailsList: View {
-    /// Keeps the chapters grid and the synopsis from stretching across a wide iPad screen.
-    private let regularContentMaxWidth: CGFloat = 760
+    /// The inset grouped list's own horizontal margin.
+    private let listOwnMargin: CGFloat = 20
 
     let state: BookDetailsUiStateSuccess
     let synopsis: String
@@ -77,15 +79,50 @@ private struct BookDetailsList: View {
     let onEvent: (any BookDetailsUiEvent) -> Void
 
     @State private var contentWidth: CGFloat = 0
+    #if os(iOS)
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    #endif
+
+    /// An iPhone on its side: the chapters stand beside the progress and the synopsis, which would fill the short
+    /// screen by themselves.
+    private var isShort: Bool {
+        #if os(iOS)
+        verticalSizeClass == .compact
+        #else
+        false
+        #endif
+    }
+
+    /// Centers the content in a readable column on a wide screen. Nil until the margin passes the list's own, which
+    /// a smaller value would replace: a zero here takes the grouped list's inset away.
+    private var readableMargin: CGFloat? {
+        let margin = (contentWidth - bookDetailsMaxWidth) / 2
+        return !isShort && margin > listOwnMargin ? margin : nil
+    }
 
     var body: some View {
-        List {
-            progressSection
-            synopsisSection
-            chaptersSection
+        Group {
+            if isShort {
+                HStack(spacing: 0) {
+                    List {
+                        progressSection
+                        synopsisSection
+                    }
+                    List {
+                        chaptersSection
+                    }
+                }
+                .compactListSections(true)
+            } else {
+                List {
+                    progressSection
+                    synopsisSection
+                    chaptersSection
+                }
+            }
         }
         .groupedList()
-        .contentMargins(.horizontal, max((contentWidth - regularContentMaxWidth) / 2, 0), for: .scrollContent)
+        .contentMargins(.horizontal, readableMargin, for: .scrollContent)
         .onGeometryChange(for: CGFloat.self) { geometry in
             geometry.size.width
         } action: { width in
@@ -139,10 +176,11 @@ private struct BookDetailsList: View {
                 Text(strings.groupTitle)
                     .font(.caption.weight(.semibold))
                     .textCase(nil)
-                    .foregroundStyle(Color.accentColor)
+                    // Neutral: the group is a label, not state, and the screen's tint belongs to what was read.
+                    .foregroundStyle(.secondary)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 3)
-                    .background(Color.accentColor.opacity(0.15), in: Capsule())
+                    .background(.fill.tertiary, in: Capsule())
             }
         }
     }
@@ -183,15 +221,20 @@ private struct ChapterCell: View {
 
     var body: some View {
         Button(action: action) {
-            Text("\(chapter.number)")
-                .font(.body.weight(.medium).monospacedDigit())
-                .foregroundStyle(chapter.isRead ? Color.accentColor : Color.primary)
-                .frame(maxWidth: .infinity)
+            // Why: the square takes the column's width from the shape. A text given a flexible width and an aspect
+            // ratio keeps its own small size inside a lazy grid, which offers its cells no height.
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(chapter.isRead ? Color.accentColor.opacity(0.15) : Color(uiColor: .tertiarySystemFill))
                 .aspectRatio(1, contentMode: .fit)
-                .background(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(chapter.isRead ? Color.accentColor.opacity(0.15) : Color(uiColor: .tertiarySystemFill))
-                )
+                .overlay {
+                    Text("\(chapter.number)")
+                        .font(.body.weight(.medium).monospacedDigit())
+                        .foregroundStyle(chapter.isRead ? Color.accentColor : Color.primary)
+                        // The square doesn't grow with the text, so a large text size shrinks to fit it.
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .padding(.horizontal, 4)
+                }
                 .overlay(alignment: .topTrailing) {
                     if chapter.isRead {
                         Image(systemName: "checkmark")
@@ -207,5 +250,27 @@ private struct ChapterCell: View {
         .animation(.default, value: chapter.isRead)
         .accessibilityLabel(Text("\(chapter.number)"))
         .accessibilityValue(chapter.isRead ? strings.text("chapter_read") : strings.text("chapter_unread"))
+    }
+}
+
+/// The book while it loads: its progress, its synopsis and its chapters.
+private struct BookDetailsSkeleton: View {
+    let label: String
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 22) {
+                SkeletonBlock(height: 110, cornerRadius: GroupedCard.cornerRadius)
+                SkeletonBlock(height: 170, cornerRadius: GroupedCard.cornerRadius)
+                SkeletonBlock(height: 260, cornerRadius: GroupedCard.cornerRadius)
+            }
+            .padding()
+            .frame(maxWidth: bookDetailsMaxWidth)
+            .frame(maxWidth: .infinity)
+        }
+        .scrollDisabled(true)
+        .background(Color(uiColor: .systemGroupedBackground))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
     }
 }

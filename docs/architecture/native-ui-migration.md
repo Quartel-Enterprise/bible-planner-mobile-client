@@ -319,13 +319,21 @@ name:
   (`RootBottomOverlay`) and a floating control sits above it.
 - One accent per screen: only the main action is `.borderedProminent`, and it stays in the content, never inside a
   glass bar. The buttons around it are `.bordered` or `.borderless`.
-- A root tab has no large title, since the tab bar names it: `SwiftUITabScreen(usesLargeTitle: false)`. The Plans
-  tab is the first drawn this way; Books and Profile follow as each is redrawn, with `BarSymbol.more`. An iPhone's
+- A root tab has no large title, since the tab bar names it: `SwiftUITabScreen(usesLargeTitle: false)`. Plans
+  and Books are drawn this way, with `BarSymbol.more` and `BarSymbol.filter(isActive:)` in their bars; Profile follows
+  when it is redrawn. Books keeps the system's search field, which an iPhone always shows under the bar's buttons
+  (`toolbarPrincipal` and a default search toolbar item both leave it there), with the title removed. An iPhone's
   bar then holds the screen's main control as the `.principal` item (the plan order). Two things to know about that
   item: `ViewThatFits` draws nothing in a bar, which offers its items no size, and `toolbar(removing: .title)`
   removes the principal item too, so it is only for a bar that shows neither.
 - An iPhone on its side (`verticalSizeClass == .compact`) lays out in two columns, whatever its width class, with
   the compact version of a tall card.
+- A list row doesn't stretch across a wide screen: from 600 points the Books list lays each group out as two cards
+  side by side, read down the first and then the second (`BookColumns`), in a scroll view, since two `List`s would
+  scroll apart. A card drawn by hand takes `GroupedCard.cornerRadius`, the system's own for a grouped section, and a
+  row's swipe action becomes its context menu there.
+- `contentMargins(.horizontal, 0, for: .scrollContent)` takes an inset grouped list's own margins away, so a screen
+  that centers its content on wide screens passes `nil` when there is nothing to add (`BookDetailsView`).
 - Loading is a skeleton of the content's shape (`SkeletonBlock`), not a spinner in an empty screen. It pulses
   unless Reduce Motion is on, and the screen labels it once for VoiceOver. `.redacted(reason: .placeholder)` stays
   for a value that loads inside content already on screen, such as the study badge.

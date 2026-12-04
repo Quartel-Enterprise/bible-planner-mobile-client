@@ -18,6 +18,10 @@ struct BooksView: View {
             onEvent: model.send
         )
         .navigationTitle(strings.text("title"))
+        #if os(iOS)
+        // The tab bar names the tab, and the search field is the first thing under the bar's buttons.
+        .toolbar(removing: .title)
+        #endif
         .searchable(
             text: $searchText,
             placement: .alwaysShown,
@@ -58,7 +62,7 @@ private struct BooksContent: View {
     let strings: BooksText
     let onEvent: (BooksUiEvent) -> Void
 
-    @State private var contentWidth: CGFloat = 0
+    @State private var usesTwoColumnList = false
 
     var body: some View {
         // Success with no books at all means the books aren't loaded yet (the database is still being seeded).
@@ -85,8 +89,7 @@ private struct BooksContent: View {
             }
             .toolbar { toolbarContent(state: success) }
         } else {
-            ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            BooksSkeleton(label: strings.text("loading"), maxWidth: regularContentMaxWidth)
         }
     }
 
@@ -94,12 +97,56 @@ private struct BooksContent: View {
         state.shouldShowTestamentToggle ? state.visibleGroups.isEmpty : state.filteredBooks.isEmpty
     }
 
+    /// From this width a list row would stretch, so the list lays its books out in two columns.
+    private let twoColumnListMinWidth: CGFloat = 600
+
     @ViewBuilder
     private func layout(state: BooksUiStateSuccess) -> some View {
-        switch BookLayoutKind(state.layoutFormat) {
-        case .list: list(state: state)
-        case .grid: grid(state: state)
+        Group {
+            switch BookLayoutKind(state.layoutFormat) {
+            case .list:
+                if usesTwoColumnList {
+                    twoColumnList(state: state)
+                } else {
+                    list(state: state)
+                }
+            case .grid:
+                grid(state: state)
+            }
         }
+        .onGeometryChange(for: Bool.self) { geometry in
+            geometry.size.width >= twoColumnListMinWidth
+        } action: { isWide in
+            usesTwoColumnList = isWide
+        }
+    }
+
+    // MARK: Two-column list
+
+    /// The list on a wide screen: each group's books in two cards side by side, read down the first and then the
+    /// second, so a row stays short enough to read its name and its progress together.
+    private func twoColumnList(state: BooksUiStateSuccess) -> some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 12) {
+                if state.shouldShowTestamentToggle {
+                    testamentPicker(state: state)
+                        .frame(maxWidth: 420)
+                        .id(RowID.top)
+                    ForEach(state.visibleGroups, id: \.groupKey) { presentationGroup in
+                        gridHeader(strings.groupTitle(presentationGroup.group))
+                        BookColumns(books: presentationGroup.books, searchQuery: state.searchQuery, strings: strings, onEvent: onEvent)
+                    }
+                } else if !state.filteredBooks.isEmpty {
+                    gridHeader(strings.booksCount(state.filteredBooks.count))
+                        .id(RowID.top)
+                    BookColumns(books: state.filteredBooks, searchQuery: state.searchQuery, strings: strings, onEvent: onEvent)
+                }
+            }
+            .padding()
+            .frame(maxWidth: regularContentMaxWidth)
+            .frame(maxWidth: .infinity)
+        }
+        .background(Color(uiColor: .systemGroupedBackground))
     }
 
     // MARK: List
@@ -126,12 +173,6 @@ private struct BooksContent: View {
             }
         }
         .groupedList()
-        .contentMargins(.horizontal, listHorizontalMargin, for: .scrollContent)
-        .onGeometryChange(for: CGFloat.self) { geometry in
-            geometry.size.width
-        } action: { width in
-            contentWidth = width
-        }
     }
 
     private func bookRows(_ books: [BookPresentationModel], state: BooksUiStateSuccess) -> some View {
@@ -192,11 +233,6 @@ private struct BooksContent: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// Centers the list in a readable column on a wide iPad screen, as the grid does.
-    private var listHorizontalMargin: CGFloat {
-        max((contentWidth - regularContentMaxWidth) / 2, 0)
-    }
-
     // MARK: Testament
 
     private func testamentPicker(state: BooksUiStateSuccess) -> some View {
@@ -242,12 +278,7 @@ private struct BooksContent: View {
                 }
             }
         } label: {
-            Label(
-                strings.text("filter"),
-                systemImage: isFiltering
-                    ? "line.3.horizontal.decrease.circle.fill"
-                    : "line.3.horizontal.decrease.circle"
-            )
+            Label(strings.text("filter"), systemImage: BarSymbol.filter(isActive: isFiltering))
         }
     }
 
@@ -276,7 +307,7 @@ private struct BooksContent: View {
                 }
             }
         } label: {
-            Label(strings.text("view_options"), systemImage: "ellipsis.circle")
+            Label(strings.text("view_options"), systemImage: BarSymbol.more)
         }
     }
 

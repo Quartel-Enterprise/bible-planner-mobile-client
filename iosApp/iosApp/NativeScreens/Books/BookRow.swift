@@ -53,6 +53,58 @@ struct BookRow: View {
     }
 }
 
+/// A group's books in two cards side by side, the first half in the leading one.
+struct BookColumns: View {
+    let books: [BookPresentationModel]
+    let searchQuery: String
+    let strings: BooksText
+    let onEvent: (BooksUiEvent) -> Void
+
+    var body: some View {
+        let leadingCount = (books.count + 1) / 2
+        HStack(alignment: .top, spacing: 16) {
+            card(Array(books.prefix(leadingCount)))
+            if books.count > 1 {
+                card(Array(books.dropFirst(leadingCount)))
+            } else {
+                Color.clear
+                    .frame(maxWidth: .infinity, maxHeight: 0)
+            }
+        }
+    }
+
+    private func card(_ books: [BookPresentationModel]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(books, id: \.id) { book in
+                BookRow(book: book, searchQuery: searchQuery, strings: strings, onEvent: onEvent)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    // On the row, so the menu's lifted preview is the row on its card and the padding takes the press.
+                    .background(Color(uiColor: .secondarySystemGroupedBackground))
+                    .contentShape(Rectangle())
+                    // A list row offers the favorite on a swipe; outside a list it is the row's menu.
+                    .contextMenu {
+                        Button {
+                            onEvent(BooksUiEventOnToggleFavorite(bookId: book.id))
+                        } label: {
+                            Label(
+                                strings.favoriteActionTitle(isFavorite: book.isFavorite),
+                                systemImage: strings.favoriteActionSymbol(isFavorite: book.isFavorite)
+                            )
+                        }
+                    }
+                if book.id != books.last?.id {
+                    Divider()
+                        .padding(.leading, 16)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .background(Color(uiColor: .secondarySystemGroupedBackground))
+        .clipShape(RoundedRectangle(cornerRadius: GroupedCard.cornerRadius, style: .continuous))
+    }
+}
+
 /// A book in the grid layout: a card with its status, name and chapter progress, and a favorite button.
 struct BookCard: View {
     let book: BookPresentationModel

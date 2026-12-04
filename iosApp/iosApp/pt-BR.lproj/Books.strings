@@ -16,6 +16,7 @@
 "sort_by" = "Ordenar por";
 "sort_alphabetical_ascending" = "Nome (A–Z)";
 "sort_alphabetical_descending" = "Nome (Z–A)";
+"loading" = "Carregando…";
 "favorite" = "Favorito";
 "favorite_add" = "Adicionar aos favoritos";
 "favorite_remove" = "Remover dos favoritos";
