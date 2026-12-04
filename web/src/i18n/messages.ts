@@ -1205,6 +1205,15 @@ export const messages: Record<Locale, Messages> = {
       chapters: 'Chapters',
       markAllAsRead: 'Mark All as Read',
       markAllAsUnread: 'Mark All as Unread',
+      unmarkAllTitle: 'Mark all as unread?',
+      unmarkAllMessage: (chapters, book) =>
+        plural(
+          'en',
+          () => `The chapter of ${book} goes back to unread.`,
+          (n) => `The ${String(n)} chapters of ${book} go back to unread.`,
+        )(chapters),
+      unmarkAllCancel: 'Cancel',
+      unmarkAllConfirm: 'Unmark',
       chapterRead: 'Read',
       chapterUnread: 'Unread',
     },
@@ -2320,6 +2329,15 @@ export const messages: Record<Locale, Messages> = {
       chapters: 'Capítulos',
       markAllAsRead: 'Marcar Todos como Lidos',
       markAllAsUnread: 'Marcar Todos como Não Lidos',
+      unmarkAllTitle: 'Marcar todos como não lidos?',
+      unmarkAllMessage: (chapters, book) =>
+        plural(
+          'pt-BR',
+          () => `O capítulo de ${book} volta a ficar como não lido.`,
+          (n) => `Os ${String(n)} capítulos de ${book} voltam a ficar como não lidos.`,
+        )(chapters),
+      unmarkAllCancel: 'Cancelar',
+      unmarkAllConfirm: 'Desmarcar',
       chapterRead: 'Lido',
       chapterUnread: 'Não lido',
     },
@@ -3434,6 +3452,15 @@ export const messages: Record<Locale, Messages> = {
       chapters: 'Capítulos',
       markAllAsRead: 'Marcar Todos como Leídos',
       markAllAsUnread: 'Marcar Todos como No Leídos',
+      unmarkAllTitle: '¿Marcar todos como no leídos?',
+      unmarkAllMessage: (chapters, book) =>
+        plural(
+          'es',
+          () => `El capítulo de ${book} vuelve a quedar como no leído.`,
+          (n) => `Los ${String(n)} capítulos de ${book} vuelven a quedar como no leídos.`,
+        )(chapters),
+      unmarkAllCancel: 'Cancelar',
+      unmarkAllConfirm: 'Desmarcar',
       chapterRead: 'Leído',
       chapterUnread: 'No leído',
     },
@@ -3965,6 +3992,10 @@ export interface BookDetailsMessages {
   chapters: string
   markAllAsRead: string
   markAllAsUnread: string
+  unmarkAllTitle: string
+  unmarkAllMessage: (chapters: number, book: string) => string
+  unmarkAllCancel: string
+  unmarkAllConfirm: string
   chapterRead: string
   chapterUnread: string
 }
