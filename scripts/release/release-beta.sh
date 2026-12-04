@@ -3,7 +3,7 @@
 # Trigger the Bible Planner release workflow for a pre-release (beta)
 # on Android and iOS — no prompts, no menu.
 #
-# Version is auto-inferred from commits and named X.Y.Z-beta-N (the beta
+# Version is taken from the release notes' fragments and named X.Y.Z-beta-N (the beta
 # number is computed from the existing beta tags). Android rolls out to the
 # Play internal track, iOS goes to TestFlight without App Store review,
 # and the GitHub release is marked as a pre-release.

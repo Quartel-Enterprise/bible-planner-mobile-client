@@ -1,20 +1,4 @@
 {
-  "2.15.1": {
-    "common": [
-      "En \"Eliminar todo el progreso\", cuando no has iniciado sesión en una cuenta, la confirmación ya no habla de la nube ni de una cuenta: dice que el progreso se elimina de este dispositivo."
-    ],
-    "android": [
-      "En \"Eliminar todo el progreso\", cuando no se puede eliminar, la ventana ahora avisa que algo salió mal en vez de solo volver a la confirmación."
-    ],
-    "ios": [
-      "Corregimos un problema que, en raras ocasiones, podía cerrar la app sola justo al abrirla, cuando la conexión a internet cambiaba en ese momento (por ejemplo, al cambiar entre Wi-Fi y datos móviles).",
-      "Al abrir la app sin internet, las pantallas que dependen de la configuración de la app ya no se quedan cargando sin parar.",
-      "La app ahora usa el azul del logo como color de acento: botones, enlaces, días y capítulos leídos, libros completados, favoritos e interruptores usan ese azul en lugar del verde, el naranja y el rosa."
-    ],
-    "desktop": [
-      "La app ahora usa el azul del logo como color de acento: botones, enlaces, días y capítulos leídos, libros completados y favoritos usan ese azul en lugar del verde, el naranja y el rosa."
-    ]
-  },
   "2.15.0": {
     "common": [
       "Al compartir un versículo como imagen, ahora puedes añadir a la tarjeta tu racha de días seguidos en el plan y guardar la imagen directamente en tu dispositivo.",
