@@ -132,7 +132,7 @@ private fun CollapsibleSynopsisText(
         styles = TextLinkStyles(
             style = SpanStyle(
                 color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
             ),
         ),
     ) { onToggleExpanded() }
