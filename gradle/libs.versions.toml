@@ -27,6 +27,7 @@ android-deviceTestMinSdk = "30"
 
 # AndroidX
 androidx-activity = "1.13.0"
+androidx-window = "1.5.0"
 androidx-annotation = "1.11.0"
 androidx-benchmark = "1.5.0"
 androidx-compose-ui = "1.12.1"
@@ -99,6 +100,7 @@ compose-gradle-plugin = { module = "org.jetbrains.compose:compose-gradle-plugin"
 
 # AndroidX
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+androidx-window = { module = "androidx.window:window", version.ref = "androidx-window" }
 androidx-annotation = { module = "androidx.annotation:annotation", version.ref = "androidx-annotation" }
 androidx-benchmark-macroJunit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "androidx-benchmark" }
 androidx-compose-ui-testJunit4Android = { module = "androidx.compose.ui:ui-test-junit4-android", version.ref = "androidx-compose-ui" }

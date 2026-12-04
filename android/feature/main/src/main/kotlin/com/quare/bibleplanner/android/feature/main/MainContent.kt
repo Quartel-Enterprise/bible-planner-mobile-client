@@ -3,7 +3,9 @@ package com.quare.bibleplanner.android.feature.main
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,8 +43,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.avatar.ProfileAvatarImage
+import com.quare.bibleplanner.android.designsystem.fold.LocalWindowFold
+import com.quare.bibleplanner.android.designsystem.fold.rememberWindowFold
 import com.quare.bibleplanner.android.designsystem.layout.LocalHostedTabBarHeight
 import com.quare.bibleplanner.android.designsystem.layout.LocalHostedTabBarHeightOffset
 import com.quare.bibleplanner.android.designsystem.layout.LocalRevealHostedTabBar
@@ -74,8 +79,16 @@ internal fun MainContent(
     val barState = barScrollController.state
     val barHeightOffset = remember(barState) { { barState.heightOffset } }
     val revealBar = remember(barScrollController) { barScrollController::reveal }
+    val fold = rememberWindowFold()
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isWide = maxWidth > wideScreenWidth
+        /*
+         * Why: on a foldable standing like a laptop the upright half is for reading and the half lying flat for
+         * touching, so the destinations start below the hinge.
+         */
+        val railTopInset = fold
+            ?.takeIf { it.isTabletop }
+            ?.let { tabletopFold -> with(density) { tabletopFold.bounds.bottom.toDp() } }
         // Why: a tab the bar was hidden on, or a rail that replaced it, would otherwise leave a new tab without it.
         LaunchedEffect(
             selectedTab,
@@ -91,6 +104,7 @@ internal fun MainContent(
             if (isWide) {
                 ExpressiveTheme {
                     MainNavigationRail(
+                        topInset = railTopInset,
                         tabItems = tabItems,
                         selectedTab = selectedTab,
                         onEvent = onEvent,
@@ -116,6 +130,7 @@ internal fun MainContent(
                         ),
                 ) {
                     CompositionLocalProvider(
+                        LocalWindowFold provides fold,
                         LocalHostedTabBarHeight provides if (isWide) 0.dp else barHeight,
                         LocalHostedTabBarHeightOffset provides if (isWide) noBarHeightOffset else barHeightOffset,
                         LocalRevealHostedTabBar provides revealBar,
@@ -165,11 +180,21 @@ private fun MainNavigationBar(
 
 @Composable
 private fun MainNavigationRail(
+    topInset: Dp?,
     tabItems: List<MainNavigationItemModel<MainNavRouteDestination>>,
     selectedTab: MainNavRouteDestination,
     onEvent: (MainScreenUiEvent) -> Unit,
 ) {
-    NavigationRail {
+    NavigationRail(
+        // Why: the hinge takes the place of the status bar as the rail's top edge, inside the rail's own surface.
+        windowInsets = if (topInset == null) {
+            NavigationRailDefaults.windowInsets
+        } else {
+            NavigationRailDefaults.windowInsets
+                .only(WindowInsetsSides.Start + WindowInsetsSides.Bottom)
+                .add(WindowInsets(top = topInset))
+        },
+    ) {
         tabItems.forEach { tabItem ->
             NavigationRailItem(
                 modifier = Modifier.testTag(tabItem.presentationModel.testTag),

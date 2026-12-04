@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "On foldables, the Plans tab now respects the hinge: opened like a book, today's reading stays on one side and the weeks on the other; standing like a laptop, the top half shows what you read and the bottom half what you tap.",
+        "pt": "Em dobráveis, a aba Planos agora respeita a dobra: aberto como um livro, a leitura de hoje fica de um lado e as semanas do outro; apoiado como um notebook, a metade de cima mostra o que você lê e a de baixo o que você toca.",
+        "es": "En plegables, la pestaña Planes ahora respeta la bisagra: abierto como un libro, la lectura de hoy queda de un lado y las semanas del otro; apoyado como una laptop, la mitad de arriba muestra lo que lees y la de abajo lo que tocas."
+      }
+    }
+  ]
+}
