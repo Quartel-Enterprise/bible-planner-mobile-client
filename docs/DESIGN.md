@@ -356,8 +356,9 @@ primitives) and `ColorScheme.kt` (the six MD3 `ColorScheme` instances:
 Light/Dark × Standard/Medium/High contrast). The native Android screens draw a
 copy of both in `android/designsystem/.../theme/color/`, so a palette change goes
 to both until the shared Compose UI leaves Android. The website copies the same
-roles into `web/src/index.css`, and the Apple apps take only the accent color
-(`AccentColor`) from this palette. The tokens above hold the
+roles into `web/src/index.css`, which still holds the previous palette until it
+is regenerated, and the Apple apps are to take only the accent color
+(`AccentColor`, still unset) from this palette. The tokens above hold the
 **Light + Standard contrast** values, which is the canonical reference. Dark
 and contrast variants are generated from the same seed (`SchemeFidelity`,
 contrast levels 0 / 0.5 / 1.0) and are maintained in lockstep — see the source
@@ -372,7 +373,7 @@ until a tertiary is chosen.
 | `primary` | Selected items, primary CTAs, plan progress fill, the trending-up icon on the progress card |
 | `primary-container` / `on-primary-container` | Selected day row highlight with its accent bar and "Hoje" pill, today's date box, the reading plan hero, container-style buttons. Only `on-primary-container` is legible on it |
 | `secondary-container` / `on-secondary-container` | Segmented button selected state, navigation-bar selected indicator pill |
-| `tertiary` family | Reserved — not currently used in shipping screens |
+| `tertiary` family | Overdue date and chip in the reading plan, the paywall discount badge, the upcoming release tag; still on the previous palette |
 | `error` family | Destructive dialogs (delete plan, delete version) |
 | `surface` | Screen background, navigation bar background |
 | `surface-container` | Week cards on the Plans screen, the progress card |
