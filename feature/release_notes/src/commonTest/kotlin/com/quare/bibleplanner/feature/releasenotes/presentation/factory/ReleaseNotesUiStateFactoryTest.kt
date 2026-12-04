@@ -2,10 +2,9 @@ package com.quare.bibleplanner.feature.releasenotes.presentation.factory
 
 import com.quare.bibleplanner.core.date.DateRepresentation
 import com.quare.bibleplanner.feature.releasenotes.domain.model.ReleaseNoteModel
-import com.quare.bibleplanner.feature.releasenotes.domain.usecase.GetReleaseNotesUseCase
+import com.quare.bibleplanner.feature.releasenotes.generated.ReleaseNotesBuildKonfig
 import com.quare.bibleplanner.feature.releasenotes.presentation.model.ReleaseNotesTab
 import com.quare.bibleplanner.feature.releasenotes.presentation.model.ReleaseNotesUiState
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -23,9 +22,9 @@ internal class ReleaseNotesUiStateFactoryTest {
         changes = listOf("Latest change"),
         dateRepresentation = DateRepresentation.Yesterday,
     )
-    private val unpublishedNote = ReleaseNoteModel(
+    private val undatedNote = ReleaseNoteModel(
         version = "0.0.2",
-        changes = listOf("Never published"),
+        changes = listOf("Read from the bundled files"),
         dateRepresentation = null,
     )
     private val pastNote = ReleaseNoteModel(
@@ -37,7 +36,7 @@ internal class ReleaseNotesUiStateFactoryTest {
     @Test
     fun `GIVEN the loading screen WHEN creating the initial state THEN starts loading`() {
         // Given
-        prepareScenario(result = Result.success(emptyList()))
+        factory = ReleaseNotesUiStateFactory()
 
         // When
         val state = factory.createInitialState()
@@ -47,19 +46,23 @@ internal class ReleaseNotesUiStateFactoryTest {
     }
 
     @Test
-    fun `GIVEN upcoming and published notes WHEN creating the state THEN splits them into the three tabs`() = runTest {
+    fun `GIVEN upcoming and published notes WHEN creating the state THEN splits them into the three tabs`() {
         // Given
-        prepareScenario(result = Result.success(listOf(upcomingNote, latestNote, unpublishedNote, pastNote)))
+        factory = ReleaseNotesUiStateFactory()
+        val notes = listOf(upcomingNote, latestNote, undatedNote, pastNote)
 
         // When
-        val state = factory.create()
+        val state = factory.create(
+            notes = notes,
+            selectedTab = null,
+        )
 
         // Then
         assertEquals(
             ReleaseNotesUiState.Success(
                 latestRelease = latestNote,
                 upcomingReleases = listOf(upcomingNote),
-                pastReleases = listOf(pastNote),
+                pastReleases = listOf(undatedNote, pastNote),
                 currentTab = ReleaseNotesTab.LATEST,
                 availableTabs = listOf(
                     ReleaseNotesTab.PAST_VERSIONS,
@@ -72,12 +75,16 @@ internal class ReleaseNotesUiStateFactoryTest {
     }
 
     @Test
-    fun `GIVEN no upcoming notes WHEN creating the state THEN hides the upcoming tab`() = runTest {
+    fun `GIVEN no upcoming notes WHEN creating the state THEN hides the upcoming tab`() {
         // Given
-        prepareScenario(result = Result.success(listOf(latestNote, pastNote)))
+        factory = ReleaseNotesUiStateFactory()
+        val notes = listOf(latestNote, pastNote)
 
         // When
-        val state = factory.create()
+        val state = factory.create(
+            notes = notes,
+            selectedTab = null,
+        )
 
         // Then
         assertEquals(
@@ -87,18 +94,87 @@ internal class ReleaseNotesUiStateFactoryTest {
     }
 
     @Test
-    fun `GIVEN the notes fail to load WHEN creating the state THEN shows the error state`() = runTest {
+    fun `GIVEN a selected tab the notes still have WHEN creating the state THEN keeps it`() {
         // Given
-        prepareScenario(result = Result.failure(IllegalStateException("boom")))
+        factory = ReleaseNotesUiStateFactory()
+        val notes = listOf(latestNote, pastNote)
 
         // When
-        val state = factory.create()
+        val state = factory.create(
+            notes = notes,
+            selectedTab = ReleaseNotesTab.PAST_VERSIONS,
+        )
 
         // Then
-        assertEquals(ReleaseNotesUiState.Error, state)
+        assertEquals(ReleaseNotesTab.PAST_VERSIONS, assertIs<ReleaseNotesUiState.Success>(state).currentTab)
     }
 
-    private fun prepareScenario(result: Result<List<ReleaseNoteModel>>) {
-        factory = ReleaseNotesUiStateFactory(GetReleaseNotesUseCase { result })
+    @Test
+    fun `GIVEN a selected tab the notes no longer have WHEN creating the state THEN goes back to the latest`() {
+        // Given
+        factory = ReleaseNotesUiStateFactory()
+        val notes = listOf(latestNote, pastNote)
+
+        // When
+        val state = factory.create(
+            notes = notes,
+            selectedTab = ReleaseNotesTab.UPCOMING,
+        )
+
+        // Then
+        assertEquals(ReleaseNotesTab.LATEST, assertIs<ReleaseNotesUiState.Success>(state).currentTab)
+    }
+
+    @Test
+    fun `GIVEN undated notes of the installed version and an older one WHEN creating the state THEN publishes them`() {
+        // Given
+        factory = ReleaseNotesUiStateFactory()
+        val installedNote = ReleaseNoteModel(
+            version = ReleaseNotesBuildKonfig.APP_VERSION,
+            changes = listOf("What you are running"),
+            dateRepresentation = null,
+        )
+        val notes = listOf(upcomingNote, installedNote, undatedNote)
+
+        // When
+        val state = factory.create(
+            notes = notes,
+            selectedTab = null,
+        )
+
+        // Then
+        val success = assertIs<ReleaseNotesUiState.Success>(state)
+        assertEquals(installedNote, success.latestRelease)
+        assertEquals(listOf(undatedNote), success.pastReleases)
+        assertEquals(listOf(upcomingNote), success.upcomingReleases)
+    }
+
+    @Test
+    fun `GIVEN only upcoming notes WHEN creating the state THEN there is no latest release`() {
+        // Given
+        factory = ReleaseNotesUiStateFactory()
+        val notes = listOf(upcomingNote)
+
+        // When
+        val state = factory.create(
+            notes = notes,
+            selectedTab = ReleaseNotesTab.UPCOMING,
+        )
+
+        // Then
+        assertEquals(
+            ReleaseNotesUiState.Success(
+                latestRelease = null,
+                upcomingReleases = listOf(upcomingNote),
+                pastReleases = emptyList(),
+                currentTab = ReleaseNotesTab.UPCOMING,
+                availableTabs = listOf(
+                    ReleaseNotesTab.PAST_VERSIONS,
+                    ReleaseNotesTab.LATEST,
+                    ReleaseNotesTab.UPCOMING,
+                ),
+            ),
+            state,
+        )
     }
 }

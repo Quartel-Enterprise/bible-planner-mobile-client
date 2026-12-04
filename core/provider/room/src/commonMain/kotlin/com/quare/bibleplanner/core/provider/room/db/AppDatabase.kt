@@ -17,6 +17,7 @@ import com.quare.bibleplanner.core.provider.room.dao.DayDao
 import com.quare.bibleplanner.core.provider.room.dao.DayStudyDao
 import com.quare.bibleplanner.core.provider.room.dao.HighlightPaletteColorDao
 import com.quare.bibleplanner.core.provider.room.dao.ProfileDao
+import com.quare.bibleplanner.core.provider.room.dao.ReleaseNotesDao
 import com.quare.bibleplanner.core.provider.room.dao.SavedVerseDao
 import com.quare.bibleplanner.core.provider.room.dao.SyncedPreferenceDao
 import com.quare.bibleplanner.core.provider.room.dao.UserDeviceDao
@@ -42,6 +43,8 @@ import com.quare.bibleplanner.core.provider.room.entity.DayStudyQuestionEntity
 import com.quare.bibleplanner.core.provider.room.entity.DayStudyTakeawayEntity
 import com.quare.bibleplanner.core.provider.room.entity.HighlightPaletteColorEntity
 import com.quare.bibleplanner.core.provider.room.entity.ProfileEntity
+import com.quare.bibleplanner.core.provider.room.entity.ReleaseNotesNoteEntity
+import com.quare.bibleplanner.core.provider.room.entity.ReleaseNotesReleaseEntity
 import com.quare.bibleplanner.core.provider.room.entity.SavedVerseEntity
 import com.quare.bibleplanner.core.provider.room.entity.SyncedPreferenceEntity
 import com.quare.bibleplanner.core.provider.room.entity.UserDeviceEntity
@@ -80,8 +83,10 @@ import com.quare.bibleplanner.core.provider.room.entity.VerseTextEntity
         ChapterStudyNameEntity::class,
         ChapterStudyCrossReferenceEntity::class,
         ChapterStudyQuestionEntity::class,
+        ReleaseNotesReleaseEntity::class,
+        ReleaseNotesNoteEntity::class,
     ],
-    version = 19,
+    version = 20,
     autoMigrations = [
         AutoMigration(
             from = 5,
@@ -142,6 +147,10 @@ import com.quare.bibleplanner.core.provider.room.entity.VerseTextEntity
             from = 18,
             to = 19,
         ),
+        AutoMigration(
+            from = 19,
+            to = 20,
+        ),
     ],
     exportSchema = true,
 )
@@ -181,4 +190,6 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun highlightPaletteColorDao(): HighlightPaletteColorDao
 
     abstract fun annotatedVersionDao(): AnnotatedVersionDao
+
+    abstract fun releaseNotesDao(): ReleaseNotesDao
 }

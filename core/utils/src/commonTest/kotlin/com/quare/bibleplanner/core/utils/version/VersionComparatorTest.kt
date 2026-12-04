@@ -91,4 +91,43 @@ internal class VersionComparatorTest {
         // Then
         assertEquals(0, result)
     }
+
+    @Test
+    fun `GIVEN a version with a fourth part WHEN comparing with a shorter one THEN counts its missing part as zero`() {
+        // Given
+        val withFourParts = "2.15.0.1"
+        val withThreeParts = "2.15.0"
+
+        // When
+        val results = listOf(
+            VersionComparator.compare(
+                v1 = withFourParts,
+                v2 = withThreeParts,
+            ),
+            VersionComparator.compare(
+                v1 = withThreeParts,
+                v2 = withFourParts,
+            ),
+        )
+
+        // Then
+        assertTrue(results.first() > 0)
+        assertTrue(results.last() < 0)
+    }
+
+    @Test
+    fun `GIVEN a beta build name WHEN comparing with its plain version THEN they are the same version`() {
+        // Given
+        val betaBuild = "2.15.1-beta-1"
+        val plainVersion = "2.15.1"
+
+        // When
+        val result = VersionComparator.compare(
+            v1 = betaBuild,
+            v2 = plainVersion,
+        )
+
+        // Then
+        assertEquals(0, result)
+    }
 }

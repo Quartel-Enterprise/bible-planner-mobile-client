@@ -8,6 +8,8 @@ import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEven
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.core.provider.platform.Platform
+import com.quare.bibleplanner.feature.releasenotes.domain.usecase.ObserveReleaseNotes
+import com.quare.bibleplanner.feature.releasenotes.domain.usecase.RefreshReleaseNotes
 import com.quare.bibleplanner.feature.releasenotes.domain.utils.GITHUB_REPOSITORY_SLUG
 import com.quare.bibleplanner.feature.releasenotes.presentation.factory.ReleaseNotesUiStateFactory
 import com.quare.bibleplanner.feature.releasenotes.presentation.model.ReleaseNotesTab
@@ -17,12 +19,17 @@ import com.quare.bibleplanner.feature.releasenotes.presentation.model.ReleaseNot
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class ReleaseNotesViewModel internal constructor(
     private val uiStateFactory: ReleaseNotesUiStateFactory,
+    private val observeReleaseNotes: ObserveReleaseNotes,
+    private val refreshReleaseNotes: RefreshReleaseNotes,
     private val navigator: Navigator,
     val platform: Platform,
     trackEvent: TrackEvent,
@@ -39,7 +46,8 @@ class ReleaseNotesViewModel internal constructor(
     val actionWatcher: FlowWatcher<ReleaseNotesUiAction> by lazy { FlowWatcher(uiAction, viewModelScope) }
 
     init {
-        loadReleaseNotes()
+        observeNotes()
+        refreshNotes()
     }
 
     override fun handleEvent(event: ReleaseNotesUiEvent) {
@@ -76,11 +84,23 @@ class ReleaseNotesViewModel internal constructor(
         uiState.value = state.copy(currentTab = tab)
     }
 
-    private fun loadReleaseNotes() {
+    private fun observeNotes() {
+        observeReleaseNotes()
+            .onEach { notes ->
+                uiState.update { state ->
+                    uiStateFactory.create(
+                        notes = notes,
+                        selectedTab = (state as? ReleaseNotesUiState.Success)?.currentTab,
+                    )
+                }
+            }.catch { uiState.value = ReleaseNotesUiState.Error }
+            .launchIn(viewModelScope)
+    }
+
+    // Why: a refresh that fails leaves the notes already on screen, the saved or the bundled ones.
+    private fun refreshNotes() {
         viewModelScope.launch {
-            uiState.update { ReleaseNotesUiState.Loading }
-            val state = uiStateFactory.create()
-            uiState.update { state }
+            refreshReleaseNotes()
         }
     }
 
