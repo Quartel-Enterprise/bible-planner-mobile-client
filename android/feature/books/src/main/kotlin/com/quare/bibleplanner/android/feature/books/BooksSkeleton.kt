@@ -14,7 +14,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.valentinilk.shimmer.Shimmer
@@ -32,7 +34,7 @@ private val secondGroupTitleWidth = 128.dp
 private val firstGroupHeight = 330.dp
 private val secondGroupHeight = 300.dp
 
-// Why: the blocks stand where the testament row and the first groups of books will be, so the list doesn't jump in.
+// Why: the blocks stand roughly where the testament row and the first groups will be, instead of a lone spinner.
 @Composable
 internal fun BooksSkeleton(modifier: Modifier = Modifier) {
     val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.Window)
@@ -44,7 +46,7 @@ internal fun BooksSkeleton(modifier: Modifier = Modifier) {
                 start = 16.dp,
                 top = 4.dp,
                 end = 16.dp,
-            ).clearAndSetSemantics {},
+            ).clearAndSetSemantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         SkeletonBlockBox(

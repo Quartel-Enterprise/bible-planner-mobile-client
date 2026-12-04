@@ -20,7 +20,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-// Why: a search or a filter that matches no book says so, instead of leaving the screen blank.
 @Composable
 internal fun BooksEmptyContent(modifier: Modifier = Modifier) {
     Column(

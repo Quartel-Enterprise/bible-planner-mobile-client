@@ -74,16 +74,18 @@ internal fun BooksContent(
                 top = innerPadding.calculateTopPadding(),
                 end = innerPadding.calculateEndPadding(layoutDirection),
             ).fillMaxSize()
-        when (state) {
-            BooksUiState.Loading -> Box(
+        // Why: on a first launch the state is already Success while the books are still being seeded, with none yet.
+        val loadedState = (state as? BooksUiState.Success)?.takeIf { it.books.isNotEmpty() }
+        if (loadedState == null) {
+            Box(
                 modifier = bodyModifier.padding(bottom = bottomPadding),
                 contentAlignment = Alignment.TopCenter,
             ) {
                 BooksSkeleton()
             }
-
-            is BooksUiState.Success -> BooksGrid(
-                state = state,
+        } else {
+            BooksGrid(
+                state = loadedState,
                 lazyGridState = lazyGridState,
                 bottomPadding = bottomPadding,
                 transitionScopes = transitionScopes,

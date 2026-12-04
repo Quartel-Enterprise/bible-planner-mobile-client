@@ -16,7 +16,8 @@ internal fun BookGroupHeader(
 ) {
     BooksSectionTitleText(
         text = sharedStringResource(group.titleRes),
-        modifier = modifier.sharedElementOf(
+        modifier = modifier,
+        textModifier = Modifier.sharedElementOf(
             transitionScopes = transitionScopes,
             key = "book-group-$group",
         ),

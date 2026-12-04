@@ -14,15 +14,17 @@ import androidx.compose.ui.unit.dp
 internal fun BooksSectionTitleText(
     text: String,
     modifier: Modifier = Modifier,
+    textModifier: Modifier = Modifier,
 ) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        // Why: the title keeps its own width, so a shared element on it follows the words, not the whole row.
+        // Why: textModifier comes after the padding, so a shared element on the title follows the words alone.
         modifier = modifier
             .padding(horizontal = 8.dp)
-            .semantics { heading() },
+            .semantics { heading() }
+            .then(textModifier),
     )
 }
