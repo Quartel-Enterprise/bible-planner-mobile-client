@@ -18,4 +18,12 @@ struct BookDetailsText: Equatable, LocalizedStringTable {
     func toggleAllTitle(areAllChaptersRead: Bool) -> String {
         areAllChaptersRead ? text("mark_all_as_unread") : text("mark_all_as_read")
     }
+
+    /// What unmarking every chapter undoes, said before it does. Without the book's name while it hasn't loaded.
+    func unmarkAllMessage(chapters: Int32) -> String {
+        if bookName.isEmpty {
+            return format("unmark_all_message_unnamed", Int(chapters))
+        }
+        return format("unmark_all_message", Int(chapters), bookName)
+    }
 }

@@ -1,0 +1,16 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "ios",
+        "mac"
+      ],
+      "text": {
+        "en": "Marking a whole book as unread now asks you to confirm first, so a slip of the finger no longer erases what you read.",
+        "pt": "Marcar um livro inteiro como não lido agora pede confirmação antes, para um toque sem querer não apagar o que você já leu.",
+        "es": "Marcar un libro entero como no leído ahora pide confirmación antes, para que un toque sin querer no borre lo que ya leíste."
+      }
+    }
+  ]
+}

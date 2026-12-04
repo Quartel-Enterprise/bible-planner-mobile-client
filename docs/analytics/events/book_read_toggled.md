@@ -26,3 +26,6 @@ User taps the mark-all-chapters toggle on the book details screen.
   cancelled confirmation fires nothing.
 - Do not fire one [chapter_read_toggled](chapter_read_toggled.md) per chapter for this bulk action.
 - When `is_read=true` this always completes the book, so [book_completed](book_completed.md) fires with `source=toggle_all`.
+- On iOS, iPadOS and macOS, `is_read=false` fires only once the user confirms the "Mark all as unread?" alert the
+  SwiftUI screen shows first: a cancelled alert is not tracked. Until Android and web ask too, their `is_read=false`
+  counts every tap and is not comparable with Apple's.
