@@ -50,7 +50,7 @@ private extension BibleDownloadAttributes.ContentState {
     var stateText: String {
         if let stateLabel { return stateLabel }
         switch downloadState {
-        case .downloading: return "Downloading..."
+        case .downloading: return "Downloading…"
         case .paused:      return "Paused"
         case .complete:    return "Ready!"
         }
