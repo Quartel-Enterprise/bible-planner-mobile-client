@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,7 +38,11 @@ internal fun ReadingPlanFabsColumn(
             enter = fadeIn(),
             exit = fadeOut(),
         ) {
-            SmallFloatingActionButton(onClick = { onEvent(ReadingPlanUiEvent.OnScrollToTopClick) }) {
+            SmallFloatingActionButton(
+                onClick = { onEvent(ReadingPlanUiEvent.OnScrollToTopClick) },
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ) {
                 Icon(
                     imageVector = Icons.Default.KeyboardArrowUp,
                     contentDescription = stringResource(R.string.reading_plan_scroll_to_top),
@@ -71,6 +76,8 @@ private fun GoToActiveFab(
                 )
             },
             onClick = onClick,
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         )
     }
 }
