@@ -10,6 +10,7 @@ import com.quare.bibleplanner.feature.releasenotes.data.mapper.PlatformReleaseNo
 import com.quare.bibleplanner.feature.releasenotes.data.model.GitHubReleaseDto
 import com.quare.bibleplanner.feature.releasenotes.domain.model.ReleaseNoteModel
 import com.quare.bibleplanner.feature.releasenotes.domain.repository.ReleaseNotesRepository
+import com.quare.bibleplanner.feature.releasenotes.domain.utils.GITHUB_REPOSITORY_SLUG
 import com.quare.bibleplanner.feature.releasenotes.generated.ReleaseNotesBuildKonfig
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -76,6 +77,6 @@ class GitHubReleaseNotesRepository(
 
     companion object {
         private const val REQUEST_URL =
-            "https://api.github.com/repos/Quartel-Enterprise/bible-planner-client/releases"
+            "https://api.github.com/repos/$GITHUB_REPOSITORY_SLUG/releases"
     }
 }
