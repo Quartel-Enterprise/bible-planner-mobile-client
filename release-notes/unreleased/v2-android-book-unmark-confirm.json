@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "On a book's screen, \"Mark all as unread\" now asks for confirmation before clearing every chapter.",
+        "pt": "Na tela do livro, \"Marcar todos como não lidos\" agora pede confirmação antes de desmarcar todos os capítulos.",
+        "es": "En la pantalla del libro, \"Marcar todos como no leídos\" ahora pide confirmación antes de desmarcar todos los capítulos."
+      }
+    }
+  ]
+}

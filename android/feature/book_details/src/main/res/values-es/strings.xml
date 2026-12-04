@@ -12,4 +12,11 @@
     <string name="book_details_show_less">Ver menos</string>
     <string name="book_details_chapter_read">Leído</string>
     <string name="book_details_chapter_unread">No leído</string>
+    <string name="book_details_unmark_all_title">¿Marcar todos como no leídos?</string>
+    <plurals name="book_details_unmark_all_message">
+        <item quantity="one">El único capítulo de %2$s vuelve a quedar como no leído.</item>
+        <item quantity="other">Los %1$d capítulos de %2$s vuelven a quedar como no leídos.</item>
+    </plurals>
+    <string name="book_details_unmark_all_cancel">Cancelar</string>
+    <string name="book_details_unmark_all_confirm">Desmarcar</string>
 </resources>

@@ -28,10 +28,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.dialog.AppAlertDialog
 import com.quare.bibleplanner.android.designsystem.transition.SharedTransitionModifierFactory
 import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
 import com.quare.bibleplanner.android.designsystem.transition.sharedElementOf
@@ -158,6 +164,7 @@ private fun BookDetailsLoadedContent(
     val bookName = sharedStringResource(state.id.toBookNameResource())
     val synopsis = sharedStringResource(state.id.toSynopsisResource())
     val bookGroupName = sharedStringResource(state.bookGroup.titleRes)
+    var isConfirmingUnmarkAll by rememberSaveable { mutableStateOf(false) }
     val progressCard: @Composable () -> Unit = {
         BookDetailsProgressCard(
             progress = state.progress,
@@ -185,7 +192,32 @@ private fun BookDetailsLoadedContent(
             areAllChaptersRead = state.areAllChaptersRead,
             transitionScopes = transitionScopes,
             onChapterClick = { chapterNumber -> onEvent(BookDetailsUiEvent.OnChapterClick(chapterNumber)) },
-            onToggleAllClick = { onEvent(BookDetailsUiEvent.OnToggleAllChapters) },
+            onToggleAllClick = {
+                // Why: marking a book read is undone with one tap, but unmarking it throws its whole progress away.
+                if (state.areAllChaptersRead) {
+                    isConfirmingUnmarkAll = true
+                } else {
+                    onEvent(BookDetailsUiEvent.OnToggleAllChapters)
+                }
+            },
+        )
+    }
+    if (isConfirmingUnmarkAll) {
+        AppAlertDialog(
+            title = androidStringResource(R.string.book_details_unmark_all_title),
+            text = pluralStringResource(
+                R.plurals.book_details_unmark_all_message,
+                state.totalChaptersCount,
+                state.totalChaptersCount,
+                bookName,
+            ),
+            confirmText = androidStringResource(R.string.book_details_unmark_all_confirm),
+            onConfirm = {
+                isConfirmingUnmarkAll = false
+                onEvent(BookDetailsUiEvent.OnToggleAllChapters)
+            },
+            dismissText = androidStringResource(R.string.book_details_unmark_all_cancel),
+            onDismiss = { isConfirmingUnmarkAll = false },
         )
     }
     BoxWithConstraints(modifier = modifier.padding(horizontal = 16.dp)) {
