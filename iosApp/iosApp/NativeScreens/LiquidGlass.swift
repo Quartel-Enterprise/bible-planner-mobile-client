@@ -20,18 +20,21 @@ extension View {
     }
 }
 
-/// The floating control before Liquid Glass: the floating bars' material, as a capsule.
+/// The floating control before Liquid Glass: the floating bars' material, as a capsule at any text size.
 private struct MaterialCapsuleButtonStyle: ButtonStyle {
-    private let cornerRadius: CGFloat = 24
-
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundStyle(.tint)
             .padding(.horizontal, 18)
             .padding(.vertical, 10)
-            .frame(minHeight: cornerRadius * 2)
-            .floatingBarBackground(cornerRadius: cornerRadius)
-            .contentShape(RoundedRectangle(cornerRadius: cornerRadius))
+            .frame(minHeight: 48)
+            .background(
+                Capsule()
+                    .fill(.regularMaterial)
+                    .shadow(color: .black.opacity(0.18), radius: 10, y: 4)
+            )
+            .overlay(Capsule().strokeBorder(Color(uiColor: .separator).opacity(0.5), lineWidth: 0.5))
+            .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.6 : 1)
     }
 }

@@ -51,6 +51,7 @@ private struct ReadingPlanContent: View {
     @State private var isWideWindow = false
     #endif
     @StateObject private var rowVisibility = ReadingPlanRowVisibility()
+    @State private var screenWidth: CGFloat = 0
     /// The room at the end of a list for its last row to scroll clear of the floating shortcut, which grows with the
     /// text size.
     @ScaledMetric(relativeTo: .subheadline) private var floatingShortcutRoom: CGFloat = 64
@@ -99,6 +100,12 @@ private struct ReadingPlanContent: View {
         #endif
     }
 
+    /// The two orders don't fit as segments beside the bar's button on the narrowest screens (an iPhone with Display
+    /// Zoom), where they become a menu, as the picker does in the list when its segments don't fit.
+    private var isBarTooNarrowForSegments: Bool {
+        screenWidth > 0 && screenWidth < 360
+    }
+
     private var floatingShortcutMode: PlanModeKind? {
         guard !showsShortcutInBar, let loaded, !loaded.isActiveRowVisible else { return nil }
         let mode = PlanModeKind(loaded.planStatus.mode)
@@ -124,6 +131,7 @@ private struct ReadingPlanContent: View {
                     }
                 }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { screenWidth = $0 }
         .toolbar { toolbarContent }
         #if os(iOS)
         // Why: removing the title also removes a principal item, which stands in the title's place.
@@ -276,9 +284,14 @@ private struct ReadingPlanContent: View {
         if showsOrderInBar, let state {
             ToolbarItem(placement: .principal) {
                 // Why: `ViewThatFits` finds no fitting option in a bar, which offers its items no size, and draws
-                // nothing. The bar doesn't grow with Dynamic Type, so the two segments fit it on every iPhone.
-                planOrderPicker(state: state)
-                    .pickerStyle(.segmented)
+                // nothing, so the screen's own width picks the style. The bar doesn't grow with Dynamic Type.
+                if isBarTooNarrowForSegments {
+                    planOrderPicker(state: state)
+                        .pickerStyle(.menu)
+                } else {
+                    planOrderPicker(state: state)
+                        .pickerStyle(.segmented)
+                }
             }
         }
         if state != nil {
@@ -311,16 +324,12 @@ private struct ReadingPlanContent: View {
     /// The shortcut as a glass control above the tab bar, where the thumb reaches it and the bar keeps the plan order.
     @ViewBuilder
     private var floatingShortcut: some View {
-        if let mode = floatingShortcutMode, let title = strings.shortcutTitle(mode) {
+        if let mode = floatingShortcutMode {
             AboveRootBottomOverlay {
-                Button {
-                    onEvent(ReadingPlanUiEventOnGoToActiveRowClick.shared)
-                } label: {
-                    Label(title, systemImage: strings.shortcutSymbol(mode))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.tint)
-                }
-                .floatingGlassButtonStyle()
+                activeDayShortcut(mode: mode)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.tint)
+                    .floatingGlassButtonStyle()
             }
             .transition(.opacity.combined(with: .move(edge: .bottom)))
         }

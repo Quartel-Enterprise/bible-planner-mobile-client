@@ -75,14 +75,10 @@ struct ReadingPlanProgressRow: View {
             .foregroundStyle(.secondary)
     }
 
-    /// The small ring has no room for decimals. Rounded down, so a plan with a day left never reads 100%.
+    /// The share of the Bible read, rounded to the nearest as the other platforms round it. The small ring has no
+    /// room for decimals.
     private func percentText(maxFractionDigits: Int) -> String {
-        fraction.formatted(
-            .percent
-                .precision(.fractionLength(0...maxFractionDigits))
-                .rounded(rule: .down)
-                .locale(strings.locale)
-        )
+        fraction.formatted(.percent.precision(.fractionLength(0...maxFractionDigits)).locale(strings.locale))
     }
 
     @ViewBuilder
