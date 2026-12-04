@@ -51,7 +51,7 @@ struct ReadingPlanWeekRow: View {
             if group == .completed {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.title2)
-                    .foregroundStyle(.green)
+                    .foregroundStyle(Color.accentColor)
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 4) {

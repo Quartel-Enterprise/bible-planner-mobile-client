@@ -281,6 +281,27 @@ SwiftUI root draws the same screens:
   only expands the Compose row, never comes from iOS. History section months come from the system calendar
   (`RelativeDateText.monthName`).
 
+### Colors in SwiftUI
+
+The brand is one color on Apple platforms: `AccentColor` (the logo's blue, with dark and high contrast variants), in
+the app's asset catalog, which the Mac target shares, and in the widget's. Everything else is a system color (labels,
+backgrounds, fills, separators, system red for a destructive action), so the screens follow the system's appearance
+and accessibility settings.
+
+- On iOS the app's window takes the accent as its tint (`WindowAccentTint` in `ContentView`, and `NativeNotice` for
+  its own window): each screen is a hosting controller UIKit shows in a window, whose tint stays the system's blue
+  whatever the target's global accent color names. `UIWindow.appearance().tintColor` doesn't reach it either, so a
+  new `UIWindow` sets its own tint. The Mac takes the catalog color by itself, when the system's accent is Multicolor.
+- State is drawn in the tint: a read day or chapter, a completed week or book, progress, a favorite, a selected
+  option. No green for done, no orange for late (a neutral label), no gold for Pro.
+- A `Toggle` drawn as a switch takes `.tint(.accentColor)`, since the system's default is green.
+- `StreakGold` is the one other named color, for the streak's flame only: never for text, which it can't carry in
+  the light appearance. With Increase Contrast on it darkens to keep 3:1 on a white row.
+- Verse highlight colors, the share card's gradients and the donation methods' own brand colors are content, not
+  theme, and stay as they are.
+- The Bible download Live Activity draws on its own dark surface in every appearance, so it uses the accent's dark
+  value as a literal rather than `AccentColor`.
+
 ### The SwiftUI root
 
 `ContentView` picks the root that draws the app on iOS (`AppRootKind`): the SwiftUI root (`NativeRootView`, the
@@ -375,8 +396,9 @@ which React watches with `useAction`; an action that carries a value hands it to
 
 ### The React web app
 
-`web/` holds the React app: Vite, React and TypeScript (strict), Tailwind with the shadcn/ui tokens filled with the
-app's color schemes (light and dark, each in standard, medium and high contrast), shadcn/ui components in `src/components/ui`
+`web/` holds the React app: Vite, React and TypeScript (strict), Tailwind with the shadcn/ui tokens of the v2 design
+system (shadcn's zinc with the brand primary, light and dark, each in standard, medium and high contrast), shadcn/ui
+components in `src/components/ui`
 (`components.json`, so `npx shadcn add` works), ESLint and Vitest. It depends on the library
 `./gradlew :shared:jsBrowserProductionLibraryDistribution` builds in `shared/build/dist/js/productionLibrary`, as
 the local package `bibleplanner-shared` (`file:`), with its TypeScript definitions.

@@ -100,6 +100,7 @@ private struct ThemeSelectionForm: View {
                     get: { isOn },
                     set: { onEvent(ThemeSelectionUiEventMaterialYouToggleClicked(isNewValueOn: $0)) }
                 ))
+                .tint(.accentColor)
                 Button {
                     onEvent(ThemeSelectionUiEventMaterialYouInfoClicked.shared)
                 } label: {
