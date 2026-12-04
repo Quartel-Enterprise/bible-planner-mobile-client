@@ -3,6 +3,7 @@ package com.quare.bibleplanner.android.feature.readingplan
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -31,7 +33,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -39,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.toSize
 import com.quare.bibleplanner.android.designsystem.layout.LocalRevealHostedTabBar
 import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
 import com.quare.bibleplanner.feature.readingplan.domain.model.PlanMode
@@ -56,18 +61,26 @@ import com.valentinilk.shimmer.rememberShimmer
 import kotlinx.coroutines.delay
 
 /*
- * Why: baseline profile journeys (tools/baseline-profile) find the list by its tag. The breakpoint, width cap and
- * spacing are the shared screen's ResponsiveSplitColumn ones.
+ * Why: baseline profile journeys (tools/baseline-profile) find the list by its tag. The window's width decides the
+ * columns, not the room the rail leaves: from 600 to 839 (a tablet or an unfolded foldable held upright) the plan
+ * stays in one readable column beside the rail, and two columns start at the expanded width class. A phone on its
+ * side is narrower than that on many devices but too short for one column, so a compact height splits it too.
  */
 private const val PLANS_LIST_TAG = "plans_list"
+private const val HEADER_ITEM_KEY = "header"
 private const val HERO_ITEM_KEY = "hero"
 private const val WEEK_SKELETON_COUNT = 4
 private const val SCROLL_LAYOUT_SETTLE_MILLIS = 100L
 private const val SCROLL_TO_TOP_SETTLE_MILLIS = 400L
-private val splitBreakpoint = 600.dp
-private val contentMaxWidth = 1000.dp
+private val twoColumnContentMaxWidth = 1000.dp
+private val singleColumnContentMaxWidth = 560.dp
 private val itemSpacing = 8.dp
 private val horizontalItemPadding = 16.dp
+private val headerHeight = 64.dp
+private val weeksColumnTopSpacing = 8.dp
+private val twoColumnWindowWidth = 840.dp
+private val landscapePhoneMinWidth = 600.dp
+private val compactWindowHeight = 480.dp
 
 @Composable
 internal fun ReadingPlanContent(
@@ -175,19 +188,38 @@ private fun ReadingPlanList(
 ) {
     val loadedState = state as? ReadingPlanUiState.Loaded
     val shimmer = if (loadedState == null) rememberShimmer(shimmerBounds = ShimmerBounds.Window) else null
+    val windowInfo = LocalWindowInfo.current
+    val windowSize = with(LocalDensity.current) { windowInfo.containerSize.toSize().toDpSize() }
+    val isSplit = windowSize.width >= twoColumnWindowWidth ||
+        (windowSize.width >= landscapePhoneMinWidth && windowSize.height < compactWindowHeight)
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .testTag(PLANS_LIST_TAG),
     ) {
-        val isSplit = maxWidth > splitBreakpoint
-        val contentWidth = maxWidth.coerceAtMost(contentMaxWidth)
+        val contentWidth = maxWidth.coerceAtMost(
+            if (isSplit) twoColumnContentMaxWidth else singleColumnContentMaxWidth,
+        )
         ScrollToWeekEffect(
             state = state,
             includeSidePanel = !isSplit,
             lazyListState = lazyListState,
             onEvent = onEvent,
         )
+        val header: @Composable (Modifier) -> Unit = { modifier ->
+            ReadingPlanHeaderRow(
+                modifier = modifier
+                    .height(headerHeight)
+                    .padding(
+                        start = horizontalItemPadding,
+                        end = 4.dp,
+                    ),
+                selectedReadingPlan = state.selectedReadingPlan,
+                isShowingMenu = state.isShowingMenu,
+                isShowingOrderMenu = state.isShowingOrderMenu,
+                onEvent = onEvent,
+            )
+        }
         val sidePanel: LazyListScope.(Dp) -> Unit = { itemWidth ->
             sidePanelItems(
                 state = state,
@@ -211,20 +243,56 @@ private fun ReadingPlanList(
                 contentWidth = contentWidth,
                 contentPadding = contentPadding,
                 lazyListState = lazyListState,
+                header = header,
                 leftContent = sidePanel,
                 rightContent = weeks,
             )
         } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                state = lazyListState,
+            ReadingPlanSingleList(
+                contentWidth = contentWidth,
                 contentPadding = contentPadding,
-                verticalArrangement = Arrangement.spacedBy(itemSpacing),
+                lazyListState = lazyListState,
+                header = header,
             ) {
+                // Why: the shared scroll index counts the header as the list's first item, so it keeps a slot here.
+                item(key = HEADER_ITEM_KEY) {}
                 sidePanel(contentWidth)
                 weeks(contentWidth)
             }
         }
+    }
+}
+
+// Why: the order selector and the menu stay in reach while the list scrolls under them.
+@Composable
+private fun ReadingPlanSingleList(
+    contentWidth: Dp,
+    contentPadding: PaddingValues,
+    lazyListState: LazyListState,
+    header: @Composable (Modifier) -> Unit,
+    content: LazyListScope.() -> Unit,
+) {
+    val layoutDirection = LocalLayoutDirection.current
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(top = contentPadding.calculateTopPadding()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        header(Modifier.width(contentWidth))
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            state = lazyListState,
+            contentPadding = PaddingValues(
+                start = contentPadding.calculateStartPadding(layoutDirection),
+                end = contentPadding.calculateEndPadding(layoutDirection),
+                bottom = contentPadding.calculateBottomPadding(),
+            ),
+            verticalArrangement = Arrangement.spacedBy(itemSpacing),
+            content = content,
+        )
     }
 }
 
@@ -238,6 +306,7 @@ private fun ReadingPlanSplitList(
     contentWidth: Dp,
     contentPadding: PaddingValues,
     lazyListState: LazyListState,
+    header: @Composable (Modifier) -> Unit,
     leftContent: LazyListScope.(Dp) -> Unit,
     rightContent: LazyListScope.(Dp) -> Unit,
 ) {
@@ -245,21 +314,34 @@ private fun ReadingPlanSplitList(
     val sideMargin = ((maxWidth - contentWidth) / 2).coerceAtLeast(0.dp)
     val halfSpacing = itemSpacing / 2
     val columnWidth = (contentWidth - itemSpacing).coerceAtLeast(0.dp) / 2
+    val startPadding = contentPadding.calculateStartPadding(layoutDirection) + sideMargin
+    val topPadding = contentPadding.calculateTopPadding()
     Row(modifier = Modifier.fillMaxSize()) {
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .width(sideMargin + columnWidth + halfSpacing)
-                .fillMaxHeight(),
-            state = rememberLazyListState(),
-            contentPadding = PaddingValues(
-                start = contentPadding.calculateStartPadding(layoutDirection) + sideMargin,
-                top = contentPadding.calculateTopPadding(),
-                end = halfSpacing,
-                bottom = contentPadding.calculateBottomPadding(),
-            ),
-            verticalArrangement = Arrangement.spacedBy(itemSpacing),
+                .fillMaxHeight()
+                .padding(top = topPadding),
         ) {
-            leftContent(columnWidth)
+            header(
+                Modifier
+                    .padding(start = startPadding)
+                    .width(columnWidth),
+            )
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                state = rememberLazyListState(),
+                contentPadding = PaddingValues(
+                    start = startPadding,
+                    end = halfSpacing,
+                    bottom = contentPadding.calculateBottomPadding(),
+                ),
+                verticalArrangement = Arrangement.spacedBy(itemSpacing),
+            ) {
+                leftContent(columnWidth)
+            }
         }
         LazyColumn(
             modifier = Modifier
@@ -268,7 +350,7 @@ private fun ReadingPlanSplitList(
             state = lazyListState,
             contentPadding = PaddingValues(
                 start = halfSpacing,
-                top = contentPadding.calculateTopPadding(),
+                top = topPadding + weeksColumnTopSpacing,
                 end = contentPadding.calculateEndPadding(layoutDirection) + sideMargin,
                 bottom = contentPadding.calculateBottomPadding(),
             ),
@@ -289,23 +371,6 @@ private fun LazyListScope.sidePanelItems(
     val sectionModifier = Modifier
         .fillMaxWidth()
         .padding(horizontal = horizontalItemPadding)
-    centeredItem(
-        key = "header",
-        itemWidth = itemWidth,
-    ) {
-        ReadingPlanHeaderRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = horizontalItemPadding,
-                    vertical = 8.dp,
-                ),
-            selectedReadingPlan = state.selectedReadingPlan,
-            isShowingMenu = state.isShowingMenu,
-            isShowingOrderMenu = state.isShowingOrderMenu,
-            onEvent = onEvent,
-        )
-    }
     centeredItem(
         key = HERO_ITEM_KEY,
         itemWidth = itemWidth,
@@ -329,12 +394,12 @@ private fun LazyListScope.sidePanelItems(
     ) {
         if (loadedState != null) {
             ReadingPlanProgressCard(
-                modifier = sectionModifier,
+                modifier = sectionModifier.padding(top = 4.dp),
                 state = loadedState,
             )
         } else if (shimmer != null) {
             ReadingPlanProgressSkeleton(
-                modifier = sectionModifier,
+                modifier = sectionModifier.padding(top = 4.dp),
                 shimmer = shimmer,
             )
         }
@@ -456,10 +521,9 @@ private fun ReadingPlanSectionHeaderText(
         modifier = Modifier
             .fillMaxWidth()
             .padding(
-                start = 20.dp,
-                end = 20.dp,
+                start = 24.dp,
+                end = 24.dp,
                 top = 12.dp,
-                bottom = 4.dp,
             ),
         text = stringResource(group.toSectionRes(isBehind = isBehind)),
         style = MaterialTheme.typography.labelMedium,

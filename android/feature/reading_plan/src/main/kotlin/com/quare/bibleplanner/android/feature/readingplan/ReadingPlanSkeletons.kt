@@ -1,13 +1,10 @@
 package com.quare.bibleplanner.android.feature.readingplan
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -26,6 +23,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.list.createSegmentedListItemShape
+import com.quare.bibleplanner.android.designsystem.list.segmentedListGap
 import com.valentinilk.shimmer.Shimmer
 import com.valentinilk.shimmer.shimmer
 
@@ -39,11 +38,11 @@ internal fun ReadingPlanHeroSkeleton(
     shimmer: Shimmer,
     modifier: Modifier = Modifier,
 ) {
-    val placeholderColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = HERO_PLACEHOLDER_ALPHA)
+    val placeholderColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = HERO_PLACEHOLDER_ALPHA)
     Surface(
         modifier = modifier,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        shape = RoundedCornerShape(28.dp),
     ) {
         Column(
             modifier = Modifier.padding(20.dp),
@@ -89,14 +88,14 @@ internal fun ReadingPlanHeroSkeleton(
                     shimmer = shimmer,
                     modifier = Modifier
                         .weight(1f)
-                        .height(48.dp),
-                    shape = RoundedCornerShape(16.dp),
+                        .height(56.dp),
+                    shape = CircleShape,
                     color = placeholderColor,
                 )
                 SkeletonBox(
                     shimmer = shimmer,
-                    modifier = Modifier.size(48.dp),
-                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.size(56.dp),
+                    shape = CircleShape,
                     color = placeholderColor,
                 )
             }
@@ -111,13 +110,14 @@ internal fun ReadingPlanProgressSkeleton(
 ) {
     Card(
         modifier = modifier,
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
     ) {
         Column(
             modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -139,7 +139,7 @@ internal fun ReadingPlanProgressSkeleton(
             ) {
                 SkeletonBox(
                     shimmer = shimmer,
-                    modifier = Modifier.size(100.dp),
+                    modifier = Modifier.size(96.dp),
                     shape = CircleShape,
                 )
                 Column(
@@ -175,10 +175,9 @@ internal fun ReadingPlanSectionHeaderSkeleton(shimmer: Shimmer) {
         shimmer = shimmer,
         modifier = Modifier
             .padding(
-                start = 20.dp,
-                end = 20.dp,
+                start = 24.dp,
+                end = 24.dp,
                 top = 12.dp,
-                bottom = 4.dp,
             ).width(90.dp)
             .height(12.dp),
     )
@@ -190,27 +189,28 @@ internal fun ReadingPlanWeekSkeleton(
     isCurrent: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Card(
+    val rowCount = if (isCurrent) DAY_SKELETON_COUNT + 1 else 1
+    Column(
         modifier = modifier,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        ),
-        border = if (isCurrent) {
-            BorderStroke(
-                width = 1.5.dp,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        } else {
-            null
-        },
+        verticalArrangement = Arrangement.spacedBy(segmentedListGap),
     ) {
         WeekHeaderSkeleton(
             shimmer = shimmer,
             isCurrent = isCurrent,
+            shape = createSegmentedListItemShape(
+                index = 0,
+                count = rowCount,
+            ),
         )
         if (isCurrent) {
-            repeat(DAY_SKELETON_COUNT) {
-                DaySkeletonRow(shimmer = shimmer)
+            repeat(DAY_SKELETON_COUNT) { index ->
+                DaySkeletonRow(
+                    shimmer = shimmer,
+                    shape = createSegmentedListItemShape(
+                        index = index + 1,
+                        count = rowCount,
+                    ),
+                )
             }
         }
     }
@@ -220,10 +220,13 @@ internal fun ReadingPlanWeekSkeleton(
 private fun WeekHeaderSkeleton(
     shimmer: Shimmer,
     isCurrent: Boolean,
+    shape: Shape,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .padding(
                 horizontal = 16.dp,
                 vertical = 12.dp,
@@ -270,25 +273,23 @@ private fun WeekHeaderSkeleton(
 }
 
 @Composable
-private fun DaySkeletonRow(shimmer: Shimmer) {
+private fun DaySkeletonRow(
+    shimmer: Shimmer,
+    shape: Shape,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(IntrinsicSize.Min),
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .width(4.dp)
-                .fillMaxHeight()
-                .background(MaterialTheme.colorScheme.outlineVariant),
-        )
         Row(
             modifier = Modifier
                 .weight(1f)
                 .padding(
-                    start = 12.dp,
-                    end = 8.dp,
+                    start = 16.dp,
+                    end = 18.dp,
                     top = 12.dp,
                     bottom = 12.dp,
                 ),
@@ -323,7 +324,7 @@ private fun DaySkeletonRow(shimmer: Shimmer) {
             }
             SkeletonBox(
                 shimmer = shimmer,
-                modifier = Modifier.size(36.dp),
+                modifier = Modifier.size(28.dp),
                 shape = CircleShape,
             )
             SkeletonBox(

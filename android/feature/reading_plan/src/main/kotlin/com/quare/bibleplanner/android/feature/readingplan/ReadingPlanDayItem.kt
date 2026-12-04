@@ -11,20 +11,19 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -68,12 +68,15 @@ private const val PLAN_DAY_TAG = "plan_day"
 private const val FLASH_START_ALPHA = 0.28f
 private const val FLASH_DURATION_MILLIS = 1400
 private const val COLOR_ANIMATION_MILLIS = 400
-private const val READ_ALPHA = 0.38f
+private const val READ_ALPHA = 0.5f
+private val dayRowMinHeight = 64.dp
+private val dateColumnMinWidth = 36.dp
 
 @Composable
 internal fun ReadingPlanDayItem(
     weekNumber: Int,
     dayPlan: DayPlanPresentationModel,
+    shape: Shape,
     isFlashing: Boolean,
     transitionScopes: TransitionScopes?,
     onEvent: (ReadingPlanUiEvent) -> Unit,
@@ -86,19 +89,12 @@ internal fun ReadingPlanDayItem(
         durationMillis = COLOR_ANIMATION_MILLIS,
         easing = FastOutSlowInEasing,
     )
-    val sideBarColor by animateColorAsState(
-        targetValue = when {
-            isActive -> MaterialTheme.colorScheme.onPrimaryContainer
-            isRead -> MaterialTheme.colorScheme.secondary
-            dayPlan.isNextToRead -> MaterialTheme.colorScheme.primary
-            else -> MaterialTheme.colorScheme.outlineVariant
-        },
-        animationSpec = colorAnimationSpec,
-        label = "dayItemSideBarColor",
-    )
-    val highlightColor = MaterialTheme.colorScheme.primaryContainer
     val rowBackground by animateColorAsState(
-        targetValue = if (isActive) highlightColor else highlightColor.copy(alpha = 0f),
+        targetValue = if (isActive) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        },
         animationSpec = colorAnimationSpec,
         label = "dayItemBackground",
     )
@@ -119,7 +115,8 @@ internal fun ReadingPlanDayItem(
         modifier = Modifier
             .testTag(PLAN_DAY_TAG)
             .fillMaxWidth()
-            .height(IntrinsicSize.Min)
+            .heightIn(min = dayRowMinHeight)
+            .clip(shape)
             .background(rowBackground)
             .drawWithContent {
                 drawContent()
@@ -139,20 +136,14 @@ internal fun ReadingPlanDayItem(
             },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .width(4.dp)
-                .fillMaxHeight()
-                .background(sideBarColor),
-        )
         Row(
             modifier = Modifier
                 .weight(1f)
                 .padding(
-                    start = 12.dp,
+                    start = 16.dp,
                     end = 8.dp,
-                    top = 10.dp,
-                    bottom = 10.dp,
+                    top = 8.dp,
+                    bottom = 8.dp,
                 ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -197,9 +188,9 @@ internal fun ReadingPlanDayItem(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
                 tint = if (isActive) {
-                    MaterialTheme.colorScheme.onPrimaryContainer
+                    MaterialTheme.colorScheme.onSecondaryContainer
                 } else {
-                    MaterialTheme.colorScheme.outline
+                    MaterialTheme.colorScheme.onSurfaceVariant
                 },
             )
         }
@@ -220,15 +211,16 @@ private fun PlannedReadDateColumn(
         baseColor = MaterialTheme.colorScheme.onSurface,
         isRead = isRead,
         isHighlighted = dayPlan.isActive,
-        isOverdue = dayPlan.isOverdue,
     )
     val monthColor = resolveDateColor(
         baseColor = MaterialTheme.colorScheme.onSurfaceVariant,
         isRead = isRead,
         isHighlighted = dayPlan.isActive,
-        isOverdue = dayPlan.isOverdue,
     )
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        modifier = Modifier.widthIn(min = dateColumnMinWidth),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Text(
             modifier = Modifier.sharedElementOf(
                 transitionScopes = transitionScopes,
@@ -275,11 +267,9 @@ private fun resolveDateColor(
     baseColor: Color,
     isRead: Boolean,
     isHighlighted: Boolean,
-    isOverdue: Boolean,
 ): Color = when {
     isRead -> baseColor.copy(alpha = READ_ALPHA)
-    isOverdue -> MaterialTheme.colorScheme.tertiary
-    isHighlighted -> MaterialTheme.colorScheme.onPrimaryContainer
+    isHighlighted -> MaterialTheme.colorScheme.onSecondaryContainer
     else -> baseColor
 }
 
@@ -297,7 +287,7 @@ private fun DayTextColumn(
     val titleColor by animateColorAsState(
         targetValue = when {
             isRead -> MaterialTheme.colorScheme.onSurface.copy(alpha = READ_ALPHA)
-            isHighlighted -> MaterialTheme.colorScheme.onPrimaryContainer
+            isHighlighted -> MaterialTheme.colorScheme.onSecondaryContainer
             else -> MaterialTheme.colorScheme.onSurface
         },
         label = "dayTitleColor",
@@ -305,7 +295,7 @@ private fun DayTextColumn(
     val passageColor by animateColorAsState(
         targetValue = when {
             isRead -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = READ_ALPHA)
-            isHighlighted -> MaterialTheme.colorScheme.onPrimaryContainer
+            isHighlighted -> MaterialTheme.colorScheme.onSecondaryContainer
             else -> MaterialTheme.colorScheme.onSurfaceVariant
         },
         label = "dayPassageColor",
@@ -325,8 +315,8 @@ private fun DayTextColumn(
                     key = SharedTransitionAnimationUtils.buildDayNumberId(weekNumber, day.number),
                 ),
                 text = stringResource(R.string.reading_plan_day_number, globalDayIndex),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
                 color = titleColor,
                 textDecoration = textDecoration,
             )
@@ -337,7 +327,7 @@ private fun DayTextColumn(
         }
         Text(
             text = day.passages.toReadingLabel(),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,
             color = passageColor,
             textDecoration = textDecoration,
         )
@@ -349,34 +339,38 @@ private fun DayStateChip(
     isToday: Boolean,
     isOverdue: Boolean,
 ) {
-    val (text, containerColor, contentColor) = when {
+    val (text, borderColor, contentColor) = when {
         isToday -> Triple(
             stringResource(R.string.reading_plan_today_badge),
-            MaterialTheme.colorScheme.onPrimaryContainer,
-            MaterialTheme.colorScheme.primaryContainer,
+            MaterialTheme.colorScheme.onSecondaryContainer,
+            MaterialTheme.colorScheme.onSecondaryContainer,
         )
 
         isOverdue -> Triple(
             stringResource(R.string.reading_plan_chip_overdue),
-            MaterialTheme.colorScheme.tertiaryContainer,
-            MaterialTheme.colorScheme.onTertiaryContainer,
+            MaterialTheme.colorScheme.outlineVariant,
+            MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
         else -> return
     }
     Surface(
-        color = containerColor,
+        color = Color.Transparent,
         contentColor = contentColor,
         shape = RoundedCornerShape(50),
+        border = BorderStroke(
+            width = 1.dp,
+            color = borderColor,
+        ),
     ) {
         Text(
             modifier = Modifier.padding(
-                horizontal = 10.dp,
-                vertical = 2.dp,
+                horizontal = 8.dp,
+                vertical = 1.dp,
             ),
             text = text,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Medium,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
         )
     }
 }
@@ -396,9 +390,9 @@ private fun DayReadToggle(
     val borderColor by animateColorAsState(
         targetValue = when {
             isRead -> Color.Transparent
-            isHighlighted -> MaterialTheme.colorScheme.onPrimaryContainer
+            isHighlighted -> MaterialTheme.colorScheme.onSecondaryContainer
             isAccented -> MaterialTheme.colorScheme.primary
-            else -> MaterialTheme.colorScheme.outlineVariant
+            else -> MaterialTheme.colorScheme.outline
         },
         label = "dayReadToggleBorderColor",
     )
@@ -412,21 +406,27 @@ private fun DayReadToggle(
     )
     Box(
         modifier = Modifier
-            .size(36.dp)
+            .size(48.dp)
             .clip(CircleShape)
             .semantics { this.contentDescription = contentDescription }
             .toggleable(
                 value = isRead,
                 role = Role.Checkbox,
                 onValueChange = { onClick() },
-            ).background(background)
-            .border(
-                width = borderWidth,
-                color = borderColor,
-                shape = CircleShape,
             ),
         contentAlignment = Alignment.Center,
     ) {
+        Box(
+            modifier = Modifier
+                .size(28.dp)
+                .clip(CircleShape)
+                .background(background)
+                .border(
+                    width = borderWidth,
+                    color = borderColor,
+                    shape = CircleShape,
+                ),
+        )
         AnimatedVisibility(
             visible = isRead,
             enter = scaleIn() + fadeIn(),

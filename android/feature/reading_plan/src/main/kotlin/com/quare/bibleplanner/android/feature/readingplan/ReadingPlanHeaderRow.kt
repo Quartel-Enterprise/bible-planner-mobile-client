@@ -3,10 +3,12 @@ package com.quare.bibleplanner.android.feature.readingplan
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -15,20 +17,22 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.res.stringResource
@@ -43,7 +47,8 @@ import com.quare.bibleplanner.core.model.plan.ReadingPlanType
 import com.quare.bibleplanner.feature.readingplan.presentation.model.OverflowOption
 import com.quare.bibleplanner.feature.readingplan.presentation.model.ReadingPlanUiEvent
 
-private val segmentedButtonsBreathingRoom = 32.dp
+private val segmentedButtonsBreathingRoom = 8.dp
+private val orderButtonContentPadding = PaddingValues(horizontal = 12.dp)
 private val menuOffset = DpOffset(
     x = 0.dp,
     y = 8.dp,
@@ -144,6 +149,7 @@ private fun AdaptiveOrderPicker(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun PlanTypesSegmentedButtonRow(
     selectedReadingPlan: ReadingPlanType,
@@ -152,15 +158,29 @@ private fun PlanTypesSegmentedButtonRow(
     onLabelOverflow: () -> Unit = {},
 ) {
     val types = ReadingPlanType.entries
-    SingleChoiceSegmentedButtonRow(modifier = modifier) {
+    Row(
+        modifier = modifier.selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+    ) {
         types.forEachIndexed { index, type ->
-            SegmentedButton(
-                selected = type == selectedReadingPlan,
-                onClick = { onPlanClick(type) },
-                shape = SegmentedButtonDefaults.itemShape(
-                    index = index,
-                    count = types.size,
+            ToggleButton(
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics { role = Role.RadioButton },
+                checked = type == selectedReadingPlan,
+                onCheckedChange = { onPlanClick(type) },
+                shapes = when (index) {
+                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    types.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                },
+                colors = ToggleButtonDefaults.colors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 ),
+                contentPadding = orderButtonContentPadding,
             ) {
                 Text(
                     text = stringResource(type.toLabelRes()),
@@ -188,7 +208,7 @@ private fun OrderDropdownChip(
             modifier = Modifier.semantics { role = Role.DropdownList },
             onClick = { onEvent(ReadingPlanUiEvent.OnOrderMenuClick) },
             shape = RoundedCornerShape(8.dp),
-            color = MaterialTheme.colorScheme.surface,
+            color = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurface,
             border = BorderStroke(
                 width = 1.dp,
