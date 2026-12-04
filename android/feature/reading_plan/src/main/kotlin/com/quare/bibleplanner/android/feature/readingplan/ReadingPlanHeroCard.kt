@@ -236,7 +236,7 @@ private fun DoneHeroCard(
             modifier = Modifier.size(40.dp),
             imageVector = Icons.Default.MilitaryTech,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
         )
         Text(
             modifier = Modifier.padding(top = 4.dp),
@@ -288,7 +288,7 @@ private fun HeroKickerText(
                 modifier = Modifier.size(17.dp),
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
         Text(
@@ -296,7 +296,7 @@ private fun HeroKickerText(
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
             letterSpacing = 0.8.sp,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
         )
     }
 }
@@ -328,8 +328,8 @@ private fun HeroPrimaryButton(
         onClick = onClick,
         shape = heroButtonShape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+            containerColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            contentColor = MaterialTheme.colorScheme.primaryContainer,
         ),
     ) {
         Text(
@@ -352,7 +352,7 @@ private fun HeroMarkButton(onClick: () -> Unit) {
         modifier = Modifier
             .size(heroButtonHeight)
             .clip(heroButtonShape)
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+            .background(MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.12f))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

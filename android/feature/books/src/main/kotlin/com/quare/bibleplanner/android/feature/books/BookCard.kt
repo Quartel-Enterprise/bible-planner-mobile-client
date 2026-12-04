@@ -75,10 +75,11 @@ internal fun BookTypeIcon(
     modifier: Modifier = Modifier,
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    val isSolidTile = iconAlpha <= 0.4f
     val backgroundColor = if (book.isCompleted) {
-        colorScheme.primaryContainer.copy(alpha = if (iconAlpha > 0.4f) 0.5f else 1.0f)
+        colorScheme.primaryContainer.copy(alpha = if (isSolidTile) 1.0f else 0.5f)
     } else {
-        colorScheme.surfaceVariant.copy(alpha = if (iconAlpha > 0.4f) 0.5f else 0.3f)
+        colorScheme.surfaceVariant.copy(alpha = if (isSolidTile) 0.3f else 0.5f)
     }
     Box(
         contentAlignment = Alignment.Center,
@@ -92,10 +93,10 @@ internal fun BookTypeIcon(
         Icon(
             imageVector = if (book.isCompleted) Icons.Default.Check else Icons.AutoMirrored.Filled.MenuBook,
             contentDescription = null,
-            tint = if (book.isCompleted || book.progress > 0f) {
-                colorScheme.primary
-            } else {
-                colorScheme.onSurfaceVariant.copy(alpha = iconAlpha)
+            tint = when {
+                book.isCompleted && isSolidTile -> colorScheme.onPrimaryContainer
+                book.isCompleted || book.progress > 0f -> colorScheme.primary
+                else -> colorScheme.onSurfaceVariant.copy(alpha = iconAlpha)
             },
             modifier = Modifier
                 .size(iconSize)

@@ -31,7 +31,7 @@ internal fun DoneHero(
             modifier = Modifier.size(40.dp),
             icon = AppIcon.MilitaryTech,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
         )
         Text(
             modifier = Modifier.padding(top = 4.dp),

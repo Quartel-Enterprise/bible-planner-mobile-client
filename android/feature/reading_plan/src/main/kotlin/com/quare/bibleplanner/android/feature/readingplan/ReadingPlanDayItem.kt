@@ -88,6 +88,7 @@ internal fun ReadingPlanDayItem(
     )
     val sideBarColor by animateColorAsState(
         targetValue = when {
+            isActive -> MaterialTheme.colorScheme.onPrimaryContainer
             isRead -> MaterialTheme.colorScheme.secondary
             dayPlan.isNextToRead -> MaterialTheme.colorScheme.primary
             else -> MaterialTheme.colorScheme.outlineVariant
@@ -181,6 +182,7 @@ internal fun ReadingPlanDayItem(
             DayReadToggle(
                 isRead = isRead,
                 isAccented = dayPlan.isAccented,
+                isHighlighted = isActive,
                 contentDescription = stringResource(R.string.reading_plan_day_read, dayPlan.globalDayIndex),
                 onClick = {
                     onEvent(
@@ -194,7 +196,11 @@ internal fun ReadingPlanDayItem(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.outline,
+                tint = if (isActive) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.outline
+                },
             )
         }
     }
@@ -273,7 +279,7 @@ private fun resolveDateColor(
 ): Color = when {
     isRead -> baseColor.copy(alpha = READ_ALPHA)
     isOverdue -> MaterialTheme.colorScheme.tertiary
-    isHighlighted -> MaterialTheme.colorScheme.primary
+    isHighlighted -> MaterialTheme.colorScheme.onPrimaryContainer
     else -> baseColor
 }
 
@@ -346,8 +352,8 @@ private fun DayStateChip(
     val (text, containerColor, contentColor) = when {
         isToday -> Triple(
             stringResource(R.string.reading_plan_today_badge),
-            MaterialTheme.colorScheme.primary,
-            MaterialTheme.colorScheme.onPrimary,
+            MaterialTheme.colorScheme.onPrimaryContainer,
+            MaterialTheme.colorScheme.primaryContainer,
         )
 
         isOverdue -> Triple(
@@ -379,6 +385,7 @@ private fun DayStateChip(
 private fun DayReadToggle(
     isRead: Boolean,
     isAccented: Boolean,
+    isHighlighted: Boolean,
     contentDescription: String,
     onClick: () -> Unit,
 ) {
@@ -389,6 +396,7 @@ private fun DayReadToggle(
     val borderColor by animateColorAsState(
         targetValue = when {
             isRead -> Color.Transparent
+            isHighlighted -> MaterialTheme.colorScheme.onPrimaryContainer
             isAccented -> MaterialTheme.colorScheme.primary
             else -> MaterialTheme.colorScheme.outlineVariant
         },

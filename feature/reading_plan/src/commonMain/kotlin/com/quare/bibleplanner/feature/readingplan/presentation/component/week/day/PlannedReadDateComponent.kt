@@ -106,6 +106,6 @@ private fun resolveDateColor(
 ): Color = when {
     isRead -> baseColor.copy(alpha = 0.38f)
     isOverdue -> MaterialTheme.colorScheme.tertiary
-    isHighlighted -> MaterialTheme.colorScheme.primary
+    isHighlighted -> MaterialTheme.colorScheme.onPrimaryContainer
     else -> baseColor
 }

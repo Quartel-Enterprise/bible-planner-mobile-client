@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "The app's colors now come from the blue of its icon: buttons, accents and backgrounds have a more vivid blue, in the light and dark themes and in the contrast options.",
+        "pt": "As cores do app agora vêm do azul do ícone: botões, destaques e fundos ficaram com um azul mais vivo, nos temas claro e escuro e nas opções de contraste.",
+        "es": "Los colores de la app ahora vienen del azul de su ícono: botones, acentos y fondos tienen un azul más vivo, en los temas claro y oscuro y en las opciones de contraste."
+      }
+    }
+  ]
+}

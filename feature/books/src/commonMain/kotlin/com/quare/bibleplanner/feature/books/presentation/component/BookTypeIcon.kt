@@ -28,10 +28,11 @@ internal fun BookTypeIcon(
     shape: Shape = RoundedCornerShape(8.dp),
     iconAlpha: Float = 0.4f,
 ) {
+    val isSolidTile = iconAlpha <= 0.4f
     val backgroundColor = if (book.isCompleted) {
-        MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (iconAlpha > 0.4f) 0.5f else 1.0f)
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (isSolidTile) 1.0f else 0.5f)
     } else {
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (iconAlpha > 0.4f) 0.5f else 0.3f)
+        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (isSolidTile) 0.3f else 0.5f)
     }
 
     with(sharedTransitionScope) {
@@ -47,10 +48,10 @@ internal fun BookTypeIcon(
             Icon(
                 icon = if (book.isCompleted) AppIcon.Check else AppIcon.MenuBook,
                 contentDescription = null,
-                tint = if (book.isCompleted || book.progress > 0f) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = iconAlpha)
+                tint = when {
+                    book.isCompleted && isSolidTile -> MaterialTheme.colorScheme.onPrimaryContainer
+                    book.isCompleted || book.progress > 0f -> MaterialTheme.colorScheme.primary
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = iconAlpha)
                 },
                 modifier = Modifier
                     .size(iconSize)
