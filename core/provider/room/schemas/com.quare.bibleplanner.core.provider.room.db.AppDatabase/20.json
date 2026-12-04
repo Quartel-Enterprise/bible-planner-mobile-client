@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 20,
-    "identityHash": "12f811d9e5033092c629c2bebf26405b",
+    "identityHash": "23b10d5d83db0a850ed9b7418074b7e7",
     "entities": [
       {
         "tableName": "books",
@@ -1683,7 +1683,7 @@
       },
       {
         "tableName": "release_notes_releases",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `language` TEXT NOT NULL, `position` INTEGER NOT NULL, `version` TEXT NOT NULL, `isBeta` INTEGER NOT NULL, `date` TEXT)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `language` TEXT NOT NULL, `feedLanguage` TEXT NOT NULL, `version` TEXT NOT NULL, `isBeta` INTEGER NOT NULL, `date` TEXT)",
         "fields": [
           {
             "fieldPath": "id",
@@ -1698,9 +1698,9 @@
             "notNull": true
           },
           {
-            "fieldPath": "position",
-            "columnName": "position",
-            "affinity": "INTEGER",
+            "fieldPath": "feedLanguage",
+            "columnName": "feedLanguage",
+            "affinity": "TEXT",
             "notNull": true
           },
           {
@@ -1802,7 +1802,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '12f811d9e5033092c629c2bebf26405b')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '23b10d5d83db0a850ed9b7418074b7e7')"
     ]
   }
 }

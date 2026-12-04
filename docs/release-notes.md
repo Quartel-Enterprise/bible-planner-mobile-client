@@ -182,10 +182,12 @@ feed the site publishes, `https://bibleplanner.app/release-notes/<language>.json
 `ReleaseNotesRepositoryImpl` takes them from three places, in this order:
 
 1. **The feed, fresh.** Opening the screen asks the site for the app language's feed, and for the English one when
-   that language has none and the device has no feed saved for it.
+   that language has none, unless the device has that language's own feed saved.
 2. **The last feed saved on the device**, in Room (`release_notes_releases` and `release_notes_notes`, one set per
    language). A feed the app could read replaces it; nothing else does.
 3. **The bundled files**, while the device has no feed saved: a first launch offline, or the site without a feed.
+   With a feed saved, they still add the versions above every saved one, for a build ahead of the feed: the app
+   updated offline, or the site not yet telling the installed version.
 
 The screen never waits on the network: it shows what is saved, or the bundled notes, at once, and changes when the
 refresh saves a new feed, keeping the tab the person is on.
@@ -203,9 +205,12 @@ refresh saves a new feed, keeping the tab the person is on.
 - **Dates** come from the feed's `date`. The app no longer asks the GitHub API for them, and no build carries a
   GitHub token (`GH_TOKEN` left `local.properties`). The bundled files tell no date, so the notes read from them
   show without one.
-- **Versions**: the ones above the installed version are "Upcoming", the installed one or the newest below it is
-  "Latest", the rest are past versions. A release with `beta: true` older than the installed version is left out:
-  its stable version replaced it, or it never became one.
+- **Versions**: "Latest" is the newest version that is out, even one above the installed version, which the feed
+  tells with its date; the rest are past versions. "Upcoming" is left for undated versions above the installed one:
+  the bundled notes of a build ahead of the stores. A beta build named `2.15.1-beta-1` counts as 2.15.1.
+- **Betas**: a release with `beta: true` shows only on the build of that same version. An older one was replaced by
+  its stable version or never became one, and a newer one isn't out for the person reading, and tells of bugs no
+  stable version had.
 - **The web app** is served from `web.bibleplanner.app`, another origin: the site has to answer the feed with
   `Access-Control-Allow-Origin`, or the web keeps reading the bundled files.
 

@@ -36,6 +36,7 @@ internal class ReleaseNotesRepositoryImplTest {
         savedRelease(
             id = 1,
             language = "en",
+            feedLanguage = "en",
             version = "0.0.2",
             text = "Saved english note",
         ),
@@ -44,6 +45,7 @@ internal class ReleaseNotesRepositoryImplTest {
         savedRelease(
             id = 2,
             language = "pt",
+            feedLanguage = "pt",
             version = "0.0.2",
             text = "Nota salva",
         ),
@@ -509,7 +511,7 @@ internal class ReleaseNotesRepositoryImplTest {
         }
 
     @Test
-    fun `GIVEN a feed with an old beta an undated and a broken release WHEN refreshing THEN shows what can be read`() =
+    fun `GIVEN a feed with betas an undated and a broken release WHEN refreshing THEN shows what can be read`() =
         runTest {
             // Given
             prepareScenario(
@@ -539,11 +541,6 @@ internal class ReleaseNotesRepositoryImplTest {
             // Then
             assertEquals(
                 listOf(
-                    ReleaseNoteModel(
-                        version = "999.0.0",
-                        changes = listOf("Coming"),
-                        dateRepresentation = feedDate.toDateRepresentation(),
-                    ),
                     ReleaseNoteModel(
                         version = "0.0.4",
                         changes = listOf("Undated"),
@@ -586,6 +583,67 @@ internal class ReleaseNotesRepositoryImplTest {
             assertEquals(savedEnglishFeed, dao.releases.value)
         }
 
+    @Test
+    fun `GIVEN a saved feed behind the build WHEN observing THEN adds the bundled notes of the versions above it`() =
+        runTest {
+            // Given
+            prepareScenario(
+                saved = savedEnglishFeed,
+                bundledNotes = listOf(
+                    bundledNote(
+                        version = "0.0.3",
+                        text = "Bundled newer note",
+                    ),
+                    bundledNote(
+                        version = "0.0.2",
+                        text = "Bundled same note",
+                    ),
+                    bundledNote(
+                        version = "0.0.1",
+                        text = "Bundled older note",
+                    ),
+                ),
+            )
+
+            // When
+            val notes = repository.observeReleaseNotes().first()
+
+            // Then
+            assertEquals(
+                listOf(
+                    "0.0.2" to listOf("Saved english note"),
+                    "0.0.3" to listOf("Bundled newer note"),
+                ),
+                notes.map { note -> note.version to note.changes },
+            )
+        }
+
+    @Test
+    fun `GIVEN the english feed saved for a language without one WHEN refreshing THEN reads the english feed again`() =
+        runTest {
+            // Given
+            prepareScenario(
+                language = Language.SPANISH,
+                saved = listOf(
+                    savedRelease(
+                        id = 3,
+                        language = "es",
+                        feedLanguage = "en",
+                        version = "0.0.2",
+                        text = "Saved english note",
+                    ),
+                ),
+                fetchFeed = feeds("en" to freshFeed("Fresh note")),
+            )
+
+            // When
+            repository.refreshReleaseNotes()
+
+            // Then
+            assertEquals(listOf("es", "en"), requestedFeeds)
+            assertEquals(listOf("es" to "0.0.3"), savedVersions())
+        }
+
     private fun savedVersions(): List<Pair<String, String>> = dao.releases.value.map { content ->
         content.release.language to content.release.version
     }
@@ -601,22 +659,31 @@ internal class ReleaseNotesRepositoryImplTest {
         ]}
         """.trimIndent()
 
-    private fun bundledNote(language: String): ReleaseNoteModel = ReleaseNoteModel(
-        version = "0.0.1",
-        changes = listOf("Bundled $language note"),
+    private fun bundledNote(
+        version: String,
+        text: String,
+    ): ReleaseNoteModel = ReleaseNoteModel(
+        version = version,
+        changes = listOf(text),
         dateRepresentation = null,
+    )
+
+    private fun bundledNote(language: String): ReleaseNoteModel = bundledNote(
+        version = "0.0.1",
+        text = "Bundled $language note",
     )
 
     private fun savedRelease(
         id: Long,
         language: String,
+        feedLanguage: String,
         version: String,
         text: String,
     ): ReleaseNotesReleaseWithNotes = ReleaseNotesReleaseWithNotes(
         release = ReleaseNotesReleaseEntity(
             id = id,
             language = language,
-            position = 0,
+            feedLanguage = feedLanguage,
             version = version,
             isBeta = false,
             date = feedDate.toString(),
@@ -635,6 +702,7 @@ internal class ReleaseNotesRepositoryImplTest {
         language: Language = Language.ENGLISH,
         platform: Platform = Platform.Android,
         saved: List<ReleaseNotesReleaseWithNotes> = emptyList(),
+        bundledNotes: List<ReleaseNoteModel>? = null,
         fetchFeed: suspend (language: String) -> String? = { null },
     ) {
         val recordedFeeds = mutableListOf<String>()
@@ -649,7 +717,7 @@ internal class ReleaseNotesRepositoryImplTest {
             },
             bundledDataSource = { bundledLanguage ->
                 recordedBundledLanguages += bundledLanguage
-                listOf(bundledNote(bundledLanguage))
+                bundledNotes ?: listOf(bundledNote(bundledLanguage))
             },
             releaseNotesDao = dao,
             feedParser = ReleaseNotesFeedParser(),

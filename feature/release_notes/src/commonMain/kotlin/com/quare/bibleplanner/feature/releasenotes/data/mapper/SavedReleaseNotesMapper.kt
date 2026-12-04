@@ -8,14 +8,12 @@ import com.quare.bibleplanner.core.provider.room.relation.ReleaseNotesReleaseWit
 import com.quare.bibleplanner.core.utils.version.VersionComparator
 import com.quare.bibleplanner.feature.releasenotes.data.model.ReleaseNotesFeedRelease
 import com.quare.bibleplanner.feature.releasenotes.domain.model.ReleaseNoteModel
-import com.quare.bibleplanner.feature.releasenotes.generated.ReleaseNotesBuildKonfig
+import com.quare.bibleplanner.feature.releasenotes.domain.utils.installedVersion
 import kotlinx.datetime.LocalDate
 
 internal class SavedReleaseNotesMapper(
     platform: Platform,
 ) {
-    private val appVersion = ReleaseNotesBuildKonfig.APP_VERSION
-
     // Why: the Mac app is the feed's "mac", as it read the bundled files' "desktop" bucket.
     private val platformName: String = when (platform) {
         Platform.Android -> "android"
@@ -30,41 +28,41 @@ internal class SavedReleaseNotesMapper(
      */
     fun mapToEntities(
         language: String,
+        feedLanguage: String,
         releases: List<ReleaseNotesFeedRelease>,
-    ): List<ReleaseNotesReleaseWithNotes> = releases
-        .mapNotNull { release ->
-            release.notes
-                .filter { note -> ALL_PLATFORMS in note.platforms || platformName in note.platforms }
-                .takeIf { notes -> notes.isNotEmpty() }
-                ?.let { notes -> release to notes }
-        }.mapIndexed { releasePosition, (release, notes) ->
-            ReleaseNotesReleaseWithNotes(
-                release = ReleaseNotesReleaseEntity(
-                    id = 0,
-                    language = language,
-                    position = releasePosition,
-                    version = release.version,
-                    isBeta = release.isBeta,
-                    date = release.date?.toString(),
-                ),
-                notes = notes.mapIndexed { notePosition, note ->
-                    ReleaseNotesNoteEntity(
+    ): List<ReleaseNotesReleaseWithNotes> = releases.mapNotNull { release ->
+        release.notes
+            .filter { note -> ALL_PLATFORMS in note.platforms || platformName in note.platforms }
+            .takeIf { notes -> notes.isNotEmpty() }
+            ?.let { notes ->
+                ReleaseNotesReleaseWithNotes(
+                    release = ReleaseNotesReleaseEntity(
                         id = 0,
-                        releaseId = 0,
-                        position = notePosition,
-                        text = note.text,
-                    )
-                },
-            )
-        }
+                        language = language,
+                        feedLanguage = feedLanguage,
+                        version = release.version,
+                        isBeta = release.isBeta,
+                        date = release.date?.toString(),
+                    ),
+                    notes = notes.mapIndexed { position, note ->
+                        ReleaseNotesNoteEntity(
+                            id = 0,
+                            releaseId = 0,
+                            position = position,
+                            text = note.text,
+                        )
+                    },
+                )
+            }
+    }
 
     /*
-     * Why: a beta older than the installed version is left out: either its stable version replaced it, or it never
-     * became one, and nobody on a stable version saw it. The beta being run, and the ones ahead, are told.
+     * Why: a beta's notes are for whoever runs that beta, and tell of bugs no stable version had. An older one was
+     * replaced by its stable version, or never became one; a newer one isn't out for the person reading.
      */
     fun mapToModels(saved: List<ReleaseNotesReleaseWithNotes>): List<ReleaseNoteModel> = saved
-        .filterNot { content ->
-            content.release.isBeta && VersionComparator.compare(content.release.version, appVersion) < 0
+        .filter { content ->
+            !content.release.isBeta || VersionComparator.compare(content.release.version, installedVersion) == 0
         }.map { content ->
             ReleaseNoteModel(
                 version = content.release.version,

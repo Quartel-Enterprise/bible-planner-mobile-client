@@ -14,10 +14,13 @@ class FakeReleaseNotesDao(
     val releases = MutableStateFlow(releases)
 
     override fun observeReleases(language: String): Flow<List<ReleaseNotesReleaseWithNotes>> = releases.map { saved ->
-        saved
-            .filter { content -> content.release.language == language }
-            .sortedBy { content -> content.release.position }
+        saved.filter { content -> content.release.language == language }
     }
+
+    override suspend fun getFeedLanguage(language: String): String? = releases.value
+        .firstOrNull { content -> content.release.language == language }
+        ?.release
+        ?.feedLanguage
 
     override suspend fun deleteReleases(language: String) {
         releases.value = releases.value.filterNot { content -> content.release.language == language }

@@ -4,6 +4,7 @@ import com.quare.bibleplanner.core.provider.language.domain.provider.LanguagePro
 import com.quare.bibleplanner.core.provider.room.dao.ReleaseNotesDao
 import com.quare.bibleplanner.core.provider.room.relation.ReleaseNotesReleaseWithNotes
 import com.quare.bibleplanner.core.utils.suspendRunCatching
+import com.quare.bibleplanner.core.utils.version.VersionComparator
 import com.quare.bibleplanner.feature.releasenotes.data.datasource.BundledReleaseNotesDataSource
 import com.quare.bibleplanner.feature.releasenotes.data.datasource.ReleaseNotesRemoteDataSource
 import com.quare.bibleplanner.feature.releasenotes.data.mapper.ReleaseNotesLanguageMapper
@@ -12,7 +13,8 @@ import com.quare.bibleplanner.feature.releasenotes.data.parser.ReleaseNotesFeedP
 import com.quare.bibleplanner.feature.releasenotes.domain.model.ReleaseNoteModel
 import com.quare.bibleplanner.feature.releasenotes.domain.repository.ReleaseNotesRepository
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 
 /*
@@ -29,12 +31,33 @@ internal class ReleaseNotesRepositoryImpl(
     private val languageMapper: ReleaseNotesLanguageMapper,
     private val languageProvider: LanguageProvider,
 ) : ReleaseNotesRepository {
-    override fun observeReleaseNotes(): Flow<List<ReleaseNoteModel>> {
+    override fun observeReleaseNotes(): Flow<List<ReleaseNoteModel>> = flow {
         val language = languageMapper.mapToCode(languageProvider.getAppLanguage())
-        return releaseNotesDao.observeReleases(language).map { saved ->
-            savedReleaseNotesMapper
-                .mapToModels(saved)
-                .ifEmpty { bundledDataSource.readReleaseNotes(language) }
+        val bundledNotes = bundledDataSource.readReleaseNotes(language)
+        emitAll(
+            releaseNotesDao.observeReleases(language).map { saved ->
+                mergeNotes(
+                    saved = saved,
+                    bundledNotes = bundledNotes,
+                )
+            },
+        )
+    }
+
+    /*
+     * Why: the build may be ahead of the saved feed: the app was updated offline, or the site hasn't published the
+     * installed version yet. The bundled notes of the versions above every saved one fill that gap.
+     */
+    private fun mergeNotes(
+        saved: List<ReleaseNotesReleaseWithNotes>,
+        bundledNotes: List<ReleaseNoteModel>,
+    ): List<ReleaseNoteModel> {
+        val savedNotes = savedReleaseNotesMapper.mapToModels(saved)
+        val newestSavedVersion = saved.map { content -> content.release.version }.maxWithOrNull(VersionComparator)
+        return if (savedNotes.isEmpty() || newestSavedVersion == null) {
+            bundledNotes
+        } else {
+            savedNotes + bundledNotes.filter { note -> VersionComparator.compare(note.version, newestSavedVersion) > 0 }
         }
     }
 
@@ -62,16 +85,19 @@ internal class ReleaseNotesRepositoryImpl(
         ?.let { releases ->
             savedReleaseNotesMapper.mapToEntities(
                 language = savedLanguage,
+                feedLanguage = feedLanguage,
                 releases = releases,
             )
         }?.takeIf(List<ReleaseNotesReleaseWithNotes>::isNotEmpty)
 
     /*
-     * Why: a language the site has no feed for reads the English one, kept under the language's own name. Only while
-     * the device has none saved for it: a feed the site failed to answer once must not turn saved notes into English.
+     * Why: a language the site has no feed for reads the English one, kept under the language's own name. Not when
+     * the device has that language's own feed saved: one request the site failed must not turn its notes into English.
      */
-    private suspend fun fetchEnglishReleases(language: String): List<ReleaseNotesReleaseWithNotes>? =
-        if (language == ReleaseNotesLanguageMapper.ENGLISH_CODE || hasSavedReleases(language)) {
+    private suspend fun fetchEnglishReleases(language: String): List<ReleaseNotesReleaseWithNotes>? {
+        val savedFeedLanguage = releaseNotesDao.getFeedLanguage(language)
+        val isOwnFeedSaved = savedFeedLanguage != null && savedFeedLanguage != ReleaseNotesLanguageMapper.ENGLISH_CODE
+        return if (language == ReleaseNotesLanguageMapper.ENGLISH_CODE || isOwnFeedSaved) {
             null
         } else {
             fetchReleases(
@@ -79,9 +105,5 @@ internal class ReleaseNotesRepositoryImpl(
                 savedLanguage = language,
             )
         }
-
-    private suspend fun hasSavedReleases(language: String): Boolean = releaseNotesDao
-        .observeReleases(language)
-        .first()
-        .isNotEmpty()
+    }
 }

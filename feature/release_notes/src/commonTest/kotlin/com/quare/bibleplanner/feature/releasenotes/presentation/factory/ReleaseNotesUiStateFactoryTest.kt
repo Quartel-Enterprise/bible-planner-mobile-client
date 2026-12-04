@@ -177,4 +177,33 @@ internal class ReleaseNotesUiStateFactoryTest {
             state,
         )
     }
+
+    @Test
+    fun `GIVEN a dated version above the installed one WHEN creating the state THEN it is the latest`() {
+        // Given
+        factory = ReleaseNotesUiStateFactory()
+        val releasedAheadNote = upcomingNote.copy(dateRepresentation = DateRepresentation.Today)
+        val notes = listOf(releasedAheadNote, latestNote, pastNote)
+
+        // When
+        val state = factory.create(
+            notes = notes,
+            selectedTab = null,
+        )
+
+        // Then
+        assertEquals(
+            ReleaseNotesUiState.Success(
+                latestRelease = releasedAheadNote,
+                upcomingReleases = emptyList(),
+                pastReleases = listOf(latestNote, pastNote),
+                currentTab = ReleaseNotesTab.LATEST,
+                availableTabs = listOf(
+                    ReleaseNotesTab.PAST_VERSIONS,
+                    ReleaseNotesTab.LATEST,
+                ),
+            ),
+            state,
+        )
+    }
 }

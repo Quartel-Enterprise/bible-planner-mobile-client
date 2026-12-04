@@ -12,8 +12,12 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface ReleaseNotesDao {
     @Transaction
-    @Query("SELECT * FROM release_notes_releases WHERE language = :language ORDER BY position")
+    @Query("SELECT * FROM release_notes_releases WHERE language = :language")
     fun observeReleases(language: String): Flow<List<ReleaseNotesReleaseWithNotes>>
+
+    // Why: the language of the feed the saved releases were read from, English for a language the site has none for.
+    @Query("SELECT feedLanguage FROM release_notes_releases WHERE language = :language LIMIT 1")
+    suspend fun getFeedLanguage(language: String): String?
 
     @Query("DELETE FROM release_notes_releases WHERE language = :language")
     suspend fun deleteReleases(language: String)

@@ -16,12 +16,11 @@ import com.quare.bibleplanner.feature.releasenotes.presentation.model.ReleaseNot
 import com.quare.bibleplanner.feature.releasenotes.presentation.model.ReleaseNotesUiAction
 import com.quare.bibleplanner.feature.releasenotes.presentation.model.ReleaseNotesUiEvent
 import com.quare.bibleplanner.feature.releasenotes.presentation.model.ReleaseNotesUiState
+import com.quare.bibleplanner.ui.utils.observe
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -85,16 +84,14 @@ class ReleaseNotesViewModel internal constructor(
     }
 
     private fun observeNotes() {
-        observeReleaseNotes()
-            .onEach { notes ->
-                uiState.update { state ->
-                    uiStateFactory.create(
-                        notes = notes,
-                        selectedTab = (state as? ReleaseNotesUiState.Success)?.currentTab,
-                    )
-                }
-            }.catch { uiState.value = ReleaseNotesUiState.Error }
-            .launchIn(viewModelScope)
+        observe(observeReleaseNotes().catch { uiState.value = ReleaseNotesUiState.Error }) { notes ->
+            uiState.update { state ->
+                uiStateFactory.create(
+                    notes = notes,
+                    selectedTab = (state as? ReleaseNotesUiState.Success)?.currentTab,
+                )
+            }
+        }
     }
 
     // Why: a refresh that fails leaves the notes already on screen, the saved or the bundled ones.

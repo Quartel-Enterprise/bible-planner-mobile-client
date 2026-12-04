@@ -2,13 +2,11 @@ package com.quare.bibleplanner.feature.releasenotes.presentation.factory
 
 import com.quare.bibleplanner.core.utils.version.VersionComparator
 import com.quare.bibleplanner.feature.releasenotes.domain.model.ReleaseNoteModel
-import com.quare.bibleplanner.feature.releasenotes.generated.ReleaseNotesBuildKonfig
+import com.quare.bibleplanner.feature.releasenotes.domain.utils.installedVersion
 import com.quare.bibleplanner.feature.releasenotes.presentation.model.ReleaseNotesTab
 import com.quare.bibleplanner.feature.releasenotes.presentation.model.ReleaseNotesUiState
 
 class ReleaseNotesUiStateFactory {
-    private val appVersion = ReleaseNotesBuildKonfig.APP_VERSION
-
     fun createInitialState(): ReleaseNotesUiState = ReleaseNotesUiState.Loading
 
     /*
@@ -19,14 +17,17 @@ class ReleaseNotesUiStateFactory {
         notes: List<ReleaseNoteModel>,
         selectedTab: ReleaseNotesTab?,
     ): ReleaseNotesUiState {
-        val upcoming = notes.filter { note ->
-            VersionComparator.compare(note.version, appVersion) > 0
+        val (aheadNotes, reachedNotes) = notes.partition { note ->
+            VersionComparator.compare(note.version, installedVersion) > 0
         }
 
-        // Why: undated versions count too: the bundled files, read while the device has no feed, tell no date.
-        val publishedNotes = notes.filter { note ->
-            VersionComparator.compare(note.version, appVersion) <= 0
-        }
+        /*
+         * Why: a version ahead of the installed one with a date is out already, the feed dated its release, so it is
+         * the latest, with its page to open. Undated, it is in the making: the bundled notes of a build ahead of the
+         * stores. Undated versions at or below the installed one are out too: the bundled files tell no date.
+         */
+        val (releasedAheadNotes, upcoming) = aheadNotes.partition { note -> note.dateRepresentation != null }
+        val publishedNotes = releasedAheadNotes + reachedNotes
 
         val tabs = ReleaseNotesTab.entries.filter { tab ->
             tab != ReleaseNotesTab.UPCOMING || upcoming.isNotEmpty()

@@ -62,6 +62,7 @@ internal class SavedReleaseNotesMapperTest {
         // When
         val entities = mapper.mapToEntities(
             language = "en",
+            feedLanguage = "en",
             releases = listOf(everyPlatformRelease),
         )
 
@@ -77,6 +78,7 @@ internal class SavedReleaseNotesMapperTest {
         // When
         val entities = mapper.mapToEntities(
             language = "en",
+            feedLanguage = "en",
             releases = listOf(everyPlatformRelease),
         )
 
@@ -92,6 +94,7 @@ internal class SavedReleaseNotesMapperTest {
         // When
         val entities = mapper.mapToEntities(
             language = "en",
+            feedLanguage = "en",
             releases = listOf(everyPlatformRelease),
         )
 
@@ -107,6 +110,7 @@ internal class SavedReleaseNotesMapperTest {
         // When
         val entities = mapper.mapToEntities(
             language = "en",
+            feedLanguage = "en",
             releases = listOf(everyPlatformRelease),
         )
 
@@ -122,6 +126,7 @@ internal class SavedReleaseNotesMapperTest {
         // When
         val entities = mapper.mapToEntities(
             language = "en",
+            feedLanguage = "en",
             releases = listOf(everyPlatformRelease),
         )
 
@@ -137,6 +142,7 @@ internal class SavedReleaseNotesMapperTest {
         // When
         val entities = mapper.mapToEntities(
             language = "en",
+            feedLanguage = "en",
             releases = listOf(everyPlatformRelease),
         )
 
@@ -168,6 +174,7 @@ internal class SavedReleaseNotesMapperTest {
         // When
         val entities = mapper.mapToEntities(
             language = "en",
+            feedLanguage = "en",
             releases = listOf(release),
         )
 
@@ -200,21 +207,19 @@ internal class SavedReleaseNotesMapperTest {
         // When
         val entities = mapper.mapToEntities(
             language = "en",
+            feedLanguage = "en",
             releases = releases,
         )
 
         // Then
         assertEquals(
             listOf("2.16.0", "2.14.0"),
-            entities
-                .sortedBy { content -> content.release.position }
-                .map { content -> content.release.version },
+            entities.map { content -> content.release.version },
         )
-        assertEquals(2, entities.map { content -> content.release.position }.distinct().size)
     }
 
     @Test
-    fun `GIVEN a dated beta WHEN mapping the feed THEN saves its language version beta flag and date`() {
+    fun `GIVEN a dated beta WHEN mapping the feed THEN saves its languages version beta flag and date`() {
         // Given
         prepareScenario(platform = Platform.Android)
         val release = everyPlatformRelease.copy(
@@ -225,14 +230,15 @@ internal class SavedReleaseNotesMapperTest {
         // When
         val entities = mapper.mapToEntities(
             language = "pt",
+            feedLanguage = "en",
             releases = listOf(release),
         )
 
         // Then
         val saved = entities.single().release
         assertEquals(
-            listOf("pt", "2.16.0", true, "2024-03-10"),
-            listOf(saved.language, saved.version, saved.isBeta, saved.date),
+            listOf("pt", "en", "2.16.0", true, "2024-03-10"),
+            listOf(saved.language, saved.feedLanguage, saved.version, saved.isBeta, saved.date),
         )
     }
 
@@ -245,6 +251,7 @@ internal class SavedReleaseNotesMapperTest {
         // When
         val entities = mapper.mapToEntities(
             language = "en",
+            feedLanguage = "en",
             releases = listOf(release),
         )
 
@@ -314,6 +321,7 @@ internal class SavedReleaseNotesMapperTest {
         prepareScenario(platform = Platform.Ios)
         val entities = mapper.mapToEntities(
             language = "en",
+            feedLanguage = "en",
             releases = listOf(everyPlatformRelease.copy(version = "0.0.1")),
         )
 
@@ -368,7 +376,7 @@ internal class SavedReleaseNotesMapperTest {
     }
 
     @Test
-    fun `GIVEN a beta newer than the installed version WHEN mapping to models THEN shows it`() {
+    fun `GIVEN a beta newer than the installed version WHEN mapping to models THEN hides it`() {
         // Given
         prepareScenario(platform = Platform.Android)
         val saved = listOf(
@@ -383,7 +391,7 @@ internal class SavedReleaseNotesMapperTest {
         val models = mapper.mapToModels(saved)
 
         // Then
-        assertEquals(listOf("999.0.0"), models.map(ReleaseNoteModel::version))
+        assertEquals(emptyList(), models.map(ReleaseNoteModel::version))
     }
 
     private fun ReleaseNotesReleaseWithNotes.orderedTexts(): List<String> = notes
@@ -398,7 +406,7 @@ internal class SavedReleaseNotesMapperTest {
         release = ReleaseNotesReleaseEntity(
             id = 1,
             language = "en",
-            position = 0,
+            feedLanguage = "en",
             version = version,
             isBeta = isBeta,
             date = date,

@@ -11,7 +11,7 @@ import androidx.room3.PrimaryKey
 data class ReleaseNotesReleaseEntity(
     @PrimaryKey(autoGenerate = true) val id: Long,
     val language: String,
-    val position: Int,
+    val feedLanguage: String,
     val version: String,
     val isBeta: Boolean,
     val date: String?,

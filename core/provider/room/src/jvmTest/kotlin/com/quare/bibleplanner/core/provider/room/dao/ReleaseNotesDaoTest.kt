@@ -28,46 +28,42 @@ internal class ReleaseNotesDaoTest {
     }
 
     @Test
-    fun `GIVEN the releases of a language WHEN replacing them THEN reads only the new ones back in their order`() =
-        runTest {
-            // Given
-            dao.replaceReleases(
-                language = ENGLISH,
-                releases = listOf(
-                    createRelease(
-                        version = "1.0.0",
-                        position = 0,
-                        notes = listOf("Old note"),
-                    ),
+    fun `GIVEN the releases of a language WHEN replacing them THEN reads only the new ones back`() = runTest {
+        // Given
+        dao.replaceReleases(
+            language = ENGLISH,
+            releases = listOf(
+                createRelease(
+                    version = "1.0.0",
+                    notes = listOf("Old note"),
                 ),
-            )
+            ),
+        )
 
-            // When
-            dao.replaceReleases(
-                language = ENGLISH,
-                releases = listOf(
-                    createRelease(
-                        version = "2.0.0",
-                        position = 0,
-                        notes = listOf("First", "Second"),
-                    ),
-                    createRelease(
-                        version = "1.0.0",
-                        position = 1,
-                        notes = listOf("Reworded note"),
-                    ),
+        // When
+        dao.replaceReleases(
+            language = ENGLISH,
+            releases = listOf(
+                createRelease(
+                    version = "2.0.0",
+                    notes = listOf("First", "Second"),
                 ),
-            )
+                createRelease(
+                    version = "1.0.0",
+                    notes = listOf("Reworded note"),
+                ),
+            ),
+        )
 
-            // Then
-            assertEquals(
-                expected = listOf(
-                    "2.0.0" to listOf("First", "Second"),
-                    "1.0.0" to listOf("Reworded note"),
-                ),
-                actual = readReleases(ENGLISH),
-            )
-        }
+        // Then
+        assertEquals(
+            expected = listOf(
+                "2.0.0" to listOf("First", "Second"),
+                "1.0.0" to listOf("Reworded note"),
+            ),
+            actual = readReleases(ENGLISH),
+        )
+    }
 
     @Test
     fun `GIVEN the releases of two languages WHEN replacing those of one THEN keeps the other ones`() = runTest {
@@ -77,7 +73,6 @@ internal class ReleaseNotesDaoTest {
             releases = listOf(
                 createRelease(
                     version = "1.0.0",
-                    position = 0,
                     notes = listOf("Nota"),
                 ),
             ),
@@ -87,7 +82,6 @@ internal class ReleaseNotesDaoTest {
             releases = listOf(
                 createRelease(
                     version = "1.0.0",
-                    position = 0,
                     notes = listOf("Note"),
                 ),
             ),
@@ -108,11 +102,16 @@ internal class ReleaseNotesDaoTest {
             expected = emptyList(),
             actual = readReleases(ENGLISH),
         )
+        assertEquals(
+            expected = listOf(ENGLISH, null),
+            actual = listOf(dao.getFeedLanguage(PORTUGUESE), dao.getFeedLanguage(ENGLISH)),
+        )
     }
 
     private suspend fun readReleases(language: String): List<Pair<String, List<String>>> = dao
         .observeReleases(language)
         .first()
+        .sortedByDescending { content -> content.release.version }
         .map { content ->
             content.release.version to content.notes
                 .sortedBy(ReleaseNotesNoteEntity::position)
@@ -121,13 +120,12 @@ internal class ReleaseNotesDaoTest {
 
     private fun createRelease(
         version: String,
-        position: Int,
         notes: List<String>,
     ): ReleaseNotesReleaseWithNotes = ReleaseNotesReleaseWithNotes(
         release = ReleaseNotesReleaseEntity(
             id = 0,
             language = "ignored",
-            position = position,
+            feedLanguage = ENGLISH,
             version = version,
             isBeta = false,
             date = "2026-12-01",

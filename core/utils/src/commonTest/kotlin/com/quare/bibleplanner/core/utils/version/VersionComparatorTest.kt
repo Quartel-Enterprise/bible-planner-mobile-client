@@ -116,18 +116,31 @@ internal class VersionComparatorTest {
     }
 
     @Test
-    fun `GIVEN a beta build name WHEN comparing with its plain version THEN they are the same version`() {
+    fun `GIVEN a beta build name WHEN comparing with its plain version THEN the beta comes right before it`() {
         // Given
         val betaBuild = "2.15.1-beta-1"
         val plainVersion = "2.15.1"
+        val previousVersion = "2.15.0"
 
         // When
-        val result = VersionComparator.compare(
-            v1 = betaBuild,
-            v2 = plainVersion,
+        val results = listOf(
+            VersionComparator.compare(
+                v1 = betaBuild,
+                v2 = plainVersion,
+            ),
+            VersionComparator.compare(
+                v1 = plainVersion,
+                v2 = betaBuild,
+            ),
+            VersionComparator.compare(
+                v1 = betaBuild,
+                v2 = previousVersion,
+            ),
         )
 
         // Then
-        assertEquals(0, result)
+        assertTrue(results[0] < 0)
+        assertTrue(results[1] > 0)
+        assertTrue(results[2] > 0)
     }
 }
