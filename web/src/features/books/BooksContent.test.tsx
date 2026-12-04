@@ -28,6 +28,11 @@ function bookItem(name: string): HTMLElement {
   return item
 }
 
+/** The book item's classes one by one, so '@[600px]:rounded-b-xl' doesn't pass for 'rounded-b-xl'. */
+function classesOf(name: string): string[] {
+  return [...bookItem(name).classList]
+}
+
 describe('BooksContent', () => {
   describe('loading', () => {
     it('shows a loading status before the first state', () => {
@@ -297,10 +302,13 @@ describe('BooksContent', () => {
         .getAllByRole('listitem')
         .map((item) => item.querySelector('p')?.textContent)
       expect(names).toEqual(['Genesis', 'Exodus', 'Leviticus'])
-      expect(bookItem('Genesis').className).toContain('rounded-t-xl')
-      expect(bookItem('Exodus').className).toContain('@[600px]:rounded-b-xl')
-      expect(bookItem('Leviticus').className).toContain('@[600px]:rounded-t-xl')
-      expect(bookItem('Leviticus').className).toContain('rounded-b-xl')
+      expect(classesOf('Genesis')).toContain('rounded-t-xl')
+      expect(classesOf('Genesis')).not.toContain('@[600px]:rounded-b-xl')
+      expect(classesOf('Exodus')).toContain('@[600px]:rounded-b-xl')
+      expect(classesOf('Exodus')).not.toContain('rounded-b-xl')
+      expect(classesOf('Leviticus')).toContain('@[600px]:rounded-t-xl')
+      expect(classesOf('Leviticus')).toContain('rounded-b-xl')
+      expect(classesOf('Leviticus')).not.toContain('rounded-t-xl')
     })
 
     it('keeps a group of one book in one card', () => {

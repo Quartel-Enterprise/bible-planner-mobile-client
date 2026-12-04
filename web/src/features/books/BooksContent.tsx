@@ -22,13 +22,20 @@ function EmptyState() {
   )
 }
 
+/** What every book of a section shares: the search its name marks, and the events it sends. */
+interface BookItemActions {
+  searchQuery: string
+  onFavoriteToggle: (bookId: string) => void
+  onBookClick: (bookId: string) => void
+}
+
 /*
  * Why: a row stretched over a wide screen is hard to follow, so from about 600 of width the list comes in two columns
  * read one after the other (down the left, then the right), each a card of its own. One list in a grid that flows by
  * column keeps that reading order for the keyboard and for screen readers; narrower (a phone, or the list beside an
  * open book) it is one column again.
  */
-function BookList({ books, state, events }: { books: readonly Book[]; state: BooksState; events: BooksEvents }) {
+function BookList({ books, actions }: { books: readonly Book[]; actions: BookItemActions }) {
   const rows = Math.ceil(books.length / 2)
   const isSplit = books.length > 1
   return (
@@ -40,13 +47,7 @@ function BookList({ books, state, events }: { books: readonly Book[]; state: Boo
         <BookRow
           key={book.id}
           book={book}
-          searchQuery={state.searchQuery}
-          onFavoriteToggle={(bookId) => {
-            events.handleFavoriteToggle(bookId)
-          }}
-          onBookClick={(bookId) => {
-            events.handleBookClick(bookId)
-          }}
+          {...actions}
           className={cn(
             index === 0 && 'rounded-t-xl border-t',
             index === books.length - 1 && 'rounded-b-xl',
@@ -60,21 +61,11 @@ function BookList({ books, state, events }: { books: readonly Book[]; state: Boo
 }
 
 /** The books as a grid of cards: two columns, three and four as the width allows. */
-function BookGrid({ books, state, events }: { books: readonly Book[]; state: BooksState; events: BooksEvents }) {
+function BookGrid({ books, actions }: { books: readonly Book[]; actions: BookItemActions }) {
   return (
     <ul className="grid grid-cols-2 gap-3 @[600px]:grid-cols-3 @[700px]:grid-cols-4">
       {books.map((book) => (
-        <BookCard
-          key={book.id}
-          book={book}
-          searchQuery={state.searchQuery}
-          onFavoriteToggle={(bookId) => {
-            events.handleFavoriteToggle(bookId)
-          }}
-          onBookClick={(bookId) => {
-            events.handleBookClick(bookId)
-          }}
-        />
+        <BookCard key={book.id} book={book} {...actions} />
       ))}
     </ul>
   )
@@ -93,15 +84,24 @@ function BookSection({
   events: BooksEvents
 }) {
   const titleId = useId()
+  const actions: BookItemActions = {
+    searchQuery: state.searchQuery,
+    onFavoriteToggle: (bookId) => {
+      events.handleFavoriteToggle(bookId)
+    },
+    onBookClick: (bookId) => {
+      events.handleBookClick(bookId)
+    },
+  }
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-2">
       <h2 id={titleId} className="text-sm leading-5 font-semibold text-muted-foreground">
         {title}
       </h2>
       {state.layout === 'grid' ? (
-        <BookGrid books={books} state={state} events={events} />
+        <BookGrid books={books} actions={actions} />
       ) : (
-        <BookList books={books} state={state} events={events} />
+        <BookList books={books} actions={actions} />
       )}
     </section>
   )
