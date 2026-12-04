@@ -187,8 +187,12 @@ private struct LiveActivityText: LocalizedStringTable {
         }
     }
 
+    /// `progressStr` always has a dot; the label takes the language's decimal separator.
     func progress(_ progressStr: String) -> String {
-        format("live_activity_progress", progressStr)
+        format(
+            "live_activity_progress",
+            progressStr.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
+        )
     }
 
     func timeLeft(_ seconds: Double) -> String {
