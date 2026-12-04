@@ -54,7 +54,7 @@ export function MainScreen() {
           <h1 className="sr-only md:max-lg:hidden">{title}</h1>
           <header
             ref={headerRef}
-            className="sticky top-0 z-10 hidden h-14 items-center rounded-t-xl border-b bg-background/90 px-6 backdrop-blur md:max-lg:flex"
+            className="sticky top-0 z-10 hidden h-14 items-center border-b bg-background/90 px-6 backdrop-blur md:max-lg:flex"
           >
             <h1 className="text-lg font-semibold">{title}</h1>
           </header>

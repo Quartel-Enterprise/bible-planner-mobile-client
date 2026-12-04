@@ -9,6 +9,27 @@ import { useCallback, type RefCallback } from 'react'
  * measures 0. A callback ref, so an element that mounts after the component (the navigation once its tabs load) is
  * measured too; the variable is removed with the element.
  */
+/**
+ * Keeps a CSS variable on <html> at an element's size, now and as it resizes, until the returned function is called.
+ * The variable stays as it was last set: who mirrors decides whether to remove it.
+ */
+export function mirrorElementSize(
+  element: HTMLElement,
+  variable: string,
+  dimension: 'height' | 'width' = 'height',
+): () => void {
+  const update = () => {
+    const size = dimension === 'height' ? element.offsetHeight : element.offsetWidth
+    document.documentElement.style.setProperty(variable, `${String(size)}px`)
+  }
+  update()
+  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update)
+  observer?.observe(element)
+  return () => {
+    observer?.disconnect()
+  }
+}
+
 export function useElementSizeVariable<T extends HTMLElement>(
   variable: string,
   dimension: 'height' | 'width' = 'height',
@@ -16,17 +37,10 @@ export function useElementSizeVariable<T extends HTMLElement>(
   return useCallback(
     (element: T | null) => {
       if (!element) return
-      const root = document.documentElement
-      const update = () => {
-        const size = dimension === 'height' ? element.offsetHeight : element.offsetWidth
-        root.style.setProperty(variable, `${String(size)}px`)
-      }
-      update()
-      const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update)
-      observer?.observe(element)
+      const stopMirroring = mirrorElementSize(element, variable, dimension)
       return () => {
-        observer?.disconnect()
-        root.style.removeProperty(variable)
+        stopMirroring()
+        document.documentElement.style.removeProperty(variable)
       }
     },
     [variable, dimension],

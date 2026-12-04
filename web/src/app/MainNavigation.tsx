@@ -41,16 +41,19 @@ interface TabButtonProps {
   onClick: () => void
   className: string
   labelClassName?: string
+  /** The tooltip of a tab drawn without its label. */
+  title?: string
   /** The tab's icon, drawn before its label. */
   children: ReactNode
 }
 
 /** A tab of the rail or the bottom bar, marked as the current page while its tab shows. */
-function TabButton({ isCurrent, label, onClick, className, labelClassName, children }: TabButtonProps) {
+function TabButton({ isCurrent, label, onClick, className, labelClassName, title, children }: TabButtonProps) {
   return (
     <button
       type="button"
       aria-current={isCurrent ? 'page' : undefined}
+      title={title}
       onClick={onClick}
       className={cn(
         'flex items-center justify-center outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
@@ -122,8 +125,9 @@ export function MainNavigation({ tabs, currentKey, onTabSelect, header, children
                     ? 'border-border bg-muted font-medium text-foreground'
                     : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
                 )}
-                // Why: the tablet's rail draws the icons alone, so the label stays for screen readers only.
+                // Why: the tablet's rail draws the icons alone, so the label stays for screen readers, and as a tooltip.
                 labelClassName="md:max-lg:sr-only"
+                title={label}
               >
                 <Icon aria-hidden className="size-[18px] shrink-0" />
               </TabButton>
@@ -132,7 +136,9 @@ export function MainNavigation({ tabs, currentKey, onTabSelect, header, children
         )}
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col bg-background md:my-2 md:me-2 md:rounded-xl md:border md:shadow-sm">
+      {/* Why: the panel clips its rounded corners itself, so a bar that sticks to its top needs none of its own; clip
+          rather than hidden, which would make the panel the scroll container and stop the bar from sticking. */}
+      <div className="flex min-w-0 flex-1 flex-col bg-background md:my-2 md:me-2 md:overflow-clip md:rounded-xl md:border md:shadow-sm">
         {header}
         <div className="flex min-w-0 flex-1 flex-col">{children}</div>
         {items.length > 0 && (

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 import { useIsTopScreen } from '@/navigation/screenVisibility'
+import { mirrorElementSize } from './useElementSizeVariable'
 
 /*
  * Why: a header wraps to two rows on a narrow screen, so what scrolls under it (a week the plan jumps to, the sticky
@@ -14,16 +15,8 @@ export function useHeaderHeightVariable() {
   useEffect(() => {
     const header = headerRef.current
     if (!header || !isTop) return
-    const update = () => {
-      document.documentElement.style.setProperty('--header-height', `${String(header.offsetHeight)}px`)
-    }
-    update()
-    if (typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(update)
-    observer.observe(header)
-    return () => {
-      observer.disconnect()
-    }
+    // Why: the variable is left as it is on cleanup, since by then the screen that covers this one has set its own.
+    return mirrorElementSize(header, '--header-height')
   }, [isTop])
   return headerRef
 }
