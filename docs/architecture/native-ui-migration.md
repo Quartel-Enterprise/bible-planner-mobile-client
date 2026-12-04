@@ -462,7 +462,9 @@ can't follow is undone). The URL never changes, so a reload starts from the main
 The main route shows the main screen's tabs as Blitz Split's home does (`src/app/MainNavigation.tsx`): from 768 pixels
 wide an icon rail on the left, which widens into a sidebar with the app's name from 1024, and on a phone a bottom
 navigation (the snackbar stands on it through `--bottom-bar-height` and centers beside the rail through `--rail-width`,
-which `useElementSizeVariable` sets), with the selected tab beside them: the Plans tab
+which `useElementSizeVariable` sets), with the selected tab beside them, from the tablet up in a panel on the sidebar
+surface. The navigation names the tab on the desktop and on the phone, so only the tablet, whose rail draws the icons
+alone, shows the tab's title over it; the others keep the heading for screen readers. The Plans tab
 (`src/features/reading-plan`, over `ReadingPlanPresenter`) and the Books tab (`src/features/books`, over
 `BooksPresenter`) and the Profile tab (`src/features/profile`, over `ProfilePresenter`) switch with plain state, which
 unmounts the hidden tab (so its presenter is disposed). A day of the plan opens the Day screen (`src/features/day`, over `DayPresenter`), and a book its

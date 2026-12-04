@@ -40,33 +40,37 @@ interface TabButtonProps {
   label: string
   onClick: () => void
   className: string
+  labelClassName?: string
+  /** The tooltip of a tab drawn without its label. */
+  title?: string
   /** The tab's icon, drawn before its label. */
   children: ReactNode
 }
 
 /** A tab of the rail or the bottom bar, marked as the current page while its tab shows. */
-function TabButton({ isCurrent, label, onClick, className, children }: TabButtonProps) {
+function TabButton({ isCurrent, label, onClick, className, labelClassName, title, children }: TabButtonProps) {
   return (
     <button
       type="button"
       aria-current={isCurrent ? 'page' : undefined}
+      title={title}
       onClick={onClick}
       className={cn(
-        'flex flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+        'flex items-center justify-center outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
         className,
       )}
     >
       {children}
-      <span className="max-w-full truncate">{label}</span>
+      <span className={cn('max-w-full truncate', labelClassName)}>{label}</span>
     </button>
   )
 }
 
 /**
- * The main screen's frame, as Blitz Split's home draws it: from the tablet up (768+) an icon rail on the left, which
- * widens into a sidebar with the app's name on the desktop (1024+), and on a phone a bottom navigation under the tab.
- * Both list the same tabs, each hidden where the other shows, so the focus and reading order follow what the screen
- * shows.
+ * The main screen's frame, as the v2 design system draws the web app: from the tablet up (768+) an icon rail on the
+ * sidebar surface, which widens into a sidebar with the app's name on the desktop (1024+), with the tab in a panel
+ * beside it; on a phone the tab fills the page over a bottom navigation. Both navigations list the same tabs, each
+ * hidden where the other shows, so the focus and reading order follow what the screen shows.
  */
 export function MainNavigation({ tabs, currentKey, onTabSelect, header, children }: Props) {
   const strings = useMessages()
@@ -87,15 +91,23 @@ export function MainNavigation({ tabs, currentKey, onTabSelect, header, children
     isCurrent: tab.key === currentKey,
   }))
   return (
-    <div className="flex min-h-dvh">
+    <div className="flex min-h-dvh md:bg-sidebar">
       <aside
         ref={railRef}
-        className="sticky top-0 hidden h-dvh w-20 shrink-0 flex-col border-e bg-sidebar p-2 md:flex lg:w-60 lg:p-3"
+        className="sticky top-0 hidden h-dvh w-20 shrink-0 flex-col items-center gap-3 py-3.5 md:flex lg:w-60 lg:items-stretch lg:gap-4 lg:px-3 lg:py-4"
       >
-        <p className="hidden h-10 items-center px-2.5 text-lg font-semibold lg:flex">{strings.appName}</p>
+        <p className="flex items-center gap-2.5 text-[15px] font-semibold lg:px-2">
+          <span
+            aria-hidden
+            className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground"
+          >
+            <BookOpen className="size-4" />
+          </span>
+          <span className="hidden lg:inline">{strings.appName}</span>
+        </p>
         {/* Why: no navigation landmark, empty, until the shared ViewModel lists the tabs. */}
         {items.length > 0 && (
-          <nav aria-label={strings.mainNavigation} className="mt-3 flex flex-col gap-0.5">
+          <nav aria-label={strings.mainNavigation} className="flex flex-col gap-1 lg:gap-0.5">
             {items.map(({ key, label, Icon, isCurrent }) => (
               <TabButton
                 key={key}
@@ -105,25 +117,35 @@ export function MainNavigation({ tabs, currentKey, onTabSelect, header, children
                   select(key)
                 }}
                 className={cn(
-                  'rounded-md py-1.5 transition-colors lg:h-9 lg:flex-row lg:justify-start lg:gap-2.5 lg:px-2.5 lg:py-0 lg:text-sm',
-                  isCurrent ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:bg-muted',
+                  'size-10 rounded-lg border border-transparent text-sm transition-colors lg:h-9 lg:w-full lg:justify-start lg:gap-2.5 lg:rounded-md lg:px-2.5',
+                  // Why: the tablet's rail draws the icons alone, and the muted fill barely shows on the sidebar
+                  // surface, so the icon's color tells the shown tab too, as the bottom bar's does, and so does the
+                  // border, which the contrast levels strengthen.
+                  isCurrent
+                    ? 'border-border bg-muted font-medium text-foreground'
+                    : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
                 )}
+                // Why: the tablet's rail draws the icons alone, so the label stays for screen readers, and as a tooltip.
+                labelClassName="md:max-lg:sr-only"
+                title={label}
               >
-                <Icon aria-hidden className="size-4 shrink-0" />
+                <Icon aria-hidden className="size-[18px] shrink-0" />
               </TabButton>
             ))}
           </nav>
         )}
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      {/* Why: the panel clips its rounded corners itself, so a bar that sticks to its top needs none of its own; clip
+          rather than hidden, which would make the panel the scroll container and stop the bar from sticking. */}
+      <div className="flex min-w-0 flex-1 flex-col bg-background md:my-2 md:me-2 md:overflow-clip md:rounded-xl md:border md:shadow-sm">
         {header}
         <div className="flex min-w-0 flex-1 flex-col">{children}</div>
         {items.length > 0 && (
           <nav
             ref={bottomBarRef}
             aria-label={strings.mainNavigation}
-            className="sticky bottom-0 z-10 grid h-16 auto-cols-fr grid-flow-col border-t bg-card md:hidden"
+            className="sticky bottom-0 z-10 grid h-16 auto-cols-fr grid-flow-col border-t bg-background md:hidden"
           >
             {items.map(({ key, label, Icon, isCurrent }) => (
               <TabButton
@@ -134,19 +156,11 @@ export function MainNavigation({ tabs, currentKey, onTabSelect, header, children
                   select(key)
                 }}
                 className={cn(
-                  'min-w-0 focus-visible:ring-inset',
-                  isCurrent ? 'text-foreground' : 'text-muted-foreground',
+                  'min-w-0 flex-col gap-0.5 px-1 text-xs font-medium focus-visible:ring-inset',
+                  isCurrent ? 'text-primary' : 'text-muted-foreground',
                 )}
               >
-                {/* Why: Material's indicator behind the selected icon, as the Android bar draws it. */}
-                <span
-                  className={cn(
-                    'flex h-6 w-12 items-center justify-center rounded-full',
-                    isCurrent && 'bg-secondary text-secondary-foreground',
-                  )}
-                >
-                  <Icon aria-hidden className="size-4" />
-                </span>
+                <Icon aria-hidden className="size-5" />
               </TabButton>
             ))}
           </nav>
