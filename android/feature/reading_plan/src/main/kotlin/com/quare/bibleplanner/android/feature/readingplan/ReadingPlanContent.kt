@@ -11,9 +11,10 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -192,11 +193,7 @@ private fun ReadingPlanList(
     val windowSize = with(LocalDensity.current) { windowInfo.containerSize.toSize().toDpSize() }
     val isSplit = windowSize.width >= twoColumnWindowWidth ||
         (windowSize.width >= landscapePhoneMinWidth && windowSize.height < compactWindowHeight)
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxSize()
-            .testTag(PLANS_LIST_TAG),
-    ) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val contentWidth = maxWidth.coerceAtMost(
             if (isSplit) twoColumnContentMaxWidth else singleColumnContentMaxWidth,
         )
@@ -209,7 +206,7 @@ private fun ReadingPlanList(
         val header: @Composable (Modifier) -> Unit = { modifier ->
             ReadingPlanHeaderRow(
                 modifier = modifier
-                    .height(headerHeight)
+                    .heightIn(min = headerHeight)
                     .padding(
                         start = horizontalItemPadding,
                         end = 4.dp,
@@ -279,15 +276,25 @@ private fun ReadingPlanSingleList(
             .padding(top = contentPadding.calculateTopPadding()),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        header(Modifier.width(contentWidth))
+        val startPadding = contentPadding.calculateStartPadding(layoutDirection)
+        val endPadding = contentPadding.calculateEndPadding(layoutDirection)
+        header(
+            Modifier
+                .padding(
+                    start = startPadding,
+                    end = endPadding,
+                ).widthIn(max = contentWidth)
+                .fillMaxWidth(),
+        )
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f),
+                .weight(1f)
+                .testTag(PLANS_LIST_TAG),
             state = lazyListState,
             contentPadding = PaddingValues(
-                start = contentPadding.calculateStartPadding(layoutDirection),
-                end = contentPadding.calculateEndPadding(layoutDirection),
+                start = startPadding,
+                end = endPadding,
                 bottom = contentPadding.calculateBottomPadding(),
             ),
             verticalArrangement = Arrangement.spacedBy(itemSpacing),
@@ -346,7 +353,8 @@ private fun ReadingPlanSplitList(
         LazyColumn(
             modifier = Modifier
                 .weight(1f)
-                .fillMaxHeight(),
+                .fillMaxHeight()
+                .testTag(PLANS_LIST_TAG),
             state = lazyListState,
             contentPadding = PaddingValues(
                 start = halfSpacing,

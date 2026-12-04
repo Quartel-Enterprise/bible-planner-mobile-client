@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -44,6 +44,7 @@ import com.quare.bibleplanner.feature.readingplan.domain.model.PlanMode
 import com.quare.bibleplanner.feature.readingplan.domain.model.PlanStatus
 import com.quare.bibleplanner.feature.readingplan.presentation.model.ReadingPlanUiEvent
 
+private const val MARK_BUTTON_BORDER_ALPHA = 0.5f
 private val heroShape = RoundedCornerShape(28.dp)
 private val heroButtonHeight = 56.dp
 
@@ -206,7 +207,7 @@ private fun BehindHeroCard(
                 modifier = Modifier.fillMaxWidth(),
                 onClick = { onEvent(ReadingPlanUiEvent.OnSkipToTodayClick) },
                 colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 ),
             ) {
                 Text(
@@ -235,14 +236,14 @@ private fun DoneHeroCard(
             modifier = Modifier.size(40.dp),
             imageVector = Icons.Default.MilitaryTech,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = MaterialTheme.colorScheme.onSecondaryContainer,
         )
         Text(
             modifier = Modifier.padding(top = 4.dp),
             text = stringResource(R.string.reading_plan_done_title),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
         )
         Text(
             text = pluralStringResource(R.plurals.reading_plan_done_subtitle, totalDays, totalDays),
@@ -311,7 +312,7 @@ private fun HeroPassageText(
         fontSize = 28.sp,
         lineHeight = 34.sp,
         fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurface,
+        color = MaterialTheme.colorScheme.onSecondaryContainer,
     )
 }
 
@@ -323,11 +324,15 @@ private fun HeroPrimaryButton(
     modifier: Modifier = Modifier,
 ) {
     Button(
-        modifier = modifier.height(heroButtonHeight),
+        modifier = modifier.heightIn(min = heroButtonHeight),
         onClick = onClick,
         shape = CircleShape,
     ) {
         Text(
+            modifier = Modifier.weight(
+                weight = 1f,
+                fill = false,
+            ),
             text = text,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
@@ -349,7 +354,7 @@ private fun HeroMarkButton(onClick: () -> Unit) {
         onClick = onClick,
         border = BorderStroke(
             width = 1.dp,
-            color = MaterialTheme.colorScheme.outline,
+            color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = MARK_BUTTON_BORDER_ALPHA),
         ),
         colors = IconButtonDefaults.outlinedIconButtonColors(
             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,

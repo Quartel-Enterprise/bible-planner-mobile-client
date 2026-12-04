@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -32,6 +33,7 @@ private const val HERO_PLACEHOLDER_ALPHA = 0.18f
 private const val DAY_SKELETON_COUNT = 7
 private val defaultSkeletonShape = RoundedCornerShape(8.dp)
 private val pillShape = RoundedCornerShape(50)
+private val skeletonRowMinHeight = 64.dp
 
 @Composable
 internal fun ReadingPlanHeroSkeleton(
@@ -225,6 +227,7 @@ private fun WeekHeaderSkeleton(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = skeletonRowMinHeight)
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .padding(
@@ -242,25 +245,15 @@ private fun WeekHeaderSkeleton(
                 shimmer = shimmer,
                 modifier = Modifier.width(80.dp).height(16.dp),
             )
+            SkeletonBox(
+                shimmer = shimmer,
+                modifier = Modifier.width(70.dp).height(12.dp),
+            )
             if (isCurrent) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    SkeletonBox(
-                        shimmer = shimmer,
-                        modifier = Modifier.width(70.dp).height(12.dp),
-                    )
-                    SkeletonBox(
-                        shimmer = shimmer,
-                        modifier = Modifier.weight(1f).height(6.dp),
-                        shape = pillShape,
-                    )
-                }
-            } else {
                 SkeletonBox(
                     shimmer = shimmer,
-                    modifier = Modifier.fillMaxWidth(0.4f).height(12.dp),
+                    modifier = Modifier.fillMaxWidth().height(4.dp),
+                    shape = pillShape,
                 )
             }
         }
@@ -280,6 +273,7 @@ private fun DaySkeletonRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = skeletonRowMinHeight)
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerLow),
         verticalAlignment = Alignment.CenterVertically,
