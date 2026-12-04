@@ -17,6 +17,7 @@ import androidx.navigationevent.compose.NavigationForwardHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.quare.bibleplanner.android.designsystem.action.ActionCollector
 import com.quare.bibleplanner.android.navigation.LocalMainEntryAnimatedContentScope
+import com.quare.bibleplanner.android.navigation.getBookListPane
 import com.quare.bibleplanner.android.navigation.transition.rememberNavigationTransitions
 import com.quare.bibleplanner.core.model.route.MainNavRoute
 import com.quare.bibleplanner.core.model.route.MainNavRouteDestination
@@ -29,7 +30,11 @@ import com.quare.bibleplanner.feature.main.presentation.viewmodel.MainScreenView
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
-internal fun MainNavRoute.toNavEntry(): NavEntry<NavKey> = NavEntry(key = this) {
+internal fun MainNavRoute.toNavEntry(): NavEntry<NavKey> = NavEntry(
+    key = this,
+    // Why: a book only opens from the Books tab, so the main screen is the list a book's panel sits beside.
+    metadata = getBookListPane(),
+) {
     MainEntryContent(animatedContentScope = LocalNavAnimatedContentScope.current)
 }
 

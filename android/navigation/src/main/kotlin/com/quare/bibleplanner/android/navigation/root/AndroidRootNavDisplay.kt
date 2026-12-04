@@ -38,6 +38,7 @@ import com.quare.bibleplanner.android.designsystem.layout.LocalIsWideLayout
 import com.quare.bibleplanner.android.designsystem.layout.bottomPadding
 import com.quare.bibleplanner.android.designsystem.layout.mainContentBottomInsetPx
 import com.quare.bibleplanner.android.designsystem.transition.LocalSharedTransitionScope
+import com.quare.bibleplanner.android.navigation.root.strategy.BookPanelSceneStrategy
 import com.quare.bibleplanner.android.navigation.root.strategy.SheetSceneStrategy
 import com.quare.bibleplanner.android.navigation.root.strategy.StudyPanelSceneStrategy
 import com.quare.bibleplanner.android.navigation.root.strategy.VerseSelectionSceneStrategy
@@ -53,6 +54,9 @@ import org.koin.compose.koinInject
 
 // Why: the width the day or the reader needs before its study opens beside it instead of over it.
 private val studyPanelMinWidth = 700.dp
+private val bookPanelMinWidth = 840.dp
+private val bookPanelMinHeight = 480.dp
+private val bookListPaneWidth = 480.dp
 
 /*
  * Why: the native Android host of the shared back stack, which replaces RootAppNavDisplay on Android: it follows the
@@ -95,6 +99,11 @@ fun AndroidRootNavDisplay(
             .mouseBackForwardNavigation(),
     ) {
         val isWide = maxWidth > studyPanelMinWidth
+        /*
+         * Why: a book opens beside the list from the expanded width class on a window tall enough for both, which
+         * leaves a phone on its side out.
+         */
+        val isBookPanelEnabled = maxWidth >= bookPanelMinWidth && maxHeight >= bookPanelMinHeight
         val displayBackStack = rememberDisplayBackStack(
             isWide = isWide,
             backStack = backStack,
@@ -133,6 +142,13 @@ fun AndroidRootNavDisplay(
                                 )
                             },
                             remember(isWide) { VerseSelectionSceneStrategy(isWide = isWide) },
+                            remember(isBookPanelEnabled) {
+                                BookPanelSceneStrategy(
+                                    isEnabled = isBookPanelEnabled,
+                                    listPaneWidth = bookListPaneWidth,
+                                    paneGap = 0.dp,
+                                )
+                            },
                         ),
                         sharedTransitionScope = this@SharedTransitionLayout,
                         transitionSpec = { navigationTransitions.createForwardTransition() },

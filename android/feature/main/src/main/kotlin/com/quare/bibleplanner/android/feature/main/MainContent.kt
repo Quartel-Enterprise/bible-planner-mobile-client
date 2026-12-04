@@ -51,6 +51,7 @@ import com.quare.bibleplanner.android.designsystem.fold.rememberWindowFold
 import com.quare.bibleplanner.android.designsystem.layout.LocalHostedTabBarHeight
 import com.quare.bibleplanner.android.designsystem.layout.LocalHostedTabBarHeightOffset
 import com.quare.bibleplanner.android.designsystem.layout.LocalRevealHostedTabBar
+import com.quare.bibleplanner.android.designsystem.layout.LocalSidePanelItemId
 import com.quare.bibleplanner.android.designsystem.theme.ExpressiveTheme
 import com.quare.bibleplanner.core.model.route.MainNavRouteDestination
 import com.quare.bibleplanner.core.profile.domain.model.photoBytes
@@ -80,8 +81,10 @@ internal fun MainContent(
     val barHeightOffset = remember(barState) { { barState.heightOffset } }
     val revealBar = remember(barScrollController) { barScrollController::reveal }
     val fold = rememberWindowFold()
+    val isBesideSidePanel = LocalSidePanelItemId.current != null
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val isWide = maxWidth > wideScreenWidth
+        // Why: beside a side panel the main screen is narrow, but the window is still a wide one, so the rail stays.
+        val isWide = maxWidth > wideScreenWidth || isBesideSidePanel
         /*
          * Why: on a foldable standing like a laptop the upright half is for reading and the half lying flat for
          * touching, so the destinations start below the hinge.
