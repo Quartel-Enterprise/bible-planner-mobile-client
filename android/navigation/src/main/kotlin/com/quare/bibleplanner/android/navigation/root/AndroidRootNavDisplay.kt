@@ -146,7 +146,6 @@ fun AndroidRootNavDisplay(
                                 BookPanelSceneStrategy(
                                     isEnabled = isBookPanelEnabled,
                                     listPaneWidth = bookListPaneWidth,
-                                    paneGap = 0.dp,
                                 )
                             },
                         ),

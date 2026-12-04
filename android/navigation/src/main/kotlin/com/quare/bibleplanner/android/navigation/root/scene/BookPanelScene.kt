@@ -3,7 +3,6 @@ package com.quare.bibleplanner.android.navigation.root.scene
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -25,7 +24,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.Scene
-import com.quare.bibleplanner.android.designsystem.layout.LocalCloseSidePanel
 import com.quare.bibleplanner.android.designsystem.layout.LocalIsInSidePanel
 import com.quare.bibleplanner.android.designsystem.layout.LocalSidePanelItemId
 
@@ -35,9 +33,7 @@ internal class BookPanelScene(
     private val detailEntry: NavEntry<NavKey>,
     override val previousEntries: List<NavEntry<NavKey>>,
     private val listPaneWidth: Dp,
-    private val paneGap: Dp,
     bookId: String,
-    onClose: () -> Unit,
 ) : Scene<NavKey> {
     private val panelShape = RoundedCornerShape(28.dp)
     private val panelOuterPadding = 16.dp
@@ -50,18 +46,16 @@ internal class BookPanelScene(
                 .background(MaterialTheme.colorScheme.surface),
         ) {
             Box(
+                // Why: the panel stands between the list and the window's end edge, so the list doesn't pad for it.
                 modifier = Modifier
                     .width(listPaneWidth)
-                    .fillMaxHeight(),
+                    .fillMaxHeight()
+                    .consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.End)),
             ) {
-                CompositionLocalProvider(
-                    LocalSidePanelItemId provides bookId,
-                    LocalCloseSidePanel provides onClose,
-                ) {
+                CompositionLocalProvider(LocalSidePanelItemId provides bookId) {
                     listEntry.Content()
                 }
             }
-            Spacer(modifier = Modifier.width(paneGap))
             val panelInsets = WindowInsets.safeDrawing.only(
                 WindowInsetsSides.Top + WindowInsetsSides.Bottom + WindowInsetsSides.End,
             )
@@ -97,8 +91,7 @@ internal class BookPanelScene(
             listEntry == other.listEntry &&
             detailEntry == other.detailEntry &&
             previousEntries == other.previousEntries &&
-            listPaneWidth == other.listPaneWidth &&
-            paneGap == other.paneGap
+            listPaneWidth == other.listPaneWidth
     }
 
     override fun hashCode(): Int = key.hashCode() * 31 +
