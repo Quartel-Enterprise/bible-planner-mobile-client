@@ -2,142 +2,129 @@
 @import 'tw-animate-css';
 
 /*
- * The shadcn/ui tokens, filled with the app's Material color schemes (ui/theme's Color.kt) so the web keeps the brand:
- * background, foreground and primary from the same roles, card and popover from surfaceContainerLow and
- * surfaceContainer, secondary and accent from secondaryContainer, muted from surfaceVariant, border and input from
- * outlineVariant. <html data-theme> is the light or dark scheme (the theme preference, or the system's when it follows
- * the system), and <html data-contrast> the medium or high contrast scheme, standard without it; see
- * src/app/appearance.ts.
+ * The shadcn/ui tokens of the v2 design system: shadcn's own zinc surfaces, text and borders, with the brand only in
+ * primary, which is the primary role of the Material scheme that material-color-utilities generates from the logo's
+ * #4A6CF7 (SchemeFidelity), the scheme the v2 palette of the other platforms comes from. destructive is that scheme's
+ * error. <html data-theme> is the light or dark scheme (the theme preference, or the system's when it follows the
+ * system), and <html data-contrast> the medium or high contrast level, standard without it; see src/app/appearance.ts.
+ *
+ * Why: zinc has no contrast levels, so medium and high keep its surfaces and take the tokens that carry contrast from
+ * that Material scheme at the same level (contrast 0.5 and 1.0): primary and ring from primary, secondary and accent
+ * from secondaryContainer, muted-foreground from onSurfaceVariant, border and input from outlineVariant, destructive
+ * from error, and the foregrounds from onSurface where it is stronger than zinc's (all but light medium).
  */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 :root {
   color-scheme: light;
   --radius: 0.75rem;
-  --background: #faf8ff;
-  --foreground: #1a1b21;
-  --card: #f4f3fa;
-  --card-foreground: #1a1b21;
-  --popover: #eeedf4;
-  --popover-foreground: #1a1b21;
-  --primary: #4c5c92;
+  --background: #ffffff;
+  --foreground: #09090b;
+  --card: #ffffff;
+  --card-foreground: #09090b;
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
+  --primary: #264dd9;
   --primary-foreground: #ffffff;
-  --secondary: #dee1f9;
-  --secondary-foreground: #414659;
-  --muted: #e2e1ec;
-  --muted-foreground: #45464f;
-  --accent: #dee1f9;
-  --accent-foreground: #414659;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #09090b;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --accent: #f4f4f5;
+  --accent-foreground: #09090b;
   --destructive: #ba1a1a;
-  --border: #c6c6d0;
-  --input: #c6c6d0;
-  --ring: #4c5c92;
+  --border: #e4e4e7;
+  --input: #e4e4e7;
+  --ring: #a1a1aa;
+  --sidebar: #fafafa;
 }
 
 :root[data-contrast='medium'] {
-  --background: #faf8ff;
-  --foreground: #1a1b21;
-  --card: #f4f3fa;
-  --card-foreground: #101116;
-  --popover: #e9e7ef;
-  --popover-foreground: #101116;
-  --primary: #233367;
+  --primary: #002895;
   --primary-foreground: #ffffff;
-  --secondary: #686c81;
+  --secondary: #5d6aa4;
   --secondary-foreground: #ffffff;
-  --muted: #e2e1ec;
-  --muted-foreground: #34363e;
-  --accent: #686c81;
+  --muted-foreground: #333543;
+  --accent: #5d6aa4;
   --accent-foreground: #ffffff;
   --destructive: #740006;
-  --border: #6c6c76;
-  --input: #6c6c76;
-  --ring: #233367;
+  --border: #6a6c7c;
+  --input: #6a6c7c;
+  --ring: #002895;
 }
 
 :root[data-contrast='high'] {
-  --background: #faf8ff;
-  --foreground: #1a1b21;
-  --card: #f1f0f7;
+  --foreground: #000000;
   --card-foreground: #000000;
-  --popover: #e3e1e9;
   --popover-foreground: #000000;
-  --primary: #18295c;
+  --primary: #00207d;
   --primary-foreground: #ffffff;
-  --secondary: #44485c;
+  --secondary: #39457e;
   --secondary-foreground: #ffffff;
-  --muted: #e2e1ec;
   --muted-foreground: #000000;
-  --accent: #44485c;
+  --accent: #39457e;
   --accent-foreground: #ffffff;
   --destructive: #600004;
-  --border: #474951;
-  --input: #474951;
-  --ring: #18295c;
+  --border: #464857;
+  --input: #464857;
+  --ring: #00207d;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --background: #121318;
-  --foreground: #e3e1e9;
-  --card: #1a1b21;
-  --card-foreground: #e3e1e9;
-  --popover: #1e1f25;
-  --popover-foreground: #e3e1e9;
-  --primary: #b6c4ff;
-  --primary-foreground: #1d2d61;
-  --secondary: #414659;
-  --secondary-foreground: #dee1f9;
-  --muted: #45464f;
-  --muted-foreground: #c6c6d0;
-  --accent: #414659;
-  --accent-foreground: #dee1f9;
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #09090b;
+  --card-foreground: #fafafa;
+  --popover: #09090b;
+  --popover-foreground: #fafafa;
+  --primary: #b8c3ff;
+  --primary-foreground: #002388;
+  --secondary: #27272a;
+  --secondary-foreground: #fafafa;
+  --muted: #27272a;
+  --muted-foreground: #a1a1aa;
+  --accent: #27272a;
+  --accent-foreground: #fafafa;
   --destructive: #ffb4ab;
-  --border: #45464f;
-  --input: #45464f;
-  --ring: #b6c4ff;
+  --border: #27272a;
+  --input: #27272a;
+  --ring: #52525b;
+  --sidebar: #18181b;
 }
 
 :root[data-theme='dark'][data-contrast='medium'] {
-  --background: #121318;
-  --foreground: #e3e1e9;
-  --card: #1c1d23;
+  --foreground: #ffffff;
   --card-foreground: #ffffff;
-  --popover: #27282d;
   --popover-foreground: #ffffff;
-  --primary: #d3dbff;
-  --primary-foreground: #102255;
-  --secondary: #8c90a5;
+  --primary: #d5daff;
+  --primary-foreground: #001b6e;
+  --secondary: #818dcb;
   --secondary-foreground: #000000;
-  --muted: #45464f;
-  --muted-foreground: #dcdbe6;
-  --accent: #8c90a5;
+  --muted-foreground: #dadbed;
+  --accent: #818dcb;
   --accent-foreground: #000000;
   --destructive: #ffd2cc;
-  --border: #8f9099;
-  --input: #8f9099;
-  --ring: #d3dbff;
+  --border: #8e8fa0;
+  --input: #8e8fa0;
+  --ring: #d5daff;
 }
 
 :root[data-theme='dark'][data-contrast='high'] {
-  --background: #121318;
-  --foreground: #e3e1e9;
-  --card: #1e1f25;
+  --foreground: #ffffff;
   --card-foreground: #ffffff;
-  --popover: #2f3036;
   --popover-foreground: #ffffff;
-  --primary: #eeefff;
+  --primary: #efefff;
   --primary-foreground: #000000;
-  --secondary: #bec1d9;
-  --secondary-foreground: #060a1b;
-  --muted: #45464f;
+  --secondary: #b3bfff;
+  --secondary-foreground: #00062e;
   --muted-foreground: #ffffff;
-  --accent: #bec1d9;
-  --accent-foreground: #060a1b;
+  --accent: #b3bfff;
+  --accent-foreground: #00062e;
   --destructive: #ffece9;
-  --border: #c2c2cc;
-  --input: #c2c2cc;
-  --ring: #eeefff;
+  --border: #c0c1d3;
+  --input: #c0c1d3;
+  --ring: #efefff;
 }
 
 @theme inline {
@@ -163,6 +150,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
 }
 
 @layer base {
