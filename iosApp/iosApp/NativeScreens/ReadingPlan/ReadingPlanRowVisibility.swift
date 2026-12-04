@@ -12,14 +12,28 @@ final class ReadingPlanRowVisibility: ObservableObject {
         var activeWeekNumber: Int32?
         /// Split, the hero sits in its own list that never scrolls away, so only the weeks list decides.
         var countsHero: Bool
+        /// The layout whose rows count.
+        var layout: Layout
+    }
+
+    /// One per arrangement of the lists. Turning an iPhone swaps one list for two with the same rows, and the new rows
+    /// may appear before the old ones disappear: kept apart, an old row leaving can't remove a new one.
+    enum Layout: Hashable {
+        case single
+        case split
+
+        init(isSplit: Bool) {
+            self = isSplit ? .split : .single
+        }
     }
 
     static let heroRowID = "hero"
 
     @Published private(set) var isActiveRowVisible = true
 
-    private var visibleRowIDs: Set<String> = []
-    private var activeRow = ActiveRow(isLoaded: false, activeWeekNumber: nil, countsHero: true)
+    /// The rows on screen, by the layout that drew them.
+    private var visibleRowIDsByLayout: [Layout: Set<String>] = [:]
+    private var activeRow = ActiveRow(isLoaded: false, activeWeekNumber: nil, countsHero: true, layout: .single)
 
     /// The id of a week's label or one of its days. The section is part of it, so a week moving to another section
     /// appears there under a new id before its old copy disappears, instead of the old copy removing it.
@@ -27,11 +41,11 @@ final class ReadingPlanRowVisibility: ObservableObject {
         "\(section)|week_\(weekNumber)|\(row)"
     }
 
-    func setRowVisible(_ rowID: String, _ isVisible: Bool) {
+    func setRowVisible(_ rowID: String, _ isVisible: Bool, layout: Layout) {
         if isVisible {
-            visibleRowIDs.insert(rowID)
+            visibleRowIDsByLayout[layout, default: []].insert(rowID)
         } else {
-            visibleRowIDs.remove(rowID)
+            visibleRowIDsByLayout[layout]?.remove(rowID)
         }
         publish()
     }
@@ -50,7 +64,14 @@ final class ReadingPlanRowVisibility: ObservableObject {
 
     private func computeIsActiveRowVisible() -> Bool {
         guard activeRow.isLoaded else { return true }
-        if activeRow.countsHero, visibleRowIDs.contains(Self.heroRowID) { return true }
+        var visibleRowIDs = visibleRowIDsByLayout[activeRow.layout] ?? []
+        if !activeRow.countsHero {
+            visibleRowIDs.remove(Self.heroRowID)
+        }
+        // A list whose rows haven't appeared yet, as just after turning the device swaps the layout, can't tell where
+        // the active row is: keep the last answer instead of flashing the shortcut until they do.
+        guard !visibleRowIDs.isEmpty else { return isActiveRowVisible }
+        if visibleRowIDs.contains(Self.heroRowID) { return true }
         guard let activeWeekNumber = activeRow.activeWeekNumber else { return false }
         let weekComponent = "week_\(activeWeekNumber)"
         return visibleRowIDs.contains { rowID in

@@ -40,92 +40,162 @@ private enum RowID {
 private struct ReadingPlanContent: View {
     /// Keeps the overview column readable beside the weeks on an iPad.
     private let overviewMaxWidth: CGFloat = 440
-
     let state: (any ReadingPlanUiState)?
     let strings: ReadingPlanText
     let onEvent: (ReadingPlanUiEvent) -> Void
 
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     #else
     @State private var isWideWindow = false
     #endif
     @StateObject private var rowVisibility = ReadingPlanRowVisibility()
+    @State private var screenWidth: CGFloat = 0
+    /// The room at the end of a list for its last row to scroll clear of the floating shortcut, which grows with the
+    /// text size.
+    @ScaledMetric(relativeTo: .subheadline) private var floatingShortcutRoom: CGFloat = 64
 
-    /// A Mac window has no size class: it lays out as a regular width, like an iPad, once wider than 700 points.
+    private var loaded: ReadingPlanUiStateLoaded? {
+        state as? ReadingPlanUiStateLoaded
+    }
+
+    /// An iPhone on its side: too short to stack the overview over the weeks, whatever its width class.
+    private var isShort: Bool {
+        #if os(iOS)
+        verticalSizeClass == .compact
+        #else
+        false
+        #endif
+    }
+
+    /// The overview beside the weeks. A Mac window has no size class: it lays out as a regular width, like an iPad,
+    /// once wider than 700 points.
     private var isSplit: Bool {
         #if os(iOS)
-        horizontalSizeClass == .regular
+        horizontalSizeClass == .regular || isShort
         #else
         isWideWindow
         #endif
     }
 
-    var body: some View {
-        if let state {
-            ScrollViewReader { proxy in
-                lists(state: state)
-                    #if os(macOS)
-                    .readsRegularWidth($isWideWindow)
-                    #endif
-                    .onChange(of: state.scrollToWeekNumber, initial: true) { _, weekNumber in
-                        scrollToWeek(weekNumber, state: state, proxy: proxy)
-                    }
-                    .onChange(of: activeRow(state), initial: true) { _, activeRow in
-                        rowVisibility.update(activeRow: activeRow)
-                    }
-                    .onChange(of: rowVisibility.isActiveRowVisible) { _, isVisible in
-                        if isVisible != state.isActiveRowVisible {
-                            onEvent(ReadingPlanUiEventOnActiveRowVisibilityChange(isActiveRowVisible: isVisible))
-                        }
-                    }
-            }
-            .toolbar { toolbarContent(state: state) }
-        } else {
-            ProgressView()
-        }
+    /// An iPhone names the tab in its tab bar, so the navigation bar holds the plan order where a title would be. An
+    /// iPad's bar holds the tabs themselves and a Mac's toolbar the window's title, so there the order opens the
+    /// overview.
+    private var showsOrderInBar: Bool {
+        #if os(iOS)
+        !isSplit || isShort
+        #else
+        false
+        #endif
     }
 
-    @ViewBuilder
-    private func lists(state: any ReadingPlanUiState) -> some View {
-        if isSplit {
-            HStack(spacing: 0) {
-                List { overviewSections(state: state) }
-                    .frame(maxWidth: overviewMaxWidth)
-                List { weekSections(state: state) }
-            }
-            .groupedList()
-        } else {
-            List {
-                overviewSections(state: state)
-                weekSections(state: state)
-            }
-            .groupedList()
+    /// The shortcut to the active day is a bar button where the bar has room for it, and floats above the tab bar on
+    /// an iPhone.
+    private var showsShortcutInBar: Bool {
+        #if os(iOS)
+        isSplit && !isShort
+        #else
+        true
+        #endif
+    }
+
+    /// The two orders don't fit as segments beside the bar's button on the narrowest screens (an iPhone with Display
+    /// Zoom), where they become a menu, as the picker does in the list when its segments don't fit.
+    private var isBarTooNarrowForSegments: Bool {
+        screenWidth > 0 && screenWidth < 360
+    }
+
+    private var floatingShortcutMode: PlanModeKind? {
+        guard !showsShortcutInBar, let loaded, !loaded.isActiveRowVisible else { return nil }
+        let mode = PlanModeKind(loaded.planStatus.mode)
+        // A finished plan has no active day to go to.
+        return strings.shortcutTitle(mode) == nil ? nil : mode
+    }
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            lists
+                #if os(macOS)
+                .readsRegularWidth($isWideWindow)
+                #endif
+                .onChange(of: state?.scrollToWeekNumber ?? 0, initial: true) { _, weekNumber in
+                    scrollToWeek(weekNumber, proxy: proxy)
+                }
+                .onChange(of: activeRow, initial: true) { _, activeRow in
+                    rowVisibility.update(activeRow: activeRow)
+                }
+                .onChange(of: rowVisibility.isActiveRowVisible) { _, isVisible in
+                    if let state, isVisible != state.isActiveRowVisible {
+                        onEvent(ReadingPlanUiEventOnActiveRowVisibilityChange(isActiveRowVisible: isVisible))
+                    }
+                }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { screenWidth = $0 }
+        .toolbar { toolbarContent }
+        #if os(iOS)
+        // Why: removing the title also removes a principal item, which stands in the title's place.
+        .toolbar(removing: showsOrderInBar ? nil : .title)
+        #endif
+    }
+
+    private var lists: some View {
+        Group {
+            if isSplit {
+                HStack(spacing: 0) {
+                    List { overviewSections }
+                        .frame(maxWidth: overviewMaxWidth)
+                    List { weekSections }
+                        .withFloatingShortcut(room: floatingShortcutMode == nil ? 0 : floatingShortcutRoom) {
+                            floatingShortcut
+                        }
+                }
+            } else {
+                List {
+                    overviewSections
+                    weekSections
+                }
+                .withFloatingShortcut(room: floatingShortcutMode == nil ? 0 : floatingShortcutRoom) {
+                    floatingShortcut
+                }
+            }
+        }
+        .groupedList()
+        .compactListSections(isShort)
+        .animation(.snappy, value: floatingShortcutMode)
     }
 
     // MARK: Overview
 
     @ViewBuilder
-    private func overviewSections(state: any ReadingPlanUiState) -> some View {
-        Section {
-            planOrderPicker(state: state)
-        }
-        if let loaded = state as? ReadingPlanUiStateLoaded {
+    private var overviewSections: some View {
+        let layout = ReadingPlanRowVisibility.Layout(isSplit: isSplit)
+        if !showsOrderInBar, let state {
             Section {
-                ReadingPlanHeroCard(status: loaded.planStatus, strings: strings, onEvent: onEvent)
-                    .onAppear { rowVisibility.setRowVisible(ReadingPlanRowVisibility.heroRowID, true) }
-                    .onDisappear { rowVisibility.setRowVisible(ReadingPlanRowVisibility.heroRowID, false) }
+                planOrderPicker(state: state)
+                    .adaptiveSegmentedPickerStyle()
             }
-            .listRowBackground(Color.accentColor.opacity(0.12))
-            Section(strings.text("progress_title")) {
-                ReadingPlanProgressRow(state: loaded, strings: strings)
+        }
+        if let loaded {
+            Section {
+                ReadingPlanHeroCard(status: loaded.planStatus, strings: strings, isCompact: isShort, onEvent: onEvent)
+                    .onAppear { rowVisibility.setRowVisible(ReadingPlanRowVisibility.heroRowID, true, layout: layout) }
+                    .onDisappear { rowVisibility.setRowVisible(ReadingPlanRowVisibility.heroRowID, false, layout: layout) }
+                    .cardListRow()
+            }
+            if isShort {
+                Section {
+                    ReadingPlanProgressRow(state: loaded, strings: strings, isCompact: true)
+                        .cardListRow()
+                }
+            } else {
+                Section(strings.text("progress_title")) {
+                    ReadingPlanProgressRow(state: loaded, strings: strings, isCompact: false)
+                        .cardListRow()
+                }
             }
         } else {
-            Section {
-                ProgressView()
-                    .frame(maxWidth: .infinity)
-            }
+            ReadingPlanOverviewSkeleton(label: strings.text("loading"), isCompact: isShort)
         }
     }
 
@@ -145,14 +215,14 @@ private struct ReadingPlanContent: View {
                     .tag(plan)
             }
         }
-        .adaptiveSegmentedPickerStyle()
     }
 
     // MARK: Weeks
 
     @ViewBuilder
-    private func weekSections(state: any ReadingPlanUiState) -> some View {
-        if let loaded = state as? ReadingPlanUiStateLoaded {
+    private var weekSections: some View {
+        if let loaded {
+            let layout = ReadingPlanRowVisibility.Layout(isSplit: isSplit)
             let isBehind = PlanModeKind(loaded.planStatus.mode) == .behind
             ForEach(ReadingPlanWeekSection.build(from: loaded)) { section in
                 Section(strings.sectionTitle(section.group, isBehind: isBehind)) {
@@ -169,7 +239,7 @@ private struct ReadingPlanContent: View {
                                     weekNumber: week.weekPlan.number,
                                     row: row
                                 )
-                                rowVisibility.setRowVisible(rowID, isVisible)
+                                rowVisibility.setRowVisible(rowID, isVisible, layout: layout)
                             }
                         )
                     }
@@ -178,6 +248,8 @@ private struct ReadingPlanContent: View {
                     }
                 }
             }
+        } else {
+            ReadingPlanWeeksSkeleton()
         }
     }
 
@@ -208,17 +280,32 @@ private struct ReadingPlanContent: View {
     // MARK: Toolbar
 
     @ToolbarContentBuilder
-    private func toolbarContent(state: any ReadingPlanUiState) -> some ToolbarContent {
-        ToolbarItemGroup(placement: .trailingBar) {
-            if let loaded = state as? ReadingPlanUiStateLoaded, !loaded.isActiveRowVisible {
-                activeDayShortcut(mode: PlanModeKind(loaded.planStatus.mode))
-            }
-            Menu {
-                ForEach(OverflowOption.entries, id: \.self) { option in
-                    overflowButton(option: option)
+    private var toolbarContent: some ToolbarContent {
+        if showsOrderInBar, let state {
+            ToolbarItem(placement: .principal) {
+                // Why: `ViewThatFits` finds no fitting option in a bar, which offers its items no size, and draws
+                // nothing, so the screen's own width picks the style. The bar doesn't grow with Dynamic Type.
+                if isBarTooNarrowForSegments {
+                    planOrderPicker(state: state)
+                        .pickerStyle(.menu)
+                } else {
+                    planOrderPicker(state: state)
+                        .pickerStyle(.segmented)
                 }
-            } label: {
-                Label(strings.text("more_options"), systemImage: "ellipsis.circle")
+            }
+        }
+        if state != nil {
+            ToolbarItemGroup(placement: .trailingBar) {
+                if showsShortcutInBar, let loaded, !loaded.isActiveRowVisible {
+                    activeDayShortcut(mode: PlanModeKind(loaded.planStatus.mode))
+                }
+                Menu {
+                    ForEach(OverflowOption.entries, id: \.self) { option in
+                        overflowButton(option: option)
+                    }
+                } label: {
+                    Label(strings.text("more_options"), systemImage: BarSymbol.more)
+                }
             }
         }
     }
@@ -231,6 +318,20 @@ private struct ReadingPlanContent: View {
             } label: {
                 Label(title, systemImage: strings.shortcutSymbol(mode))
             }
+        }
+    }
+
+    /// The shortcut as a glass control above the tab bar, where the thumb reaches it and the bar keeps the plan order.
+    @ViewBuilder
+    private var floatingShortcut: some View {
+        if let mode = floatingShortcutMode {
+            AboveRootBottomOverlay {
+                activeDayShortcut(mode: mode)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.tint)
+                    .floatingGlassButtonStyle()
+            }
+            .transition(.opacity.combined(with: .move(edge: .bottom)))
         }
     }
 
@@ -247,17 +348,17 @@ private struct ReadingPlanContent: View {
 
     // MARK: Scrolling
 
-    private func activeRow(_ state: any ReadingPlanUiState) -> ReadingPlanRowVisibility.ActiveRow {
-        let loaded = state as? ReadingPlanUiStateLoaded
-        return ReadingPlanRowVisibility.ActiveRow(
+    private var activeRow: ReadingPlanRowVisibility.ActiveRow {
+        ReadingPlanRowVisibility.ActiveRow(
             isLoaded: loaded != nil,
             activeWeekNumber: loaded?.planStatus.nextDay?.weekNumber,
-            countsHero: !isSplit
+            countsHero: !isSplit,
+            layout: ReadingPlanRowVisibility.Layout(isSplit: isSplit)
         )
     }
 
-    private func scrollToWeek(_ weekNumber: Int32, state: any ReadingPlanUiState, proxy: ScrollViewProxy) {
-        guard weekNumber > 0, state is ReadingPlanUiStateLoaded else { return }
+    private func scrollToWeek(_ weekNumber: Int32, proxy: ScrollViewProxy) {
+        guard weekNumber > 0, let state, loaded != nil else { return }
         // The first load's automatic scroll keeps today's reading in view when it shares the list with the weeks.
         let scrolls = !(state.scrollToWeekIsAutomatic && !isSplit)
         // Next turn of the main queue, so the list has the week the same state just expanded.
@@ -269,6 +370,28 @@ private struct ReadingPlanContent: View {
             }
             onEvent(ReadingPlanUiEventOnScrollToWeekCompleted.shared)
         }
+    }
+}
+
+private extension View {
+    /// Floats the shortcut over the end of the list it scrolls, with `room` for the last row to scroll clear of it.
+    func withFloatingShortcut(room: CGFloat, @ViewBuilder _ shortcut: () -> some View) -> some View {
+        let shortcut = shortcut()
+        return contentMargins(.bottom, room, for: .scrollContent)
+            .overlay(alignment: .bottom) { shortcut }
+    }
+}
+
+/// Keeps a floating control above the root's snackbar and background study card. It reads their room itself, so a
+/// change of it redraws only the control, not the lists and their week sections around it.
+private struct AboveRootBottomOverlay<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        let height = RootBottomOverlay.shared.height
+        content
+            .padding(.bottom, 8 + height)
+            .animation(.snappy, value: height)
     }
 }
 

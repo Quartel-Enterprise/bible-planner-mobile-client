@@ -422,6 +422,8 @@ final class NativeRootController: PlatformViewController {
 
         // The card goes where the shared one does (`DayStudyBackgroundCardLayout`): bottom trailing on wide windows,
         // across the width on narrow ones, above the tab bar or the screen's bottom bar on both.
+        var coveredAboveBar: CGFloat = 0
+        defer { RootBottomOverlay.shared.report(height: coveredAboveBar) }
         let cardView: PlatformView = overlays.card.viewController.view
         let cardHost = overlays.cardHost
         cardView.isHidden = !cardHost.isHosted
@@ -450,6 +452,7 @@ final class NativeRootController: PlatformViewController {
                 )
             }
             cardView.frame = frame
+            coveredAboveBar = bounds.height - bottomInset - frame.minY
         }
 
         guard let snackbarView = snackbarController?.view else { return }
@@ -464,6 +467,7 @@ final class NativeRootController: PlatformViewController {
                 width: width,
                 height: height
             )
+            coveredAboveBar = max(coveredAboveBar, margin + height)
         }
     }
 

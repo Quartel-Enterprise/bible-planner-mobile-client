@@ -302,6 +302,34 @@ and accessibility settings.
 - The Bible download Live Activity draws on its own dark surface in every appearance, so it uses the accent's dark
   value as a literal rather than `AccentColor`.
 
+### Liquid Glass and bars in SwiftUI
+
+The screens follow Liquid Glass by the rules iOS 27 and macOS 27 give it, on deployment targets (iOS 18, macOS 15)
+that have none of it. The material itself arrived with iOS 26 and macOS 26, which is what the availability checks
+name:
+
+- Glass is the system's, on navigation and controls only: the bars, the tab bar, menus, alerts and half-height
+  sheets draw it by themselves. Content (cards, rows, the reader) never sits on glass, and nothing depends on seeing
+  through it, since the user can turn its transparency down.
+- A screen never checks the system version. `LiquidGlass.swift` names each role and draws the glass where it exists
+  and the earlier material elsewhere: `floatingGlassButtonStyle()` for a control that floats over the content (the
+  reading plan's shortcut to the active day, above the tab bar on an iPhone) and `BarSymbol.more` for the overflow
+  menu's symbol in a bar. A new glass API goes there, behind `#available`, with its fallback. The root draws its
+  snackbar and the background study card over the tabs, in the same place, so it reports the room they take
+  (`RootBottomOverlay`) and a floating control sits above it.
+- One accent per screen: only the main action is `.borderedProminent`, and it stays in the content, never inside a
+  glass bar. The buttons around it are `.bordered` or `.borderless`.
+- A root tab has no large title, since the tab bar names it: `SwiftUITabScreen(usesLargeTitle: false)`. The Plans
+  tab is the first drawn this way; Books and Profile follow as each is redrawn, with `BarSymbol.more`. An iPhone's
+  bar then holds the screen's main control as the `.principal` item (the plan order). Two things to know about that
+  item: `ViewThatFits` draws nothing in a bar, which offers its items no size, and `toolbar(removing: .title)`
+  removes the principal item too, so it is only for a bar that shows neither.
+- An iPhone on its side (`verticalSizeClass == .compact`) lays out in two columns, whatever its width class, with
+  the compact version of a tall card.
+- Loading is a skeleton of the content's shape (`SkeletonBlock`), not a spinner in an empty screen. It pulses
+  unless Reduce Motion is on, and the screen labels it once for VoiceOver. `.redacted(reason: .placeholder)` stays
+  for a value that loads inside content already on screen, such as the study badge.
+
 ### The SwiftUI root
 
 `ContentView` picks the root that draws the app on iOS (`AppRootKind`): the SwiftUI root (`NativeRootView`, the
