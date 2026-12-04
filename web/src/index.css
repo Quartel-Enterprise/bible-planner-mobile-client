@@ -9,9 +9,10 @@
  * system), and <html data-contrast> the medium or high contrast level, standard without it; see src/app/appearance.ts.
  *
  * Why: zinc has no contrast levels, so medium and high keep its surfaces and take the tokens that carry contrast from
- * that Material scheme at the same level (contrast 0.5 and 1.0): primary and ring from primary, secondary and accent
- * from secondaryContainer, muted-foreground from onSurfaceVariant, border and input from outlineVariant, destructive
- * from error, and the foregrounds from onSurface where it is stronger than zinc's (all but light medium).
+ * that Material scheme at the same level (contrast 0.5 and 1.0): primary and ring from primary, muted-foreground from
+ * onSurfaceVariant, border and input from outlineVariant, destructive from error, and the foregrounds from onSurface
+ * where it is stronger than zinc's (all but light medium). secondary and accent stay zinc: they are painted under text
+ * that keeps its own color, which a tinted container would dim.
  */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
@@ -42,11 +43,7 @@
 :root[data-contrast='medium'] {
   --primary: #002895;
   --primary-foreground: #ffffff;
-  --secondary: #5d6aa4;
-  --secondary-foreground: #ffffff;
   --muted-foreground: #333543;
-  --accent: #5d6aa4;
-  --accent-foreground: #ffffff;
   --destructive: #740006;
   --border: #6a6c7c;
   --input: #6a6c7c;
@@ -59,11 +56,7 @@
   --popover-foreground: #000000;
   --primary: #00207d;
   --primary-foreground: #ffffff;
-  --secondary: #39457e;
-  --secondary-foreground: #ffffff;
   --muted-foreground: #000000;
-  --accent: #39457e;
-  --accent-foreground: #ffffff;
   --destructive: #600004;
   --border: #464857;
   --input: #464857;
@@ -99,11 +92,7 @@
   --popover-foreground: #ffffff;
   --primary: #d5daff;
   --primary-foreground: #001b6e;
-  --secondary: #818dcb;
-  --secondary-foreground: #000000;
   --muted-foreground: #dadbed;
-  --accent: #818dcb;
-  --accent-foreground: #000000;
   --destructive: #ffd2cc;
   --border: #8e8fa0;
   --input: #8e8fa0;
@@ -116,11 +105,7 @@
   --popover-foreground: #ffffff;
   --primary: #efefff;
   --primary-foreground: #000000;
-  --secondary: #b3bfff;
-  --secondary-foreground: #00062e;
   --muted-foreground: #ffffff;
-  --accent: #b3bfff;
-  --accent-foreground: #00062e;
   --destructive: #ffece9;
   --border: #c0c1d3;
   --input: #c0c1d3;
