@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // The release notes of the app, from the fragments the pull requests leave in release-notes/unreleased/ to what a
 // release publishes: the version's entry of the three JSON files the apps bundle, which the stores' "What's New"
-// (fastlane/Fastfile) and the GitHub release (scripts/github_release_notes.py) are read from. docs/release-notes.md
-// says what a fragment takes and how a release reads them.
+// (fastlane/Fastfile) and the GitHub release (scripts/github_release_notes.py) are read from, and the version's files
+// of the site, whose feed the apps read. docs/release-notes.md says what a fragment takes and how a release reads them.
 //
 //   node scripts/release/release-notes.mjs check
 //       Fails on a fragment of the working tree that a release couldn't read (CI, and before a commit).
@@ -11,6 +11,10 @@
 //   node scripts/release/release-notes.mjs collect <version> [--ref <commit>] [--remove]
 //       Folds the notes of <version> (2.16.0, 2.16.0-beta-2) into the bundled JSON files, under its X.Y.Z key.
 //       --remove also takes the fragments it read out of the working tree: the merge-back of a stable version.
+//   node scripts/release/release-notes.mjs collect <version> [--ref <commit>] --site <checkout> [--date YYYY-MM-DD]
+//       Writes the notes of a stable <version> as the site's files, release-notes/<language>/<version>.json, in a
+//       checkout of it, and leaves the bundled files alone. A version the site already has is left as it is.
+//       --date is the day the version was released, today when left out.
 //
 // --ref reads the fragments and the version from a commit instead of the working tree, fetching it when the checkout
 // doesn't have it: every job of a release folds the commit its plan read, wherever main is by then.
@@ -18,8 +22,8 @@
 // Plain Node, no dependencies: the release workflow and the check run it as it is.
 
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
@@ -39,6 +43,8 @@ export const VERSION_FILE = "version.xcconfig";
  * (PlatformReleaseNotesMapper). The Mac app's is "desktop", its name from before the notes had fragments.
  */
 export const BUCKETS = { all: "common", android: "android", ios: "ios", mac: "desktop", web: "web" };
+/** The folder of the site's repository with its release notes, one folder per language and one file per version. */
+export const SITE_DIR = "release-notes";
 
 const VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-beta-([1-9]\d*))?$/;
 const STABLE = /^\d+\.\d+\.\d+$/;
@@ -180,6 +186,14 @@ export function withNotes(bundled, version, notes) {
 }
 
 /**
+ * A version's file of the site in one language: the day it was released and its notes, each with the platforms it is
+ * for as the fragment names them. The site builds its feed from these files.
+ */
+export function siteFile(notes, lang, date) {
+  return { date, notes: notes.map((note) => ({ text: note.text[lang], platforms: note.platforms })) };
+}
+
+/**
  * What is left of a fragment once a stable version told `told`, the notes it had in that version's commit: the notes
  * a later pull request added, or null with none. A note was told when its English text is one of the told ones, or
  * when it stands where a told note stood whose text is gone: that note reworded since, which is not a new one to tell.
@@ -267,11 +281,45 @@ function writeBundled(version, notes) {
   for (const lang of LANGS) writeFileSync(bundledFile(lang), `${JSON.stringify(folded[lang], null, 2)}\n`);
 }
 
+const siteVersionFile = (site, lang, version) => join(site, SITE_DIR, lang, `${version}.json`);
+
 /**
- * Where a version's notes go. The files the apps bundle, for now: the feed the site publishes is one more writer of
- * the same (version, notes), added here.
+ * Refuses a folder that isn't the site's checkout, and a site with release notes in a language the fragments don't
+ * have: the site would refuse a version without it, so the language goes in LANGS and in the fragments first.
  */
-const WRITERS = [writeBundled];
+function checkSite(site) {
+  const dir = join(site, SITE_DIR);
+  if (!existsSync(dir)) fail(dir, "the folder is missing: not a checkout of the site, or one from before it had release notes");
+  const langs = readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isDirectory() && !entry.name.startsWith("."));
+  const unknown = langs.find((entry) => !LANGS.includes(entry.name));
+  if (unknown !== undefined) fail(join(dir, unknown.name), `the site has release notes in ${unknown.name} and the fragments don't: add it to LANGS and to the fragments`);
+}
+
+/**
+ * Writes a version's notes as the site's files, one per language, and says what it did. A version the site already
+ * has in any language, sent by an earlier run or written there by hand, is left as it is; a version with no note
+ * gets no file.
+ */
+function writeSite(site, version, date, notes) {
+  checkSite(site);
+  if (LANGS.some((lang) => existsSync(siteVersionFile(site, lang, version)))) return "the site already has the version, left as it is";
+  if (notes.length === 0) return "nothing to write";
+  for (const lang of LANGS) {
+    const file = siteVersionFile(site, lang, version);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, `${JSON.stringify(siteFile(notes, lang, date), null, 2)}\n`);
+  }
+  return `written to ${join(site, SITE_DIR)}/`;
+}
+
+/** Whether a YYYY-MM-DD is a day of the calendar: February 31 parses, as March 3. */
+const isDay = (date) => {
+  const time = Date.parse(`${date}T00:00:00Z`);
+  return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === date;
+};
+
+/** Today where the app is released from, so a version released in the evening isn't dated the day after. */
+const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
 
 /**
  * Takes out of the working tree the fragments a stable version told, the ones its commit had. One a later pull
@@ -314,12 +362,29 @@ function check() {
   return fragmentsOf(from).length;
 }
 
-function collect(version, { ref, remove = false }) {
+/**
+ * A stable version's notes, sent to the site and nowhere else: the release's last job runs it once the stores have
+ * the version, and it must leave its checkout's bundled files as they are.
+ */
+function collectForSite(version, { ref, site, date = today() }) {
+  if (isBeta(version)) throw new NotesError(`${version}: the site takes stable versions only, and a beta's notes are its version's`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !isDay(date)) throw new NotesError(`${date}: a date is YYYY-MM-DD`);
+  const fragments = fragmentsOf(source(ref));
+  const notes = selectNotes(fragments, true);
+  console.log(`${version}: ${notes.length} note(s) from ${fragments.length} fragment(s), ${writeSite(site, version, date, notes)}`);
+}
+
+function collect(version, { ref, remove = false, site, date }) {
   versionKey(version);
   if (remove && isBeta(version)) throw new NotesError("--remove is for a stable version: the fragments stay through the betas");
+  if (site !== undefined) {
+    if (remove) throw new NotesError("--remove is the merge-back's, which folds the bundled files: not with --site");
+    return collectForSite(version, { ref, site, date });
+  }
+  if (date !== undefined) throw new NotesError("--date is the site's: the bundled files have no date");
   const fragments = fragmentsOf(source(ref));
   const notes = selectNotes(fragments, !isBeta(version));
-  for (const write of WRITERS) write(version, notes);
+  writeBundled(version, notes);
   const removed = remove ? removeTold(fragments) : 0;
   const where = notes.length > 0 ? `, folded into ${BUNDLED_DIR}/ under ${entryKey(version)}` : "";
   console.log(`${version}: ${notes.length} note(s) from ${fragments.length} fragment(s)${where}${remove ? `, ${removed} fragment(s) removed` : ""}`);
@@ -343,7 +408,8 @@ function options(args, positional, takes = {}) {
 const REF = { ref: { type: "string" } };
 
 function main([command, ...args]) {
-  // The paths are the repository's, wherever the script is run from.
+  // The paths are the repository's, wherever the script is run from; --site is the caller's.
+  const cwd = process.cwd();
   process.chdir(join(dirname(fileURLToPath(import.meta.url)), "..", ".."));
   if (command === "check") {
     options(args, 0);
@@ -352,11 +418,11 @@ function main([command, ...args]) {
     const [, { ref }] = options(args, 0, REF);
     console.log(nextVersion(ref));
   } else if (command === "collect") {
-    const [[version], found] = options(args, 1, { ...REF, remove: { type: "boolean" } });
+    const [[version], found] = options(args, 1, { ...REF, remove: { type: "boolean" }, site: { type: "string" }, date: { type: "string" } });
     if (version === undefined) throw new NotesError("collect takes the version: 2.16.0, 2.16.0-beta-2");
-    collect(version, found);
+    collect(version, { ...found, site: found.site === undefined ? undefined : resolve(cwd, found.site) });
   } else {
-    throw new NotesError("Usage: release-notes.mjs check | next-version [--ref <commit>] | collect <version> [--ref <commit>] [--remove]");
+    throw new NotesError("Usage: release-notes.mjs check | next-version [--ref <commit>] | collect <version> [--ref <commit>] [--remove | --site <checkout> [--date YYYY-MM-DD]]");
   }
 }
 

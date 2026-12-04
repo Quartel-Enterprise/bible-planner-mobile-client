@@ -1,0 +1,98 @@
+name: site release notes
+
+# Sends a released stable version's notes to the site (bibleplanner.app), whose feed the apps read: one file per
+# language in its repository, merged through a pull request (docs/release-notes.md#the-site).
+#
+# The release workflow calls it as its last job, after `finalize` tagged the version, so nothing of the release
+# waits on it: a failure here leaves the stores, the tag and the merge-back as they are. Run it on its own to send
+# a version again, or one whose job failed: it sends nothing the site already has.
+#
+# Without the SITE_RELEASE_NOTES_TOKEN secret of the Production environment the job says so and ends green
+# (docs/release-process.md#the-sites-token).
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: "The stable version, X.Y.Z"
+        type: string
+        required: true
+      sha:
+        description: "The commit the release's plan read the notes from"
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "The stable version, X.Y.Z, already tagged"
+        type: string
+        required: true
+      sha:
+        description: "The commit its plan read the notes from (the merge-back pull request names it)"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  SITE_REPOSITORY: Quartel-Enterprise/bible-planner-landing-page
+
+jobs:
+  send:
+    name: Send
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Two runs for one version would push over each other's branch and race on the merge.
+    concurrency:
+      group: site-release-notes-${{ inputs.version }}
+      cancel-in-progress: false
+    # The token lives there, like every secret of a release. The environment only takes runs of main.
+    environment: Production
+    steps:
+      # main, not the version's commit: the script that sends is today's, also for a version of before it. The
+      # whole history, for the version's tag and the commit its notes are read from.
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      # A missing token ends the job here, green, with a notice. An expired one fails it, naming the secret: the
+      # checkout below would only say that the authentication failed. The site is public, and GitHub still refuses
+      # a token that isn't valid.
+      - name: Check the site's token
+        id: token
+        env:
+          SITE_RELEASE_NOTES_TOKEN: ${{ secrets.SITE_RELEASE_NOTES_TOKEN }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [ -z "$SITE_RELEASE_NOTES_TOKEN" ]; then
+            echo "::notice title=Release notes not sent to the site::The Production environment has no SITE_RELEASE_NOTES_TOKEN secret, so the notes of $VERSION were not sent to $SITE_REPOSITORY. Create it (docs/release-process.md#the-sites-token), then run this job again."
+            exit 0
+          fi
+          if ! GH_TOKEN="$SITE_RELEASE_NOTES_TOKEN" gh api "repos/$SITE_REPOSITORY" --silent; then
+            echo "::error::GitHub refused the SITE_RELEASE_NOTES_TOKEN secret: it expired or was revoked. See docs/release-process.md#the-sites-token."
+            exit 1
+          fi
+          echo "send=true" >> "$GITHUB_OUTPUT"
+
+      # With the token, so the push and the pull request below are made with it: GITHUB_TOKEN can't write to
+      # another repository.
+      - name: Checkout the site
+        if: ${{ steps.token.outputs.send == 'true' }}
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.SITE_REPOSITORY }}
+          token: ${{ secrets.SITE_RELEASE_NOTES_TOKEN }}
+          path: site
+          fetch-depth: 1
+
+      # A version the site already has, as one written there by hand, is left as it is: the script finds it and
+      # sends nothing.
+      - name: Send the notes to the site
+        if: ${{ steps.token.outputs.send == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.SITE_RELEASE_NOTES_TOKEN }}
+          VERSION: ${{ inputs.version }}
+          SHA: ${{ inputs.sha }}
+        run: ./scripts/release/send-release-notes-to-site.sh "$VERSION" "$SHA" site
