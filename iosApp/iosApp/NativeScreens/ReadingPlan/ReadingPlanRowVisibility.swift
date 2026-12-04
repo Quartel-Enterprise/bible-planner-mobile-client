@@ -12,14 +12,28 @@ final class ReadingPlanRowVisibility: ObservableObject {
         var activeWeekNumber: Int32?
         /// Split, the hero sits in its own list that never scrolls away, so only the weeks list decides.
         var countsHero: Bool
+        /// The layout whose rows count: see `layout(isSplit:)`.
+        var layout: String
     }
 
     static let heroRowID = "hero"
 
     @Published private(set) var isActiveRowVisible = true
 
-    private var visibleRowIDs: Set<String> = []
-    private var activeRow = ActiveRow(isLoaded: false, activeWeekNumber: nil, countsHero: true)
+    /// The rows on screen, by the layout that drew them.
+    private var visibleRowIDsByLayout: [String: Set<String>] = [:]
+    private var activeRow = ActiveRow(
+        isLoaded: false,
+        activeWeekNumber: nil,
+        countsHero: true,
+        layout: ReadingPlanRowVisibility.layout(isSplit: false)
+    )
+
+    /// One name per arrangement of the lists. Turning an iPhone swaps one list for two with the same rows, and the
+    /// new rows may appear before the old ones disappear: kept apart, an old row leaving can't remove a new one.
+    static func layout(isSplit: Bool) -> String {
+        isSplit ? "split" : "single"
+    }
 
     /// The id of a week's label or one of its days. The section is part of it, so a week moving to another section
     /// appears there under a new id before its old copy disappears, instead of the old copy removing it.
@@ -27,11 +41,11 @@ final class ReadingPlanRowVisibility: ObservableObject {
         "\(section)|week_\(weekNumber)|\(row)"
     }
 
-    func setRowVisible(_ rowID: String, _ isVisible: Bool) {
+    func setRowVisible(_ rowID: String, _ isVisible: Bool, layout: String) {
         if isVisible {
-            visibleRowIDs.insert(rowID)
+            visibleRowIDsByLayout[layout, default: []].insert(rowID)
         } else {
-            visibleRowIDs.remove(rowID)
+            visibleRowIDsByLayout[layout]?.remove(rowID)
         }
         publish()
     }
@@ -50,6 +64,7 @@ final class ReadingPlanRowVisibility: ObservableObject {
 
     private func computeIsActiveRowVisible() -> Bool {
         guard activeRow.isLoaded else { return true }
+        let visibleRowIDs = visibleRowIDsByLayout[activeRow.layout] ?? []
         if activeRow.countsHero, visibleRowIDs.contains(Self.heroRowID) { return true }
         guard let activeWeekNumber = activeRow.activeWeekNumber else { return false }
         let weekComponent = "week_\(activeWeekNumber)"

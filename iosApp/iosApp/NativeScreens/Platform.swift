@@ -134,6 +134,40 @@ extension View {
         #endif
     }
 
+    /// A list row that stands as a card. iOS's grouped list already draws every section as one. The Mac's inset list
+    /// draws plain rows, so there the row gets the fill a Mac panel uses, for content that is a summary and not a
+    /// row of a table.
+    @ViewBuilder
+    func cardListRow() -> some View {
+        #if os(iOS)
+        self
+        #else
+        padding(.horizontal, 8)
+            .padding(.vertical, 6)
+            .listRowBackground(RoundedRectangle(cornerRadius: 10).fill(.fill.quaternary))
+            .listRowSeparator(.hidden)
+        #endif
+    }
+
+    /// Closer list sections where the screen is short, as on an iPhone on its side.
+    @ViewBuilder
+    func compactListSections(_ isCompact: Bool) -> some View {
+        #if os(iOS)
+        listSectionSpacing(isCompact ? .compact : .default)
+        #else
+        self
+        #endif
+    }
+
+    @ViewBuilder
+    func navigationTitleSize(isLarge: Bool) -> some View {
+        if isLarge {
+            largeNavigationTitle()
+        } else {
+            inlineNavigationTitle()
+        }
+    }
+
     /// iOS's inset grouped list; the Mac draws its inset list, which groups its sections the same way.
     func groupedList() -> some View {
         #if os(iOS)

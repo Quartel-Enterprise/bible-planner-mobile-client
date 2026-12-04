@@ -43,6 +43,6 @@ final class ReadingPlanScreenModel {
 enum ReadingPlanScreens {
     static func readingPlan() -> any NativeScreen {
         let model = ReadingPlanScreenModel()
-        return SwiftUITabScreen(rootView: ReadingPlanView(model: model), onDispose: model.clear)
+        return SwiftUITabScreen(rootView: ReadingPlanView(model: model), usesLargeTitle: false, onDispose: model.clear)
     }
 }

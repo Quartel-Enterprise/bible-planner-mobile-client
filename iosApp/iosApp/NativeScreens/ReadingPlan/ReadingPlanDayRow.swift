@@ -91,6 +91,7 @@ struct ReadingPlanDayRow: View {
                 if day.isToday && !day.isRead {
                     chip(title: strings.text("today_badge"), color: .accentColor)
                 } else if dayPlan.isOverdue {
+                    // Late is a neutral label: only the tint marks state, and a warning color would blame the reader.
                     chip(title: strings.text("chip_overdue"), color: .secondary)
                 }
             }
@@ -107,7 +108,7 @@ struct ReadingPlanDayRow: View {
             .foregroundStyle(color)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .background(color.opacity(0.15), in: Capsule())
+            .background(.fill.tertiary, in: Capsule())
     }
 
     private var background: some View {

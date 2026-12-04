@@ -4,6 +4,7 @@
 "plan_order" = "Ordem de leitura";
 "order_chronological" = "Ordem Cronológica";
 "order_books" = "Ordem dos Livros";
+"loading" = "Carregando…";
 "more_options" = "Mais opções";
 "edit_start_day" = "Data de início do plano";
 "delete_progress" = "Deletar progresso";

@@ -1,0 +1,49 @@
+import SwiftUI
+
+// Liquid Glass arrived with iOS 26 and macOS 26, above the apps' deployment targets. Each helper here draws the
+// system's glass where it exists and the material the screens used before it elsewhere, so a screen names the role
+// (a floating control, the overflow menu's symbol) and never checks the system version itself.
+
+extension View {
+    /// A control that floats over the content, such as the reading plan's shortcut above the tab bar: a glass capsule
+    /// with its label in the tint, since glass belongs to navigation and controls and its one filled button stays in
+    /// the content. Before Liquid Glass it is a capsule of the regular material.
+    @ViewBuilder
+    func floatingGlassButtonStyle() -> some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            buttonStyle(.glass)
+                .buttonBorderShape(.capsule)
+                .controlSize(.large)
+        } else {
+            buttonStyle(MaterialCapsuleButtonStyle())
+        }
+    }
+}
+
+/// The floating control before Liquid Glass: the floating bars' material, as a capsule.
+private struct MaterialCapsuleButtonStyle: ButtonStyle {
+    private let cornerRadius: CGFloat = 24
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(.tint)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 10)
+            .frame(minHeight: cornerRadius * 2)
+            .floatingBarBackground(cornerRadius: cornerRadius)
+            .contentShape(RoundedRectangle(cornerRadius: cornerRadius))
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
+enum BarSymbol {
+    /// The overflow menu's symbol in a navigation bar or toolbar. Liquid Glass draws each bar item on its own glass
+    /// capsule, which the circled ellipsis would outline twice.
+    static var more: String {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            "ellipsis"
+        } else {
+            "ellipsis.circle"
+        }
+    }
+}

@@ -5,7 +5,13 @@ import SwiftUI
 struct ReadingPlanHeroCard: View {
     let status: PlanStatus
     let strings: ReadingPlanText
+    /// Tighter, for the short screen of an iPhone on its side.
+    let isCompact: Bool
     let onEvent: (ReadingPlanUiEvent) -> Void
+
+    private var verticalPadding: CGFloat {
+        isCompact ? 2 : 8
+    }
 
     var body: some View {
         let mode = PlanModeKind(status.mode)
@@ -47,22 +53,35 @@ struct ReadingPlanHeroCard: View {
                 Button {
                     onEvent(ReadingPlanUiEventOnDayClick(dayNumber: next.dayNumber, weekNumber: next.weekNumber))
                 } label: {
-                    Label(strings.heroPrimaryTitle(mode), systemImage: "arrow.forward")
-                        .frame(maxWidth: .infinity)
+                    primaryLabel(title: strings.heroPrimaryTitle(mode), systemImage: "arrow.forward")
                 }
                 .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
                 Button {
                     onEvent(ReadingPlanUiEventOnDayReadClick(dayNumber: next.dayNumber, weekNumber: next.weekNumber))
                 } label: {
                     Image(systemName: "checkmark")
+                        .fontWeight(.semibold)
                 }
                 .buttonStyle(.bordered)
+                .buttonBorderShape(.circle)
                 .accessibilityLabel(strings.text("mark_as_read"))
             }
             .controlSize(.large)
             .padding(.top, 6)
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, verticalPadding)
+    }
+
+    /// The card's one filled button: its title, then the symbol of where it leads.
+    private func primaryLabel(title: String, systemImage: String) -> some View {
+        HStack(spacing: 8) {
+            Text(title)
+            Image(systemName: systemImage)
+                .accessibilityHidden(true)
+        }
+        .fontWeight(.semibold)
+        .frame(maxWidth: .infinity)
     }
 
     private func behindContent(next: PlanDayRef) -> some View {
@@ -83,10 +102,10 @@ struct ReadingPlanHeroCard: View {
             Button {
                 onEvent(ReadingPlanUiEventOnResumeReadingClick(dayNumber: next.dayNumber, weekNumber: next.weekNumber))
             } label: {
-                Label(strings.heroPrimaryTitle(.behind), systemImage: "play.fill")
-                    .frame(maxWidth: .infinity)
+                primaryLabel(title: strings.heroPrimaryTitle(.behind), systemImage: "play.fill")
             }
             .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
             .controlSize(.large)
             .padding(.top, 6)
             if let today = status.todayDay {
@@ -100,7 +119,7 @@ struct ReadingPlanHeroCard: View {
                 .buttonStyle(.borderless)
             }
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, verticalPadding)
     }
 
     private var doneContent: some View {
