@@ -1195,6 +1195,7 @@ export const messages: Record<Locale, Messages> = {
     },
     bookDetails: {
       back: 'Back',
+      close: 'Close',
       favorite: 'Favorite',
       readingProgress: 'Reading Progress',
       readCount: (read, total) => `${String(read)} / ${String(total)} read`,
@@ -2309,6 +2310,7 @@ export const messages: Record<Locale, Messages> = {
     },
     bookDetails: {
       back: 'Voltar',
+      close: 'Fechar',
       favorite: 'Favorito',
       readingProgress: 'Progresso de Leitura',
       readCount: (read, total) => `${String(read)} / ${String(total)} lidos`,
@@ -3422,6 +3424,7 @@ export const messages: Record<Locale, Messages> = {
     },
     bookDetails: {
       back: 'Volver',
+      close: 'Cerrar',
       favorite: 'Favorito',
       readingProgress: 'Progreso de Lectura',
       readCount: (read, total) => `${String(read)} / ${String(total)} leídos`,
@@ -3952,6 +3955,7 @@ export interface ReaderAppearanceMessages {
 /** The book details screen, from the SwiftUI screen's BookDetails.strings. */
 export interface BookDetailsMessages {
   back: string
+  close: string
   favorite: string
   readingProgress: string
   readCount: (read: number, total: number) => string

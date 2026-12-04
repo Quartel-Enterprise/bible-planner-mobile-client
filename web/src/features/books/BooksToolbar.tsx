@@ -74,7 +74,7 @@ function BooksSearchField({ initialQuery, events }: { initialQuery: string; even
 
 /*
  * A menu button, on the secondary surface while what it opens is in effect: its icon alone, or with its name beside it
- * where the books have room (not on a phone); the name is always its accessible name.
+ * where the books have room (not on a phone, nor beside an open book); the name is always its accessible name.
  */
 function MenuButton({
   icon: Icon,

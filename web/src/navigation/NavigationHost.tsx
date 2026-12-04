@@ -49,7 +49,20 @@ function isDialogRoute(route: Route): boolean {
   return dialogKinds.has(route.kind)
 }
 
-/** The index of the screen that shows: the last entry that isn't a dialog. */
+/*
+ * The kinds drawn inside the screen below them instead of in its place: a book opens inside the main screen, beside the
+ * books on a wide window, so the navigation stays in view. Only the Books tab opens a book, so one is always right
+ * above the main screen, and its screen is laid out for that frame alone.
+ */
+const panelKinds: ReadonlySet<string> = new Set(['book_details'])
+
+/** Whether the entry at index is drawn as a panel of the main screen right below it. */
+function isPanelAt(stack: readonly Route[], index: number): boolean {
+  const route = stack[index]
+  return route !== undefined && panelKinds.has(route.kind) && stack[index - 1]?.kind === 'main'
+}
+
+/** The index of the top screen: the last entry that isn't a dialog. */
 function topScreenIndex(stack: readonly Route[]): number {
   for (let index = stack.length - 1; index >= 0; index--) {
     const route = stack[index]
@@ -58,15 +71,23 @@ function topScreenIndex(stack: readonly Route[]): number {
   return -1
 }
 
+/** The entry a screen draws inside itself: its route, and its screen, ready to place. */
+export interface ScreenPanel<R extends Route = Route> {
+  readonly route: R
+  readonly content: ReactNode
+}
+
 /** What the host gives each screen it draws. */
-export interface ScreenControls {
+export interface ScreenControls<R extends Route = Route> {
   /** Pops the shared back stack. */
   onBack: () => void
+  /** The entry above this screen that it draws inside itself, if there is one. */
+  panel?: ScreenPanel<R> | null
 }
 
 interface Props<R extends Route> {
   stack: readonly R[]
-  renderScreen: (route: R, controls: ScreenControls) => ReactNode
+  renderScreen: (route: R, controls: ScreenControls<R>) => ReactNode
   renderDialog: (route: R) => ReactNode
   /** Pops the shared back stack. */
   onBack: () => void
@@ -117,8 +138,8 @@ function useScreenRestoration(visibleId: string | undefined, stack: readonly Rou
 
 interface ScreenEntryProps<R extends Route> {
   route: R
-  controls: ScreenControls
-  renderScreen: (route: R, controls: ScreenControls) => ReactNode
+  controls: ScreenControls<R>
+  renderScreen: (route: R, controls: ScreenControls<R>) => ReactNode
 }
 
 function ScreenEntryContent<R extends Route>({ route, controls, renderScreen }: ScreenEntryProps<R>) {
@@ -142,13 +163,40 @@ const ScreenEntry = memo(
  * other platforms, so a screen comes back as it was left; only the top screen shows, with the dialogs above it. A dialog
  * entry under the top screen stays mounted too, told through useIsTopScreen that it is covered, so it closes until the
  * screen above it pops (a sheet under a screen it opened). A dialog under another dialog stays open beneath it (a theme
- * sheet under its login warning). An entry leaves (and disposes its presenter) when the stack pops it.
+ * sheet under its login warning). A panel entry (a book) is handed to the main screen below it, which draws it inside
+ * its frame and stays the screen that shows. An entry leaves (and disposes its presenter) when the stack pops it.
  */
 export function NavigationHost<R extends Route>({ stack, renderScreen, renderDialog, onBack }: Props<R>) {
-  const screenIndex = topScreenIndex(stack)
-  const visibleId = stack[screenIndex]?.id
+  const topIndex = topScreenIndex(stack)
+  const panelIndex = stack.findIndex((_, index) => isPanelAt(stack, index))
+  const panelRoute = panelIndex >= 0 ? stack[panelIndex] : undefined
+  const isPanelOnTop = panelIndex === topIndex
+  // Why: a panel on top leaves the screen it is drawn in showing, with its scroll position and focus.
+  const shownIndex = panelIndex >= 0 && isPanelOnTop ? panelIndex - 1 : topIndex
+  const visibleId = stack[shownIndex]?.id
   const { rootRef, onFocus } = useScreenRestoration(visibleId, stack)
-  const controls = useMemo<ScreenControls>(() => ({ onBack }), [onBack])
+  const controls = useMemo<ScreenControls<R>>(() => ({ onBack }), [onBack])
+  /*
+   * Why: the screen that draws the panel re-renders only when the panel changes (another book, or a screen covering
+   * it), not on every change of the stack. The panel keeps the id of its entry, so it stays the same route to the memo.
+   */
+  const panelId = panelRoute?.id
+  const hostControls = useMemo<ScreenControls<R>>(() => {
+    const route = stack.find((entry) => entry.id === panelId)
+    if (!route) return controls
+    return {
+      onBack,
+      panel: {
+        route,
+        content: (
+          <ScreenVisibilityContext key={route.id} value={isPanelOnTop}>
+            <ScreenEntry route={route} controls={controls} renderScreen={renderScreen} />
+          </ScreenVisibilityContext>
+        ),
+      },
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the entry is read by its id, which it keeps on the stack
+  }, [panelId, isPanelOnTop, controls, onBack, renderScreen])
 
   return (
     <div ref={rootRef} onFocus={onFocus}>
@@ -156,15 +204,21 @@ export function NavigationHost<R extends Route>({ stack, renderScreen, renderDia
         if (isDialogRoute(route)) {
           // Why: a dialog a pushed screen covers stays mounted, keeping its ViewModel, and closes while it is covered.
           return (
-            <ScreenVisibilityContext key={route.id} value={index > screenIndex}>
+            <ScreenVisibilityContext key={route.id} value={index > topIndex}>
               {renderDialog(route)}
             </ScreenVisibilityContext>
           )
         }
+        // Why: the screen below draws it.
+        if (index === panelIndex) return null
         return (
-          <div key={route.id} data-route-id={route.id} hidden={index !== screenIndex} tabIndex={-1} className="outline-none">
-            <ScreenVisibilityContext value={index === screenIndex}>
-              <ScreenEntry route={route} controls={controls} renderScreen={renderScreen} />
+          <div key={route.id} data-route-id={route.id} hidden={index !== shownIndex} tabIndex={-1} className="outline-none">
+            <ScreenVisibilityContext value={index === shownIndex}>
+              <ScreenEntry
+                route={route}
+                controls={index === panelIndex - 1 ? hostControls : controls}
+                renderScreen={renderScreen}
+              />
             </ScreenVisibilityContext>
           </div>
         )

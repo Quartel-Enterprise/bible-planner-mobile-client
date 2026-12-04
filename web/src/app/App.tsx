@@ -53,8 +53,8 @@ import { NavigationHost, type ScreenControls } from '@/navigation/NavigationHost
 import { UnsupportedRouteScreen } from '@/navigation/UnsupportedRouteScreen'
 import { useHistorySync } from '@/navigation/useHistorySync'
 
-function renderScreen(route: JsRoute, controls: ScreenControls) {
-  if (route.kind === 'main') return <MainScreen />
+function renderScreen(route: JsRoute, controls: ScreenControls<JsRoute>) {
+  if (route.kind === 'main') return <MainScreen panel={controls.panel ?? null} onPanelClose={controls.onBack} />
   if (route.kind === 'day' && route.day) return <DayScreen route={route.day} />
   if (route.kind === 'read' && route.read) return <ReadScreen route={route.read} />
   if (route.kind === 'release_notes') return <ReleaseNotesScreen />

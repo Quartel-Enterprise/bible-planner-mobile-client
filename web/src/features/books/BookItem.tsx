@@ -10,6 +10,8 @@ import type { Book } from './model'
 
 interface Props {
   book: Book
+  /** Whether the book is the one open beside the books. */
+  isOpen: boolean
   searchQuery: string
   onFavoriteToggle: (bookId: string) => void
   onBookClick: (bookId: string) => void
@@ -17,6 +19,10 @@ interface Props {
 
 /** The hover of a row or a card: the accent mixed into the card's own surface, which each item paints itself. */
 const hoverTint = 'hover:bg-[color-mix(in_srgb,var(--accent)_50%,var(--card))]'
+
+/** The faint primary tint of the book that is open beside the books, over the card's own surface. */
+const openTint =
+  'bg-[color-mix(in_srgb,var(--primary)_6%,var(--card))] hover:bg-[color-mix(in_srgb,var(--primary)_10%,var(--card))]'
 
 /** A book in primary, or the check of a completed one. */
 function StatusIcon({ isCompleted }: { isCompleted: boolean }) {
@@ -36,10 +42,12 @@ function BookName({
   searchQuery,
   onBookClick,
   weight,
+  isOpen,
   className,
 }: {
   id: string
   book: Book
+  isOpen: boolean
   searchQuery: string
   onBookClick: (bookId: string) => void
   /** The weight of the name: medium in a row, semibold on a card. */
@@ -51,6 +59,7 @@ function BookName({
       <button
         type="button"
         className="block w-full text-left outline-none after:absolute after:inset-0 focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50 focus-visible:after:ring-inset"
+        aria-current={isOpen ? 'true' : undefined}
         onClick={() => {
           onBookClick(book.id)
         }}
@@ -122,7 +131,7 @@ export function BookRow({ className, ...props }: Props & { className?: string })
     <li
       className={cn(
         'relative flex min-h-[52px] items-center gap-3 overflow-hidden border-x border-b bg-card px-4 py-2 text-card-foreground first:rounded-t-xl first:border-t last:rounded-b-xl',
-        hoverTint,
+        props.isOpen ? openTint : hoverTint,
         className,
       )}
     >
@@ -133,6 +142,7 @@ export function BookRow({ className, ...props }: Props & { className?: string })
           book={props.book}
           searchQuery={props.searchQuery}
           onBookClick={props.onBookClick}
+          isOpen={props.isOpen}
           weight="font-medium"
           className="truncate"
         />
@@ -150,7 +160,7 @@ export function BookCard(props: Props) {
     <li
       className={cn(
         'relative flex flex-col gap-1.5 overflow-hidden rounded-xl border bg-card p-3.5 text-card-foreground shadow-sm',
-        hoverTint,
+        props.isOpen ? openTint : hoverTint,
       )}
     >
       <div className="flex min-h-7 items-center justify-between gap-2">
@@ -164,6 +174,7 @@ export function BookCard(props: Props) {
         book={props.book}
         searchQuery={props.searchQuery}
         onBookClick={props.onBookClick}
+        isOpen={props.isOpen}
         weight="font-semibold"
         className="line-clamp-2 min-h-[2lh]"
       />

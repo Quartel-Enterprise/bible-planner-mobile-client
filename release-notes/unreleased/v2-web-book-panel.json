@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "web"
+      ],
+      "text": {
+        "en": "A book now opens without leaving the navigation: on a large screen it opens in a panel beside the books, and picking another book swaps it right there.",
+        "pt": "Agora o livro abre sem sair da navegação: em telas grandes ele abre em um painel ao lado dos livros, e escolher outro livro troca ali mesmo.",
+        "es": "Ahora el libro se abre sin salir de la navegación: en pantallas grandes se abre en un panel al lado de los libros, y elegir otro libro lo cambia ahí mismo."
+      }
+    }
+  ]
+}
