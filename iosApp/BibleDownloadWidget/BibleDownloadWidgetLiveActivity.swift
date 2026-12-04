@@ -46,14 +46,24 @@ private let accentOnDarkSurface = Color(hex: "6D88FF")
 
 // MARK: - Extensions
 
+/// The app sends the text in its own language; a state an older build left behind has none and shows English.
 @available(iOS 16.2, *)
-private extension BibleDownloadState {
-    var label: String {
-        switch self {
-        case .downloading: return "Downloading..."
+private extension BibleDownloadAttributes.ContentState {
+    var stateText: String {
+        if let stateLabel { return stateLabel }
+        switch downloadState {
+        case .downloading: return "Downloading…"
         case .paused:      return "Paused"
         case .complete:    return "Ready!"
         }
+    }
+
+    var progressText: String {
+        progressLabel ?? "\(progressStr)% Complete"
+    }
+
+    var percentText: String {
+        percentLabel ?? "\(progressStr)%"
     }
 }
 
@@ -128,7 +138,7 @@ struct LockScreenLiveActivityView: View {
                         .font(.system(size: 34, weight: .black))
                         .foregroundColor(.white)
                         .lineLimit(1)
-                    Text(context.state.downloadState.label)
+                    Text(context.state.stateText)
                         .font(.system(size: 13, weight: .medium))
                         .foregroundColor(Color(hex: "C6C6D0"))
                         .kerning(0.3)
@@ -143,7 +153,7 @@ struct LockScreenLiveActivityView: View {
 
             VStack(spacing: 8) {
                 HStack(alignment: .lastTextBaseline) {
-                    Text("\(context.state.progressStr)%")
+                    Text(context.state.percentText)
                         .font(.system(size: 28, weight: .bold))
                         .foregroundColor(accentOnDarkSurface)
                     Spacer()
@@ -199,10 +209,10 @@ struct DynamicIslandCenterView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("\(context.state.progressStr)% Complete")
+            Text(context.state.progressText)
                 .font(.system(size: 13, weight: .bold))
                 .foregroundColor(accentOnDarkSurface)
-            Text(context.state.downloadState.label.uppercased())
+            Text(context.state.stateText.uppercased())
                 .font(.system(size: 10, weight: .medium))
                 .foregroundColor(Color(hex: "C6C6D0"))
                 .kerning(1.2)
@@ -263,7 +273,7 @@ struct CompactTrailingView: View {
     let context: ActivityViewContext<BibleDownloadAttributes>
 
     var body: some View {
-        Text("\(context.state.progressStr)%")
+        Text(context.state.percentText)
             .font(.system(size: 11, weight: .bold))
             .foregroundColor(accentOnDarkSurface)
             .padding(.trailing, 4)

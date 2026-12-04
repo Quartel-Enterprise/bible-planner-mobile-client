@@ -24,3 +24,9 @@
 "delete_version_title" = "Excluir Versão da Bíblia";
 "delete_version_message" = "Tem certeza de que deseja excluir esta versão baixada?";
 "delete_version_progress" = "Excluindo…";
+"live_activity_downloading" = "Baixando…";
+"live_activity_paused" = "Pausado";
+"live_activity_complete" = "Pronto!";
+"live_activity_progress" = "%@ concluído";
+"live_activity_seconds_left" = "Cerca de %lds";
+"live_activity_minutes_left" = "Cerca de %ldmin";

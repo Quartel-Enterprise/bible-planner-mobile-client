@@ -15,6 +15,13 @@ struct BibleDownloadAttributes: ActivityAttributes {
         var downloadState: BibleDownloadState
         /// Optional label shown on lock screen, e.g. "Est. 45s left"
         var estimatedTimeLabel: String?
+        /// The state in the in-app language, e.g. "Paused". The widget can't read the app's language, so the app
+        /// sends the text; nil in a state an older build of the app left behind.
+        var stateLabel: String?
+        /// The progress in the in-app language, e.g. "67% complete"; nil as `stateLabel`.
+        var progressLabel: String?
+        /// The percentage as the in-app language writes it, e.g. "67.25%" or "67,25 %"; nil as `stateLabel`.
+        var percentLabel: String?
     }
 
     /// Stable identifier for the Bible version (e.g. "nvi")

@@ -6,7 +6,8 @@
     "ios": [
       "Fixed a problem that could rarely close the app on its own right after opening it, when the internet connection changed at that moment (for example, switching between Wi-Fi and mobile data).",
       "When you open the app without internet, screens that depend on the app's settings no longer keep loading forever.",
-      "The app now uses the logo's blue as its accent color: buttons, links, read days and chapters, completed books, favorites and switches now use that blue instead of green, orange and pink."
+      "The app now uses the logo's blue as its accent color: buttons, links, read days and chapters, completed books, favorites and switches now use that blue instead of green, orange and pink.",
+      "The Bible download progress on the Lock Screen and in the Dynamic Island now shows in the app's language instead of always in English."
     ],
     "desktop": [
       "The app now uses the logo's blue as its accent color: buttons, links, read days and chapters, completed books and favorites now use that blue instead of green, orange and pink."
