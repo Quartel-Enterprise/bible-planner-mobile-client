@@ -126,7 +126,7 @@ function BehindHero({ status, day, bookNames, events }: Props & { day: PlanDayRe
       {today && (
         <Button
           variant="link"
-          className="mt-1 h-auto min-h-9 self-start px-2 text-left whitespace-normal"
+          className="mt-1 h-auto min-h-9 self-start px-0 text-left whitespace-normal"
           onClick={() => {
             events.handleSkipToTodayClick()
           }}

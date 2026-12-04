@@ -1,6 +1,6 @@
 import { Skeleton } from '@/components/ui/skeleton'
-import { useMessages } from '@/i18n/I18nProvider'
 import { cn } from '@/lib/utils'
+import { PlanLayout } from './PlanLayout'
 
 const block = 'rounded-lg motion-reduce:animate-none'
 
@@ -25,26 +25,18 @@ export function PlanWeeksSkeleton() {
   )
 }
 
-/** What loading says to a screen reader, since the placeholders are only shapes. */
-export function PlanLoadingStatus() {
-  const strings = useMessages()
-  return (
-    <p role="status" className="sr-only">
-      {strings.loading}
-    </p>
-  )
-}
-
 /** The whole Plans tab while nothing of it is known yet, the plan order included. */
 export function ReadingPlanSkeleton() {
   return (
-    <div className="grid gap-4 lg:grid-cols-[26rem_minmax(0,1fr)] lg:items-start lg:gap-6">
-      <PlanLoadingStatus />
-      <div className="flex flex-col gap-4">
-        <Skeleton aria-hidden className={cn(block, 'h-9 w-72 max-w-full')} />
-        <PlanOverviewSkeleton />
-      </div>
-      <PlanWeeksSkeleton />
-    </div>
+    <PlanLayout
+      overview={
+        <>
+          <Skeleton aria-hidden className={cn(block, 'h-9 w-72 max-w-full')} />
+          <PlanOverviewSkeleton />
+        </>
+      }
+      weeks={<PlanWeeksSkeleton />}
+      isLoading
+    />
   )
 }

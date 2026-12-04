@@ -4,7 +4,8 @@ import { scrollBehavior } from '@/lib/utils'
 import { PlanHeroCard } from './PlanHeroCard'
 import { PlanOrderSwitch } from './PlanOrderSwitch'
 import { PlanProgressCard } from './PlanProgressCard'
-import { PlanLoadingStatus, PlanOverviewSkeleton, PlanWeeksSkeleton, ReadingPlanSkeleton } from './PlanSkeleton'
+import { PlanLayout } from './PlanLayout'
+import { PlanOverviewSkeleton, PlanWeeksSkeleton, ReadingPlanSkeleton } from './PlanSkeleton'
 import { weekElementId } from './format'
 import { WeekSections } from './WeekSections'
 import type { BookNames, ReadingPlanEvents, ReadingPlanState } from './model'
@@ -67,37 +68,41 @@ export function ReadingPlanContent({ state, bookNames, events }: Props) {
   if (!state) return <ReadingPlanSkeleton />
   const loaded = state.loaded
   return (
-    <div className="grid gap-4 lg:grid-cols-[26rem_minmax(0,1fr)] lg:items-start lg:gap-6">
-      {!loaded && <PlanLoadingStatus />}
-      <div className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-height,4rem)+1.5rem)]">
-        <div className="w-fit max-w-full">
-          <PlanOrderSwitch
-            plan={state.plan}
-            onPlanChange={(plan) => {
-              events.handlePlanClick(plan)
-            }}
+    <PlanLayout
+      isLoading={!loaded}
+      overview={
+        <>
+          <div className="w-fit max-w-full">
+            <PlanOrderSwitch
+              plan={state.plan}
+              onPlanChange={(plan) => {
+                events.handlePlanClick(plan)
+              }}
+            />
+          </div>
+          {loaded ? (
+            <>
+              <PlanHeroCard status={loaded.status} bookNames={bookNames} events={events} />
+              <PlanProgressCard loaded={loaded} bookNames={bookNames} />
+            </>
+          ) : (
+            <PlanOverviewSkeleton />
+          )}
+        </>
+      }
+      weeks={
+        loaded ? (
+          <WeekSections
+            sections={loaded.sections}
+            isBehind={loaded.status.mode === 'behind'}
+            flashTargetGlobalIndex={loaded.flashTargetGlobalIndex}
+            bookNames={bookNames}
+            events={events}
           />
-        </div>
-        {loaded ? (
-          <>
-            <PlanHeroCard status={loaded.status} bookNames={bookNames} events={events} />
-            <PlanProgressCard loaded={loaded} bookNames={bookNames} />
-          </>
         ) : (
-          <PlanOverviewSkeleton />
-        )}
-      </div>
-      {loaded ? (
-        <WeekSections
-          sections={loaded.sections}
-          isBehind={loaded.status.mode === 'behind'}
-          flashTargetGlobalIndex={loaded.flashTargetGlobalIndex}
-          bookNames={bookNames}
-          events={events}
-        />
-      ) : (
-        <PlanWeeksSkeleton />
-      )}
-    </div>
+          <PlanWeeksSkeleton />
+        )
+      }
+    />
   )
 }

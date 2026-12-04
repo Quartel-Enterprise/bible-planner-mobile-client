@@ -35,8 +35,12 @@ export function SegmentedSwitch({
         <ToggleGroupItem
           key={option.value}
           value={option.value}
-          // Why: the border, which the contrast levels strengthen, marks the selected option where the surfaces alone are faint.
-          className="h-[30px] flex-auto rounded-md border border-transparent px-2.5 text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:border-border data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm sm:px-3.5"
+          /*
+           * Why: the border, which the contrast levels strengthen, marks the selected option where the surfaces alone
+           * are faint. The labels keep the foreground in the light theme, as shadcn/ui's tabs do: muted text on the
+           * muted track falls under AA there.
+           */
+          className="h-[30px] flex-auto rounded-md border border-transparent px-2.5 hover:bg-transparent hover:text-foreground data-[state=on]:border-border data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm sm:px-3.5 dark:text-muted-foreground"
         >
           <span className="truncate">{option.label}</span>
         </ToggleGroupItem>
