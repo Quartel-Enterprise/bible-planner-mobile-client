@@ -42,8 +42,8 @@ import androidx.compose.ui.res.stringResource as androidStringResource
 import org.jetbrains.compose.resources.stringResource as sharedStringResource
 
 // Why: the same breakpoint and width cap as the shared screen's ResponsiveColumn.
-private val twoColumnsMinWidth = 600.dp
-private val contentMaxWidth = 800.dp
+internal val twoColumnsMinWidth = 600.dp
+internal val contentMaxWidth = 800.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
