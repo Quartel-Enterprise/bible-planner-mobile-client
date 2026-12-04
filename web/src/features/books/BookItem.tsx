@@ -1,6 +1,7 @@
-import { Book as BookIcon, CircleCheck, Heart } from 'lucide-react'
+import { Book as BookIcon, Heart } from 'lucide-react'
 import { useId } from 'react'
 
+import { CheckDot } from '@/components/CheckDot'
 import { Progress } from '@/components/ui/progress'
 import { useMessages } from '@/i18n/I18nProvider'
 import { cn } from '@/lib/utils'
@@ -14,9 +15,10 @@ interface Props {
   onBookClick: (bookId: string) => void
 }
 
-function StatusIcon({ isCompleted, className }: { isCompleted: boolean; className?: string }) {
-  const Icon = isCompleted ? CircleCheck : BookIcon
-  return <Icon aria-hidden className={cn('shrink-0 text-primary', className)} />
+/** A book in primary, or the check of a completed one. */
+function StatusIcon({ isCompleted }: { isCompleted: boolean }) {
+  if (isCompleted) return <CheckDot />
+  return <BookIcon aria-hidden className="size-[18px] shrink-0 text-primary" />
 }
 
 /*
@@ -30,16 +32,19 @@ function BookName({
   book,
   searchQuery,
   onBookClick,
+  weight,
   className,
 }: {
   id: string
   book: Book
   searchQuery: string
   onBookClick: (bookId: string) => void
+  /** The weight of the name: medium in a row, semibold on a card. */
+  weight: string
   className?: string
 }) {
   return (
-    <p id={id} className="font-semibold">
+    <p id={id} className={cn('text-sm leading-5', weight)}>
       <button
         type="button"
         className="block w-full text-left outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
@@ -68,8 +73,8 @@ function BookProgress({ book }: { book: Book }) {
   const strings = useMessages().books
   return (
     <div className="flex flex-col gap-1">
-      <Progress aria-hidden value={book.progress * 100} />
-      <div aria-hidden className="flex justify-between gap-2 text-xs text-muted-foreground tabular-nums">
+      <Progress aria-hidden className="h-1" value={book.progress * 100} />
+      <div aria-hidden className="flex justify-between gap-2 text-xs leading-4 text-muted-foreground tabular-nums">
         <span>{book.chapterProgressText}</span>
         <span>{book.percentageText}</span>
       </div>
@@ -97,20 +102,35 @@ function FavoriteButton({ book, nameId, onFavoriteToggle }: Props & { nameId: st
     >
       <Heart
         aria-hidden
-        className={cn('size-5', book.isFavorite ? 'fill-current text-primary' : 'text-muted-foreground')}
+        className={cn('size-[18px]', book.isFavorite ? 'fill-current text-primary' : 'text-muted-foreground')}
       />
     </button>
   )
 }
 
-/** A book in the list layout: its status, name and chapter progress, and a favorite toggle; the row opens the book. */
-export function BookRow(props: Props) {
+/**
+ * A book in the list layout: its status, name and chapter progress, and a favorite toggle; the row opens the book.
+ * className draws the row's place in its card (the first and last rows of a column round its corners).
+ */
+export function BookRow({ className, ...props }: Props & { className?: string }) {
   const nameId = useId()
   return (
-    <li className="relative flex items-center gap-3 px-4 py-3 hover:bg-accent/50">
-      <StatusIcon isCompleted={props.book.isCompleted} className="size-6" />
+    <li
+      className={cn(
+        'relative flex min-h-[52px] items-center gap-3 border-x border-b bg-card px-4 py-2 text-card-foreground shadow-sm hover:bg-accent/50',
+        className,
+      )}
+    >
+      <StatusIcon isCompleted={props.book.isCompleted} />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <BookName id={nameId} book={props.book} searchQuery={props.searchQuery} onBookClick={props.onBookClick} />
+        <BookName
+          id={nameId}
+          book={props.book}
+          searchQuery={props.searchQuery}
+          onBookClick={props.onBookClick}
+          weight="font-medium"
+          className="truncate"
+        />
         <BookProgress book={props.book} />
       </div>
       <FavoriteButton {...props} nameId={nameId} />
@@ -122,16 +142,19 @@ export function BookRow(props: Props) {
 export function BookCard(props: Props) {
   const nameId = useId()
   return (
-    <li className="relative flex flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground hover:bg-accent/50">
-      <div className="flex items-start justify-between gap-2">
-        <StatusIcon isCompleted={props.book.isCompleted} className="mt-1 size-6" />
-        <FavoriteButton {...props} nameId={nameId} />
+    <li className="relative flex flex-col gap-1.5 rounded-xl border bg-card p-3.5 text-card-foreground shadow-sm hover:bg-accent/50">
+      <div className="flex min-h-7 items-center justify-between gap-2">
+        <StatusIcon isCompleted={props.book.isCompleted} />
+        <span className="-m-1.5 flex">
+          <FavoriteButton {...props} nameId={nameId} />
+        </span>
       </div>
       <BookName
         id={nameId}
         book={props.book}
         searchQuery={props.searchQuery}
         onBookClick={props.onBookClick}
+        weight="font-semibold"
         className="line-clamp-2 min-h-[2lh]"
       />
       <BookProgress book={props.book} />

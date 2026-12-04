@@ -285,6 +285,30 @@ describe('BooksContent', () => {
       expect(events.handleFavoriteToggle).not.toHaveBeenCalled()
     })
 
+    it('flows a group in two columns read one after the other, each a card of its own', () => {
+      const leviticus = aBook({ id: 'LEV', name: 'Leviticus' })
+      renderContent(aState({ groups: [aGroup({ books: [genesis, exodus, leviticus] })] }))
+
+      const list = within(screen.getByRole('region', { name: 'Pentateuch' })).getByRole('list')
+      // Why: jsdom applies no CSS, so the columns can only be read from the rows per column and the corner classes.
+      expect(list.style.getPropertyValue('--rows')).toBe('2')
+      expect(list.className).toContain('@[600px]:grid-flow-col')
+      const names = within(list)
+        .getAllByRole('listitem')
+        .map((item) => item.querySelector('p')?.textContent)
+      expect(names).toEqual(['Genesis', 'Exodus', 'Leviticus'])
+      expect(bookItem('Genesis').className).toContain('rounded-t-xl')
+      expect(bookItem('Exodus').className).toContain('@[600px]:rounded-b-xl')
+      expect(bookItem('Leviticus').className).toContain('@[600px]:rounded-t-xl')
+      expect(bookItem('Leviticus').className).toContain('rounded-b-xl')
+    })
+
+    it('keeps a group of one book in one card', () => {
+      renderContent(aState({ groups: [aGroup({ books: [genesis] })] }))
+
+      expect(bookItem('Genesis').className).not.toContain('@[600px]')
+    })
+
     it('opens a book from its card in the grid layout', () => {
       const { events } = renderContent(aState({ layout: 'grid' }))
 

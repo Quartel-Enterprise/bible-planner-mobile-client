@@ -1,6 +1,7 @@
-import { Check, ChevronDown, ChevronUp } from 'lucide-react'
+import { ChevronDown, ChevronUp } from 'lucide-react'
 import { useId } from 'react'
 
+import { CheckDot } from '@/components/CheckDot'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
@@ -34,14 +35,7 @@ function WeekItem({ week, group, flashTargetGlobalIndex, bookNames, events }: We
           }}
         >
           <CollapsibleTrigger className="flex min-h-[52px] w-full items-center gap-3 px-4 py-2 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset">
-            {group === 'completed' && (
-              <span
-                aria-hidden
-                className="flex size-[18px] shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
-              >
-                <Check className="size-3" strokeWidth={3} />
-              </span>
-            )}
+            {group === 'completed' && <CheckDot />}
             <span className="flex min-w-0 flex-1 flex-col">
               <span className={cn('text-sm leading-5', isCurrent ? 'font-semibold' : 'font-medium')}>
                 {strings.weekNumber(week.number)}

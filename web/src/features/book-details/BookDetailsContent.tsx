@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useLocale, useMessages } from '@/i18n/I18nProvider'
 import { useOnce } from '@/lib/useOnce'
 import { cn } from '@/lib/utils'
@@ -33,13 +34,15 @@ function ProgressSection({ state }: { state: BookDetailsState }) {
   )
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-2">
-      <h2 id={headingId} className="text-sm font-medium text-muted-foreground">
+      <h2 id={headingId} className="text-base leading-6 font-semibold">
         {strings.readingProgress}
       </h2>
       <Card className="gap-3 p-4">
-        <div className="flex items-baseline justify-between gap-2 tabular-nums">
-          <p className="text-lg font-semibold">{strings.readCount(state.readChaptersCount, state.totalChaptersCount)}</p>
-          <p className="text-2xl font-bold text-primary">{percentage}</p>
+        <div className="flex items-baseline justify-between gap-3 tabular-nums">
+          <p className="text-lg leading-7 font-semibold">
+            {strings.readCount(state.readChaptersCount, state.totalChaptersCount)}
+          </p>
+          <p className="text-2xl leading-8 font-bold text-primary">{percentage}</p>
         </div>
         <Progress aria-label={strings.readingProgress} value={state.progress * 100} />
       </Card>
@@ -63,19 +66,22 @@ function SynopsisSection({
   const textId = useId()
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-2">
-        <h2 id={headingId} className="text-sm font-medium text-muted-foreground">
+      <div className="flex min-h-8 items-center justify-between gap-3">
+        <h2 id={headingId} className="text-base leading-6 font-semibold">
           {strings.synopsis}
         </h2>
         {groupTitle && <Badge variant="secondary">{groupTitle}</Badge>}
       </div>
-      <Card className="items-start gap-2 p-4">
-        <p id={textId} className={cn('text-muted-foreground', !state.isSynopsisExpanded && 'line-clamp-4')}>
+      <Card className="items-start gap-1 p-4">
+        <p
+          id={textId}
+          className={cn('text-sm leading-[22px] text-muted-foreground', !state.isSynopsisExpanded && 'line-clamp-4')}
+        >
           {synopsis}
         </p>
         <Button
           variant="link"
-          className="h-auto p-0"
+          className="h-8 p-0"
           aria-expanded={state.isSynopsisExpanded}
           aria-controls={textId}
           onClick={() => {
@@ -97,7 +103,7 @@ function ChapterCell({ chapter, events }: { chapter: BookChapter; events: BookDe
       type="button"
       aria-label={`${String(chapter.number)}, ${status}`}
       className={cn(
-        'relative flex aspect-square items-center justify-center rounded-xl font-medium tabular-nums transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+        'relative flex aspect-square items-center justify-center rounded-xl text-sm font-medium tabular-nums transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
         chapter.isRead ? 'bg-primary/15 text-primary hover:bg-primary/25' : 'bg-secondary hover:bg-secondary/70',
       )}
       onClick={() => {
@@ -115,14 +121,13 @@ function ChaptersSection({ state, events }: { state: BookDetailsState; events: B
   const headingId = useId()
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-2">
-        <h2 id={headingId} className="text-sm font-medium text-muted-foreground">
+      <div className="flex min-h-8 items-center justify-between gap-3">
+        <h2 id={headingId} className="text-base leading-6 font-semibold">
           {strings.chapters}
         </h2>
         <Button
-          variant="ghost"
-          size="sm"
-          className="text-primary hover:text-primary"
+          variant="link"
+          className="h-8 px-0"
           onClick={() => {
             events.handleToggleAllChapters()
           }}
@@ -136,6 +141,22 @@ function ChaptersSection({ state, events }: { state: BookDetailsState; events: B
         ))}
       </Card>
     </section>
+  )
+}
+
+const block = 'rounded-lg motion-reduce:animate-none'
+
+/** The book while it loads: its progress, synopsis and chapters as shapes. */
+function BookDetailsSkeleton() {
+  return (
+    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6">
+      <LoadingState isVisuallyHidden />
+      <div aria-hidden className="flex flex-col gap-6">
+        <Skeleton className={cn(block, 'h-[108px]')} />
+        <Skeleton className={cn(block, 'h-[180px]')} />
+        <Skeleton className={cn(block, 'h-[240px]')} />
+      </div>
+    </div>
   )
 }
 
@@ -154,7 +175,7 @@ export function BookDetailsContent({ state, bookName, groupTitle, synopsis, even
         events.handleToggleFavorite()
       }}
     >
-      <Heart aria-hidden className={cn(state.isFavorite && 'fill-current text-primary')} />
+      <Heart aria-hidden className={cn(state.isFavorite ? 'fill-current text-primary' : 'text-muted-foreground')} />
     </Button>
   )
   return (
@@ -176,7 +197,7 @@ export function BookDetailsContent({ state, bookName, groupTitle, synopsis, even
           <ChaptersSection state={state} events={events} />
         </main>
       ) : (
-        <LoadingState />
+        <BookDetailsSkeleton />
       )}
     </>
   )
