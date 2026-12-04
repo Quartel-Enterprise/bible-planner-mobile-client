@@ -24,20 +24,20 @@ function DateColumn({ day }: { day: PlanDay }) {
   const month = formatPlanDate(day.plannedReadDate, locale, { month: 'short' })
   const year = day.shouldShowYear ? formatPlanDate(day.plannedReadDate, locale, { year: 'numeric' }) : null
   const full = formatPlanDate(day.plannedReadDate, locale, { dateStyle: 'long' })
-  let color = 'text-foreground'
-  if (day.isRead) color = 'text-muted-foreground line-through'
-  else if (day.isActive) color = 'text-primary'
   return (
-    <time dateTime={day.plannedReadDate ?? undefined} className={cn('flex w-10 shrink-0 flex-col items-center', color)}>
+    <time
+      dateTime={day.plannedReadDate ?? undefined}
+      className={cn('flex w-8 shrink-0 flex-col items-center', day.isRead && 'text-muted-foreground line-through')}
+    >
       <span className="sr-only">{full}</span>
-      <span aria-hidden className="text-base leading-tight font-semibold">
+      <span aria-hidden className="text-sm leading-[18px] font-semibold">
         {dayOfMonth}
       </span>
-      <span aria-hidden className="text-[0.6875rem] leading-tight">
+      <span aria-hidden className="text-[0.6875rem] leading-[14px]">
         {month}
       </span>
       {year && (
-        <span aria-hidden className="text-[0.6875rem] leading-tight">
+        <span aria-hidden className="text-[0.6875rem] leading-[14px]">
           {year}
         </span>
       )}
@@ -59,14 +59,14 @@ export function DayRow({ weekNumber, day, isFlashing, bookNames, events }: Props
   return (
     <li
       className={cn(
-        'flex items-center gap-3 rounded-lg px-3 py-2 transition-colors duration-700',
-        day.isActive && 'bg-primary/10',
+        'flex min-h-[52px] items-center gap-3 border-t px-4 py-2 transition-colors duration-700',
+        day.isActive && 'bg-primary/5',
         isFlashing && 'bg-primary/25 duration-150',
       )}
     >
       <Checkbox
         ref={checkboxRef}
-        className={cn('size-5', day.isAccented && !day.isRead && 'border-primary')}
+        className="size-[18px] border-muted-foreground"
         checked={day.isRead}
         aria-label={strings.dayRead(day.globalIndex)}
         aria-describedby={labelId}
@@ -76,24 +76,28 @@ export function DayRow({ weekNumber, day, isFlashing, bookNames, events }: Props
       />
       <button
         type="button"
-        className="-my-1 flex min-w-0 flex-1 items-center gap-3 rounded-md py-1 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="-my-1 flex min-w-0 flex-1 items-center gap-3 rounded-md py-1 text-left text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         onClick={() => {
           events.handleDayClick(weekNumber, day.number)
         }}
       >
         <DateColumn day={day} />
-        <span id={labelId} className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span id={labelId} className="flex min-w-0 flex-1 flex-col">
           <span className="flex flex-wrap items-center gap-1.5">
             <span className={cn('font-medium', day.isRead && 'text-muted-foreground line-through')}>
               {strings.dayNumber(day.globalIndex)}
             </span>
             {day.isToday && !day.isRead ? (
-              <Badge>{strings.todayBadge}</Badge>
+              <Badge variant="secondary">{strings.todayBadge}</Badge>
             ) : (
-              day.isOverdue && <Badge variant="outline">{strings.chipOverdue}</Badge>
+              day.isOverdue && (
+                <Badge variant="outline" className="text-muted-foreground">
+                  {strings.chipOverdue}
+                </Badge>
+              )
             )}
           </span>
-          <span className={cn('text-sm text-muted-foreground', day.isRead && 'line-through')}>
+          <span className={cn('text-[13px] leading-[18px] text-muted-foreground', day.isRead && 'line-through')}>
             {readingLabel(day.passages, bookNames)}
           </span>
         </span>

@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "web"
+      ],
+      "text": {
+        "en": "The Plans tab has a new look: today's reading, your progress and each week come in cleaner cards, with a single highlighted button and placeholders while the plan loads.",
+        "pt": "A aba Planos ficou de cara nova: a leitura de hoje, o seu progresso e cada semana vêm em cartões mais limpos, com um único botão em destaque e um esqueleto enquanto o plano carrega.",
+        "es": "La pestaña Planes tiene una nueva apariencia: la lectura de hoy, tu progreso y cada semana vienen en tarjetas más limpias, con un único botón destacado y un esqueleto mientras el plan carga."
+      }
+    }
+  ]
+}

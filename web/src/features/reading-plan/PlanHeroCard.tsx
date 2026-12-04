@@ -1,4 +1,4 @@
-import { Check, CircleCheck, History, Trophy, Zap } from 'lucide-react'
+import { Award, Check, CircleCheck, History, Zap } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -22,7 +22,7 @@ function MarkReadButton({ day, events }: { day: PlanDayRef; events: ReadingPlanE
   const { readingPlan: strings } = useMessages()
   return (
     <Button
-      className="mt-2 w-full sm:w-auto"
+      className="mt-3.5 self-start"
       onClick={() => {
         events.handleDayReadClick(day.weekNumber, day.dayNumber)
       }}
@@ -35,11 +35,19 @@ function MarkReadButton({ day, events }: { day: PlanDayRef; events: ReadingPlanE
 
 function Kicker({ icon, children }: { icon?: ReactNode; children: ReactNode }) {
   return (
-    <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-primary uppercase [&_svg]:size-4">
+    <p className="flex items-center gap-1.5 text-xs font-medium tracking-wider text-muted-foreground uppercase [&_svg]:size-3.5">
       {icon}
       {children}
     </p>
   )
+}
+
+function Passage({ children }: { children: ReactNode }) {
+  return <h2 className="mt-0.5 text-2xl leading-8 font-semibold tracking-tight">{children}</h2>
+}
+
+function Note({ children }: { children: ReactNode }) {
+  return <p className="mt-1 text-[13px] leading-[18px] text-muted-foreground">{children}</p>
 }
 
 function kickerFor(mode: string, strings: ReadingPlanMessages): { text: string; icon?: ReactNode } {
@@ -89,13 +97,13 @@ function StandardHero({ status, day, bookNames, events }: Props & { day: PlanDay
   const note = noteFor(status, strings)
   return (
     <>
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="flex items-center justify-between gap-2">
         <Kicker icon={kicker.icon}>{kicker.text}</Kicker>
-        {date && <span className="text-sm text-muted-foreground">{date}</span>}
+        {date && <span className="text-[13px] text-muted-foreground">{date}</span>}
       </div>
-      <h2 className="text-2xl font-bold">{readingLabel(day.passages, bookNames)}</h2>
-      <p className="text-sm">{dayText(status.mode, day, status.totalDays, strings)}</p>
-      {note && <p className="text-sm text-muted-foreground">{note}</p>}
+      <Passage>{readingLabel(day.passages, bookNames)}</Passage>
+      <p className="text-sm text-muted-foreground">{dayText(status.mode, day, status.totalDays, strings)}</p>
+      {note && <Note>{note}</Note>}
       <MarkReadButton day={day} events={events} />
     </>
   )
@@ -109,14 +117,16 @@ function BehindHero({ status, day, bookNames, events }: Props & { day: PlanDayRe
   return (
     <>
       <Kicker icon={<History aria-hidden />}>{strings.heroKicker.behind}</Kicker>
-      <h2 className="text-2xl font-bold">{readingLabel(day.passages, bookNames)}</h2>
-      <p className="text-sm">{date ? strings.heroBehindDay(day.globalIndex, date) : strings.dayNumber(day.globalIndex)}</p>
-      <p className="text-sm text-muted-foreground">{strings.daysBehindReassure(status.daysBehind)}</p>
+      <Passage>{readingLabel(day.passages, bookNames)}</Passage>
+      <p className="text-sm text-muted-foreground">
+        {date ? strings.heroBehindDay(day.globalIndex, date) : strings.dayNumber(day.globalIndex)}
+      </p>
+      <Note>{strings.daysBehindReassure(status.daysBehind)}</Note>
       <MarkReadButton day={day} events={events} />
       {today && (
         <Button
           variant="link"
-          className="h-auto self-start px-0 whitespace-normal"
+          className="mt-1 h-auto min-h-9 self-start px-2 text-left whitespace-normal"
           onClick={() => {
             events.handleSkipToTodayClick()
           }}
@@ -132,14 +142,17 @@ function DoneHero({ status }: { status: PlanStatus }) {
   const { readingPlan: strings } = useMessages()
   return (
     <div className="flex flex-col items-center gap-1 text-center">
-      <Trophy aria-hidden className="size-10 text-primary" />
-      <h2 className="text-xl font-bold">{strings.doneTitle}</h2>
+      <Award aria-hidden className="size-8 text-primary" />
+      <h2 className="text-[22px] leading-7 font-semibold tracking-tight">{strings.doneTitle}</h2>
       <p className="text-sm text-muted-foreground">{strings.doneSubtitle(status.totalDays)}</p>
     </div>
   )
 }
 
-/** Today's reading, or where to pick up, with the button to mark it read; a trophy once the plan is done. */
+/**
+ * Today's reading, or where to pick up, with the button to mark it read, the screen's only filled button; a medal once
+ * the plan is done.
+ */
 export function PlanHeroCard({ status, bookNames, events }: Props) {
   const day = status.nextDay
   let content: ReactNode = null
@@ -152,8 +165,8 @@ export function PlanHeroCard({ status, bookNames, events }: Props) {
   }
   if (!content) return null
   return (
-    <Card className="border-primary/30 bg-primary/10">
-      <CardContent className="flex flex-col gap-1.5">{content}</CardContent>
+    <Card className="gap-0 py-5">
+      <CardContent className="flex flex-col gap-0.5 px-5">{content}</CardContent>
     </Card>
   )
 }
