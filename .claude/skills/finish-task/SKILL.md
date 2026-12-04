@@ -79,6 +79,14 @@ current checkout back to `main` and delete `<branch>`" for in-place — then pro
 for a further confirmation; the merge check in step 3 plus the user's request to finish the task
 already authorize this.
 
+**The apps the task left open, in both modes:** before anything is removed, quit the Mac apps launched
+from the task's build, which would otherwise stay in the Dock running from a deleted folder. Run it
+from the task's checkout (the worktree in worktree mode):
+
+```bash
+(cd <task checkout> && ./scripts/close-task-apps.sh)
+```
+
 **Worktree mode:**
 
 ```bash

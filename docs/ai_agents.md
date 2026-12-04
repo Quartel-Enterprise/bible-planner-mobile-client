@@ -30,6 +30,11 @@ This document describes the architecture conventions of this project. Follow the
 To check a ViewModel, use case or repository change in the running app without a simulator, drive it
 headlessly with `scripts/agent-cli.sh` (see [docs/agent-cli.md](agent-cli.md)).
 
+Close what you open. After launching the Mac app from a build of your checkout to look at a screen, run
+`scripts/close-task-apps.sh` as soon as you have what you needed (the screenshot, the check), and again
+before you report the task done: several sessions work at once, and each copy left running stays in the
+user's Dock. The same goes for a dev server or a browser tab you started.
+
 Write code, comments, docs, commit messages and pull requests in English, even when the conversation is in
 another language. User-facing strings are the exception: they are translated in each `strings.xml`.
 
