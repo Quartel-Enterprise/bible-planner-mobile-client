@@ -7,7 +7,8 @@ import SwiftUI
 final class DeleteProgressScreenModel {
     private(set) var state: (any DeleteAllProgressUiState)? = nil
     /// From the last confirmation state, so the alert keeps its text while it leaves for the progress card.
-    private(set) var isSignedIn = false
+    /// Starts as signed in, the text that never understates what the reset reaches.
+    private(set) var isSignedIn = true
     private var confirmationAnswer = AlertAnswer()
 
     @ObservationIgnored private let connection = ViewModelConnection<DeleteAllProgressViewModel> {

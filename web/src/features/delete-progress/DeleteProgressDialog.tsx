@@ -21,7 +21,7 @@ export function DeleteProgressDialog() {
   return (
     <DeleteProgressContent
       status={status}
-      isSignedIn={isSignedIn === true}
+      isSignedIn={isSignedIn !== false}
       errorCount={errorCount}
       events={presenter}
     />

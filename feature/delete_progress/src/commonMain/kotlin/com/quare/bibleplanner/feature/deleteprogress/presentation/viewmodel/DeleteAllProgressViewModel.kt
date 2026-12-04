@@ -25,16 +25,18 @@ import kotlin.time.Duration.Companion.milliseconds
 class DeleteAllProgressViewModel internal constructor(
     private val resetAllProgress: ResetAllProgressUseCase,
     private val navigator: Navigator,
-    sessionStatus: StateFlow<SessionStatus>,
+    private val sessionStatus: StateFlow<SessionStatus>,
     trackEvent: TrackEvent,
 ) : TrackedViewModel<DeleteAllProgressUiEvent>(trackEvent) {
     private val successFeedbackDuration: Duration = 700.milliseconds
 
     /*
      * Why: only a plain signed-out session has no cloud copy. One that failed to refresh, or is still starting,
-     * pushes the reset once it recovers, so the confirmation must not say the reset stays on this device.
+     * pushes the reset once it recovers, so the confirmation must not say the reset stays on this device. Read
+     * again each time the confirmation shows, since the session may have ended while the reset ran.
      */
-    private val isSignedIn = sessionStatus.value !is SessionStatus.NotAuthenticated
+    private val isSignedIn: Boolean
+        get() = sessionStatus.value !is SessionStatus.NotAuthenticated
 
     val uiState: StateFlow<DeleteAllProgressUiState>
         field = MutableStateFlow<DeleteAllProgressUiState>(DeleteAllProgressUiState.Idle(isSignedIn))
