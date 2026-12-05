@@ -79,7 +79,7 @@ class ProfilePresenter {
 
     /*
      * Why: a snackbar of the shared screen, by key: "no_progress_to_delete", or a key per ProfileMessage
-     * ("login_requires_internet", "up_to_date"), which the web translates.
+     * ("login_requires_internet", "logout_requires_internet"), which the web translates.
      */
     fun observeMessage(onMessage: (String) -> Unit): JsWatch {
         val watch = holder.viewModel.actionWatcher.observe { action ->
