@@ -18,7 +18,7 @@ The reader taps the "Study" pill in the reader's top bar, or the "Study this cha
 |---|---|---|---|
 | `book_id` | string | `GEN` | Book of the chapter being studied (`BookId` name) |
 | `chapter_number` | int | `3` | 1-based chapter within the book |
-| `source` | string | `top_bar` | `top_bar` \| `chapter_end` (`ChapterStudyEntrySource`, lowercased) |
+| `source` | string | `top_bar` | `top_bar` \| `chapter_end` \| `tabletop_controls`, the pill under the hinge of a foldable standing like a laptop (`ChapterStudyEntrySource`, lowercased) |
 
 ## Notes
 

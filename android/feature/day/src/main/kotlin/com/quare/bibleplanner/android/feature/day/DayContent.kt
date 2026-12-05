@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.fold.foldLayoutMinWidth
 import com.quare.bibleplanner.android.designsystem.fold.rememberTabletopFold
 import com.quare.bibleplanner.android.designsystem.insets.asStable
 import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
@@ -46,7 +47,6 @@ import com.quare.bibleplanner.feature.day.presentation.model.DayUiState
 internal val narrowContentMaxWidth = 560.dp
 internal val wideReadingMaxWidth = 560.dp
 private val askAiFabClearance = 88.dp
-private val tabletopMinWindowWidth = 600.dp
 internal val daySectionGap = 16.dp
 private val dayWideSectionGap = 20.dp
 private val dayNotesGap = 4.dp // Why: the delete button beside the notes title already adds space above it.
@@ -63,7 +63,7 @@ internal fun DayContent(
     studySection: @Composable (DayUiState.Loaded) -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
-    val tabletopFold = rememberTabletopFold(minWindowWidth = tabletopMinWindowWidth)
+    val tabletopFold = rememberTabletopFold(minWindowWidth = foldLayoutMinWidth)
     val isNarrow = !isWide && tabletopFold == null
     // Why: the tabletop layout draws its own header only once loaded, so its skeleton keeps the bar's back button.
     val hasTopBar = isNarrow || (tabletopFold != null && state is DayUiState.Loading)

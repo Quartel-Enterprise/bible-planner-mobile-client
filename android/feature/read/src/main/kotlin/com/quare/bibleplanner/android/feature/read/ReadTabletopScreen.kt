@@ -2,6 +2,7 @@ package com.quare.bibleplanner.android.feature.read
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.widthIn
@@ -18,12 +20,18 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.fold.WindowFold
 import com.quare.bibleplanner.android.designsystem.insets.asStable
+import com.quare.bibleplanner.android.designsystem.layout.ReserveBottomOverlayHeightEffect
 import com.quare.bibleplanner.feature.dayreadingcomplete.presentation.DayReadingCompleteBanner
 import com.quare.bibleplanner.feature.read.presentation.listening.model.ReadListeningUiEvent
 import com.quare.bibleplanner.feature.read.presentation.listening.model.ReadListeningUiState
@@ -56,12 +64,19 @@ internal fun ReadTabletopScreen(
         listState = listState,
         onEvent = onEvent,
     )
-    Box(
+    var controlsHeightPx by remember { mutableIntStateOf(0) }
+    // Why: snackbars and the app's overlay cards rise above the hinge, clear of the controls in the lower half.
+    ReserveBottomOverlayHeightEffect { controlsHeightPx.toFloat() + fold.bounds.height }
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .windowInsetsPadding(systemBarInsets),
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(upperHalfHeight),
+        ) {
             ReadColumnContent(
                 state = state,
                 listening = listening,
@@ -71,32 +86,33 @@ internal fun ReadTabletopScreen(
                 isListenShortcutShown = state.settings.isVerticalReadingEnabled,
                 onEvent = onEvent,
                 onListeningEvent = onListeningEvent,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(upperHalfHeight),
+                modifier = Modifier.fillMaxSize(),
             )
-            Spacer(modifier = Modifier.height(with(density) { fold.bounds.height.toDp() }))
-            ReadTabletopControlsPane(
-                state = state,
-                listening = listening,
-                onEvent = onEvent,
-                onListeningEvent = onListeningEvent,
-                modifier = Modifier.weight(1f),
-            )
+            // Why: over the text, so the read pill and the toolbar under the hinge stay within reach.
+            state.dayCompletionBanner?.let { day ->
+                DayReadingCompleteBanner(
+                    day = day,
+                    onDismissRequest = { onEvent(ReadUiEvent.OnDayCompletionBannerDismissed) },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .widthIn(max = readBannerMaxWidth)
+                        .padding(
+                            horizontal = 24.dp,
+                            vertical = 12.dp,
+                        ),
+                )
+            }
         }
-        state.dayCompletionBanner?.let { day ->
-            DayReadingCompleteBanner(
-                day = day,
-                onDismissRequest = { onEvent(ReadUiEvent.OnDayCompletionBannerDismissed) },
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .widthIn(max = readBannerMaxWidth)
-                    .padding(
-                        horizontal = 24.dp,
-                        vertical = 20.dp,
-                    ),
-            )
-        }
+        Spacer(modifier = Modifier.height(with(density) { fold.bounds.height.toDp() }))
+        ReadTabletopControlsPane(
+            state = state,
+            listening = listening,
+            onEvent = onEvent,
+            onListeningEvent = onListeningEvent,
+            modifier = Modifier
+                .weight(1f)
+                .onSizeChanged { size -> controlsHeightPx = size.height },
+        )
     }
 }
 
@@ -108,12 +124,33 @@ private fun ReadTabletopControlsPane(
     onListeningEvent: (ReadListeningUiEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Why: a scrolling column has no height to centre in, so it is given the pane's as its minimum.
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        ReadTabletopControlsColumn(
+            state = state,
+            listening = listening,
+            onEvent = onEvent,
+            onListeningEvent = onListeningEvent,
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight)
+                .padding(vertical = 12.dp),
+        )
+    }
+}
+
+@Composable
+private fun ReadTabletopControlsColumn(
+    state: ReadUiState,
+    listening: ReadListeningUiState,
+    onEvent: (ReadUiEvent) -> Unit,
+    onListeningEvent: (ReadListeningUiEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val header = state.header
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(vertical = 12.dp),
+        modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(
             space = 12.dp,
@@ -144,7 +181,7 @@ private fun ReadTabletopControlsPane(
                             ReadUiEvent.OnChapterStudyClick(
                                 bookId = header.bookId,
                                 chapterNumber = header.chapterNumber,
-                                source = ChapterStudyEntrySource.TOP_BAR,
+                                source = ChapterStudyEntrySource.TABLETOP_CONTROLS,
                             ),
                         )
                     },
