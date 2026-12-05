@@ -379,15 +379,17 @@ name:
   the savings badge is neutral. Under the button come the terms a store asks for on the screen that sells a
   subscription: that the selected plan renews by itself and for how much, where the payment happens, and links to the
   Terms of Use and the Privacy Policy (`LegalUrl`). The plans load as a skeleton, and when they fail the card has a
-  retry: `PaywallViewModel` loads them once, as it is built, so `PaywallScreenModel.retry` takes a new ViewModel. A
+  retry (`PaywallUiEvent.OnRetryClick`), and the legal links go through `OnLegalLinkClick`, whose `OpenLink` action the
+  screen opens, so both taps are tracked. A
   short screen at least 600 points wide (an iPhone on its side, an open iPhone Duo) lays out in two columns, what Pro
   unlocks beside the plans and the purchase, and a Mac window lays the two plans side by side. While the Mac waits
   for the browser checkout, the screen says where to finish it.
 - A sheet that asks for a decision (the paywall teaser, the study unlock, Pro unlocked, donating) has its symbol in
   the tint on a neutral tile (`AccentIconTile`), one filled capsule (`sheetMainButtonStyle()`), a tonal one for the
   second action (`sheetSecondaryButtonStyle()`) and a borderless dismissal. The donation methods take the tint, not
-  each service's brand color. The subscription status ends in "Manage subscription", which opens Apple's
-  subscriptions page for one bought on the App Store, or in a line naming the store that can change it.
+  each service's brand color. The subscription status ends in "Manage subscription", which sends
+  `OnManageSubscriptionClick` and opens the page its `OpenLink` action names (Apple's subscriptions page for one
+  bought on the App Store), or in a line naming the store that can change it.
 - On iOS and iPadOS the Profile tab has no bar: the tab bar names it, and a band of the bar's material stands under
   the status bar for the rows that scroll behind it. The Mac keeps the title in its window toolbar. Its rows carry an outline symbol in the tint (`ProfileRowSymbol`), never a colored
   tile, and Pro is a row with a crown like the others. Red is for the button that confirms: the Sign out button, the

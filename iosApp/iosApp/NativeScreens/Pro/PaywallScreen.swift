@@ -11,30 +11,10 @@ final class PaywallScreenModel {
     /// Whether the error alert shows; the alert's own dismissal sets it back to false.
     var isErrorShown = false
 
-    @ObservationIgnored private let route: PaywallNavRoute
-    @ObservationIgnored private var connection: ViewModelConnection<PaywallViewModel>
+    @ObservationIgnored private let connection: ViewModelConnection<PaywallViewModel>
 
     init(route: PaywallNavRoute) {
-        self.route = route
-        connection = PaywallScreenModel.connect(route: route)
-        watch()
-    }
-
-    /// Asks the store for the plans again after they failed to load. The ViewModel loads them once, as it is built,
-    /// and has no event to load them again, so the screen takes a new one.
-    func retry() {
-        guard state is PaywallUiStateError else { return }
-        connection.clear()
-        state = nil
-        connection = PaywallScreenModel.connect(route: route)
-        watch()
-    }
-
-    private static func connect(route: PaywallNavRoute) -> ViewModelConnection<PaywallViewModel> {
-        ViewModelConnection { try NativeViewModels.shared.createPaywall(route: route) }
-    }
-
-    private func watch() {
+        connection = ViewModelConnection { try NativeViewModels.shared.createPaywall(route: route) }
         connection.watch { viewModel in
             [
                 viewModel.stateWatcher.observe { [weak self] state in self?.state = state },
@@ -53,6 +33,13 @@ final class PaywallScreenModel {
     }
 
     private func handle(_ action: any PaywallUiAction) {
+        // A legal page the ViewModel opens after tracking the tap.
+        if let openLink = action as? PaywallUiActionOpenLink {
+            if let url = URL(string: openLink.url) {
+                PlatformActions.open(url)
+            }
+            return
+        }
         guard let showError = action as? PaywallUiActionShowError else { return }
         let kind = PaywallErrorKind(showError.error)
         // The user closed the store's own purchase sheet: that is a choice, not an error to alert about.

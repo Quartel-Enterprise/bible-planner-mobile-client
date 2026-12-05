@@ -20,5 +20,5 @@ The user taps "Manage subscription" in the subscription details and the ViewMode
 
 ## Notes
 
-- The row only shows where the subscription can be managed from the device in hand (a Google Play subscription on Android); bought elsewhere, the dialog names the store instead. A subscription bought on the web or of an unknown store has no page to open, so nothing is tracked.
-- Only the native Android dialog sends it so far.
+- The row only shows where the subscription can be managed from the device in hand (a Google Play subscription on Android, an App Store one on iOS, iPadOS and macOS); bought elsewhere, the dialog names the store instead. A subscription bought on the web or of an unknown store has no page to open, so nothing is tracked.
+- The native Android dialog and the SwiftUI sheet send it; the web doesn't yet.
