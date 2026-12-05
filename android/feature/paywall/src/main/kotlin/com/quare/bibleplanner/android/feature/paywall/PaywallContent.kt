@@ -1,6 +1,7 @@
 package com.quare.bibleplanner.android.feature.paywall
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,27 +10,33 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.quare.bibleplanner.android.designsystem.dialog.rememberAlertDialogResolution
 import com.quare.bibleplanner.android.designsystem.layout.ReserveBottomOverlayHeightEffect
 import com.quare.bibleplanner.feature.paywall.domain.model.SubscriptionPlanType
@@ -39,10 +46,16 @@ import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiState
 private val landscapeMinWidth = 600.dp
 private val compactLandscapeMaxHeight = 480.dp
 private val valuePanelMaxWidth = 400.dp
-private val portraitFeatureSpacing = 18.dp
-private val portraitFeatureIconSize = 28.dp
-private val portraitPlansSpacing = 12.dp
+private val portraitContentMaxWidth = 640.dp
+private val portraitFeatureSpacing = 12.dp
+private val portraitFeatureIconSize = 22.dp
+private val portraitPlansSpacing = 8.dp
 private val portraitActionButtonHeight = 56.dp
+private val portraitHeroTitleFontSize = 28.sp
+private val actionBarShape = RoundedCornerShape(
+    topStart = 28.dp,
+    topEnd = 28.dp,
+)
 private const val VALUE_PANEL_WIDTH_FRACTION = 0.44f
 
 @Composable
@@ -99,66 +112,96 @@ private fun PaywallPortraitContent(
     Scaffold(
         topBar = { PaywallTopBar(onBackClick = actions.onBackClick) },
         bottomBar = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onSizeChanged { size -> actionBarHeightPx = size.height.toFloat() }
-                    .background(MaterialTheme.colorScheme.surface),
-            ) {
-                HorizontalDivider(
-                    thickness = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                )
-                PaywallActionSection(
-                    uiState = uiState,
-                    buttonHeight = portraitActionButtonHeight,
-                    onStartProClick = actions.onStartProClick,
-                    onRestoreClick = actions.onRestoreClick,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .navigationBarsPadding()
-                        .padding(
-                            start = 20.dp,
-                            end = 20.dp,
-                            top = 14.dp,
-                            bottom = 22.dp,
-                        ),
-                )
+            if (uiState != PaywallUiState.Error) {
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Surface(
+                        modifier = Modifier
+                            .widthIn(max = portraitContentMaxWidth)
+                            .fillMaxWidth()
+                            .onSizeChanged { size -> actionBarHeightPx = size.height.toFloat() },
+                        shape = actionBarShape,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    ) {
+                        PaywallActionSection(
+                            uiState = uiState,
+                            buttonHeight = portraitActionButtonHeight,
+                            onStartProClick = actions.onStartProClick,
+                            onRestoreClick = actions.onRestoreClick,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .navigationBarsPadding()
+                                .padding(
+                                    start = 16.dp,
+                                    top = 16.dp,
+                                    end = 16.dp,
+                                    bottom = 24.dp,
+                                ),
+                        )
+                    }
+                }
             }
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp),
+                .verticalScroll(rememberScrollState()),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            Spacer(modifier = Modifier.height(18.dp))
-            if (uiState is PaywallUiState.Success) {
-                SubscriptionPlanList(
-                    subscriptionPlans = uiState.subscriptionPlans,
-                    onPlanSelected = actions.onPlanSelected,
-                    itemSpacing = portraitPlansSpacing,
-                )
-                Spacer(modifier = Modifier.height(26.dp))
-                Text(
-                    text = stringResource(R.string.paywall_what_you_unlock),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(modifier = Modifier.height(14.dp))
-                PremiumFeatureList(
-                    premiumFeatures = uiState.premiumFeatures,
-                    itemSpacing = portraitFeatureSpacing,
-                    iconSize = portraitFeatureIconSize,
-                )
-                Spacer(modifier = Modifier.height(8.dp))
+            Column(
+                modifier = Modifier
+                    .widthIn(max = portraitContentMaxWidth)
+                    .fillMaxWidth()
+                    .padding(
+                        start = 16.dp,
+                        end = 16.dp,
+                        bottom = 16.dp,
+                    ),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                PaywallHeroRow(titleFontSize = portraitHeroTitleFontSize)
+                when (uiState) {
+                    is PaywallUiState.Success -> SubscriptionPlanList(
+                        subscriptionPlans = uiState.subscriptionPlans,
+                        onPlanSelected = actions.onPlanSelected,
+                        itemSpacing = portraitPlansSpacing,
+                    )
+
+                    PaywallUiState.Loading -> PaywallPlansSkeleton(
+                        isSideBySide = false,
+                        itemSpacing = portraitPlansSpacing,
+                    )
+
+                    PaywallUiState.Error -> PaywallErrorCard()
+                }
+                if (uiState is PaywallUiState.Success) {
+                    PaywallUnlockTitle()
+                    PremiumFeatureList(
+                        premiumFeatures = uiState.premiumFeatures,
+                        itemSpacing = portraitFeatureSpacing,
+                        iconSize = portraitFeatureIconSize,
+                    )
+                }
             }
         }
     }
+}
+
+@Composable
+internal fun PaywallUnlockTitle(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(R.string.paywall_what_you_unlock),
+        modifier = modifier.semantics { heading() },
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 1.sp,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Composable
@@ -203,7 +246,7 @@ private fun PaywallLandscapeContent(
                     text = stringResource(R.string.paywall_choose_your_plan),
                     style = MaterialTheme.typography.titleLarge,
                     fontSize = dimensions.headerTitleFontSize,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 PaywallLandscapePlanSection(
@@ -211,20 +254,22 @@ private fun PaywallLandscapeContent(
                     actions = actions,
                     dimensions = dimensions,
                 )
-                Spacer(modifier = Modifier.weight(1f))
+                // Why: the terms belong to the button they explain, so they follow it instead of sinking to the edge.
                 if (uiState is PaywallUiState.Success) {
                     PaywallLegalFooter(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(
                                 start = dimensions.contentPaddingHorizontal,
+                                top = 10.dp,
                                 end = dimensions.contentPaddingHorizontal,
                                 bottom = dimensions.contentPaddingBottom,
                             ),
-                        storeName = uiState.storeName,
+                        uiState = uiState,
                         onRestoreClick = actions.onRestoreClick,
                     )
                 }
+                Spacer(modifier = Modifier.weight(1f))
             }
         }
     }
@@ -252,14 +297,18 @@ private fun PaywallLandscapePlanSection(
             StartProButton(
                 modifier = contentModifier
                     .padding(top = dimensions.actionButtonTopPadding)
-                    .height(dimensions.actionButtonHeight),
+                    .heightIn(min = dimensions.actionButtonHeight),
                 isLoading = uiState.isPurchasing,
                 priceDescription = selectedPlanPriceText(uiState),
                 onClick = actions.onStartProClick,
             )
         }
 
-        PaywallUiState.Loading -> PaywallLoadingIndicator(modifier = contentModifier)
+        PaywallUiState.Loading -> PaywallPlansSkeleton(
+            isSideBySide = true,
+            itemSpacing = dimensions.plansSpacing,
+            modifier = contentModifier,
+        )
 
         PaywallUiState.Error -> PaywallErrorCard(modifier = contentModifier)
     }

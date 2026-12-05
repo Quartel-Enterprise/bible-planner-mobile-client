@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "The \"Become Pro\" screen has a new look, shows the outline of the plans while they load, and now says next to the button how much the plan renews for and how often.",
+        "pt": "A tela \"Seja Pro\" está de cara nova, mostra o contorno dos planos enquanto eles carregam e agora diz, junto ao botão, por quanto e com que frequência o plano renova.",
+        "es": "La pantalla \"Hazte Pro\" tiene nueva apariencia, muestra el contorno de los planes mientras cargan y ahora dice, junto al botón, por cuánto y con qué frecuencia se renueva el plan."
+      }
+    }
+  ]
+}
