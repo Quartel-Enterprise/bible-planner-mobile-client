@@ -41,4 +41,5 @@
     <string name="listening_player_audio_unavailable_body">No se pudo cargar este capítulo ahora</string>
     <string name="listening_player_narration_paused_title">Narración en pausa por ahora</string>
     <string name="listening_player_narration_paused_body">Los capítulos nuevos vuelven el mes que viene. Los ya narrados siguen sonando.</string>
+    <string name="listening_player_day_caption">%1$s · %2$s</string>
 </resources>

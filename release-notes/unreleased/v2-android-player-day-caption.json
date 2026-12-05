@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "In the listening player, today's reading now shows its progress right under the chapter's name, and the version and verse count moved to the bottom.",
+        "pt": "No player de escuta, a leitura de hoje agora mostra o progresso logo abaixo do nome do capítulo, e a versão e o número de versículos foram para o rodapé.",
+        "es": "En el reproductor, la lectura de hoy ahora muestra su progreso justo debajo del nombre del capítulo, y la versión y el número de versículos pasaron al pie."
+      }
+    }
+  ]
+}

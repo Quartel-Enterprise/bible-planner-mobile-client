@@ -3,17 +3,13 @@ package com.quare.bibleplanner.android.feature.listeningplayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
@@ -36,13 +32,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.list.segmentedListOuterCorner
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningSleepTimerOption
-import com.quare.bibleplanner.feature.read.presentation.listening.model.ListeningDayProgressUiModel
 import com.quare.bibleplanner.feature.read.presentation.listening.model.ListeningPlayerUiModel
 import com.quare.bibleplanner.feature.read.presentation.listening.player.ChapterListeningPlayerUiEvent
 import com.quare.bibleplanner.feature.read.presentation.listening.player.ChapterListeningPlayerUiState
@@ -53,7 +48,6 @@ private const val FIFTEEN_MINUTES = 15
 private const val SPEED_MAX_FRACTION_DIGITS = 2
 private const val THIRTY_MINUTES = 30
 private val cardShape = RoundedCornerShape(segmentedListOuterCorner)
-private val daySegmentHeight = 6.dp
 private val sleepTimerOptions = ListeningSleepTimerOption.entries
 
 @Composable
@@ -145,61 +139,6 @@ internal fun UnavailableCard(
             copy.action?.let { action ->
                 FilledTonalButton(onClick = { onEvent(ChapterListeningPlayerUiEvent.OnUnavailableActionClick) }) {
                     Text(text = stringResource(action))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-internal fun DayProgressCard(
-    dayProgress: ListeningDayProgressUiModel,
-    progress: Float,
-) {
-    PlayerSection(verticalPadding = 12.dp) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                modifier = Modifier.weight(1f),
-                text = stringResource(R.string.listening_player_day_title),
-                style = MaterialTheme.typography.labelLarge,
-            )
-            Text(
-                text = pluralStringResource(
-                    R.plurals.listening_player_day_progress,
-                    dayProgress.chapters.size,
-                    dayProgress.currentIndex + 1,
-                    dayProgress.chapters.size,
-                ),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            dayProgress.chapters.indices.forEach { index ->
-                val fill = when {
-                    index < dayProgress.currentIndex -> 1f
-                    index == dayProgress.currentIndex -> progress
-                    else -> 0f
-                }
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(daySegmentHeight)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .fillMaxWidth(fill)
-                            .background(MaterialTheme.colorScheme.primary),
-                    )
                 }
             }
         }
@@ -406,7 +345,6 @@ internal fun WordHighlightCard(
 @Composable
 internal fun AiVoiceLabel() {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(
             space = 6.dp,
@@ -423,6 +361,7 @@ internal fun AiVoiceLabel() {
             text = stringResource(R.string.listening_player_ai_voice),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
         )
     }
 }

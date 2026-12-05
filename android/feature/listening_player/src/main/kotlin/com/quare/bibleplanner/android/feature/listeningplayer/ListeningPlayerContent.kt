@@ -17,8 +17,11 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.list.createSegmentedListItemShape
 import com.quare.bibleplanner.android.designsystem.list.segmentedListGap
@@ -94,6 +97,10 @@ internal fun ListeningPlayerContent(
     }
 }
 
+/*
+ * Why: in the reading of today the caption says where the chapter stands in the day, which used to take a card of
+ * its own; the version and the verse count are reference, so they sit in the footer.
+ */
 @Composable
 private fun ListeningPlayerHeader(player: ListeningPlayerUiModel) {
     Column(modifier = Modifier.padding(bottom = sectionSpacing)) {
@@ -101,6 +108,34 @@ private fun ListeningPlayerHeader(player: ListeningPlayerUiModel) {
             text = chapterTitle(player.chapter),
             style = MaterialTheme.typography.titleLarge,
         )
+        player.dayProgress?.let { dayProgress ->
+            Text(
+                text = stringResource(
+                    R.string.listening_player_day_caption,
+                    stringResource(R.string.listening_player_day_title),
+                    pluralStringResource(
+                        R.plurals.listening_player_day_progress,
+                        dayProgress.chapters.size,
+                        dayProgress.currentIndex + 1,
+                        dayProgress.chapters.size,
+                    ),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ListeningPlayerFooter(player: ListeningPlayerUiModel) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
         Text(
             text = stringResource(
                 R.string.listening_player_sheet_subtitle,
@@ -108,9 +143,11 @@ private fun ListeningPlayerHeader(player: ListeningPlayerUiModel) {
                 player.verseCount,
                 player.total.toClockText(),
             ),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
         )
+        AiVoiceLabel()
     }
 }
 
@@ -143,12 +180,6 @@ private fun ListeningPlayerBodyContent(
                 )
             }
         }
-    }
-    player.dayProgress?.let { dayProgress ->
-        DayProgressCard(
-            dayProgress = dayProgress,
-            progress = player.progress,
-        )
     }
     CurrentVerseCard(
         player = player,
@@ -187,7 +218,7 @@ private fun ListeningPlayerBodyContent(
             onEvent = onEvent,
         )
     }
-    AiVoiceLabel()
+    ListeningPlayerFooter(player = player)
 }
 
 // Why: a plain holder, since the kept player only feeds the exit animation and must not trigger a composition.
