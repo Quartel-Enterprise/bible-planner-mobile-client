@@ -23,7 +23,8 @@ struct ReadView: View {
                     state: state,
                     rows: rows,
                     strings: strings,
-                    listeningStrings: ListeningText(localization: localization, bookNames: bookNames)
+                    listeningStrings: ListeningText(localization: localization, bookNames: bookNames),
+                    studyStrings: StudyText(localization: localization, bookNames: bookNames)
                 )
             } else {
                 ReadSkeleton(label: strings.text("loading"), maxWidth: readingColumnMaxWidth)
@@ -50,6 +51,7 @@ private struct ReadContent: View {
     let rows: [ReadRow]
     let strings: ReadText
     let listeningStrings: ListeningText
+    let studyStrings: StudyText
 
     /// The appearance settings' text size scaled by Dynamic Type, as a percentage.
     @ScaledMetric(relativeTo: .body) private var typeScale: CGFloat = 100
@@ -247,7 +249,6 @@ private struct ReadContent: View {
               ReadChapterKey(bookId: model.chapter.bookId, chapterNumber: model.chapter.chapterNumber)
               == ReadChapterKey(chapter)
         else { return nil }
-        let studyStrings = StudyText(localization: strings.localization, bookNames: [:])
         return studyStrings.chapterBadge(model.badge)
     }
 
