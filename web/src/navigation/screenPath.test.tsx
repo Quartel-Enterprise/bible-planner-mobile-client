@@ -6,6 +6,7 @@ import {
   goBackTo,
   ScreenIdContext,
   ScreenLabels,
+  ScreenLabelsContext,
   ScreenPathContext,
   useScreenLabel,
   useScreenParents,
@@ -18,9 +19,11 @@ function aPath(ids: string[], labels = new ScreenLabels()): ScreenPath & { popTo
 
 function inScreen(path: ScreenPath, id: string) {
   return ({ children }: { children: ReactNode }) => (
-    <ScreenPathContext value={path}>
-      <ScreenIdContext value={id}>{children}</ScreenIdContext>
-    </ScreenPathContext>
+    <ScreenLabelsContext value={path.labels}>
+      <ScreenPathContext value={path}>
+        <ScreenIdContext value={id}>{children}</ScreenIdContext>
+      </ScreenPathContext>
+    </ScreenLabelsContext>
   )
 }
 

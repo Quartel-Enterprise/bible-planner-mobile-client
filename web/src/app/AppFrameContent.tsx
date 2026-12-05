@@ -70,7 +70,7 @@ export function AppFrameContent({ tabs, shownKind, ownerTab, onPopToMain, childr
       <MainNavigation
         tabs={tabs}
         currentKey={currentKey}
-        isTabShown={shownKind === 'main'}
+        isTabShown={isMainShown}
         isFramed={frame !== undefined}
         hasBottomBar={frame?.hasBottomBar ?? false}
         onTabSelect={(key) => {

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type RefObject } from 'react'
+import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react'
 
 import { useMediaQuery } from '@/lib/useMediaQuery'
 
@@ -35,6 +35,12 @@ export function usePanelPlace(
   const scrollToRestore = useRef<number | null>(null)
   const panelScrollTop = useRef(0)
   const isShownRef = useRef(isShown)
+  // Why: stable, so the main screen registers it once with the frame, which calls it right before a tab switch.
+  const forgetTabPlace = useCallback(() => {
+    scrollToRestore.current = null
+    opener.current = null
+    clicked.current = null
+  }, [])
 
   useLayoutEffect(() => {
     if (shownId.current === panelId) return
@@ -93,10 +99,6 @@ export function usePanelPlace(
       // Why: not while hidden, when the browser reports the forgotten position.
       if (isShownRef.current && panelRef.current) panelScrollTop.current = panelRef.current.scrollTop
     },
-    forgetTabPlace: () => {
-      scrollToRestore.current = null
-      opener.current = null
-      clicked.current = null
-    },
+    forgetTabPlace,
   }
 }

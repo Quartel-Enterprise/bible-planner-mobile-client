@@ -56,17 +56,8 @@ export function MainScreen({ panel: stackPanel, onPanelClose }: Props) {
   const panel = currentKey === 'books' ? stackPanel : null
   const place = usePanelPlace(panel?.route.id, panelRef, isShown)
   // Why: the open book belongs to the tab being left, so the frame, which pops it, leaves no place to come back to.
-  const forgetTabPlace = useRef(place.forgetTabPlace)
-  useEffect(() => {
-    forgetTabPlace.current = place.forgetTabPlace
-  })
-  useEffect(
-    () =>
-      onBeforeTabSelect(() => {
-        forgetTabPlace.current()
-      }),
-    [onBeforeTabSelect],
-  )
+  const { forgetTabPlace } = place
+  useEffect(() => onBeforeTabSelect(forgetTabPlace), [onBeforeTabSelect, forgetTabPlace])
   const openBookId = panel?.route.bookDetails?.bookId
   const openBook = useMemo<OpenBook | null>(
     () => (openBookId === undefined ? null : { bookId: openBookId, close: onPanelClose }),

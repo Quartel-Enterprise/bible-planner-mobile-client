@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { I18nProvider } from '@/i18n/I18nProvider'
-import { ScreenIdContext, ScreenLabels, ScreenPathContext } from '@/navigation/screenPath'
+import { ScreenIdContext, ScreenLabels, ScreenLabelsContext, ScreenPathContext } from '@/navigation/screenPath'
 import { ScreenVisibilityContext } from '@/navigation/screenVisibility'
 import { DayContent } from './DayContent'
 import type { DayLoaded } from './model'
@@ -23,11 +23,13 @@ function renderOverPlans(state: DayLoaded | null) {
   labels.set('main', 'Plans')
   const popTo = vi.fn<(id: string) => void>()
   render(
-    <ScreenPathContext value={{ ids: ['main', 'day'], labels, popTo }}>
-      <ScreenIdContext value="day">
-        <DayContent state={state} bookNames={bookNames} events={events} />
-      </ScreenIdContext>
-    </ScreenPathContext>,
+    <ScreenLabelsContext value={labels}>
+      <ScreenPathContext value={{ ids: ['main', 'day'], labels, popTo }}>
+        <ScreenIdContext value="day">
+          <DayContent state={state} bookNames={bookNames} events={events} />
+        </ScreenIdContext>
+      </ScreenPathContext>
+    </ScreenLabelsContext>,
   )
   return { events, labels, popTo }
 }

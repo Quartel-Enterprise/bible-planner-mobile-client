@@ -52,7 +52,13 @@ import { SubscriptionDetailsDialog } from '@/features/subscription-details/Subsc
 import { VerseNoteDialog } from '@/features/verse-note/VerseNoteDialog'
 import { VerseSelectionPanel } from '@/features/verse-selection/VerseSelectionPanel'
 import { NavigationHost, type ScreenControls } from '@/navigation/NavigationHost'
-import { goBackTo, ScreenLabels, ScreenPathContext, type ScreenPath } from '@/navigation/screenPath'
+import {
+  goBackTo,
+  ScreenLabels,
+  ScreenLabelsContext,
+  ScreenPathContext,
+  type ScreenPath,
+} from '@/navigation/screenPath'
 import { shownScreenIndex } from '@/navigation/stackLayout'
 import { UnsupportedRouteScreen } from '@/navigation/UnsupportedRouteScreen'
 import { useHistorySync } from '@/navigation/useHistorySync'
@@ -178,11 +184,18 @@ export function App() {
       <RootSnackbarProvider>
         <div className="min-h-svh bg-background text-foreground">
           {navigation && stack ? (
-            <ScreenPathContext value={path}>
-              <AppFrame shownKind={shownKind} ownerTab={ownerTab} onPopToMain={onPopToMain}>
-                <NavigationHost stack={stack} renderScreen={renderScreen} renderDialog={renderDialog} onBack={onBack} />
-              </AppFrame>
-            </ScreenPathContext>
+            <ScreenLabelsContext value={labels}>
+              <ScreenPathContext value={path}>
+                <AppFrame shownKind={shownKind} ownerTab={ownerTab} onPopToMain={onPopToMain}>
+                  <NavigationHost
+                    stack={stack}
+                    renderScreen={renderScreen}
+                    renderDialog={renderDialog}
+                    onBack={onBack}
+                  />
+                </AppFrame>
+              </ScreenPathContext>
+            </ScreenLabelsContext>
           ) : (
             <LoadingState />
           )}

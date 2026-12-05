@@ -58,6 +58,13 @@ export interface ScreenPath {
 /** Null outside the app (tests, a lone screen), where a screen has no parents. */
 export const ScreenPathContext = createContext<ScreenPath | null>(null)
 
+/*
+ * Why: the app's ScreenLabels, the same object for the app's lifetime. A screen that only names itself reads it here
+ * rather than from ScreenPathContext, which changes with every push and pop, so the screens NavigationHost keeps
+ * mounted below (the main screen's whole plan) don't re-render on each change of the stack. Null outside the app.
+ */
+export const ScreenLabelsContext = createContext<ScreenLabels | null>(null)
+
 /** The id of the back stack entry a screen is drawn for; null outside a NavigationHost. */
 export const ScreenIdContext = createContext<string | null>(null)
 
@@ -66,9 +73,8 @@ export const ScreenIdContext = createContext<string | null>(null)
  * screen's own back event, sent when the app goes back from it to the entry right under it.
  */
 export function useScreenLabel(label: string | null, onBack?: () => void) {
-  const path = use(ScreenPathContext)
+  const labels = use(ScreenLabelsContext)
   const id = use(ScreenIdContext)
-  const labels = path?.labels
   const onBackRef = useRef(onBack)
   useEffect(() => {
     onBackRef.current = onBack
