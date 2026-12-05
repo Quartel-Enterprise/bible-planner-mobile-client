@@ -42,8 +42,8 @@ fun SegmentedListColumn(
 }
 
 /*
- * Why: on the page a row sits one step above the background (surfaceContainerLow); inside a sheet or a dialog,
- * which already is that step, the caller passes the next one so the row still reads as a surface.
+ * Why: a row sits one step above the page background (surfaceContainerLow). A caller on a container that already
+ * is that step passes the next one, so the row still reads as a surface.
  */
 @Composable
 fun SegmentedListRow(
