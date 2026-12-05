@@ -31,11 +31,9 @@ import com.quare.bibleplanner.core.verseannotations.domain.usecase.ClearVerseSel
 import com.quare.bibleplanner.core.verseannotations.domain.usecase.ObserveVerseSelection
 import com.quare.bibleplanner.core.verseannotations.domain.usecase.ToggleVerseSelection
 import com.quare.bibleplanner.feature.read.domain.model.ReadNavigationSuggestionModel
-import com.quare.bibleplanner.feature.read.domain.model.ReaderFocusAid
 import com.quare.bibleplanner.feature.read.domain.usecase.ObserveReaderSettings
 import com.quare.bibleplanner.feature.read.domain.usecase.ReadChapterUseCases
 import com.quare.bibleplanner.feature.read.domain.usecase.ReadStudyUseCases
-import com.quare.bibleplanner.feature.read.domain.usecase.SetReaderFocusAid
 import com.quare.bibleplanner.feature.read.presentation.daycompletion.ReadDayCompletionFactory
 import com.quare.bibleplanner.feature.read.presentation.factory.ObserveReadData
 import com.quare.bibleplanner.feature.read.presentation.mapper.ReadUiStateMapper
@@ -44,6 +42,7 @@ import com.quare.bibleplanner.feature.read.presentation.model.ReadUiEvent
 import com.quare.bibleplanner.feature.read.presentation.model.ReadUiState
 import com.quare.bibleplanner.feature.read.presentation.model.VerseFocusUiModel
 import com.quare.bibleplanner.feature.read.presentation.model.VerticalChapterCounts
+import com.quare.bibleplanner.feature.read.presentation.shortcuts.ReadShortcutsHandler
 import com.quare.bibleplanner.feature.read.presentation.study.ReadChapterStudyBadgeLoader
 import com.quare.bibleplanner.feature.read.presentation.study.ReadChapterStudyOpener
 import com.quare.bibleplanner.feature.read.presentation.vertical.ReadVerticalChaptersFactory
@@ -71,12 +70,12 @@ class ReadViewModel internal constructor(
     private val chapterUseCases: ReadChapterUseCases,
     private val studyUseCases: ReadStudyUseCases,
     private val chapterStudyOpener: ReadChapterStudyOpener,
+    private val shortcutsHandler: ReadShortcutsHandler,
     private val requestLoginNudgeIfNeeded: RequestLoginNudgeIfNeeded,
     private val downloaderFacade: BibleVersionDownloaderFacade,
     private val getSelectedVersionIdFlow: GetSelectedVersionIdFlow,
     private val requestDownloadNotificationPermission: RequestDownloadNotificationPermission,
     private val observeReaderSettings: ObserveReaderSettings,
-    private val setReaderFocusAid: SetReaderFocusAid,
     private val toggleVerseSelection: ToggleVerseSelection,
     private val clearVerseSelection: ClearVerseSelection,
     private val navigator: Navigator,
@@ -361,7 +360,11 @@ class ReadViewModel internal constructor(
 
             is ReadUiEvent.OnChapterStudyClick -> openChapterStudy(event)
 
-            ReadUiEvent.OnRulerDismissClick -> dismissRuler()
+            ReadUiEvent.OnRulerDismissClick -> viewModelScope.launch { shortcutsHandler.dismissRuler() }
+
+            ReadUiEvent.OnMoreOptionsClick -> Unit
+
+            is ReadUiEvent.OnMoreOptionSelect -> viewModelScope.launch { shortcutsHandler.select(event.option) }
 
             ReadUiEvent.OnReachedEnd -> appendNextChapter()
 
@@ -548,19 +551,6 @@ class ReadViewModel internal constructor(
         if (uiState.value.settings.isVerticalReadingEnabled) verticalChapters.prependPreviousChapter()
     }
 
-    private fun dismissRuler() {
-        viewModelScope.launch {
-            setReaderFocusAid(ReaderFocusAid.NONE)
-            trackEvent(
-                name = AnalyticsEventNames.READER_FOCUS_AID_CHANGED,
-                params = mapOf(
-                    AnalyticsParams.FOCUS_AID to ReaderFocusAid.NONE.name.lowercase(),
-                    AnalyticsParams.SOURCE to SOURCE_RULER,
-                ),
-            )
-        }
-    }
-
     private fun downloadSelectedVersion() {
         viewModelScope.launch {
             val versionId = getSelectedVersionIdFlow().first()
@@ -584,7 +574,6 @@ class ReadViewModel internal constructor(
 
     private companion object {
         const val SOURCE_READER = "reader"
-        const val SOURCE_RULER = "ruler"
         const val SOURCE_LISTENING_OFFER = "listening_offer"
         const val DIRECTION_PREVIOUS = "previous"
         const val DIRECTION_NEXT = "next"

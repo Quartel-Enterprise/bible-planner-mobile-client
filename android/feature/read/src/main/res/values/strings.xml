@@ -68,4 +68,8 @@
     <string name="read_study_badge_free">%1$d free</string>
     <string name="read_study_badge_pro">PRO</string>
     <string name="read_study_badge_generated">Generated</string>
+    <string name="read_more_options">More options</string>
+    <string name="read_more_option_annotations">Annotations</string>
+    <string name="read_more_option_vertical_reading">Vertical reading</string>
+    <string name="read_more_option_reading_ruler">Reading ruler</string>
 </resources>

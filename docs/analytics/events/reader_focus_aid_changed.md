@@ -6,22 +6,25 @@ The reading ruler or the focused-verse dimming was turned on or off. They are mu
 
 ## When it fires
 
-The user flips either switch in the appearance sheet, or dismisses the ruler with the close button on the ruler band itself.
+The user flips either switch in the appearance sheet, chooses Reading ruler in the reader's "More options" menu, or dismisses the ruler with the close button on the ruler band itself.
 
 ## Trigger source
 
 `feature/read/.../presentation/appearance/ReaderAppearanceViewModel.kt` — `ReaderAppearanceUiEvent.OnFocusAidChange`
 
-`feature/read/.../presentation/ReadViewModel.kt` — `ReadUiEvent.OnRulerDismissClick`
+`feature/read/.../presentation/shortcuts/ReadShortcutsHandler.kt` — `ReadUiEvent.OnRulerDismissClick`
+
+`feature/read/.../presentation/shortcuts/ReadShortcutsHandler.kt` — `ReadUiEvent.OnMoreOptionSelect`
 
 ## Parameters
 
 | Name | Type | Example | Description |
 |---|---|---|---|
 | `focus_aid` | string | `ruler` | `ruler`, `focused_verse` or `none` |
-| `source` | string | `appearance_sheet` | Where the change came from: `appearance_sheet` or `ruler` |
+| `source` | string | `appearance_sheet` | Where the change came from: `appearance_sheet`, `ruler` or `more_options` |
 
 ## Notes
 
-- `source=ruler` is the in-place dismissal, `source=appearance_sheet` the deliberate setting change; a high share of the former means the ruler is being turned on by accident.
+- `source=ruler` is the in-place dismissal, `source=appearance_sheet` and `source=more_options` the deliberate setting changes; a high share of the former means the ruler is being turned on by accident.
+- `source=more_options` is preceded by [reader_more_option_selected](reader_more_option_selected.md) with `option=reading_ruler`.
 - The focused-verse option is only offered on wide windows, where there is a pointer to follow.

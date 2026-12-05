@@ -117,7 +117,10 @@ class ReaderAppearanceViewModel internal constructor(
             is ReaderAppearanceUiEvent.OnVerticalReadingChange -> {
                 trackEvent(
                     name = AnalyticsEventNames.READER_VERTICAL_READING_TOGGLED,
-                    params = mapOf(AnalyticsParams.IS_ENABLED to event.isEnabled),
+                    params = mapOf(
+                        AnalyticsParams.IS_ENABLED to event.isEnabled,
+                        AnalyticsParams.SOURCE to SOURCE_APPEARANCE,
+                    ),
                 )
                 viewModelScope.launch { setReaderVerticalReading(event.isEnabled) }
             }

@@ -107,6 +107,9 @@ of `:shared`'s, `Native*FlowUiTest`, with its own matchers: `NativePlanReadingFl
 `NativeBookChapterFlowUiTest`, `NativeVerseNoteFlowUiTest`, `NativePreferencesFlowUiTest` and
 `NativeAnnotationsFlowUiTest`. `:shared`'s own flows no longer run on Android, only on the JVM.
 
+`NativeReaderMoreOptionsFlowUiTest` exists only there, for the reader's "More options" menu, which only the
+native reader has: the reading ruler shortcut turns the ruler on and off, and Annotations opens its screen.
+
 The test names are backticked sentences, which D8 dexes only from API 30 on, so a build that asks
 for one of `:androidApp`'s `*AndroidTest` tasks raises its minSdk to the catalog's `android-deviceTestMinSdk` (30), as build-logic does for the
 shared modules' device tests. Another module's task, such as the benchmarks', leaves it alone.

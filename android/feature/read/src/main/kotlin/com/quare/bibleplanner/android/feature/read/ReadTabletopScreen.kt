@@ -188,6 +188,10 @@ private fun ReadTabletopControlsColumn(
                 )
             }
             ReaderAppearanceButton(onClick = { onEvent(ReadUiEvent.OnAppearanceClick) })
+            ReadMoreOptionsButton(
+                settings = state.settings,
+                onEvent = onEvent,
+            )
         }
         // Why: vertical reading has no single chapter to act on, and each chapter ends with its own read pill.
         if (!state.settings.isVerticalReadingEnabled) {

@@ -11,9 +11,11 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.insets.asStable
 import com.quare.bibleplanner.core.books.util.verseReferenceLabel
+import com.quare.bibleplanner.feature.read.domain.model.ReaderSettingsModel
 import com.quare.bibleplanner.feature.read.presentation.model.ChapterStudyEntrySource
 import com.quare.bibleplanner.feature.read.presentation.model.ReadChapterUiModel
 import com.quare.bibleplanner.feature.read.presentation.model.ReadHeaderUiModel
@@ -31,6 +33,7 @@ internal fun ReadTopBar(
     isTitleVisible: Boolean,
     isOpeningChapterStudy: Boolean,
     isChapterStudyBeside: Boolean,
+    settings: ReaderSettingsModel,
     topAppBarScrollBehavior: TopAppBarScrollBehavior,
     onEvent: (ReadUiEvent) -> Unit,
     modifier: Modifier = Modifier,
@@ -53,6 +56,8 @@ internal fun ReadTopBar(
                         chapterNumber = chapterNumber,
                         verseNumbers = emptyList(),
                     ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         },
@@ -79,7 +84,10 @@ internal fun ReadTopBar(
             BibleVersionChip(
                 versionName = header.versionAbbreviation,
                 onClick = { onEvent(ReadUiEvent.ManageBibleVersions) },
-                modifier = Modifier.padding(end = 12.dp),
+            )
+            ReadMoreOptionsButton(
+                settings = settings,
+                onEvent = onEvent,
             )
         },
     )
