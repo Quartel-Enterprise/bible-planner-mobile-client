@@ -42,7 +42,7 @@ import com.quare.bibleplanner.feature.chat.presentation.model.ChatHistoryUiState
 import com.quare.bibleplanner.feature.chat.presentation.model.ChatUiEvent
 
 private val drawerWidth = 320.dp
-private val sidebarWidth = 304.dp
+internal val sidebarWidth = 304.dp
 private val drawerListPadding = PaddingValues(
     start = 12.dp,
     end = 12.dp,
