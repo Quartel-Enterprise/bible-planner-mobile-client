@@ -221,7 +221,7 @@ export function AccountDetailsContent({ state, events }: Props) {
       }}
     >
       {state && (
-        <div className="-my-2 flex flex-col divide-y">
+        <div className="flex flex-col divide-y">
           {state.isAccountInfoLoading ? (
             <SkeletonRows count={3} />
           ) : (
@@ -231,7 +231,7 @@ export function AccountDetailsContent({ state, events }: Props) {
           {state.accountInfo && (
             <button
               type="button"
-              className="flex items-center gap-3.5 rounded-md px-1 py-3.5 text-left text-destructive outline-none hover:bg-destructive/10 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="flex items-center gap-3.5 rounded-md px-1 py-3.5 text-left outline-none hover:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
               onClick={() => {
                 events.handleLogoutClick()
               }}

@@ -15,7 +15,7 @@ export function ConsequenceList({ items }: { items: readonly Consequence[] }) {
           {item.isKept ? (
             <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
           ) : (
-            <X aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" />
+            <X aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           )}
           <span>{item.text}</span>
         </li>

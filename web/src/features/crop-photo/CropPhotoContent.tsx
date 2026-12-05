@@ -141,7 +141,7 @@ export function CropPhotoContent({ state, events }: Props) {
 
   const coverScale = isLoaded && diameter > 0 ? events.getCoverScale(state.imageWidth, state.imageHeight, diameter) : 0
   return (
-    <div className="fixed inset-0 flex flex-col bg-[#0B0B0F] text-white">
+    <div className="fixed inset-0 flex flex-col bg-black text-white">
       <header className="flex h-14 shrink-0 items-center justify-between px-2">
         <Button
           variant="ghost"
@@ -195,7 +195,7 @@ export function CropPhotoContent({ state, events }: Props) {
         {diameter > 0 && (
           <div
             aria-hidden
-            className="pointer-events-none absolute top-1/2 left-1/2 -translate-1/2 rounded-full border-2 border-white/90 shadow-[0_0_0_100vmax_rgba(11,11,15,0.72)]"
+            className="pointer-events-none absolute top-1/2 left-1/2 -translate-1/2 rounded-full border-2 border-white/90 shadow-[0_0_0_100vmax_rgba(0,0,0,0.72)]"
             style={{ width: diameter, height: diameter }}
           />
         )}

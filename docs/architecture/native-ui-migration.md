@@ -622,13 +622,14 @@ through the back stack, as do login, the paywall, the subscription details and t
 routes the web doesn't draw yet show the placeholder. Its rows are neutral lists in a column of at most 672 pixels (an
 icon with no tile, a crown on the Pro row, no gold), the rows that delete included: red is kept for the confirm buttons
 of the dialogs that destroy something (deleting the account or the progress, signing out with changes not synced yet),
-so the log out button is a plain outlined one. The rows the shared state shows or hides per platform (the privacy
-options, dynamic colors in the theme sheet) follow it on JS, except the check for updates, which the web never draws (it
-is always the latest version), and links the ViewModels hand over open in a new tab (`openExternalLink`), a `mailto:`
-one in the email app. A passage opens the reader (`src/features/read`, over `ReadPresenter`), drawn as the v2 design
-inside the frame: the chapter's text in a column of at most 640 pixels, one verse per line, at the appearance settings'
-size and font (loaded from the shared Compose resources' font folder), with its highlights and note icons, and muted
-verse numbers, so the text carries no accent of its own. What acts on the chapter is drawn twice, each hidden where the
+so the log out button is a plain outlined one, and the icons of those dialogs and the account sheet's log out row are
+neutral too. The rows the shared state shows or hides per platform (the privacy options, dynamic colors in the theme
+sheet) follow it on JS, except the check for updates, which the web never draws (it is always the latest version), and
+links the ViewModels hand over open in a new tab (`openExternalLink`), a `mailto:` one in the email app. A passage opens
+the reader (`src/features/read`, over `ReadPresenter`), drawn as the v2 design inside the frame: the chapter's text in a
+column of at most 640 pixels, one verse per line, at the appearance settings' size and font (loaded from the shared
+Compose resources' font folder), with its highlights and note icons, and muted verse numbers, so the text carries no
+accent of its own. What acts on the chapter is drawn twice, each hidden where the
 other shows: a row over the text from the tablet up, which stays under the breadcrumb as the text scrolls, and a bar at
 the phone's bottom. Both hold the read button, the reader's only filled one until the chapter is read, the study, tonal
 (a tint of the primary given over the secondary variant, since shadcn/ui's components stay as they come), the Bible
@@ -676,14 +677,15 @@ for its checks.
 The preference routes are drawn too, and the Profile tab's rows open them (the Bible version, plan start date, study
 suggestion and release notes rows), as do the reader's header buttons (its appearance and Bible version). The release
 notes (`src/features/release-notes`, over `ReleaseNotesPresenter`) are a screen whose GitHub links open in a new tab. The
-routes the other UIs show as a sheet are dialog routes in `NavigationHost`, each in a `SheetDialog` with a Done button
-that only sends the ViewModel's dismiss event: the Bible versions (`src/features/bible-version`), whose downloads run
-in the page through the web graph's `InProcessBibleVersionDownloader`, the study suggestion
-(`src/features/study-suggestion`), with its snackbar inside the dialog and the theme sheet's sync switch
-(`SyncToggle`), and the reader's appearance (`src/features/reader-appearance`), which offers only what the one-column
-web reader draws (no reading ruler or focused verse). The plan start date (`src/features/edit-plan-start-date`) is a
-dialog with the browser's date input, closed like the sheets while a screen pushed over it covers it
-(`useIsTopScreen`). Each sheet sends its first dismissal only (`useOnce`), since a second would pop the entry below.
+routes the other UIs show as a sheet are dialog routes in `NavigationHost`, each in a `SheetDialog` (the title over the
+content and an outlined Done button under it, both kept in view while the content scrolls) whose Done only sends the
+ViewModel's dismiss event: the Bible versions (`src/features/bible-version`), whose downloads run in the page through
+the web graph's `InProcessBibleVersionDownloader`, the study suggestion (`src/features/study-suggestion`), with its
+snackbar inside the dialog and the theme sheet's sync switch (`SyncToggle`), and the reader's appearance
+(`src/features/reader-appearance`), which offers only what the one-column web reader draws (no reading ruler or focused
+verse). The plan start date (`src/features/edit-plan-start-date`) is a dialog with the browser's date input, closed like
+the sheets while a screen pushed over it covers it (`useIsTopScreen`). Each sheet sends its first dismissal only
+(`useOnce`), since a second would pop the entry below.
 
 The reader's verse actions are dialog routes too. The verse selection panel (`src/features/verse-selection`, over
 `VerseSelectionPresenter`) floats over the page's bottom without covering the reader, which keeps taking the clicks that
@@ -735,13 +737,14 @@ Compose pane's effect, and the screen sends the same card click. Sharing, the ch
 placeholder, but every click sends its `UiEvent`, so analytics stay the same.
 
 The login and paywall routes are drawn too. The login sheet (`src/features/login`, over `LoginPresenter`) is a
-`SheetDialog` with a button per provider, the last try's error, the terms and Not now. The web graph's sign-in starter
-(`WebSignInStarter`) sends the page to the provider's OAuth page through Supabase and back to the site, as the Compose
-web app does, so the click event carries only the provider, and no native
-sign-in result ever reaches the page: the Google account dialog and the result snackbar the other UIs show never
-appear on the web. The login warning (`src/features/login-warning`) and the login sync nudge
-(`src/features/login-sync-nudge`, with its don't show again checkbox) are alert dialogs, drawn like the delete notes one
-with `RouteAlertDialog`. The paywall (`src/features/paywall`, over `PaywallPresenter`) is a screen inside the frame: its
+`SheetDialog` with a button per provider in its brand's look (Google's on a neutral surface, Apple's in the foreground
+color), the last try's error, the terms and Not now. The web graph's sign-in starter (`WebSignInStarter`) sends the page
+to the provider's OAuth page through Supabase and back to the site, as the Compose web app does, so the click event
+carries only the provider, and no native sign-in result ever reaches the page: the Google account dialog and the result
+snackbar the other UIs show never appear on the web. The login warning (`src/features/login-warning`) and the login sync
+nudge (`src/features/login-sync-nudge`, with its don't show again checkbox) are alert dialogs, drawn like the delete
+notes one with `RouteAlertDialog`. The paywall (`src/features/paywall`, over `PaywallPresenter`) is a screen inside the
+frame: its
 title, a card with the plans as a radio group and the subscribe button with the restore link, and what Pro unlocks, in
 that order in one column on a phone and a tablet, and with the card beside the title and the list on the desktop, with a
 snackbar for a failed purchase or restore. The subscribe button is its only filled control (the selected plan is a

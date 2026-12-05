@@ -9,7 +9,8 @@ import { useMessages } from '@/i18n/I18nProvider'
 import type { LoginMessages } from '@/i18n/messages'
 import { keyedLookup } from '@/lib/keyed'
 import { useOnce } from '@/lib/useOnce'
-import { loginErrorText } from './format'
+import { cn } from '@/lib/utils'
+import { loginErrorText, providerButtonClassName } from './format'
 import type { LoginEvents, LoginLinks, LoginState } from './model'
 import { ProviderLogo } from './ProviderLogo'
 
@@ -58,7 +59,7 @@ function ProviderButtons({ state, events }: { state: LoginState; events: LoginEv
           <Button
             key={provider}
             variant="outline"
-            className="h-12 w-full gap-3 rounded-xl text-base"
+            className={cn('h-10 w-full gap-2.5', providerButtonClassName(provider))}
             disabled={isStarting}
             aria-busy={isLoading}
             onClick={() => {

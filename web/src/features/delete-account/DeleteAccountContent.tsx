@@ -40,7 +40,7 @@ export function DeleteAccountContent({ state, errorCount, events }: Props) {
   const store = state.subscriptionStore
   return (
     <AccountAlertDialog
-      icon={<UserX aria-hidden className="size-6 text-destructive" />}
+      icon={<UserX aria-hidden className="size-6 text-muted-foreground" />}
       title={strings.deleteAccount.title}
       description={strings.deleteAccount.message}
       progress={progressOf(state, strings)}

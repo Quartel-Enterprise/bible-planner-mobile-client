@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 import { RouteDialog } from '@/components/RouteDialog'
 import { Button } from '@/components/ui/button'
-import { DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
 
 interface Props {
@@ -17,8 +17,9 @@ interface Props {
 
 /*
  * Why: the web's take on the other UIs' sheets (the theme, the app language, contact support): a dialog with its title
- * and a Done button, like the SwiftUI sheets. It stays open until its ViewModel pops the route from the shared back
- * stack, so closing it only sends the dismiss event, and the content scrolls when it is taller than the window.
+ * over the content and an outlined Done button under it, as the v2 design system draws shadcn/ui's dialogs. It stays
+ * open until its ViewModel pops the route from the shared back stack, so closing it only sends the dismiss event. The
+ * content scrolls when it is taller than the window, with the title and Done kept in view.
  */
 export function SheetDialog({ title, doneLabel, onDismiss, className, children }: Props) {
   return (
@@ -31,13 +32,15 @@ export function SheetDialog({ title, doneLabel, onDismiss, className, children }
         aria-describedby={undefined}
         className={cn('inset-0 m-auto h-fit max-h-[85svh] translate-none gap-0 overflow-y-auto p-0', className)}
       >
-        <DialogHeader className="sticky top-0 z-10 flex-row items-center justify-between gap-2 border-b bg-background px-6 py-3 text-left">
+        <DialogHeader className="sticky top-0 z-10 bg-background px-6 pt-6 pb-3 text-left">
           <DialogTitle>{title}</DialogTitle>
-          <Button variant="ghost" className="text-primary hover:text-primary" onClick={onDismiss}>
+        </DialogHeader>
+        <div className="flex flex-col gap-6 px-6 pt-1 pb-2">{children}</div>
+        <DialogFooter className="sticky bottom-0 z-10 bg-background px-6 pt-3 pb-6">
+          <Button variant="outline" onClick={onDismiss}>
             {doneLabel}
           </Button>
-        </DialogHeader>
-        <div className="flex flex-col gap-6 p-6">{children}</div>
+        </DialogFooter>
       </DialogContent>
     </RouteDialog>
   )
