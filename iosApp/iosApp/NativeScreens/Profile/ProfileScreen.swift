@@ -60,7 +60,7 @@ final class ProfileScreenModel {
 enum ProfileScreens {
     static func profile() -> any NativeScreen {
         let model = ProfileScreenModel()
-        return SwiftUITabScreen(rootView: ProfileView(model: model), onDispose: model.clear)
+        return SwiftUITabScreen(rootView: ProfileView(model: model), usesLargeTitle: false, onDispose: model.clear)
     }
 
     static func themeSelection() -> any NativeSheetScreen {

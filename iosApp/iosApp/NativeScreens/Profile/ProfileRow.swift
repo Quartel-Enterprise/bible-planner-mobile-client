@@ -9,25 +9,24 @@ enum ProfileRowAccessory {
     case progress
 }
 
-/// A row of the profile, laid out like the Settings app: a symbol on a colored tile, a title and an optional value.
+/// A row of the profile: a symbol in the tint, a title and an optional value. A row that deletes reads like the
+/// others: red is for the button that confirms it.
 struct ProfileRow: View {
     let title: String
     let systemImage: String
-    let tint: Color
     var subtitle: String? = nil
     /// Draws a placeholder where the subtitle goes while its value loads.
     var isSubtitleLoading = false
-    var isDestructive = false
     var accessory = ProfileRowAccessory.chevron
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                ProfileIconTile(systemImage: systemImage, tint: tint)
+                ProfileRowSymbol(systemImage: systemImage)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .foregroundStyle(isDestructive ? Color.red : Color.primary)
+                        .foregroundStyle(Color.primary)
                     subtitleView
                 }
                 Spacer(minLength: 8)
@@ -46,9 +45,10 @@ struct ProfileRow: View {
                 .redacted(reason: .placeholder)
                 .accessibilityHidden(true)
         } else if let subtitle {
+            // The colors by name: inside a button, the hierarchical styles are shades of the tint.
             Text(subtitle)
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.secondary)
         }
     }
 
@@ -65,18 +65,17 @@ struct ProfileRow: View {
     }
 }
 
-/// The colored tile behind a row's symbol, which grows with Dynamic Type.
-struct ProfileIconTile: View {
+/// A row's symbol: an outline in the tint, in a column as wide as the widest symbol so the titles line up. It grows
+/// with Dynamic Type.
+struct ProfileRowSymbol: View {
     let systemImage: String
-    let tint: Color
-    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 30
+    @ScaledMetric(relativeTo: .body) private var width: CGFloat = 28
 
     var body: some View {
         Image(systemName: systemImage)
-            .font(.system(size: size * 0.55, weight: .semibold))
-            .foregroundStyle(.white)
-            .frame(width: size, height: size)
-            .background(tint.gradient, in: RoundedRectangle(cornerRadius: size * 0.24, style: .continuous))
+            .font(.body)
+            .foregroundStyle(Color.accentColor)
+            .frame(width: width)
             .accessibilityHidden(true)
     }
 }
@@ -88,7 +87,7 @@ struct ProfileChevron: View {
     var body: some View {
         Image(systemName: systemImage)
             .font(.footnote.weight(.semibold))
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(Color(uiColor: .tertiaryLabel))
             .accessibilityHidden(true)
     }
 }

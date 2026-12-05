@@ -73,7 +73,7 @@ final class CropPhotoScreenModel {
 struct CropPhotoView: View {
     private static let circleWidthRatio: CGFloat = 0.9
     private static let maxCircleDiameter: CGFloat = 360
-    private static let screenBackground = Color(red: 0x0B / 255, green: 0x0B / 255, blue: 0x0F / 255)
+    private static let screenBackground = Color.black
 
     let model: CropPhotoScreenModel
     @State private var localization = NativeLocalization.current()
@@ -286,7 +286,7 @@ private struct CropCircleOverlay: View {
     var body: some View {
         ZStack {
             Rectangle()
-                .fill(Color(red: 0x0B / 255, green: 0x0B / 255, blue: 0x0F / 255).opacity(0.72))
+                .fill(Color.black.opacity(0.72))
             Circle()
                 .frame(width: diameter, height: diameter)
                 .blendMode(.destinationOut)

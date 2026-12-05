@@ -325,8 +325,8 @@ name:
   glass bar's group of items. The one exception is a wide reader, which has no bottom bar: its read button is a
   navigation bar item of its own, apart from the group. The buttons around it are `.bordered` or `.borderless`.
 - A root tab has no large title, since the tab bar names it: `SwiftUITabScreen(usesLargeTitle: false)`. Plans
-  and Books are drawn this way, with `BarSymbol.more` and `BarSymbol.filter(isActive:)` in their bars; Profile follows
-  when it is redrawn. Books keeps the system's search field, which an iPhone always shows under the bar's buttons
+  and Books are drawn this way, with `BarSymbol.more` and `BarSymbol.filter(isActive:)` in their bars; Profile, with
+  no bar item, hides its bar. Books keeps the system's search field, which an iPhone always shows under the bar's buttons
   (`toolbarPrincipal` and a default search toolbar item both leave it there), with the title removed. An iPhone's
   bar then holds the screen's main control as the `.principal` item (the plan order). Two things to know about that
   item: `ViewThatFits` draws nothing in a bar, which offers its items no size, and `toolbar(removing: .title)`
@@ -382,6 +382,14 @@ name:
   second action (`sheetSecondaryButtonStyle()`) and a borderless dismissal. The donation methods take the tint, not
   each service's brand color. The subscription status ends in "Manage subscription", which opens Apple's
   subscriptions page for one bought on the App Store, or in a line naming the store that can change it.
+- On iOS and iPadOS the Profile tab has no bar: the tab bar names it, and a band of the bar's material stands under
+  the status bar for the rows that scroll behind it. The Mac keeps the title in its window toolbar. Its rows carry an outline symbol in the tint (`ProfileRowSymbol`), never a colored
+  tile, and Pro is a row with a crown like the others. Red is for the button that confirms: the Sign out button, the
+  "Delete account" row and the symbols of the delete sheets are neutral, while a device's "Sign out" and "Remove
+  current photo" stay red, since they act at once. Signed out, Sign in is the one filled control; a session
+  error shows no button, since the shared state reports it for a signed-in session too. An account without a photo shows its initials on a neutral circle. The login sheet has a title
+  and two capsules, Apple's own button and Google's on a neutral surface with its logo, the only brand colors in the
+  app. The photo crop is pure black, and the expanded photo sits on a plain black scrim.
 - Loading is a skeleton of the content's shape (`SkeletonBlock`), not a spinner in an empty screen. It pulses
   unless Reduce Motion is on, and the screen labels it once for VoiceOver. `.redacted(reason: .placeholder)` stays
   for a value that loads inside content already on screen, such as the study badge.

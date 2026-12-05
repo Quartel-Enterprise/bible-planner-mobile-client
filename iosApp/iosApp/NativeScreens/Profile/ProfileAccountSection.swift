@@ -13,23 +13,32 @@ struct ProfileAccountSection: View {
             case let loggedIn as AccountStatusModelLoggedIn:
                 loggedInRow(profile: loggedIn.profile)
             case is AccountStatusModelLoading:
-                statusRow(symbol: "person.crop.circle.fill", tint: .secondary)
+                statusRow(symbol: "person", tint: .secondary)
                     .redacted(reason: .placeholder)
             case is AccountStatusModelError:
-                statusRow(symbol: "exclamationmark.circle.fill", tint: .red)
+                // No Sign in here: the shared state also reports an error while the session is still signed in (its
+                // profile failed to load), where the button would open the login over a live session.
+                statusRow(symbol: "exclamationmark", tint: .red)
             default:
-                statusRow(symbol: "person.crop.circle.fill", tint: .secondary)
-                Button {
-                    onEvent(ProfileUiEventOnLoginClick.shared)
-                } label: {
-                    Text(strings.text("sign_in"))
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
+                statusRow(symbol: "person", tint: .secondary)
+                // The signed-out profile's one filled control.
+                signInButton
+                    .buttonStyle(.borderedProminent)
             }
         }
+    }
+
+    private var signInButton: some View {
+        Button {
+            onEvent(ProfileUiEventOnLoginClick.shared)
+        } label: {
+            Text(strings.text("sign_in"))
+                .fontWeight(.semibold)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
+        .listRowSeparator(.hidden)
     }
 
     /// The avatar, the account and the edit button are each their own tap target, so the row isn't one button.
@@ -57,9 +66,11 @@ struct ProfileAccountSection: View {
             Button {
                 onEvent(ProfileUiEventOnEditProfileClick.shared)
             } label: {
-                Image(systemName: "pencil.circle.fill")
-                    .font(.title2)
-                    .symbolRenderingMode(.hierarchical)
+                Image(systemName: "pencil")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Color.secondary)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
             .accessibilityLabel(strings.text("edit_profile"))
@@ -70,8 +81,10 @@ struct ProfileAccountSection: View {
     private func statusRow(symbol: String, tint: Color) -> some View {
         HStack(spacing: 12) {
             Image(systemName: symbol)
-                .font(.system(size: 44))
+                .font(.title3.weight(.semibold))
                 .foregroundStyle(tint)
+                .frame(width: 52, height: 52)
+                .background(.fill.tertiary, in: Circle())
                 .accessibilityHidden(true)
             accountText
         }
@@ -95,7 +108,7 @@ struct ProfileAccountSection: View {
 /// The account's photo at the size of a row's avatar.
 private struct ProfileAvatar: View {
     let profile: UserProfile
-    @ScaledMetric(relativeTo: .headline) private var size: CGFloat = 48
+    @ScaledMetric(relativeTo: .headline) private var size: CGFloat = 52
 
     var body: some View {
         ProfileAvatarPhoto(profile: profile, initialsFont: .headline)
@@ -143,16 +156,17 @@ struct ProfileAvatarPhoto: View {
             .split(separator: " ")
             .prefix(2)
             .compactMap(\.first)
+        // Neutral, like a contact without a photo: the accent is for what can be tapped.
         return ZStack {
-            Circle().fill(Color.accentColor.gradient)
+            Circle().fill(.fill.tertiary)
             if letters.isEmpty {
                 Image(systemName: "person.fill")
                     .font(initialsFont)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.secondary)
             } else {
                 Text(String(letters).uppercased())
-                    .font(initialsFont)
-                    .foregroundStyle(.white)
+                    .font(initialsFont.weight(.semibold))
+                    .foregroundStyle(.primary)
             }
         }
     }

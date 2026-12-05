@@ -8,7 +8,8 @@ import UIKit
 /// The sizes the Sign in with Apple button and the Google button share, so they read as one group.
 private enum SignInButtonMetrics {
     static let height: CGFloat = 50
-    static let cornerRadius: CGFloat = 12
+    /// Half the height: both buttons are capsules, like the app's other main buttons.
+    static let cornerRadius: CGFloat = height / 2
     static let googleLogoSize: CGFloat = 18
 }
 
@@ -20,7 +21,11 @@ struct LoginView: View {
     var body: some View {
         let strings = LoginText(localization: localization)
         ScrollView {
-            VStack(spacing: 16) {
+            VStack(spacing: 14) {
+                Text(strings.text("log_in"))
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.bottom, 2)
                 if let state = model.state {
                     ForEach(state.enabledProviders, id: \.self) { provider in
                         providerButton(provider, isLoading: state.loadingProvider == provider, strings: strings)
@@ -38,14 +43,19 @@ struct LoginView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-                    .padding(.top, 16)
-                Button(strings.text("not_now")) {
+                    .padding(.top, 4)
+                Button {
                     model.close(with: LoginUiEventNotNowClick.shared)
+                } label: {
+                    Text(strings.text("not_now"))
+                        .fontWeight(.semibold)
                 }
+                .buttonStyle(.borderless)
+                .controlSize(.large)
                 .disabled(model.isClosing)
-                .padding(.top, 8)
             }
-            .padding(24)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 20)
         }
         .alert(
             strings.text("google_unavailable_title"),
@@ -75,6 +85,7 @@ struct LoginView: View {
             AppleSignInButton(action: { model.start(provider) })
                 .frame(height: SignInButtonMetrics.height)
                 .allowsHitTesting(!isLoading)
+                .opacity(isLoading ? 0.7 : 1)
                 .overlay {
                     if isLoading {
                         ProgressView()
@@ -174,7 +185,8 @@ private struct GoogleSignInButton: View {
     let action: () -> Void
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: SignInButtonMetrics.cornerRadius)
+        // A capsule at any height: a large text size makes the button taller than Apple's.
+        let shape = Capsule()
         Button(action: action) {
             HStack(spacing: 8) {
                 if isLoading {
@@ -196,5 +208,6 @@ private struct GoogleSignInButton: View {
         }
         .buttonStyle(.plain)
         .disabled(isLoading)
+        .opacity(isLoading ? 0.7 : 1)
     }
 }

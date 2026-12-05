@@ -8,7 +8,7 @@ struct ExpandedPhotoView: View {
     private static let expandedAvatarSize: CGFloat = 260
     private static let expandedBreakpoint: CGFloat = 600
     private static let closeButtonSize: CGFloat = 44
-    private static let backdrop = Color(red: 0x08 / 255, green: 0x08 / 255, blue: 0x0E / 255).opacity(0.28)
+    private static let backdrop = Color.black.opacity(0.3)
     private static let neutralShortcut = Color.white.opacity(0.16)
     private static let destructiveShortcut = Color(red: 1, green: 0x78 / 255, blue: 0x78 / 255).opacity(0.22)
     private static let destructiveContent = Color(red: 1, green: 0x9A / 255, blue: 0x9A / 255)
