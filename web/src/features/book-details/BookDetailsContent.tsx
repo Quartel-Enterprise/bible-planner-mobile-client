@@ -187,10 +187,10 @@ function ChaptersSection({
             <AlertDialogAction
               className="bg-destructive text-white hover:bg-destructive/90"
               onClick={() => {
-                // Why: the event toggles, so a second click during the exit animation would mark the chapters again.
+                // Why: a second click during the exit animation would report a second unmark.
                 if (!isAskingShown) return
                 setIsAsking(false)
-                events.handleToggleAllChapters()
+                events.handleUnmarkAllConfirm()
               }}
             >
               {strings.unmarkAllConfirm}

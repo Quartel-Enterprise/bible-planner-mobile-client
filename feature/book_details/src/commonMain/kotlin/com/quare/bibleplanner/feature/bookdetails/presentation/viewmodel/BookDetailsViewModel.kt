@@ -133,6 +133,8 @@ class BookDetailsViewModel internal constructor(
 
             BookDetailsUiEvent.OnToggleAllChapters -> {
                 successState?.let {
+                    // Why: a second tap before the question draws would report it shown twice.
+                    if (it.isConfirmingUnmarkAll) return
                     if (it.areAllChaptersRead) {
                         setConfirmingUnmarkAll(true)
                         trackEvent(

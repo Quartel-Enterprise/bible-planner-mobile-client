@@ -11,6 +11,7 @@ function fakeEvents() {
     handleToggleFavorite: vi.fn<() => void>(),
     handleToggleSynopsis: vi.fn<() => void>(),
     handleToggleAllChapters: vi.fn<() => void>(),
+    handleUnmarkAllConfirm: vi.fn<() => void>(),
     handleChapterClick: vi.fn<(chapterNumber: number) => void>(),
   } satisfies BookDetailsEvents
 }
@@ -165,6 +166,7 @@ describe('BookDetailsContent', () => {
       const dialog = screen.getByRole('alertdialog', { name: 'Mark all as unread?' })
       expect(within(dialog).getByText('The 4 chapters of Ruth go back to unread.')).toBeTruthy()
       expect(events.handleToggleAllChapters).not.toHaveBeenCalled()
+      expect(events.handleUnmarkAllConfirm).not.toHaveBeenCalled()
     })
 
     it('unmarks them once confirmed, and closes', () => {
@@ -173,7 +175,8 @@ describe('BookDetailsContent', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Unmark' }))
 
-      expect(events.handleToggleAllChapters).toHaveBeenCalledOnce()
+      expect(events.handleUnmarkAllConfirm).toHaveBeenCalledOnce()
+      expect(events.handleToggleAllChapters).not.toHaveBeenCalled()
       expect(screen.queryByRole('alertdialog')).toBeNull()
     })
 
@@ -183,6 +186,7 @@ describe('BookDetailsContent', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
 
+      expect(events.handleUnmarkAllConfirm).not.toHaveBeenCalled()
       expect(events.handleToggleAllChapters).not.toHaveBeenCalled()
       expect(screen.queryByRole('alertdialog')).toBeNull()
     })

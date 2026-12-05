@@ -34,5 +34,6 @@ export interface BookDetailsEvents {
   handleToggleFavorite(): void
   handleToggleSynopsis(): void
   handleToggleAllChapters(): void
+  handleUnmarkAllConfirm(): void
   handleChapterClick(chapterNumber: number): void
 }

@@ -310,7 +310,7 @@ internal class BookDetailsViewModelTest {
     fun `GIVEN a finished book WHEN confirming to unmark it THEN marks every chapter as unread`() =
         runTest(testDispatcher) {
             // Given
-            prepareScenario(book = genesis.copy(chapters = genesis.chapters.map { it.copy(isRead = true) }))
+            prepareScenario(book = finishedGenesis)
             seedGenesisChapters()
 
             // When
@@ -369,6 +369,24 @@ internal class BookDetailsViewModelTest {
             )
             assertTrue(database.chapterDao().getChaptersByBookId("GEN").all(ChapterEntity::isRead))
             assertEquals(0, loginNudgeRequests.value)
+        }
+
+    @Test
+    fun `GIVEN the unmark question is showing WHEN toggling all chapters again THEN reports it shown once`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(book = finishedGenesis)
+            sendEvent(BookDetailsUiEvent.OnToggleAllChapters)
+
+            // When
+            sendEvent(BookDetailsUiEvent.OnToggleAllChapters)
+
+            // Then
+            assertTrue(successState().isConfirmingUnmarkAll)
+            assertEquals(
+                listOf(AnalyticsEventNames.BOOK_UNMARK_ALL_CONFIRMATION_SHOWN),
+                trackedEvents.map { it.first },
+            )
         }
 
     @Test
