@@ -27,6 +27,12 @@ describe('tabOwning', () => {
     expect(tabOwning(['main', 'annotations', 'read'])).toBe('profile')
   })
 
+  it('keeps the annotations the reader opens in the tab the reader was opened from', () => {
+    expect(tabOwning(['main', 'day', 'read', 'annotations'])).toBe('plans')
+    expect(tabOwning(['main', 'book_details', 'read', 'annotations'])).toBe('books')
+    expect(tabOwning(['main', 'read', 'annotations'])).toBe('plans')
+  })
+
   it('gives the release notes to the Profile tab', () => {
     expect(tabOwning(['main', 'release_notes'])).toBe('profile')
   })

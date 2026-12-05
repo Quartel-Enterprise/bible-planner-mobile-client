@@ -16,6 +16,7 @@ import { useIsTopScreen } from '@/navigation/screenVisibility'
 import { ChapterSection, ReadStatusButton } from './ChapterSection'
 import { chapterKey, chapterTitle, downloadButtonText, downloadStatusText, studyBadgeText } from './format'
 import { displayFont, loadReaderFont } from './readerFonts'
+import { ReadMoreOptionsMenu } from './ReadMoreOptionsMenu'
 import { useEdgeReached, usePrependAnchor, useVerseFocus, useVisibleChapterKey } from './useReaderScroll'
 import type { BookNames, ReadChapter, ReadChapterLink, ReadEvents, ReadMissingChapter, ReadState } from './model'
 
@@ -371,6 +372,7 @@ export function ReadContent({ state, bookNames, events }: Props) {
     <div className="flex min-h-dvh flex-col md:min-h-0">
       <FrameHeader>
         <ScreenBreadcrumb current={title} />
+        <ReadMoreOptionsMenu settings={settings} events={events} />
       </FrameHeader>
       <h1 className="sr-only">{title}</h1>
       {/*

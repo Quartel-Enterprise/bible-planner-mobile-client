@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "new",
+      "platforms": [
+        "web"
+      ],
+      "text": {
+        "en": "The reader has a new More options menu, with shortcuts to your annotations, the Bible versions and vertical reading.",
+        "pt": "O leitor ganhou o menu Mais opções, com atalhos para suas marcações, as versões da Bíblia e a leitura vertical.",
+        "es": "El lector tiene un nuevo menú Más opciones, con accesos directos a tus anotaciones, las versiones de la Biblia y la lectura vertical."
+      }
+    }
+  ]
+}

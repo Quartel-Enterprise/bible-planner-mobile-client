@@ -11,6 +11,7 @@ import com.quare.bibleplanner.feature.read.presentation.model.ReadChapterUiModel
 import com.quare.bibleplanner.feature.read.presentation.model.ReadContentUiState
 import com.quare.bibleplanner.feature.read.presentation.model.ReadUiEvent
 import com.quare.bibleplanner.feature.read.presentation.model.ReadUiState
+import com.quare.bibleplanner.feature.read.presentation.model.ReaderMoreOption
 import org.koin.core.parameter.parametersOf
 import org.koin.mp.KoinPlatform
 
@@ -192,6 +193,16 @@ class ReadPresenter(
 
     fun handleBibleVersionClick() {
         send(ReadUiEvent.ManageBibleVersions)
+    }
+
+    fun handleMoreOptionsClick() {
+        send(ReadUiEvent.OnMoreOptionsClick)
+    }
+
+    // Why: option is a ReaderMoreOption's key; one this app doesn't know (a newer web build) is ignored.
+    fun handleMoreOptionSelect(option: String) {
+        val selected = ReaderMoreOption.entries.firstOrNull { it.key == option } ?: return
+        send(ReadUiEvent.OnMoreOptionSelect(selected))
     }
 
     fun handleDownloadClick() {
