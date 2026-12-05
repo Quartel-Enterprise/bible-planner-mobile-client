@@ -1,12 +1,16 @@
 package com.quare.bibleplanner.android.feature.read
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.fold.rememberTabletopFold
 import com.quare.bibleplanner.android.designsystem.layout.LocalIsWideLayout
 import com.quare.bibleplanner.feature.read.presentation.listening.model.ReadListeningUiEvent
 import com.quare.bibleplanner.feature.read.presentation.listening.model.ReadListeningUiState
 import com.quare.bibleplanner.feature.read.presentation.model.ReadContentUiState
 import com.quare.bibleplanner.feature.read.presentation.model.ReadUiEvent
 import com.quare.bibleplanner.feature.read.presentation.model.ReadUiState
+
+private val tabletopMinWindowWidth = 600.dp
 
 @Composable
 internal fun ReadContent(
@@ -21,7 +25,16 @@ internal fun ReadContent(
     } else {
         listening.copy(isAvailable = false)
     }
-    if (LocalIsWideLayout.current) {
+    val tabletopFold = rememberTabletopFold(minWindowWidth = tabletopMinWindowWidth)
+    if (tabletopFold != null) {
+        ReadTabletopScreen(
+            state = state,
+            listening = shownListening,
+            fold = tabletopFold,
+            onEvent = onEvent,
+            onListeningEvent = onListeningEvent,
+        )
+    } else if (LocalIsWideLayout.current) {
         ReadWideScreen(
             state = state,
             listening = shownListening,
