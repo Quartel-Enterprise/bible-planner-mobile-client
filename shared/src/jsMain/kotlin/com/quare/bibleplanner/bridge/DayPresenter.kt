@@ -4,7 +4,6 @@ package com.quare.bibleplanner.bridge
 
 import com.quare.bibleplanner.core.books.util.getReadingLabel
 import com.quare.bibleplanner.core.model.plan.PassageModel
-import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.presentation.bridge.ViewModelHolder
 import com.quare.bibleplanner.feature.day.presentation.model.DayPassageRow
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiAction
@@ -103,7 +102,6 @@ class DayPresenter(
     }
 
     private var studyPassages: List<PassageModel>? = null
-    private var studyRoute: DayNavRoute? = null
     private var studyLabelLoad: JsWatch? = null
 
     private val loadedState: DayUiState.Loaded?
@@ -247,16 +245,14 @@ class DayPresenter(
 
     /*
      * Why: the day's state also changes with the notes and the dates, so the card starts again only for other passages
-     * (their read marks included) or another route, as DayStudySection's effect does, dropping a start still on its
-     * way. A label that can't be read, or comes empty, leaves the card loading and lets the next day state try again:
-     * a study is never generated without its label.
+     * (their read marks included), as DayStudySection's effect does, dropping a start still on its way; the route is
+     * the presenter's one. A label that can't be read, or comes empty, leaves the card loading and lets the next day
+     * state try again, as the SwiftUI card does: a study is never generated without its label.
      */
     private fun startStudyCard(loaded: DayUiState.Loaded) {
         val passages = loaded.day.passages
-        val route = loaded.dayRoute
-        if (passages == studyPassages && route == studyRoute) return
+        if (passages == studyPassages) return
         studyPassages = passages
-        studyRoute = route
         studyLabelLoad?.cancel()
         studyLabelLoad = loadOnce(
             what = "day study's label",
@@ -265,12 +261,11 @@ class DayPresenter(
         ) { label ->
             if (label.isEmpty()) {
                 studyPassages = null
-                studyRoute = null
             } else {
                 studyHolder.viewModel.onEvent(
                     DayStudyUiEvent.OnStart(
                         passages = passages,
-                        dayRoute = route,
+                        dayRoute = loaded.dayRoute,
                         label = label,
                     ),
                 )

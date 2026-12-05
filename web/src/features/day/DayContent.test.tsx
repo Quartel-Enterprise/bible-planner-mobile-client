@@ -266,6 +266,7 @@ describe('DayContent', () => {
       const { events, rerender } = renderContent(aDay(), fakeEvents(), aStudyCard({ hero: locked }))
 
       expect(within(studyCard()).getByText('PRO')).toBeTruthy()
+      expect(studyCard().querySelector('svg.lucide-lock')).toBeTruthy()
       fireEvent.click(within(studyCard()).getByRole('button', { name: 'Unlock' }))
       rerender(aDay(), aStudyCard({ hero: { ...locked, button: 'subscribe' } }))
       fireEvent.click(within(studyCard()).getByRole('button', { name: 'Subscribe' }))
@@ -303,6 +304,8 @@ describe('DayContent', () => {
       rerender(aDay(), aStudyCard({ hero: null }))
       expect(within(studyCard()).queryByRole('button')).toBeNull()
       rerender(aDay(), aStudyCard({ hero: aHero({ badge: 'loading' }) }))
+      expect(within(studyCard()).getByRole('status', { name: 'Loading' })).toBeTruthy()
+      expect(studyCard().querySelector('svg.lucide-lock')).toBeNull()
       expect(within(studyCard()).getByRole('button', { name: 'Generate' })).toBeTruthy()
       expect(within(studyCard()).queryByText('2 free')).toBeNull()
     })

@@ -1,4 +1,4 @@
-import { Calendar, CalendarCheck, Check, LoaderCircle, Sparkles, Trash2, Undo2 } from 'lucide-react'
+import { Calendar, CalendarCheck, Check, LoaderCircle, Lock, Sparkles, Trash2, Undo2 } from 'lucide-react'
 import { useId, type ReactNode, type Ref } from 'react'
 
 import { FrameHeader } from '@/components/FrameHeader'
@@ -124,7 +124,9 @@ function useStudyCardParts(
   return {
     badge:
       hero.badge === 'loading' ? (
-        <SkeletonBlock className="h-5 w-12 rounded-full" />
+        <span role="status" aria-label={strings.loading}>
+          <SkeletonBlock className="h-5 w-12 rounded-full" />
+        </span>
       ) : (
         badgeText !== null && <StudyBadge>{badgeText}</StudyBadge>
       ),
@@ -160,7 +162,8 @@ function StudyCard({ card, events }: { card: DayStudyCard | null; events: DayEve
   return (
     <Card role="group" aria-labelledby={titleId} className="gap-0 py-1">
       <CardRow
-        icon={<Sparkles className="text-primary" />}
+        // Why: a lock once the free analyses ran out, as the study's own screen and the other UIs' card draw it.
+        icon={card?.hero?.isLocked ? <Lock className="text-primary" /> : <Sparkles className="text-primary" />}
         title={
           <div className="flex flex-wrap items-center gap-2">
             <h2 id={titleId} className="text-sm font-medium">
