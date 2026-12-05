@@ -12,11 +12,24 @@ struct ProfileView: View {
             if let state = model.state {
                 ProfileList(state: state, strings: strings, model: model)
             } else {
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                ProfileSkeleton(label: strings.text("loading"))
             }
         }
         .navigationTitle(strings.text("title"))
+        // The tab bar names the screen, so it has no bar of its own: a band of the bar's material stands under the
+        // status bar, for the rows that scroll behind it.
+        #if os(iOS)
+        .toolbar(.hidden, for: .navigationBar)
+        .overlay(alignment: .top) {
+            GeometryReader { proxy in
+                Rectangle()
+                    .fill(.bar)
+                    .frame(height: proxy.safeAreaInsets.top)
+                    .ignoresSafeArea(edges: .top)
+            }
+            .allowsHitTesting(false)
+        }
+        #endif
         .alert(model.alert.map(strings.alertText) ?? "", isPresented: $model.isAlertShown) {
             Button(strings.text("ok"), role: .cancel) {}
         }
@@ -51,7 +64,6 @@ private struct ProfileList: View {
                     ProfileRow(
                         title: strings.text("instagram"),
                         systemImage: "camera",
-                        tint: .pink,
                         accessory: .externalLink,
                         action: { model.select(.instagram) }
                     )
@@ -60,12 +72,20 @@ private struct ProfileList: View {
             accountDataSection
             if isLoggedIn {
                 Section {
-                    Button(role: .destructive) {
+                    // Neutral: the alert it opens has the red button.
+                    Button {
                         model.send(ProfileUiEventOnLogoutClick.shared)
                     } label: {
-                        Label(strings.text("logout_button"), systemImage: "rectangle.portrait.and.arrow.right")
+                        Text(strings.text("logout_button"))
+                            .fontWeight(.semibold)
                             .frame(maxWidth: .infinity)
                     }
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.large)
+                    .tint(.primary)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
                 }
             }
             Section {
@@ -84,14 +104,14 @@ private struct ProfileList: View {
                 model.select(.annotations)
             } label: {
                 HStack(spacing: 12) {
-                    ProfileIconTile(systemImage: "bookmark.fill", tint: .orange)
+                    ProfileRowSymbol(systemImage: "bookmark")
                     VStack(alignment: .leading, spacing: 2) {
                         Text(strings.text("annotations_option"))
-                            .foregroundStyle(.primary)
+                            .foregroundStyle(Color.primary)
                         if let summary {
                             Text(strings.annotationsSummary(summary))
                                 .font(.footnote)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.secondary)
                             if let otherVersions = strings.otherVersionsSummary(summary) {
                                 Text(otherVersions)
                                     .font(.footnote)
@@ -116,8 +136,7 @@ private struct ProfileList: View {
         Section(strings.text("preferences")) {
             ProfileRow(
                 title: strings.text("theme_option"),
-                systemImage: "paintpalette.fill",
-                tint: .blue,
+                systemImage: "paintpalette",
                 subtitle: strings.themeSubtitle(state),
                 isSubtitleLoading: NativeLoadable.shared.isLoading(loadable: state.theme),
                 action: { model.select(.theme) }
@@ -125,15 +144,13 @@ private struct ProfileList: View {
             ProfileRow(
                 title: strings.text("app_language_option"),
                 systemImage: "globe",
-                tint: .blue,
                 subtitle: strings.languageSubtitle(state),
                 isSubtitleLoading: NativeLoadable.shared.isLoading(loadable: state.selectedLanguage),
                 action: { model.select(.appLanguage) }
             )
             ProfileRow(
                 title: strings.text("bible_version_option"),
-                systemImage: "book.fill",
-                tint: .brown,
+                systemImage: "book",
                 subtitle: strings.bibleVersionSubtitle(state),
                 isSubtitleLoading: NativeLoadable.shared.isLoading(loadable: state.bibleVersionName),
                 action: { model.select(.bibleVersion) }
@@ -141,7 +158,6 @@ private struct ProfileList: View {
             ProfileRow(
                 title: strings.text("start_date"),
                 systemImage: "calendar",
-                tint: .red,
                 subtitle: strings.planStartDateSubtitle(state),
                 isSubtitleLoading: NativeLoadable.shared.isLoading(loadable: state.planStartDate),
                 action: { model.select(.editPlanStartDay) }
@@ -149,7 +165,6 @@ private struct ProfileList: View {
             ProfileRow(
                 title: strings.text("study_suggestion_option"),
                 systemImage: "sparkles",
-                tint: .purple,
                 subtitle: strings.studySuggestionSubtitle(state),
                 isSubtitleLoading: NativeLoadable.shared.isLoading(loadable: state.studySuggestion),
                 action: { model.select(.studySuggestion) }
@@ -161,14 +176,12 @@ private struct ProfileList: View {
         Section(strings.text("support_section")) {
             ProfileRow(
                 title: strings.text("contact_support_option"),
-                systemImage: "envelope.fill",
-                tint: .green,
+                systemImage: "envelope",
                 action: { model.select(.contactSupport) }
             )
             ProfileRow(
                 title: strings.text("rate_app_option"),
-                systemImage: "star.bubble.fill",
-                tint: .yellow,
+                systemImage: "star.bubble",
                 accessory: .externalLink,
                 action: { model.select(.rateApp) }
             )
@@ -180,8 +193,7 @@ private struct ProfileList: View {
             if state.isUpdateRowVisible {
                 ProfileRow(
                     title: strings.text("check_for_updates_option"),
-                    systemImage: "arrow.down.circle.fill",
-                    tint: .gray,
+                    systemImage: "arrow.down.circle",
                     subtitle: state.isCheckingForUpdate
                         ? strings.text("check_for_updates_checking")
                         : strings.format("check_for_updates_subtitle", state.appVersion),
@@ -191,8 +203,7 @@ private struct ProfileList: View {
             }
             ProfileRow(
                 title: strings.text("release_notes_option"),
-                systemImage: "doc.text.fill",
-                tint: .gray,
+                systemImage: "doc.text",
                 subtitle: strings.text("release_notes_subtitle"),
                 action: { model.select(.releaseNotes) }
             )
@@ -203,8 +214,7 @@ private struct ProfileList: View {
         Section(strings.text("account_data_section")) {
             ProfileRow(
                 title: strings.text("delete_progress_option"),
-                systemImage: "trash.fill",
-                tint: .gray,
+                systemImage: "trash",
                 subtitle: strings.text("delete_progress_subtitle"),
                 action: { model.select(.deleteProgress) }
             )
@@ -212,9 +222,7 @@ private struct ProfileList: View {
                 ProfileRow(
                     title: strings.text("delete_account_option"),
                     systemImage: "person.crop.circle.badge.xmark",
-                    tint: .red,
                     subtitle: strings.text("delete_account_subtitle"),
-                    isDestructive: true,
                     action: { model.select(.deleteAccount) }
                 )
             }
@@ -250,8 +258,7 @@ private struct ProfileProSection: View {
                 if shouldShowDonate {
                     ProfileRow(
                         title: strings.text("donate_option"),
-                        systemImage: "heart.fill",
-                        tint: .pink,
+                        systemImage: "heart",
                         subtitle: strings.text("donate_subtitle"),
                         action: { model.select(.donate) }
                     )
@@ -267,8 +274,7 @@ private struct ProfileProSection: View {
         if NativeLoadable.shared.isLoading(loadable: state.subscriptionStatus) {
             ProfileRow(
                 title: strings.text("become_pro"),
-                systemImage: "star.fill",
-                tint: .accentColor,
+                systemImage: "crown",
                 isSubtitleLoading: true,
                 action: {}
             )
@@ -278,16 +284,14 @@ private struct ProfileProSection: View {
             case is SubscriptionStatusPro:
                 ProfileRow(
                     title: strings.text("you_re_pro"),
-                    systemImage: "star.fill",
-                    tint: .accentColor,
+                    systemImage: "crown",
                     subtitle: strings.text("pro_description"),
                     action: { model.send(ProfileUiEventOnProCardClick.shared) }
                 )
             case is SubscriptionStatusFree:
                 ProfileRow(
                     title: strings.text("become_pro"),
-                    systemImage: "star.fill",
-                    tint: .accentColor,
+                    systemImage: "crown",
                     subtitle: strings.text("become_pro_subtitle"),
                     action: { model.select(.becomePro) }
                 )
@@ -308,8 +312,8 @@ private struct ProfileLegalFooter: View {
         VStack(spacing: 8) {
             // On one line while the links fit, one per line at large text sizes.
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) { links }
-                VStack(spacing: 8) { links }
+                HStack(spacing: 8) { links(separated: true) }
+                VStack(spacing: 8) { links(separated: false) }
             }
             Text(strings.format("app_version", state.appVersion))
         }
@@ -319,14 +323,37 @@ private struct ProfileLegalFooter: View {
     }
 
     @ViewBuilder
-    private var links: some View {
+    private func links(separated: Bool) -> some View {
         Group {
             Button(strings.text("privacy_policy")) { onSelect(.privacyPolicy) }
+            if separated { bullet }
             Button(strings.text("terms_of_service")) { onSelect(.terms) }
             if state.isPrivacyOptionsVisible {
+                if separated { bullet }
                 Button(strings.text("privacy_options")) { onSelect(.privacyOptions) }
             }
         }
+        .fontWeight(.semibold)
         .buttonStyle(.borderless)
+    }
+
+    private var bullet: some View {
+        Text(verbatim: "•")
+            .accessibilityHidden(true)
+    }
+}
+
+/// The profile while its first state loads: the account card and a few sections of rows, labelled once for VoiceOver.
+private struct ProfileSkeleton: View {
+    let label: String
+
+    var body: some View {
+        SkeletonPage(label: label, maxWidth: 700, spacing: 22) {
+            SkeletonBlock(height: 80, cornerRadius: GroupedCard.cornerRadius)
+            SkeletonBlock(height: 60, cornerRadius: GroupedCard.cornerRadius)
+            SkeletonBlock(height: 60, cornerRadius: GroupedCard.cornerRadius)
+            SkeletonBlock(height: 280, cornerRadius: GroupedCard.cornerRadius)
+            SkeletonBlock(height: 116, cornerRadius: GroupedCard.cornerRadius)
+        }
     }
 }

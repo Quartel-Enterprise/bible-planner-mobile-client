@@ -1,6 +1,7 @@
 /* Strings of the SwiftUI Profile tab. Plurals are in Profile.stringsdict. */
 
 "title" = "Profile";
+"loading" = "Loading…";
 "preferences" = "Preferences";
 "theme_option" = "Theme";
 "app_language_option" = "Language";

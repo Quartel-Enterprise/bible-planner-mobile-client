@@ -136,10 +136,12 @@ private struct AccountDetailsList: View {
             }
             if accountInfo != nil {
                 Section {
-                    Button(role: .destructive) {
+                    // Neutral: the alert it opens has the red button.
+                    Button {
                         onEvent(AccountDetailsUiEventOnLogoutClick.shared)
                     } label: {
                         Label(strings.text("account_details_logout"), systemImage: "rectangle.portrait.and.arrow.right")
+                            .foregroundStyle(.primary)
                     }
                 }
             }

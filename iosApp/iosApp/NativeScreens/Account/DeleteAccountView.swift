@@ -108,7 +108,7 @@ private struct DeleteAccountForm: View {
                     Text(strings.text("delete_account_message"))
                 } icon: {
                     Image(systemName: "person.crop.circle.badge.xmark")
-                        .foregroundStyle(.red)
+                        .foregroundStyle(.secondary)
                 }
                 removedRow("delete_account_removes_progress")
                 removedRow("delete_account_removes_notes")
@@ -155,8 +155,9 @@ private struct DeleteAccountForm: View {
         Label {
             Text(strings.text(key))
         } icon: {
-            Image(systemName: "minus.circle.fill")
-                .foregroundStyle(.red)
+            // Neutral: on this sheet red is the button that deletes.
+            Image(systemName: "minus.circle")
+                .foregroundStyle(.secondary)
         }
     }
 }
