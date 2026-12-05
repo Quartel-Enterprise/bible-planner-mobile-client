@@ -134,7 +134,9 @@ describe('account', () => {
 describe('profileMessageText', () => {
   it('translates the snackbars by key, and ignores a key the web lacks', () => {
     expect(profileMessageText('no_progress_to_delete', strings)).toBe('No progress to delete')
-    expect(profileMessageText('up_to_date', strings)).toBe("You're already on the latest version")
+    expect(profileMessageText('login_requires_internet', strings)).toBe('You need an internet connection to sign in')
+    // Why: the web draws no check for updates, so it has no text for the check's answers.
+    expect(profileMessageText('up_to_date', strings)).toBeNull()
     expect(profileMessageText('something_new', strings)).toBeNull()
   })
 })

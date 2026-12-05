@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "web"
+      ],
+      "text": {
+        "en": "Profile no longer shows Check for updates, which the web never needs.",
+        "pt": "O Perfil não mostra mais Buscar atualizações, que a web nunca precisa.",
+        "es": "El Perfil ya no muestra Buscar actualizaciones, que la web nunca necesita."
+      }
+    }
+  ]
+}

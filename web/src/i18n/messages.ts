@@ -192,8 +192,6 @@ export type ProfileMessageKey =
   | 'login_requires_internet'
   | 'logout_requires_internet'
   | 'delete_account_requires_internet'
-  | 'up_to_date'
-  | 'update_check_failed'
 
 /** The Profile tab, from the SwiftUI screen's Profile.strings and Profile.stringsdict. */
 export interface ProfileMessages {
@@ -209,9 +207,6 @@ export interface ProfileMessages {
   contactSupportOption: string
   rateAppOption: string
   appSection: string
-  checkForUpdatesOption: string
-  checkForUpdatesChecking: string
-  checkForUpdatesSubtitle: (version: string) => string
   releaseNotesOption: string
   releaseNotesSubtitle: string
   socialSection: string
@@ -749,9 +744,6 @@ export const messages: Record<Locale, Messages> = {
       contactSupportOption: 'Contact support',
       rateAppOption: 'Rate the app',
       appSection: 'App',
-      checkForUpdatesOption: 'Check for updates',
-      checkForUpdatesChecking: 'Checking…',
-      checkForUpdatesSubtitle: (version) => `Version ${version}`,
       releaseNotesOption: 'Release Notes',
       releaseNotesSubtitle: 'See what changed',
       socialSection: 'Social',
@@ -816,8 +808,6 @@ export const messages: Record<Locale, Messages> = {
         login_requires_internet: 'You need an internet connection to sign in',
         logout_requires_internet: 'You need an internet connection to sign out safely',
         delete_account_requires_internet: 'Connect to the internet to delete your account',
-        up_to_date: 'You\'re already on the latest version',
-        update_check_failed: 'Couldn\'t check for updates. Check your connection and try again.',
       },
       ok: 'OK',
     },
@@ -1872,9 +1862,6 @@ export const messages: Record<Locale, Messages> = {
       contactSupportOption: 'Contatar suporte',
       rateAppOption: 'Avaliar o app',
       appSection: 'App',
-      checkForUpdatesOption: 'Buscar atualizações',
-      checkForUpdatesChecking: 'Buscando…',
-      checkForUpdatesSubtitle: (version) => `Versão ${version}`,
       releaseNotesOption: 'Notas de Atualização',
       releaseNotesSubtitle: 'Veja o que mudou',
       socialSection: 'Social',
@@ -1939,8 +1926,6 @@ export const messages: Record<Locale, Messages> = {
         login_requires_internet: 'Você precisa de internet para entrar',
         logout_requires_internet: 'Você precisa de internet para sair com segurança',
         delete_account_requires_internet: 'Conecte-se à internet para excluir sua conta',
-        up_to_date: 'Você já está na versão mais recente',
-        update_check_failed: 'Não foi possível buscar atualizações. Verifique sua conexão e tente de novo.',
       },
       ok: 'OK',
     },
@@ -3005,9 +2990,6 @@ export const messages: Record<Locale, Messages> = {
       contactSupportOption: 'Contactar soporte',
       rateAppOption: 'Valorar la app',
       appSection: 'App',
-      checkForUpdatesOption: 'Buscar actualizaciones',
-      checkForUpdatesChecking: 'Buscando…',
-      checkForUpdatesSubtitle: (version) => `Versión ${version}`,
       releaseNotesOption: 'Notas de la Versión',
       releaseNotesSubtitle: 'Mira qué cambió',
       socialSection: 'Social',
@@ -3072,8 +3054,6 @@ export const messages: Record<Locale, Messages> = {
         login_requires_internet: 'Necesitas conexión a internet para iniciar sesión',
         logout_requires_internet: 'Necesitas conexión a internet para cerrar sesión de forma segura',
         delete_account_requires_internet: 'Conéctate a internet para eliminar tu cuenta',
-        up_to_date: 'Ya tienes la versión más reciente',
-        update_check_failed: 'No se pudo buscar actualizaciones. Revisa tu conexión e inténtalo de nuevo.',
       },
       ok: 'OK',
     },

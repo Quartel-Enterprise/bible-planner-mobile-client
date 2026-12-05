@@ -174,23 +174,6 @@ describe('ProfileContent', () => {
       expect(events.handleItemClick).toHaveBeenCalledWith('RATE_APP')
     })
 
-    it('checks for updates where the shared state shows the row, and says when it is checking', () => {
-      const events = renderContent(aProfile({ isCheckingForUpdate: true }))
-
-      const row = screen.getByRole('button', { name: 'Check for updates', description: 'Checking…' })
-      expect(row.getAttribute('aria-busy')).toBe('true')
-      fireEvent.click(row)
-
-      expect(events.handleItemClick).toHaveBeenCalledWith('CHECK_FOR_UPDATE')
-    })
-
-    it('leaves the update row out where the shared state hides it', () => {
-      renderContent(aProfile({ isUpdateRowVisible: false }))
-
-      expect(screen.queryByRole('button', { name: 'Check for updates' })).toBeNull()
-      expect(screen.getByRole('button', { name: 'Release Notes', description: 'See what changed' })).toBeTruthy()
-    })
-
     it('shows Instagram only where the remote config turns it on', () => {
       const events = renderContent(aProfile({ isInstagramLinkVisible: true }))
 

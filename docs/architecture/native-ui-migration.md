@@ -605,16 +605,17 @@ through the back stack, as do login, the paywall, the subscription details and t
 routes the web doesn't draw yet show the placeholder. Its rows are neutral lists in a column of at most 672 pixels (an
 icon with no tile, a crown on the Pro row, no gold), the rows that delete included: red is kept for the confirm buttons
 of the dialogs that destroy something (deleting the account or the progress, signing out with changes not synced yet),
-so the log out button is a plain outlined one. The rows the shared state shows or hides per platform (checking for
-updates, the privacy options, dynamic colors in the theme sheet) follow it on JS, and links the ViewModels hand over
-open in a new tab (`openExternalLink`), a `mailto:` one in the email app. A passage opens the reader
-(`src/features/read`, over `ReadPresenter`), drawn as the v2 design inside the frame: the chapter's text in a
-column of at most 640 pixels, one verse per line, at the appearance settings' size and font (loaded from the shared
-Compose resources' font folder), with its highlights and note icons, and muted verse numbers, so the text carries no
-accent of its own. What acts on the chapter is drawn twice, each hidden where the other shows: a row over the text from
-the tablet up, which stays under the breadcrumb as the text scrolls, and a bar at the phone's bottom. Both hold the read
-button, the reader's only filled one until the chapter is read, the study, tonal (a tint of the primary given over the
-secondary variant, since shadcn/ui's components stay as they come), the Bible version and the appearance. The text ends
+so the log out button is a plain outlined one. The rows the shared state shows or hides per platform (the privacy
+options, dynamic colors in the theme sheet) follow it on JS, except the check for updates, which the web never draws (it
+is always the latest version), and links the ViewModels hand over open in a new tab (`openExternalLink`), a `mailto:`
+one in the email app. A passage opens the reader (`src/features/read`, over `ReadPresenter`), drawn as the v2 design
+inside the frame: the chapter's text in a column of at most 640 pixels, one verse per line, at the appearance settings'
+size and font (loaded from the shared Compose resources' font folder), with its highlights and note icons, and muted
+verse numbers, so the text carries no accent of its own. What acts on the chapter is drawn twice, each hidden where the
+other shows: a row over the text from the tablet up, which stays under the breadcrumb as the text scrolls, and a bar at
+the phone's bottom. Both hold the read button, the reader's only filled one until the chapter is read, the study, tonal
+(a tint of the primary given over the secondary variant, since shadcn/ui's components stay as they come), the Bible
+version and the appearance. The text ends
 with the AI study card, on a tinted surface, with what the study costs beside its title (`JsReadState.studyBadge`, the
 visible chapter's: the free analyses left, Pro or generated), and the chapters before and after, each named. Vertical
 reading asks for the chapters before and after as the page reaches its ends and keeps the text in place when one is
