@@ -11,6 +11,7 @@ dependencies {
     implementation(projects.core.date)
     implementation(projects.core.verseAnnotations)
     implementation(libs.coil.compose)
+    implementation(libs.compose.shimmer)
     implementation(libs.kotlinx.datetime)
     // Why: the screens read the hinge of a foldable to keep panes off it.
     implementation(libs.androidx.activity.compose)

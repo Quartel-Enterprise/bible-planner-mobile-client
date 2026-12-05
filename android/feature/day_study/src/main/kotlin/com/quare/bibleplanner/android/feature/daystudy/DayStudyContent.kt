@@ -42,7 +42,6 @@ import com.quare.bibleplanner.android.designsystem.study.AiStudyBadge
 import com.quare.bibleplanner.android.designsystem.study.AiStudyErrorContent
 import com.quare.bibleplanner.android.designsystem.study.AiStudyGeneratingContent
 import com.quare.bibleplanner.android.designsystem.study.AiStudyHeroContent
-import com.quare.bibleplanner.android.designsystem.study.AiStudyLoadingContent
 import com.quare.bibleplanner.android.designsystem.study.AiStudyTitleText
 import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyCardMode
 import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyCardUiModel
@@ -160,7 +159,7 @@ private fun DayStudyPane(
                 onClick = { onEvent(DayStudyRouteUiEvent.OnCardClick) },
             )
 
-            else -> AiStudyLoadingContent()
+            else -> DayStudySkeleton()
         }
     }
 }
