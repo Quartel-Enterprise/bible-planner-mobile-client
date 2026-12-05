@@ -80,6 +80,7 @@ internal fun ChatHistoryRow(
         if (isRenaming) {
             ChatRenameRow(
                 renameDraft = renameDraft,
+                contentColor = contentColor,
                 onEvent = onEvent,
             )
         } else {
@@ -202,6 +203,7 @@ private fun ChatConversationSummaryRow(
 @Composable
 private fun ChatRenameRow(
     renameDraft: String,
+    contentColor: Color,
     onEvent: (ChatUiEvent) -> Unit,
 ) {
     val synced = rememberSyncedTextFieldState(
@@ -226,12 +228,14 @@ private fun ChatRenameRow(
             Icon(
                 imageVector = Icons.Rounded.Check,
                 contentDescription = stringResource(R.string.chat_confirm_rename),
+                tint = contentColor,
             )
         }
         IconButton(onClick = { onEvent(ChatUiEvent.OnRenameCancel) }) {
             Icon(
                 imageVector = Icons.Rounded.Close,
                 contentDescription = stringResource(R.string.chat_cancel),
+                tint = contentColor,
             )
         }
     }

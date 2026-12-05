@@ -23,8 +23,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.valentinilk.shimmer.ShimmerBounds
-import com.valentinilk.shimmer.rememberShimmer
 import com.valentinilk.shimmer.shimmer
 
 private val skeletonMaxWidth = 680.dp
@@ -46,6 +44,7 @@ fun AiStudySkeletonColumn(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter,
     ) {
+        // Why: one shimmer over the column sweeps every block in one animation, instead of one animation per block.
         Column(
             modifier = Modifier
                 .widthIn(max = skeletonMaxWidth)
@@ -54,7 +53,8 @@ fun AiStudySkeletonColumn(
                     start = 20.dp,
                     top = 12.dp,
                     end = 20.dp,
-                ).clearAndSetSemantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
+                ).clearAndSetSemantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate }
+                .shimmer(),
             verticalArrangement = Arrangement.spacedBy(spacing),
             content = content,
         )
@@ -111,12 +111,9 @@ fun AiStudySkeletonBox(
     modifier: Modifier = Modifier,
     shape: Shape = CircleShape,
 ) {
-    // Why: window bounds sweep every block of the screen in one pass instead of one pass per block.
-    val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.Window)
     Box(
         modifier = modifier
             .clip(shape)
-            .shimmer(customShimmer = shimmer)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh),
     )
 }

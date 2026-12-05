@@ -59,7 +59,7 @@ internal fun ChatInputBar(
         when (mode) {
             ChatInputMode.LOCKED -> ChatLockedButton(onSubscribeClick)
 
-            ChatInputMode.COOLDOWN -> ChatCooldownButton(cooldownSeconds)
+            ChatInputMode.COOLDOWN -> ChatCooldownRow(cooldownSeconds)
 
             ChatInputMode.ENABLED -> ChatComposerRow(
                 input = input,
@@ -144,7 +144,7 @@ private fun ChatLockedButton(onSubscribeClick: () -> Unit) {
 }
 
 @Composable
-private fun ChatCooldownButton(cooldownSeconds: Int) {
+private fun ChatCooldownRow(cooldownSeconds: Int) {
     // Why: nothing can be tapped while the wait runs, so it reads as a status line and not as a disabled button.
     Row(
         modifier = Modifier

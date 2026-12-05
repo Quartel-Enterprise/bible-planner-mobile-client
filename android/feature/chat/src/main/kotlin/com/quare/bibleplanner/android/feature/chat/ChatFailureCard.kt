@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.feature.chat.domain.model.ChatSendFailureModel
 
+private val cardShape = RoundedCornerShape(16.dp)
 private val failureIconSize = 24.dp
 private val retryIconSize = 18.dp
 
@@ -39,7 +40,7 @@ internal fun ChatFailureCard(
     val isRateLimited = failure is ChatSendFailureModel.RateLimited
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = cardShape,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Row(

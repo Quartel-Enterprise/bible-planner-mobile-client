@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 private val labelIconSize = 16.dp
+private val labelShape = RoundedCornerShape(18.dp)
 
 // Why: the context only informs, so both labels are the same neutral pill and leave the accent to the send button.
 @Composable
@@ -65,7 +66,7 @@ private fun ChatContextLabelRow(
         modifier = modifier
             .background(
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                shape = RoundedCornerShape(18.dp),
+                shape = labelShape,
             ).padding(
                 horizontal = 12.dp,
                 vertical = 6.dp,
