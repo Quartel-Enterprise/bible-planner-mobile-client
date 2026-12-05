@@ -38,6 +38,13 @@ final class NativeRootController: PlatformViewController {
     private var tabsController: PlatformViewController?
     private var watches: [any Watch] = []
     private var records: [ObjectIdentifier: RootEntryRecord] = [:]
+    /// The tab last reported as shown, so only a change of tab closes the book beside the Books list.
+    private var shownTab: RootTab?
+    /// Set while a render ends the book beside the list (the window narrowed), whose page then shows at once: the
+    /// book was on screen already, so it doesn't slide in again.
+    private var endsBookPane = false
+    /// How wide the book beside the Books list was last drawn, or nil with none.
+    private var booksPaneWidth: CGFloat?
     /// The pages the stack shows, in order; a back swipe leaves the stack with fewer than these.
     private var pages: [NativeRootPageController] = []
     /// Screens whose entries left while their page may still slide away; disposed once the stack settles.
@@ -140,6 +147,11 @@ final class NativeRootController: PlatformViewController {
             self.isWide = isWide
             navigation.onWideLayoutChange(isWide: isWide)
         }
+        // A window that crosses the width where a book shows beside the list, or resizes with one there, lays its
+        // pages out again.
+        if let lastState, bookBesideList(in: lastState)?.width != booksPaneWidth {
+            render(lastState)
+        }
         // After the width class, so a rotation places the card for the new one at once.
         layoutOverlays()
     }
@@ -159,6 +171,8 @@ final class NativeRootController: PlatformViewController {
         snackbar.clear()
         overlays?.dispose()
         overlays = nil
+        BooksSidePane.shared.closeOpenBook = nil
+        BooksSidePane.shared.openBookId = nil
         navigation.dispose()
         session.clear()
     }
@@ -231,13 +245,22 @@ final class NativeRootController: PlatformViewController {
 
     private func renderPages(_ state: NativeRootState) {
         var newPages: [NativeRootPageController] = []
+        let bookBeside = bookBesideList(in: state)
+        endsBookPane = booksPaneWidth != nil && bookBeside == nil
+        // Before the pages take their screens, so a book knows where it is drawn on its first frame.
+        tellBooksAboutPane(bookBeside, in: state)
         for page in state.pages {
             guard let main = records[ObjectIdentifier(page.main)] else { continue }
+            // The book beside the Books list is drawn on the main page, not as a page of its own.
+            if let bookBeside, bookBeside.record === main { continue }
             // Found by its entry, not its index, so a page keeps its controller when a page below it leaves.
             let pageController = pages.first { $0.main === main } ?? makePage(main: main)
+            let trailingPane = main.entry.isMain ? bookBeside : nil
             pageController.update(
                 detail: page.detail.flatMap { records[ObjectIdentifier($0)] },
                 panel: page.panel.flatMap { records[ObjectIdentifier($0)] },
+                trailingPane: trailingPane?.record,
+                trailingPaneWidth: trailingPane?.width ?? 0,
                 isWide: state.isWide,
                 readingFraction: readingFraction,
                 fractionRange: CGFloat(navigation.minReadingFraction)...CGFloat(navigation.maxReadingFraction)
@@ -245,6 +268,33 @@ final class NativeRootController: PlatformViewController {
             newPages.append(pageController)
         }
         show(newPages)
+    }
+
+    /// The book opened from the Books list, when the window is wide enough to show it beside the list: the route
+    /// right above the main one. Only the Books list opens it there, and a tab switch pops it; the tab on screen is
+    /// not asked, or the book would slide over the next tab as a page for the moment its pop takes to arrive. The
+    /// shared back stack keeps it as any other page, as the Android and web hosts do; only where it is drawn changes.
+    private func bookBesideList(in state: NativeRootState) -> (record: RootEntryRecord, width: CGFloat)? {
+        guard let width = BooksSidePane.paneWidth(windowSize: view.bounds.size, sidebarWidth: sidebarWidth),
+              state.pages.count >= 2, state.pages[0].main.isMain
+        else { return nil }
+        let page = state.pages[1]
+        // Found by its screen, not by its route's class name, which Swift only gets for the logs.
+        guard page.detail == nil, page.panel == nil,
+              let record = records[ObjectIdentifier(page.main)], record.screen is BesideListScreen
+        else { return nil }
+        return (record, width)
+    }
+
+    /// The list closes the open book before it opens another, and every book screen learns
+    /// whether it is the one beside the list, so it closes with an X there and goes back anywhere else.
+    private func tellBooksAboutPane(_ bookBeside: (record: RootEntryRecord, width: CGFloat)?, in state: NativeRootState) {
+        BooksSidePane.shared.closeOpenBook = bookBeside.map { book in { book.record.entry.popRoute() } }
+        BooksSidePane.shared.openBookId = (bookBeside?.record.screen as? BesideListScreen)?.listItemId
+        for record in records.values {
+            (record.screen as? BesideListScreen)?.setBesideList(record === bookBeside?.record)
+        }
+        booksPaneWidth = bookBeside?.width
     }
 
     #if os(iOS)
@@ -260,7 +310,7 @@ final class NativeRootController: PlatformViewController {
         let joinsPageBelow = leavingPages.contains { leavingPage in
             newPages.contains { $0.shows(leavingPage.main) }
         }
-        let isAnimated = view.window != nil && !stack.viewControllers.isEmpty && !joinsPageBelow
+        let isAnimated = view.window != nil && !stack.viewControllers.isEmpty && !joinsPageBelow && !endsBookPane
         stack.setViewControllers(newPages, animated: isAnimated)
         if !isAnimated {
             disposeLeavingRecordsIfSettled()
@@ -288,6 +338,12 @@ final class NativeRootController: PlatformViewController {
     private func makeTabsController() -> PlatformViewController {
         if let tabsController { return tabsController }
         let model = NativeRootTabsModel(screenFactory: screenFactory) { [weak self] tab in
+            // A book beside the Books list leaves with its tab, or it would show beside the other tabs. Only on a
+            // change of tab: the model also reports the tab it starts on, with a restored book already there.
+            if let shownTab = self?.shownTab, shownTab != tab {
+                BooksSidePane.shared.closeOpenBook?()
+            }
+            self?.shownTab = tab
             self?.navigation.onTabSelected(tab: tab.destination)
         }
         model.onBottomInsetChange = { [weak self] in self?.view.invalidateLayout() }
@@ -399,11 +455,24 @@ final class NativeRootController: PlatformViewController {
         return max(view.safeAreaInsets.bottom, covered)
     }
 
+    /// The Mac's tab sidebar, which stays beside the Books list when a book opens beside it; zero on iOS. The
+    /// sidebar's usual width, not a measure: the tabs report their content's width, which a readable column or a
+    /// tab not shown yet makes narrower than the room beside the sidebar.
+    private var sidebarWidth: CGFloat {
+        #if os(iOS)
+        0
+        #else
+        BooksSidePane.usualSidebarWidth
+        #endif
+    }
+
     /// How far the Mac's tab sidebar covers the leading side of the main page, so the overlays stay beside it.
     private var overlayLeadingInset: CGFloat {
         guard let top = pages.last, top.main.entry.isMain, let contentWidth = tabsModel?.contentWidth else { return 0 }
         let safeArea = view.safeAreaInsets
-        return max(0, view.bounds.width - safeArea.left - safeArea.right - contentWidth)
+        // A book beside the Books list narrows the tab view, which is not the sidebar growing.
+        let paneWidth = booksPaneWidth ?? 0
+        return max(0, view.bounds.width - paneWidth - safeArea.left - safeArea.right - contentWidth)
     }
 
     private func layoutOverlays() {
@@ -546,9 +615,13 @@ final class NativeRootController: PlatformViewController {
     /// The Back command: the shared stack pops its top page, as a back swipe does on iOS. Not while a sheet or dialog
     /// route is on top, which closes through its own controls or Escape (and may refuse to, as delete account does).
     private func goBack() {
-        guard pages.count > 1, pages.last?.acceptsBackSwipe == true,
-              lastState?.overlays.contains(where: { $0.isShown }) != true
-        else { return }
+        guard lastState?.overlays.contains(where: { $0.isShown }) != true else { return }
+        // The book beside the Books list is no page of its own, and still what Back closes.
+        if pages.count == 1, booksPaneWidth != nil {
+            BooksSidePane.shared.closeOpenBook?()
+            return
+        }
+        guard pages.count > 1, pages.last?.acceptsBackSwipe == true else { return }
         navigation.navigateBack()
     }
     #endif

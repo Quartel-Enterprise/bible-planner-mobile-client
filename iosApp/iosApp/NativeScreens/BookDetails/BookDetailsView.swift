@@ -11,6 +11,15 @@ struct BookDetailsView: View {
     @State private var groupTitle = ""
     @State private var synopsis = ""
 
+    /// On the Mac a book beside the Books list leaves the window's toolbar to the list and draws its own header.
+    private var showsBarItems: Bool {
+        #if os(macOS)
+        !model.isBesideList
+        #else
+        true
+        #endif
+    }
+
     var body: some View {
         let strings = BookDetailsText(localization: localization, bookName: bookName, groupTitle: groupTitle)
         let success = model.state as? BookDetailsUiStateSuccess
@@ -21,28 +30,30 @@ struct BookDetailsView: View {
                 BookDetailsSkeleton(label: strings.text("loading"))
             }
         }
+        #if os(macOS)
+        // While the book loads too, so it can always be closed.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if model.isBesideList {
+                BookPaneHeader(isFavorite: success?.isFavorite, strings: strings, onEvent: model.send)
+            }
+        }
+        #endif
         .navigationTitle(strings.bookName)
         .inlineNavigationTitle()
         .toolbar {
-            ToolbarItem(placement: .leadingBar) {
-                Button {
-                    model.send(BookDetailsUiEventOnBackClick.shared)
-                } label: {
-                    Image(systemName: "chevron.backward")
-                }
-                .accessibilityLabel(strings.text("back"))
-            }
-            ToolbarItem(placement: .trailingBar) {
-                if let success {
+            if showsBarItems {
+                ToolbarItem(placement: .leadingBar) {
                     Button {
-                        model.send(BookDetailsUiEventOnToggleFavorite.shared)
+                        model.send(BookDetailsUiEventOnBackClick.shared)
                     } label: {
-                        Image(systemName: success.isFavorite ? "heart.fill" : "heart")
-                            .foregroundStyle(success.isFavorite ? Color.accentColor : Color.primary)
-                            .contentTransition(.symbolEffect(.replace))
+                        Image(systemName: model.isBesideList ? "xmark" : "chevron.backward")
                     }
-                    .accessibilityLabel(strings.text("favorite"))
-                    .accessibilityAddTraits(success.isFavorite ? [.isSelected] : [])
+                    .accessibilityLabel(strings.text(model.isBesideList ? "close" : "back"))
+                }
+                ToolbarItem(placement: .trailingBar) {
+                    if let success {
+                        BookFavoriteButton(isFavorite: success.isFavorite, strings: strings, onEvent: model.send)
+                    }
                 }
             }
         }
@@ -65,6 +76,57 @@ struct BookDetailsView: View {
         }
     }
 }
+
+/// Marks the book as a favorite or not, in the toolbar and in the Mac's header beside the Books list.
+private struct BookFavoriteButton: View {
+    let isFavorite: Bool
+    let strings: BookDetailsText
+    let onEvent: (any BookDetailsUiEvent) -> Void
+
+    var body: some View {
+        Button {
+            onEvent(BookDetailsUiEventOnToggleFavorite.shared)
+        } label: {
+            Image(systemName: isFavorite ? "heart.fill" : "heart")
+                .foregroundStyle(isFavorite ? Color.accentColor : Color.primary)
+                .contentTransition(.symbolEffect(.replace))
+        }
+        .accessibilityLabel(strings.text("favorite"))
+        .accessibilityAddTraits(isFavorite ? [.isSelected] : [])
+    }
+}
+
+#if os(macOS)
+/// The book's header beside the Books list on the Mac, where the window's toolbar stays the list's: its name, the
+/// favorite button once the book loaded, and the close button.
+private struct BookPaneHeader: View {
+    let isFavorite: Bool?
+    let strings: BookDetailsText
+    let onEvent: (any BookDetailsUiEvent) -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(strings.bookName)
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            if let isFavorite {
+                BookFavoriteButton(isFavorite: isFavorite, strings: strings, onEvent: onEvent)
+            }
+            Button {
+                onEvent(BookDetailsUiEventOnBackClick.shared)
+            } label: {
+                Image(systemName: "xmark")
+            }
+            .accessibilityLabel(strings.text("close"))
+        }
+        .buttonStyle(.borderless)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(.bar)
+    }
+}
+#endif
 
 /// Keeps the chapters grid and the synopsis from stretching across a wide iPad screen.
 private let bookDetailsMaxWidth: CGFloat = 760

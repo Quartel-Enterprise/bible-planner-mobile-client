@@ -1,0 +1,16 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "ios",
+        "mac"
+      ],
+      "text": {
+        "en": "On an iPad on its side, an open foldable iPhone and the Mac, a book now opens beside the Books list, so you can move from one book to another without going back.",
+        "pt": "No iPad deitado, no iPhone dobrável aberto e no Mac, o livro agora abre ao lado da lista de Livros, para você passar de um livro a outro sem voltar.",
+        "es": "En un iPad en horizontal, un iPhone plegable abierto y el Mac, el libro ahora se abre junto a la lista de Libros, para pasar de un libro a otro sin volver atrás."
+      }
+    }
+  ]
+}
