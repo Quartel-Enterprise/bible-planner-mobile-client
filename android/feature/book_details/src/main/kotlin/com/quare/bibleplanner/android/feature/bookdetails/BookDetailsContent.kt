@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -33,8 +34,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.dialog.AppAlertDialog
 import com.quare.bibleplanner.android.designsystem.transition.SharedTransitionModifierFactory
@@ -51,20 +54,31 @@ import org.jetbrains.compose.resources.stringResource as sharedStringResource
 // Why: the same breakpoint and width cap as the shared screen's ResponsiveColumn.
 internal val twoColumnsMinWidth = 600.dp
 internal val contentMaxWidth = 800.dp
+private val sidePanelContentMaxWidth = 560.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun BookDetailsContent(
     state: BookDetailsUiState,
+    isInSidePanel: Boolean,
     transitionScopes: TransitionScopes?,
     onEvent: (BookDetailsUiEvent) -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    // Why: in a side panel the screen takes the panel's surface instead of painting the window's over it.
+    val containerColor = if (isInSidePanel) {
+        MaterialTheme.colorScheme.surfaceContainerLowest
+    } else {
+        MaterialTheme.colorScheme.background
+    }
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = containerColor,
         topBar = {
             BookDetailsTopBar(
                 state = state,
+                isInSidePanel = isInSidePanel,
+                containerColor = containerColor,
                 transitionScopes = transitionScopes,
                 scrollBehavior = scrollBehavior,
                 onEvent = onEvent,
@@ -80,6 +94,7 @@ internal fun BookDetailsContent(
 
             is BookDetailsUiState.Success -> BookDetailsLoadedContent(
                 state = state,
+                isInSidePanel = isInSidePanel,
                 transitionScopes = transitionScopes,
                 onEvent = onEvent,
                 modifier = Modifier
@@ -94,6 +109,8 @@ internal fun BookDetailsContent(
 @Composable
 private fun BookDetailsTopBar(
     state: BookDetailsUiState,
+    isInSidePanel: Boolean,
+    containerColor: Color,
     transitionScopes: TransitionScopes?,
     scrollBehavior: TopAppBarScrollBehavior,
     onEvent: (BookDetailsUiEvent) -> Unit,
@@ -118,9 +135,12 @@ private fun BookDetailsTopBar(
         },
         navigationIcon = {
             IconButton(onClick = { onEvent(BookDetailsUiEvent.OnBackClick) }) {
+                // Why: a panel beside the list is closed, not gone back from: the list never left.
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = androidStringResource(R.string.book_details_back),
+                    imageVector = if (isInSidePanel) Icons.Default.Close else Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = androidStringResource(
+                        if (isInSidePanel) R.string.book_details_close else R.string.book_details_back,
+                    ),
                 )
             }
         },
@@ -146,6 +166,10 @@ private fun BookDetailsTopBar(
                 }
             }
         },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = containerColor,
+            scrolledContainerColor = containerColor,
+        ),
         scrollBehavior = scrollBehavior,
     )
 }
@@ -153,6 +177,7 @@ private fun BookDetailsTopBar(
 @Composable
 private fun BookDetailsLoadedContent(
     state: BookDetailsUiState.Success,
+    isInSidePanel: Boolean,
     transitionScopes: TransitionScopes?,
     onEvent: (BookDetailsUiEvent) -> Unit,
     modifier: Modifier = Modifier,
@@ -222,7 +247,9 @@ private fun BookDetailsLoadedContent(
         )
     }
     BoxWithConstraints(modifier = modifier.padding(horizontal = 16.dp)) {
-        val isTwoColumns = maxWidth > twoColumnsMinWidth
+        // Why: a panel holds one readable column, however wide the window leaves it.
+        val isTwoColumns = !isInSidePanel && maxWidth > twoColumnsMinWidth
+        val itemMaxWidth = if (isInSidePanel) sidePanelContentMaxWidth else contentMaxWidth
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
@@ -233,7 +260,10 @@ private fun BookDetailsLoadedContent(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (isTwoColumns) {
-                centeredItem(key = "two_columns") {
+                centeredItem(
+                    key = "two_columns",
+                    maxWidth = itemMaxWidth,
+                ) {
                     Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
                         Column(
                             modifier = Modifier.weight(1f),
@@ -250,14 +280,17 @@ private fun BookDetailsLoadedContent(
             } else {
                 centeredItem(
                     key = "progress_card",
+                    maxWidth = itemMaxWidth,
                     content = progressCard,
                 )
                 centeredItem(
                     key = "synopsis",
+                    maxWidth = itemMaxWidth,
                     content = synopsisSection,
                 )
                 centeredItem(
                     key = "chapters",
+                    maxWidth = itemMaxWidth,
                     content = chaptersGrid,
                 )
             }
@@ -267,12 +300,13 @@ private fun BookDetailsLoadedContent(
 
 private fun LazyListScope.centeredItem(
     key: String,
+    maxWidth: Dp,
     content: @Composable () -> Unit,
 ) {
     item(key = key) {
         Column(
             modifier = Modifier
-                .widthIn(max = contentMaxWidth)
+                .widthIn(max = maxWidth)
                 .fillMaxWidth(),
         ) {
             content()

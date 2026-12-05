@@ -13,11 +13,16 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.NavigationForwardHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.quare.bibleplanner.android.designsystem.action.ActionCollector
+import com.quare.bibleplanner.android.designsystem.layout.LocalSidePanelItemId
 import com.quare.bibleplanner.android.navigation.LocalMainEntryAnimatedContentScope
+import com.quare.bibleplanner.android.navigation.getBookListPane
 import com.quare.bibleplanner.android.navigation.transition.rememberNavigationTransitions
+import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.model.route.BookDetailsNavRoute
 import com.quare.bibleplanner.core.model.route.MainNavRoute
 import com.quare.bibleplanner.core.model.route.MainNavRouteDestination
 import com.quare.bibleplanner.core.navigation.RequiredNativeEntryProvider
@@ -29,7 +34,11 @@ import com.quare.bibleplanner.feature.main.presentation.viewmodel.MainScreenView
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
-internal fun MainNavRoute.toNavEntry(): NavEntry<NavKey> = NavEntry(key = this) {
+internal fun MainNavRoute.toNavEntry(): NavEntry<NavKey> = NavEntry(
+    key = this,
+    // Why: a book only opens from the Books tab, so the main screen is the list a book's panel sits beside.
+    metadata = getBookListPane(),
+) {
     MainEntryContent(animatedContentScope = LocalNavAnimatedContentScope.current)
 }
 
@@ -53,6 +62,20 @@ private fun MainEntryContent(animatedContentScope: AnimatedContentScope) {
         isForwardEnabled = tabState.canGoForward,
         onForwardCompleted = tabState::goForward,
     )
+    val navigator = koinInject<Navigator>()
+    val openBookId = LocalSidePanelItemId.current
+    /*
+     * Why: a book open in the panel beside the list belongs to the Books tab, and the rail stays in reach beside it,
+     * so leaving the tab closes the book instead of carrying it along to another tab.
+     */
+    LaunchedEffect(
+        selectedTab,
+        openBookId,
+    ) {
+        if (openBookId != null && selectedTab != MainNavRouteDestination.Books) {
+            navigator.navigateBackFrom(BookDetailsNavRoute(bookId = openBookId))
+        }
+    }
     val tabItems by viewModel.mainNavigationItemModels.collectAsState()
     MainContent(
         tabItems = tabItems,
@@ -62,6 +85,14 @@ private fun MainEntryContent(animatedContentScope: AnimatedContentScope) {
         MainTabsNavDisplay(
             tabState = tabState,
             animatedContentScope = animatedContentScope,
+        )
+        // Why: declared after the tabs' own back handling, so back closes the book before it walks the tab history.
+        NavigationBackHandler(
+            state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
+            isBackEnabled = openBookId != null,
+            onBackCompleted = {
+                openBookId?.let { bookId -> navigator.navigateBackFrom(BookDetailsNavRoute(bookId = bookId)) }
+            },
         )
     }
 }

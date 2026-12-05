@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "On tablets in landscape and other wide screens, tapping a book now opens it beside the list instead of covering it, so you can jump from one book to another.",
+        "pt": "Em tablets deitados e outras telas largas, tocar em um livro agora o abre ao lado da lista em vez de cobri-la, para você pular de um livro para outro.",
+        "es": "En tabletas en horizontal y otras pantallas anchas, tocar un libro ahora lo abre junto a la lista en lugar de cubrirla, para que saltes de un libro a otro."
+      }
+    }
+  ]
+}

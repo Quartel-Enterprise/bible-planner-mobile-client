@@ -19,4 +19,5 @@
     </plurals>
     <string name="book_details_unmark_all_cancel">Cancelar</string>
     <string name="book_details_unmark_all_confirm">Desmarcar</string>
+    <string name="book_details_close">Cerrar</string>
 </resources>
