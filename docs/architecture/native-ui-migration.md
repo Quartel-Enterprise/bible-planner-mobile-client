@@ -441,7 +441,7 @@ The SwiftUI root draws the same `AppBackStack` with the same SwiftUI screens, wi
 - The pane beside a wide reader shows the chapter's study or the listening player, behind a segmented selector
   (`Read/ReaderSidePanel.swift`). The reader's `ReadListeningViewModel` owns the choice
   (`ReadListeningUiState.sidePanel`, null until the remembered one is read: the pane then draws neither side), and
-  the pane is a separate screen (the chapter study's), so the `ReaderSidePanel` singleton links the two: the reader
+  the pane is a separate screen (the chapter study's), so the `ReaderPaneCoordinator` singleton links the two: the reader
   mirrors the state into it and sends `OnSidePanelSelect` for a tap on the selector, and reports whether a pane
   shows with `OnSidePanelAvailabilityChange`, when the reader first appears too, since each new ViewModel starts with
   none. The listening side is `ListeningPlayerView(embedded:)` over `createEmbeddedListeningPlayer()`, the player

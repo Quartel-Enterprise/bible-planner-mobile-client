@@ -493,12 +493,12 @@ private struct ReaderSidePanelAvailability: View {
 
     var body: some View {
         Color.clear
-            .onChange(of: ReaderSidePanel.shared.isShown && !hasVerseSelection, initial: true) { _, isAvailable in
+            .onChange(of: ReaderPaneCoordinator.shared.isShown && !hasVerseSelection, initial: true) { _, isAvailable in
                 model.sendListening(ReadListeningUiEventOnSidePanelAvailabilityChange(isAvailable: isAvailable))
             }
             .onAppear {
                 // The reader on screen is the one beside the pane, again after a reader pushed over it leaves.
-                ReaderSidePanel.shared.reader = model
+                ReaderPaneCoordinator.shared.reader = model
             }
     }
 
@@ -515,14 +515,14 @@ private struct ReaderSidePanelChoice: View {
 
     var body: some View {
         Color.clear
-            .onChange(of: ReaderSidePanel.Tab(model.listening?.sidePanel), initial: true) { _, tab in
+            .onChange(of: ReaderPaneCoordinator.Tab(model.listening?.sidePanel), initial: true) { _, tab in
                 if let tab {
-                    ReaderSidePanel.shared.tab = tab
+                    ReaderPaneCoordinator.shared.tab = tab
                 }
             }
             .onChange(of: model.listening?.isAvailable, initial: true) { _, isAvailable in
                 if let isAvailable {
-                    ReaderSidePanel.shared.isListeningOffered = isAvailable
+                    ReaderPaneCoordinator.shared.isListeningOffered = isAvailable
                 }
             }
     }

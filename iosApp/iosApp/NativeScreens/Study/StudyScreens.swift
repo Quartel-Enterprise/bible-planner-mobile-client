@@ -20,7 +20,7 @@ enum StudyScreens {
         // Beside a wide reader the study shares its pane with the listening player.
         let pane = StudyPaneWidth(isWide: isWide)
         return SwiftUIStudyScreen(
-            rootView: ReaderSidePanelView(pane: pane) { ChapterStudyView(model: model, pane: pane) },
+            rootView: ReaderSidePanelView(pane: pane, isCompanion: route.isCompanion) { ChapterStudyView(model: model, pane: pane) },
             isWide: isWide,
             onWideLayoutChange: { isWide in
                 pane.isWide = isWide

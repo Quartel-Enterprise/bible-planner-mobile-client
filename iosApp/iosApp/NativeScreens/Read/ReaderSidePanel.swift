@@ -6,19 +6,19 @@ import SwiftUI
 /// study or the listening player, as the reader's listening ViewModel says (it remembers the choice and turns the
 /// pane when listening starts), and the reader learns from here whether a pane is there to turn.
 @Observable
-final class ReaderSidePanel {
-    static let shared = ReaderSidePanel()
+final class ReaderPaneCoordinator {
+    static let shared = ReaderPaneCoordinator()
 
     enum Tab: String, CaseIterable {
         case study = "STUDY"
         case listen = "LISTEN"
 
-        init?(_ panel: Shared.ReaderSidePanel?) {
+        init?(_ panel: ReaderSidePanel?) {
             guard let panel else { return nil }
             self.init(rawValue: panel.name)
         }
 
-        var panel: Shared.ReaderSidePanel {
+        var panel: ReaderSidePanel {
             switch self {
             case .study: .study
             case .listen: .listen
@@ -68,26 +68,30 @@ final class ReaderSidePanel {
 /// keeps one place in the view whatever the width, so a rotation doesn't rebuild it.
 struct ReaderSidePanelView<Study: View>: View {
     let pane: StudyPaneWidth
+    /// The study the reader keeps beside itself. A study the person opened shows as it is, with no selector, also
+    /// once a widened window puts it beside the reader.
+    let isCompanion: Bool
     @ViewBuilder let study: Study
 
     @State private var localization = NativeLocalization.current()
     @State private var isCounted = false
 
     var body: some View {
-        let panel = ReaderSidePanel.shared
+        let panel = ReaderPaneCoordinator.shared
         let strings = ReadText(localization: localization, bookNames: [:])
         // The selector shows beside the reader while listening is offered and the remembered choice is known.
-        let tab = pane.isWide && panel.isListeningOffered ? panel.tab : nil
+        let sharesPane = isCompanion && pane.isWide && panel.isListeningOffered
+        let tab = sharesPane ? panel.tab : nil
         // Neither side until the reader knows the remembered choice, so the study doesn't flash before the player.
-        let hidesStudy = tab == .listen || (pane.isWide && panel.tab == nil)
+        let hidesStudy = tab == .listen || (sharesPane && panel.tab == nil)
         VStack(spacing: 0) {
             if let tab {
                 Picker(
                     strings.text("side_panel"),
                     selection: Binding(get: { tab }, set: panel.select)
                 ) {
-                    Text(strings.text("chapter_study")).tag(ReaderSidePanel.Tab.study)
-                    Text(strings.text("side_panel_listen")).tag(ReaderSidePanel.Tab.listen)
+                    Text(strings.text("chapter_study")).tag(ReaderPaneCoordinator.Tab.study)
+                    Text(strings.text("side_panel_listen")).tag(ReaderPaneCoordinator.Tab.listen)
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
@@ -101,17 +105,21 @@ struct ReaderSidePanelView<Study: View>: View {
                     .opacity(hidesStudy ? 0 : 1)
                     .accessibilityHidden(hidesStudy)
                 if tab == .listen {
-                    ReaderListenPane(emptyText: strings.text("side_panel_listen_empty"), onListen: panel.listen)
+                    ReaderListenPane(
+                        emptyTitle: strings.text("side_panel_listen"),
+                        emptyText: strings.text("side_panel_listen_empty"),
+                        onListen: panel.listen
+                    )
                         .background(Color(uiColor: .systemGroupedBackground))
                         .environment(\.locale, localization.locale)
                 }
             }
         }
         .background(Color(uiColor: .systemGroupedBackground))
-        .onAppear { count(pane.isWide) }
+        .onAppear { count(isCompanion && pane.isWide) }
         .onDisappear { count(false) }
         .onChange(of: pane.isWide) { _, isWide in
-            count(isWide)
+            count(isCompanion && isWide)
         }
     }
 
@@ -121,9 +129,9 @@ struct ReaderSidePanelView<Study: View>: View {
         guard isBeside != isCounted else { return }
         isCounted = isBeside
         if isBeside {
-            ReaderSidePanel.shared.paneAppeared()
+            ReaderPaneCoordinator.shared.paneAppeared()
         } else {
-            ReaderSidePanel.shared.paneDisappeared()
+            ReaderPaneCoordinator.shared.paneDisappeared()
         }
     }
 }
@@ -131,6 +139,7 @@ struct ReaderSidePanelView<Study: View>: View {
 /// The listening player in the pane, with its own player ViewModel while the tab shows: the embedded one, which
 /// never leaves the screen by itself.
 private struct ReaderListenPane: View {
+    let emptyTitle: String
     let emptyText: String
     let onListen: () -> Void
 
@@ -139,7 +148,7 @@ private struct ReaderListenPane: View {
     var body: some View {
         Group {
             if let model {
-                ListeningPlayerView(model: model, embedded: ListeningPlayerEmbedding(emptyText: emptyText, onListen: onListen))
+                ListeningPlayerView(model: model, embedded: ListeningPlayerEmbedding(emptyTitle: emptyTitle, emptyText: emptyText, onListen: onListen))
             } else {
                 Color.clear
             }

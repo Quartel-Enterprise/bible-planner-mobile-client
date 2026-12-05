@@ -4,6 +4,7 @@ import SwiftUI
 /// The player outside its sheet, in the pane beside a wide reader: what it says while nothing plays, and how it
 /// starts the reader's chapter.
 struct ListeningPlayerEmbedding {
+    let emptyTitle: String
     let emptyText: String
     let onListen: () -> Void
 }
@@ -50,7 +51,7 @@ struct ListeningPlayerView: View {
             )
         } else if model.state != nil {
             ContentUnavailableView {
-                Label(strings.text("listen"), systemImage: "headphones")
+                Label(embedded.emptyTitle, systemImage: "headphones")
             } description: {
                 Text(embedded.emptyText)
             } actions: {

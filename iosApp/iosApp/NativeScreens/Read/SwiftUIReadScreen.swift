@@ -41,6 +41,9 @@ final class ReadScreenModel {
         ]
         guard let listeningHolder = try? NativeViewModels.shared.createReadListening(route: route) else { return }
         self.listeningHolder = listeningHolder
+        // The reader the pane beside it talks to, from before its text shows: listening that moves to the next
+        // chapter replaces the reader, and the pane's taps must not go to the one that left.
+        ReaderPaneCoordinator.shared.reader = self
         watches += [
             listeningHolder.viewModel.actionWatcher.observe { [weak self] action in
                 if action is ReadListeningUiActionShowSleepTimerEnded {
@@ -84,6 +87,9 @@ final class ReadScreenModel {
     /// Ends the screen: stops watching and clears the ViewModels, which ends a verse selection made in its chapters
     /// and detaches the reader from the listening session.
     func clear() {
+        if ReaderPaneCoordinator.shared.reader === self {
+            ReaderPaneCoordinator.shared.reader = nil
+        }
         watches.forEach { $0.cancel() }
         watches = []
         holder?.clear()
