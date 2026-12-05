@@ -55,6 +55,10 @@ private struct ReadContent: View {
 
     /// The appearance settings' text size scaled by Dynamic Type, as a percentage.
     @ScaledMetric(relativeTo: .body) private var typeScale: CGFloat = 100
+    #if os(iOS)
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    #endif
     @State private var topItem: ReadItemID?
     @State private var flash = ReadVerseFlash()
     @State private var faces = ReaderFaces()
@@ -401,14 +405,16 @@ private struct ReadContent: View {
             .accessibilityLabel(strings.text("chapter_study"))
             // Above the neutral bar buttons, below the read button, the reader's one filled control.
             .tintedGlassButtonStyle()
+            .animation(.default, value: showsStudyName)
         }
     }
 
-    /// An iOS navigation bar (iPad included) has no room for the study's name beside the chapter's title; the Mac's
-    /// toolbar does.
+    /// The study's name shows while the bar has room: not beside the chapter's title in a compact width, nor at an
+    /// accessibility text size, where the name alone would push the other buttons out of the bar.
     private var showsStudyName: Bool {
         #if os(iOS)
-        !isTitleShown
+        guard !dynamicTypeSize.isAccessibilitySize else { return false }
+        return !isTitleShown || horizontalSizeClass == .regular
         #else
         true
         #endif
