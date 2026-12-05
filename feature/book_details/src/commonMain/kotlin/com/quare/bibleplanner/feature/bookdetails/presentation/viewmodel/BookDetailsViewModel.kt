@@ -64,7 +64,8 @@ class BookDetailsViewModel internal constructor(
             val bookGroup = bookGroupMapper.fromBookId(book.id)
 
             uiState.update { currentState ->
-                val isSynopsisExpanded = (currentState as? BookDetailsUiState.Success)?.isSynopsisExpanded ?: false
+                val previous = currentState as? BookDetailsUiState.Success
+                val isSynopsisExpanded = previous?.isSynopsisExpanded ?: false
                 BookDetailsUiState.Success(
                     id = book.id,
                     chapters = book.chapters,
@@ -76,6 +77,8 @@ class BookDetailsViewModel internal constructor(
                     isFavorite = book.isFavorite,
                     bookGroup = bookGroup,
                     isSynopsisExpanded = isSynopsisExpanded,
+                    // Why: a sync can unmark a chapter while the question stands, and there is no finished book left.
+                    isConfirmingUnmarkAll = areAllChaptersRead && previous?.isConfirmingUnmarkAll == true,
                 )
             }
 
@@ -130,21 +133,44 @@ class BookDetailsViewModel internal constructor(
 
             BookDetailsUiEvent.OnToggleAllChapters -> {
                 successState?.let {
-                    val isRead = !it.areAllChaptersRead
-                    trackEvent(
-                        name = AnalyticsEventNames.BOOK_READ_TOGGLED,
-                        params = mapOf(
-                            AnalyticsParams.BOOK_ID to bookId.name.lowercase(),
-                            AnalyticsParams.IS_READ to isRead,
-                        ),
-                    )
-                    viewModelScope.launch {
-                        markBookRead(
-                            bookId = bookId,
-                            isRead = isRead,
+                    // Why: a second tap before the question draws would report it shown twice.
+                    if (it.isConfirmingUnmarkAll) return
+                    if (it.areAllChaptersRead) {
+                        setConfirmingUnmarkAll(true)
+                        trackEvent(
+                            name = AnalyticsEventNames.BOOK_UNMARK_ALL_CONFIRMATION_SHOWN,
+                            params = mapOf(AnalyticsParams.BOOK_ID to bookId.name.lowercase()),
                         )
-                        requestLoginNudgeIfNeeded()
+                    } else {
+                        setAllChaptersRead(true)
                     }
+                }
+            }
+
+            /*
+             * Why: the screens that ask the question by themselves say which way they mean, so a tap on a state
+             * that is behind (a sync just finished the book) never opens a question they cannot show.
+             */
+            BookDetailsUiEvent.OnMarkAllReadClick -> if (successState?.areAllChaptersRead == false) {
+                setAllChaptersRead(true)
+            }
+
+            BookDetailsUiEvent.OnUnmarkAllConfirm -> {
+                // Why: the book may have changed while the question stood, and only a finished book is unmarked.
+                if (successState?.areAllChaptersRead == true) {
+                    setConfirmingUnmarkAll(false)
+                    setAllChaptersRead(false)
+                }
+            }
+
+            BookDetailsUiEvent.OnUnmarkAllDismiss -> {
+                // Why: closing the question after a confirm reports a dismissal too on some platforms.
+                if (successState?.isConfirmingUnmarkAll == true) {
+                    setConfirmingUnmarkAll(false)
+                    trackEvent(
+                        name = AnalyticsEventNames.BOOK_UNMARK_ALL_CONFIRMATION_DISMISSED,
+                        params = mapOf(AnalyticsParams.BOOK_ID to bookId.name.lowercase()),
+                    )
                 }
             }
 
@@ -166,6 +192,29 @@ class BookDetailsViewModel internal constructor(
                     }
                 }
             }
+        }
+    }
+
+    private fun setConfirmingUnmarkAll(isConfirming: Boolean) {
+        uiState.update { currentState ->
+            (currentState as? BookDetailsUiState.Success)?.copy(isConfirmingUnmarkAll = isConfirming) ?: currentState
+        }
+    }
+
+    private fun setAllChaptersRead(isRead: Boolean) {
+        trackEvent(
+            name = AnalyticsEventNames.BOOK_READ_TOGGLED,
+            params = mapOf(
+                AnalyticsParams.BOOK_ID to bookId.name.lowercase(),
+                AnalyticsParams.IS_READ to isRead,
+            ),
+        )
+        viewModelScope.launch {
+            markBookRead(
+                bookId = bookId,
+                isRead = isRead,
+            )
+            requestLoginNudgeIfNeeded()
         }
     }
 

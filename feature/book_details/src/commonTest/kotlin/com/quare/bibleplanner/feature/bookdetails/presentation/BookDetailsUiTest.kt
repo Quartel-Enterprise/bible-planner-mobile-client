@@ -75,7 +75,7 @@ internal class BookDetailsUiTest {
     }
 
     @Test
-    fun `GIVEN a partly read book WHEN clicking mark all as read THEN emits OnToggleAllChapters`() = runComposeUiTest {
+    fun `GIVEN a partly read book WHEN clicking mark all as read THEN emits OnMarkAllReadClick`() = runComposeUiTest {
         // Given
         prepareScenario(uiState = bookDetailsUiState())
         val markAllMatcher = hasText(getString(Res.string.mark_all_as_read))
@@ -86,7 +86,24 @@ internal class BookDetailsUiTest {
 
         // Then
         assertEquals(
-            expected = listOf<BookDetailsUiEvent>(BookDetailsUiEvent.OnToggleAllChapters),
+            expected = listOf<BookDetailsUiEvent>(BookDetailsUiEvent.OnMarkAllReadClick),
+            actual = events,
+        )
+    }
+
+    @Test
+    fun `GIVEN a fully read book WHEN clicking mark all as unread THEN emits OnUnmarkAllConfirm`() = runComposeUiTest {
+        // Given
+        prepareScenario(uiState = bookDetailsUiState().copy(areAllChaptersRead = true))
+        val unmarkAllMatcher = hasText(getString(Res.string.mark_all_as_unread))
+
+        // When
+        onNode(hasScrollToNodeAction()).performScrollToNode(unmarkAllMatcher)
+        onNode(unmarkAllMatcher).performClick()
+
+        // Then
+        assertEquals(
+            expected = listOf<BookDetailsUiEvent>(BookDetailsUiEvent.OnUnmarkAllConfirm),
             actual = events,
         )
     }

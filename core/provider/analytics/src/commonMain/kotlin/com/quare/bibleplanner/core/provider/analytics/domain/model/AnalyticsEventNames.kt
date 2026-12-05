@@ -6,6 +6,8 @@ object AnalyticsEventNames {
     const val CHAPTER_READ_TOGGLED = "chapter_read_toggled"
     const val DAY_READ_TOGGLED = "day_read_toggled"
     const val BOOK_READ_TOGGLED = "book_read_toggled"
+    const val BOOK_UNMARK_ALL_CONFIRMATION_SHOWN = "book_unmark_all_confirmation_shown"
+    const val BOOK_UNMARK_ALL_CONFIRMATION_DISMISSED = "book_unmark_all_confirmation_dismissed"
     const val BOOK_COMPLETED = "book_completed"
     const val WEEK_COMPLETED = "week_completed"
     const val PLAN_COMPLETED = "plan_completed"

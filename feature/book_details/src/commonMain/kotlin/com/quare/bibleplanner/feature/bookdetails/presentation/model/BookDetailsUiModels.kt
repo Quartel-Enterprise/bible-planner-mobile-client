@@ -23,6 +23,11 @@ sealed interface BookDetailsUiState {
         val isFavorite: Boolean,
         val bookGroup: BookGroup,
         val isSynopsisExpanded: Boolean,
+        /*
+         * Why: unmarking a finished book throws its whole progress away, so the question to ask first is shared.
+         * Android draws it from here; iOS, macOS and the web still ask by themselves, and desktop does not ask.
+         */
+        val isConfirmingUnmarkAll: Boolean,
     ) : BookDetailsUiState
 }
 
@@ -48,7 +53,28 @@ sealed interface BookDetailsUiEvent : UiEvent {
 
     data object OnToggleAllChapters : BookDetailsUiEvent {
         override val analytics: EventAnalytics = EventAnalytics.Track.Manual(
+            setOf(
+                AnalyticsEventNames.BOOK_READ_TOGGLED,
+                AnalyticsEventNames.BOOK_UNMARK_ALL_CONFIRMATION_SHOWN,
+            ),
+        )
+    }
+
+    data object OnMarkAllReadClick : BookDetailsUiEvent {
+        override val analytics: EventAnalytics = EventAnalytics.Track.Manual(
             AnalyticsEventNames.BOOK_READ_TOGGLED,
+        )
+    }
+
+    data object OnUnmarkAllConfirm : BookDetailsUiEvent {
+        override val analytics: EventAnalytics = EventAnalytics.Track.Manual(
+            AnalyticsEventNames.BOOK_READ_TOGGLED,
+        )
+    }
+
+    data object OnUnmarkAllDismiss : BookDetailsUiEvent {
+        override val analytics: EventAnalytics = EventAnalytics.Track.Manual(
+            AnalyticsEventNames.BOOK_UNMARK_ALL_CONFIRMATION_DISMISSED,
         )
     }
 

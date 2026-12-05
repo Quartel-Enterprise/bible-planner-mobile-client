@@ -10,7 +10,7 @@ User taps the mark-all-chapters toggle on the book details screen.
 
 ## Trigger source
 
-`feature/book_details/src/commonMain/kotlin/com/quare/bibleplanner/feature/bookdetails/presentation/viewmodel/BookDetailsViewModel.kt` — `BookDetailsUiEvent.OnToggleAllChapters`
+`feature/book_details/src/commonMain/kotlin/com/quare/bibleplanner/feature/bookdetails/presentation/viewmodel/BookDetailsViewModel.kt` — `BookDetailsUiEvent.OnToggleAllChapters` and `BookDetailsUiEvent.OnMarkAllReadClick` (`is_read=true`), and `BookDetailsUiEvent.OnUnmarkAllConfirm` (`is_read=false`)
 
 ## Parameters
 
@@ -21,9 +21,7 @@ User taps the mark-all-chapters toggle on the book details screen.
 
 ## Notes
 
-- `is_read` is the inverse of `areAllChaptersRead` in `BookDetailsUiState.Success` at the time of the tap. Clearing a
-  fully read book asks for confirmation first, so there it is read when the user confirms.
-- On Android, iOS, iPadOS and macOS, `is_read=false` fires only on the confirm tap: the screen shows the confirmation
-  by itself, and a cancelled one fires nothing. The web asks too and sends no analytics.
+- Clearing a fully read book asks for confirmation first ([book_unmark_all_confirmation_shown](book_unmark_all_confirmation_shown.md)), so `is_read=false` fires only on the confirm tap; a cancelled question fires [book_unmark_all_confirmation_dismissed](book_unmark_all_confirmation_dismissed.md) instead.
+- Android shows the question from the shared state. iOS, macOS and the web still ask by themselves and send `OnUnmarkAllConfirm` once the answer is yes, so they send no shown or dismissed event. The desktop screen does not ask: its `is_read=false` is a single click.
 - Do not fire one [chapter_read_toggled](chapter_read_toggled.md) per chapter for this bulk action.
 - When `is_read=true` this always completes the book, so [book_completed](book_completed.md) fires with `source=toggle_all`.
