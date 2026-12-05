@@ -23,6 +23,10 @@ describe('tabOwning', () => {
     expect(tabOwning(['main', 'book_details', 'read'])).toBe('books')
   })
 
+  it('gives the annotations, and the reader opened from one, to the Profile tab', () => {
+    expect(tabOwning(['main', 'annotations', 'read'])).toBe('profile')
+  })
+
   it('belongs to no tab under screens every tab opens', () => {
     expect(tabOwning(['main', 'paywall'])).toBeUndefined()
   })

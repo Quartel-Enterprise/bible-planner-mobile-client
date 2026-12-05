@@ -15,7 +15,7 @@ import { VersionAbbreviation } from './VersionAbbreviation'
 
 function ActionButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (
-    <Button variant="ghost" size="icon" aria-label={label} title={label} className="text-primary" onClick={onClick}>
+    <Button variant="ghost" size="icon" aria-label={label} title={label} onClick={onClick}>
       {children}
     </Button>
   )

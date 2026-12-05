@@ -8,6 +8,16 @@ import type { ReadVerseFocus } from './model'
  * focuses. They read the page's layout through IntersectionObserver, which jsdom lacks, so there they do nothing.
  */
 
+/*
+ * Why: the band a chapter must reach to count as the one at the top starts under what sticks there: the breadcrumb
+ * and, from the tablet up, the row of actions under it. A root margin is in pixels, so it is read as the chapters are
+ * observed rather than from the CSS variable.
+ */
+function stickyTopHeight(): number {
+  const isWide = typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 768px)').matches
+  return isWide ? 140 : 80
+}
+
 function hasIntersectionObserver(): boolean {
   return typeof IntersectionObserver !== 'undefined'
 }
@@ -36,7 +46,7 @@ export function useVisibleChapterKey(rootRef: RefObject<HTMLElement | null>, key
         const top = sections.find((section) => visible.has(section.dataset.chapterKey ?? ''))
         if (top?.dataset.chapterKey !== undefined) setVisibleKey(top.dataset.chapterKey)
       },
-      { rootMargin: '-80px 0px -65% 0px' },
+      { rootMargin: `-${String(stickyTopHeight())}px 0px -65% 0px` },
     )
     root.querySelectorAll('[data-chapter-key]').forEach((section) => {
       observer.observe(section)

@@ -75,7 +75,7 @@ function TabButton({ current, label, onClick, className, labelClassName, title, 
  * sidebar surface, which widens into a sidebar with the app's name on the desktop (1024+), with the tab in a panel
  * beside it; on a phone the tab fills the page over a bottom navigation. Both navigations list the same tabs, each
  * hidden where the other shows, so the focus and reading order follow what the screen shows. The frame stays around
- * the screens pushed over a tab that are drawn inside it (a day), with the tab they came from still marked,
+ * the screens pushed over a tab that are drawn inside it (a day, the reader), with the tab they came from still marked,
  * and picking that tab goes back to it. A screen outside the frame fills the page: the navigations hide, and the
  * elements around the screens stay in place, so no screen is mounted again when the frame comes and goes.
  */

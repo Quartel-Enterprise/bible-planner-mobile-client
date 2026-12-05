@@ -51,6 +51,30 @@ describe('ScreenBreadcrumb', () => {
     expect(popTo.mock.calls).toEqual([['main'], ['day']])
   })
 
+  it('adds a back button when the screen right under it has no name to lead back to', () => {
+    const labels = new ScreenLabels()
+    labels.set('main', 'Plans')
+    const popTo = vi.fn<(id: string) => void>()
+    render(
+      <ScreenPathContext value={{ ids: ['main', 'study', 'own'], labels, popTo }}>
+        <ScreenIdContext value="own">
+          <ScreenBreadcrumb current="Romans 5" />
+        </ScreenIdContext>
+      </ScreenPathContext>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+
+    expect(popTo).toHaveBeenCalledExactlyOnceWith('study')
+    expect(items().map((item) => item.textContent)).toEqual(['Plans', 'Romans 5'])
+  })
+
+  it('draws no back button when the breadcrumb leads to the screen right under it', () => {
+    renderOver([['main', 'Plans']], <ScreenBreadcrumb current="Day 12" />)
+
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull()
+  })
+
   it('keeps only the last two names on a phone', () => {
     renderOver(
       [

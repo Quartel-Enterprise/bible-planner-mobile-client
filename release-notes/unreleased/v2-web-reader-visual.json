@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "web"
+      ],
+      "text": {
+        "en": "The reader has a new look and opens inside the app: the buttons that act on the chapter stay in view as you read, the chapter's study stands out at its end, and Previous and Next name the chapter they open.",
+        "pt": "O leitor ficou de cara nova e abre dentro do app: os botões que agem sobre o capítulo ficam à vista enquanto você lê, o estudo do capítulo ganha destaque no fim, e Anterior e Próximo dizem qual capítulo abrem.",
+        "es": "El lector tiene una nueva apariencia y se abre dentro de la app: los botones que actúan sobre el capítulo quedan a la vista mientras lees, el estudio del capítulo se destaca al final, y Anterior y Siguiente dicen qué capítulo abren."
+      }
+    }
+  ]
+}

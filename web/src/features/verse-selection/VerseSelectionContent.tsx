@@ -131,7 +131,8 @@ export function VerseSelectionContent({ state, bookNames, events, onCopyClick }:
     <section
       ref={panelRef}
       aria-label={title}
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-2 pb-2 sm:px-4 sm:pb-4"
+      // Why: it starts after --rail-width, so it centers on the text beside the frame's rail, as the snackbar does.
+      className="pointer-events-none fixed right-0 bottom-0 left-(--rail-width,0px) z-30 px-2 pb-2 sm:px-4 sm:pb-4"
     >
       <div className="pointer-events-auto mx-auto flex max-h-[70svh] max-w-xl flex-col gap-2.5 overflow-y-auto rounded-3xl border bg-background p-4 shadow-xl duration-200 animate-in fade-in-0 slide-in-from-bottom-4">
         <div className="relative flex min-h-9 items-center justify-center">
