@@ -23,4 +23,5 @@ The reader taps the "Study" pill in the reader's top bar, or the "Study this cha
 ## Notes
 
 - In vertical reading the pill names the chapter at the top of the screen, and each chapter has its own card, so `chapter_number` is the chapter the reader meant, not the one the screen was opened on.
+- On an iPhone at an accessibility text size, the iOS app moves the pill into the top bar's "More options" menu; a tap on that entry is still `source=top_bar`.
 - A second tap while the first one is still being resolved is ignored by the ViewModel but still logged.

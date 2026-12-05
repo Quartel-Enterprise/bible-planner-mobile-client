@@ -364,8 +364,7 @@ private struct ReadContent: View {
                 versionButton
             } else if state.isOpeningChapterStudy {
                 // The study picked from the menu has no button in the bar to show it is opening.
-                ProgressView()
-                    .accessibilityLabel(strings.text("chapter_study"))
+                studyProgress
             }
             moreOptionsMenu
         }
@@ -407,16 +406,12 @@ private struct ReadContent: View {
     /// SwiftUI menu doesn't say when it opens, so `OnMoreOptionsClick` is never sent from here.
     private var moreOptionsMenu: some View {
         Menu {
-            if movesBarItemsIntoMenu {
+            if movesBarItemsIntoMenu, !state.isChapterStudyBeside {
                 Section {
-                    if !state.isChapterStudyBeside {
-                        Button {
-                            sendChapterStudyClick()
-                        } label: {
-                            Label(strings.text("chapter_study"), systemImage: "sparkles")
-                        }
-                        .disabled(state.isOpeningChapterStudy)
+                    Button(action: sendChapterStudyClick) {
+                        Label(strings.text("chapter_study"), systemImage: "sparkles")
                     }
+                    .disabled(state.isOpeningChapterStudy)
                 }
             }
             Section {
@@ -431,8 +426,12 @@ private struct ReadContent: View {
                 )
             }
             Section {
-                moreToggle(.verticalReading, title: "vertical_reading", isOn: state.settings.isVerticalReadingEnabled)
-                moreToggle(.readingRuler, title: "reading_ruler", isOn: state.settings.isRulerEnabled)
+                moreToggle(
+                    .verticalReading,
+                    title: strings.text("vertical_reading"),
+                    isOn: state.settings.isVerticalReadingEnabled
+                )
+                moreToggle(.readingRuler, title: strings.text("reading_ruler"), isOn: state.settings.isRulerEnabled)
             }
         } label: {
             Label(strings.text("more_options"), systemImage: BarSymbol.more)
@@ -451,7 +450,7 @@ private struct ReadContent: View {
     /// binding is handed.
     private func moreToggle(_ option: ReaderMoreOption, title: String, isOn: Bool) -> some View {
         Toggle(
-            strings.text(title),
+            title,
             isOn: Binding(get: { isOn }, set: { _ in model.send(ReadUiEventOnMoreOptionSelect(option: option)) })
         )
     }
@@ -466,11 +465,16 @@ private struct ReadContent: View {
         )
     }
 
+    /// Stands in the bar for the study while it opens.
+    private var studyProgress: some View {
+        ProgressView()
+            .accessibilityLabel(strings.text("chapter_study"))
+    }
+
     @ViewBuilder
     private var studyButton: some View {
         if state.isOpeningChapterStudy {
-            ProgressView()
-                .accessibilityLabel(strings.text("chapter_study"))
+            studyProgress
         } else {
             Button(action: sendChapterStudyClick) {
                 // Not a Label: a bar shows only a label's icon, and the study is named, while there is room.
