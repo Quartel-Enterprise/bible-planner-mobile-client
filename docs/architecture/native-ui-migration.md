@@ -494,6 +494,12 @@ The SwiftUI root draws the same `AppBackStack` with the same SwiftUI screens, wi
   that never navigates; with nothing playing it offers to start the reader's chapter. On narrow windows nothing
   changes: listening opens the player's sheet.
 
+- The reader's bar ends in the "More options" menu (`BarSymbol.more`): the annotations, the Bible versions, and
+  vertical reading and the reading ruler as menu toggles, checked while on. Each sends
+  `ReadUiEvent.OnMoreOptionSelect`, and the ViewModel navigates or flips the setting. A SwiftUI `Menu` doesn't say
+  when it opens, so `OnMoreOptionsClick` is never sent. At an accessibility text size in a compact width, the study
+  leaves the bar for the menu, and the version shows in the menu's Bible versions entry.
+
 What the SwiftUI root doesn't do yet that the Compose root does:
 
 - The profile tab shows the system symbol, not the user's photo or initials (`MainNavigationIcon.Profile`).

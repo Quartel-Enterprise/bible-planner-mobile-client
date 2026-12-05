@@ -22,6 +22,12 @@ struct ReadText: Equatable, LocalizedStringTable {
         chapterTitle(bookId: suggestion.bookId, chapterNumber: suggestion.chapterNumber)
     }
 
+    /// The Bible versions entry of the reader's menu, with the version being read once it is known.
+    func versionsMenuTitle(_ abbreviation: String?) -> String {
+        guard let abbreviation else { return text("manage_bible_versions") }
+        return format("manage_bible_versions_with_abbreviation", abbreviation)
+    }
+
     func megabytes(_ bytes: Int64) -> String {
         bytes.formatted(.byteCount(style: .file).locale(locale))
     }

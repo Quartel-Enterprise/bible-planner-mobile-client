@@ -357,28 +357,113 @@ private struct ReadContent: View {
             } label: {
                 Label(strings.text("reader_appearance"), systemImage: "textformat.size")
             }
-            if !state.isChapterStudyBeside {
-                studyButton
+            if !movesBarItemsIntoMenu {
+                if !state.isChapterStudyBeside {
+                    studyButton
+                }
+                versionButton
+            } else if state.isOpeningChapterStudy {
+                // The study picked from the menu has no button in the bar to show it is opening.
+                ProgressView()
+                    .accessibilityLabel(strings.text("chapter_study"))
             }
-            Button {
-                model.send(ReadUiEventManageBibleVersions.shared)
-            } label: {
-                if let abbreviation = state.header.loadedVersionAbbreviation {
-                    HStack(spacing: 2) {
-                        Text(abbreviation)
-                            .font(.subheadline.weight(.semibold))
-                        Image(systemName: "chevron.down")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(.secondary)
-                            .accessibilityHidden(true)
+            moreOptionsMenu
+        }
+    }
+
+    private var versionButton: some View {
+        Button {
+            model.send(ReadUiEventManageBibleVersions.shared)
+        } label: {
+            if let abbreviation = state.header.loadedVersionAbbreviation {
+                HStack(spacing: 2) {
+                    Text(abbreviation)
+                        .font(.subheadline.weight(.semibold))
+                    Image(systemName: "chevron.down")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                }
+            } else {
+                ProgressView()
+            }
+        }
+        .accessibilityLabel(strings.text("change_bible_version"))
+        .accessibilityValue(state.header.loadedVersionAbbreviation ?? "")
+    }
+
+    /// At an accessibility text size an iPhone's bar has no room for the study and the version beside the rest, so
+    /// they move into the menu.
+    private var movesBarItemsIntoMenu: Bool {
+        #if os(iOS)
+        dynamicTypeSize.isAccessibilitySize && horizontalSizeClass == .compact
+        #else
+        false
+        #endif
+    }
+
+    /// The reader's overflow menu: the annotations, the Bible versions, and the two reading modes as switches with
+    /// a check while on. Each entry goes to the ViewModel, which navigates or flips the setting and tracks it. A
+    /// SwiftUI menu doesn't say when it opens, so `OnMoreOptionsClick` is never sent from here.
+    private var moreOptionsMenu: some View {
+        Menu {
+            if movesBarItemsIntoMenu {
+                Section {
+                    if !state.isChapterStudyBeside {
+                        Button {
+                            sendChapterStudyClick()
+                        } label: {
+                            Label(strings.text("chapter_study"), systemImage: "sparkles")
+                        }
+                        .disabled(state.isOpeningChapterStudy)
                     }
-                } else {
-                    ProgressView()
                 }
             }
-            .accessibilityLabel(strings.text("change_bible_version"))
-            .accessibilityValue(state.header.loadedVersionAbbreviation ?? "")
+            Section {
+                moreOption(.annotations, title: strings.text("annotations"), systemImage: "bookmark")
+                // With the version out of the bar, this entry is also where the version being read shows.
+                moreOption(
+                    .bibleVersions,
+                    title: movesBarItemsIntoMenu
+                        ? strings.versionsMenuTitle(state.header.loadedVersionAbbreviation)
+                        : strings.text("manage_bible_versions"),
+                    systemImage: "books.vertical"
+                )
+            }
+            Section {
+                moreToggle(.verticalReading, title: "vertical_reading", isOn: state.settings.isVerticalReadingEnabled)
+                moreToggle(.readingRuler, title: "reading_ruler", isOn: state.settings.isRulerEnabled)
+            }
+        } label: {
+            Label(strings.text("more_options"), systemImage: BarSymbol.more)
         }
+    }
+
+    private func moreOption(_ option: ReaderMoreOption, title: String, systemImage: String) -> some View {
+        Button {
+            model.send(ReadUiEventOnMoreOptionSelect(option: option))
+        } label: {
+            Label(title, systemImage: systemImage)
+        }
+    }
+
+    /// A menu draws a toggle as its title with a check while on; the ViewModel flips the setting, whatever the
+    /// binding is handed.
+    private func moreToggle(_ option: ReaderMoreOption, title: String, isOn: Bool) -> some View {
+        Toggle(
+            strings.text(title),
+            isOn: Binding(get: { isOn }, set: { _ in model.send(ReadUiEventOnMoreOptionSelect(option: option)) })
+        )
+    }
+
+    private func sendChapterStudyClick() {
+        model.send(
+            ReadUiEventOnChapterStudyClick(
+                bookId: visibleChapter.bookId,
+                chapterNumber: visibleChapter.chapterNumber,
+                source: .topBar
+            )
+        )
     }
 
     @ViewBuilder
@@ -387,15 +472,7 @@ private struct ReadContent: View {
             ProgressView()
                 .accessibilityLabel(strings.text("chapter_study"))
         } else {
-            Button {
-                model.send(
-                    ReadUiEventOnChapterStudyClick(
-                        bookId: visibleChapter.bookId,
-                        chapterNumber: visibleChapter.chapterNumber,
-                        source: .topBar
-                    )
-                )
-            } label: {
+            Button(action: sendChapterStudyClick) {
                 // Not a Label: a bar shows only a label's icon, and the study is named, while there is room.
                 HStack(spacing: 4) {
                     Image(systemName: "sparkles")

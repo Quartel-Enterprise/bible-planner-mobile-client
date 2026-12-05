@@ -38,3 +38,7 @@
 "side_panel" = "Painel lateral";
 "side_panel_listen" = "Ouvir";
 "side_panel_listen_empty" = "Ouça o capítulo enquanto acompanha o texto.";
+"more_options" = "Mais Opções";
+"annotations" = "Marcações";
+"vertical_reading" = "Leitura Vertical";
+"manage_bible_versions_with_abbreviation" = "Gerenciar Versões da Bíblia (%@)";
