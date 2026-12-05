@@ -195,7 +195,7 @@ export function BibleVersionContent({
         })
       }}
     >
-      <p className="-mt-2 text-sm text-muted-foreground">{strings.description}</p>
+      <p className="-mt-1 text-sm text-muted-foreground">{strings.description}</p>
       <BibleVersionBody state={state} events={events} />
     </SheetDialog>
   )

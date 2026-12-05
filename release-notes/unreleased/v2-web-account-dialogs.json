@@ -7,8 +7,8 @@
       ],
       "text": {
         "en": "Dialogs now carry their title on top and Done at the bottom, and the login buttons follow each provider's own look.",
-        "pt": "Os diálogos agora trazem o título em cima e Concluir embaixo, e os botões de login seguem o visual de cada provedor.",
-        "es": "Los diálogos ahora llevan el título arriba y Listo abajo, y los botones de inicio de sesión siguen el estilo de cada proveedor."
+        "pt": "Os diálogos agora trazem o título em cima e o botão de fechar embaixo, e os botões de login seguem o visual de cada provedor.",
+        "es": "Los diálogos ahora llevan el título arriba y el botón para cerrar abajo, y los botones de inicio de sesión siguen el estilo de cada proveedor."
       }
     }
   ]

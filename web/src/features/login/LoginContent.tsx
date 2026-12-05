@@ -67,7 +67,7 @@ function ProviderButtons({ state, events }: { state: LoginState; events: LoginEv
             className={cn(
               'h-10 w-full gap-2.5',
               provider === 'apple' &&
-                'border-transparent bg-foreground text-background hover:bg-foreground/90 hover:text-background dark:bg-foreground dark:hover:bg-foreground/90',
+                'border-transparent bg-foreground text-background hover:bg-foreground/90 hover:text-background dark:border-transparent dark:bg-foreground dark:hover:bg-foreground/90',
             )}
             disabled={isStarting}
             aria-busy={isLoading}

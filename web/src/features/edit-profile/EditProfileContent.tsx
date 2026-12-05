@@ -47,7 +47,7 @@ export function EditProfileContent({ events }: { events: EditProfileEvents }) {
         })
       }}
     >
-      <div className="-m-3 flex flex-col">
+      <div className="-mx-3 flex flex-col">
         <SheetActionRow
           icon={IdCard}
           label={strings.editProfile.changeName}

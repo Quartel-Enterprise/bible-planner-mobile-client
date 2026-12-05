@@ -221,7 +221,7 @@ export function AccountDetailsContent({ state, events }: Props) {
       }}
     >
       {state && (
-        <div className="-my-2 flex flex-col divide-y">
+        <div className="flex flex-col divide-y">
           {state.isAccountInfoLoading ? (
             <SkeletonRows count={3} />
           ) : (

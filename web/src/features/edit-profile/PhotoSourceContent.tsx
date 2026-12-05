@@ -34,7 +34,7 @@ export function PhotoSourceContent({ state, events }: { state: ProfilePhotoState
         })
       }}
     >
-      <div className="-m-3 flex flex-col">
+      <div className="-mx-3 flex flex-col">
         {isReady && state.canUseProviderPhoto && (
           <SheetActionRow
             icon={CircleUserRound}
