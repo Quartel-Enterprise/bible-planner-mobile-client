@@ -4,14 +4,17 @@ import SwiftUI
 /// The account at the top of the profile: who is signed in, or the way to sign in.
 struct ProfileAccountSection: View {
     let account: AccountStatusModel
+    /// Marks the card while the account details are open beside the profile on a wide window.
+    var isAccountDetailsOpen = false
     let strings: ProfileText
     let onEvent: (ProfileUiEvent) -> Void
 
     var body: some View {
-        Section {
+        ProfileSection {
             switch account {
             case let loggedIn as AccountStatusModelLoggedIn:
                 loggedInRow(profile: loggedIn.profile)
+                    .listRowBackground(isAccountDetailsOpen ? ProfileRow.selectedBackground : nil)
             case is AccountStatusModelLoading:
                 statusRow(symbol: "person", tint: .secondary)
                     .redacted(reason: .placeholder)

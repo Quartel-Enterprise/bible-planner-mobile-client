@@ -229,12 +229,14 @@ private struct StudySuggestionSettingsSections: View {
 enum StudySuggestionScreens {
     static func studySuggestion() -> any NativeSheetScreen {
         let model = StudySuggestionScreenModel()
-        return SwiftUISheetScreen(
+        let screen = SwiftUISheetScreen(
             rootView: StudySuggestionView(model: model),
             onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
                 model.send(StudySuggestionUiEventOnDismiss.shared)
             },
             onDispose: model.clear
         )
+        screen.profilePaneKind = .studySuggestion
+        return screen
     }
 }

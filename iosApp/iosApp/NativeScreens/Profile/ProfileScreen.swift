@@ -65,24 +65,28 @@ enum ProfileScreens {
 
     static func themeSelection() -> any NativeSheetScreen {
         let model = ThemeSelectionScreenModel()
-        return SwiftUISheetScreen(
+        let screen = SwiftUISheetScreen(
             rootView: ThemeSelectionView(model: model),
             onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
                 model.send(ThemeSelectionUiEventOnDismiss.shared)
             },
             onDispose: model.clear
         )
+        screen.profilePaneKind = .theme
+        return screen
     }
 
     static func appLanguage() -> any NativeSheetScreen {
         let model = AppLanguageScreenModel()
-        return SwiftUISheetScreen(
+        let screen = SwiftUISheetScreen(
             rootView: AppLanguageView(model: model),
             onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel) {
                 model.send(AppLanguageUiEventOnDismiss.shared)
             },
             onDispose: model.clear
         )
+        screen.profilePaneKind = .appLanguage
+        return screen
     }
 
     static func contactSupport() -> any NativeSheetScreen {

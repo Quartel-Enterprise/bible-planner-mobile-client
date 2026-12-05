@@ -39,53 +39,59 @@ struct ProfileView: View {
 /// Keeps the rows, and their skeleton, from stretching across a wide iPad screen.
 private let profileContentMaxWidth: CGFloat = 700
 
+private enum ProfileColumns {
+    /// From this width the profile lays its sections out in two columns.
+    static let minWidth: CGFloat = 840
+    /// Both columns together, so neither stretches across a large window.
+    static let maxWidth: CGFloat = 1100
+    static let spacing: CGFloat = 20
+    static let sectionSpacing: CGFloat = 22
+}
+
 private struct ProfileList: View {
     let state: ProfileUiState
     let strings: ProfileText
     let model: ProfileScreenModel
 
+    /// Whether the screen is wide enough for two columns, not its width, so a resize that doesn't cross the threshold
+    /// doesn't redraw the screen.
+    @State private var isWideEnoughForTwoColumns = false
+    #if os(iOS)
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    #endif
+    private let sidePane = ProfileSidePane.shared
 
     private var isLoggedIn: Bool {
         state.accountStatusModel is AccountStatusModelLoggedIn
     }
 
+    /// From 840 points, and on an iPhone on its side, whose height is too short for one long column. With a screen
+    /// open beside the profile, the profile is the narrow one and keeps its list.
+    private var usesTwoColumns: Bool {
+        #if os(iOS)
+        isWideEnoughForTwoColumns || verticalSizeClass == .compact
+        #else
+        isWideEnoughForTwoColumns
+        #endif
+    }
+
     var body: some View {
+        Group {
+            if usesTwoColumns {
+                twoColumns
+            } else {
+                list
+            }
+        }
+        .onGeometryChange(for: Bool.self) { $0.size.width >= ProfileColumns.minWidth } action: {
+            isWideEnoughForTwoColumns = $0
+        }
+    }
+
+    private var list: some View {
         List {
-            ProfileAccountSection(account: state.accountStatusModel, strings: strings, onEvent: model.send)
-            annotationsSection
-            ProfileProSection(state: state, strings: strings, model: model)
-            preferencesSection
-            supportSection
-            appSection
-            if loadedBool(NativeLoadable.shared.valueOrNull(loadable: state.isInstagramLinkVisible)) {
-                Section(strings.text("social_section")) {
-                    ProfileRow(
-                        title: strings.text("instagram"),
-                        systemImage: "camera",
-                        accessory: .externalLink,
-                        action: { model.select(.instagram) }
-                    )
-                }
-            }
-            accountDataSection
-            if isLoggedIn {
-                Section {
-                    // Neutral: the alert it opens has the red button.
-                    Button {
-                        model.send(ProfileUiEventOnLogoutClick.shared)
-                    } label: {
-                        Text(strings.text("logout_button"))
-                            .fontWeight(.semibold)
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.capsule)
-                    .controlSize(.large)
-                    .tint(.primary)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-                }
-            }
+            leadingSections
+            trailingSections
             Section {
             } footer: {
                 ProfileLegalFooter(state: state, strings: strings, onSelect: model.select)
@@ -95,8 +101,91 @@ private struct ProfileList: View {
         .readableColumn(maxWidth: profileContentMaxWidth)
     }
 
+    /// The account, annotations, Pro and the preferences on the leading side, and the rest on the trailing one, each
+    /// section a card drawn by hand: two lists side by side would scroll apart.
+    private var twoColumns: some View {
+        ScrollView {
+            VStack(spacing: ProfileColumns.sectionSpacing) {
+                HStack(alignment: .top, spacing: ProfileColumns.spacing) {
+                    VStack(spacing: ProfileColumns.sectionSpacing) { leadingSections }
+                        .frame(maxWidth: .infinity)
+                    VStack(spacing: ProfileColumns.sectionSpacing) { trailingSections }
+                        .frame(maxWidth: .infinity)
+                }
+                ProfileLegalFooter(state: state, strings: strings, onSelect: model.select)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
+            .frame(maxWidth: ProfileColumns.maxWidth)
+            .frame(maxWidth: .infinity)
+        }
+        .background(Color(uiColor: .systemGroupedBackground))
+        .environment(\.profileUsesCards, true)
+    }
+
+    @ViewBuilder
+    private var leadingSections: some View {
+        ProfileAccountSection(
+            account: state.accountStatusModel,
+            isAccountDetailsOpen: sidePane.openKind == .accountDetails,
+            strings: strings,
+            onEvent: send
+        )
+        annotationsSection
+        ProfileProSection(state: state, strings: strings, model: model)
+        preferencesSection
+    }
+
+    @ViewBuilder
+    private var trailingSections: some View {
+        supportSection
+        appSection
+        if loadedBool(NativeLoadable.shared.valueOrNull(loadable: state.isInstagramLinkVisible)) {
+            ProfileSection(title: strings.text("social_section")) {
+                ProfileRow(
+                    title: strings.text("instagram"),
+                    systemImage: "camera",
+                    accessory: .externalLink,
+                    action: { model.select(.instagram) }
+                )
+            }
+        }
+        accountDataSection
+        if isLoggedIn {
+            ProfileSection(isPlain: true) {
+                // Neutral: the alert it opens has the red button.
+                Button {
+                    model.send(ProfileUiEventOnLogoutClick.shared)
+                } label: {
+                    Text(strings.text("logout_button"))
+                        .fontWeight(.semibold)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.capsule)
+                .controlSize(.large)
+                .tint(.primary)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+            }
+        }
+    }
+
+    /// The account card opens the account details, which a wide window shows beside the profile.
+    private func send(_ event: ProfileUiEvent) {
+        if event is ProfileUiEventOnAccountCardClick, !sidePane.willOpen(.accountDetails) { return }
+        model.send(event)
+    }
+
+    /// Opens a preference a wide window shows beside the profile: nothing when it is the one already there.
+    private func open(_ option: ProfileOptionItemType, as kind: ProfilePaneKind) {
+        guard sidePane.willOpen(kind) else { return }
+        model.select(option)
+    }
+
     private var annotationsSection: some View {
-        Section {
+        ProfileSection {
             let summary = NativeLoadable.shared.valueOrNull(loadable: state.annotationsSummary) as? AnnotationsSummaryModel
             Button {
                 model.select(.annotations)
@@ -131,20 +220,22 @@ private struct ProfileList: View {
     }
 
     private var preferencesSection: some View {
-        Section(strings.text("preferences")) {
+        ProfileSection(title: strings.text("preferences")) {
             ProfileRow(
                 title: strings.text("theme_option"),
                 systemImage: "paintpalette",
                 subtitle: strings.themeSubtitle(state),
                 isSubtitleLoading: NativeLoadable.shared.isLoading(loadable: state.theme),
-                action: { model.select(.theme) }
+                isSelected: sidePane.openKind == .theme,
+                action: { open(.theme, as: .theme) }
             )
             ProfileRow(
                 title: strings.text("app_language_option"),
                 systemImage: "globe",
                 subtitle: strings.languageSubtitle(state),
                 isSubtitleLoading: NativeLoadable.shared.isLoading(loadable: state.selectedLanguage),
-                action: { model.select(.appLanguage) }
+                isSelected: sidePane.openKind == .appLanguage,
+                action: { open(.appLanguage, as: .appLanguage) }
             )
             ProfileRow(
                 title: strings.text("bible_version_option"),
@@ -165,13 +256,14 @@ private struct ProfileList: View {
                 systemImage: "sparkles",
                 subtitle: strings.studySuggestionSubtitle(state),
                 isSubtitleLoading: NativeLoadable.shared.isLoading(loadable: state.studySuggestion),
-                action: { model.select(.studySuggestion) }
+                isSelected: sidePane.openKind == .studySuggestion,
+                action: { open(.studySuggestion, as: .studySuggestion) }
             )
         }
     }
 
     private var supportSection: some View {
-        Section(strings.text("support_section")) {
+        ProfileSection(title: strings.text("support_section")) {
             ProfileRow(
                 title: strings.text("contact_support_option"),
                 systemImage: "envelope",
@@ -187,7 +279,7 @@ private struct ProfileList: View {
     }
 
     private var appSection: some View {
-        Section(strings.text("app_section")) {
+        ProfileSection(title: strings.text("app_section")) {
             if state.isUpdateRowVisible {
                 ProfileRow(
                     title: strings.text("check_for_updates_option"),
@@ -209,7 +301,7 @@ private struct ProfileList: View {
     }
 
     private var accountDataSection: some View {
-        Section(strings.text("account_data_section")) {
+        ProfileSection(title: strings.text("account_data_section")) {
             ProfileRow(
                 title: strings.text("delete_progress_option"),
                 systemImage: "trash",
@@ -249,7 +341,7 @@ private struct ProfileProSection: View {
 
     var body: some View {
         if isProCardVisible || shouldShowDonate {
-            Section {
+            ProfileSection(title: strings.text(shouldShowDonate ? "pro_and_support" : "pro_section")) {
                 if isProCardVisible {
                     proRow
                 }
@@ -261,8 +353,6 @@ private struct ProfileProSection: View {
                         action: { model.select(.donate) }
                     )
                 }
-            } header: {
-                Text(strings.text(shouldShowDonate ? "pro_and_support" : "pro_section"))
             }
         }
     }

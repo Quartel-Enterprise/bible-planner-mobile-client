@@ -9,11 +9,13 @@ import SwiftUI
 enum AccountScreens {
     static func accountDetails() -> any NativeSheetScreen {
         let model = AccountDetailsScreenModel()
-        return SwiftUISheetScreen(
+        let screen = SwiftUISheetScreen(
             rootView: AccountDetailsView(model: model),
             onUserDismiss: viewModelDismissal(hasViewModel: model.hasViewModel, model.close),
             onDispose: model.clear
         )
+        screen.profilePaneKind = .accountDetails
+        return screen
     }
 
     static func renameDevice(route: RenameDeviceNavRoute) -> any NativeSheetScreen {

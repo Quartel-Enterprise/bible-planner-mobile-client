@@ -8,6 +8,10 @@ import UIKit
 final class SwiftUISheetScreen: NativeSheetScreen {
     private let presenter: NativeSheetPresenter
     private let onDispose: () -> Void
+    /// The ViewModel's dismissal, which a swipe down runs, kept for a screen closed while it shows beside the profile.
+    private var userDismiss: (() -> Void)?
+    /// Set for a screen a wide window shows beside the Profile tab instead of as a sheet.
+    var profilePaneKind: ProfilePaneKind?
 
     var viewController: PlatformViewController {
         presenter.viewController
@@ -35,6 +39,17 @@ final class SwiftUISheetScreen: NativeSheetScreen {
             ),
             onDispose: onDispose
         )
+        userDismiss = onUserDismiss
+    }
+
+    /// Closes the screen while it shows beside the profile, where no sheet reports a swipe down: through its
+    /// ViewModel, as its Done button does, or by popping its own route without one.
+    func closeFromPane(popRoute: () -> Void) {
+        if let userDismiss {
+            userDismiss()
+        } else {
+            popRoute()
+        }
     }
 
     func present(host: PlatformViewController, popRoute: @escaping () -> Void) {
