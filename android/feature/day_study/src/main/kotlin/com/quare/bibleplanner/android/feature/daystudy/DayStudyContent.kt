@@ -153,7 +153,8 @@ private fun DayStudyPane(
                 modifier = Modifier.fillMaxSize(),
             )
 
-            cardState is Loadable.Loaded -> DayStudyHeroContent(
+            // Why: a study that exists opens by itself (the effect above), so the skeleton stays until it is on screen.
+            cardState is Loadable.Loaded && mode != DayStudyCardMode.VIEW -> DayStudyHeroContent(
                 card = cardState.value,
                 isOpening = state.isOpeningStudy,
                 onClick = { onEvent(DayStudyRouteUiEvent.OnCardClick) },
