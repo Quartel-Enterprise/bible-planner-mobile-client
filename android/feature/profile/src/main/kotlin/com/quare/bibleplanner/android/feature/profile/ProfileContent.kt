@@ -23,10 +23,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.quare.bibleplanner.android.designsystem.fold.LocalWindowFold
-import com.quare.bibleplanner.android.designsystem.fold.WindowFoldOrientation
+import com.quare.bibleplanner.android.designsystem.fold.rememberFoldPaneSplit
 import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
 import com.quare.bibleplanner.feature.profile.domain.model.AccountStatusModel
 import com.quare.bibleplanner.feature.profile.presentation.model.ProfileOptionItemType
@@ -69,21 +67,18 @@ internal fun ProfileContent(
             val availableWidth = maxWidth - screenPadding * 2
             val startInset = innerPadding.calculateStartPadding(layoutDirection)
             /*
-             * Why: with a vertical fold the first column ends at the hinge and the second starts after it. The fold is
-             * in window pixels and the tab starts after the rail, which is the window's width less the tab's own.
+             * Why: with a vertical fold the first column ends at the hinge and the second starts after it. The split
+             * is measured from the window's start edge and the tab starts after the rail, which is the window's width
+             * less the tab's own.
              */
-            val foldSplit = LocalWindowFold.current
-                ?.takeIf { fold -> isTwoColumns && fold.orientation == WindowFoldOrientation.VERTICAL }
-                ?.let { fold ->
-                    // Why: the fold is in left-to-right window pixels, and the rail sits on the start side.
-                    val foldStart = if (layoutDirection == LayoutDirection.Ltr) {
-                        with(density) { fold.bounds.left.toDp() } - (windowWidth - maxWidth)
-                    } else {
-                        maxWidth - with(density) { fold.bounds.right.toDp() }
-                    }
+            val foldSplit = rememberFoldPaneSplit(windowWidthPx = LocalWindowInfo.current.containerSize.width)
+                ?.takeIf { isTwoColumns }
+                ?.let { split ->
+                    val railWidth = windowWidth - maxWidth
                     ProfileFoldSplit(
-                        firstColumnWidth = foldStart - startInset - screenPadding - sectionSpacing / 2,
-                        gap = with(density) { fold.bounds.width.toDp() } + sectionSpacing,
+                        firstColumnWidth = split.startPaneWidth - railWidth - startInset - screenPadding -
+                            sectionSpacing / 2,
+                        gap = split.foldWidth + sectionSpacing,
                     )
                 }?.takeIf { split -> split.firstColumnWidth >= foldColumnMinWidth }
             val centeringPadding = if (foldSplit == null) {
