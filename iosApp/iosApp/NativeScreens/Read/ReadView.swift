@@ -404,7 +404,8 @@ private struct ReadContent: View {
         }
     }
 
-    /// An iPhone's bar has no room for the study's name beside the chapter's title; the Mac's toolbar does.
+    /// An iOS navigation bar (iPad included) has no room for the study's name beside the chapter's title; the Mac's
+    /// toolbar does.
     private var showsStudyName: Bool {
         #if os(iOS)
         !isTitleShown
