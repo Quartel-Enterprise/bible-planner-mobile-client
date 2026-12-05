@@ -4,11 +4,11 @@ import { useId, type ReactNode, type Ref } from 'react'
 import { FrameHeader } from '@/components/FrameHeader'
 import { ScreenBreadcrumb } from '@/components/ScreenBreadcrumb'
 import { SkeletonBlock } from '@/components/SkeletonBlock'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
 import { heroBadgeText, heroButtonLabel, heroSubtitle } from '@/features/study/format'
+import { StudyBadge } from '@/features/study/StudyBadge'
 import { useLocale, useMessages } from '@/i18n/I18nProvider'
 import { formatLocalDateTime, formatPlanDate } from '@/lib/format'
 import { useEchoedText } from '@/lib/useEchoedText'
@@ -138,15 +138,6 @@ function useStudyCardParts(
       </Button>
     ),
   }
-}
-
-/** The free quota, Pro or generated mark beside the study's title, neutral so the card's button is its only accent. */
-function StudyBadge({ children }: { children: ReactNode }) {
-  return (
-    <Badge variant="secondary" className="rounded-full font-bold text-muted-foreground">
-      {children}
-    </Badge>
-  )
 }
 
 /*

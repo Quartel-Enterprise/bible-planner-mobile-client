@@ -1,8 +1,8 @@
 import { Check, ChevronRight, CircleCheck, NotebookPen, Sparkles } from 'lucide-react'
 import { memo, useRef, type CSSProperties } from 'react'
 
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { StudyBadge } from '@/features/study/StudyBadge'
 import { useLocale, useMessages } from '@/i18n/I18nProvider'
 import { bookName } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -171,13 +171,14 @@ function StudyCard({ label, badge, onClick }: { label: string | null; badge: str
         <Sparkles className="size-5" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex flex-wrap items-center gap-2 text-base leading-[22px] font-semibold">
-          {strings.studyCardTitle}
-          {badge !== null && (
-            <Badge variant="outline" className="rounded-full border-transparent bg-background font-bold">
-              {badge}
-            </Badge>
-          )}
+        {/*
+         * Why: one line, the title giving way, so the card keeps its height with and without the badge. In vertical
+         * reading the badge moves to the card of the chapter at the top as the page scrolls, and a card above the
+         * window that grew or shrank would move the text being read.
+         */}
+        <span className="flex items-center gap-2 text-base leading-[22px] font-semibold">
+          <span className="min-w-0 truncate">{strings.studyCardTitle}</span>
+          {badge !== null && <StudyBadge className="bg-background text-foreground">{badge}</StudyBadge>}
         </span>
         <span className="text-[13px] leading-[18px] text-foreground/85">
           {label ? strings.studyCardSubtitleWithChapter(label) : strings.studyCardSubtitle}

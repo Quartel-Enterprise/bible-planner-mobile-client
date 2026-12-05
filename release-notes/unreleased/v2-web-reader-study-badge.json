@@ -6,9 +6,9 @@
         "web"
       ],
       "text": {
-        "en": "At the end of a chapter, the study card now shows how many free analyses you have left, or that the study is already generated.",
-        "pt": "No fim do capítulo, o cartão de estudo agora mostra quantas análises grátis restam, ou que o estudo já foi gerado.",
-        "es": "Al final del capítulo, la tarjeta de estudio ahora muestra cuántos análisis gratis te quedan, o que el estudio ya fue generado."
+        "en": "At the end of a chapter, the study card now shows how many free analyses you have left, that the study is already generated, or PRO when the free ones are used up.",
+        "pt": "No fim do capítulo, o cartão de estudo agora mostra quantas análises grátis restam, que o estudo já foi gerado, ou PRO quando as grátis acabaram.",
+        "es": "Al final del capítulo, la tarjeta de estudio ahora muestra cuántos análisis gratis te quedan, que el estudio ya fue generado, o PRO cuando los gratis se acabaron."
       }
     }
   ]
