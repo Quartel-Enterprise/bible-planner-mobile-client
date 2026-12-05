@@ -308,7 +308,8 @@ private struct AnnotationsSkeleton: View {
         SkeletonPage(label: label, maxWidth: 700, spacing: 16) {
             SkeletonBlock(height: 32)
             HStack(spacing: 8) {
-                ForEach([96, 120, 34, 34, 34] as [CGFloat], id: \.self) { width in
+                // Indexed: the widths repeat, and a ForEach's identifiers must be unique.
+                ForEach(Array(([96, 120, 34, 34, 34] as [CGFloat]).enumerated()), id: \.offset) { _, width in
                     SkeletonBlock(height: 30, cornerRadius: 15)
                         .frame(width: width)
                 }

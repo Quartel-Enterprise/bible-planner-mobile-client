@@ -337,10 +337,14 @@ private struct BackgroundPicker: View {
         action: @escaping () -> Void,
         @ViewBuilder content: () -> Content
     ) -> some View {
-        Button(action: action) {
+        // The selected swatch shrinks inside its ring, so the page shows between them: a ring drawn over the swatch
+        // itself would vanish on a swatch of the label color (Midnight in light mode, Parchment in dark mode).
+        let swatchInset: CGFloat = isSelected ? 4 : 0
+        return Button(action: action) {
             content()
-                .frame(width: swatchSize, height: swatchSize)
+                .frame(width: swatchSize - swatchInset * 2, height: swatchSize - swatchInset * 2)
                 .clipShape(Circle())
+                .frame(width: swatchSize, height: swatchSize)
                 .overlay {
                     if isSelected {
                         Circle().strokeBorder(Color.primary, lineWidth: 2)
