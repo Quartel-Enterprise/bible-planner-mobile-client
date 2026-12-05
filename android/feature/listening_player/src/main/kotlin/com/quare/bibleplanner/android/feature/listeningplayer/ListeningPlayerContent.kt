@@ -34,6 +34,22 @@ private val horizontalPadding = 20.dp
 private val bottomPadding = 24.dp
 private val sectionSpacing = 8.dp
 private const val SETTINGS_COUNT = 4
+private val speedCardShape = createSegmentedListItemShape(
+    index = 0,
+    count = SETTINGS_COUNT,
+)
+private val sleepTimerCardShape = createSegmentedListItemShape(
+    index = 1,
+    count = SETTINGS_COUNT,
+)
+private val autoNextCardShape = createSegmentedListItemShape(
+    index = 2,
+    count = SETTINGS_COUNT,
+)
+private val wordHighlightCardShape = createSegmentedListItemShape(
+    index = 3,
+    count = SETTINGS_COUNT,
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -152,34 +168,22 @@ private fun ListeningPlayerBodyContent(
         SpeedCard(
             speed = uiState.speed,
             speedOptions = uiState.speedOptions,
-            shape = createSegmentedListItemShape(
-                index = 0,
-                count = SETTINGS_COUNT,
-            ),
+            shape = speedCardShape,
             onEvent = onEvent,
         )
         SleepTimerCard(
             sleepTimer = uiState.sleepTimer,
-            shape = createSegmentedListItemShape(
-                index = 1,
-                count = SETTINGS_COUNT,
-            ),
+            shape = sleepTimerCardShape,
             onEvent = onEvent,
         )
         AutoNextCard(
             uiState = uiState,
-            shape = createSegmentedListItemShape(
-                index = 2,
-                count = SETTINGS_COUNT,
-            ),
+            shape = autoNextCardShape,
             onEvent = onEvent,
         )
         WordHighlightCard(
             isEnabled = uiState.isWordHighlightEnabled,
-            shape = createSegmentedListItemShape(
-                index = 3,
-                count = SETTINGS_COUNT,
-            ),
+            shape = wordHighlightCardShape,
             onEvent = onEvent,
         )
     }
