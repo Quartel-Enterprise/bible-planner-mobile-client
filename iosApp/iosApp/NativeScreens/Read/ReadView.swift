@@ -55,6 +55,10 @@ private struct ReadContent: View {
 
     /// The appearance settings' text size scaled by Dynamic Type, as a percentage.
     @ScaledMetric(relativeTo: .body) private var typeScale: CGFloat = 100
+    #if os(iOS)
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    #endif
     @State private var topItem: ReadItemID?
     @State private var flash = ReadVerseFlash()
     @State private var faces = ReaderFaces()
@@ -388,16 +392,32 @@ private struct ReadContent: View {
                     )
                 )
             } label: {
-                // Not a Label: a bar shows only a label's icon, and the study is named.
+                // Not a Label: a bar shows only a label's icon, and the study is named, while there is room.
                 HStack(spacing: 4) {
                     Image(systemName: "sparkles")
-                    Text(strings.text("chapter_study"))
-                        .font(.subheadline.weight(.semibold))
+                    if showsStudyName {
+                        Text(strings.text("chapter_study"))
+                            .font(.subheadline.weight(.semibold))
+                            .fixedSize()
+                    }
                 }
             }
+            .accessibilityLabel(strings.text("chapter_study"))
             // Above the neutral bar buttons, below the read button, the reader's one filled control.
             .tintedGlassButtonStyle()
+            .animation(.default, value: showsStudyName)
         }
+    }
+
+    /// The study's name shows while the bar has room: not beside the chapter's title in a compact width, nor at an
+    /// accessibility text size, where the name alone would push the other buttons out of the bar.
+    private var showsStudyName: Bool {
+        #if os(iOS)
+        guard !dynamicTypeSize.isAccessibilitySize else { return false }
+        return !isTitleShown || horizontalSizeClass == .regular
+        #else
+        true
+        #endif
     }
 
     /// Paged reading's bar at the bottom. Vertical reading has no single chapter to act on, and each chapter ends

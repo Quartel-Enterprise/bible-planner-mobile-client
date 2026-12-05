@@ -1,0 +1,16 @@
+{
+  "notes": [
+    {
+      "kind": "fixed",
+      "platforms": [
+        "ios"
+      ],
+      "text": {
+        "en": "In the reader, the Study button no longer shows a cut-short name once the chapter's title appears in the top bar: it shows only its icon then.",
+        "pt": "No leitor, o botão Estudo não mostra mais o nome cortado quando o título do capítulo aparece na barra do topo: nesse momento ele mostra só o ícone.",
+        "es": "En el lector, el botón Estudio ya no muestra el nombre cortado cuando el título del capítulo aparece en la barra superior: en ese momento muestra solo su ícono."
+      },
+      "betaOnly": true
+    }
+  ]
+}
