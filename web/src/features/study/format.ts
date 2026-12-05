@@ -24,11 +24,6 @@ export function heroBadgeText(hero: StudyHero, strings: StudyMessages): string |
   return studyBadgeLabel(hero.badge, hero.freeLeft, strings)
 }
 
-/** Whether the hero's badge is the accent one (Pro or generated) rather than the free quota's. */
-export function isAccentBadge(hero: StudyHero): boolean {
-  return hero.badge === 'pro' || hero.badge === 'generated'
-}
-
 /** The line under the hero's title, in the screen's own words except for the shared locked one. */
 export function heroSubtitle(hero: StudyHero, hints: StudyHints, strings: StudyMessages): string {
   if (hero.subtitle === 'locked') return strings.exhaustedSubtitle(hero.freeLimit)

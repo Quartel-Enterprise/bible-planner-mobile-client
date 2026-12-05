@@ -522,8 +522,8 @@ navigation (the snackbar stands on it through `--bottom-bar-height` and centers 
 which `useElementSizeVariable` sets), with the screen that shows beside them, from the tablet up in a panel on the
 sidebar surface. `AppFrame` draws it once, around `NavigationHost`, and keeps the tabs (`MainPresenter`) and the
 selected one (`MainTabsContext`, which the main screen reads), so the frame stays in place while a screen of the reading
-flow opens inside it: the main screen, a day and the reader are framed (the reader without the phone's tabs, since it
-has a bar of its own there), with the tab they came from still marked (picking it, or another tab, pops the back stack
+flow opens inside it: the main screen, a day, the reader and the day and chapter studies are framed (the reader
+without the phone's tabs, since it has a bar of its own there), with the tab they came from still marked (picking it, or another tab, pops the back stack
 to the main screen first; a screen the browser's Forward brings back takes its tab with it, `tabOwning`). The other
 screens still fill the page: the navigations hide and the elements around the screens stay, so no screen is mounted
 again. A framed screen says where it is with a breadcrumb instead of a back button (`ScreenBreadcrumb` in a
@@ -657,9 +657,12 @@ one `JsStudyHero` (badge, subtitle and button keys, the same choices as the Comp
 draws the hero with its free quota or Pro badge and lock, the generation's phases, and the offline or generic error with
 its retry for both. The chapter study (`src/features/chapter-study`) shows the summary, context, outline (back to the
 reader at those verses, as on a phone), people and places, key verse with sharing, cross references (the reader at
-them), reflection questions and the AI disclaimer, with a chat button in its header; the day study
-(`src/features/day-study`) shows its summary, context and questions tabs, with the ask the AI entry, and its notices in a
-snackbar. A day study generated earlier opens on its own: `JsDayStudyState.shouldAutoOpen` carries the condition of the
+them), reflection questions and the AI disclaimer, with an outlined chat button beside its heading; the day study
+(`src/features/day-study`) shows its summary, context and questions tabs, with the ask the AI entry on a tinted surface,
+and its notices in a snackbar. Both are drawn inside the frame (`StudyPage`): the breadcrumb, then a reading column of
+at most 680 pixels headed by the study's title over what it is about, with skeletons in the open study's shape while
+it loads. Their badges are the neutral `StudyBadge` and their section labels are muted, so the hero's button is the
+only filled one. A day study generated earlier opens on its own: `JsDayStudyState.shouldAutoOpen` carries the condition of the
 Compose pane's effect, and the screen sends the same card click. Sharing, the chat and the study unlock still show the
 placeholder, but every click sends its `UiEvent`, so analytics stay the same.
 

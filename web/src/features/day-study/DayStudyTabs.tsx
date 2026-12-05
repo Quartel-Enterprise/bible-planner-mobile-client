@@ -19,19 +19,19 @@ function SummaryTab({ study }: { study: DayStudy }) {
   const { study: strings } = useMessages()
   return (
     <>
-      <ExpandableText text={study.overview} className="text-base" />
+      <ExpandableText text={study.overview} className="text-[15px] leading-6" />
       <StudySectionLabel>{strings.byChapter}</StudySectionLabel>
       <div className="flex flex-col gap-2">
         {study.chapterSummaries.map((summary, index) => (
           <StudyTopicCard key={index} topic={summary} defaultOpen={index === 0} />
         ))}
       </div>
-      <section className="mt-6 rounded-2xl bg-muted px-4.5 py-4">
-        <h3 className="mb-2 text-sm font-medium">{strings.takeaways}</h3>
-        <ul className="flex flex-col gap-2 text-sm">
+      <section className="mt-4 rounded-xl border bg-card p-4">
+        <h3 className="mb-2.5 text-[15px] leading-6 font-bold">{strings.takeaways}</h3>
+        <ul className="flex flex-col gap-2 text-[15px] leading-6">
           {study.takeaways.map((takeaway, index) => (
             <li key={index} className="flex gap-2.5">
-              <CircleCheck aria-hidden className="mt-0.5 size-4.5 shrink-0 text-primary" />
+              <CircleCheck aria-hidden className="mt-[3px] size-4.5 shrink-0 text-primary" />
               {takeaway}
             </li>
           ))}
@@ -46,12 +46,12 @@ function ContextTab({ study }: { study: DayStudy }) {
   return (
     <>
       <TabHeading icon={<ScrollText aria-hidden />}>{strings.contextTitle}</TabHeading>
-      <ExpandableText text={study.contextBody} className="text-base" />
+      <ExpandableText text={study.contextBody} className="text-[15px] leading-6" />
       {study.facts.length > 0 && (
-        <dl className="mt-4 flex flex-col gap-2.5 rounded-2xl bg-muted px-4 py-3.5 text-sm">
+        <dl className="mt-4 flex flex-col divide-y rounded-xl border bg-card px-4 text-[15px] leading-6">
           {study.facts.map((fact, index) => (
-            <div key={index} className="flex gap-2">
-              <dt className="min-w-16 text-xs font-bold text-primary">{fact.label}</dt>
+            <div key={index} className="flex gap-3 py-2.5">
+              <dt className="min-w-16 shrink-0 font-bold text-primary">{fact.label}</dt>
               <dd className="min-w-0 flex-1">{fact.value}</dd>
             </div>
           ))}
@@ -71,23 +71,24 @@ function QuestionsTab({ study, events }: { study: DayStudy; events: DayStudyEven
           <StudyTopicCard key={index} topic={question} />
         ))}
       </div>
+      {/* Why: the chat is what the questions lead to, so its card is the tonal surface, as the reader's study card. */}
       <button
         type="button"
-        className="mt-5 flex w-full flex-col gap-2.5 rounded-2xl bg-primary/12 px-4 py-3.5 text-left outline-none hover:bg-primary/20 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="mt-4 flex w-full flex-col gap-3 rounded-xl border bg-primary/[0.06] p-4 text-left transition-colors outline-none hover:bg-primary/10 focus-visible:ring-[3px] focus-visible:ring-ring/50"
         onClick={() => {
           events.handleAskAiClick()
         }}
       >
-        <span className="flex items-center gap-2 text-sm font-semibold">
-          <MessageCircle aria-hidden className="size-5" />
+        <span className="flex items-center gap-2 text-[15px] leading-6 font-bold">
+          <MessageCircle aria-hidden className="size-5 text-primary" />
           {strings.chatEntryTitle}
         </span>
-        <span className="flex items-center gap-2 rounded-xl bg-background px-3.5 py-2.5 text-sm text-muted-foreground">
-          <span className="min-w-0 flex-1">{strings.chatEntryPlaceholder(study.passageLabel)}</span>
+        <span className="flex min-h-9 items-center gap-2 rounded-lg bg-background px-3.5 py-2 text-sm text-muted-foreground">
+          <span className="min-w-0 flex-1 truncate">{strings.chatEntryPlaceholder(study.passageLabel)}</span>
           <ArrowRight aria-hidden className="size-5 text-primary" />
         </span>
-        <span className="flex items-center gap-1.5 text-xs">
-          <Zap aria-hidden className="size-4" />
+        <span className="flex items-center gap-1.5 text-[13px] leading-5 text-muted-foreground">
+          <Zap aria-hidden className="size-3.5" />
           {strings.chatEntryHint}
         </span>
       </button>
@@ -104,7 +105,7 @@ export function DayStudyTabs({ study, events }: { study: DayStudy; events: DaySt
     { value: 'questions', label: strings.tabs.questions, content: <QuestionsTab study={study} events={events} /> },
   ]
   return (
-    <Tabs defaultValue="summary" className="gap-4">
+    <Tabs defaultValue="summary" className="gap-5">
       <TabsList className="w-full">
         {tabs.map((tab) => (
           <TabsTrigger key={tab.value} value={tab.value}>

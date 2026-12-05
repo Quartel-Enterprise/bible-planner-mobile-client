@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { aHero } from '@/features/study/testData'
@@ -85,7 +85,7 @@ describe('DayStudyContent', () => {
   it("shows the day's phases while generating", () => {
     renderContent(aState({ content: 'generating', currentPhaseIndex: 4, study: null }))
 
-    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+    expect(within(screen.getByRole('main')).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
       "Reading today's passages",
       'Summarizing each chapter',
       'Gathering the historical context',

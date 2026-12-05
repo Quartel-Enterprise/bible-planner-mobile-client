@@ -6,16 +6,16 @@ import { useMessages } from '@/i18n/I18nProvider'
 import { cn } from '@/lib/utils'
 import type { StudyTopic } from './model'
 
-/** A study section's small uppercase label. */
+/** A study section's small label, in the muted color so the study's links and marks stay its only accents. */
 export function StudySectionLabel({ children }: { children: ReactNode }) {
-  return <h2 className="mt-6 mb-2 text-xs font-bold tracking-wide text-primary first:mt-0">{children}</h2>
+  return <h2 className="mt-6 mb-2 text-xs font-bold tracking-wide text-muted-foreground first:mt-0">{children}</h2>
 }
 
 /** That the study was written by AI and doesn't replace reading the text, at the end of every study. */
 export function AiDisclaimer() {
   const { study: strings } = useMessages()
   return (
-    <p className="mt-6 flex gap-2.5 rounded-xl bg-muted px-3.5 py-3 text-xs text-muted-foreground">
+    <p className="mt-6 flex gap-2.5 rounded-xl bg-muted px-3.5 py-3 text-[13px] leading-5 text-muted-foreground">
       <Sparkles aria-hidden className="size-4 shrink-0" />
       {strings.disclaimer}
     </p>
@@ -57,7 +57,7 @@ export function ExpandableText({ text, className }: { text: string; className?: 
         <button
           type="button"
           aria-expanded={isExpanded}
-          className="mt-1 rounded-sm text-sm font-medium text-primary outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="mt-1 rounded-sm text-[13px] font-semibold text-primary outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           onClick={() => {
             setIsExpanded(!isExpanded)
           }}
@@ -72,12 +72,12 @@ export function ExpandableText({ text, className }: { text: string; className?: 
 /** A topic that opens to its body on a click, as the other UIs' expandable study cards. */
 export function StudyTopicCard({ topic, defaultOpen = false }: { topic: StudyTopic; defaultOpen?: boolean }) {
   return (
-    <Collapsible defaultOpen={defaultOpen} className="group rounded-2xl border bg-card">
-      <CollapsibleTrigger className="flex w-full items-center gap-2.5 rounded-2xl px-4 py-3.5 text-left text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+    <Collapsible defaultOpen={defaultOpen} className="group rounded-xl border bg-card">
+      <CollapsibleTrigger className="flex w-full items-center gap-2.5 rounded-xl px-4 py-3.5 text-left text-[15px] leading-6 font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
         <span className="min-w-0 flex-1">{topic.title}</span>
-        <ChevronDown aria-hidden className="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" />
+        <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
       </CollapsibleTrigger>
-      <CollapsibleContent className="px-4 pb-4 text-sm whitespace-pre-line text-muted-foreground">
+      <CollapsibleContent className="px-4 pb-4 text-[15px] leading-6 whitespace-pre-line text-muted-foreground">
         {topic.body}
       </CollapsibleContent>
     </Collapsible>

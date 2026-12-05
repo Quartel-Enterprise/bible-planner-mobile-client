@@ -17,15 +17,13 @@ function renderContent(state: ChapterStudyState, events = fakeChapterStudyEvents
 }
 
 describe('ChapterStudyContent', () => {
-  it('names the study and its chapter in the header, and goes back once', () => {
-    const { onBack } = renderContent(aChapterStudyState({ content: 'loading', study: null }))
+  it('names the study and its chapter in the heading while it loads', () => {
+    renderContent(aChapterStudyState({ content: 'loading', study: null }))
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('AI study')
     expect(screen.getByText('John 3')).toBeTruthy()
     expect(screen.getByRole('status').textContent).toBe('Loading')
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-    expect(onBack).toHaveBeenCalledOnce()
+    expect(screen.queryByRole('button', { name: 'Chat' })).toBeNull()
   })
 
   it('generates from the hero', () => {

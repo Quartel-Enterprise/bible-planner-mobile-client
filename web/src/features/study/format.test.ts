@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { messages } from '@/i18n/messages'
-import { heroBadgeText, heroButtonLabel, heroSubtitle, isAccentBadge, studyMessageText } from './format'
+import { heroBadgeText, heroButtonLabel, heroSubtitle, studyMessageText } from './format'
 import { aHero } from './testData'
 
 const strings = messages.en.study
@@ -13,12 +13,6 @@ describe('study hero', () => {
     expect(heroBadgeText(aHero({ badge: 'generated' }), strings)).toBe('Generated')
     expect(heroBadgeText(aHero({ badge: 'loading' }), strings)).toBeNull()
     expect(heroBadgeText(aHero({ badge: null }), strings)).toBeNull()
-  })
-
-  it('accents the Pro and generated badges only', () => {
-    expect(isAccentBadge(aHero({ badge: 'pro' }))).toBe(true)
-    expect(isAccentBadge(aHero({ badge: 'generated' }))).toBe(true)
-    expect(isAccentBadge(aHero({ badge: 'free' }))).toBe(false)
   })
 
   it("takes the screen's hint, and the shared one once the free analyses ran out", () => {

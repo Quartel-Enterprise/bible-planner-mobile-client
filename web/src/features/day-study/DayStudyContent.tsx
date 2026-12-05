@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 
-import { LoadingState } from '@/components/LoadingState'
-import { ScreenHeader } from '@/components/ScreenHeader'
+import { StudyPage } from '@/features/study/StudyPage'
+import { DayStudySkeleton } from '@/features/study/StudySkeletons'
 import { StudyErrorState, StudyGeneratingState, StudyHeroState } from '@/features/study/StudyStates'
 import { useMessages } from '@/i18n/I18nProvider'
 import { useOnce } from '@/lib/useOnce'
@@ -42,11 +42,11 @@ function DayStudyBody({ state, events }: { state: DayStudyState; events: DayStud
       />
     )
   }
-  return <LoadingState />
+  return <DayStudySkeleton />
 }
 
 /**
- * A reading plan day's AI study: before it exists, a hero with the free quota or Pro badge and its lock; while the AI
+ * A reading plan day's AI study, inside the app's frame: before it exists, a hero with the free quota or Pro badge and its lock; while the AI
  * writes it, each phase; a failed generation with a retry; then its summary, context and questions tabs. A study
  * generated earlier opens on its own, through the same click the other UIs send for it.
  */
@@ -66,18 +66,14 @@ export function DayStudyContent({
     if (shouldAutoOpen) events.handleCardClick()
   }, [shouldAutoOpen, events])
   return (
-    <>
-      <ScreenHeader
-        title={strings.dayTitle}
-        subtitle={state.passageLabel}
-        backLabel={strings.back}
-        onBack={() => {
-          once(onBack)
-        }}
-      />
-      <main className="mx-auto max-w-3xl px-4 py-4">
-        <DayStudyBody state={state} events={events} />
-      </main>
-    </>
+    <StudyPage
+      title={strings.dayTitle}
+      subtitle={state.passageLabel}
+      onBack={() => {
+        once(onBack)
+      }}
+    >
+      <DayStudyBody state={state} events={events} />
+    </StudyPage>
   )
 }
