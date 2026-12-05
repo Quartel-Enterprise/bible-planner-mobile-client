@@ -10,6 +10,17 @@
         "pt": "A tela \"Seja Pro\" está de cara nova, mostra o contorno dos planos enquanto eles carregam e agora diz, junto ao botão, por quanto e com que frequência o plano renova.",
         "es": "La pantalla \"Hazte Pro\" tiene nueva apariencia, muestra el contorno de los planes mientras cargan y ahora dice, junto al botón, por cuánto y con qué frecuencia se renueva el plan."
       }
+    },
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "On foldables, the \"Become Pro\" screen now keeps the hinge clear: the benefits on one side and the plans on the other, or the benefits on top and the plans below when the phone stands half open.",
+        "pt": "Em dobráveis, a tela \"Seja Pro\" agora deixa a dobra livre: benefícios de um lado e planos do outro, ou benefícios em cima e planos embaixo quando o aparelho fica meio aberto.",
+        "es": "En plegables, la pantalla \"Hazte Pro\" ahora deja libre la bisagra: los beneficios de un lado y los planes del otro, o los beneficios arriba y los planes abajo cuando el teléfono queda medio abierto."
+      }
     }
   ]
 }

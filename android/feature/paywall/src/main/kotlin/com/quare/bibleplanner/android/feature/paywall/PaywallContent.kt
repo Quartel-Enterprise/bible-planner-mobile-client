@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,13 +33,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quare.bibleplanner.android.designsystem.dialog.rememberAlertDialogResolution
+import com.quare.bibleplanner.android.designsystem.fold.LocalWindowFold
+import com.quare.bibleplanner.android.designsystem.fold.WindowFold
+import com.quare.bibleplanner.android.designsystem.fold.WindowFoldOrientation
 import com.quare.bibleplanner.android.designsystem.layout.ReserveBottomOverlayHeightEffect
 import com.quare.bibleplanner.feature.paywall.domain.model.SubscriptionPlanType
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiEvent
@@ -73,7 +81,18 @@ internal fun PaywallContent(
         onRestoreClick = { onEvent(PaywallUiEvent.OnRestorePurchases) },
     )
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        if (maxWidth > landscapeMinWidth) {
+        // Why: a fold only shapes the layout from a 600dp window, so a flip phone keeps the phone layout.
+        val fold = LocalWindowFold.current?.takeIf { maxWidth >= landscapeMinWidth }
+        val density = LocalDensity.current
+        if (fold?.isTabletop == true) {
+            PaywallTabletopContent(
+                uiState = uiState,
+                snackbarHostState = snackbarHostState,
+                actions = actions,
+                foldTop = with(density) { fold.bounds.top.toDp() },
+                foldHeight = with(density) { fold.bounds.height.toDp() },
+            )
+        } else if (maxWidth > landscapeMinWidth) {
             PaywallLandscapeContent(
                 uiState = uiState,
                 snackbarHostState = snackbarHostState,
@@ -83,6 +102,7 @@ internal fun PaywallContent(
                 } else {
                     PaywallLandscapeDimensions.Regular
                 },
+                verticalFold = fold?.takeIf { it.orientation == WindowFoldOrientation.VERTICAL },
             )
         } else {
             PaywallPortraitContent(
@@ -210,7 +230,10 @@ private fun PaywallLandscapeContent(
     snackbarHostState: SnackbarHostState,
     actions: PaywallActions,
     dimensions: PaywallLandscapeDimensions,
+    verticalFold: WindowFold?,
 ) {
+    val layoutDirection = LocalLayoutDirection.current
+    val density = LocalDensity.current
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { innerPadding ->
@@ -219,15 +242,28 @@ private fun PaywallLandscapeContent(
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
-            PaywallLandscapeValuePanel(
-                modifier = Modifier
+            /*
+             * Why: with a vertical fold the benefits end where the hinge starts and the plans begin where it ends,
+             * so nothing to read or tap lies across it. The fold is in window pixels, and this row starts after
+             * the start inset.
+             */
+            val panelModifier = if (verticalFold == null) {
+                Modifier
                     .fillMaxWidth(VALUE_PANEL_WIDTH_FRACTION)
                     .widthIn(max = valuePanelMaxWidth)
-                    .fillMaxHeight(),
+            } else {
+                val startInset = innerPadding.calculateStartPadding(layoutDirection)
+                Modifier.width(with(density) { verticalFold.bounds.left.toDp() } - startInset)
+            }
+            PaywallLandscapeValuePanel(
+                modifier = panelModifier.fillMaxHeight(),
                 premiumFeatures = (uiState as? PaywallUiState.Success)?.premiumFeatures.orEmpty(),
                 dimensions = dimensions,
                 onBackClick = actions.onBackClick,
             )
+            if (verticalFold != null) {
+                Spacer(modifier = Modifier.width(with(density) { verticalFold.bounds.width.toDp() }))
+            }
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -270,6 +306,66 @@ private fun PaywallLandscapeContent(
                     )
                 }
                 Spacer(modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+/*
+ * Why: standing like a laptop, the upright half is for reading (what Pro unlocks) and the half lying flat is for
+ * touching (the plans, the button and its terms), with nothing across the hinge.
+ */
+@Composable
+private fun PaywallTabletopContent(
+    uiState: PaywallUiState,
+    snackbarHostState: SnackbarHostState,
+    actions: PaywallActions,
+    foldTop: Dp,
+    foldHeight: Dp,
+) {
+    val dimensions = PaywallLandscapeDimensions.Compact
+    Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+        ) {
+            PaywallLandscapeValuePanel(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height((foldTop - innerPadding.calculateTopPadding()).coerceAtLeast(0.dp)),
+                premiumFeatures = (uiState as? PaywallUiState.Success)?.premiumFeatures.orEmpty(),
+                dimensions = dimensions,
+                onBackClick = actions.onBackClick,
+            )
+            Spacer(modifier = Modifier.height(foldHeight))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(vertical = 16.dp),
+            ) {
+                PaywallLandscapePlanSection(
+                    uiState = uiState,
+                    actions = actions,
+                    dimensions = dimensions,
+                )
+                if (uiState is PaywallUiState.Success) {
+                    PaywallLegalFooter(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                start = dimensions.contentPaddingHorizontal,
+                                top = 10.dp,
+                                end = dimensions.contentPaddingHorizontal,
+                            ),
+                        uiState = uiState,
+                        onRestoreClick = actions.onRestoreClick,
+                    )
+                }
             }
         }
     }

@@ -1,7 +1,7 @@
 package com.quare.bibleplanner.android.feature.paywall
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,7 +16,8 @@ internal fun BecomeProTitle(
     fontSize: TextUnit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
+    // Why: in a narrow pane the second word drops to the next line whole, instead of breaking letter by letter.
+    FlowRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -25,12 +26,16 @@ internal fun BecomeProTitle(
             fontSize = fontSize,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            softWrap = false,
         )
         Text(
             text = stringResource(R.string.paywall_title_part_2),
             fontSize = fontSize,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            softWrap = false,
         )
     }
 }
