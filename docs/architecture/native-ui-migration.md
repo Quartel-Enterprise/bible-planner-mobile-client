@@ -607,36 +607,38 @@ icon with no tile, a crown on the Pro row, no gold), the rows that delete includ
 of the dialogs that destroy something (deleting the account or the progress, signing out with changes not synced yet),
 so the log out button is a plain outlined one. The rows the shared state shows or hides per platform (the privacy
 options, dynamic colors in the theme sheet) follow it on JS, except the check for updates, which the web never draws (it
-is always the latest version). Links the ViewModels hand over open in a new tab (`openExternalLink`), a `mailto:` one in
-the email app. A passage opens the reader (`src/features/read`, over `ReadPresenter`), drawn as the v2 design inside the
-frame: the chapter's text in a column of at most 640 pixels, one verse per line, at the appearance settings' size and
-font (loaded from the shared Compose resources' font folder), with its highlights and note icons, and muted verse
-numbers, so the text carries no accent of its own. What acts on the chapter is drawn twice, each hidden where the other
-shows: a row over the text from the tablet up, which stays under the breadcrumb as the text scrolls, and a bar at the
-phone's bottom. Both hold the read button, the reader's only filled one until the chapter is read, the study, tonal (a
-tint of the primary given over the secondary variant, since shadcn/ui's components stay as they come), the Bible version
-and the appearance. The text ends with the AI study card, on a tinted surface, with what the study costs beside its
-title (`JsReadState.studyBadge`, the visible chapter's: the free analyses left, Pro or generated), and the chapters
-before and after, each named. Vertical reading asks for the chapters before and after as the page reaches its ends and
-keeps the text in place when one is added above; each chapter then ends with its own read button, so the row and the bar
-leave theirs out, and the chapters around aren't linked. A click, Enter or Space on a verse selects it (a click that
-ends selecting text doesn't), with the dotted underline the apps draw. `ReadPresenter` keeps each chapter's mapped
-object while the chapter is unchanged (by its `ChapterRef`), a changed chapter's unchanged verses and the settings
-likewise, so the memoized `ChapterSection` and verse rows skip a state change that leaves them alone. The reader leaves
-out listening, whose audio player has no web implementation (`UnsupportedChapterAudioPlayer`), the ruler and focused
-verse aids, and the day completion banner, whose content comes from the banner's own ViewModel. The Profile tab's
-annotations row opens the annotations route (`src/features/annotations`, over `AnnotationsPresenter`): the search field
-stays visible as in the other UIs' wide layout, so the web never sends the search's open and close events; the book,
-period and item menus report opening and dismissal like Android's dropdowns, but not the close that follows a pick
-(`useReportedMenu`); the custom range is one form with two browser date inputs; and a passage opens the reader at its
-verses through the back stack, and its share sheet (below), note editor and free notes warning as dialog routes. The
-day's ask the AI button (and the chapter and day studies, once drawn) open the AI chat (`src/features/chat`, over
-`ChatPresenter`), which sends the same `ChatUiEvent`s as Compose, so sending, retrying, the suggestions, the paywall
-from the locked composer and the login warning for a signed-out send go through `ChatViewModel` (the routes the web
-doesn't draw yet show the placeholder), and going back from it pops the stack like the Compose entry's back button. It
-is drawn inside the frame too, filling what the frame leaves of the window rather than growing the page (the window's
-height less the breadcrumb's bar and `--frame-inset`, which the frame sets to what its panel takes around a screen), so
-the thread scrolls between the heading and the composer, follows its end while an answer streams until
+is always the latest version), and links the ViewModels hand over open in a new tab (`openExternalLink`), a `mailto:`
+one in the email app. A passage opens the reader (`src/features/read`, over `ReadPresenter`), drawn as the v2 design
+inside the frame: the chapter's text in a column of at most 640 pixels, one verse per line, at the appearance settings'
+size and font (loaded from the shared Compose resources' font folder), with its highlights and note icons, and muted
+verse numbers, so the text carries no accent of its own. What acts on the chapter is drawn twice, each hidden where the
+other shows: a row over the text from the tablet up, which stays under the breadcrumb as the text scrolls, and a bar at
+the phone's bottom. Both hold the read button, the reader's only filled one until the chapter is read, the study, tonal
+(a tint of the primary given over the secondary variant, since shadcn/ui's components stay as they come), the Bible
+version and the appearance. The text ends
+with the AI study card, on a tinted surface, with what the study costs beside its title (`JsReadState.studyBadge`, the
+visible chapter's: the free analyses left, Pro or generated), and the chapters before and after, each named. Vertical
+reading asks for the chapters before and after as the page reaches its ends and keeps the text in place when one is
+added above; each chapter then ends with its own read button, so the row and the bar leave theirs out, and the
+chapters around aren't linked.
+A click, Enter or Space on a verse selects it (a click that ends selecting text doesn't), with the dotted
+underline the apps draw. `ReadPresenter` keeps each chapter's mapped object while the chapter is unchanged (by its
+`ChapterRef`), a changed chapter's unchanged verses and the settings likewise, so the memoized `ChapterSection` and
+verse rows skip a state change that leaves them alone. The reader leaves out listening, whose audio player has no web implementation
+(`UnsupportedChapterAudioPlayer`), the ruler and focused verse aids, and the day completion banner, whose content
+comes from the banner's own ViewModel.
+The Profile tab's annotations row opens the annotations route (`src/features/annotations`, over
+`AnnotationsPresenter`): the search field stays visible as in the other UIs' wide layout, so the web never sends the
+search's open and close events; the book, period and item menus report opening and dismissal like Android's dropdowns,
+but not the close that follows a pick (`useReportedMenu`); the custom range is one form with two browser date inputs;
+and a passage opens the reader at its verses through the back stack, and its share sheet (below), note editor and
+free notes warning as dialog routes. The day's ask the AI button (and the chapter and day studies, once drawn) open the AI
+chat (`src/features/chat`, over `ChatPresenter`), which sends the same `ChatUiEvent`s as Compose, so sending, retrying,
+the suggestions, the paywall from the locked composer and the login warning for a signed-out send go through
+`ChatViewModel` (the routes the web doesn't draw yet show the placeholder), and going back from it pops the stack like
+the Compose entry's back button. It is drawn inside the frame too, filling what the frame leaves of the window rather
+than growing the page (the window's height less the breadcrumb's bar and `--frame-inset`, which the frame sets to what
+its panel takes around a screen), so the thread scrolls between the heading and the composer, follows its end while an answer streams until
 the user scrolls it (a wheel, a touch, a key or the scroll bar), takes hold again at the end, and scrolls on
 `ChatUiAction.ScrollToBottom` only while it follows, as Android's `ChatScrollEffect` does (`useFollowEnd`). The rate
 limit's countdown is the ViewModel's `cooldownSeconds`. From 840 pixels wide the history is a column beside the thread
