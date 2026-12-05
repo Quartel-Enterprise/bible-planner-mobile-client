@@ -34,10 +34,16 @@ struct ProfileSection<Content: View>: View {
                 }
             }
         } else if let title {
-            Section(title) { content }
+            Section(title) { rows }
         } else {
-            Section { content }
+            Section { rows }
         }
+    }
+
+    /// The rows of the list: on the Mac a button that names no style of its own is a row, not a push button.
+    private var rows: some View {
+        content
+            .choiceRowButtonStyle()
     }
 
     private var card: some View {

@@ -12,8 +12,12 @@ private enum SignInButtonMetrics {
     static let googleLogoSize: CGFloat = 18
     static let spinnerSize = ControlSize.regular
     #else
-    // AppKit draws Apple's button at its own height whatever frame it gets, so the Google button takes that height.
-    static let height: CGFloat = 30
+    // AppKit draws Apple's button at its own height whatever frame it gets, so the Google button takes that height:
+    // measured from the button itself, once, rather than a number that a system update could leave behind.
+    static let height: CGFloat = ASAuthorizationAppleIDButton(
+        authorizationButtonType: .continue,
+        authorizationButtonStyle: .black
+    ).fittingSize.height
     static let googleLogoSize: CGFloat = 14
     // The regular spinner is taller than the button on the Mac, so the Google button would grow while it loads.
     static let spinnerSize = ControlSize.small

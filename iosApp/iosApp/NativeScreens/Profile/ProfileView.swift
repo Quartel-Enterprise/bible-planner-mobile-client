@@ -215,7 +215,6 @@ private struct ProfileList: View {
                 .profileCardRowInsets()
                 .contentShape(Rectangle())
             }
-            .choiceRowButtonStyle()
         }
     }
 

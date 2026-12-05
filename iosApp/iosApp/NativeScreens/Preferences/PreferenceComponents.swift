@@ -12,6 +12,13 @@ struct SheetNavigation<Content: View>: View {
     #endif
 
     var body: some View {
+        // The Mac lays a form out in columns, centered, unless asked for the grouped one iOS draws.
+        layout
+            .formStyle(.grouped)
+    }
+
+    @ViewBuilder
+    private var layout: some View {
         #if os(macOS)
         // Beside the profile the window's toolbar stays the profile's, so the screen draws its title and Done itself.
         if placement?.isInPane == true {
@@ -29,7 +36,6 @@ struct SheetNavigation<Content: View>: View {
                 Divider()
                 // As wide as the sheet it would be, not the whole pane.
                 content
-                    .formStyle(.grouped)
                     .frame(maxWidth: 640, maxHeight: .infinity, alignment: .top)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -44,8 +50,6 @@ struct SheetNavigation<Content: View>: View {
     private var stack: some View {
         NavigationStack {
             content
-                // The Mac lays a form out in columns, centered, unless asked for the grouped one iOS draws.
-                .formStyle(.grouped)
                 .navigationTitle(title)
                 .inlineNavigationTitle()
                 .toolbar {
@@ -89,12 +93,12 @@ struct CheckmarkRow: View {
 }
 
 extension View {
-    /// A row of a form that is a button. iOS draws it as a row; the Mac would draw a push button across the row, so
-    /// there it is plain.
+    /// A row of a list or a form that is a button. iOS draws it as a row; the Mac would draw a push button across the
+    /// row, so there it is borderless, which keeps it in the keyboard's focus order as the other row buttons are.
     @ViewBuilder
     func choiceRowButtonStyle() -> some View {
         #if os(macOS)
-        buttonStyle(.plain)
+        buttonStyle(.borderless)
         #else
         self
         #endif
