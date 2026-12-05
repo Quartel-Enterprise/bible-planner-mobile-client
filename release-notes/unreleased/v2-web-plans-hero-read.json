@@ -6,9 +6,9 @@
         "web"
       ],
       "text": {
-        "en": "The Plans tab now takes you straight to the reading: \"Read now\" opens the day, and \"Resume reading\" opens the reader where you left off when you're behind.",
-        "pt": "A aba Planos agora leva você direto à leitura: \"Ler agora\" abre o dia, e \"Retomar leitura\" abre o leitor de onde você parou quando há atraso.",
-        "es": "La pestaña Planes ahora te lleva directo a la lectura: \"Leer ahora\" abre el día, y \"Retomar lectura\" abre el lector donde lo dejaste cuando vas con retraso."
+        "en": "The Plans tab now takes you straight to the reading: the main button of today's card opens the day, and when you're behind it opens the reader where you left off.",
+        "pt": "A aba Planos agora leva você direto à leitura: o botão principal do cartão de hoje abre o dia e, quando há atraso, abre o leitor de onde você parou.",
+        "es": "La pestaña Planes ahora te lleva directo a la lectura: el botón principal de la tarjeta de hoy abre el día y, cuando vas con retraso, abre el lector donde lo dejaste."
       }
     }
   ]
