@@ -19,6 +19,7 @@ import com.quare.bibleplanner.android.navigation.root.scene.BookPanelScene
 internal class BookPanelSceneStrategy(
     private val isEnabled: Boolean,
     private val listPaneWidth: Dp,
+    private val paneGap: Dp,
 ) : SceneStrategy<NavKey> {
     override fun SceneStrategyScope<NavKey>.calculateScene(entries: List<NavEntry<NavKey>>): Scene<NavKey>? {
         if (!isEnabled) return null
@@ -33,6 +34,7 @@ internal class BookPanelSceneStrategy(
             previousEntries = entries.dropLast(1),
             bookId = bookId,
             listPaneWidth = listPaneWidth,
+            paneGap = paneGap,
         )
     }
 }

@@ -20,9 +20,16 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -30,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.fold.LocalWindowFold
 import com.quare.bibleplanner.android.designsystem.list.createSegmentedListItemShape
 import com.quare.bibleplanner.android.designsystem.list.segmentedListGap
 import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
@@ -41,6 +49,7 @@ import com.quare.bibleplanner.feature.books.presentation.model.BooksUiState
 /*
  * Why: the same breakpoint and width cap as the shared screen's ResponsiveGrid. Six columns fit both layouts of a
  * wide screen: the grid's cards take two each, three to a row, and the list's rows take three each, two to a row.
+ * Across a foldable's hinge both layouts need an even split instead: four cards, or two rows, to a line.
  */
 private val narrowSpans = BooksGridSpans(
     total = 2,
@@ -51,6 +60,11 @@ private val wideSpans = BooksGridSpans(
     total = 6,
     gridCard = 2,
     listRow = 3,
+)
+private val foldSpans = BooksGridSpans(
+    total = 4,
+    gridCard = 1,
+    listRow = 2,
 )
 private val wideMinWidth = 600.dp
 private val contentMaxWidth = 800.dp
@@ -72,25 +86,48 @@ internal fun BooksContent(
     hostedTabBarHeight: Dp,
     onEvent: (BooksUiEvent) -> Unit,
 ) {
+    val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
+    val fold = LocalWindowFold.current
+    val windowWidthPx = LocalWindowInfo.current.containerSize.width
+    var screenWidthPx by remember { mutableIntStateOf(0) }
+    val foldColumns = remember(
+        fold,
+        screenWidthPx,
+        windowWidthPx,
+        density,
+        layoutDirection,
+    ) {
+        createBooksFoldColumns(
+            fold = fold,
+            screenWidthPx = screenWidthPx,
+            windowWidthPx = windowWidthPx,
+            density = density,
+            layoutDirection = layoutDirection,
+        )
+    }
     Scaffold(
+        modifier = Modifier.onSizeChanged { size -> screenWidthPx = size.width },
         topBar = {
             BooksTopBar(
                 state = state,
                 isScrolled = isScrolled,
+                foldColumns = foldColumns,
                 onEvent = onEvent,
             )
         },
         // Why: BooksTopBar pads for side display cutouts, so the body does too and the books stay aligned under it.
         contentWindowInsets = ScaffoldDefaults.contentWindowInsets.union(WindowInsets.displayCutout),
     ) { innerPadding ->
-        val layoutDirection = LocalLayoutDirection.current
         // Why: the books scroll under the main screen's bar, so the last one clears it while it shows.
         val bottomPadding = innerPadding.calculateBottomPadding() + hostedTabBarHeight
+        val bodyStartPadding = innerPadding.calculateStartPadding(layoutDirection)
+        val bodyEndPadding = innerPadding.calculateEndPadding(layoutDirection)
         val bodyModifier = Modifier
             .padding(
-                start = innerPadding.calculateStartPadding(layoutDirection),
+                start = bodyStartPadding,
                 top = innerPadding.calculateTopPadding(),
-                end = innerPadding.calculateEndPadding(layoutDirection),
+                end = bodyEndPadding,
             ).fillMaxSize()
         // Why: on a first launch the state is already Success while the books are still being seeded, with none yet.
         val loadedState = (state as? BooksUiState.Success)?.takeIf { it.books.isNotEmpty() }
@@ -104,6 +141,13 @@ internal fun BooksContent(
         } else {
             BooksGrid(
                 state = loadedState,
+                // Why: the columns are measured from the screen's edges, and the body sits inside its side insets.
+                foldColumns = foldColumns?.let { columns ->
+                    columns.copy(
+                        startPadding = (columns.startPadding - bodyStartPadding).coerceAtLeast(0.dp),
+                        endPadding = (columns.endPadding - bodyEndPadding).coerceAtLeast(0.dp),
+                    )
+                },
                 lazyGridState = lazyGridState,
                 bottomPadding = bottomPadding,
                 transitionScopes = transitionScopes,
@@ -117,6 +161,7 @@ internal fun BooksContent(
 @Composable
 private fun BooksGrid(
     state: BooksUiState.Success,
+    foldColumns: BooksFoldColumns?,
     lazyGridState: LazyGridState,
     bottomPadding: Dp,
     transitionScopes: TransitionScopes?,
@@ -124,9 +169,14 @@ private fun BooksGrid(
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(modifier = modifier) {
-        val spans = if (maxWidth > wideMinWidth) wideSpans else narrowSpans
+        val spans = when {
+            foldColumns != null -> foldSpans
+            maxWidth > wideMinWidth -> wideSpans
+            else -> narrowSpans
+        }
         val isGrid = state.layoutFormat == BookLayoutFormat.Grid
         val centeringPadding = ((maxWidth - maxWidth.coerceAtMost(contentMaxWidth)) / 2).coerceAtLeast(0.dp)
+        val columnSpacing = if (isGrid) gridSpacing else listColumnSpacing
         LazyVerticalGrid(
             columns = GridCells.Fixed(spans.total),
             state = lazyGridState,
@@ -139,12 +189,13 @@ private fun BooksGrid(
              * under the gesture bar edge to edge and the last one still clears it.
              */
             contentPadding = PaddingValues(
-                start = listSidePadding + centeringPadding,
+                start = foldColumns?.startPadding ?: (listSidePadding + centeringPadding),
                 top = listTopPadding,
-                end = listSidePadding + centeringPadding,
+                end = foldColumns?.endPadding ?: (listSidePadding + centeringPadding),
                 bottom = listBottomPadding + bottomPadding,
             ),
-            horizontalArrangement = Arrangement.spacedBy(if (isGrid) gridSpacing else listColumnSpacing),
+            // Why: the middle gap is never narrower than a hinge that takes room.
+            horizontalArrangement = Arrangement.spacedBy(maxOf(columnSpacing, foldColumns?.gap ?: 0.dp)),
             verticalArrangement = Arrangement.spacedBy(if (isGrid) gridSpacing else segmentedListGap),
         ) {
             booksGridItems(
