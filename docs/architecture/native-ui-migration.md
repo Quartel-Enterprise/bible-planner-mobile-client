@@ -510,11 +510,11 @@ to the main screen first; a screen the browser's Forward brings back takes its t
 screens still fill the page: the navigations hide and the elements around the screens stay, so no screen is mounted
 again. A framed screen says where it is with a breadcrumb instead of a back button (`ScreenBreadcrumb` in a
 `FrameHeader`): each screen names itself by its entry's id (`useScreenLabel`), and the one on top lists the named
-entries under it on the back stack (`useScreenParents`), each a way back to it; a phone keeps the last two names. A
-screen leaves its own back event with its name, and going back one screen, from the breadcrumb or from a tab, sends it
-(`goBackTo`), so the ViewModel hears it as it did from the back button. The navigation names the tab on the desktop and
-on the phone, so only the tablet, whose rail draws the icons alone, shows the tab's title over it; the others keep the
-heading for screen readers.
+entries under it on the back stack (`useScreenParents`), each a way back to it; a phone keeps the last two names, and a
+screen opened from one that has no name there gets a back button before them. A screen leaves its own back event with
+its name, and going back one screen, from the breadcrumb or from a tab, sends it (`goBackTo`), so the ViewModel hears it
+as it did from the back button. The navigation names the tab on the desktop and on the phone, so only the tablet, whose
+rail draws the icons alone, shows the tab's title over it; the others keep the heading for screen readers.
 The Plans tab
 (`src/features/reading-plan`, over `ReadingPlanPresenter`) and the Books tab (`src/features/books`, over
 `BooksPresenter`) and the Profile tab (`src/features/profile`, over `ProfilePresenter`) switch with plain state, which
