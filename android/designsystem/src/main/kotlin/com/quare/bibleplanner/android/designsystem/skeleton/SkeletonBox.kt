@@ -8,24 +8,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
-import com.valentinilk.shimmer.ShimmerBounds
-import com.valentinilk.shimmer.rememberShimmer
-import com.valentinilk.shimmer.shimmer
 
 /*
- * Why: one block for every loading skeleton, so they all sweep and tint alike. Window bounds sweep every block of
- * the screen in one pass instead of one pass per block.
+ * Why: one block for every loading skeleton, so they all tint alike. It doesn't shimmer by itself: the skeleton
+ * that holds the blocks applies one shimmer to its container, which is one animation instead of one per block.
  */
 @Composable
 fun SkeletonBox(
     modifier: Modifier = Modifier,
     shape: Shape = CircleShape,
 ) {
-    val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.Window)
     Box(
         modifier = modifier
             .clip(shape)
-            .shimmer(customShimmer = shimmer)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh),
     )
 }
