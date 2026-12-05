@@ -25,7 +25,7 @@ sealed interface BookDetailsUiState {
         val isSynopsisExpanded: Boolean,
         /*
          * Why: unmarking a finished book throws its whole progress away, so the question to ask first is shared.
-         * Android draws it from here; iOS, macOS and the web still ask by themselves, and desktop does not ask.
+         * Android, iOS and macOS draw it from here; the web still asks by itself, and desktop does not ask.
          */
         val isConfirmingUnmarkAll: Boolean,
     ) : BookDetailsUiState
