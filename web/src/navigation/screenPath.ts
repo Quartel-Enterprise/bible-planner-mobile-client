@@ -160,9 +160,9 @@ export function useScreenParents(): readonly ScreenParent[] {
 }
 
 /**
- * A way back to the entry right under this screen when that entry has no name for a breadcrumb (a screen outside the
- * frame, such as the annotations, or a dialog), so a framed screen opened from it still has a way back of its own. Null when
- * the breadcrumb already leads there, and outside the app.
+ * A way back to the entry right under this screen when that entry has no name for a breadcrumb (a screen that still
+ * fills the page, or a dialog), so a framed screen opened from it still has a way back of its own. Null when the
+ * breadcrumb already leads there, and outside the app.
  */
 export function useUnnamedParentBack(): (() => void) | null {
   const path = use(ScreenPathContext)

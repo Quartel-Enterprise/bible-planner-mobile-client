@@ -297,7 +297,6 @@ export type HighlightPresetKey = 'teal' | 'green' | 'yellow' | 'pink' | 'orange'
 /** The annotations route, from android/feature/annotations' strings.xml. */
 export interface AnnotationsMessages {
   title: string
-  back: string
   search: string
   searchPlaceholder: string
   clearSearch: string
@@ -846,7 +845,6 @@ export const messages: Record<Locale, Messages> = {
     languageNames: { en: 'English', 'pt-BR': 'Portuguese (Brazil)', es: 'Spanish' },
     releaseNotes: {
       title: 'Release Notes',
-      back: 'Back',
       openOnGithub: 'Open on GitHub',
       tabs: { latest: 'Latest Update', upcoming: 'Future Versions', past_versions: 'Past Versions' },
       tagLatest: 'LATEST',
@@ -1096,7 +1094,6 @@ export const messages: Record<Locale, Messages> = {
     },
     annotations: {
       title: 'Annotations',
-      back: 'Back',
       search: 'Search',
       searchPlaceholder: 'Search verse, book or note',
       clearSearch: 'Clear search',
@@ -1964,7 +1961,6 @@ export const messages: Record<Locale, Messages> = {
     languageNames: { en: 'Inglês', 'pt-BR': 'Português (Brasil)', es: 'Espanhol' },
     releaseNotes: {
       title: 'Notas de Atualização',
-      back: 'Voltar',
       openOnGithub: 'Abrir no GitHub',
       tabs: { latest: 'Última Atualização', upcoming: 'Versões Futuras', past_versions: 'Versões Anteriores' },
       tagLatest: 'RECENTE',
@@ -2219,7 +2215,6 @@ export const messages: Record<Locale, Messages> = {
     },
     annotations: {
       title: 'Marcações',
-      back: 'Voltar',
       search: 'Buscar',
       searchPlaceholder: 'Buscar versículo, livro ou anotação',
       clearSearch: 'Limpar busca',
@@ -3092,7 +3087,6 @@ export const messages: Record<Locale, Messages> = {
     languageNames: { en: 'Inglés', 'pt-BR': 'Portugués (Brasil)', es: 'Español' },
     releaseNotes: {
       title: 'Notas de la Versión',
-      back: 'Volver',
       openOnGithub: 'Abrir en GitHub',
       tabs: { latest: 'Última Actualización', upcoming: 'Próximas Versiones', past_versions: 'Versiones Anteriores' },
       tagLatest: 'RECIENTE',
@@ -3351,7 +3345,6 @@ export const messages: Record<Locale, Messages> = {
     },
     annotations: {
       title: 'Anotaciones',
-      back: 'Volver',
       search: 'Buscar',
       searchPlaceholder: 'Buscar versículo, libro o nota',
       clearSearch: 'Borrar búsqueda',
@@ -3919,7 +3912,6 @@ export function isLocale(tag: string | null | undefined): tag is Locale {
 /** The release notes, from android/feature/release_notes' strings.xml, with android/designsystem's relative dates. */
 export interface ReleaseNotesMessages {
   title: string
-  back: string
   openOnGithub: string
   /** By the ReleaseNotesTab key ReleaseNotesPresenter gives. */
   tabs: Record<ReleaseNotesTabKey, string>

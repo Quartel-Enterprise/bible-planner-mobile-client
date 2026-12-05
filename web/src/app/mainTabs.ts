@@ -20,6 +20,7 @@ const tabsByKind: ReadonlyMap<string, TabKey> = new Map([
   ['day', 'plans'],
   ['book_details', 'books'],
   ['annotations', 'profile'],
+  ['release_notes', 'profile'],
 ])
 
 /**

@@ -26,7 +26,7 @@ function AnnotationTile({ item }: { item: AnnotationItem }) {
       aria-hidden
       style={item.highlightColor ? { backgroundColor: highlightBackground(item.highlightColor) } : undefined}
       className={cn(
-        'flex size-11 shrink-0 items-center justify-center gap-px rounded-xl',
+        'flex size-9 shrink-0 items-center justify-center gap-px rounded-lg',
         !isHighlighted && 'bg-muted',
       )}
     >
@@ -35,7 +35,7 @@ function AnnotationTile({ item }: { item: AnnotationItem }) {
           key={key}
           className={cn(
             marks.length === 1 ? 'size-5' : 'size-4',
-            isHighlighted ? 'text-[#1a1b21]/70' : key === 'saved' ? 'text-primary' : 'text-muted-foreground',
+            isHighlighted ? 'text-[#1a1b21]/70' : 'text-muted-foreground',
           )}
         />
       ))}
@@ -131,7 +131,7 @@ export function AnnotationItemRow({
         <AnnotationTile item={item} />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex items-baseline gap-1.5">
-            <span className="min-w-0 truncate text-sm font-bold">{title}</span>
+            <span className="min-w-0 truncate text-sm font-semibold">{title}</span>
             <span className="shrink-0 text-xs text-muted-foreground">· {item.versionAbbreviation}</span>
           </span>
           {item.text.trim() !== '' && <span className="mt-0.5 line-clamp-2 font-serif text-sm">{item.text}</span>}

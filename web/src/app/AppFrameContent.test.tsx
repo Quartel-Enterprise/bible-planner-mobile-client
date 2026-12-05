@@ -170,7 +170,11 @@ describe('AppFrameContent', () => {
     expect([aside?.hidden, bottomBar?.hidden]).toEqual([false, true])
     rerender('paywall', 'profile')
     expect([aside?.hidden, bottomBar?.hidden]).toEqual([false, false])
-    rerender('release_notes')
+    for (const kind of ['annotations', 'release_notes']) {
+      rerender(kind, 'profile')
+      expect([aside?.hidden, bottomBar?.hidden]).toEqual([false, false])
+    }
+    rerender('crop_photo')
     expect([aside?.hidden, bottomBar?.hidden]).toEqual([true, true])
   })
 })

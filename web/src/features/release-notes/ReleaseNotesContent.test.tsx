@@ -1,7 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { I18nProvider } from '@/i18n/I18nProvider'
+import { ScreenIdContext, ScreenLabels, ScreenLabelsContext } from '@/navigation/screenPath'
 import { ReleaseNotesContent } from './ReleaseNotesContent'
 import type { ReleaseNote, ReleaseNotesEvents, ReleaseNotesState } from './model'
 
@@ -54,7 +55,7 @@ describe('ReleaseNotesContent', () => {
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('3.2.0')
     expect(screen.getByText('3 days ago')).toBeTruthy()
     expect(screen.getByText('LATEST')).toBeTruthy()
-    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+    expect(within(screen.getByRole('main')).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
       '•Release notes on the web',
       '•Faster reader',
     ])
@@ -97,13 +98,21 @@ describe('ReleaseNotesContent', () => {
     expect(events.handleAllReleasesClick).toHaveBeenCalledOnce()
   })
 
-  it('goes back once, even when clicked again before the stack pops', () => {
+  it('goes back once through its own event, even when asked again before the stack pops', () => {
     const events = fakeEvents()
-    render(<ReleaseNotesContent state={null} events={events} />)
+    const labels = new ScreenLabels()
+    render(
+      <ScreenLabelsContext value={labels}>
+        <ScreenIdContext value="release_notes">
+          <ReleaseNotesContent state={null} events={events} />
+        </ScreenIdContext>
+      </ScreenLabelsContext>,
+    )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    labels.back('release_notes')?.()
+    labels.back('release_notes')?.()
 
+    expect(labels.snapshot().get('release_notes')).toBe('Release Notes')
     expect(events.handleBackClick).toHaveBeenCalledOnce()
   })
 

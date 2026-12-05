@@ -576,13 +576,14 @@ navigation (the snackbar stands on it through `--bottom-bar-height` and centers 
 which `useElementSizeVariable` sets), with the screen that shows beside them, from the tablet up in a panel on the
 sidebar surface. `AppFrame` draws it once, around `NavigationHost`, and keeps the tabs (`MainPresenter`) and the
 selected one (`MainTabsContext`, which the main screen reads), so the frame stays in place while a screen of the reading
-flow opens inside it: the main screen, a day, the reader, the day and chapter studies, the chat and the paywall are
-framed (the reader without the phone's tabs, since it has a bar of its own there, and the chat too, whose composer needs
-the height), with the tab they came from still marked (picking it, or another tab, pops the back stack
-to the main screen first; a screen the browser's Forward brings back takes its tab with it, `tabOwning`). The other
-screens still fill the page: the navigations hide and the elements around the screens stay, so no screen is mounted
-again. A framed screen says where it is with a breadcrumb instead of a back button (`ScreenBreadcrumb` in a
-`FrameHeader`): each screen names itself by its entry's id (`useScreenLabel`), and the one on top lists the named
+flow opens inside it: the main screen, a day, the reader, the day and chapter studies, the chat, the paywall, the
+annotations and the release notes are framed (the reader without the phone's tabs, since it has a bar of its own there,
+and the chat too, whose composer needs the height), with the tab they came from still marked (picking it, or another
+tab, pops the back stack to the main screen first; a screen the browser's Forward brings back takes its tab with it,
+`tabOwning`). The other screens still fill the page: the navigations hide and the elements around the screens stay, so
+no screen is mounted again. A framed screen says where it is with a breadcrumb instead of a back button
+(`ScreenBreadcrumb` in a `FrameHeader`): each screen names itself by its entry's id (`useScreenLabel`), and the one on
+top lists the named
 entries under it on the back stack (`useScreenParents`), each a way back to it; a phone keeps the last two names, and a
 screen opened from one that has no name there gets a back button before them. A screen leaves its own back event with
 its name, and going back one screen, from the breadcrumb or from a tab, sends it (`goBackTo`), so the ViewModel hears it
@@ -646,13 +647,15 @@ verse rows skip a state change that leaves them alone. The reader leaves out lis
 (`UnsupportedChapterAudioPlayer`), the ruler and focused verse aids, and the day completion banner, whose content
 comes from the banner's own ViewModel.
 The Profile tab's annotations row opens the annotations route (`src/features/annotations`, over
-`AnnotationsPresenter`): the search field stays visible as in the other UIs' wide layout, so the web never sends the
-search's open and close events; the book, period and item menus report opening and dismissal like Android's dropdowns,
-but not the close that follows a pick (`useReportedMenu`); the custom range is one form with two browser date inputs;
-and a passage opens the reader at its verses through the back stack, and its share sheet (below), note editor and
-free notes warning as dialog routes. The day's ask the AI button (and the chapter and day studies, once drawn) open the AI
-chat (`src/features/chat`, over `ChatPresenter`), which sends the same `ChatUiEvent`s as Compose, so sending, retrying,
-the suggestions, the paywall from the locked composer and the login warning for a signed-out send go through
+`AnnotationsPresenter`), a screen inside the frame with no accent of its own (neutral filters, no filled button), so the
+highlights' colors are the only strong ones: the search field stays visible as in the other UIs' wide layout, so the web
+never sends the search's open and close events; the book, period and item menus report opening and dismissal like
+Android's dropdowns, but not the close that follows a pick (`useReportedMenu`); the custom range is one form with two
+browser date inputs; and a passage opens the reader at its verses through the back stack, and its share sheet (below),
+note editor and free notes warning as dialog routes. The day's ask the AI button (and the chapter and day studies, once
+drawn) open the AI chat (`src/features/chat`, over `ChatPresenter`), which sends the same `ChatUiEvent`s as Compose, so
+sending, retrying, the suggestions, the paywall from the locked composer and the login warning for a signed-out send go
+through
 `ChatViewModel` (the routes the web doesn't draw yet show the placeholder), and going back from it pops the stack like
 the Compose entry's back button. It is drawn inside the frame too, filling what the frame leaves of the window rather
 than growing the page (the window's height less the breadcrumb's bar and `--frame-inset`, which the frame sets to what
@@ -676,9 +679,10 @@ for its checks.
 
 The preference routes are drawn too, and the Profile tab's rows open them (the Bible version, plan start date, study
 suggestion and release notes rows), as do the reader's header buttons (its appearance and Bible version). The release
-notes (`src/features/release-notes`, over `ReleaseNotesPresenter`) are a screen whose GitHub links open in a new tab. The
-routes the other UIs show as a sheet are dialog routes in `NavigationHost`, each in a `SheetDialog` (the title over the
-content and an outlined Done button under it, both kept in view while the content scrolls) whose Done only sends the
+notes (`src/features/release-notes`, over `ReleaseNotesPresenter`) are a screen inside the frame whose GitHub links open
+in a new tab, with neutral tags (the latest on the secondary surface, the upcoming outlined). The routes the other UIs
+show as a sheet are dialog routes in `NavigationHost`, each in a `SheetDialog` (the title over the content and an
+outlined Done button under it, both kept in view while the content scrolls) whose Done only sends the
 ViewModel's dismiss event: the Bible versions (`src/features/bible-version`), whose downloads run in the page through
 the web graph's `InProcessBibleVersionDownloader`, the study suggestion (`src/features/study-suggestion`), with its
 snackbar inside the dialog and the theme sheet's sync switch (`SyncToggle`), and the reader's appearance
