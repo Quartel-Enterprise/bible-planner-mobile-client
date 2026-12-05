@@ -5,4 +5,8 @@ sealed interface PaywallUiAction {
         val error: PaywallError,
         val storeName: String,
     ) : PaywallUiAction
+
+    data class OpenLink(
+        val url: String,
+    ) : PaywallUiAction
 }

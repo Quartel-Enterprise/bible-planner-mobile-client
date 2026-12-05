@@ -79,6 +79,9 @@ class PaywallPresenter(
         val watch = holder.viewModel.actionWatcher.observe { action ->
             when (action) {
                 is PaywallUiAction.ShowError -> onError(action.toJs())
+
+                // Why: the React paywall draws no legal links yet, so it never sends the event that emits this.
+                is PaywallUiAction.OpenLink -> Unit
             }
         }
         return JsWatch(watch::cancel)

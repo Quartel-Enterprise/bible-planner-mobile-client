@@ -1,0 +1,24 @@
+# paywall_legal_link_clicked
+
+**Tier:** P2 | **Domain:** Monetization
+
+Counts how often people open the Terms of Service or the Privacy Policy from the paywall, the links the stores ask a subscription screen to carry.
+
+## When it fires
+
+The user taps "Terms of Service" or "Privacy Policy" under the paywall's Subscribe button.
+
+## Trigger source
+
+`feature/paywall/.../viewmodel/PaywallViewModel.kt` — `PaywallUiEvent.OnLegalLinkClick(link)`
+
+## Parameters
+
+| Name | Type | Example | Description |
+|---|---|---|---|
+| `option` | string | `terms_of_service` | The link tapped: `terms_of_service` \| `privacy_policy` (from `PaywallLegalLink`) |
+
+## Notes
+
+- The same pages open from the Profile tab, tracked there as [profile_option_clicked](profile_option_clicked.md).
+- Only the native Android paywall draws the links so far.

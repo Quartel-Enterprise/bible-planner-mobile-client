@@ -4,6 +4,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,14 +19,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,12 +41,14 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.sheet.SheetActionButtonText
+import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallLegalLink
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiState
 
 private const val PRICE_ALPHA = 0.75f
@@ -52,6 +60,7 @@ internal fun PaywallActionSection(
     buttonHeight: Dp,
     onStartProClick: () -> Unit,
     onRestoreClick: () -> Unit,
+    onLegalLinkClick: (PaywallLegalLink) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when (uiState) {
@@ -71,6 +80,7 @@ internal fun PaywallActionSection(
             PaywallLegalFooter(
                 uiState = uiState,
                 onRestoreClick = onRestoreClick,
+                onLegalLinkClick = onLegalLinkClick,
             )
         }
 
@@ -129,6 +139,7 @@ internal fun StartProButton(
 internal fun PaywallLegalFooter(
     uiState: PaywallUiState.Success,
     onRestoreClick: () -> Unit,
+    onLegalLinkClick: (PaywallLegalLink) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -152,6 +163,47 @@ internal fun PaywallLegalFooter(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        PaywallLegalLinkRow(onLegalLinkClick = onLegalLinkClick)
+    }
+}
+
+// Why: the stores ask a subscription screen to carry both documents, and 48dp targets keep the small links tappable.
+@Composable
+private fun PaywallLegalLinkRow(onLegalLinkClick: (PaywallLegalLink) -> Unit) {
+    FlowRow(
+        horizontalArrangement = Arrangement.Center,
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        PaywallLegalLinkButton(
+            text = stringResource(R.string.paywall_terms_of_service),
+            onClick = { onLegalLinkClick(PaywallLegalLink.TERMS_OF_SERVICE) },
+        )
+        Text(
+            text = "·",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        PaywallLegalLinkButton(
+            text = stringResource(R.string.paywall_privacy_policy),
+            onClick = { onLegalLinkClick(PaywallLegalLink.PRIVACY_POLICY) },
+        )
+    }
+}
+
+@Composable
+private fun PaywallLegalLinkButton(
+    text: String,
+    onClick: () -> Unit,
+) {
+    TextButton(
+        onClick = onClick,
+        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            textDecoration = TextDecoration.Underline,
+        )
     }
 }
 
@@ -176,8 +228,11 @@ private fun paywallTermsText(uiState: PaywallUiState.Success): String {
 
 // Why: with no plans there is nothing to buy; the outline keeps the error from reading as a filled action.
 @Composable
-internal fun PaywallErrorCard(modifier: Modifier = Modifier) {
-    Row(
+internal fun PaywallErrorCard(
+    onRetryClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .border(
@@ -185,19 +240,38 @@ internal fun PaywallErrorCard(modifier: Modifier = Modifier) {
                 color = MaterialTheme.colorScheme.error,
                 shape = RoundedCornerShape(20.dp),
             ).padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(
-            modifier = Modifier.size(20.dp),
-            imageVector = Icons.Rounded.ErrorOutline,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.error,
-        )
-        Text(
-            text = stringResource(R.string.paywall_error_message),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Icon(
+                modifier = Modifier.size(20.dp),
+                imageVector = Icons.Rounded.ErrorOutline,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+            )
+            Text(
+                text = stringResource(R.string.paywall_error_message),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+        OutlinedButton(
+            onClick = onRetryClick,
+            modifier = Modifier.heightIn(min = 56.dp),
+            contentPadding = PaddingValues(horizontal = 24.dp),
+        ) {
+            Icon(
+                modifier = Modifier.size(ButtonDefaults.IconSize),
+                imageVector = Icons.Rounded.Refresh,
+                contentDescription = null,
+            )
+            Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
+            Text(
+                text = stringResource(R.string.paywall_retry),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
     }
 }
 

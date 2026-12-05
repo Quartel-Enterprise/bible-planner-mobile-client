@@ -1,0 +1,22 @@
+# paywall_retry_clicked
+
+**Tier:** P2 | **Domain:** Monetization
+
+Counts how often people ask for the plans again after the paywall failed to load them. Together with [paywall_viewed](paywall_viewed.md) it shows how many paywall visits hit the error state and were not abandoned there.
+
+## When it fires
+
+The user taps "Try again" on the paywall's error card, shown when the subscription plans could not be loaded.
+
+## Trigger source
+
+`feature/paywall/.../viewmodel/PaywallViewModel.kt` — `PaywallUiEvent.OnRetryClick`
+
+## Parameters
+
+None.
+
+## Notes
+
+- Fires on the tap, whether or not the new attempt loads the plans.
+- Only the native Android paywall draws the button so far.

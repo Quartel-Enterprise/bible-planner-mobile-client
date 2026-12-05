@@ -2,6 +2,7 @@ package com.quare.bibleplanner.feature.paywall.presentation.viewmodel
 
 import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.model.Navigator
+import com.quare.bibleplanner.core.model.legal.LegalUrl
 import com.quare.bibleplanner.core.model.loginwarning.LoginWarningReason
 import com.quare.bibleplanner.core.model.route.CongratsNavRoute
 import com.quare.bibleplanner.core.model.route.LoginWarningNavRoute
@@ -24,10 +25,12 @@ import com.quare.bibleplanner.feature.paywall.domain.model.SubscriptionPlanType
 import com.quare.bibleplanner.feature.paywall.presentation.factory.PaywallUiStateFactory
 import com.quare.bibleplanner.feature.paywall.presentation.mapper.PaywallAnalyticsReasonMapper
 import com.quare.bibleplanner.feature.paywall.presentation.mapper.PaywallExceptionMapper
+import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallLegalLink
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiAction
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiEvent
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiState
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -36,6 +39,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
 
 class PaywallViewModel internal constructor(
     private val getPurchaseResultUseCase: GetPurchaseResultUseCase,
@@ -45,9 +49,9 @@ class PaywallViewModel internal constructor(
     private val analyticsReasonMapper: PaywallAnalyticsReasonMapper,
     private val observeIsProUser: ObserveIsProUser,
     private val navigator: Navigator,
+    private val factory: PaywallUiStateFactory,
     val platform: Platform,
     route: PaywallNavRoute,
-    factory: PaywallUiStateFactory,
     trackCustomPaywallImpression: TrackCustomPaywallImpression,
     trackEvent: TrackEvent,
 ) : TrackedViewModel<PaywallUiEvent>(trackEvent) {
@@ -83,19 +87,27 @@ class PaywallViewModel internal constructor(
     // Why: isPurchasing is set only after the suspending login check, so a second tap in between would start twice.
     private var billingJob: Job? = null
 
+    // Why: a second tap on a legal link while the first page opens would open it twice.
+    private var legalLinkJob: Job? = null
+    private val legalLinkRepeatGuard = 1.seconds
+
     init {
         trackEvent(
             name = AnalyticsEventNames.PAYWALL_VIEWED,
             params = mapOf(AnalyticsParams.SOURCE to route.source.key),
         )
         trackCustomPaywallImpression()
+        loadPlans()
+        observeProStatus()
+    }
+
+    private fun loadPlans() {
         viewModelScope.launch {
             uiState.update { PaywallUiState.Loading }
             val initializationResult = factory.create(storeName)
             storePackages = initializationResult.storePackages
             uiState.update { initializationResult.uiState }
         }
-        observeProStatus()
     }
 
     private fun observeProStatus() {
@@ -206,6 +218,11 @@ class PaywallViewModel internal constructor(
                 }
             }
 
+            // Why: only the error state offers the retry, and a retry while the plans load would load them twice.
+            PaywallUiEvent.OnRetryClick -> if (uiState.value == PaywallUiState.Error) loadPlans()
+
+            is PaywallUiEvent.OnLegalLinkClick -> openLegalLink(event.link)
+
             PaywallUiEvent.OnRestorePurchases -> launchBillingJob {
                 if (!ensureLoggedIn()) return@launchBillingJob
                 purchaseInitiated = true
@@ -243,6 +260,21 @@ class PaywallViewModel internal constructor(
                         )
                     }
             }
+        }
+    }
+
+    private fun openLegalLink(link: PaywallLegalLink) {
+        if (legalLinkJob?.isActive == true) return
+        legalLinkJob = viewModelScope.launch {
+            uiAction.emit(
+                PaywallUiAction.OpenLink(
+                    when (link) {
+                        PaywallLegalLink.TERMS_OF_SERVICE -> LegalUrl.TERMS_OF_SERVICE
+                        PaywallLegalLink.PRIVACY_POLICY -> LegalUrl.PRIVACY_POLICY
+                    },
+                ),
+            )
+            delay(legalLinkRepeatGuard)
         }
     }
 
