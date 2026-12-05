@@ -231,7 +231,7 @@ export function AnnotationsFilterBar({
           </div>
         )}
         {content.hasActiveFilters && (
-          <Button size="sm" variant="ghost" className="text-primary hover:text-primary" onClick={onClearFilters}>
+          <Button size="sm" variant="ghost" onClick={onClearFilters}>
             {strings.clearFilters}
           </Button>
         )}

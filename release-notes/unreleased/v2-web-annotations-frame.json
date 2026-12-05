@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "web"
+      ],
+      "text": {
+        "en": "Annotations and Release Notes now open inside the app, with the path back to Profile on top and the new look.",
+        "pt": "Marcações e Notas de Atualização agora abrem dentro do app, com o caminho de volta ao Perfil no topo e o novo visual.",
+        "es": "Anotaciones y Notas de la Versión ahora se abren dentro de la app, con el camino de vuelta al Perfil arriba y el nuevo diseño."
+      }
+    }
+  ]
+}

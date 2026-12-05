@@ -27,6 +27,10 @@ describe('tabOwning', () => {
     expect(tabOwning(['main', 'annotations', 'read'])).toBe('profile')
   })
 
+  it('gives the release notes to the Profile tab', () => {
+    expect(tabOwning(['main', 'release_notes'])).toBe('profile')
+  })
+
   it('gives the reader the hero opens right over the main screen to the Plans tab', () => {
     expect(tabOwning(['main', 'read'])).toBe('plans')
     expect(tabOwning(['main', 'read', 'chapter_study'])).toBe('plans')

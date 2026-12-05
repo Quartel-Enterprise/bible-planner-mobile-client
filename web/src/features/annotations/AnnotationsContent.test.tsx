@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { ScreenIdContext, ScreenLabels, ScreenLabelsContext } from '@/navigation/screenPath'
 import { ScreenVisibilityContext } from '@/navigation/screenVisibility'
 import { AnnotationsContent } from './AnnotationsContent'
 import type { AnnotationsState } from './model'
@@ -27,12 +28,28 @@ function openMenu(name: string | RegExp) {
 
 describe('AnnotationsContent', () => {
   describe('loading', () => {
-    it('shows a loading status with a way back', () => {
-      const { events } = renderContent(aState({ content: null }))
+    it('shows a loading status under its breadcrumb', () => {
+      renderContent(aState({ content: null }))
 
       expect(screen.getByRole('status').textContent).toBe('Loading')
       expect(screen.queryByRole('searchbox')).toBeNull()
-      fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+      expect(screen.getByRole('navigation', { name: 'You are here' }).textContent).toBe('Annotations')
+    })
+
+    it('names itself and leaves the app its own back event, which the ViewModel tracks', () => {
+      const labels = new ScreenLabels()
+      const events = fakeEvents()
+      render(
+        <ScreenLabelsContext value={labels}>
+          <ScreenIdContext value="annotations">
+            <AnnotationsContent state={aState({ content: null })} bookNames={bookNames} events={events} />
+          </ScreenIdContext>
+        </ScreenLabelsContext>,
+      )
+
+      labels.back('annotations')?.()
+
+      expect(labels.snapshot().get('annotations')).toBe('Annotations')
       expect(events.handleBackClick).toHaveBeenCalledOnce()
     })
   })

@@ -6,7 +6,9 @@ Leaving the Annotations screen through the top-bar back button.
 
 ## When it fires
 
-The user taps the back arrow on the Annotations screen.
+The user taps the back arrow on the Annotations screen. On the web, where the annotations are drawn inside the app's
+frame without a back button, it is going back to the tab from them: the tab's name in the breadcrumb, or a tab of the
+navigation.
 
 ## Trigger source
 
