@@ -168,7 +168,6 @@ private fun ActionButton(
         Icon(
             imageVector = imageVector,
             contentDescription = contentDescription,
-            tint = MaterialTheme.colorScheme.onSurface,
         )
     }
 }
