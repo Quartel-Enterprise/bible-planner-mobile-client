@@ -2,7 +2,8 @@ package com.quare.bibleplanner.android.feature.read
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,6 +36,7 @@ import kotlin.math.roundToInt
 
 private val barHeight = 64.dp
 private val readPillCorner = 20.dp
+private val singleRowMinWidth = 300.dp
 
 /*
  * Why: a floating toolbar holds the chapter's secondary controls (previous, listen, next) and the read pill stands
@@ -78,40 +80,83 @@ internal fun ReadBottomBar(
             },
         contentAlignment = Alignment.TopCenter,
     ) {
-        // Why: on a narrow phone, a large font or beside a study panel the pill drops below the toolbar.
-        FlowRow(
+        ReadChapterControlsRow(
+            header = header,
+            listening = listening,
+            onEvent = onEvent,
+            onListeningEvent = onListeningEvent,
             modifier = Modifier
                 .windowInsetsPadding(WindowInsets.navigationBars.asStable())
                 .padding(
                     horizontal = 16.dp,
                     vertical = 8.dp,
                 ),
-            horizontalArrangement = Arrangement.spacedBy(
-                space = 8.dp,
-                alignment = Alignment.CenterHorizontally,
-            ),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            ChapterToolbarRow(
-                header = header,
-                listening = listening,
-                onEvent = onEvent,
-                onListeningEvent = onListeningEvent,
-            )
-            ReadStatusPill(
-                modifier = Modifier.heightIn(min = barHeight),
-                isRead = header.isChapterRead,
-                shape = RoundedCornerShape(readPillCorner),
-                onClick = {
-                    onEvent(
-                        ReadUiEvent.ToggleReadStatus(
-                            bookId = header.bookId,
-                            chapterNumber = header.chapterNumber,
-                        ),
-                    )
-                },
-            )
+        )
+    }
+}
+
+/*
+ * Why: the toolbar and the read pill stay on one row, so the bar keeps its height when the pill's label changes
+ * between "Mark as Read" and "Read": on a phone too narrow for the whole label the pill takes what is left and
+ * its label goes to two lines. Only a pane too narrow for any label (the reader beside a study panel) drops the
+ * pill below the toolbar.
+ */
+@Composable
+internal fun ReadChapterControlsRow(
+    header: ReadHeaderUiModel,
+    listening: ReadListeningUiState,
+    onEvent: (ReadUiEvent) -> Unit,
+    onListeningEvent: (ReadListeningUiEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val toolbar: @Composable () -> Unit = {
+        ChapterToolbarRow(
+            header = header,
+            listening = listening,
+            onEvent = onEvent,
+            onListeningEvent = onListeningEvent,
+        )
+    }
+    val pill: @Composable (Modifier) -> Unit = { pillModifier ->
+        ReadStatusPill(
+            modifier = pillModifier.heightIn(min = barHeight),
+            isRead = header.isChapterRead,
+            shape = RoundedCornerShape(readPillCorner),
+            onClick = {
+                onEvent(
+                    ReadUiEvent.ToggleReadStatus(
+                        bookId = header.bookId,
+                        chapterNumber = header.chapterNumber,
+                    ),
+                )
+            },
+        )
+    }
+    BoxWithConstraints(
+        modifier = modifier,
+        contentAlignment = Alignment.Center,
+    ) {
+        if (maxWidth >= singleRowMinWidth) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                toolbar()
+                pill(
+                    Modifier.weight(
+                        weight = 1f,
+                        fill = false,
+                    ),
+                )
+            }
+        } else {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                toolbar()
+                pill(Modifier)
+            }
         }
     }
 }

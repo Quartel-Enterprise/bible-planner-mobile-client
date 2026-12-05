@@ -149,7 +149,7 @@ private fun ChapterEndCard(
 @Composable
 private fun ChapterEndArrowIcon(isNext: Boolean) {
     Icon(
-        imageVector = chapterArrowIcon(isNext),
+        imageVector = getChapterArrowIcon(isNext),
         contentDescription = null,
         modifier = Modifier.size(20.dp),
         tint = MaterialTheme.colorScheme.onSurfaceVariant,

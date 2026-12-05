@@ -64,7 +64,8 @@ internal fun ReadStatusPill(
             Text(
                 text = stringResource(if (isRead) R.string.read_status_read else R.string.read_mark_as_read),
                 style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
+                // Why: beside the toolbar on a narrow phone the label needs a second line; the compact pill never does.
+                maxLines = if (isCompact) 1 else 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }

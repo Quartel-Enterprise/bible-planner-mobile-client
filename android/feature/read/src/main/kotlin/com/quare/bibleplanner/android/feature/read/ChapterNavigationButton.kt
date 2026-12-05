@@ -43,7 +43,7 @@ internal fun ChapterNavigationButton(
         onClick = { onClick(ReadUiEvent.OnNavigationSuggestionClick(suggestion)) },
     ) {
         Icon(
-            imageVector = chapterArrowIcon(isNext),
+            imageVector = getChapterArrowIcon(isNext),
             contentDescription = stringResource(
                 if (isNext) R.string.read_next_chapter_named else R.string.read_previous_chapter_named,
                 chapterLabel,
@@ -52,5 +52,5 @@ internal fun ChapterNavigationButton(
     }
 }
 
-internal fun chapterArrowIcon(isNext: Boolean): ImageVector =
+internal fun getChapterArrowIcon(isNext: Boolean): ImageVector =
     if (isNext) Icons.AutoMirrored.Rounded.ArrowForward else Icons.AutoMirrored.Rounded.ArrowBack
