@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
@@ -19,7 +21,6 @@ import com.quare.bibleplanner.feature.day.presentation.model.DayUiState
 
 private val tabletopHorizontalPadding = 24.dp
 private val tabletopColumnGap = 24.dp
-private val passagesTitleHeight = 28.dp // Why: the cards beside the passages start level with the first row.
 
 /*
  * Why: standing like a laptop, the upper half is the one the reader looks at and the lower one lies under the
@@ -37,6 +38,11 @@ internal fun DayTabletopContent(
     modifier: Modifier = Modifier,
 ) {
     val day = state.day
+    // Why: the cards beside the passages start level with the first row, below the title, at any font scale.
+    val passagesTitleHeight = with(LocalDensity.current) {
+        MaterialTheme.typography.titleSmall.lineHeight
+            .toDp()
+    } + daySectionSpacing
     Column(modifier = modifier) {
         Column(modifier = Modifier.height(upperHalfHeight.coerceAtLeast(0.dp))) {
             DayWideHeader(onBackClick = { onEvent(DayUiEvent.OnBackClick) }) {

@@ -13,19 +13,32 @@ import androidx.window.layout.WindowInfoTracker
  * and tests, which have no activity.
  */
 @Composable
-fun rememberWindowFold(): WindowFold? {
+fun rememberWindowFold(): WindowFold? = rememberWindowFoldReading().fold
+
+/*
+ * Why: the window's layout is read asynchronously, so the first frames of an activity have no fold yet. A caller
+ * that would act on "no fold" (opening a panel beside a screen, say) waits for isKnown instead.
+ */
+@Composable
+fun rememberWindowFoldReading(): WindowFoldReading {
     val activity = LocalActivity.current
-    val fold by produceState<WindowFold?>(
-        initialValue = null,
+    val reading by produceState(
+        initialValue = WindowFoldReading(
+            fold = null,
+            isKnown = activity == null,
+        ),
         key1 = activity,
     ) {
         if (activity == null) return@produceState
         WindowInfoTracker.getOrCreate(activity).windowLayoutInfo(activity).collect { layoutInfo ->
-            value = layoutInfo.displayFeatures
-                .filterIsInstance<FoldingFeature>()
-                .firstOrNull()
-                ?.toWindowFold()
+            value = WindowFoldReading(
+                fold = layoutInfo.displayFeatures
+                    .filterIsInstance<FoldingFeature>()
+                    .firstOrNull()
+                    ?.toWindowFold(),
+                isKnown = true,
+            )
         }
     }
-    return fold
+    return reading
 }

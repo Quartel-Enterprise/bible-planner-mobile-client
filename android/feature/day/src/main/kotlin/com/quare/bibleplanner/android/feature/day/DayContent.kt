@@ -49,7 +49,7 @@ internal val wideReadingMaxWidth = 560.dp
 private val askAiFabClearance = 88.dp
 private val tabletopMinWindowWidth = 600.dp
 internal val daySectionGap = 16.dp
-internal val dayWideSectionGap = 20.dp
+private val dayWideSectionGap = 20.dp
 private val dayNotesGap = 4.dp // Why: the delete button beside the notes title already adds space above it.
 private const val DAY_CONTENT_TAG = "day_content" // Why: the baseline profile journeys find the day by this tag.
 
@@ -102,8 +102,9 @@ internal fun DayContent(
             .consumeWindowInsets(paddingValues)
             .imePadding()
         when (state) {
+            // Why: tabletop has no study panel beside the day, so its skeleton holds no place for one.
             DayUiState.Loading -> DayLoadingSkeleton(
-                isWide = !isNarrow,
+                isWide = isWide,
                 onBackClick = { onEvent(DayUiEvent.OnBackClick) },
                 modifier = contentModifier,
             )

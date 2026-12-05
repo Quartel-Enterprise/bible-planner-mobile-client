@@ -10,10 +10,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -39,7 +43,7 @@ import androidx.navigationevent.compose.NavigationForwardHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.quare.bibleplanner.android.designsystem.fold.LocalWindowFold
 import com.quare.bibleplanner.android.designsystem.fold.WindowFoldOrientation
-import com.quare.bibleplanner.android.designsystem.fold.rememberWindowFold
+import com.quare.bibleplanner.android.designsystem.fold.rememberWindowFoldReading
 import com.quare.bibleplanner.android.designsystem.layout.LocalIsWideLayout
 import com.quare.bibleplanner.android.designsystem.layout.bottomPadding
 import com.quare.bibleplanner.android.designsystem.layout.mainContentBottomInsetPx
@@ -102,14 +106,24 @@ fun AndroidRootNavDisplay(
         isForwardEnabled = canNavigateForward,
         onForwardCompleted = appBackStack::navigateForward,
     )
-    val fold = rememberWindowFold()
+    val foldReading = rememberWindowFoldReading()
+    val fold = foldReading.fold
+    /*
+     * Why: a recreated activity (a theme or font change) draws its first frames before the fold is read. Saved, the
+     * last posture keeps those frames from calling a tabletop window wide and opening a study panel beside a screen.
+     */
+    var wasTabletop by rememberSaveable { mutableStateOf(false) }
+    val isTabletop = if (foldReading.isKnown) fold?.isTabletop == true else wasTabletop
+    SideEffect {
+        if (foldReading.isKnown) wasTabletop = isTabletop
+    }
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .mouseBackForwardNavigation(),
     ) {
         // Why: standing like a laptop, a screen splits at the hinge into what is read and what is touched instead.
-        val isWide = maxWidth > studyPanelMinWidth && fold?.isTabletop != true
+        val isWide = maxWidth > studyPanelMinWidth && !isTabletop
         /*
          * Why: a book opens beside the list from the expanded width class on a window tall enough for both, which
          * leaves a phone on its side out. A window lying off-center across a hinge keeps the default split unless
