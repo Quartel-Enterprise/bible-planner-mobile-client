@@ -2,6 +2,7 @@ import { ChevronRight, CircleAlert, CircleUser } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { useMessages } from '@/i18n/I18nProvider'
+import { cn } from '@/lib/utils'
 import { Avatar } from './Avatar'
 import { accountSubtitle, accountTitle } from './format'
 import type { ProfileAccount, ProfileEvents } from './model'
@@ -78,7 +79,10 @@ export function ProfileAccountCard({ account, events }: { account: ProfileAccoun
       <div className="flex items-center gap-3">
         <span
           aria-hidden
-          className="flex size-12 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"
+          className={cn(
+            'flex size-12 shrink-0 items-center justify-center rounded-full',
+            account.status === 'error' ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground',
+          )}
         >
           <Icon className="size-6" />
         </span>
