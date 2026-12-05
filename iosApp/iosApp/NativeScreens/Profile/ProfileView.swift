@@ -38,10 +38,10 @@ struct ProfileView: View {
     }
 }
 
-private struct ProfileList: View {
-    /// Keeps the rows from stretching across a wide iPad screen.
-    private let regularContentMaxWidth: CGFloat = 700
+/// Keeps the rows, and their skeleton, from stretching across a wide iPad screen.
+private let profileContentMaxWidth: CGFloat = 700
 
+private struct ProfileList: View {
     let state: ProfileUiState
     let strings: ProfileText
     let model: ProfileScreenModel
@@ -94,7 +94,7 @@ private struct ProfileList: View {
             }
         }
         .groupedList()
-        .readableColumn(maxWidth: regularContentMaxWidth)
+        .readableColumn(maxWidth: profileContentMaxWidth)
     }
 
     private var annotationsSection: some View {
@@ -348,7 +348,7 @@ private struct ProfileSkeleton: View {
     let label: String
 
     var body: some View {
-        SkeletonPage(label: label, maxWidth: 700, spacing: 22) {
+        SkeletonPage(label: label, maxWidth: profileContentMaxWidth, spacing: 22) {
             SkeletonBlock(height: 80, cornerRadius: GroupedCard.cornerRadius)
             SkeletonBlock(height: 60, cornerRadius: GroupedCard.cornerRadius)
             SkeletonBlock(height: 60, cornerRadius: GroupedCard.cornerRadius)

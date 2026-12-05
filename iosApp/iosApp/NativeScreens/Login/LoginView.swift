@@ -9,7 +9,7 @@ import UIKit
 private enum SignInButtonMetrics {
     static let height: CGFloat = 50
     /// Half the height: both buttons are capsules, like the app's other main buttons.
-    static let cornerRadius: CGFloat = 25
+    static let cornerRadius: CGFloat = height / 2
     static let googleLogoSize: CGFloat = 18
 }
 
@@ -185,7 +185,8 @@ private struct GoogleSignInButton: View {
     let action: () -> Void
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: SignInButtonMetrics.cornerRadius)
+        // A capsule at any height: a large text size makes the button taller than Apple's.
+        let shape = Capsule()
         Button(action: action) {
             HStack(spacing: 8) {
                 if isLoading {

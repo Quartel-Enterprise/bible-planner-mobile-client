@@ -84,7 +84,7 @@ struct LogoutView: View {
                         model.send(LogoutUiEventConfirmLogoutClickOnForceLogout.shared)
                     }
                 } else {
-                    Button(strings.text("logout_confirm")) {
+                    Button(strings.text("logout_confirm"), role: .destructive) {
                         model.send(LogoutUiEventConfirmLogoutClickOnConfirmLogout.shared)
                     }
                 }
