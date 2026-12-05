@@ -44,13 +44,16 @@ export function ProfileRow({
 }: RowProps) {
   const titleId = useId()
   const subtitleId = useId()
+  const noteId = useId()
+  // Why: two ids, so the description reads the subtitle and the note as two phrases instead of running them together.
+  const describedBy = [subtitle ? subtitleId : null, note ? noteId : null].filter((id) => id !== null).join(' ')
   return (
     <li>
       <button
         type="button"
         onClick={onClick}
         aria-labelledby={titleId}
-        aria-describedby={(subtitle || note) && !isSubtitleLoading ? subtitleId : undefined}
+        aria-describedby={describedBy !== '' && !isSubtitleLoading ? describedBy : undefined}
         aria-busy={accessory === 'progress' || undefined}
         className="flex min-h-[52px] w-full items-center gap-3 px-4 py-2 text-left transition-colors outline-none hover:bg-accent/50 focus-visible:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
       >
@@ -65,9 +68,13 @@ export function ProfileRow({
             <SkeletonText className="my-0.5 w-32" />
           ) : (
             (subtitle || note) && (
-              <span id={subtitleId} className="flex flex-col text-[13px] leading-[18px] text-muted-foreground">
-                {subtitle && <span>{subtitle}</span>}
-                {note && <span className="text-primary">{note}</span>}
+              <span className="flex flex-col text-[13px] leading-[18px] text-muted-foreground">
+                {subtitle && <span id={subtitleId}>{subtitle}</span>}
+                {note && (
+                  <span id={noteId} className="text-primary">
+                    {note}
+                  </span>
+                )}
               </span>
             )
           )}

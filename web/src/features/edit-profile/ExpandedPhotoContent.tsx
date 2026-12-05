@@ -100,7 +100,8 @@ export function ExpandedPhotoContent({ state, messageCount, events }: Props) {
         <Avatar
           photoUrl={state?.photoUrl}
           displayName={state?.displayName}
-          className="size-50 text-5xl shadow-2xl sm:size-65"
+          // Why: the enlarged initials keep the primary circle, as the other UIs draw them, over the dimmed page.
+          className="size-50 bg-primary text-5xl text-primary-foreground shadow-2xl sm:size-65"
         />
         <div className="flex gap-5">
           {state?.canUseProviderPhoto && (
