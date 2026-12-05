@@ -6,7 +6,7 @@ Continuing to the next chapter automatically was turned on or off.
 
 ## When it fires
 
-Tap on the auto next switch of the expanded player (disabled during the reading of today).
+Tap on the auto next switch of the expanded player, in a single chapter and in the reading of today alike.
 
 ## Trigger source
 

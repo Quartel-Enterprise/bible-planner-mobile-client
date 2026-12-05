@@ -371,7 +371,6 @@ private struct ListeningPlayerList: View {
         Section {
             Toggle(strings.text("auto_next"), isOn: autoNextBinding)
                 .tint(.accentColor)
-                .disabled(state.isAutoNextLocked)
         } footer: {
             Text(autoNextFooter)
         }
@@ -442,9 +441,6 @@ private struct ListeningPlayerList: View {
     }
 
     private var autoNextFooter: String {
-        if state.isAutoNextLocked {
-            return strings.text("auto_next_day")
-        }
         if state.isAutoNextEnabled, let next = state.nextChapter {
             return strings.format("auto_next_on", strings.chapterTitle(next))
         }

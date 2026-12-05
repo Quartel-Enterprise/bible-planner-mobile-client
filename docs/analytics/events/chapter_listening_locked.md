@@ -6,7 +6,7 @@ A free user reached a chapter they have not unlocked for listening.
 
 ## When it fires
 
-The player tries to move to another chapter (end of chapter with auto next or the reading of today, chapter buttons, or the reader opening another chapter) and the chapter is neither Pro nor unlocked today.
+The player tries to move to another chapter (end of chapter with auto next on, chapter buttons, or the reader opening another chapter) and the chapter is neither Pro nor unlocked today.
 
 ## Trigger source
 

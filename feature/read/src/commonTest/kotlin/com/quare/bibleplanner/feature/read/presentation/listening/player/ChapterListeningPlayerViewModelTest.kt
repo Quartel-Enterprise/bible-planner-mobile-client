@@ -96,7 +96,6 @@ internal class ChapterListeningPlayerViewModelTest {
             assertEquals(genesisThree, state.nextChapter)
             assertEquals(1f, state.speed)
             assertTrue(state.isAutoNextEnabled)
-            assertFalse(state.isAutoNextLocked)
             assertEquals(
                 ListeningSleepTimerUiModel(
                     selectedOption = ListeningSleepTimerOption.OFF,
@@ -107,7 +106,7 @@ internal class ChapterListeningPlayerViewModelTest {
         }
 
     @Test
-    fun `GIVEN the reading of today WHEN opening the player THEN keeps auto next on for the day`() =
+    fun `GIVEN the reading of today with auto next turned off WHEN opening the player THEN shows it off`() =
         runTest(testDispatcher) {
             // Given
             val day = ListeningDayModel(
@@ -130,13 +129,13 @@ internal class ChapterListeningPlayerViewModelTest {
                     day = day,
                 ),
             )
+            controller.state.update { state -> state.copy(settings = state.settings.copy(isAutoNextEnabled = false)) }
 
             // When
             val state = viewModel.uiState.value
 
             // Then
-            assertTrue(state.isAutoNextLocked)
-            assertTrue(state.isAutoNextEnabled)
+            assertFalse(state.isAutoNextEnabled)
         }
 
     @Test

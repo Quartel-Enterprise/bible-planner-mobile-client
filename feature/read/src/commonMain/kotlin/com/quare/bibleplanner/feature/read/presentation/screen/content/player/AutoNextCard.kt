@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import bibleplanner.feature.read.generated.resources.Res
 import bibleplanner.feature.read.generated.resources.listening_auto_next
-import bibleplanner.feature.read.generated.resources.listening_auto_next_day
 import bibleplanner.feature.read.generated.resources.listening_auto_next_off
 import bibleplanner.feature.read.generated.resources.listening_auto_next_on
 import com.quare.bibleplanner.feature.read.presentation.listening.player.ChapterListeningPlayerUiEvent
@@ -40,13 +39,10 @@ internal fun AutoNextCard(
                     style = MaterialTheme.typography.titleSmall,
                 )
                 Text(
-                    text = when {
-                        uiState.isAutoNextLocked -> stringResource(Res.string.listening_auto_next_day)
-
-                        uiState.isAutoNextEnabled && nextChapter != null ->
-                            stringResource(Res.string.listening_auto_next_on, chapterTitle(nextChapter))
-
-                        else -> stringResource(Res.string.listening_auto_next_off)
+                    text = if (uiState.isAutoNextEnabled && nextChapter != null) {
+                        stringResource(Res.string.listening_auto_next_on, chapterTitle(nextChapter))
+                    } else {
+                        stringResource(Res.string.listening_auto_next_off)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -54,7 +50,6 @@ internal fun AutoNextCard(
             }
             AppSwitch(
                 checked = uiState.isAutoNextEnabled,
-                enabled = !uiState.isAutoNextLocked,
                 onCheckedChange = { isEnabled -> onEvent(ChapterListeningPlayerUiEvent.OnAutoNextToggle(isEnabled)) },
             )
         }

@@ -4,7 +4,6 @@ import androidx.lifecycle.viewModelScope
 import com.quare.bibleplanner.core.chapterlistening.domain.controller.ChapterListeningController
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ChapterDirectionModel
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ChapterListeningStateModel
-import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningModeModel
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningSleepTimerModel
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningSleepTimerOption
 import com.quare.bibleplanner.core.model.Navigator
@@ -222,8 +221,7 @@ class ChapterListeningPlayerViewModel internal constructor(
             speed = state.settings.speed,
             speedOptions = speedOptions,
             sleepTimer = toSleepTimer(state.sleepTimer),
-            isAutoNextEnabled = state.settings.isAutoNextEnabled || session?.mode == ListeningModeModel.DAY_READING,
-            isAutoNextLocked = session?.mode == ListeningModeModel.DAY_READING,
+            isAutoNextEnabled = state.settings.isAutoNextEnabled,
             isWordHighlightEnabled = state.settings.isWordHighlightEnabled,
         )
     }

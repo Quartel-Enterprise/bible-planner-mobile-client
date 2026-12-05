@@ -22,5 +22,5 @@ The audio reaches the end of the last verse of the chapter (or of the verse rang
 
 ## Notes
 
-- Followed by the next chapter's [chapter_listening_started](chapter_listening_started.md) (`cause=player`) when auto next or the reading of today goes on.
+- Followed by the next chapter's [chapter_listening_started](chapter_listening_started.md) (`cause=player`) when auto next is on.
 - Marking the finished chapter read from the offer that appears arrives as [chapter_read_toggled](chapter_read_toggled.md) with `source=listening_offer`.

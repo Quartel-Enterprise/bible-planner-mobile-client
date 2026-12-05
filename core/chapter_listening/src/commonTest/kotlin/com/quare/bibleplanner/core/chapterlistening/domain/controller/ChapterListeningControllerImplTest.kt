@@ -1471,10 +1471,28 @@ internal class ChapterListeningControllerImplTest {
         }
 
     @Test
-    fun `GIVEN the reading of today WHEN a chapter ends THEN plays the next chapter of the day`() =
+    fun `GIVEN the reading of today with auto next turned off WHEN a chapter ends THEN stops there`() =
         runTest(testDispatcher) {
             // Given
             prepareScenario(isAutoNextEnabled = false)
+            controller.startDayReading(
+                day = createDay(genesisOne, genesisThree),
+                chapter = genesisOne,
+            )
+
+            // When
+            audioPlayer.finish()
+
+            // Then
+            assertEquals(genesisOne, session?.segment?.chapter)
+            assertEquals(ListeningStatusModel.FINISHED, session?.status)
+        }
+
+    @Test
+    fun `GIVEN the reading of today WHEN a chapter ends THEN plays the next chapter of the day`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(isAutoNextEnabled = true)
             controller.startDayReading(
                 day = createDay(genesisOne, genesisThree),
                 chapter = genesisOne,

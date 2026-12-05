@@ -48,7 +48,6 @@
 "sheet_subtitle" = "%1$@ version · %2$ld verses · %3$@";
 "ai_voice" = "Narrated by AI-generated voices";
 "auto_next" = "Continue to the Next Chapter";
-"auto_next_day" = "In today’s reading, the chapters of the day play in sequence";
 "auto_next_on" = "When it ends, moves on to %@";
 "auto_next_off" = "Stops at the end of this chapter";
 "locked_sheet" = "Unlock %@ to keep listening";

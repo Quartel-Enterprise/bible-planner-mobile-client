@@ -3,7 +3,6 @@
     <string name="listening_player_sheet_subtitle">Versão %1$s · %2$d versículos · %3$s</string>
     <string name="listening_player_ai_voice">Narrado por vozes geradas por IA</string>
     <string name="listening_player_auto_next">Continuar no próximo capítulo automaticamente</string>
-    <string name="listening_player_auto_next_day">Na leitura de hoje, os capítulos do dia tocam em sequência</string>
     <string name="listening_player_auto_next_on">Ao terminar, segue para %1$s</string>
     <string name="listening_player_auto_next_off">Para ao fim deste capítulo</string>
     <string name="listening_player_previous_verse">Versículo anterior</string>
