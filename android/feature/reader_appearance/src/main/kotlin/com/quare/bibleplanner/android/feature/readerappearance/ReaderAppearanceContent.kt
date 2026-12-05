@@ -238,7 +238,8 @@ private fun TextSizeCard(
             ) {
                 Text(
                     text = stringResource(R.string.reader_appearance_text_size),
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
                 )
                 Text(
                     text = "${fontSizeSp}sp",
@@ -323,7 +324,8 @@ private fun FontCard(
                 headlineContent = {
                     Text(
                         text = stringResource(R.string.reader_appearance_font),
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
                     )
                 },
                 trailingContent = {
