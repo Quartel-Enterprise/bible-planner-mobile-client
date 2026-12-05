@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "new",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "The reader has a \"More options\" menu at the top: open your annotations, manage Bible versions, and turn vertical reading and the reading ruler on or off without opening the appearance settings.",
+        "pt": "O leitor ganhou o menu \"Mais opções\" no topo: abra suas marcações, gerencie as versões da Bíblia e ligue ou desligue a leitura vertical e a régua de leitura sem abrir os ajustes de aparência.",
+        "es": "El lector tiene un menú \"Más opciones\" arriba: abre tus anotaciones, administra las versiones de la Biblia y activa o desactiva la lectura vertical y la regla de lectura sin abrir los ajustes de apariencia."
+      }
+    }
+  ]
+}

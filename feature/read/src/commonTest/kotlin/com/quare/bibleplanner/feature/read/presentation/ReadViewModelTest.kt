@@ -26,6 +26,7 @@ import com.quare.bibleplanner.core.model.downloadstatus.DownloadStatusModel
 import com.quare.bibleplanner.core.model.font.ReaderFont
 import com.quare.bibleplanner.core.model.plan.PlanDayLocationModel
 import com.quare.bibleplanner.core.model.plan.ReadingPlanType
+import com.quare.bibleplanner.core.model.route.AnnotationsNavRoute
 import com.quare.bibleplanner.core.model.route.BibleVersionSelectorRoute
 import com.quare.bibleplanner.core.model.route.ChapterStudyNavRoute
 import com.quare.bibleplanner.core.model.route.DayReadingCompleteNavRoute
@@ -71,10 +72,12 @@ import com.quare.bibleplanner.feature.read.presentation.model.ReadDataUiModel
 import com.quare.bibleplanner.feature.read.presentation.model.ReadHeaderUiModel
 import com.quare.bibleplanner.feature.read.presentation.model.ReadUiEvent
 import com.quare.bibleplanner.feature.read.presentation.model.ReadUiState
+import com.quare.bibleplanner.feature.read.presentation.model.ReaderMoreOption
 import com.quare.bibleplanner.feature.read.presentation.model.VerseFocusUiModel
 import com.quare.bibleplanner.feature.read.presentation.model.VerseNoteMarkPosition
 import com.quare.bibleplanner.feature.read.presentation.model.VerseNoteMarkUiModel
 import com.quare.bibleplanner.feature.read.presentation.model.VerseUiModel
+import com.quare.bibleplanner.feature.read.presentation.moreoptions.ReadMoreOptionsHandler
 import com.quare.bibleplanner.feature.read.presentation.study.ReadChapterStudyBadgeLoader
 import com.quare.bibleplanner.feature.read.presentation.study.ReadChapterStudyOpener
 import com.quare.bibleplanner.feature.read.presentation.vertical.ReadVerticalChaptersFactory
@@ -138,6 +141,7 @@ internal class ReadViewModelTest {
     private lateinit var trackedEvents: MutableList<String>
     private lateinit var prefetchedDays: MutableList<PlanDayLocationModel>
     private lateinit var focusAidWrites: MutableList<ReaderFocusAid>
+    private lateinit var verticalReadingWrites: MutableList<Boolean>
     private lateinit var trackedEventParams: MutableList<Pair<String, Map<String, Any>>>
     private lateinit var pendingVerseFocusStore: PendingVerseFocusStore
     private lateinit var chapterStudyAccessTargets: MutableList<ChapterStudyTargetModel>
@@ -999,6 +1003,92 @@ internal class ReadViewModelTest {
         )
         assertTrue(trackedEvents.contains("reader_focus_aid_changed"))
     }
+
+    @Test
+    fun `GIVEN an open chapter WHEN opening more options THEN only tracks the menu opening`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            val stateBefore = viewModel.uiState.value
+            val eventsBefore = trackedEventParams.toList()
+
+            // When
+            viewModel.onEvent(ReadUiEvent.OnMoreOptionsClick)
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = eventsBefore + ("reader_more_options_opened" to emptyMap()),
+                actual = trackedEventParams,
+            )
+            assertEquals(
+                expected = stateBefore,
+                actual = viewModel.uiState.value,
+            )
+            assertEquals(
+                expected = emptyList(),
+                actual = commands,
+            )
+            assertEquals(
+                expected = emptyList(),
+                actual = focusAidWrites,
+            )
+            assertEquals(
+                expected = emptyList(),
+                actual = verticalReadingWrites,
+            )
+        }
+
+    @Test
+    fun `GIVEN an open chapter WHEN selecting annotations in more options THEN opens the annotations screen`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+
+            // When
+            viewModel.onEvent(ReadUiEvent.OnMoreOptionSelect(ReaderMoreOption.ANNOTATIONS))
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = listOf<NavigationCommand>(NavigationCommand.Navigate(AnnotationsNavRoute)),
+                actual = commands,
+            )
+            assertEquals(
+                expected = listOf<Map<String, Any>>(mapOf("option" to "annotations")),
+                actual = trackedEventParams
+                    .filter { (name, _) -> name == "reader_more_option_selected" }
+                    .map { (_, params) -> params },
+            )
+        }
+
+    @Test
+    fun `GIVEN vertical reading on WHEN selecting vertical reading in more options THEN turns it off`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(isVerticalReadingEnabled = true)
+
+            // When
+            viewModel.onEvent(ReadUiEvent.OnMoreOptionSelect(ReaderMoreOption.VERTICAL_READING))
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = listOf(false),
+                actual = verticalReadingWrites,
+            )
+            assertEquals(
+                expected = listOf<Map<String, Any>>(
+                    mapOf(
+                        "is_enabled" to false,
+                        "source" to "more_options",
+                    ),
+                ),
+                actual = trackedEventParams
+                    .filter { (name, _) -> name == "reader_vertical_reading_toggled" }
+                    .map { (_, params) -> params },
+            )
+        }
 
     @Test
     fun `GIVEN a paused version download WHEN tapping download THEN resumes it and asks to notify its progress`() =
@@ -2174,6 +2264,7 @@ internal class ReadViewModelTest {
         prefetchedChapterStudyTargets = mutableListOf()
         prefetchedDays = mutableListOf()
         focusAidWrites = mutableListOf()
+        verticalReadingWrites = mutableListOf()
         trackedEventParams = mutableListOf()
         notificationPermissionRequests = 0
         trackedEvents = mutableListOf()
@@ -2282,7 +2373,13 @@ internal class ReadViewModelTest {
                         getSelectedVersionIdFlow = getSelectedVersionIdFlow,
                         requestDownloadNotificationPermission = { notificationPermissionRequests++ },
                         observeReaderSettings = { settings },
-                        setReaderFocusAid = { focusAid -> focusAidWrites += focusAid },
+                        moreOptionsHandler = ReadMoreOptionsHandler(
+                            navigator = navigator,
+                            observeReaderSettings = { settings },
+                            setReaderFocusAid = { focusAid -> focusAidWrites += focusAid },
+                            setReaderVerticalReading = { isEnabled -> verticalReadingWrites += isEnabled },
+                            trackEvent = trackEvent,
+                        ),
                         observeVerseSelection = { selectionStore.selection },
                         toggleVerseSelection = { chapter, verseNumber ->
                             selectionStore.toggle(

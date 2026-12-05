@@ -6,20 +6,22 @@ The reading ruler or the focused-verse dimming was turned on or off. They are mu
 
 ## When it fires
 
-The user flips either switch in the appearance sheet, or dismisses the ruler with the close button on the ruler band itself.
+The user flips either switch in the appearance sheet, chooses Reading ruler in the reader's "More options" menu, or dismisses the ruler with the close button on the ruler band itself.
 
 ## Trigger source
 
 `feature/read/.../presentation/appearance/ReaderAppearanceViewModel.kt` — `ReaderAppearanceUiEvent.OnFocusAidChange`
 
-`feature/read/.../presentation/ReadViewModel.kt` — `ReadUiEvent.OnRulerDismissClick`
+`feature/read/.../presentation/moreoptions/ReadMoreOptionsHandler.kt` — `ReadUiEvent.OnRulerDismissClick`
+
+`feature/read/.../presentation/moreoptions/ReadMoreOptionsHandler.kt` — `ReadUiEvent.OnMoreOptionSelect`
 
 ## Parameters
 
 | Name | Type | Example | Description |
 |---|---|---|---|
 | `focus_aid` | string | `ruler` | `ruler`, `focused_verse` or `none` |
-| `source` | string | `appearance_sheet` | Where the change came from: `appearance_sheet` or `ruler` |
+| `source` | string | `appearance_sheet` | Where the change came from: `appearance_sheet`, `ruler` or `more_options` |
 
 ## Notes
 

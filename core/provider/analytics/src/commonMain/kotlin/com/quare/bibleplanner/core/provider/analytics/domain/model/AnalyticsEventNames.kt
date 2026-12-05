@@ -301,6 +301,8 @@ object AnalyticsEventNames {
     const val READER_VERTICAL_READING_TOGGLED = "reader_vertical_reading_toggled"
     const val READER_NOTE_ICON_TOGGLED = "reader_note_icon_toggled"
     const val READER_SIDE_PANEL_SELECTED = "reader_side_panel_selected"
+    const val READER_MORE_OPTIONS_OPENED = "reader_more_options_opened"
+    const val READER_MORE_OPTION_SELECTED = "reader_more_option_selected"
     const val CHAPTER_LISTENING_STARTED = "chapter_listening_started"
     const val CHAPTER_LISTENING_COMPLETED = "chapter_listening_completed"
     const val CHAPTER_LISTENING_AUDIO_UNAVAILABLE = "chapter_listening_audio_unavailable"

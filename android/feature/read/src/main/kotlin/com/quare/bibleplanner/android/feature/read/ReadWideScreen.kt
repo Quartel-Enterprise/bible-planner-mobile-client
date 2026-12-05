@@ -30,6 +30,7 @@ import com.quare.bibleplanner.core.books.util.verseReferenceLabel
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningStatusModel
 import com.quare.bibleplanner.core.model.book.ChapterLocationModel
 import com.quare.bibleplanner.feature.dayreadingcomplete.presentation.DayReadingCompleteBanner
+import com.quare.bibleplanner.feature.read.domain.model.ReaderSettingsModel
 import com.quare.bibleplanner.feature.read.presentation.listening.model.ListeningEntrySource
 import com.quare.bibleplanner.feature.read.presentation.listening.model.ReadListeningUiEvent
 import com.quare.bibleplanner.feature.read.presentation.listening.model.ReadListeningUiState
@@ -70,6 +71,7 @@ internal fun ReadWideScreen(
                     visibleChapter = listBindings.visibleChapter,
                     isOpeningChapterStudy = state.isOpeningChapterStudy,
                     isChapterStudyBeside = state.isChapterStudyBeside,
+                    settings = state.settings,
                     listening = listening,
                     onEvent = onEvent,
                     onListeningEvent = onListeningEvent,
@@ -202,6 +204,7 @@ private fun ReadWideHeader(
     visibleChapter: ReadChapterUiModel?,
     isOpeningChapterStudy: Boolean,
     isChapterStudyBeside: Boolean,
+    settings: ReaderSettingsModel,
     listening: ReadListeningUiState,
     onEvent: (ReadUiEvent) -> Unit,
     onListeningEvent: (ReadListeningUiEvent) -> Unit,
@@ -284,6 +287,10 @@ private fun ReadWideHeader(
                 onClick = { onEvent(ReadUiEvent.ManageBibleVersions) },
             )
             ReaderAppearanceButton(onClick = { onEvent(ReadUiEvent.OnAppearanceClick) })
+            ReadMoreOptionsButton(
+                settings = settings,
+                onEvent = onEvent,
+            )
         }
     }
 }

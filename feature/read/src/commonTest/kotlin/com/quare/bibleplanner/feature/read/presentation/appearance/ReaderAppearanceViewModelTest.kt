@@ -248,7 +248,12 @@ internal class ReaderAppearanceViewModelTest {
             actual = writes,
         )
         assertEquals(
-            expected = listOf("reader_vertical_reading_toggled" to mapOf<String, Any>("is_enabled" to true)),
+            expected = listOf(
+                "reader_vertical_reading_toggled" to mapOf<String, Any>(
+                    "is_enabled" to true,
+                    "source" to "appearance_sheet",
+                ),
+            ),
             actual = trackedEvents,
         )
     }

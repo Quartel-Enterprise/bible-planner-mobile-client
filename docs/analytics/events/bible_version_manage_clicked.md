@@ -6,17 +6,19 @@ Captures the user opening Bible version management from the Read screen. Shows h
 
 ## When it fires
 
-The user taps the "manage Bible versions" action on the Read screen, opening the Bible version selector.
+The user taps the Bible version chip on the Read screen, or chooses Manage Bible Versions in the reader's "More options" menu, opening the Bible version selector.
 
 ## Trigger source
 
 `feature/read/.../presentation/model/ReadUiEvent.kt` — `ReadUiEvent.ManageBibleVersions`
 
+`feature/read/.../presentation/moreoptions/ReadMoreOptionsHandler.kt` — `ReadUiEvent.OnMoreOptionSelect`
+
 ## Parameters
 
 | Name | Type | Example | Description |
 |---|---|---|---|
-| `source` | string | `read_screen` | Surface the manage action was triggered from |
+| `source` | string | `read_screen` | Surface the manage action was triggered from: `read_screen` (the version chip) or `more_options` (the reader's menu) |
 
 ## Notes
 

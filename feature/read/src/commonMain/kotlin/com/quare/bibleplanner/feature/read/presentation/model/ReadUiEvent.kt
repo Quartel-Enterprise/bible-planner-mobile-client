@@ -142,4 +142,24 @@ sealed interface ReadUiEvent : UiEvent {
     ) : ReadUiEvent {
         override val analytics: EventAnalytics = EventAnalytics.NotTracked
     }
+
+    data object OnMoreOptionsClick : ReadUiEvent {
+        override val analytics: EventAnalytics = EventAnalytics.Track.Automatic(
+            name = AnalyticsEventNames.READER_MORE_OPTIONS_OPENED,
+            params = emptyMap(),
+        )
+    }
+
+    data class OnMoreOptionSelect(
+        val option: ReaderMoreOption,
+    ) : ReadUiEvent {
+        override val analytics: EventAnalytics = EventAnalytics.Track.Manual(
+            setOf(
+                AnalyticsEventNames.READER_MORE_OPTION_SELECTED,
+                AnalyticsEventNames.BIBLE_VERSION_MANAGE_CLICKED,
+                AnalyticsEventNames.READER_VERTICAL_READING_TOGGLED,
+                AnalyticsEventNames.READER_FOCUS_AID_CHANGED,
+            ),
+        )
+    }
 }
