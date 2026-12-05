@@ -37,7 +37,7 @@ export function DeleteProgressContent({ status, isSignedIn, errorCount, events }
         }
   return (
     <AccountAlertDialog
-      icon={<ListX aria-hidden className="size-6 text-destructive" />}
+      icon={<ListX aria-hidden className="size-6 text-muted-foreground" />}
       title={strings.deleteProgress.title}
       description={isSignedIn ? strings.deleteProgress.message : strings.deleteProgress.messageSignedOut}
       progress={progress}

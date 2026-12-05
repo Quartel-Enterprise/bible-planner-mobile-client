@@ -49,7 +49,7 @@ function ProgressContent({ title, progress }: { title: string; progress: Account
   return (
     <div className="flex flex-col items-center gap-4 py-2 text-center">
       {progress.isDone ? (
-        <Check aria-hidden className="size-11 text-destructive" />
+        <Check aria-hidden className="size-11 text-primary" />
       ) : (
         <LoaderCircle aria-hidden className="size-11 animate-spin text-primary" />
       )}
