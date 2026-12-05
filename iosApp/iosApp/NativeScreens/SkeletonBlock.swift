@@ -15,6 +15,30 @@ struct SkeletonBlock: View {
     }
 }
 
+/// A screen while its content loads: its skeleton blocks in a readable column on the grouped background, labelled once
+/// for VoiceOver.
+struct SkeletonPage<Content: View>: View {
+    let label: String
+    let maxWidth: CGFloat
+    let spacing: CGFloat
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: spacing) {
+                content
+            }
+            .padding()
+            .frame(maxWidth: maxWidth)
+            .frame(maxWidth: .infinity)
+        }
+        .scrollDisabled(true)
+        .background(Color(uiColor: .systemGroupedBackground))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+    }
+}
+
 extension View {
     /// The slow pulse of a loading placeholder.
     func skeletonPulse() -> some View {

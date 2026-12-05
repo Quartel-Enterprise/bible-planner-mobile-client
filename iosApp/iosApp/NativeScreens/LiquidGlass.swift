@@ -49,4 +49,52 @@ enum BarSymbol {
             "ellipsis.circle"
         }
     }
+
+    /// The filter menu's symbol in a bar: filled while a filter is on. Its circle is the only filled variant the
+    /// symbol has, so with Liquid Glass it shows only then, and the capsule outlines the plain lines otherwise.
+    static func filter(isActive: Bool) -> String {
+        if isActive {
+            return "line.3.horizontal.decrease.circle.fill"
+        }
+        if #available(iOS 26.0, macOS 26.0, *) {
+            return "line.3.horizontal.decrease"
+        }
+        return "line.3.horizontal.decrease.circle"
+    }
+}
+
+enum GroupedCard {
+    /// The card's fill: the grouped list's own row color on iOS, and the faint fill of a Mac panel, whose list rows
+    /// sit on the window's background with no card to borrow a color from.
+    static var background: Color {
+        #if os(iOS)
+        Color(uiColor: .secondarySystemGroupedBackground)
+        #else
+        Color.primary.opacity(0.05)
+        #endif
+    }
+
+    /// A row's own fill inside the card. Opaque on iOS, where a context menu lifts the row by itself; clear on the
+    /// Mac, where the card's translucent fill would add up.
+    static var rowBackground: Color {
+        #if os(iOS)
+        background
+        #else
+        .clear
+        #endif
+    }
+
+    /// The corner radius of a card drawn by hand beside the system's grouped lists, so both look alike: Liquid Glass
+    /// rounds a list's sections more than the systems before it.
+    static var cornerRadius: CGFloat {
+        #if os(iOS)
+        if #available(iOS 26.0, *) {
+            26
+        } else {
+            10
+        }
+        #else
+        10
+        #endif
+    }
 }

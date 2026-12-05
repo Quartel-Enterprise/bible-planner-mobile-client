@@ -33,7 +33,6 @@ private struct ProfileList: View {
     let strings: ProfileText
     let model: ProfileScreenModel
 
-    @State private var contentWidth: CGFloat = 0
 
     private var isLoggedIn: Bool {
         state.accountStatusModel is AccountStatusModelLoggedIn
@@ -75,12 +74,7 @@ private struct ProfileList: View {
             }
         }
         .groupedList()
-        .contentMargins(.horizontal, max((contentWidth - regularContentMaxWidth) / 2, 0), for: .scrollContent)
-        .onGeometryChange(for: CGFloat.self) { geometry in
-            geometry.size.width
-        } action: { width in
-            contentWidth = width
-        }
+        .readableColumn(maxWidth: regularContentMaxWidth)
     }
 
     private var annotationsSection: some View {

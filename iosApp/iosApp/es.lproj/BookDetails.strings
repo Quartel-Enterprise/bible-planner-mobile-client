@@ -1,6 +1,7 @@
 /* Strings of the SwiftUI book details screen. */
 
 "back" = "Volver";
+"loading" = "Cargando…";
 "favorite" = "Favorito";
 "reading_progress" = "Progreso de Lectura";
 "read_count" = "%1$ld / %2$ld leídos";

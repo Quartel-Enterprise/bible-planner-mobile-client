@@ -42,6 +42,6 @@ final class BooksScreenModel {
 enum BooksScreens {
     static func books() -> any NativeScreen {
         let model = BooksScreenModel()
-        return SwiftUITabScreen(rootView: BooksView(model: model), onDispose: model.clear)
+        return SwiftUITabScreen(rootView: BooksView(model: model), usesLargeTitle: false, onDispose: model.clear)
     }
 }

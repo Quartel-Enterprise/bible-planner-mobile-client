@@ -21,8 +21,6 @@ struct ReadingPlanWeeksSkeleton: View {
 
 /// One placeholder in the place of a list section's card.
 private struct ReadingPlanSkeletonSection: View {
-    private let cornerRadius: CGFloat = 20
-
     let height: CGFloat
     /// What VoiceOver reads for the loading screen, on the one placeholder that speaks for all of them.
     let label: String?
@@ -38,7 +36,7 @@ private struct ReadingPlanSkeletonSection: View {
 
     @ViewBuilder
     private var row: some View {
-        let block = SkeletonBlock(height: height, cornerRadius: cornerRadius)
+        let block = SkeletonBlock(height: height, cornerRadius: GroupedCard.cornerRadius)
         if let label {
             // Around the block, which hides itself from VoiceOver.
             Color.clear
