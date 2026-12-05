@@ -1,5 +1,7 @@
-import { Award, CalendarDays, CircleCheck, Store, type LucideIcon } from 'lucide-react'
+import { Award } from 'lucide-react'
+import type { ReactNode } from 'react'
 
+import { CheckDot } from '@/components/CheckDot'
 import { LoadingState } from '@/components/LoadingState'
 import { RouteDialog } from '@/components/RouteDialog'
 import { Button } from '@/components/ui/button'
@@ -9,28 +11,18 @@ import type { SubscriptionDetailsMessages } from '@/i18n/messages'
 import { formatLocalDateTime } from '@/lib/format'
 import { keyedLookup } from '@/lib/keyed'
 import { useOnce } from '@/lib/useOnce'
-import { cn } from '@/lib/utils'
 import type { SubscriptionDetailsEvents, SubscriptionDetailsState } from './model'
 
 const dateTimeFormat: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' }
 
-function DetailItem({
-  icon: Icon,
-  label,
-  value,
-  iconClassName,
-}: {
-  icon: LucideIcon
-  label: string
-  value: string
-  iconClassName?: string
-}) {
+/** A row of a card: a label over its value, after what the row starts with. */
+function DetailRow({ lead, label, value }: { lead?: ReactNode; label: string; value: string }) {
   return (
-    <div className="flex items-center gap-4 py-2">
-      <Icon aria-hidden className={cn('size-5 shrink-0 text-muted-foreground', iconClassName)} />
+    <div className="flex min-h-[52px] items-center gap-3 px-4 py-2">
+      {lead}
       <div className="flex min-w-0 flex-col">
-        <dt className="font-medium">{label}</dt>
-        <dd className="text-sm text-muted-foreground">{value}</dd>
+        <dt className="text-sm leading-5 font-medium">{label}</dt>
+        <dd className="text-[13px] leading-[18px] text-muted-foreground">{value}</dd>
       </div>
     </div>
   )
@@ -42,27 +34,26 @@ function LoadedDetails({ state, strings }: { state: SubscriptionDetailsState; st
   const expirationDate = formatLocalDateTime(state.expirationDate, locale, dateTimeFormat)
   const store = keyedLookup(strings.stores, state.store, null)
   return (
-    <div className="flex flex-col gap-2">
-      <dl>
-        <DetailItem
-          icon={CircleCheck}
-          iconClassName="text-primary"
+    <div className="flex flex-col gap-4">
+      <dl className="rounded-xl border">
+        <DetailRow
+          lead={<CheckDot />}
           label={strings.active}
           value={keyedLookup(strings.plans, state.planType, strings.plans.unknown)}
         />
       </dl>
-      <h3 className="border-t pt-4 text-sm font-semibold text-primary">{strings.purchaseTitle}</h3>
-      <dl>
-        {purchaseDate && <DetailItem icon={CalendarDays} label={strings.purchaseDate} value={purchaseDate} />}
-        {expirationDate && (
-          <DetailItem
-            icon={CalendarDays}
-            label={state.willRenew ? strings.renews : strings.expires}
-            value={expirationDate}
-          />
-        )}
-        {store && <DetailItem icon={Store} label={strings.origin} value={store} />}
-      </dl>
+      <div className="rounded-xl border">
+        <h3 className="px-4 pt-4 pb-2.5 text-base leading-6 font-semibold">
+          {strings.purchaseTitle}
+        </h3>
+        <dl className="divide-y border-t">
+          {purchaseDate && <DetailRow label={strings.purchaseDate} value={purchaseDate} />}
+          {expirationDate && (
+            <DetailRow label={state.willRenew ? strings.renews : strings.expires} value={expirationDate} />
+          )}
+          {store && <DetailRow label={strings.origin} value={store} />}
+        </dl>
+      </div>
     </div>
   )
 }
@@ -101,13 +92,13 @@ export function SubscriptionDetailsContent({
   return (
     <RouteDialog onDismiss={close}>
       <DialogContent aria-describedby={undefined} className="max-h-[85svh] overflow-y-auto sm:max-w-md">
-        <DialogHeader className="items-center gap-3 text-center">
-          <Award aria-hidden className="size-6 text-primary" />
+        <DialogHeader className="flex-row items-center gap-3 text-left">
+          <Award aria-hidden className="size-[22px] shrink-0 text-primary" />
           <DialogTitle>{strings.title}</DialogTitle>
         </DialogHeader>
         <DetailsBody state={state} />
         <DialogFooter>
-          <Button variant="ghost" className="text-primary hover:text-primary" onClick={close}>
+          <Button variant="outline" onClick={close}>
             {strings.close}
           </Button>
         </DialogFooter>

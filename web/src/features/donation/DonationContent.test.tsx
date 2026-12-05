@@ -149,11 +149,17 @@ describe('DonationContent', () => {
     expect(events.handleOpenGitHubSponsors).toHaveBeenCalledOnce()
   })
 
-  it('dismisses once, from Maybe later, Close or Escape', () => {
+  it('keeps the way out in view while the ways to give scroll', () => {
+    renderContent(aState())
+
+    const wayOut = screen.getByRole('button', { name: 'Maybe later' }).parentElement
+    expect(wayOut?.className.split(' ')).toContain('sticky')
+  })
+
+  it('dismisses once, from Maybe later or Escape', () => {
     const events = renderContent(aState())
 
     fireEvent.click(screen.getByRole('button', { name: 'Maybe later' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
 
     expect(events.handleDismiss).toHaveBeenCalledOnce()

@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "web"
+      ],
+      "text": {
+        "en": "The Pro dialogs (what Pro adds, Pro Unlocked, Subscription Status and the ways to donate) got the new look.",
+        "pt": "Os diálogos do Pro (o que o Pro traz, Pro Desbloqueado, Status da Assinatura e as formas de doar) ganharam o novo visual.",
+        "es": "Los diálogos de Pro (lo que añade Pro, Pro Desbloqueado, Estado de la Suscripción y las formas de donar) estrenan el nuevo diseño."
+      }
+    }
+  ]
+}
