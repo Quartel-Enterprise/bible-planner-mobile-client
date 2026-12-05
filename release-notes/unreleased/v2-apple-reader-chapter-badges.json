@@ -1,0 +1,17 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "ios",
+        "mac"
+      ],
+      "text": {
+        "en": "In vertical reading, each chapter's study card now keeps its own badge (free studies left, PRO or Generated) instead of only the chapter at the top showing one.",
+        "pt": "Na leitura vertical, o cartão de estudo de cada capítulo agora mantém o próprio selo (análises grátis restantes, PRO ou Gerado), em vez de só o capítulo do topo mostrar um.",
+        "es": "En la lectura vertical, la tarjeta de estudio de cada capítulo ahora conserva su propia insignia (análisis gratis restantes, PRO o Generado), en lugar de mostrarla solo el capítulo de arriba."
+      },
+      "betaOnly": true
+    }
+  ]
+}
