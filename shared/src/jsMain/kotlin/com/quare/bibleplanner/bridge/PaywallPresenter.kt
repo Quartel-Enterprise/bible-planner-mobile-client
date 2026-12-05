@@ -80,7 +80,7 @@ class PaywallPresenter(
             when (action) {
                 is PaywallUiAction.ShowError -> onError(action.toJs())
 
-                // Why: the React paywall draws no legal links yet, so it never sends the event that emits this.
+                // Why: React opens its legal links as plain hrefs, so it never sends the event that emits this.
                 is PaywallUiAction.OpenLink -> Unit
             }
         }

@@ -518,7 +518,7 @@ internal class SubscriptionDetailsViewModelTest {
         }
 
     @Test
-    fun `GIVEN the dialog was already dismissed WHEN asking to manage the subscription THEN does not navigate again`() =
+    fun `GIVEN the dialog was already dismissed WHEN asking to manage the subscription THEN opens nothing`() =
         runTest(testDispatcher) {
             // Given
             prepareScenario(getSubscriptionStatusFlow = { flowOf(createProStatus(store = PurchaseStore.PLAY_STORE)) })
@@ -528,6 +528,8 @@ internal class SubscriptionDetailsViewModelTest {
             viewModel.onEvent(SubscriptionDetailsUiEvent.OnManageSubscriptionClick)
 
             // Then
+            assertEquals(emptyList<SubscriptionDetailsUiAction>(), actions)
+            assertEquals(listOf(AnalyticsEventNames.SUBSCRIPTION_DETAILS_DISMISSED), trackedEvents)
             assertEquals(listOf(closeDetails), commands)
         }
 

@@ -101,9 +101,10 @@ class PaywallViewModel internal constructor(
         observeProStatus()
     }
 
+    // Why: Loading is set before the launch so a second retry is refused even where the launch is not immediate.
     private fun loadPlans() {
+        uiState.update { PaywallUiState.Loading }
         viewModelScope.launch {
-            uiState.update { PaywallUiState.Loading }
             val initializationResult = factory.create(storeName)
             storePackages = initializationResult.storePackages
             uiState.update { initializationResult.uiState }

@@ -89,6 +89,8 @@ class SubscriptionDetailsViewModel(
 
     // Why: a subscription can only be changed where it was bought, and only the two app stores have a page to open.
     private fun openManagePage() {
+        // Why: a tap that lands while the closed dialog animates out must not open the store over the profile.
+        if (hasLeft) return
         val store = (uiState.value as? SubscriptionDetailsUiState.Loaded)?.store
         val url = when (store) {
             PurchaseStore.PLAY_STORE -> PLAY_SUBSCRIPTIONS_URL
