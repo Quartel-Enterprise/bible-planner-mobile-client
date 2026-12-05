@@ -15,8 +15,8 @@ import { relativeDateText, tabTitle } from './format'
 import type { ReleaseNote, ReleaseNotesEvents, ReleaseNotesState } from './model'
 
 /*
- * Why: the tags are neutral, the latest one on the secondary surface and the upcoming one outlined, so the screen
- * keeps no accent of its own.
+ * Why: the tags are neutral, the latest one on the secondary surface and the upcoming one outlined, so no tag
+ * competes with the versions; the only primary left on the screen is the small bullet before each change.
  */
 function NoteTag({ type }: { type: string }) {
   const { releaseNotes: strings } = useMessages()
