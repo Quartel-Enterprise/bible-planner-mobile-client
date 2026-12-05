@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { ScreenIdContext, ScreenLabels, ScreenLabelsContext } from '@/navigation/screenPath'
 import { aHero } from '@/features/study/testData'
 import { ChapterStudyContent } from './ChapterStudyContent'
 import type { ChapterStudyState } from './model'
@@ -17,14 +18,43 @@ function renderContent(state: ChapterStudyState, events = fakeChapterStudyEvents
 }
 
 describe('ChapterStudyContent', () => {
-  it('names the study and its chapter in the header, and goes back once', () => {
-    const { onBack } = renderContent(aChapterStudyState({ content: 'loading', study: null }))
+  it('names the study and its chapter in the heading while it loads', () => {
+    renderContent(aChapterStudyState({ content: 'loading', study: null }))
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('AI study')
     expect(screen.getByText('John 3')).toBeTruthy()
     expect(screen.getByRole('status').textContent).toBe('Loading')
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(screen.queryByRole('button', { name: 'Chat' })).toBeNull()
+  })
+
+  it("shows the study's shapes under its title until the first state", () => {
+    render(<ChapterStudyContent state={null} bookNames={bookNames} events={null} onBack={vi.fn()} />)
+
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('AI study')
+    expect(screen.getByRole('status').textContent).toBe('Loading')
+    expect(screen.queryByRole('button', { name: 'Chat' })).toBeNull()
+  })
+
+  it('goes back once, however many times the app asks', () => {
+    const labels = new ScreenLabels()
+    const onBack = vi.fn<() => void>()
+    render(
+      <ScreenLabelsContext value={labels}>
+        <ScreenIdContext value="study">
+          <ChapterStudyContent
+            state={aChapterStudyState()}
+            bookNames={bookNames}
+            events={fakeChapterStudyEvents()}
+            onBack={onBack}
+          />
+        </ScreenIdContext>
+      </ScreenLabelsContext>,
+    )
+
+    labels.back('study')?.()
+    labels.back('study')?.()
+
+    expect(labels.snapshot().get('study')).toBe('AI study')
     expect(onBack).toHaveBeenCalledOnce()
   })
 

@@ -1,6 +1,5 @@
 import { DayStudyPresenter, type JsDayStudyRoute, type JsDayStudyState, type JsStudyMessage } from 'bibleplanner-shared'
 
-import { LoadingState } from '@/components/LoadingState'
 import { Snackbar } from '@/components/Snackbar'
 import { useAction, usePresenter, useWatch } from '@/bridge/usePresenter'
 import { studyMessageText } from '@/features/study/format'
@@ -25,11 +24,9 @@ export function DayStudyScreen({ route, onBack }: { route: JsDayStudyRoute; onBa
       if (text !== null) showMessage(text)
     },
   )
-  // Why: until the presenter's first state there is nothing to draw, nor anything to send events to.
-  if (!presenter || !state) return <LoadingState />
   return (
     <>
-      <DayStudyContent state={state} events={presenter} onBack={onBack} />
+      <DayStudyContent state={presenter && state ? state : null} events={presenter} onBack={onBack} />
       <Snackbar message={message} dismissLabel={strings.ok} onDismiss={dismissMessage} />
     </>
   )

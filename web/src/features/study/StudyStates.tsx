@@ -5,12 +5,13 @@ import { Button } from '@/components/ui/button'
 import { useMessages } from '@/i18n/I18nProvider'
 import type { StudyHints } from '@/i18n/messages'
 import { cn } from '@/lib/utils'
-import { heroBadgeText, heroButtonLabel, heroSubtitle, isAccentBadge } from './format'
+import { heroBadgeText, heroButtonLabel, heroSubtitle } from './format'
 import type { StudyHero } from './model'
+import { StudyBadge } from './StudyBadge'
 
 function StudyIcon({ icon: Icon, className }: { icon: LucideIcon; className?: string }) {
   return (
-    <div className="flex size-18 items-center justify-center rounded-3xl bg-primary/12 text-primary">
+    <div className="flex size-18 items-center justify-center rounded-2xl bg-primary/12 text-primary">
       <Icon aria-hidden className={cn('size-9', className)} />
     </div>
   )
@@ -33,16 +34,8 @@ function HeroBadge({ hero }: { hero: StudyHero }) {
   }
   const text = heroBadgeText(hero, strings)
   if (text === null) return null
-  return (
-    <span
-      className={cn(
-        'rounded-md px-2 py-0.5 text-xs font-bold',
-        isAccentBadge(hero) ? 'bg-primary text-primary-foreground' : 'bg-primary/12 text-primary',
-      )}
-    >
-      {text}
-    </span>
-  )
+  // Why: every badge is the neutral pill, so the hero's button stays its only accent.
+  return <StudyBadge>{text}</StudyBadge>
 }
 
 /**
@@ -64,11 +57,11 @@ export function StudyHeroState({
   return (
     <StudyState icon={<StudyIcon icon={hero.isLocked ? Lock : Sparkles} />}>
       <div className="mt-2 flex items-center gap-2">
-        <h2 className="text-xl font-semibold">{title}</h2>
+        <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
         <HeroBadge hero={hero} />
       </div>
       <p className="text-sm text-muted-foreground">{heroSubtitle(hero, hints, strings)}</p>
-      <Button size="lg" className="mt-3 rounded-2xl" disabled={hero.isStarting} aria-busy={hero.isStarting} onClick={onClick}>
+      <Button size="lg" className="mt-3" disabled={hero.isStarting} aria-busy={hero.isStarting} onClick={onClick}>
         {hero.isStarting ? (
           <LoaderCircle aria-hidden className="animate-spin" />
         ) : hero.isLocked ? (
@@ -145,7 +138,7 @@ export function StudyErrorState({ isOffline, onRetry }: { isOffline: boolean; on
     <StudyState icon={<StudyIcon icon={CloudOff} />}>
       <h2 className="mt-2 text-xl font-semibold">{strings.errorTitle}</h2>
       <p className="text-sm text-muted-foreground">{isOffline ? strings.errorOffline : strings.errorGeneric}</p>
-      <Button size="lg" className="mt-3 rounded-2xl" onClick={onRetry}>
+      <Button size="lg" className="mt-3" onClick={onRetry}>
         <RefreshCw aria-hidden />
         {strings.retry}
       </Button>

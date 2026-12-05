@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "web"
+      ],
+      "text": {
+        "en": "The daily study and the chapter study now open inside the app, with the navigation beside them and the new look.",
+        "pt": "O estudo do dia e o estudo do capítulo agora abrem dentro do app, com a navegação ao lado e o novo visual.",
+        "es": "El estudio del día y el estudio del capítulo ahora se abren dentro de la app, con la navegación al lado y el nuevo diseño."
+      }
+    }
+  ]
+}

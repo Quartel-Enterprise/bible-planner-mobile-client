@@ -92,7 +92,11 @@ export function useScreenLabel(label: string | null, onBack?: () => void) {
       labels.setBack(id, null)
     }
   }, [labels, id, hasBack])
-  useEffect(() => {
+  /*
+   * Why: a layout effect too, so a screen that draws its name from another place in its tree (a study, once its first
+   * state arrives) forgets the old one before the new one names it, not after, as a passive cleanup would.
+   */
+  useLayoutEffect(() => {
     if (!labels || id === null) return
     return () => {
       labels.set(id, null)
@@ -141,7 +145,7 @@ export function useScreenParents(): readonly ScreenParent[] {
 
 /**
  * A way back to the entry right under this screen when that entry has no name for a breadcrumb (a screen outside the
- * frame, such as a study, or a dialog), so a framed screen opened from it still has a way back of its own. Null when
+ * frame, such as the chat, or a dialog), so a framed screen opened from it still has a way back of its own. Null when
  * the breadcrumb already leads there, and outside the app.
  */
 export function useUnnamedParentBack(): (() => void) | null {

@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { ScreenIdContext, ScreenLabels, ScreenLabelsContext } from '@/navigation/screenPath'
 import { aHero } from '@/features/study/testData'
 import { DayStudyContent } from './DayStudyContent'
 import type { DayStudy, DayStudyEvents, DayStudyState } from './model'
@@ -53,6 +54,31 @@ describe('DayStudyContent', () => {
     expect(screen.getByRole('status').textContent).toBe('Loading')
   })
 
+  it("shows the study's shapes under its title until the first state", () => {
+    render(<DayStudyContent state={null} events={null} onBack={vi.fn()} />)
+
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Daily study')
+    expect(screen.getByRole('status').textContent).toBe('Loading')
+  })
+
+  it('goes back once, however many times the app asks', () => {
+    const labels = new ScreenLabels()
+    const onBack = vi.fn<() => void>()
+    render(
+      <ScreenLabelsContext value={labels}>
+        <ScreenIdContext value="study">
+          <DayStudyContent state={aState()} events={fakeEvents()} onBack={onBack} />
+        </ScreenIdContext>
+      </ScreenLabelsContext>,
+    )
+
+    labels.back('study')?.()
+    labels.back('study')?.()
+
+    expect(labels.snapshot().get('study')).toBe('Daily study')
+    expect(onBack).toHaveBeenCalledOnce()
+  })
+
   it('generates from the hero', () => {
     const { events } = renderContent(aState({ content: 'hero', hero: aHero(), study: null }))
 
@@ -85,7 +111,7 @@ describe('DayStudyContent', () => {
   it("shows the day's phases while generating", () => {
     renderContent(aState({ content: 'generating', currentPhaseIndex: 4, study: null }))
 
-    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+    expect(within(screen.getByRole('main')).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
       "Reading today's passages",
       'Summarizing each chapter',
       'Gathering the historical context',
