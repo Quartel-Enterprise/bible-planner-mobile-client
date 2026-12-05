@@ -30,7 +30,7 @@ internal fun LazyListScope.chapterContent(
     header: ReadHeaderUiModel,
     settings: ReaderSettingsModel,
     isChapterStudyBeside: Boolean,
-    studyBadge: ReadChapterStudyBadgeUiModel?,
+    studyBadges: List<ReadChapterStudyBadgeUiModel>,
     isListenShortcutShown: Boolean,
     focusedVerseNumber: Int?,
     verseFlash: VerseFlash,
@@ -118,8 +118,8 @@ internal fun LazyListScope.chapterContent(
             )
             ChapterStudyEntryCard(
                 chapterLabel = chapterLabel.takeIf { settings.isVerticalReadingEnabled },
-                badge = studyBadge
-                    ?.takeIf { badge ->
+                badge = studyBadges
+                    .firstOrNull { badge ->
                         badge.chapter.bookId == chapter.chapter.bookId &&
                             badge.chapter.chapterNumber == chapter.chapter.chapterNumber
                     }?.badge,

@@ -14,4 +14,6 @@ data class ReadUiState(
     val isOpeningChapterStudy: Boolean,
     val isChapterStudyBeside: Boolean,
     val chapterStudyBadge: ReadChapterStudyBadgeUiModel?,
+    // Why: one per chapter on screen whose badge is known, so in vertical reading each study entry keeps its own.
+    val chapterStudyBadges: List<ReadChapterStudyBadgeUiModel>,
 )

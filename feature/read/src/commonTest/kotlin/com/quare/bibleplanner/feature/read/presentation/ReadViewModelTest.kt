@@ -156,6 +156,18 @@ internal class ReadViewModelTest {
         ),
     )
     private var notificationPermissionRequests = 0
+    private val nextGenesisChapter = GetNextChapter { _, chapterNumber, _ ->
+        ReadNavigationSuggestionModel(
+            bookId = BookId.GEN,
+            chapterNumber = chapterNumber + 1,
+        )
+    }
+    private val previousGenesisChapter = GetPreviousChapter { _, chapterNumber, _ ->
+        ReadNavigationSuggestionModel(
+            bookId = BookId.GEN,
+            chapterNumber = chapterNumber - 1,
+        )
+    }
 
     @BeforeTest
     fun setUp() {
@@ -1318,6 +1330,533 @@ internal class ReadViewModelTest {
             // Then
             assertTrue(prefetchedChapterStudyTargets.isEmpty())
         }
+
+    @Test
+    fun `GIVEN paged reading and a known badge WHEN the chapter comes into view THEN lists its badge`() =
+        runTest(testDispatcher) {
+            // Given
+            chapterStudyBadges.value = mapOf(genesisTarget(3) to ChapterStudyBadgeModel.Free(remaining = 3))
+            prepareScenario()
+
+            // When
+            showGenesisChapter(3)
+
+            // Then
+            assertEquals(
+                expected = listOf(
+                    genesisBadge(
+                        chapterNumber = 3,
+                        badge = ChapterStudyBadgeModel.Free(remaining = 3),
+                    ),
+                ),
+                actual = shownStudyBadges(),
+            )
+        }
+
+    @Test
+    fun `GIVEN paged reading and no known badge WHEN the chapter comes into view THEN lists no badge`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+
+            // When
+            showGenesisChapter(3)
+
+            // Then
+            assertTrue(
+                viewModel.uiState.value.chapterStudyBadges
+                    .isEmpty(),
+            )
+        }
+
+    @Test
+    fun `GIVEN vertical reading with known badges WHEN chapters load below and above THEN lists a badge for each`() =
+        runTest(testDispatcher) {
+            // Given
+            chapterStudyBadges.value = mapOf(
+                genesisTarget(2) to ChapterStudyBadgeModel.Generated,
+                genesisTarget(3) to ChapterStudyBadgeModel.Free(remaining = 2),
+                genesisTarget(4) to ChapterStudyBadgeModel.Pro,
+            )
+            prepareScenario(
+                isVerticalReadingEnabled = true,
+                getNextChapter = nextGenesisChapter,
+                getPreviousChapter = previousGenesisChapter,
+            )
+            showGenesisChapter(3)
+
+            // When
+            viewModel.onEvent(ReadUiEvent.OnReachedEnd)
+            viewModel.onEvent(ReadUiEvent.OnReachedStart)
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = listOf(
+                    genesisBadge(
+                        chapterNumber = 2,
+                        badge = ChapterStudyBadgeModel.Generated,
+                    ),
+                    genesisBadge(
+                        chapterNumber = 3,
+                        badge = ChapterStudyBadgeModel.Free(remaining = 2),
+                    ),
+                    genesisBadge(
+                        chapterNumber = 4,
+                        badge = ChapterStudyBadgeModel.Pro,
+                    ),
+                ),
+                actual = shownStudyBadges(),
+            )
+        }
+
+    @Test
+    fun `GIVEN vertical reading WHEN a chapter with no known badge loads below THEN leaves it out of the list`() =
+        runTest(testDispatcher) {
+            // Given
+            chapterStudyBadges.value = mapOf(genesisTarget(3) to ChapterStudyBadgeModel.Free(remaining = 2))
+            prepareScenario(
+                isVerticalReadingEnabled = true,
+                getNextChapter = nextGenesisChapter,
+                getPreviousChapter = previousGenesisChapter,
+            )
+            showGenesisChapter(3)
+
+            // When
+            viewModel.onEvent(ReadUiEvent.OnReachedEnd)
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = listOf(
+                    genesisBadge(
+                        chapterNumber = 3,
+                        badge = ChapterStudyBadgeModel.Free(remaining = 2),
+                    ),
+                ),
+                actual = shownStudyBadges(),
+            )
+        }
+
+    @Test
+    fun `GIVEN vertical reading and only the chapter below with a known badge WHEN it loads THEN lists that badge`() =
+        runTest(testDispatcher) {
+            // Given
+            chapterStudyBadges.value = mapOf(genesisTarget(4) to ChapterStudyBadgeModel.Pro)
+            prepareScenario(
+                isVerticalReadingEnabled = true,
+                getNextChapter = nextGenesisChapter,
+                getPreviousChapter = previousGenesisChapter,
+            )
+            showGenesisChapter(3)
+
+            // When
+            viewModel.onEvent(ReadUiEvent.OnReachedEnd)
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = listOf(
+                    genesisBadge(
+                        chapterNumber = 4,
+                        badge = ChapterStudyBadgeModel.Pro,
+                    ),
+                ),
+                actual = shownStudyBadges(),
+            )
+        }
+
+    @Test
+    fun `GIVEN a listed badge with 2 free studies WHEN one is spent THEN lists the badge with 1 free study`() =
+        runTest(testDispatcher) {
+            // Given
+            chapterStudyBadges.value = mapOf(genesisTarget(3) to ChapterStudyBadgeModel.Free(remaining = 2))
+            prepareScenario()
+            showGenesisChapter(3)
+
+            // When
+            chapterStudyBadges.value = mapOf(genesisTarget(3) to ChapterStudyBadgeModel.Free(remaining = 1))
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = listOf(
+                    genesisBadge(
+                        chapterNumber = 3,
+                        badge = ChapterStudyBadgeModel.Free(remaining = 1),
+                    ),
+                ),
+                actual = shownStudyBadges(),
+            )
+        }
+
+    @Test
+    fun `GIVEN a listed badge of a chapter out of view WHEN its study is generated THEN lists it as generated`() =
+        runTest(testDispatcher) {
+            // Given
+            chapterStudyBadges.value = mapOf(
+                genesisTarget(3) to ChapterStudyBadgeModel.Free(remaining = 2),
+                genesisTarget(4) to ChapterStudyBadgeModel.Free(remaining = 2),
+            )
+            prepareScenario(
+                isVerticalReadingEnabled = true,
+                getNextChapter = nextGenesisChapter,
+                getPreviousChapter = previousGenesisChapter,
+            )
+            showGenesisChapter(3)
+            viewModel.onEvent(ReadUiEvent.OnReachedEnd)
+            runCurrent()
+
+            // When
+            chapterStudyBadges.value = mapOf(
+                genesisTarget(3) to ChapterStudyBadgeModel.Free(remaining = 1),
+                genesisTarget(4) to ChapterStudyBadgeModel.Generated,
+            )
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = listOf(
+                    genesisBadge(
+                        chapterNumber = 3,
+                        badge = ChapterStudyBadgeModel.Free(remaining = 1),
+                    ),
+                    genesisBadge(
+                        chapterNumber = 4,
+                        badge = ChapterStudyBadgeModel.Generated,
+                    ),
+                ),
+                actual = shownStudyBadges(),
+            )
+        }
+
+    @Test
+    fun `GIVEN a listed badge of a chapter out of view WHEN it has nothing to tell anymore THEN drops it`() =
+        runTest(testDispatcher) {
+            // Given
+            chapterStudyBadges.value = mapOf(
+                genesisTarget(3) to ChapterStudyBadgeModel.Free(remaining = 2),
+                genesisTarget(4) to ChapterStudyBadgeModel.Free(remaining = 2),
+            )
+            prepareScenario(
+                isVerticalReadingEnabled = true,
+                getNextChapter = nextGenesisChapter,
+                getPreviousChapter = previousGenesisChapter,
+            )
+            showGenesisChapter(3)
+            viewModel.onEvent(ReadUiEvent.OnReachedEnd)
+            runCurrent()
+
+            // When
+            chapterStudyBadges.value = mapOf(genesisTarget(3) to ChapterStudyBadgeModel.Free(remaining = 2))
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = listOf(
+                    genesisBadge(
+                        chapterNumber = 3,
+                        badge = ChapterStudyBadgeModel.Free(remaining = 2),
+                    ),
+                ),
+                actual = shownStudyBadges(),
+            )
+        }
+
+    @Test
+    fun `GIVEN vertical reading with a chapter loaded below WHEN one more is appended THEN its badge joins the list`() =
+        runTest(testDispatcher) {
+            // Given
+            chapterStudyBadges.value = mapOf(
+                genesisTarget(3) to ChapterStudyBadgeModel.Pro,
+                genesisTarget(4) to ChapterStudyBadgeModel.Pro,
+                genesisTarget(5) to ChapterStudyBadgeModel.Generated,
+            )
+            prepareScenario(
+                isVerticalReadingEnabled = true,
+                getNextChapter = nextGenesisChapter,
+                getPreviousChapter = previousGenesisChapter,
+            )
+            showGenesisChapter(3)
+            viewModel.onEvent(ReadUiEvent.OnReachedEnd)
+            runCurrent()
+
+            // When
+            viewModel.onEvent(ReadUiEvent.OnReachedEnd)
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = listOf(
+                    genesisBadge(
+                        chapterNumber = 3,
+                        badge = ChapterStudyBadgeModel.Pro,
+                    ),
+                    genesisBadge(
+                        chapterNumber = 4,
+                        badge = ChapterStudyBadgeModel.Pro,
+                    ),
+                    genesisBadge(
+                        chapterNumber = 5,
+                        badge = ChapterStudyBadgeModel.Generated,
+                    ),
+                ),
+                actual = shownStudyBadges(),
+            )
+        }
+
+    @Test
+    fun `GIVEN vertical reading WHEN a third chapter loads below THEN it is too far away for a badge`() =
+        runTest(testDispatcher) {
+            // Given
+            chapterStudyBadges.value = (3..6).associate { chapterNumber ->
+                genesisTarget(chapterNumber) to ChapterStudyBadgeModel.Pro
+            }
+            prepareScenario(
+                isVerticalReadingEnabled = true,
+                getNextChapter = nextGenesisChapter,
+                getPreviousChapter = previousGenesisChapter,
+            )
+            showGenesisChapter(3)
+
+            // When
+            repeat(3) {
+                viewModel.onEvent(ReadUiEvent.OnReachedEnd)
+                runCurrent()
+            }
+
+            // Then
+            assertEquals(
+                expected = (3..5).map { chapterNumber ->
+                    genesisBadge(
+                        chapterNumber = chapterNumber,
+                        badge = ChapterStudyBadgeModel.Pro,
+                    )
+                },
+                actual = shownStudyBadges(),
+            )
+        }
+
+    @Test
+    fun `GIVEN vertical reading WHEN the reader scrolls to the chapter below THEN keeps the badge of every chapter`() =
+        runTest(testDispatcher) {
+            // Given
+            chapterStudyBadges.value = mapOf(
+                genesisTarget(3) to ChapterStudyBadgeModel.Free(remaining = 2),
+                genesisTarget(4) to ChapterStudyBadgeModel.Generated,
+            )
+            prepareScenario(
+                isVerticalReadingEnabled = true,
+                getNextChapter = nextGenesisChapter,
+                getPreviousChapter = previousGenesisChapter,
+            )
+            showGenesisChapter(3)
+            viewModel.onEvent(ReadUiEvent.OnReachedEnd)
+            runCurrent()
+
+            // When
+            showGenesisChapter(4)
+
+            // Then
+            assertEquals(
+                expected = listOf(
+                    genesisBadge(
+                        chapterNumber = 3,
+                        badge = ChapterStudyBadgeModel.Free(remaining = 2),
+                    ),
+                    genesisBadge(
+                        chapterNumber = 4,
+                        badge = ChapterStudyBadgeModel.Generated,
+                    ),
+                ),
+                actual = shownStudyBadges(),
+            )
+        }
+
+    @Test
+    fun `GIVEN two chapters loaded above WHEN a chapter loads below THEN lists the badge of the chapter below too`() =
+        runTest(testDispatcher) {
+            // Given
+            chapterStudyBadges.value = (1..4).associate { chapterNumber ->
+                genesisTarget(chapterNumber) to ChapterStudyBadgeModel.Pro
+            }
+            prepareScenario(
+                isVerticalReadingEnabled = true,
+                getNextChapter = nextGenesisChapter,
+                getPreviousChapter = previousGenesisChapter,
+            )
+            showGenesisChapter(3)
+            repeat(2) {
+                viewModel.onEvent(ReadUiEvent.OnReachedStart)
+                runCurrent()
+            }
+
+            // When
+            viewModel.onEvent(ReadUiEvent.OnReachedEnd)
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = (1..4).map { chapterNumber ->
+                    genesisBadge(
+                        chapterNumber = chapterNumber,
+                        badge = ChapterStudyBadgeModel.Pro,
+                    )
+                },
+                actual = shownStudyBadges(),
+            )
+        }
+
+    @Test
+    fun `GIVEN listed study badges WHEN the study moves beside the reader THEN lists no badge`() =
+        runTest(testDispatcher) {
+            // Given
+            chapterStudyBadges.value = mapOf(
+                genesisTarget(3) to ChapterStudyBadgeModel.Free(remaining = 2),
+                genesisTarget(4) to ChapterStudyBadgeModel.Pro,
+            )
+            prepareScenario(
+                isVerticalReadingEnabled = true,
+                getNextChapter = nextGenesisChapter,
+                getPreviousChapter = previousGenesisChapter,
+            )
+            showGenesisChapter(3)
+            viewModel.onEvent(ReadUiEvent.OnReachedEnd)
+            runCurrent()
+
+            // When
+            viewModel.onEvent(ReadUiEvent.OnWidthClassChanged(isWide = true))
+            runCurrent()
+
+            // Then
+            assertTrue(
+                viewModel.uiState.value.chapterStudyBadges
+                    .isEmpty(),
+            )
+        }
+
+    @Test
+    fun `GIVEN the study beside the reader WHEN the window is narrow again THEN lists the badges again`() =
+        runTest(testDispatcher) {
+            // Given
+            chapterStudyBadges.value = mapOf(
+                genesisTarget(3) to ChapterStudyBadgeModel.Free(remaining = 2),
+                genesisTarget(4) to ChapterStudyBadgeModel.Pro,
+            )
+            prepareScenario(
+                isVerticalReadingEnabled = true,
+                getNextChapter = nextGenesisChapter,
+                getPreviousChapter = previousGenesisChapter,
+            )
+            showGenesisChapter(3)
+            viewModel.onEvent(ReadUiEvent.OnReachedEnd)
+            viewModel.onEvent(ReadUiEvent.OnWidthClassChanged(isWide = true))
+            runCurrent()
+
+            // When
+            viewModel.onEvent(ReadUiEvent.OnWidthClassChanged(isWide = false))
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = listOf(
+                    genesisBadge(
+                        chapterNumber = 3,
+                        badge = ChapterStudyBadgeModel.Free(remaining = 2),
+                    ),
+                    genesisBadge(
+                        chapterNumber = 4,
+                        badge = ChapterStudyBadgeModel.Pro,
+                    ),
+                ),
+                actual = shownStudyBadges(),
+            )
+        }
+
+    @Test
+    fun `GIVEN a chapter in view WHEN chapters load below and above THEN prefetches only the status of that one`() =
+        runTest(testDispatcher) {
+            // Given
+            chapterStudyBadges.value = mapOf(
+                genesisTarget(2) to ChapterStudyBadgeModel.Free(remaining = 2),
+                genesisTarget(3) to ChapterStudyBadgeModel.Free(remaining = 2),
+            )
+            prepareScenario(
+                isVerticalReadingEnabled = true,
+                getNextChapter = nextGenesisChapter,
+                getPreviousChapter = previousGenesisChapter,
+            )
+            showGenesisChapter(3)
+
+            // When
+            viewModel.onEvent(ReadUiEvent.OnReachedEnd)
+            viewModel.onEvent(ReadUiEvent.OnReachedStart)
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = listOf(genesisTarget(3)),
+                actual = prefetchedChapterStudyTargets,
+            )
+        }
+
+    @Test
+    fun `GIVEN a listed badge of a chapter out of view WHEN it has nothing to tell THEN prefetches nothing for it`() =
+        runTest(testDispatcher) {
+            // Given
+            chapterStudyBadges.value = mapOf(
+                genesisTarget(3) to ChapterStudyBadgeModel.Free(remaining = 2),
+                genesisTarget(4) to ChapterStudyBadgeModel.Free(remaining = 2),
+            )
+            prepareScenario(
+                isVerticalReadingEnabled = true,
+                getNextChapter = nextGenesisChapter,
+                getPreviousChapter = previousGenesisChapter,
+            )
+            showGenesisChapter(3)
+            viewModel.onEvent(ReadUiEvent.OnReachedEnd)
+            runCurrent()
+
+            // When
+            chapterStudyBadges.value = mapOf(genesisTarget(3) to ChapterStudyBadgeModel.Free(remaining = 2))
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = listOf(genesisTarget(3)),
+                actual = prefetchedChapterStudyTargets,
+            )
+        }
+
+    private fun TestScope.showGenesisChapter(chapterNumber: Int) {
+        viewModel.onEvent(
+            ReadUiEvent.OnVisibleChapterChanged(
+                bookId = BookId.GEN,
+                chapterNumber = chapterNumber,
+            ),
+        )
+        runCurrent()
+    }
+
+    // The order of the list is not part of what the reader promises: each card looks its own chapter up.
+    private fun shownStudyBadges(): List<ReadChapterStudyBadgeUiModel> = viewModel.uiState.value.chapterStudyBadges
+        .sortedBy { it.chapter.chapterNumber }
+
+    private fun genesisTarget(chapterNumber: Int): ChapterStudyTargetModel = ChapterStudyTargetModel(
+        bookId = BookId.GEN,
+        chapterNumber = chapterNumber,
+    )
+
+    private fun genesisBadge(
+        chapterNumber: Int,
+        badge: ChapterStudyBadgeModel,
+    ): ReadChapterStudyBadgeUiModel = ReadChapterStudyBadgeUiModel(
+        chapter = ChapterLocationModel(
+            bookId = BookId.GEN,
+            chapterNumber = chapterNumber,
+        ),
+        badge = badge,
+    )
 
     @Test
     fun `GIVEN an open chapter study WHEN clicking the study entry THEN opens the study of that chapter`() =
