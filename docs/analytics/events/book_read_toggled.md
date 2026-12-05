@@ -21,8 +21,9 @@ User taps the mark-all-chapters toggle on the book details screen.
 
 ## Notes
 
-- `is_read` is the inverse of `areAllChaptersRead` in `BookDetailsUiState.Success` at the time of the tap.
-- On Android, clearing a fully read book asks for confirmation first, so `is_read=false` fires on the confirm tap and a
-  cancelled confirmation fires nothing.
+- `is_read` is the inverse of `areAllChaptersRead` in `BookDetailsUiState.Success` at the time of the tap. Clearing a
+  fully read book asks for confirmation first, so there it is read when the user confirms.
+- On Android, iOS, iPadOS and macOS, `is_read=false` fires only on the confirm tap: the screen shows the confirmation
+  by itself, and a cancelled one fires nothing. The web asks too and sends no analytics.
 - Do not fire one [chapter_read_toggled](chapter_read_toggled.md) per chapter for this bulk action.
 - When `is_read=true` this always completes the book, so [book_completed](book_completed.md) fires with `source=toggle_all`.

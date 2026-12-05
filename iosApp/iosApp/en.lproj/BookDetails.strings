@@ -13,3 +13,6 @@
 "mark_all_as_unread" = "Mark All as Unread";
 "chapter_read" = "Read";
 "chapter_unread" = "Unread";
+"unmark_all_title" = "Mark all as unread?";
+"unmark_all_confirm" = "Unmark";
+"cancel" = "Cancel";

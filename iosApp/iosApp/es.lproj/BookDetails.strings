@@ -13,3 +13,6 @@
 "mark_all_as_unread" = "Marcar Todos como No Leídos";
 "chapter_read" = "Leído";
 "chapter_unread" = "No leído";
+"unmark_all_title" = "¿Marcar todos como no leídos?";
+"unmark_all_confirm" = "Desmarcar";
+"cancel" = "Cancelar";

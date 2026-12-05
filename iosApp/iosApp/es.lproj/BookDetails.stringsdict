@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>unmark_all_message</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>El capítulo de %2$@ vuelve a quedar como no leído.</string>
+			<key>other</key>
+			<string>Los %1$ld capítulos de %2$@ vuelven a quedar como no leídos.</string>
+		</dict>
+	</dict>
+	<key>unmark_all_message_unnamed</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>El capítulo vuelve a quedar como no leído.</string>
+			<key>other</key>
+			<string>Los %ld capítulos vuelven a quedar como no leídos.</string>
+		</dict>
+	</dict>
+</dict>
+</plist>
