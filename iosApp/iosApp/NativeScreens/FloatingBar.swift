@@ -50,3 +50,12 @@ extension View {
         .overlay(shape.strokeBorder(Color(uiColor: .separator).opacity(0.5), lineWidth: 0.5))
     }
 }
+
+extension View {
+    /// The hairline a chip is outlined with, in any shape, which is also the shape that takes its taps: a row of
+    /// chips never competes with the cards around it.
+    func hairlineOutline<S: InsettableShape>(in shape: S) -> some View {
+        overlay(shape.strokeBorder(Color(uiColor: .separator)))
+            .contentShape(shape)
+    }
+}

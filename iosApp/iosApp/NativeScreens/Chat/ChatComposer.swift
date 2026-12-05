@@ -79,13 +79,18 @@ struct ChatComposer: View {
             Button {
                 model.send(ChatUiEventOnSendClick.shared)
             } label: {
+                // Drawn by hand: a bordered prominent circle sizes itself from its label, and this one is the
+                // field's height, a full touch target on iOS.
                 Image(systemName: "arrow.up")
                     .font(.body.weight(.semibold))
-                    .frame(width: ChatComposerMetrics.sendSymbolSize, height: ChatComposerMetrics.sendSymbolSize)
+                    .foregroundStyle(.white)
+                    .frame(width: ChatComposerMetrics.controlHeight, height: ChatComposerMetrics.controlHeight)
+                    .background(Color.accentColor, in: Circle())
+                    .contentShape(Circle())
             }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.circle)
+            .buttonStyle(.plain)
             // The ViewModel ignores a blank question or one sent while an answer streams; the button says so.
+            .opacity(canSend ? 1 : 0.38)
             .disabled(!canSend)
             .accessibilityLabel(strings.text("send"))
         }
@@ -102,11 +107,9 @@ private enum ChatComposerMetrics {
     #if os(iOS)
     static let controlHeight: CGFloat = 44
     static let fieldVerticalPadding: CGFloat = 10
-    static let sendSymbolSize: CGFloat = 20
     #else
     static let controlHeight: CGFloat = 30
     static let fieldVerticalPadding: CGFloat = 6
-    static let sendSymbolSize: CGFloat = 16
     #endif
 }
 

@@ -114,7 +114,9 @@ private struct ChapterStudyLoadedView: View {
                         ForEach(Array(study.peopleAndPlaces.enumerated()), id: \.offset) { _, name in
                             Text(name)
                                 .font(.subheadline.weight(.medium))
-                                .studyChip()
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .hairlineOutline(in: Capsule())
                         }
                     }
                 }
@@ -267,8 +269,9 @@ private struct ChapterStudyLoadedView: View {
             )
             .font(.subheadline.weight(.medium))
             .foregroundStyle(Color.accentColor)
-            .studyChip()
-            .contentShape(Capsule())
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .hairlineOutline(in: Capsule())
         }
         .buttonStyle(.plain)
     }
@@ -287,15 +290,6 @@ private struct ChapterStudyLoadedView: View {
             }
         }
         .studyCard()
-    }
-}
-
-private extension View {
-    /// A chip of the study: a hairline capsule, so a row of them never competes with the cards.
-    func studyChip() -> some View {
-        padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .overlay(Capsule().strokeBorder(Color(uiColor: .separator)))
     }
 }
 

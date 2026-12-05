@@ -14,10 +14,10 @@ struct ChatView: View {
             if let state = model.state {
                 ChatThreadView(model: model, state: state, strings: strings)
             } else {
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                ChatSkeleton(label: strings.text("loading"))
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(ChatLayout.background)
         .inlineNavigationTitle()
         .toolbar { toolbarContent(strings: strings) }
@@ -205,5 +205,33 @@ private struct ChatContextPill: View {
             .padding(.vertical, 6)
             .background(.fill.tertiary, in: Capsule())
             .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// The chat while its first state loads: the context pill, a few bubbles from either side and the field, labelled
+/// once for VoiceOver.
+private struct ChatSkeleton: View {
+    let label: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SkeletonBlock(height: 30, cornerRadius: 15)
+                .frame(width: 260)
+            SkeletonBlock(height: 84, cornerRadius: ChatLayout.bubbleCornerRadius)
+                .padding(.trailing, 40)
+            SkeletonBlock(height: 44, cornerRadius: ChatLayout.bubbleCornerRadius)
+                .frame(width: 220)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            SkeletonBlock(height: 132, cornerRadius: ChatLayout.bubbleCornerRadius)
+                .padding(.trailing, 40)
+            Spacer(minLength: 0)
+            SkeletonBlock(height: 44, cornerRadius: 22)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .frame(maxWidth: ChatLayout.contentMaxWidth)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
     }
 }

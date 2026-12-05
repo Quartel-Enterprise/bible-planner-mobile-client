@@ -8,8 +8,6 @@ let studyCardCornerRadius: CGFloat = 20
 
 /// The offer to generate a study: its symbol, title and badge, what generating costs, and the button.
 struct StudyHeroView: View {
-    private let messageMaxWidth: CGFloat = 300
-
     let systemImage: String
     let title: String
     let badge: StudyBadgeText?
@@ -22,20 +20,47 @@ struct StudyHeroView: View {
     let onClick: () -> Void
 
     var body: some View {
+        StudyMessageLayout(
+            systemImage: systemImage,
+            message: subtitle,
+            buttonTitle: buttonTitle,
+            buttonSystemImage: buttonSystemImage,
+            isLoading: isLoading,
+            onClick: onClick
+        ) {
+            HStack(spacing: 8) {
+                Text(title)
+                    .font(.title2.bold())
+                    .accessibilityAddTraits(.isHeader)
+                if let badge {
+                    StudyBadge(badge: badge, isNeutral: true)
+                } else if isBadgeLoading {
+                    StudyBadgeSkeleton()
+                }
+            }
+        }
+    }
+}
+
+/// What a study shows in place of its text, centered: a symbol on its tile, a title, a message and the screen's one
+/// filled button. The offer to generate it and its failure are both drawn with it.
+struct StudyMessageLayout<Title: View>: View {
+    private let messageMaxWidth: CGFloat = 300
+
+    let systemImage: String
+    let message: String
+    let buttonTitle: String
+    var buttonSystemImage: String? = nil
+    var isLoading = false
+    let onClick: () -> Void
+    @ViewBuilder let title: Title
+
+    var body: some View {
         StudyCenteredScroll {
             VStack(spacing: 16) {
                 StudyHeroTile(systemImage: systemImage)
-                HStack(spacing: 8) {
-                    Text(title)
-                        .font(.title2.bold())
-                        .accessibilityAddTraits(.isHeader)
-                    if let badge {
-                        StudyBadge(badge: badge, isNeutral: true)
-                    } else if isBadgeLoading {
-                        StudyBadgeSkeleton()
-                    }
-                }
-                Text(subtitle)
+                title
+                Text(message)
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -43,7 +68,7 @@ struct StudyHeroView: View {
                 Button(action: onClick) {
                     ZStack {
                         // Keeps the button's width while the spinner shows.
-                        Label(buttonTitle, systemImage: buttonSystemImage)
+                        WideLabel(title: buttonTitle, systemImage: buttonSystemImage)
                             .opacity(isLoading ? 0 : 1)
                         if isLoading {
                             ProgressView()
@@ -58,6 +83,20 @@ struct StudyHeroView: View {
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 40)
+        }
+    }
+
+    /// The button's label, with its symbol when it has one.
+    private struct WideLabel: View {
+        let title: String
+        let systemImage: String?
+
+        var body: some View {
+            if let systemImage {
+                Label(title, systemImage: systemImage)
+            } else {
+                Text(title)
+            }
         }
     }
 }
@@ -207,28 +246,16 @@ struct StudyErrorView: View {
     let onRetry: () -> Void
 
     var body: some View {
-        StudyCenteredScroll {
-            VStack(spacing: 16) {
-                StudyHeroTile(systemImage: isOffline ? "wifi.slash" : "exclamationmark.triangle")
-                Text(strings.text("generation_error_title"))
-                    .font(.title2.bold())
-                    .multilineTextAlignment(.center)
-                    .accessibilityAddTraits(.isHeader)
-                Text(strings.text(isOffline ? "connection_error_message" : "error"))
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: 300)
-                Button(action: onRetry) {
-                    Text(strings.text("retry"))
-                        .fontWeight(.semibold)
-                        .padding(.horizontal, 8)
-                }
-                .studyMainButtonStyle()
-                .padding(.top, 8)
-            }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 40)
+        StudyMessageLayout(
+            systemImage: isOffline ? "wifi.slash" : "exclamationmark.triangle",
+            message: strings.text(isOffline ? "connection_error_message" : "error"),
+            buttonTitle: strings.text("retry"),
+            onClick: onRetry
+        ) {
+            Text(strings.text("generation_error_title"))
+                .font(.title2.bold())
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
         }
     }
 }

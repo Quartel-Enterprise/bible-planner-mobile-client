@@ -148,11 +148,7 @@ struct ChatSuggestionButton: View {
                     .fontWeight(.medium)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 9)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: Self.chipCornerRadius, style: .continuous)
-                            .strokeBorder(Color(uiColor: .separator))
-                    )
-                    .contentShape(RoundedRectangle(cornerRadius: Self.chipCornerRadius, style: .continuous))
+                    .hairlineOutline(in: RoundedRectangle(cornerRadius: Self.chipCornerRadius, style: .continuous))
             } else {
                 HStack(spacing: 10) {
                     Image(systemName: "arrow.up.right")
