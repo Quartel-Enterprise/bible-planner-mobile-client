@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Scaffold
@@ -23,6 +24,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.fold.LocalWindowFold
+import com.quare.bibleplanner.android.designsystem.fold.WindowFoldOrientation
 import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
 import com.quare.bibleplanner.feature.profile.domain.model.AccountStatusModel
 import com.quare.bibleplanner.feature.profile.presentation.model.ProfileOptionItemType
@@ -37,6 +40,7 @@ import software.quare.loadable.valueOrNull
 private val twoColumnsMinWidth = 840.dp
 private val singleColumnMaxWidth = 640.dp
 private val twoColumnsMaxWidth = 1040.dp
+private val foldColumnMinWidth = 280.dp
 private val screenPadding = 16.dp
 private val sectionSpacing = 16.dp
 
@@ -54,15 +58,33 @@ internal fun ProfileContent(
         val layoutDirection = LocalLayoutDirection.current
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             // Why: the rule is about the window, so a phone on its side splits even though the rail narrows the tab.
-            val windowWidth = with(LocalDensity.current) {
+            val density = LocalDensity.current
+            val windowWidth = with(density) {
                 LocalWindowInfo.current.containerSize.width
                     .toDp()
             }
             val isTwoColumns = windowWidth >= twoColumnsMinWidth
             val contentMaxWidth = if (isTwoColumns) twoColumnsMaxWidth else singleColumnMaxWidth
             val availableWidth = maxWidth - screenPadding * 2
-            val centeringPadding =
+            val startInset = innerPadding.calculateStartPadding(layoutDirection)
+            /*
+             * Why: with a vertical fold the first column ends at the hinge and the second starts after it. The fold is
+             * in window pixels and the tab starts after the rail, which is the window's width less the tab's own.
+             */
+            val foldSplit = LocalWindowFold.current
+                ?.takeIf { fold -> isTwoColumns && fold.orientation == WindowFoldOrientation.VERTICAL }
+                ?.let { fold ->
+                    val foldStart = with(density) { fold.bounds.left.toDp() } - (windowWidth - maxWidth)
+                    ProfileFoldSplit(
+                        firstColumnWidth = foldStart - startInset - screenPadding - sectionSpacing / 2,
+                        gap = with(density) { fold.bounds.width.toDp() } + sectionSpacing,
+                    )
+                }?.takeIf { split -> split.firstColumnWidth >= foldColumnMinWidth }
+            val centeringPadding = if (foldSplit == null) {
                 ((availableWidth - availableWidth.coerceAtMost(contentMaxWidth)) / 2).coerceAtLeast(0.dp)
+            } else {
+                0.dp
+            }
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 /*
@@ -70,7 +92,7 @@ internal fun ProfileContent(
                  * under the status bar edge to edge and its first and last rows still clear the system bars.
                  */
                 contentPadding = PaddingValues(
-                    start = innerPadding.calculateStartPadding(layoutDirection) + screenPadding + centeringPadding,
+                    start = startInset + screenPadding + centeringPadding,
                     top = innerPadding.calculateTopPadding() + screenPadding,
                     end = innerPadding.calculateEndPadding(layoutDirection) + screenPadding + centeringPadding,
                     // Why: the profile scrolls under the main screen's bar, so its last row clears it while it shows.
@@ -82,6 +104,7 @@ internal fun ProfileContent(
                     profileTwoColumnItems(
                         state = state,
                         transitionScopes = transitionScopes,
+                        foldSplit = foldSplit,
                         onEvent = onEvent,
                     )
                 } else {
@@ -171,16 +194,17 @@ private fun LazyListScope.profileSingleColumnItems(
 private fun LazyListScope.profileTwoColumnItems(
     state: ProfileUiState,
     transitionScopes: TransitionScopes?,
+    foldSplit: ProfileFoldSplit?,
     onEvent: (ProfileUiEvent) -> Unit,
 ) {
     val isLoggedIn = state.accountStatusModel is AccountStatusModel.LoggedIn
     item(key = "columns") {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(sectionSpacing),
+            horizontalArrangement = Arrangement.spacedBy(foldSplit?.gap ?: sectionSpacing),
         ) {
             Column(
-                modifier = Modifier.weight(1f),
+                modifier = if (foldSplit == null) Modifier.weight(1f) else Modifier.width(foldSplit.firstColumnWidth),
                 verticalArrangement = Arrangement.spacedBy(sectionSpacing),
             ) {
                 ProfileAccountCard(
@@ -229,3 +253,8 @@ private fun LazyListScope.profileTwoColumnItems(
         }
     }
 }
+
+private class ProfileFoldSplit(
+    val firstColumnWidth: Dp,
+    val gap: Dp,
+)

@@ -21,6 +21,17 @@
         "pt": "Na aba Perfil, as duas colunas agora começam em janelas mais largas, então as linhas não esticam mais no tablet em pé, e o cartão de erro de sessão ganhou o botão \"Entrar\".",
         "es": "En la pestaña Perfil, las dos columnas ahora empiezan en ventanas más anchas, así que las filas ya no se estiran en la tableta en vertical, y la tarjeta de error de sesión tiene el botón \"Entrar\"."
       }
+    },
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "On foldables, the Profile tab now splits its two columns at the hinge.",
+        "pt": "Em dobráveis, a aba Perfil agora divide as duas colunas na dobra.",
+        "es": "En plegables, la pestaña Perfil ahora divide sus dos columnas en la bisagra."
+      }
     }
   ]
 }
