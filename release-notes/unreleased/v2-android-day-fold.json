@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "On foldables, the day screen now follows the hinge: opened like a book, the day and its study each take one side, and standing like a laptop, the passages and dates stay above the fold with the buttons and your notes below it.",
+        "pt": "Em dobráveis, a tela do dia agora acompanha a dobra: aberto como um livro, o dia e o estudo ficam um de cada lado, e apoiado como um notebook, as passagens e as datas ficam acima da dobra, com os botões e suas notas abaixo dela.",
+        "es": "En plegables, la pantalla del día ahora sigue la bisagra: abierto como un libro, el día y su estudio ocupan un lado cada uno, y apoyado como una laptop, los pasajes y las fechas quedan arriba del pliegue, con los botones y tus notas debajo."
+      }
+    }
+  ]
+}

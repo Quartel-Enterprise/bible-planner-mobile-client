@@ -10,10 +10,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -39,11 +43,12 @@ import androidx.navigationevent.compose.NavigationForwardHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.quare.bibleplanner.android.designsystem.fold.LocalWindowFold
 import com.quare.bibleplanner.android.designsystem.fold.WindowFoldOrientation
-import com.quare.bibleplanner.android.designsystem.fold.rememberWindowFold
+import com.quare.bibleplanner.android.designsystem.fold.rememberWindowFoldReading
 import com.quare.bibleplanner.android.designsystem.layout.LocalIsWideLayout
 import com.quare.bibleplanner.android.designsystem.layout.bottomPadding
 import com.quare.bibleplanner.android.designsystem.layout.mainContentBottomInsetPx
 import com.quare.bibleplanner.android.designsystem.transition.LocalSharedTransitionScope
+import com.quare.bibleplanner.android.navigation.root.scene.StudyPanelFoldSplit
 import com.quare.bibleplanner.android.navigation.root.strategy.BookPanelSceneStrategy
 import com.quare.bibleplanner.android.navigation.root.strategy.SheetSceneStrategy
 import com.quare.bibleplanner.android.navigation.root.strategy.StudyPanelSceneStrategy
@@ -101,13 +106,21 @@ fun AndroidRootNavDisplay(
         isForwardEnabled = canNavigateForward,
         onForwardCompleted = appBackStack::navigateForward,
     )
-    val fold = rememberWindowFold()
+    val foldReading = rememberWindowFoldReading()
+    val fold = foldReading.fold
+    /*
+     * Why: a recreated activity (a theme or font change) draws its first frames before the fold is read. Saved, the
+     * last posture keeps those frames from calling a tabletop window wide and opening a study panel beside a screen,
+     * or from calling a window under 700dp half opened like a book narrow and closing the study beside a screen.
+     */
+    var wasTabletop by rememberSaveable { mutableStateOf(false) }
+    var wasBookHalfOpened by rememberSaveable { mutableStateOf(false) }
+    val isTabletop = if (foldReading.isKnown) fold?.isTabletop == true else wasTabletop
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .mouseBackForwardNavigation(),
     ) {
-        val isWide = maxWidth > studyPanelMinWidth
         /*
          * Why: a book opens beside the list from the expanded width class on a window tall enough for both, which
          * leaves a phone on its side out. A window lying off-center across a hinge keeps the default split unless
@@ -120,8 +133,21 @@ fun AndroidRootNavDisplay(
                 it.bounds.left >= minPaneWidthPx &&
                 constraints.maxWidth - it.bounds.right >= minPaneWidthPx
         }
+        /*
+         * Why: standing like a laptop, a screen splits at the hinge into what is read and what is touched instead of
+         * getting a study panel beside it. Half opened like a book, the two sides of the hinge are two panes even on
+         * a window under the usual width.
+         */
+        val isBookHalfOpened = if (foldReading.isKnown) bookFold?.isHalfOpened == true else wasBookHalfOpened
+        SideEffect {
+            if (foldReading.isKnown) {
+                wasTabletop = isTabletop
+                wasBookHalfOpened = isBookHalfOpened
+            }
+        }
+        val isWide = !isTabletop && (maxWidth > studyPanelMinWidth || isBookHalfOpened)
         // Why: standing like a laptop, a book takes the whole window and splits it at the hinge instead.
-        val isBookPanelEnabled = fold?.isTabletop != true &&
+        val isBookPanelEnabled = !isTabletop &&
             ((maxWidth >= bookPanelMinWidth && maxHeight >= bookPanelMinHeight) || bookFold?.isHalfOpened == true)
         /*
          * Why: on a foldable opened like a book the hinge is the line between the list and the book. The fold's bounds
@@ -138,6 +164,13 @@ fun AndroidRootNavDisplay(
             with(density) { listPaneWidthPx.coerceAtLeast(0).toDp() }
         } ?: bookListPaneDefaultWidth
         val bookPaneGap = bookFold?.let { with(density) { it.bounds.width.toDp() } } ?: 0.dp
+        // Why: a study beside the day or the reader meets it at the same hinge as a book meets the list.
+        val studyPanelFoldSplit = bookFold?.let {
+            StudyPanelFoldSplit(
+                mainPaneWidth = bookListPaneWidth,
+                gap = bookPaneGap,
+            )
+        }
         val displayBackStack = rememberDisplayBackStack(
             isWide = isWide,
             backStack = backStack,
@@ -170,11 +203,12 @@ fun AndroidRootNavDisplay(
                         sceneStrategies = listOf(
                             SheetSceneStrategy(),
                             DialogSceneStrategy(),
-                            remember(isWide, readingFraction, readingFractionRange) {
+                            remember(isWide, readingFraction, readingFractionRange, studyPanelFoldSplit) {
                                 StudyPanelSceneStrategy(
                                     isWide = isWide,
                                     readingFraction = readingFraction,
                                     readingFractionRange = readingFractionRange,
+                                    foldSplit = studyPanelFoldSplit,
                                     onReadingFractionCommit = { fraction -> currentOnReadingFractionCommit(fraction) },
                                 )
                             },
