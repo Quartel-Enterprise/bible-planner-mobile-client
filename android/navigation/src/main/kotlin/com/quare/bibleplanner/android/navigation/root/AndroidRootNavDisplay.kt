@@ -122,8 +122,6 @@ fun AndroidRootNavDisplay(
             .fillMaxSize()
             .mouseBackForwardNavigation(),
     ) {
-        // Why: standing like a laptop, a screen splits at the hinge into what is read and what is touched instead.
-        val isWide = maxWidth > studyPanelMinWidth && !isTabletop
         /*
          * Why: a book opens beside the list from the expanded width class on a window tall enough for both, which
          * leaves a phone on its side out. A window lying off-center across a hinge keeps the default split unless
@@ -136,6 +134,12 @@ fun AndroidRootNavDisplay(
                 it.bounds.left >= minPaneWidthPx &&
                 constraints.maxWidth - it.bounds.right >= minPaneWidthPx
         }
+        /*
+         * Why: standing like a laptop, a screen splits at the hinge into what is read and what is touched instead of
+         * getting a study panel beside it. Half opened like a book, the two sides of the hinge are two panes even on
+         * a window under the usual width.
+         */
+        val isWide = !isTabletop && (maxWidth > studyPanelMinWidth || bookFold?.isHalfOpened == true)
         // Why: standing like a laptop, a book takes the whole window and splits it at the hinge instead.
         val isBookPanelEnabled = fold?.isTabletop != true &&
             ((maxWidth >= bookPanelMinWidth && maxHeight >= bookPanelMinHeight) || bookFold?.isHalfOpened == true)

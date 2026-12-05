@@ -1,9 +1,11 @@
 package com.quare.bibleplanner.android.feature.day
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -21,6 +23,7 @@ import com.quare.bibleplanner.feature.day.presentation.model.DayUiState
 
 private val tabletopHorizontalPadding = 24.dp
 private val tabletopColumnGap = 24.dp
+private val lowerHalfMinHeight = 200.dp
 
 /*
  * Why: standing like a laptop, the upper half is the one the reader looks at and the lower one lies under the
@@ -37,14 +40,44 @@ internal fun DayTabletopContent(
     studySection: @Composable (DayUiState.Loaded) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val day = state.day
     // Why: the cards beside the passages start level with the first row, below the title, at any font scale.
     val passagesTitleHeight = with(LocalDensity.current) {
         MaterialTheme.typography.titleSmall.lineHeight
             .toDp()
     } + daySectionSpacing
-    Column(modifier = modifier) {
-        Column(modifier = Modifier.height(upperHalfHeight.coerceAtLeast(0.dp))) {
+    BoxWithConstraints(modifier = modifier) {
+        /*
+         * Why: the keyboard takes the lower half's height. The upper half then gives up its own, so the notes being
+         * typed stay above the keyboard, and it returns to the hinge once the keyboard closes.
+         */
+        val shownUpperHalfHeight = upperHalfHeight
+            .coerceAtMost(maxHeight - foldHeight - lowerHalfMinHeight)
+            .coerceAtLeast(0.dp)
+        DayTabletopHalvesColumn(
+            state = state,
+            transitionScopes = transitionScopes,
+            upperHalfHeight = shownUpperHalfHeight,
+            foldHeight = foldHeight,
+            passagesTitleHeight = passagesTitleHeight,
+            onEvent = onEvent,
+            studySection = studySection,
+        )
+    }
+}
+
+@Composable
+private fun DayTabletopHalvesColumn(
+    state: DayUiState.Loaded,
+    transitionScopes: TransitionScopes?,
+    upperHalfHeight: Dp,
+    foldHeight: Dp,
+    passagesTitleHeight: Dp,
+    onEvent: (DayUiEvent) -> Unit,
+    studySection: @Composable (DayUiState.Loaded) -> Unit,
+) {
+    val day = state.day
+    Column(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.height(upperHalfHeight)) {
             DayWideHeader(onBackClick = { onEvent(DayUiEvent.OnBackClick) }) {
                 DayHeaderTitle(
                     state = state,

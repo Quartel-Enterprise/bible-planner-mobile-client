@@ -149,7 +149,12 @@ private fun FoldSplitLayout(
         ) {
             mainEntry.Content()
         }
-        Spacer(modifier = Modifier.width(split.gap))
+        // Why: a foldable with one continuous screen has a hinge of no width, and the panes still need a line apart.
+        if (split.gap > 0.dp) {
+            Spacer(modifier = Modifier.width(split.gap))
+        } else {
+            VerticalDivider()
+        }
         Box(
             modifier = Modifier
                 .weight(1f)
