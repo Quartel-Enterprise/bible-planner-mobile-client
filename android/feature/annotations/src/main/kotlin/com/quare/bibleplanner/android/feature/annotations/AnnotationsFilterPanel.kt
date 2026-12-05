@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationsContentUiModel
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationsUiEvent
 
-private const val SELECTED_BACKGROUND_ALPHA = 0.12f
 private val sectionSpacing = 18.dp
 private val headerSpacing = 6.dp
 
@@ -141,8 +140,9 @@ private fun AnnotationsFilterPanelRow(
     onClick: () -> Unit,
     icon: ImageVector? = null,
 ) {
+    // Why: the highlights are the only strong colors here, so a chosen filter is tonal, not primary.
     val contentColor = if (isSelected) {
-        MaterialTheme.colorScheme.primary
+        MaterialTheme.colorScheme.onSecondaryContainer
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
@@ -152,7 +152,7 @@ private fun AnnotationsFilterPanelRow(
             .clip(RoundedCornerShape(12.dp))
             .background(
                 if (isSelected) {
-                    MaterialTheme.colorScheme.primary.copy(alpha = SELECTED_BACKGROUND_ALPHA)
+                    MaterialTheme.colorScheme.secondaryContainer
                 } else {
                     Color.Transparent
                 },

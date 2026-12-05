@@ -70,6 +70,6 @@ private fun AnnotationsSkeletonBox(
         modifier = modifier
             .clip(shape)
             .shimmer(customShimmer = shimmer)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
     )
 }

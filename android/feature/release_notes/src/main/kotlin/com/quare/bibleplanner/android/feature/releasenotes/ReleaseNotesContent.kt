@@ -14,9 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -166,14 +166,21 @@ private fun ReleaseNoteCard(
     type: ReleaseVersionType,
     onClick: () -> Unit,
 ) {
-    ElevatedCard(
+    Surface(
         onClick = onClick,
         enabled = type.isClickable,
         modifier = Modifier
             .widthIn(max = contentMaxWidth)
             .fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(
+            modifier = Modifier.padding(
+                horizontal = 18.dp,
+                vertical = 16.dp,
+            ),
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -182,8 +189,8 @@ private fun ReleaseNoteCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = note.version,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     note.dateRepresentation?.let { representation ->
@@ -219,11 +226,11 @@ private fun ReleaseNoteTagLabel(
     Surface(
         color = type.tagBackgroundColor(),
         contentColor = type.tagContentColor(),
-        shape = MaterialTheme.shapes.small,
+        shape = RoundedCornerShape(8.dp),
     ) {
         Text(
             modifier = Modifier.padding(
-                horizontal = 8.dp,
+                horizontal = 10.dp,
                 vertical = 4.dp,
             ),
             text = text,
@@ -240,12 +247,13 @@ private fun ChangeRow(change: String) {
             modifier = Modifier.padding(end = 8.dp),
             text = "•",
             style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
         )
         Text(
             text = change,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurface,
         )
     }
 }
@@ -281,14 +289,14 @@ private fun ReleaseVersionType.toTag(): Int? = when (this) {
 
 @Composable
 private fun ReleaseVersionType.tagBackgroundColor(): Color = if (this == ReleaseVersionType.UPCOMING) {
-    MaterialTheme.colorScheme.tertiaryContainer
+    MaterialTheme.colorScheme.surfaceContainerHighest
 } else {
-    MaterialTheme.colorScheme.primaryContainer
+    MaterialTheme.colorScheme.secondaryContainer
 }
 
 @Composable
 private fun ReleaseVersionType.tagContentColor(): Color = if (this == ReleaseVersionType.UPCOMING) {
-    MaterialTheme.colorScheme.onTertiaryContainer
+    MaterialTheme.colorScheme.onSurfaceVariant
 } else {
-    MaterialTheme.colorScheme.onPrimaryContainer
+    MaterialTheme.colorScheme.onSecondaryContainer
 }

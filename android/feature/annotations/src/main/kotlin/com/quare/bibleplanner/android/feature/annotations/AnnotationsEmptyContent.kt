@@ -29,8 +29,6 @@ import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationsUiEvent
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.OtherVersionAnnotationsUiModel
 
-private const val ICON_BACKGROUND_ALPHA = 0.12f
-
 @Composable
 internal fun AnnotationsEmptyContent(
     otherVersions: List<OtherVersionAnnotationsUiModel>,
@@ -52,7 +50,7 @@ internal fun AnnotationsEmptyContent(
             modifier = Modifier
                 .size(72.dp)
                 .background(
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = ICON_BACKGROUND_ALPHA),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     shape = CircleShape,
                 ),
             contentAlignment = Alignment.Center,
@@ -60,7 +58,7 @@ internal fun AnnotationsEmptyContent(
             Icon(
                 imageVector = Icons.Default.BorderColor,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(34.dp),
             )
         }

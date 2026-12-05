@@ -79,10 +79,11 @@ private fun DownloadProgressCard(
         modifier = modifier
             .fillMaxWidth()
             .padding(16.dp),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.inverseSurface,
-        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
-        tonalElevation = 6.dp,
+        // Why: it floats over any screen like the study generation card, so it is drawn as that card is.
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shadowElevation = 6.dp,
     ) {
         Column(
             modifier = Modifier.padding(
@@ -108,6 +109,7 @@ private fun DownloadProgressCard(
             LinearProgressIndicator(
                 progress = { progress / PERCENT_MAX },
                 modifier = Modifier.fillMaxWidth(),
+                trackColor = MaterialTheme.colorScheme.outlineVariant,
             )
         }
     }
