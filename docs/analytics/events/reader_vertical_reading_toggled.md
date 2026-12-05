@@ -12,7 +12,7 @@ The user flips the Vertical reading switch in the appearance sheet, or chooses V
 
 `feature/read/.../presentation/appearance/ReaderAppearanceViewModel.kt` — `ReaderAppearanceUiEvent.OnVerticalReadingChange`
 
-`feature/read/.../presentation/moreoptions/ReadMoreOptionsHandler.kt` — `ReadUiEvent.OnMoreOptionSelect`
+`feature/read/.../presentation/shortcuts/ReadShortcutsHandler.kt` — `ReadUiEvent.OnMoreOptionSelect`
 
 ## Parameters
 

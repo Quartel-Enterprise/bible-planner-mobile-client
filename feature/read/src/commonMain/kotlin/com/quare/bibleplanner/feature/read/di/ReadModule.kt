@@ -39,7 +39,7 @@ import com.quare.bibleplanner.feature.read.presentation.listening.mapper.Listeni
 import com.quare.bibleplanner.feature.read.presentation.listening.player.ChapterListeningPlayerViewModel
 import com.quare.bibleplanner.feature.read.presentation.mapper.ChapterVersesUiModelMapper
 import com.quare.bibleplanner.feature.read.presentation.mapper.ReadUiStateMapper
-import com.quare.bibleplanner.feature.read.presentation.moreoptions.ReadMoreOptionsHandler
+import com.quare.bibleplanner.feature.read.presentation.shortcuts.ReadShortcutsHandler
 import com.quare.bibleplanner.feature.read.presentation.study.ReadChapterStudyBadgeLoader
 import com.quare.bibleplanner.feature.read.presentation.study.ReadChapterStudyOpener
 import com.quare.bibleplanner.feature.read.presentation.vertical.ReadVerticalChaptersFactory
@@ -69,7 +69,7 @@ val featureReadModule = module {
     factoryOf(::ChapterVersesUiModelMapper)
     factoryOf(::ReadUiStateMapper)
     factoryOf(::ReadChapterStudyOpener)
-    factoryOf(::ReadMoreOptionsHandler)
+    factoryOf(::ReadShortcutsHandler)
     factoryOf(::ReadChapterStudyBadgeLoader)
     factoryOf(::ReadVerticalChaptersFactory)
     factoryOf(::ReadDayCompletionFactory)

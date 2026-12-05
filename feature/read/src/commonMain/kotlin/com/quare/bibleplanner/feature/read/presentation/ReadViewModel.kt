@@ -42,7 +42,7 @@ import com.quare.bibleplanner.feature.read.presentation.model.ReadUiEvent
 import com.quare.bibleplanner.feature.read.presentation.model.ReadUiState
 import com.quare.bibleplanner.feature.read.presentation.model.VerseFocusUiModel
 import com.quare.bibleplanner.feature.read.presentation.model.VerticalChapterCounts
-import com.quare.bibleplanner.feature.read.presentation.moreoptions.ReadMoreOptionsHandler
+import com.quare.bibleplanner.feature.read.presentation.shortcuts.ReadShortcutsHandler
 import com.quare.bibleplanner.feature.read.presentation.study.ReadChapterStudyBadgeLoader
 import com.quare.bibleplanner.feature.read.presentation.study.ReadChapterStudyOpener
 import com.quare.bibleplanner.feature.read.presentation.vertical.ReadVerticalChaptersFactory
@@ -70,7 +70,7 @@ class ReadViewModel internal constructor(
     private val chapterUseCases: ReadChapterUseCases,
     private val studyUseCases: ReadStudyUseCases,
     private val chapterStudyOpener: ReadChapterStudyOpener,
-    private val moreOptionsHandler: ReadMoreOptionsHandler,
+    private val shortcutsHandler: ReadShortcutsHandler,
     private val requestLoginNudgeIfNeeded: RequestLoginNudgeIfNeeded,
     private val downloaderFacade: BibleVersionDownloaderFacade,
     private val getSelectedVersionIdFlow: GetSelectedVersionIdFlow,
@@ -360,11 +360,11 @@ class ReadViewModel internal constructor(
 
             is ReadUiEvent.OnChapterStudyClick -> openChapterStudy(event)
 
-            ReadUiEvent.OnRulerDismissClick -> viewModelScope.launch { moreOptionsHandler.dismissRuler() }
+            ReadUiEvent.OnRulerDismissClick -> viewModelScope.launch { shortcutsHandler.dismissRuler() }
 
             ReadUiEvent.OnMoreOptionsClick -> Unit
 
-            is ReadUiEvent.OnMoreOptionSelect -> viewModelScope.launch { moreOptionsHandler.select(event.option) }
+            is ReadUiEvent.OnMoreOptionSelect -> viewModelScope.launch { shortcutsHandler.select(event.option) }
 
             ReadUiEvent.OnReachedEnd -> appendNextChapter()
 

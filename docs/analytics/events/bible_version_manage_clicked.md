@@ -12,7 +12,7 @@ The user taps the Bible version chip on the Read screen, or chooses Manage Bible
 
 `feature/read/.../presentation/model/ReadUiEvent.kt` — `ReadUiEvent.ManageBibleVersions`
 
-`feature/read/.../presentation/moreoptions/ReadMoreOptionsHandler.kt` — `ReadUiEvent.OnMoreOptionSelect`
+`feature/read/.../presentation/shortcuts/ReadShortcutsHandler.kt` — `ReadUiEvent.OnMoreOptionSelect`
 
 ## Parameters
 

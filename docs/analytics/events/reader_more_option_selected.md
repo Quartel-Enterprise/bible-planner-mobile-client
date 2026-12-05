@@ -10,7 +10,7 @@ Tap on an entry of the menu the overflow button of the reader's top bar opens.
 
 ## Trigger source
 
-`feature/read/.../presentation/moreoptions/ReadMoreOptionsHandler.kt` — `ReadUiEvent.OnMoreOptionSelect`
+`feature/read/.../presentation/shortcuts/ReadShortcutsHandler.kt` — `ReadUiEvent.OnMoreOptionSelect`
 
 ## Parameters
 

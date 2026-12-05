@@ -1,4 +1,4 @@
-package com.quare.bibleplanner.feature.read.presentation.moreoptions
+package com.quare.bibleplanner.feature.read.presentation.shortcuts
 
 import com.quare.bibleplanner.core.model.NavigationCommand
 import com.quare.bibleplanner.core.model.Navigator
@@ -19,8 +19,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class ReadMoreOptionsHandlerTest {
-    private lateinit var handler: ReadMoreOptionsHandler
+internal class ReadShortcutsHandlerTest {
+    private lateinit var handler: ReadShortcutsHandler
     private lateinit var commands: List<NavigationCommand>
     private lateinit var trackedEvents: List<Pair<String, Map<String, Any>>>
     private lateinit var focusAidWrites: List<ReaderFocusAid>
@@ -437,7 +437,7 @@ internal class ReadMoreOptionsHandlerTest {
         focusAidWrites = collectedFocusAids
         val collectedVerticalReading = mutableListOf<Boolean>()
         verticalReadingWrites = collectedVerticalReading
-        handler = ReadMoreOptionsHandler(
+        handler = ReadShortcutsHandler(
             navigator = navigator,
             observeReaderSettings = { currentSettings },
             setReaderFocusAid = { focusAid ->

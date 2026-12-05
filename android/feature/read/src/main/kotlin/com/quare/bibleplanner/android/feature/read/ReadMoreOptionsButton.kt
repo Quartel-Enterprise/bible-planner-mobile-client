@@ -16,7 +16,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -36,7 +35,6 @@ internal fun ReadMoreOptionsButton(
     var isExpanded by rememberSaveable { mutableStateOf(false) }
     Box(modifier = modifier) {
         IconButton(
-            modifier = Modifier.testTag("read_more_options"),
             onClick = {
                 isExpanded = true
                 onEvent(ReadUiEvent.OnMoreOptionsClick)
@@ -74,7 +72,6 @@ private fun ReadMoreOptionItem(
 ) {
     DropdownMenuItem(
         modifier = Modifier
-            .testTag("read_more_option_${option.key}")
             .semantics {
                 if (isOn != null) {
                     role = Role.Switch

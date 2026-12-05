@@ -1,4 +1,4 @@
-package com.quare.bibleplanner.feature.read.presentation.moreoptions
+package com.quare.bibleplanner.feature.read.presentation.shortcuts
 
 import com.quare.bibleplanner.core.model.Navigator
 import com.quare.bibleplanner.core.model.route.AnnotationsNavRoute
@@ -12,14 +12,19 @@ import com.quare.bibleplanner.feature.read.domain.usecase.SetReaderFocusAid
 import com.quare.bibleplanner.feature.read.domain.usecase.SetReaderVerticalReading
 import com.quare.bibleplanner.feature.read.presentation.model.ReaderMoreOption
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
-internal class ReadMoreOptionsHandler(
+internal class ReadShortcutsHandler(
     private val navigator: Navigator,
     private val observeReaderSettings: ObserveReaderSettings,
     private val setReaderFocusAid: SetReaderFocusAid,
     private val setReaderVerticalReading: SetReaderVerticalReading,
     private val trackEvent: TrackEvent,
 ) {
+    // Why: a shortcut reads the setting and then flips it, so two taps close together must not read the same value.
+    private val toggleMutex = Mutex()
+
     /*
      * Why: the two reading modes are shortcuts to switches of the appearance sheet, so each flips what the settings
      * say now and is tracked as the same change, with the menu as its source.
@@ -40,9 +45,9 @@ internal class ReadMoreOptionsHandler(
                 navigator.navigate(BibleVersionSelectorRoute)
             }
 
-            ReaderMoreOption.VERTICAL_READING -> toggleVerticalReading()
+            ReaderMoreOption.VERTICAL_READING -> toggleMutex.withLock { toggleVerticalReading() }
 
-            ReaderMoreOption.READING_RULER -> toggleRuler()
+            ReaderMoreOption.READING_RULER -> toggleMutex.withLock { toggleRuler() }
         }
     }
 
