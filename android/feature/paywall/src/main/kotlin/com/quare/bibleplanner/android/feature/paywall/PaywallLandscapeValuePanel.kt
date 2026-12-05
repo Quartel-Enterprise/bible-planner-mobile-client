@@ -49,14 +49,17 @@ internal fun PaywallLandscapeValuePanel(
                 modifier = Modifier.padding(start = dimensions.panelContentStartPadding),
             )
         }
-        Spacer(modifier = Modifier.height(dimensions.heroBottomSpacing))
-        PaywallUnlockTitle(modifier = Modifier.padding(start = dimensions.panelContentStartPadding))
-        Spacer(modifier = Modifier.height(12.dp))
-        PremiumFeatureList(
-            modifier = Modifier.padding(start = dimensions.panelContentStartPadding),
-            premiumFeatures = premiumFeatures,
-            itemSpacing = dimensions.featureSpacing,
-            iconSize = dimensions.featureIconSize,
-        )
+        // Why: the benefits come with the plans, so the heading doesn't stand over nothing while they load or fail.
+        if (premiumFeatures.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(dimensions.heroBottomSpacing))
+            PaywallUnlockTitle(modifier = Modifier.padding(start = dimensions.panelContentStartPadding))
+            Spacer(modifier = Modifier.height(12.dp))
+            PremiumFeatureList(
+                modifier = Modifier.padding(start = dimensions.panelContentStartPadding),
+                premiumFeatures = premiumFeatures,
+                itemSpacing = dimensions.featureSpacing,
+                iconSize = dimensions.featureIconSize,
+            )
+        }
     }
 }

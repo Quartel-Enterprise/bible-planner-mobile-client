@@ -35,11 +35,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quare.bibleplanner.android.designsystem.dialog.rememberAlertDialogResolution
@@ -128,11 +130,13 @@ private fun PaywallPortraitContent(
     actions: PaywallActions,
 ) {
     var actionBarHeightPx by remember { mutableFloatStateOf(0f) }
-    ReserveBottomOverlayHeightEffect { actionBarHeightPx }
+    // Why: the error state has no bar, so nothing is reserved for the height the loading bar measured before it.
+    val isActionBarShown = uiState != PaywallUiState.Error
+    ReserveBottomOverlayHeightEffect { if (isActionBarShown) actionBarHeightPx else 0f }
     Scaffold(
         topBar = { PaywallTopBar(onBackClick = actions.onBackClick) },
         bottomBar = {
-            if (uiState != PaywallUiState.Error) {
+            if (isActionBarShown) {
                 Box(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center,
@@ -234,6 +238,7 @@ private fun PaywallLandscapeContent(
 ) {
     val layoutDirection = LocalLayoutDirection.current
     val density = LocalDensity.current
+    val windowWidthPx = LocalWindowInfo.current.containerSize.width
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { innerPadding ->
@@ -253,7 +258,12 @@ private fun PaywallLandscapeContent(
                     .widthIn(max = valuePanelMaxWidth)
             } else {
                 val startInset = innerPadding.calculateStartPadding(layoutDirection)
-                Modifier.width(with(density) { verticalFold.bounds.left.toDp() } - startInset)
+                val foldStartPx = if (layoutDirection == LayoutDirection.Ltr) {
+                    verticalFold.bounds.left
+                } else {
+                    windowWidthPx - verticalFold.bounds.right
+                }
+                Modifier.width((with(density) { foldStartPx.toDp() } - startInset).coerceAtLeast(0.dp))
             }
             PaywallLandscapeValuePanel(
                 modifier = panelModifier.fillMaxHeight(),
