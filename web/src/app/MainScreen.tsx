@@ -1,5 +1,5 @@
 import type { JsRoute } from 'bibleplanner-shared'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 
 import { useMainTabs, type TabKey } from '@/app/mainTabs'
 import { usePanelPlace } from '@/app/usePanelPlace'
@@ -41,24 +41,18 @@ interface Props {
 export function MainScreen({ panel: stackPanel, onPanelClose }: Props) {
   const strings = useMessages()
   const headerRef = useHeaderHeightVariable()
-  const { currentKey, setCurrentKey, onBeforeTabSelect } = useMainTabs()
-  /*
-   * Why: a book the stack brings back on its own (the browser's Forward after a tab switch closed it) belongs to the
-   * Books tab, so the tab follows it instead of leaving an entry on the stack that nothing shows.
-   */
-  const stackPanelId = stackPanel?.route.id
-  const [seenPanelId, setSeenPanelId] = useState(stackPanelId)
-  if (stackPanelId !== seenPanelId) {
-    setSeenPanelId(stackPanelId)
-    if (stackPanelId !== undefined && currentKey !== 'books') setCurrentKey('books')
-  }
+  const { currentKey, onBeforeTabSelect } = useMainTabs()
   const Screen = screens[currentKey]
   const title = strings.tabs[currentKey]
   // Why: the screens pushed over a tab name it as where they came from.
   useScreenLabel(title)
   const panelRef = useRef<HTMLElement>(null)
   const isShown = useIsTopScreen()
-  // Why: a book belongs to the Books tab, so it leaves the frame with the tab, before the back stack has popped it.
+  /*
+   * Why: a book belongs to the Books tab, so it leaves the frame with the tab, before the back stack has popped it.
+   * One the stack brings back on its own (the browser's Forward after a tab switch closed it) takes the tab with it,
+   * which the frame sees to.
+   */
   const panel = currentKey === 'books' ? stackPanel : null
   const place = usePanelPlace(panel?.route.id, panelRef, isShown)
   // Why: the open book belongs to the tab being left, so the frame, which pops it, leaves no place to come back to.

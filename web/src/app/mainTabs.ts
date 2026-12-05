@@ -16,7 +16,10 @@ export function isTabKey(key: string): key is TabKey {
  * The kinds of screen only one tab opens. A screen pushed over one of them (the reader over a day) came from that tab
  * too.
  */
-const tabsByKind: ReadonlyMap<string, TabKey> = new Map([['day', 'plans']])
+const tabsByKind: ReadonlyMap<string, TabKey> = new Map([
+  ['day', 'plans'],
+  ['book_details', 'books'],
+])
 
 /**
  * The tab the screens on the back stack were opened from, by their kinds, bottom first; undefined when none of them
@@ -37,7 +40,6 @@ export function tabOwning(kinds: readonly string[]): TabKey | undefined {
  */
 export interface MainTabs {
   readonly currentKey: TabKey
-  readonly setCurrentKey: (key: TabKey) => void
   /** Registers what runs right before the user picks a tab in the navigation; returns what unregisters it. */
   readonly onBeforeTabSelect: (listener: () => void) => () => void
 }

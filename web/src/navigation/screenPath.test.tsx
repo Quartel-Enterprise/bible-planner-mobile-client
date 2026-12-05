@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import {
-  popToIndex,
+  goBackTo,
   ScreenIdContext,
   ScreenLabels,
   ScreenPathContext,
@@ -24,12 +24,12 @@ function inScreen(path: ScreenPath, id: string) {
   )
 }
 
-function Named({ label }: { label: string | null }) {
-  useScreenLabel(label)
+function Named({ label, onBack }: { label: string | null; onBack?: () => void }) {
+  useScreenLabel(label, onBack)
   return <p>{label}</p>
 }
 
-describe('popToIndex', () => {
+describe('goBackTo', () => {
   /** A stack that pops one entry per call, down to the sizes given. */
   function aNavigation(sizes: number[]) {
     return { navigateBack: vi.fn(() => sizes.shift() ?? 0), navigateForward: vi.fn(() => 0) }
@@ -38,22 +38,51 @@ describe('popToIndex', () => {
   it('pops until the entry is on top', () => {
     const navigation = aNavigation([3, 2, 1])
 
-    expect(popToIndex(navigation, 4, 1)).toBe(2)
+    goBackTo(navigation, ['main', 'day', 'read', 'study'], 1, new ScreenLabels())
+
     expect(navigation.navigateBack).toHaveBeenCalledTimes(2)
   })
 
   it('pops nothing when the entry is already on top', () => {
     const navigation = aNavigation([])
 
-    expect(popToIndex(navigation, 2, 1)).toBe(2)
+    goBackTo(navigation, ['main', 'day'], 1, new ScreenLabels())
+
     expect(navigation.navigateBack).not.toHaveBeenCalled()
   })
 
   it('stops when the stack no longer pops', () => {
     const navigation = aNavigation([3, 3, 3])
 
-    expect(popToIndex(navigation, 4, 0)).toBe(3)
+    goBackTo(navigation, ['main', 'day', 'read', 'study'], 0, new ScreenLabels())
+
     expect(navigation.navigateBack).toHaveBeenCalledTimes(2)
+  })
+
+  it("sends the top screen's own back event to go one screen back", () => {
+    const navigation = aNavigation([1])
+    const labels = new ScreenLabels()
+    const back = vi.fn<() => void>()
+    labels.setBack('day', back)
+
+    goBackTo(navigation, ['main', 'day'], 0, labels)
+
+    expect(back).toHaveBeenCalledOnce()
+    expect(navigation.navigateBack).not.toHaveBeenCalled()
+  })
+
+  it('pops the stack to go further back than one screen, or from a screen that left no back event', () => {
+    const navigation = aNavigation([2, 1, 1])
+    const labels = new ScreenLabels()
+    const back = vi.fn<() => void>()
+    labels.setBack('read', back)
+
+    goBackTo(navigation, ['main', 'day', 'read'], 0, labels)
+    labels.setBack('read', null)
+    goBackTo(navigation, ['main', 'read'], 0, labels)
+
+    expect(back).not.toHaveBeenCalled()
+    expect(navigation.navigateBack).toHaveBeenCalledTimes(3)
   })
 })
 
@@ -72,6 +101,21 @@ describe('useScreenLabel', () => {
     expect(path.labels.snapshot().has('day')).toBe(false)
   })
 
+  it("keeps the screen's latest back event while it is mounted", () => {
+    const path = aPath(['main', 'day'])
+    const first = vi.fn<() => void>()
+    const second = vi.fn<() => void>()
+    const { rerender, unmount } = render(<Named label="Day 12" onBack={first} />, { wrapper: inScreen(path, 'day') })
+
+    rerender(<Named label="Day 12" onBack={second} />)
+    path.labels.back('day')?.()
+
+    expect(first).not.toHaveBeenCalled()
+    expect(second).toHaveBeenCalledOnce()
+    unmount()
+    expect(path.labels.back('day')).toBeUndefined()
+  })
+
   it('does nothing outside the app', () => {
     render(<Named label="Day 12" />)
 
@@ -80,7 +124,7 @@ describe('useScreenLabel', () => {
 })
 
 describe('useScreenParents', () => {
-  it('lists the named entries under the screen, bottom first, and marks the one right under it', () => {
+  it('lists the named entries under the screen, bottom first', () => {
     const path = aPath(['main', 'day', 'sheet', 'read', 'study'])
     path.labels.set('main', 'Plans')
     path.labels.set('day', 'Day 12')
@@ -88,18 +132,17 @@ describe('useScreenParents', () => {
 
     const { result } = renderHook(() => useScreenParents(), { wrapper: inScreen(path, 'read') })
 
-    expect(result.current.map(({ id, label, isDirect }) => ({ id, label, isDirect }))).toEqual([
-      { id: 'main', label: 'Plans', isDirect: false },
-      { id: 'day', label: 'Day 12', isDirect: false },
+    expect(result.current.map(({ id, label }) => ({ id, label }))).toEqual([
+      { id: 'main', label: 'Plans' },
+      { id: 'day', label: 'Day 12' },
     ])
   })
 
-  it('goes back to a parent by popping to its entry', () => {
+  it('goes back to a parent through the app', () => {
     const path = aPath(['main', 'day'])
     path.labels.set('main', 'Plans')
     const { result } = renderHook(() => useScreenParents(), { wrapper: inScreen(path, 'day') })
 
-    expect(result.current[0]?.isDirect).toBe(true)
     result.current[0]?.open()
 
     expect(path.popTo).toHaveBeenCalledWith('main')

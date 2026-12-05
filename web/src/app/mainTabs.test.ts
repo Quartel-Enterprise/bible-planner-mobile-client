@@ -18,6 +18,11 @@ describe('tabOwning', () => {
     expect(tabOwning(['main', 'day', 'read', 'reader_appearance'])).toBe('plans')
   })
 
+  it('gives a book, and the reader opened from it, to the Books tab', () => {
+    expect(tabOwning(['main', 'book_details'])).toBe('books')
+    expect(tabOwning(['main', 'book_details', 'read'])).toBe('books')
+  })
+
   it('belongs to no tab under screens every tab opens', () => {
     expect(tabOwning(['main', 'paywall'])).toBeUndefined()
   })

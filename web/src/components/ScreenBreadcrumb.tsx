@@ -18,8 +18,6 @@ interface Props {
   groups?: readonly string[]
   /** The screen's name. */
   current: string
-  /** The screen's own back event, sent in place of popping the back stack when the parent right under it is picked. */
-  onBack?: () => void
 }
 
 interface Crumb {
@@ -35,14 +33,14 @@ const PHONE_CRUMBS = 2
  * Where a screen inside the app's frame is: the named screens under it on the back stack, each a way back to it, then
  * the groups it sits in and its own name. A phone keeps the last two, as the tabs below already name the first.
  */
-export function ScreenBreadcrumb({ groups = [], current, onBack }: Props) {
+export function ScreenBreadcrumb({ groups = [], current }: Props) {
   const strings = useMessages()
   const parents = useScreenParents()
   const crumbs: Crumb[] = [
     ...parents.map((parent) => ({
       key: `parent-${parent.id}`,
       label: parent.label,
-      onClick: parent.isDirect && onBack ? onBack : parent.open,
+      onClick: parent.open,
     })),
     ...groups.map((group, index) => ({ key: `group-${String(index)}`, label: group })),
   ]

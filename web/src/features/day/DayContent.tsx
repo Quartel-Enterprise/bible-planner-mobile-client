@@ -280,17 +280,16 @@ interface Props {
 export function DayContent({ state, bookNames, events, notesRef }: Props) {
   const strings = useMessages()
   const title = state ? strings.day.dayTitle(state.dayIndex) : null
-  // Why: the reader opened from the day names it as where it came from.
-  useScreenLabel(title)
+  // Why: going back to the tab sends the day's own back event, and a screen pushed over the day names it.
+  useScreenLabel(title, () => {
+    events.handleBackClick()
+  })
   return (
     <>
       <FrameHeader>
         <ScreenBreadcrumb
           groups={state ? [strings.day.weekTitle(state.weekNumber)] : []}
           current={title ?? strings.loading}
-          onBack={() => {
-            events.handleBackClick()
-          }}
         />
       </FrameHeader>
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-4 md:gap-6 md:p-6 lg:px-8">

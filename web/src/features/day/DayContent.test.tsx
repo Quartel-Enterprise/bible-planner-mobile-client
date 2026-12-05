@@ -57,12 +57,12 @@ describe('DayContent', () => {
 
   describe('loading', () => {
     it('shows a loading status with a way back before the day loads', () => {
-      const { events } = renderOverPlans(null)
+      const { popTo } = renderOverPlans(null)
 
       expect(screen.getByRole('status').textContent).toBe('Loading')
       expect(screen.queryByRole('button', { name: 'Ask the AI' })).toBeNull()
       fireEvent.click(within(breadcrumb()).getByRole('button', { name: 'Plans' }))
-      expect(events.handleBackClick).toHaveBeenCalledOnce()
+      expect(popTo).toHaveBeenCalledWith('main')
     })
   })
 
@@ -84,13 +84,14 @@ describe('DayContent', () => {
       expect(within(breadcrumb()).getByText('Day 12').getAttribute('aria-current')).toBe('page')
     })
 
-    it('goes back through the ViewModel from the tab it came from, and names itself for the screens above', () => {
+    it('names itself for the screens above, and leaves the app its back event to go back through the ViewModel', () => {
       const { events, labels, popTo } = renderOverPlans(aDay())
 
       fireEvent.click(within(breadcrumb()).getByRole('button', { name: 'Plans' }))
+      labels.back('day')?.()
 
+      expect(popTo).toHaveBeenCalledWith('main')
       expect(events.handleBackClick).toHaveBeenCalledOnce()
-      expect(popTo).not.toHaveBeenCalled()
       expect(labels.snapshot().get('day')).toBe('Day 12')
     })
 

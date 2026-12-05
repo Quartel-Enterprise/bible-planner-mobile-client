@@ -36,31 +36,19 @@ describe('ScreenBreadcrumb', () => {
     expect(screen.queryByRole('button', { name: 'Chapter' })).toBeNull()
   })
 
-  it('goes back to a screen under it, with its own back event for the one right under', () => {
-    const onBack = vi.fn<() => void>()
+  it('goes back to a screen under it', () => {
     const { popTo } = renderOver(
       [
         ['main', 'Plans'],
         ['day', 'Day 12'],
       ],
-      <ScreenBreadcrumb current="Judges 4" onBack={onBack} />,
+      <ScreenBreadcrumb current="Judges 4" />,
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Plans' }))
-    expect(popTo).toHaveBeenCalledWith('main')
-    expect(onBack).not.toHaveBeenCalled()
-
     fireEvent.click(screen.getByRole('button', { name: 'Day 12' }))
-    expect(onBack).toHaveBeenCalledOnce()
-    expect(popTo).toHaveBeenCalledOnce()
-  })
 
-  it('pops to the screen right under it when it has no back event of its own', () => {
-    const { popTo } = renderOver([['main', 'Plans']], <ScreenBreadcrumb current="Day 12" />)
-
-    fireEvent.click(screen.getByRole('button', { name: 'Plans' }))
-
-    expect(popTo).toHaveBeenCalledWith('main')
+    expect(popTo.mock.calls).toEqual([['main'], ['day']])
   })
 
   it('keeps only the last two names on a phone', () => {

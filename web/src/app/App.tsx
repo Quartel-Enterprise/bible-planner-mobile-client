@@ -1,5 +1,5 @@
 import { NavigationPresenter, type JsRoute } from 'bibleplanner-shared'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { AppFrame } from '@/app/AppFrame'
 import { tabOwning } from '@/app/mainTabs'
@@ -52,7 +52,7 @@ import { SubscriptionDetailsDialog } from '@/features/subscription-details/Subsc
 import { VerseNoteDialog } from '@/features/verse-note/VerseNoteDialog'
 import { VerseSelectionPanel } from '@/features/verse-selection/VerseSelectionPanel'
 import { NavigationHost, type ScreenControls } from '@/navigation/NavigationHost'
-import { popToIndex, ScreenLabels, ScreenPathContext, type ScreenPath } from '@/navigation/screenPath'
+import { goBackTo, ScreenLabels, ScreenPathContext, type ScreenPath } from '@/navigation/screenPath'
 import { shownScreenIndex } from '@/navigation/stackLayout'
 import { UnsupportedRouteScreen } from '@/navigation/UnsupportedRouteScreen'
 import { useHistorySync } from '@/navigation/useHistorySync'
@@ -146,23 +146,26 @@ export function App() {
   }, [navigation])
   // Why: the ways back read the stack as it is when they are used, so they stay stable across its changes.
   const stackRef = useRef(stack)
-  useEffect(() => {
+  useLayoutEffect(() => {
     stackRef.current = stack
   })
+  const [labels] = useState(() => new ScreenLabels())
   const popTo = useCallback(
     (id: string) => {
-      const entries = stackRef.current
-      const index = entries?.findIndex((route) => route.id === id) ?? -1
-      if (!navigation || !entries || index < 0) return
-      popToIndex(navigation, entries.length, index)
+      const entries = stackRef.current ?? []
+      const ids = entries.map((route) => route.id)
+      const index = ids.indexOf(id)
+      if (!navigation || index < 0) return
+      goBackTo(navigation, ids, index, labels)
+      // Why: a second click before the new stack arrives (a double click) finds nothing left to go back from.
+      stackRef.current = entries.slice(0, index + 1)
     },
-    [navigation],
+    [navigation, labels],
   )
   const onPopToMain = useCallback(() => {
     const main = stackRef.current?.filter((route) => route.kind === 'main').at(-1)
     if (main) popTo(main.id)
   }, [popTo])
-  const [labels] = useState(() => new ScreenLabels())
   const idsKey = stack?.map((route) => route.id).join(' ') ?? ''
   const path = useMemo<ScreenPath>(
     () => ({ ids: idsKey === '' ? [] : idsKey.split(' '), labels, popTo }),

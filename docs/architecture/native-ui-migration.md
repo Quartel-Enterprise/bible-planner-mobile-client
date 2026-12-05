@@ -503,15 +503,18 @@ wide an icon rail on the left, which widens into a sidebar with the app's name f
 navigation (the snackbar stands on it through `--bottom-bar-height` and centers beside the rail through `--rail-width`,
 which `useElementSizeVariable` sets), with the screen that shows beside them, from the tablet up in a panel on the
 sidebar surface. `AppFrame` draws it once, around `NavigationHost`, and keeps the tabs (`MainPresenter`) and the
-selected one (`MainTabsContext`, which the main screen reads), so the frame stays in place while a screen of the
-reading flow opens inside it: the main screen and a day are framed, with the tab they came from still marked (picking
-it, or another tab, pops the back stack to the main screen first; a screen the browser's Forward brings back takes its
-tab with it, `tabOwning`). The other screens still fill the page: the navigations hide and the elements around the
-screens stay, so no screen is mounted again. A framed screen says where it is with a breadcrumb instead of a back
-button (`ScreenBreadcrumb` in a `FrameHeader`): each screen names itself by its entry's id (`useScreenLabel`), and
-the one on top lists the named entries under it on the back stack (`useScreenParents`), each a way back to it, the
-one right under it through the screen's own back event; a phone keeps the last two names. The navigation names the tab on the desktop and on the phone, so only the tablet, whose rail draws the icons
-alone, shows the tab's title over it; the others keep the heading for screen readers. The Plans tab
+selected one (`MainTabsContext`, which the main screen reads), so the frame stays in place while a screen of the reading
+flow opens inside it: the main screen and a day are framed, with the tab they came from still marked (picking it, or
+another tab, pops the back stack to the main screen first; a screen the browser's Forward brings back takes its tab with
+it, `tabOwning`). The other screens still fill the page: the navigations hide and the elements around the screens stay,
+so no screen is mounted again. A framed screen says where it is with a breadcrumb instead of a back button
+(`ScreenBreadcrumb` in a `FrameHeader`): each screen names itself by its entry's id (`useScreenLabel`), and the one on
+top lists the named entries under it on the back stack (`useScreenParents`), each a way back to it; a phone keeps the
+last two names. A screen leaves its own back event with its name, and going back one screen, from the breadcrumb or from
+a tab, sends it (`goBackTo`), so the ViewModel hears it as it did from the back button. The navigation names the tab on
+the desktop and on the phone, so only the tablet, whose rail draws the icons alone, shows the tab's title over it; the
+others keep the heading for screen readers.
+The Plans tab
 (`src/features/reading-plan`, over `ReadingPlanPresenter`) and the Books tab (`src/features/books`, over
 `BooksPresenter`) and the Profile tab (`src/features/profile`, over `ProfilePresenter`) switch with plain state, which
 unmounts the hidden tab (so its presenter is disposed). A day of the plan opens the Day screen (`src/features/day`, over `DayPresenter`), and a book its
