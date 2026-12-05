@@ -94,6 +94,10 @@ export interface ReadEvents {
   handleNextClick(): void
   handleAppearanceClick(): void
   handleBibleVersionClick(): void
+  /** The More options menu opened. */
+  handleMoreOptionsClick(): void
+  /** option is a ReaderMoreOption's key: "annotations", "bible_versions", "vertical_reading" or "reading_ruler". */
+  handleMoreOptionSelect(option: string): void
   handleDownloadClick(): void
   handleChapterStudyClick(bookId: string, chapterNumber: number, isFromChapterEnd: boolean): void
   handleNoteClick(bookId: string, chapterNumber: number, verseNumber: number): void

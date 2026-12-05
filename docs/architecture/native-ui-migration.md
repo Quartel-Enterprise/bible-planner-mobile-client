@@ -658,7 +658,10 @@ accent of its own. What acts on the chapter is drawn twice, each hidden where th
 other shows: a row over the text from the tablet up, which stays under the breadcrumb as the text scrolls, and a bar at
 the phone's bottom. Both hold the read button, the reader's only filled one until the chapter is read, the study, tonal
 (a tint of the primary given over the secondary variant, since shadcn/ui's components stay as they come), the Bible
-version and the appearance. The text ends
+version and the appearance. The header ends with the More options menu (shadcn/ui's `DropdownMenu`), which sends
+`ReadUiEvent.OnMoreOptionsClick` as it opens and `OnMoreOptionSelect` with the entry picked: Annotations, Manage Bible
+Versions and Vertical reading, checked while on. The reading ruler's entry is left out, since the web reader doesn't
+draw the ruler. The text ends
 with the AI study card, on a tinted surface, with what the study costs beside its title (`JsReadState.studyBadges`:
 the free analyses left, Pro or generated, known for the chapter in view and the two on each side, so each card of
 vertical reading keeps its own), and the chapters before and after, each named. Vertical

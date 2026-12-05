@@ -158,6 +158,9 @@ export interface ReadMessages {
   readerAppearance: string
   chapterStudy: string
   changeBibleVersion: string
+  moreOptions: string
+  annotations: string
+  verticalReading: string
   previousChapter: string
   nextChapter: string
   markAsRead: string
@@ -707,6 +710,9 @@ export const messages: Record<Locale, Messages> = {
       readerAppearance: 'Reading appearance',
       chapterStudy: 'Study',
       changeBibleVersion: 'Change Bible Version',
+      moreOptions: 'More options',
+      annotations: 'Annotations',
+      verticalReading: 'Vertical reading',
       previousChapter: 'Previous',
       nextChapter: 'Next',
       markAsRead: 'Mark as Read',
@@ -1823,6 +1829,9 @@ export const messages: Record<Locale, Messages> = {
       readerAppearance: 'Aparência da leitura',
       chapterStudy: 'Estudo',
       changeBibleVersion: 'Mudar Versão da Bíblia',
+      moreOptions: 'Mais opções',
+      annotations: 'Marcações',
+      verticalReading: 'Leitura vertical',
       previousChapter: 'Anterior',
       nextChapter: 'Próximo',
       markAsRead: 'Marcar como Lido',
@@ -2949,6 +2958,9 @@ export const messages: Record<Locale, Messages> = {
       readerAppearance: 'Apariencia de la lectura',
       chapterStudy: 'Estudio',
       changeBibleVersion: 'Cambiar Versión de la Biblia',
+      moreOptions: 'Más opciones',
+      annotations: 'Anotaciones',
+      verticalReading: 'Lectura vertical',
       previousChapter: 'Anterior',
       nextChapter: 'Siguiente',
       markAsRead: 'Marcar como Leído',

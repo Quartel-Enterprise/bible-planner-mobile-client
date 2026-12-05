@@ -84,6 +84,48 @@ describe('ReadContent', () => {
       expect(events.handleBibleVersionClick).toHaveBeenCalledTimes(2)
     })
 
+    it('reports the More options menu when it opens and the option picked from it', () => {
+      const { events } = renderContent(aState())
+      const open = () => {
+        fireEvent.keyDown(screen.getByRole('button', { name: 'More options' }), { key: 'Enter' })
+      }
+
+      open()
+      expect(events.handleMoreOptionsClick).toHaveBeenCalledOnce()
+      const menu = screen.getByRole('menu')
+      expect(Array.from(menu.children, (item) => item.textContent)).toEqual([
+        'Annotations',
+        'Manage Bible Versions',
+        'Vertical reading',
+      ])
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Annotations' }))
+      open()
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Manage Bible Versions' }))
+      open()
+      fireEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Vertical reading' }))
+
+      expect(events.handleMoreOptionSelect.mock.calls).toEqual([
+        ['annotations'],
+        ['bible_versions'],
+        ['vertical_reading'],
+      ])
+      expect(events.handleMoreOptionsClick).toHaveBeenCalledTimes(3)
+    })
+
+    it('checks the vertical reading option while the setting is on', () => {
+      const { rerender } = renderContent(aState())
+      const isChecked = () => {
+        fireEvent.keyDown(screen.getByRole('button', { name: 'More options' }), { key: 'Enter' })
+        const checked = screen.getByRole('menuitemcheckbox', { name: 'Vertical reading' }).getAttribute('aria-checked')
+        fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
+        return checked
+      }
+
+      expect(isChecked()).toBe('false')
+      rerender(aState({ settings: someSettings({ isVerticalReadingEnabled: true }) }))
+      expect(isChecked()).toBe('true')
+    })
+
     it('draws the study tonal, between the filled read button and the outlined controls', () => {
       renderContent(aState())
 
@@ -196,6 +238,8 @@ describe('ReadContent', () => {
       const verse = screen.getByText('The earth was without form.')
       const range = document.createRange()
       range.selectNodeContents(verse)
+      // Why: addRange is ignored while the selection holds a range, and focusing a control leaves a collapsed one.
+      window.getSelection()?.removeAllRanges()
       window.getSelection()?.addRange(range)
 
       fireEvent.click(verse)
@@ -223,6 +267,8 @@ describe('ReadContent', () => {
       const verse = screen.getByText('The earth was without form.')
       const range = document.createRange()
       range.selectNodeContents(verse)
+      // Why: addRange is ignored while the selection holds a range, and focusing a control leaves a collapsed one.
+      window.getSelection()?.removeAllRanges()
       window.getSelection()?.addRange(range)
 
       fireEvent.click(verse, { detail: 1 })

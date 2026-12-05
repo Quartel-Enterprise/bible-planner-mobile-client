@@ -78,6 +78,8 @@ export function fakeEvents() {
     handleNextClick: vi.fn<() => void>(),
     handleAppearanceClick: vi.fn<() => void>(),
     handleBibleVersionClick: vi.fn<() => void>(),
+    handleMoreOptionsClick: vi.fn<() => void>(),
+    handleMoreOptionSelect: vi.fn<(option: string) => void>(),
     handleDownloadClick: vi.fn<() => void>(),
     handleChapterStudyClick: vi.fn<(bookId: string, chapterNumber: number, isFromChapterEnd: boolean) => void>(),
     handleNoteClick: vi.fn<(bookId: string, chapterNumber: number, verseNumber: number) => void>(),
