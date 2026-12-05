@@ -114,14 +114,15 @@ class ReadViewModel internal constructor(
     private val chaptersBeingMarked = mutableSetOf<ChapterLocationModel>()
     private val isChapterStudyBeside = MutableStateFlow(false)
     private val visibleChapter = MutableStateFlow<ChapterLocationModel?>(null)
+    private val shownChapters: Flow<List<ChapterLocationModel>> = combine(
+        verticalChapters.prepended,
+        verticalChapters.appended,
+        transform = ::getShownChapters,
+    ).distinctUntilChanged()
     private val chapterStudyBadges = chapterStudyBadgeLoader.observe(
         isStudyBeside = isChapterStudyBeside,
         visibleChapter = visibleChapter,
-        shownChapters = combine(
-            verticalChapters.prepended,
-            verticalChapters.appended,
-            transform = ::getShownChapters,
-        ),
+        shownChapters = shownChapters,
     )
 
     private val verseFocus = MutableStateFlow(
@@ -139,11 +140,7 @@ class ReadViewModel internal constructor(
      * rather than on the tap that ends the day.
      */
     private val dayCompletionCandidates: StateFlow<Map<ChapterLocationModel, PlanDayLocationModel>> =
-        combine(
-            verticalChapters.prepended,
-            verticalChapters.appended,
-            transform = ::getShownChapters,
-        ).distinctUntilChanged()
+        shownChapters
             .flatMapLatest(observeDayCompletionCandidates::invoke)
             .stateIn(
                 scope = viewModelScope,
@@ -310,6 +307,7 @@ class ReadViewModel internal constructor(
         super.onCleared()
     }
 
+    // Why: top to bottom, since the study badges are watched for the chapters next to the visible one.
     private fun getShownChapters(
         prepended: List<ReadNavigationSuggestionModel>,
         appended: List<ReadNavigationSuggestionModel>,
@@ -318,14 +316,14 @@ class ReadViewModel internal constructor(
             bookId = bookId,
             chapterNumber = route.chapterNumber,
         )
-        val suggestedChapters = (prepended + appended).map { suggestion ->
-            ChapterLocationModel(
-                bookId = suggestion.bookId,
-                chapterNumber = suggestion.chapterNumber,
-            )
-        }
-        return listOf(routeChapter) + suggestedChapters
+        return prepended.map(::toChapterLocation) + routeChapter + appended.map(::toChapterLocation)
     }
+
+    private fun toChapterLocation(suggestion: ReadNavigationSuggestionModel): ChapterLocationModel =
+        ChapterLocationModel(
+            bookId = suggestion.bookId,
+            chapterNumber = suggestion.chapterNumber,
+        )
 
     private fun isShowingChapter(chapter: ChapterRef): Boolean = ChapterLocationModel(
         bookId = chapter.bookId,

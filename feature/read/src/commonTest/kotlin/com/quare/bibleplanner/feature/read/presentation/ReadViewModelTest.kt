@@ -1674,6 +1674,40 @@ internal class ReadViewModelTest {
         }
 
     @Test
+    fun `GIVEN two chapters loaded above WHEN a chapter loads below THEN lists the badge of the chapter below too`() =
+        runTest(testDispatcher) {
+            // Given
+            chapterStudyBadges.value = (1..4).associate { chapterNumber ->
+                genesisTarget(chapterNumber) to ChapterStudyBadgeModel.Pro
+            }
+            prepareScenario(
+                isVerticalReadingEnabled = true,
+                getNextChapter = nextGenesisChapter,
+                getPreviousChapter = previousGenesisChapter,
+            )
+            showGenesisChapter(3)
+            repeat(2) {
+                viewModel.onEvent(ReadUiEvent.OnReachedStart)
+                runCurrent()
+            }
+
+            // When
+            viewModel.onEvent(ReadUiEvent.OnReachedEnd)
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = (1..4).map { chapterNumber ->
+                    genesisBadge(
+                        chapterNumber = chapterNumber,
+                        badge = ChapterStudyBadgeModel.Pro,
+                    )
+                },
+                actual = shownStudyBadges(),
+            )
+        }
+
+    @Test
     fun `GIVEN listed study badges WHEN the study moves beside the reader THEN lists no badge`() =
         runTest(testDispatcher) {
             // Given
