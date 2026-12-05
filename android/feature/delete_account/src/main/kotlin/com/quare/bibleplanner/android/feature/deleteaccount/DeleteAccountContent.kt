@@ -35,8 +35,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.quare.bibleplanner.android.designsystem.dialog.DialogConsequenceRow
 import com.quare.bibleplanner.android.designsystem.dialog.DialogConsequenceType
+import com.quare.bibleplanner.android.designsystem.dialog.FoldHalfDialogEffect
 import com.quare.bibleplanner.android.designsystem.dialog.HideSceneDialogScrimEffect
 import com.quare.bibleplanner.android.designsystem.dialog.rememberAlertDialogResolution
+import com.quare.bibleplanner.android.designsystem.dialog.rememberFoldHalfDialogModifier
 import com.quare.bibleplanner.android.designsystem.theme.success
 import com.quare.bibleplanner.core.provider.billing.domain.model.PurchaseStore
 import com.quare.bibleplanner.feature.deleteaccount.domain.usecase.DeleteAccountPhase
@@ -60,6 +62,7 @@ internal fun DeleteAccountContent(
     val resolution = rememberAlertDialogResolution(isIdle)
     HideSceneDialogScrimEffect()
     AlertDialog(
+        modifier = rememberFoldHalfDialogModifier(),
         onDismissRequest = { resolution.resolve { onEvent(DeleteAccountUiEvent.OnDismiss) } },
         properties = DialogProperties(
             dismissOnBackPress = isIdle,
@@ -88,6 +91,7 @@ internal fun DeleteAccountContent(
             null
         },
         text = {
+            FoldHalfDialogEffect()
             when (val status = uiState.status) {
                 DeleteAccountUiStatus.Idle -> ConfirmationColumn(
                     uiState = uiState,

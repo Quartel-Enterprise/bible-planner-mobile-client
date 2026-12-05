@@ -26,12 +26,14 @@ private val progressSpacing = 18.dp
 fun AppProgressDialog(message: String?) {
     HideSceneDialogScrimEffect()
     AlertDialog(
+        modifier = rememberFoldHalfDialogModifier(),
         onDismissRequest = {},
         properties = DialogProperties(
             dismissOnBackPress = false,
             dismissOnClickOutside = false,
         ),
         text = {
+            FoldHalfDialogEffect()
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,

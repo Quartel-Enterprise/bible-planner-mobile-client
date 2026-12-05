@@ -1,5 +1,6 @@
 package com.quare.bibleplanner.android.feature.annotations
 
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -15,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -39,9 +41,11 @@ internal fun AnnotationsTopBar(
     searchQuery: String,
     isWide: Boolean,
     onEvent: (AnnotationsUiEvent) -> Unit,
+    windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
 ) {
     if (isSearchOpen && !isWide) {
         TopAppBar(
+            windowInsets = windowInsets,
             title = {
                 AnnotationsSearchField(
                     query = searchQuery,
@@ -57,6 +61,7 @@ internal fun AnnotationsTopBar(
         return
     }
     TopAppBar(
+        windowInsets = windowInsets,
         title = { Text(text = stringResource(R.string.annotations_title)) },
         navigationIcon = {
             AnnotationsBackButton(onClick = { onEvent(AnnotationsUiEvent.OnBackClick) })

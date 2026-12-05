@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.fold.rememberFoldHalfSheetModifier
 import com.quare.bibleplanner.android.designsystem.list.SegmentedListColumn
 import com.quare.bibleplanner.android.designsystem.list.SegmentedListDefaults
 import com.quare.bibleplanner.android.designsystem.list.SegmentedListIconTile
@@ -44,6 +45,7 @@ internal fun EditProfileContent(
         animateBackIn = sheetState::show,
     )
     ModalBottomSheet(
+        modifier = rememberFoldHalfSheetModifier(),
         onDismissRequest = { sheetCloseGuard.close(onDismiss) },
         sheetState = sheetState,
         sheetGesturesEnabled = !sheetCloseGuard.isClosing,

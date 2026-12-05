@@ -51,6 +51,7 @@ fun AppAlertDialog(
     val resolution = rememberAlertDialogResolution(title, confirmText)
     HideSceneDialogScrimEffect()
     AlertDialog(
+        modifier = rememberFoldHalfDialogModifier(),
         onDismissRequest = { resolution.resolve(onDismissRequest) },
         icon = icon?.let { imageVector ->
             {
@@ -61,7 +62,10 @@ fun AppAlertDialog(
             }
         },
         title = { Text(text = title) },
-        text = text,
+        text = {
+            FoldHalfDialogEffect()
+            text()
+        },
         confirmButton = {
             TextButton(
                 onClick = { resolution.resolve(onConfirm) },

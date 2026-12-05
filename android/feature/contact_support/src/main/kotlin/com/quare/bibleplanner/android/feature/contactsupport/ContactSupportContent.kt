@@ -40,6 +40,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.fold.rememberFoldHalfSheetModifier
 import com.quare.bibleplanner.android.designsystem.icon.SheetIconTile
 import com.quare.bibleplanner.android.designsystem.language.toNameRes
 import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimationEffect
@@ -68,6 +69,7 @@ internal fun ContactSupportContent(
         animateBackIn = sheetState::show,
     )
     ModalBottomSheet(
+        modifier = rememberFoldHalfSheetModifier(),
         onDismissRequest = { sheetCloseGuard.close { onEvent(ContactSupportUiEvent.OnDismiss) } },
         sheetState = sheetState,
         sheetGesturesEnabled = !sheetCloseGuard.isClosing,

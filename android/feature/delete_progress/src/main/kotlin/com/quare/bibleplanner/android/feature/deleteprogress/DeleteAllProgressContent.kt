@@ -28,8 +28,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.quare.bibleplanner.android.designsystem.dialog.DialogConsequenceRow
 import com.quare.bibleplanner.android.designsystem.dialog.DialogConsequenceType
+import com.quare.bibleplanner.android.designsystem.dialog.FoldHalfDialogEffect
 import com.quare.bibleplanner.android.designsystem.dialog.HideSceneDialogScrimEffect
 import com.quare.bibleplanner.android.designsystem.dialog.rememberAlertDialogResolution
+import com.quare.bibleplanner.android.designsystem.dialog.rememberFoldHalfDialogModifier
 import com.quare.bibleplanner.android.designsystem.theme.success
 import com.quare.bibleplanner.feature.deleteprogress.presentation.model.DeleteAllProgressUiEvent
 import com.quare.bibleplanner.feature.deleteprogress.presentation.model.DeleteAllProgressUiState
@@ -55,6 +57,7 @@ internal fun DeleteAllProgressContent(
     )
     HideSceneDialogScrimEffect()
     AlertDialog(
+        modifier = rememberFoldHalfDialogModifier(),
         onDismissRequest = { resolution.resolve { onEvent(DeleteAllProgressUiEvent.OnCancel) } },
         properties = DialogProperties(
             dismissOnBackPress = isIdle,
@@ -83,6 +86,7 @@ internal fun DeleteAllProgressContent(
             null
         },
         text = {
+            FoldHalfDialogEffect()
             if (uiState is DeleteAllProgressUiState.Idle) {
                 ConsequencesColumn(
                     isSignedIn = uiState.isSignedIn,
