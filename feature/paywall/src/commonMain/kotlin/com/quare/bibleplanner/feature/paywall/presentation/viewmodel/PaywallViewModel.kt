@@ -220,7 +220,13 @@ class PaywallViewModel internal constructor(
             }
 
             // Why: only the error state offers the retry, and a retry while the plans load would load them twice.
-            PaywallUiEvent.OnRetryClick -> if (uiState.value == PaywallUiState.Error) loadPlans()
+            PaywallUiEvent.OnRetryClick -> if (uiState.value == PaywallUiState.Error) {
+                trackEvent(
+                    name = AnalyticsEventNames.PAYWALL_RETRY_CLICKED,
+                    params = emptyMap(),
+                )
+                loadPlans()
+            }
 
             is PaywallUiEvent.OnLegalLinkClick -> openLegalLink(event.link)
 
@@ -267,6 +273,10 @@ class PaywallViewModel internal constructor(
     private fun openLegalLink(link: PaywallLegalLink) {
         if (legalLinkJob?.isActive == true) return
         legalLinkJob = viewModelScope.launch {
+            trackEvent(
+                name = AnalyticsEventNames.PAYWALL_LEGAL_LINK_CLICKED,
+                params = mapOf(AnalyticsParams.OPTION to link.name.lowercase()),
+            )
             uiAction.emit(
                 PaywallUiAction.OpenLink(
                     when (link) {

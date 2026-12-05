@@ -20,5 +20,6 @@ The user taps "Terms of Service" or "Privacy Policy" under the paywall's Subscri
 
 ## Notes
 
+- Fires only when the page is opened: a second tap within a second of the first, on either link, opens nothing and is not tracked.
 - The same pages open from the Profile tab, tracked there as [profile_option_clicked](profile_option_clicked.md).
 - Only the native Android paywall sends it so far. The iOS and web paywalls draw the same links but open them directly, untracked.

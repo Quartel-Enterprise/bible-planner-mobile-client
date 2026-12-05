@@ -2,7 +2,6 @@ package com.quare.bibleplanner.feature.paywall.presentation.model
 
 import com.quare.bibleplanner.core.presentation.UiEvent
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
-import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.model.EventAnalytics
 import com.quare.bibleplanner.feature.paywall.domain.model.SubscriptionPlanType
 
@@ -31,19 +30,19 @@ sealed interface PaywallUiEvent : UiEvent {
         )
     }
 
+    // Why: tracked in the ViewModel, only when the tap really loads the plans again.
     data object OnRetryClick : PaywallUiEvent {
-        override val analytics: EventAnalytics = EventAnalytics.Track.Automatic(
-            name = AnalyticsEventNames.PAYWALL_RETRY_CLICKED,
-            params = emptyMap(),
+        override val analytics: EventAnalytics = EventAnalytics.Track.Manual(
+            AnalyticsEventNames.PAYWALL_RETRY_CLICKED,
         )
     }
 
+    // Why: tracked in the ViewModel, only when the tap really opens the page.
     data class OnLegalLinkClick(
         val link: PaywallLegalLink,
     ) : PaywallUiEvent {
-        override val analytics: EventAnalytics = EventAnalytics.Track.Automatic(
-            name = AnalyticsEventNames.PAYWALL_LEGAL_LINK_CLICKED,
-            params = mapOf(AnalyticsParams.OPTION to link.name.lowercase()),
+        override val analytics: EventAnalytics = EventAnalytics.Track.Manual(
+            AnalyticsEventNames.PAYWALL_LEGAL_LINK_CLICKED,
         )
     }
 

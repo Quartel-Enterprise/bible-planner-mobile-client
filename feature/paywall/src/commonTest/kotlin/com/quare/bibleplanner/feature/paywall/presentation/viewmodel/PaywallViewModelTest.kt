@@ -151,7 +151,7 @@ internal class PaywallViewModelTest {
     @Test
     fun `GIVEN failing offerings WHEN opening THEN shows the error state`() = runTest(testDispatcher) {
         // Given
-        prepareScenario(offerings = Result.failure(IllegalStateException("boom")))
+        prepareScenario(getOfferings = { Result.failure(IllegalStateException("boom")) })
 
         // When
         val state = viewModel.uiState.value
@@ -182,7 +182,7 @@ internal class PaywallViewModelTest {
     fun `GIVEN the paywall failed to load WHEN going back THEN tracks the dismissal without a plan`() =
         runTest(testDispatcher) {
             // Given
-            prepareScenario(offerings = Result.failure(IllegalStateException("boom")))
+            prepareScenario(getOfferings = { Result.failure(IllegalStateException("boom")) })
 
             // When
             viewModel.onEvent(PaywallUiEvent.OnBackClick)
@@ -230,7 +230,7 @@ internal class PaywallViewModelTest {
     fun `GIVEN the paywall failed to load WHEN selecting a plan THEN keeps the error state`() =
         runTest(testDispatcher) {
             // Given
-            prepareScenario(offerings = Result.failure(IllegalStateException("boom")))
+            prepareScenario(getOfferings = { Result.failure(IllegalStateException("boom")) })
 
             // When
             viewModel.onEvent(PaywallUiEvent.OnPlanSelected(SubscriptionPlanType.Monthly))
@@ -388,7 +388,7 @@ internal class PaywallViewModelTest {
     fun `GIVEN no package matching the selected plan WHEN starting the pro journey THEN does not purchase`() =
         runTest(testDispatcher) {
             // Given
-            prepareScenario(offerings = Result.success(listOf(annualPackage)))
+            prepareScenario(getOfferings = { Result.success(listOf(annualPackage)) })
             viewModel.onEvent(PaywallUiEvent.OnPlanSelected(SubscriptionPlanType.Monthly))
 
             // When
@@ -402,7 +402,7 @@ internal class PaywallViewModelTest {
     fun `GIVEN the paywall failed to load WHEN starting the pro journey THEN does not purchase`() =
         runTest(testDispatcher) {
             // Given
-            prepareScenario(offerings = Result.failure(IllegalStateException("boom")))
+            prepareScenario(getOfferings = { Result.failure(IllegalStateException("boom")) })
 
             // When
             viewModel.onEvent(PaywallUiEvent.OnStartProJourneyClick)
@@ -482,7 +482,7 @@ internal class PaywallViewModelTest {
     fun `GIVEN the paywall failed to load WHEN a restore succeeds THEN still opens congrats`() =
         runTest(testDispatcher) {
             // Given
-            prepareScenario(offerings = Result.failure(IllegalStateException("boom")))
+            prepareScenario(getOfferings = { Result.failure(IllegalStateException("boom")) })
 
             // When
             viewModel.onEvent(PaywallUiEvent.OnRestorePurchases)
@@ -500,7 +500,7 @@ internal class PaywallViewModelTest {
         runTest(testDispatcher) {
             // Given
             prepareScenario(
-                offerings = Result.failure(IllegalStateException("boom")),
+                getOfferings = { Result.failure(IllegalStateException("boom")) },
                 restoreResult = Result.failure(BillingException.RestorePurchaseFailed()),
             )
 
@@ -559,7 +559,7 @@ internal class PaywallViewModelTest {
     fun `GIVEN failing offerings WHEN a native UI watches the state THEN receives the error state`() =
         runTest(testDispatcher) {
             // Given
-            prepareScenario(offerings = Result.failure(IllegalStateException("boom")))
+            prepareScenario(getOfferings = { Result.failure(IllegalStateException("boom")) })
             val states = mutableListOf<PaywallUiState>()
 
             // When
@@ -694,7 +694,7 @@ internal class PaywallViewModelTest {
     fun `GIVEN the store keeps failing WHEN retrying THEN asks the store again and shows the error state again`() =
         runTest(testDispatcher) {
             // Given
-            prepareScenario(offerings = Result.failure(IllegalStateException("boom")))
+            prepareScenario(getOfferings = { Result.failure(IllegalStateException("boom")) })
             val states = mutableListOf<PaywallUiState>()
             backgroundScope.launch { viewModel.uiState.collect { states += it } }
 
@@ -713,7 +713,7 @@ internal class PaywallViewModelTest {
     fun `GIVEN the plans failed to load WHEN retrying THEN tracks the retry without params`() =
         runTest(testDispatcher) {
             // Given
-            prepareScenario(offerings = Result.failure(IllegalStateException("boom")))
+            prepareScenario(getOfferings = { Result.failure(IllegalStateException("boom")) })
 
             // When
             viewModel.onEvent(PaywallUiEvent.OnRetryClick)
@@ -721,6 +721,18 @@ internal class PaywallViewModelTest {
             // Then
             assertEquals("paywall_retry_clicked" to emptyMap(), trackedEvents.last())
         }
+
+    @Test
+    fun `GIVEN the plans already shown WHEN retrying THEN does not track a retry`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario()
+
+        // When
+        viewModel.onEvent(PaywallUiEvent.OnRetryClick)
+
+        // Then
+        assertEquals(emptyList(), trackedEvents.filter { it.first == "paywall_retry_clicked" })
+    }
 
     @Test
     fun `GIVEN the plans shown with the monthly one selected WHEN retrying THEN does not reload them`() =
@@ -870,7 +882,7 @@ internal class PaywallViewModelTest {
     fun `GIVEN the plans failed to load WHEN tapping a legal link THEN opens it and keeps the error state`() =
         runTest(testDispatcher) {
             // Given
-            prepareScenario(offerings = Result.failure(IllegalStateException("boom")))
+            prepareScenario(getOfferings = { Result.failure(IllegalStateException("boom")) })
 
             // When
             viewModel.onEvent(PaywallUiEvent.OnLegalLinkClick(PaywallLegalLink.PRIVACY_POLICY))
@@ -979,7 +991,7 @@ internal class PaywallViewModelTest {
         }
 
     @Test
-    fun `GIVEN a legal link tap ignored as a repeat WHEN checking the analytics THEN both taps were tracked`() =
+    fun `GIVEN a legal link tap ignored as a repeat WHEN checking the analytics THEN tracked only the first`() =
         runTest(testDispatcher) {
             // Given
             prepareScenario()
@@ -991,7 +1003,7 @@ internal class PaywallViewModelTest {
             val legalLinkEvents = trackedEvents.filter { it.first == "paywall_legal_link_clicked" }
 
             // Then
-            assertEquals(2, legalLinkEvents.size)
+            assertEquals(1, legalLinkEvents.size)
         }
 
     @Test
@@ -1016,8 +1028,9 @@ internal class PaywallViewModelTest {
         platform: Platform = Platform.Android,
         userId: String? = "user-1",
         authenticatedUserId: suspend () -> String? = { userId },
-        offerings: Result<List<StorePackage>> = Result.success(listOf(monthlyPackage, annualPackage)),
-        getOfferings: suspend () -> Result<List<StorePackage>> = { offerings },
+        getOfferings: suspend () -> Result<List<StorePackage>> = {
+            Result.success(listOf(monthlyPackage, annualPackage))
+        },
         purchaseResult: suspend () -> Result<Unit> = { Result.success(Unit) },
         restoreResult: Result<Unit> = Result.success(Unit),
     ) {
