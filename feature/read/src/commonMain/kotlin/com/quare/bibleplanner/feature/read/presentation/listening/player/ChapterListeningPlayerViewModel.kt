@@ -135,8 +135,17 @@ class ChapterListeningPlayerViewModel internal constructor(
                 surface = ListeningSurface.PLAYER,
             )
 
-            ChapterListeningPlayerUiEvent.OnDismiss -> if (!isEmbedded) navigator.navigateBack()
+            ChapterListeningPlayerUiEvent.OnDismiss -> dismiss()
         }
+    }
+
+    private fun dismiss() {
+        if (isEmbedded) return
+        trackEvent(
+            name = AnalyticsEventNames.CHAPTER_LISTENING_PLAYER_CLOSED,
+            params = emptyMap(),
+        )
+        navigator.navigateBack()
     }
 
     private fun seek(fraction: Float) {

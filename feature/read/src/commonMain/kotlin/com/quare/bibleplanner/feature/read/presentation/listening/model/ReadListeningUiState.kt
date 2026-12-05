@@ -10,7 +10,8 @@ data class ReadListeningUiState(
     val todayChapters: List<ChapterLocationModel>,
     val player: ListeningPlayerUiModel?,
     val finishOffer: ListeningFinishOfferUiModel?,
-    val sidePanel: ReaderSidePanel,
+    // Why: null while the remembered choice is still being read.
+    val sidePanel: ReaderSidePanel?,
 ) {
     // Why: the listen shortcut's estimate at the chosen speed, reachable from Swift without a file facade.
     fun getListeningMinutes(verseTexts: List<String>): Int = estimateListeningMinutes(

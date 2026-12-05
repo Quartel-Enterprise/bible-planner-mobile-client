@@ -604,6 +604,9 @@ low-signal-sounding names):
   decode, so it can fall back; not a user action.
 - A UI reporting that it has nothing to draw (`SubscriptionDetailsUiEvent.OnNothingToShow`, sent by the iOS
   sheet and the Android dialog when there is no active subscription so they close) — not a user action.
+- A screen reporting its layout (`ReadListeningUiEvent.OnSidePanelAvailabilityChange`, sent when a panel starts or
+  stops sitting beside the reader, so listening turns that panel instead of opening the player sheet) — not a user
+  action.
 - VM lifecycle hooks not triggered by the user (`DayStudyUiEvent.OnStart`) and incoming
   messages/snackbar bridges (`DayUiEvent.OnDayStudyMessage`).
 - Navigation bridges that relay a child ViewModel's action rather than a tap

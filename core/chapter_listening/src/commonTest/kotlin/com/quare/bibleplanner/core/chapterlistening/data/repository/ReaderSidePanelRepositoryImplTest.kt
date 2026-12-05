@@ -1,5 +1,6 @@
 package com.quare.bibleplanner.core.chapterlistening.data.repository
 
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -11,10 +12,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 internal class ReaderSidePanelRepositoryImplTest {
+    private lateinit var repository: ReaderSidePanelRepositoryImpl
+
     @Test
     fun `GIVEN nothing saved WHEN observing THEN the panel shows the study`() = runTest {
         // Given
-        val repository = ReaderSidePanelRepositoryImpl(FakePreferencesDataStore(emptyPreferences()))
+        prepareScenario()
 
         // When
         val panel = repository.observe().first()
@@ -29,24 +32,23 @@ internal class ReaderSidePanelRepositoryImplTest {
     @Test
     fun `GIVEN listening was chosen WHEN observing THEN reads it back`() = runTest {
         // Given
-        val repository = ReaderSidePanelRepositoryImpl(FakePreferencesDataStore(emptyPreferences()))
+        prepareScenario()
+        repository.set(ReaderSidePanel.LISTEN)
 
         // When
-        repository.set(ReaderSidePanel.LISTEN)
+        val panel = repository.observe().first()
 
         // Then
         assertEquals(
             expected = ReaderSidePanel.LISTEN,
-            actual = repository.observe().first(),
+            actual = panel,
         )
     }
 
     @Test
     fun `GIVEN a saved value no longer known WHEN observing THEN the panel shows the study`() = runTest {
         // Given
-        val repository = ReaderSidePanelRepositoryImpl(
-            FakePreferencesDataStore(preferencesOf(stringPreferencesKey("reader_side_panel") to "CHAT")),
-        )
+        prepareScenario(preferences = preferencesOf(stringPreferencesKey("reader_side_panel") to "CHAT"))
 
         // When
         val panel = repository.observe().first()
@@ -56,5 +58,9 @@ internal class ReaderSidePanelRepositoryImplTest {
             expected = ReaderSidePanel.STUDY,
             actual = panel,
         )
+    }
+
+    private fun prepareScenario(preferences: Preferences = emptyPreferences()) {
+        repository = ReaderSidePanelRepositoryImpl(FakePreferencesDataStore(preferences))
     }
 }

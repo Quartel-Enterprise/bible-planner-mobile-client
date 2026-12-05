@@ -22,4 +22,4 @@ Tap on Study or Listen in the selector at the top of the reader's side panel.
 
 - The panel also turns to the player by itself when listening starts beside it, or when the mini player is tapped
   there. That change is not a selection and sends no event of its own: `chapter_listening_entry_clicked` and
-  `chapter_listening_player_opened` already cover those taps.
+  `chapter_listening_player_opened` already cover those taps (see their notes).

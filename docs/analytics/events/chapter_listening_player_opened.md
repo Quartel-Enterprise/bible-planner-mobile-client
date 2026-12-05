@@ -21,3 +21,5 @@ Tap on the title of the mini player.
 ## Notes
 
 - The matching impression is [screen_view](screen_view.md) with `screen_name=chapter_listening_player`.
+- On a wide window with a panel beside the reader, the tap turns that panel to the player instead of opening the
+  sheet, so there is no `screen_view`, and the event also fires when the panel already shows the player.

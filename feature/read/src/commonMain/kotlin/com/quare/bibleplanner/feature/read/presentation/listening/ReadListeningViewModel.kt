@@ -81,6 +81,12 @@ class ReadListeningViewModel internal constructor(
     private var isFollowingSession = followRequests.consume(routeChapter)
     private var isSidePanelAvailable = false
 
+    /*
+     * Why: null until the remembered choice is read, so the screen doesn't draw the study before the player it was
+     * left on; a choice made here shows at once and is saved behind it.
+     */
+    private val sidePanel = MutableStateFlow<ReaderSidePanel?>(null)
+
     val uiAction: SharedFlow<ReadListeningUiAction>
         field = MutableSharedFlow<ReadListeningUiAction>(extraBufferCapacity = 1)
 
@@ -89,7 +95,7 @@ class ReadListeningViewModel internal constructor(
         todayDay,
         controller.state,
         observeFinishOffer(),
-        sidePanelRepository.observe(),
+        sidePanel,
     ) { isEnabled, day, state, finishOffer, sidePanel ->
         ReadListeningUiState(
             isAvailable = isEnabled,
@@ -113,7 +119,7 @@ class ReadListeningViewModel internal constructor(
             todayChapters = emptyList(),
             player = null,
             finishOffer = null,
-            sidePanel = ReaderSidePanel.STUDY,
+            sidePanel = null,
         ),
     )
 
@@ -139,6 +145,7 @@ class ReadListeningViewModel internal constructor(
             todayDay.update { suspendRunCatching { getTodayListeningDay(routeChapter) }.getOrNull() }
         }
         followPlayerChapter()
+        observe(sidePanelRepository.observe()) { panel -> sidePanel.update { panel } }
         observe(controller.events) { event ->
             when (event) {
                 ChapterListeningEventModel.SleepTimerEnded -> uiAction.emit(ReadListeningUiAction.ShowSleepTimerEnded)
@@ -218,6 +225,7 @@ class ReadListeningViewModel internal constructor(
     }
 
     private fun showSidePanel(panel: ReaderSidePanel) {
+        sidePanel.update { panel }
         viewModelScope.launch { sidePanelRepository.set(panel) }
     }
 

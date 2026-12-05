@@ -22,3 +22,5 @@ Tap on the headphones button of the bottom bar (phone), of the header (tablet/de
 ## Notes
 
 - A free user without the chapter unlocked goes on to the unlock sheet ([unlock_sheet_viewed](unlock_sheet_viewed.md) with `surface=chapter_listening`) or the Pro teaser.
+- With `is_active=true` on a wide window, the tap turns the panel beside the reader to the player instead of opening
+  the sheet, so no `screen_view` follows.

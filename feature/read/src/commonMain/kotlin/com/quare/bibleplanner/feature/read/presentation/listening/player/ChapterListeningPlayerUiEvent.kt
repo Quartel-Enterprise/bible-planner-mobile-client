@@ -100,10 +100,10 @@ sealed interface ChapterListeningPlayerUiEvent : UiEvent {
         )
     }
 
+    // Why: manual, because the player embedded in the reader's side panel has nothing to close.
     data object OnDismiss : ChapterListeningPlayerUiEvent {
-        override val analytics: EventAnalytics = EventAnalytics.Track.Automatic(
-            name = AnalyticsEventNames.CHAPTER_LISTENING_PLAYER_CLOSED,
-            params = emptyMap(),
+        override val analytics: EventAnalytics = EventAnalytics.Track.Manual(
+            AnalyticsEventNames.CHAPTER_LISTENING_PLAYER_CLOSED,
         )
     }
 }
