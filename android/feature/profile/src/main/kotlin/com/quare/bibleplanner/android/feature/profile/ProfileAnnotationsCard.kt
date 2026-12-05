@@ -21,6 +21,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.list.SegmentedListIconTile
 import com.quare.bibleplanner.android.designsystem.list.segmentedListOuterCorner
 import com.quare.bibleplanner.feature.profile.presentation.model.AnnotationsSummaryModel
 import com.quare.bibleplanner.feature.profile.presentation.model.OtherVersionAnnotationCountModel
@@ -50,7 +51,7 @@ internal fun ProfileAnnotationsCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            ProfileLeadingIconTile(icon = rememberVectorPainter(Icons.Default.Bookmarks))
+            SegmentedListIconTile(icon = rememberVectorPainter(Icons.Default.Bookmarks))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.profile_annotations_option),

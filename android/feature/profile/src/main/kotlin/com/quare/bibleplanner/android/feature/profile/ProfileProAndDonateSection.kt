@@ -2,6 +2,7 @@ package com.quare.bibleplanner.android.feature.profile
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -105,7 +106,8 @@ internal fun ProfileProAndDonateSection(
 
 @Composable
 private fun BecomeProTitle(transitionScopes: TransitionScopes?) {
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    // Why: in a narrow card the second word drops to the next line whole, instead of breaking letter by letter.
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         ActionCardTitle(
             text = stringResource(R.string.profile_become_pro_part_1),
             modifier = Modifier.sharedElementWithRelayoutOf(
@@ -133,6 +135,8 @@ private fun ActionCardTitle(
         modifier = modifier,
         style = MaterialTheme.typography.bodyLarge,
         fontWeight = FontWeight.SemiBold,
+        maxLines = 1,
+        softWrap = false,
     )
 }
 

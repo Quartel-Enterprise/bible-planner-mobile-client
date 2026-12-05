@@ -27,6 +27,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -163,8 +164,8 @@ private fun LoginProvidersColumn(
 }
 
 /*
- * Why: each provider asks for its own button. Google's is a neutral surface with the colored G; Apple's is solid
- * black on a light theme and white on a dark one, which the inverse of the surface gives in both.
+ * Why: each provider asks for its own button. Google's is a neutral surface with the colored G; Apple's rules allow
+ * only solid black or white, so it is black on a light theme and white on a dark one, never a tinted theme role.
  */
 @Composable
 private fun SocialLoginButton(
@@ -173,12 +174,17 @@ private fun SocialLoginButton(
     onClick: () -> Unit,
 ) {
     val isApple = provider == LoginProvider.APPLE
-    val containerColor = if (isApple) {
-        MaterialTheme.colorScheme.inverseSurface
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLowest
+    val isDark = MaterialTheme.colorScheme.isDark()
+    val containerColor = when {
+        !isApple -> MaterialTheme.colorScheme.surfaceContainerLowest
+        isDark -> Color.White
+        else -> Color.Black
     }
-    val contentColor = if (isApple) MaterialTheme.colorScheme.inverseOnSurface else MaterialTheme.colorScheme.onSurface
+    val contentColor = when {
+        !isApple -> MaterialTheme.colorScheme.onSurface
+        isDark -> Color.Black
+        else -> Color.White
+    }
     Surface(
         onClick = onClick,
         modifier = Modifier
@@ -217,7 +223,7 @@ private fun SocialLoginButton(
             } else {
                 Image(
                     modifier = Modifier.size(providerIconSize),
-                    painter = painterResource(provider.toIcon(isDark = MaterialTheme.colorScheme.isDark())),
+                    painter = painterResource(provider.toIcon(isDark = isDark)),
                     contentDescription = null,
                 )
                 Text(

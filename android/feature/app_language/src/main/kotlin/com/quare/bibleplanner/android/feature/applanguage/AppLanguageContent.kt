@@ -10,6 +10,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -17,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.language.toNameRes
 import com.quare.bibleplanner.android.designsystem.list.SegmentedListColumn
 import com.quare.bibleplanner.android.designsystem.list.SegmentedListRow
+import com.quare.bibleplanner.android.designsystem.list.segmentedListInnerCorner
 import com.quare.bibleplanner.android.designsystem.sheet.AppModalBottomSheet
 import com.quare.bibleplanner.android.designsystem.sync.SyncAcrossDevicesRow
 import com.quare.bibleplanner.core.utils.locale.Language
@@ -67,11 +69,14 @@ private fun LanguageItem(
 ) {
     // Why: the radio alone says which language is chosen, so the row and its code chip stay neutral.
     SegmentedListRow(
-        modifier = Modifier.selectable(
-            selected = isSelected,
-            role = Role.RadioButton,
-            onClick = onClick,
-        ),
+        // Why: clipped first, so the press ripple follows the row's own corners.
+        modifier = Modifier
+            .clip(RoundedCornerShape(segmentedListInnerCorner))
+            .selectable(
+                selected = isSelected,
+                role = Role.RadioButton,
+                onClick = onClick,
+            ),
         color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         RadioButton(
