@@ -157,7 +157,14 @@ internal class NativePreferencesFlowUiTest {
         clickText("Profile")
         clickText("Bible version")
         clickDescription("Download")
-        awaitNode(hasText("King James Version") and hasText("Downloaded"))
+        // The status line starts with the version's id ("KJV · Downloaded"), so the status is matched inside it.
+        awaitNode(
+            hasText("King James Version") and
+                hasText(
+                    text = "Downloaded",
+                    substring = true,
+                ),
+        )
         clickText("King James Version")
         clickDescription("Close")
         // The sheet's own row matches too until the sheet is gone.

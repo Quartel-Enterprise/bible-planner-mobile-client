@@ -18,27 +18,20 @@ private const val MAX_ABBREVIATION_LENGTH = 3
 @Composable
 internal fun BibleVersionAbbreviationChip(
     versionId: String,
-    isSelected: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Box(
         modifier = modifier
             .size(36.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(
-                if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
-            ),
+            .background(MaterialTheme.colorScheme.secondaryContainer),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = versionId.take(MAX_ABBREVIATION_LENGTH).uppercase(),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
-            color = if (isSelected) {
-                MaterialTheme.colorScheme.onPrimary
-            } else {
-                MaterialTheme.colorScheme.onSecondaryContainer
-            },
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
         )
     }
 }

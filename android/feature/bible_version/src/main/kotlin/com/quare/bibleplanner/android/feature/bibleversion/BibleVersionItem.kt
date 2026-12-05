@@ -3,6 +3,7 @@ package com.quare.bibleplanner.android.feature.bibleversion
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
@@ -14,70 +15,70 @@ import androidx.compose.material.icons.rounded.Update
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.text.megabytesText
 import com.quare.bibleplanner.core.books.domain.model.BibleModel
 import com.quare.bibleplanner.core.model.downloadstatus.DownloadStatusModel
 import com.quare.bibleplanner.feature.bibleversion.presentation.model.BibleVersionUiEvent
 
-private const val SELECTED_CONTAINER_ALPHA = 0.12f
+private val rowMinHeight = 64.dp
 
+// Why: one accent per screen: the radio alone marks the default, so no row is tinted and every action stays neutral.
 @Composable
 internal fun BibleVersionItem(
     model: BibleModel,
+    shape: Shape,
     onEvent: (BibleVersionUiEvent) -> Unit,
 ) {
     val versionId = model.version.id
-    ListItem(
-        modifier = Modifier.selectable(
-            selected = model.isSelected,
-            role = Role.RadioButton,
-            onClick = { onEvent(BibleVersionUiEvent.OnSelect(versionId)) },
-        ),
-        colors = ListItemDefaults.colors(
-            containerColor = if (model.isSelected) {
-                MaterialTheme.colorScheme.primary.copy(alpha = SELECTED_CONTAINER_ALPHA)
-            } else {
-                Color.Transparent
-            },
-        ),
-        leadingContent = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                RadioButton(
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Row(
+            modifier = Modifier
+                .selectable(
                     selected = model.isSelected,
-                    onClick = null,
-                )
-                BibleVersionAbbreviationChip(
-                    modifier = Modifier.padding(start = 12.dp),
-                    versionId = versionId,
-                    isSelected = model.isSelected,
-                )
-            }
-        },
-        headlineContent = {
-            Text(
-                text = model.version.name,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (model.isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                    role = Role.RadioButton,
+                    onClick = { onEvent(BibleVersionUiEvent.OnSelect(versionId)) },
+                ).heightIn(min = rowMinHeight)
+                .padding(
+                    start = 16.dp,
+                    end = 4.dp,
+                    top = 8.dp,
+                    bottom = 8.dp,
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // Why: the action buttons bring their own touch-target padding, so only the radio needs a gap.
+            RadioButton(
+                selected = model.isSelected,
+                onClick = null,
+                modifier = Modifier.padding(end = 14.dp),
             )
-        },
-        supportingContent = {
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = model.version.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
                 BibleVersionStatusText(
+                    // Why: the whole id, as the reader's version chip shows it.
+                    abbreviation = versionId.uppercase(),
                     downloadStatus = model.downloadStatus,
                     hasPendingUpdate = model.hasPendingUpdate,
                     size = model.version.size,
@@ -87,25 +88,24 @@ internal fun BibleVersionItem(
                     LinearProgressIndicator(
                         progress = { downloadStatus.progress },
                         modifier = Modifier
-                            .padding(top = 8.dp)
+                            .padding(top = 6.dp)
                             .fillMaxWidth(),
                         color = if (downloadStatus is DownloadStatusModel.InProgress.Downloading) {
                             MaterialTheme.colorScheme.primary
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },
+                        trackColor = MaterialTheme.colorScheme.outlineVariant,
                     )
                 }
             }
-        },
-        trailingContent = {
             BibleVersionActionsComponent(
                 status = model.downloadStatus,
                 hasPendingUpdate = model.hasPendingUpdate,
                 onAction = { createEvent -> onEvent(createEvent(versionId)) },
             )
-        },
-    )
+        }
+    }
 }
 
 @Composable
@@ -118,7 +118,6 @@ private fun BibleVersionActionsComponent(
         DownloadStatusModel.NotStarted -> ActionButton(
             imageVector = Icons.Rounded.Download,
             contentDescription = stringResource(R.string.bible_version_download),
-            tint = MaterialTheme.colorScheme.primary,
             onClick = { onAction(BibleVersionUiEvent::OnDownload) },
         )
 
@@ -126,7 +125,6 @@ private fun BibleVersionActionsComponent(
             ActionButton(
                 imageVector = Icons.Rounded.Update,
                 contentDescription = stringResource(R.string.bible_version_update),
-                tint = MaterialTheme.colorScheme.primary,
                 onClick = { onAction(BibleVersionUiEvent::OnUpdate) },
             )
         } else {
@@ -139,14 +137,12 @@ private fun BibleVersionActionsComponent(
                 ActionButton(
                     imageVector = Icons.Rounded.Pause,
                     contentDescription = stringResource(R.string.bible_version_pause),
-                    tint = MaterialTheme.colorScheme.primary,
                     onClick = { onAction(BibleVersionUiEvent::OnPause) },
                 )
             } else {
                 ActionButton(
                     imageVector = Icons.Rounded.PlayArrow,
                     contentDescription = stringResource(R.string.bible_version_resume),
-                    tint = MaterialTheme.colorScheme.primary,
                     onClick = { onAction(BibleVersionUiEvent::OnResume) },
                 )
             }
@@ -159,7 +155,6 @@ private fun DeleteButton(onAction: ((versionId: String) -> BibleVersionUiEvent) 
     ActionButton(
         imageVector = Icons.Rounded.Delete,
         contentDescription = stringResource(R.string.bible_version_delete),
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
         onClick = { onAction(BibleVersionUiEvent::OnDelete) },
     )
 }
@@ -169,38 +164,27 @@ private fun ActionButton(
     imageVector: ImageVector,
     contentDescription: String,
     onClick: () -> Unit,
-    tint: Color = LocalContentColor.current,
 ) {
     IconButton(onClick = onClick) {
         Icon(
             imageVector = imageVector,
             contentDescription = contentDescription,
-            tint = tint,
         )
     }
 }
 
 @Composable
 private fun BibleVersionStatusText(
+    abbreviation: String,
     downloadStatus: DownloadStatusModel,
     hasPendingUpdate: Boolean,
     size: Long?,
 ) {
-    if (downloadStatus == DownloadStatusModel.Downloaded && hasPendingUpdate) {
-        Text(
-            text = withSize(
-                status = stringResource(R.string.bible_version_update_available),
-                size = size,
-            ),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        return
-    }
     val text = when (downloadStatus) {
         DownloadStatusModel.Downloaded -> withSize(
-            status = stringResource(R.string.bible_version_downloaded),
+            status = stringResource(
+                if (hasPendingUpdate) R.string.bible_version_update_available else R.string.bible_version_downloaded,
+            ),
             size = size,
         )
 
@@ -229,9 +213,16 @@ private fun BibleVersionStatusText(
         }
     }
     Text(
-        text = text,
-        style = MaterialTheme.typography.labelMedium,
+        text = stringResource(
+            R.string.bible_version_id_with_status,
+            abbreviation,
+            text,
+        ),
+        style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
+        // Why: the numbers of a running download change width, and a wrapping line would make the row jump.
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
     )
 }
 

@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "The Bible version list has a new look: rounded rows grouped by language, calmer action icons, and each version's abbreviation beside its status.",
+        "pt": "A lista de versões da Bíblia está de cara nova: linhas arredondadas agrupadas por idioma, ícones de ação mais discretos e a sigla de cada versão ao lado do status.",
+        "es": "La lista de versiones de la Biblia tiene un nuevo aspecto: filas redondeadas agrupadas por idioma, iconos de acción más discretos y la sigla de cada versión junto a su estado."
+      }
+    }
+  ]
+}
