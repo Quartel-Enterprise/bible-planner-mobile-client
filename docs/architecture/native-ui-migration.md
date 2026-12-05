@@ -355,6 +355,19 @@ name:
   exception to glass staying on navigation and controls; a plain wash before Liquid Glass), and the mini player floats as a glass
   card (`glassCard(cornerRadius:)`) with tonal controls. Vertical reading, which has no bar, still ends each chapter
   with its read button.
+- A study's one filled control is its main action: Generate, Unlock or Subscribe on the offer, Retry on a failure,
+  and Chat on an open chapter study, where it floats over a fade of the text; beside the reader, whose read button is
+  the filled one, Chat steps back to a bordered capsule in the pane's header (`StudyPaneHeader`). The offer's symbol
+  sits on a neutral tile (`StudyHeroTile`), its badge is neutral, the bar's reference is secondary, and section
+  symbols are outlines in the tint. A study's cards are the grouped card (`studyCard()`), its text column is at most
+  680 points wide, and the key verse is the reader's serif straight on the page. The day study's "Ask about this
+  reading" card is a button on glass washed with the accent, like the reader's study card. The background study card
+  floats as a glass card with nothing filled on it: its symbol is in the tint and "Open" is bordered.
+- The chat's one filled control is the send button, a circle beside the field, which floats as a glass capsule over a
+  fade of the thread (a bordered field on the Mac). The user's bubble is a light wash of the accent and the
+  assistant's a card, each with a small corner toward its side; the context pill, the free questions left and the
+  suggestion chips are neutral. Once the free questions run out the subscribe button takes the field's place, and is
+  the filled one. In the history, the open conversation takes a neutral selected fill and the rename swipe is gray.
 - Loading is a skeleton of the content's shape (`SkeletonBlock`), not a spinner in an empty screen. It pulses
   unless Reduce Motion is on, and the screen labels it once for VoiceOver. `.redacted(reason: .placeholder)` stays
   for a value that loads inside content already on screen, such as the study badge.

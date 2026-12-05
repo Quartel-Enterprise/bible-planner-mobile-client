@@ -73,7 +73,7 @@ final class SwiftUIDayStudyBackgroundGenerationScreen: NativeScreen {
 /// its phase or that it is ready, a way to open it and to dismiss the card. It slides up when a study goes to the
 /// background and away once none is left to show.
 struct DayStudyBackgroundGenerationView: View {
-    private let cornerRadius: CGFloat = 16
+    private let cornerRadius: CGFloat = 26
     /// How far below its place the card starts, past the spacing Compose leaves under it.
     private let enterDistanceExtra: CGFloat = 32
 
@@ -91,7 +91,7 @@ struct DayStudyBackgroundGenerationView: View {
         VStack(spacing: 0) {
             if let state = model.state, !jobs.isEmpty {
                 DayStudyBackgroundCard(state: state, strings: strings, onEvent: model.send)
-                    .floatingBarBackground(cornerRadius: cornerRadius)
+                    .glassCard(cornerRadius: cornerRadius)
                     .fixedSize(horizontal: false, vertical: true)
                     .onGeometryChange(for: CGFloat.self) { geometry in
                         geometry.size.height
@@ -168,7 +168,7 @@ private struct DayStudyBackgroundCard: View {
             ForEach(Array(jobs.enumerated()), id: \.element.key) { index, job in
                 if index > 0 {
                     Divider()
-                        .padding(.leading, 66)
+                        .padding(.leading, 58)
                 }
                 DayStudyBackgroundJobRow(
                     job: job,
@@ -197,12 +197,13 @@ private struct DayStudyBackgroundJobRow: View {
         HStack(spacing: 12) {
             Button(action: open) {
                 HStack(spacing: 12) {
-                    StudySymbolTile(
-                        systemImage: isDone ? "checkmark" : "sparkles",
-                        size: 40,
-                        isFilled: isDone,
-                        isPulsing: !isDone
-                    )
+                    // In the tint with no tile: the card is glass, and nothing on it is filled.
+                    Image(systemName: isDone ? "checkmark.circle" : "sparkles")
+                        .font(.title2)
+                        .foregroundStyle(Color.accentColor)
+                        .symbolEffect(.pulse, isActive: !isDone)
+                        .frame(width: 32)
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(strings.backgroundTitle(label: job.label, isMulti: isMulti, isDone: isDone))
                             .font(.subheadline.weight(.semibold))
@@ -226,9 +227,8 @@ private struct DayStudyBackgroundJobRow: View {
             if isDone {
                 Button(strings.text("bg_open"), action: open)
                     .font(.subheadline.weight(.semibold))
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.bordered)
                     .buttonBorderShape(.capsule)
-                    .controlSize(.small)
                     .accessibilityHidden(true)
             }
             if isDone || !isMulti {

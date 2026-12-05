@@ -1,12 +1,13 @@
 import SwiftUI
 
-/// The width a study's text column keeps on an iPad or in landscape, like the shared study's.
-let studyContentMaxWidth: CGFloat = 720
+/// The width a study's text column keeps on an iPad or in landscape.
+let studyContentMaxWidth: CGFloat = 680
+
+/// The corner radius of a study's cards.
+let studyCardCornerRadius: CGFloat = 20
 
 /// The offer to generate a study: its symbol, title and badge, what generating costs, and the button.
 struct StudyHeroView: View {
-    private let messageMaxWidth: CGFloat = 300
-
     let systemImage: String
     let title: String
     let badge: StudyBadgeText?
@@ -19,20 +20,47 @@ struct StudyHeroView: View {
     let onClick: () -> Void
 
     var body: some View {
+        StudyMessageLayout(
+            systemImage: systemImage,
+            message: subtitle,
+            buttonTitle: buttonTitle,
+            buttonSystemImage: buttonSystemImage,
+            isLoading: isLoading,
+            onClick: onClick
+        ) {
+            HStack(spacing: 8) {
+                Text(title)
+                    .font(.title2.bold())
+                    .accessibilityAddTraits(.isHeader)
+                if let badge {
+                    StudyBadge(badge: badge, isNeutral: true)
+                } else if isBadgeLoading {
+                    StudyBadgeSkeleton()
+                }
+            }
+        }
+    }
+}
+
+/// What a study shows in place of its text, centered: a symbol on its tile, a title, a message and the screen's one
+/// filled button. The offer to generate it and its failure are both drawn with it.
+struct StudyMessageLayout<Title: View>: View {
+    private let messageMaxWidth: CGFloat = 300
+
+    let systemImage: String
+    let message: String
+    let buttonTitle: String
+    var buttonSystemImage: String? = nil
+    var isLoading = false
+    let onClick: () -> Void
+    @ViewBuilder let title: Title
+
+    var body: some View {
         StudyCenteredScroll {
             VStack(spacing: 16) {
-                AccentIconTile(systemImage: systemImage)
-                HStack(spacing: 8) {
-                    Text(title)
-                        .font(.title2.bold())
-                        .accessibilityAddTraits(.isHeader)
-                    if let badge {
-                        StudyBadge(badge: badge)
-                    } else if isBadgeLoading {
-                        StudyBadgeSkeleton()
-                    }
-                }
-                Text(subtitle)
+                StudyHeroTile(systemImage: systemImage)
+                title
+                Text(message)
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -40,7 +68,7 @@ struct StudyHeroView: View {
                 Button(action: onClick) {
                     ZStack {
                         // Keeps the button's width while the spinner shows.
-                        Label(buttonTitle, systemImage: buttonSystemImage)
+                        WideLabel(title: buttonTitle, systemImage: buttonSystemImage)
                             .opacity(isLoading ? 0 : 1)
                         if isLoading {
                             ProgressView()
@@ -49,14 +77,53 @@ struct StudyHeroView: View {
                     .fontWeight(.semibold)
                     .padding(.horizontal, 8)
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .studyMainButtonStyle()
                 .disabled(isLoading)
                 .padding(.top, 8)
             }
-            .padding(.horizontal, 32)
+            .padding(.horizontal, 24)
             .padding(.vertical, 40)
         }
+    }
+
+    /// The button's label, with its symbol when it has one.
+    private struct WideLabel: View {
+        let title: String
+        let systemImage: String?
+
+        var body: some View {
+            if let systemImage {
+                Label(title, systemImage: systemImage)
+            } else {
+                Text(title)
+            }
+        }
+    }
+}
+
+/// The symbol over a study's offer, progress or failure: in the tint on a neutral tile, so the screen's one filled
+/// control stays its button.
+struct StudyHeroTile: View {
+    private let tileSize: CGFloat = 64
+
+    let systemImage: String
+
+    var body: some View {
+        Image(systemName: systemImage)
+            .font(.system(size: 28, weight: .medium))
+            .foregroundStyle(Color.accentColor)
+            .frame(width: tileSize, height: tileSize)
+            .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 20))
+            .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    /// A study screen's one filled control: a large capsule in the tint.
+    func studyMainButtonStyle() -> some View {
+        buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
     }
 }
 
@@ -95,27 +162,6 @@ struct StudyBadge: View {
     }
 }
 
-/// A study's symbol on a small rounded tile: tinted with the accent, or filled with it for a study that is ready.
-struct StudySymbolTile: View {
-    let systemImage: String
-    let size: CGFloat
-    var isFilled = false
-    var isPulsing = false
-
-    var body: some View {
-        Image(systemName: systemImage)
-            .font(.system(size: size * 0.46, weight: .semibold))
-            .foregroundStyle(isFilled ? Color.white : Color.accentColor)
-            .symbolEffect(.pulse, isActive: isPulsing)
-            .frame(width: size, height: size)
-            .background(
-                isFilled ? Color.accentColor : Color.accentColor.opacity(0.15),
-                in: RoundedRectangle(cornerRadius: size * 0.28)
-            )
-            .accessibilityHidden(true)
-    }
-}
-
 /// Holds a badge's place while the free studies left load, like the shared card's shimmering badge.
 struct StudyBadgeSkeleton: View {
     var body: some View {
@@ -138,7 +184,7 @@ struct StudyGeneratingView: View {
     var body: some View {
         StudyCenteredScroll {
             VStack(spacing: 16) {
-                AccentIconTile(systemImage: "sparkles")
+                StudyHeroTile(systemImage: "sparkles")
                     .symbolEffect(.pulse)
                 Text(strings.text("generating_title"))
                     .font(.title2.bold())
@@ -184,7 +230,7 @@ struct StudyGeneratingView: View {
             .frame(width: 24, height: 24)
             .accessibilityHidden(true)
             Text(title)
-                .font(.subheadline)
+                .font(.body)
                 .fontWeight(isActive ? .semibold : .regular)
                 .foregroundStyle(isDone || isActive ? Color.primary : Color.secondary)
         }
@@ -200,16 +246,16 @@ struct StudyErrorView: View {
     let onRetry: () -> Void
 
     var body: some View {
-        ContentUnavailableView {
-            Label(strings.text("generation_error_title"), systemImage: isOffline ? "wifi.slash" : "exclamationmark.icloud")
-        } description: {
-            Text(strings.text(isOffline ? "connection_error_message" : "error"))
-        } actions: {
-            Button(action: onRetry) {
-                Label(strings.text("retry"), systemImage: "arrow.clockwise")
-                    .fontWeight(.semibold)
-            }
-            .buttonStyle(.borderedProminent)
+        StudyMessageLayout(
+            systemImage: isOffline ? "wifi.slash" : "exclamationmark.triangle",
+            message: strings.text(isOffline ? "connection_error_message" : "error"),
+            buttonTitle: strings.text("retry"),
+            onClick: onRetry
+        ) {
+            Text(strings.text("generation_error_title"))
+                .font(.title2.bold())
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
         }
     }
 }
@@ -221,32 +267,32 @@ struct StudyDisclaimer: View {
     var body: some View {
         Label {
             Text(strings.text("disclaimer"))
-                .font(.footnote)
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
         } icon: {
             Image(systemName: "sparkles")
-                .font(.footnote)
-                .foregroundStyle(.tertiary)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
-        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+        .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 12))
     }
 }
 
-/// A heading over a study's section, like the shared study's small bold labels.
+/// A heading over a study's section: a small bold label in capitals.
 struct StudySectionLabel: View {
     let text: String
     var isFirst = false
 
     var body: some View {
         Text(text)
-            .font(.caption.bold())
-            .kerning(0.5)
+            .font(.footnote.bold())
+            .textCase(.uppercase)
+            .kerning(0.6)
             .foregroundStyle(.secondary)
-            .padding(.top, isFirst ? 0 : 18)
-            .padding(.bottom, 2)
+            .padding(.top, isFirst ? 0 : 12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
     }
@@ -274,7 +320,7 @@ struct StudyExpandableText: View {
                 Button(strings.text(isExpanded ? "show_less" : "show_more")) {
                     withAnimation { isExpanded.toggle() }
                 }
-                .font(.body.weight(.medium))
+                .font(.subheadline.weight(.semibold))
                 .buttonStyle(.borderless)
             }
         }
@@ -308,13 +354,13 @@ struct StudyDisclosureCard: View {
             } label: {
                 HStack(spacing: 10) {
                     Text(title)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(.primary)
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: "chevron.down")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.tertiary)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
                         .rotationEffect(.degrees(isExpanded ? 180 : 0))
                         .accessibilityHidden(true)
                 }
@@ -323,15 +369,51 @@ struct StudyDisclosureCard: View {
             .buttonStyle(.plain)
             if isExpanded {
                 Text(detail)
-                    .font(.subheadline)
+                    .font(.body)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .transition(.opacity)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
-        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+        .studyCard()
+    }
+}
+
+extension View {
+    /// A card of a study's content: the grouped background's card, never glass.
+    func studyCard() -> some View {
+        padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(GroupedCard.background, in: RoundedRectangle(cornerRadius: studyCardCornerRadius))
+    }
+}
+
+/// The header a study shows beside the day or the reader, where it has no bar: its symbol and title over what it
+/// explains, and the pane's own action at the end.
+struct StudyPaneHeader<Action: View>: View {
+    let title: String
+    let subtitle: String?
+    @ViewBuilder let action: Action
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "sparkles")
+                .font(.title3)
+                .foregroundStyle(Color.accentColor)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.title3.bold())
+                    .accessibilityAddTraits(.isHeader)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            action
+        }
     }
 }
 

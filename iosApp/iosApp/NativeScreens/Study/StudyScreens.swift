@@ -1,3 +1,4 @@
+import Observation
 import Shared
 import SwiftUI
 #if os(iOS)
@@ -16,10 +17,14 @@ enum StudyScreens {
             deliver: { viewModel, event in viewModel.onEvent(event: event) }
         )
         model.followState { viewModel, onEach in viewModel.stateWatcher.observe(onEach: onEach) }
+        let pane = StudyPaneWidth(isWide: isWide)
         return SwiftUIStudyScreen(
-            rootView: ChapterStudyView(model: model),
+            rootView: ChapterStudyView(model: model, pane: pane),
             isWide: isWide,
-            onWideLayoutChange: { isWide in model.send(ChapterStudyUiEventOnWidthClassChanged(isWide: isWide)) },
+            onWideLayoutChange: { isWide in
+                pane.isWide = isWide
+                model.send(ChapterStudyUiEventOnWidthClassChanged(isWide: isWide))
+            },
             onDispose: model.clear
         )
     }
@@ -32,6 +37,17 @@ enum StudyScreens {
             onWideLayoutChange: model.setWideLayout,
             onDispose: model.clear
         )
+    }
+}
+
+/// Whether the chapter study sits beside the reader, where it drops its bar for a header of its own. The shared state
+/// doesn't carry it, so the screen keeps it here.
+@Observable
+final class StudyPaneWidth {
+    var isWide: Bool
+
+    init(isWide: Bool) {
+        self.isWide = isWide
     }
 }
 

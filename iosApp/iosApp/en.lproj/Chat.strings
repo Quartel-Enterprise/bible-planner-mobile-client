@@ -3,6 +3,7 @@
 
 "title" = "Assistant";
 "back" = "Back";
+"loading" = "Loading…";
 "new_conversation" = "New conversation";
 "conversations" = "Conversations";
 "context_loaded" = "Chatting with the context of %@ loaded";
