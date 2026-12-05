@@ -20,7 +20,9 @@ import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.quare.bibleplanner.android.designsystem.fold.FoldColumnSplit
 import com.quare.bibleplanner.android.designsystem.fold.rememberFoldPaneSplit
+import com.quare.bibleplanner.android.designsystem.fold.toColumnSplit
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationsContentUiModel
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationsUiEvent
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationsUiState
@@ -140,7 +142,7 @@ private fun NarrowAnnotationsContent(
 private fun WideAnnotationsContent(
     content: AnnotationsContentUiModel,
     state: AnnotationsUiState,
-    foldSplit: AnnotationsFoldSplit?,
+    foldSplit: FoldColumnSplit?,
     onEvent: (AnnotationsUiEvent) -> Unit,
 ) {
     Row(
@@ -153,7 +155,7 @@ private fun WideAnnotationsContent(
             content = content,
             onEvent = onEvent,
             modifier = Modifier
-                .width(foldSplit?.filterPanelWidth ?: filterPanelWidth)
+                .width(foldSplit?.startColumnWidth ?: filterPanelWidth)
                 .padding(top = 8.dp),
         )
         AnnotationsResultsContent(
@@ -198,11 +200,6 @@ private fun AnnotationsResultsContent(
     }
 }
 
-private data class AnnotationsFoldSplit(
-    val filterPanelWidth: Dp,
-    val gap: Dp,
-)
-
 /*
  * Why: on a foldable open like a book the filters take the half before the hinge and the list the half after it,
  * so nothing to read or tap lies across it. A start pane too narrow for the panel keeps the default split, since a
@@ -212,12 +209,8 @@ private data class AnnotationsFoldSplit(
 private fun rememberAnnotationsFoldSplit(
     windowWidthPx: Int,
     startInset: Dp,
-): AnnotationsFoldSplit? {
-    val split = rememberFoldPaneSplit(windowWidthPx = windowWidthPx) ?: return null
-    val panelWidth = split.startPaneWidth - startInset - wideHorizontalPadding - wideColumnGap / 2
-    if (panelWidth < filterPanelWidth) return null
-    return AnnotationsFoldSplit(
-        filterPanelWidth = panelWidth,
-        gap = split.foldWidth + wideColumnGap,
-    )
-}
+): FoldColumnSplit? = rememberFoldPaneSplit(windowWidthPx = windowWidthPx)?.toColumnSplit(
+    startOffset = startInset + wideHorizontalPadding,
+    columnSpacing = wideColumnGap,
+    startColumnMinWidth = filterPanelWidth,
+)
