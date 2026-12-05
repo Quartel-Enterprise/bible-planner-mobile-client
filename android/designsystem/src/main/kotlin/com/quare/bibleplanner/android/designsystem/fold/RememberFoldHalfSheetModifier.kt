@@ -13,13 +13,13 @@ import androidx.compose.ui.platform.LocalDensity
  */
 @Composable
 fun rememberFoldHalfSheetModifier(): Modifier {
+    val fold = LocalWindowFold.current ?: return Modifier
     val windowSize = rememberActivityWindowSize()
     val bookSplit = rememberFoldPaneSplit(windowWidthPx = windowSize.width)
-    val tabletopFold = LocalWindowFold.current?.takeIf { it.isTabletop }
     val density = LocalDensity.current
     return when {
         bookSplit != null -> Modifier.padding(start = bookSplit.startPaneWidth + bookSplit.foldWidth)
-        tabletopFold != null -> Modifier.padding(top = with(density) { tabletopFold.bounds.bottom.toDp() })
+        fold.isTabletop -> Modifier.padding(top = with(density) { fold.bounds.bottom.toDp() })
         else -> Modifier
     }
 }

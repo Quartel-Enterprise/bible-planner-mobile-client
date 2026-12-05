@@ -50,7 +50,9 @@ fun FoldHalfDialogEffect() {
         }
     }
     DisposableEffect(dialogWindow, offset) {
-        dialogWindow?.let { window ->
+        dialogWindow?.takeIf { window ->
+            window.attributes.x != offset.x || window.attributes.y != offset.y
+        }?.let { window ->
             window.attributes = window.attributes.apply {
                 x = offset.x
                 y = offset.y
