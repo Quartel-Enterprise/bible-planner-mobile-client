@@ -250,13 +250,14 @@ private struct ReadContent: View {
         }
     }
 
-    /// The badge of the study card of `chapter`: the reader knows it for the chapter at the top of the text only.
+    /// The badge of the study card of `chapter`. The reader knows it for the chapter in view and its neighbours, so
+    /// the cards on screen in vertical reading each keep their own; a chapter with nothing known has none.
     private func studyBadge(for chapter: ReadChapterUiModel) -> StudyBadgeText? {
-        guard let model = state.chapterStudyBadge,
-              ReadChapterKey(bookId: model.chapter.bookId, chapterNumber: model.chapter.chapterNumber)
-              == ReadChapterKey(chapter)
-        else { return nil }
-        return studyStrings.chapterBadge(model.badge)
+        let key = ReadChapterKey(chapter)
+        let model = state.chapterStudyBadges.first { badge in
+            ReadChapterKey(bookId: badge.chapter.bookId, chapterNumber: badge.chapter.chapterNumber) == key
+        }
+        return model.flatMap { studyStrings.chapterBadge($0.badge) }
     }
 
     /// Opens on the route's chapter, then brings a verse to focus (a note or study link's target) to the top and
