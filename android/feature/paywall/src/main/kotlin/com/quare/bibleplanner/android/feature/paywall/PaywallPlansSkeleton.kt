@@ -1,25 +1,19 @@
 package com.quare.bibleplanner.android.feature.paywall
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.valentinilk.shimmer.Shimmer
-import com.valentinilk.shimmer.ShimmerBounds
-import com.valentinilk.shimmer.rememberShimmer
+import com.quare.bibleplanner.android.designsystem.skeleton.SkeletonBox
 import com.valentinilk.shimmer.shimmer
 
 private const val PLAN_COUNT = 2
@@ -34,50 +28,37 @@ internal fun PaywallPlansSkeleton(
     itemSpacing: Dp,
     modifier: Modifier = Modifier,
 ) {
-    val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.Window)
-    val semanticsModifier = modifier.clearAndSetSemantics {
-        progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
-    }
+    // Why: one shimmer over the container sweeps both blocks in one animation.
+    val containerModifier = modifier
+        .shimmer()
+        .clearAndSetSemantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate }
     if (isSideBySide) {
         Row(
-            modifier = semanticsModifier,
+            modifier = containerModifier,
             horizontalArrangement = Arrangement.spacedBy(itemSpacing),
         ) {
             repeat(PLAN_COUNT) {
-                PlanSkeletonBox(
-                    shimmer = shimmer,
+                SkeletonBox(
                     modifier = Modifier
                         .weight(1f)
                         .height(sideBySidePlanHeight),
+                    shape = planShape,
                 )
             }
         }
     } else {
         Column(
-            modifier = semanticsModifier,
+            modifier = containerModifier,
             verticalArrangement = Arrangement.spacedBy(itemSpacing),
         ) {
             repeat(PLAN_COUNT) {
-                PlanSkeletonBox(
-                    shimmer = shimmer,
+                SkeletonBox(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(stackedPlanHeight),
+                    shape = planShape,
                 )
             }
         }
     }
-}
-
-@Composable
-private fun PlanSkeletonBox(
-    shimmer: Shimmer,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier
-            .clip(planShape)
-            .shimmer(customShimmer = shimmer)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-    )
 }
