@@ -154,12 +154,13 @@ private fun InitialsAvatarBox(
         )
     } else {
         Box(
-            modifier = modifier.background(MaterialTheme.colorScheme.primaryContainer),
+            // Why: the initials are a neutral placeholder, so a profile with no photo doesn't claim the accent.
+            modifier = modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = initials,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Bold,
                 fontSize = size.toInitialsFontSize(),
             )

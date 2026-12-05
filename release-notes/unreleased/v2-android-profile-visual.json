@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "The Profile tab has a new look: sections as grouped rows, \"Become Pro\" as the one highlighted card, no gold on the Pro card, and red kept for the buttons that confirm signing out or deleting.",
+        "pt": "A aba Perfil está de cara nova: seções em linhas agrupadas, \"Seja Pro\" como o único cartão em destaque, sem dourado no cartão Pro, e o vermelho fica só nos botões que confirmam sair ou excluir.",
+        "es": "La pestaña Perfil tiene nueva apariencia: secciones en filas agrupadas, \"Hazte Pro\" como la única tarjeta destacada, sin dorado en la tarjeta Pro, y el rojo queda solo en los botones que confirman salir o eliminar."
+      }
+    }
+  ]
+}
