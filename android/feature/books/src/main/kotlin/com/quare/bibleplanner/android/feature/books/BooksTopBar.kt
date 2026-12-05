@@ -85,12 +85,16 @@ internal fun BooksTopBar(
                 } else {
                     Modifier
                         .padding(start = foldColumns.startPadding - barSidePadding)
-                        .width(foldColumns.columnWidth + barSidePadding * 2)
+                        .width(foldColumns.columnWidth + barSidePadding)
                 }.background(MaterialTheme.colorScheme.background)
                     .padding(
                         top = statusBarTop.coerceAtLeast(topBarMinTopPadding),
                         bottom = 8.dp,
-                    ).padding(horizontal = barSidePadding),
+                    ).padding(
+                        start = barSidePadding,
+                        // Why: across a hinge the bar ends at the hinge, with no padding running over it.
+                        end = if (foldColumns == null) barSidePadding else 0.dp,
+                    ),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),

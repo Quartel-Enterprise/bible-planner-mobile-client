@@ -64,6 +64,7 @@ private val bookPanelMinWidth = 840.dp
 private val bookPanelMinHeight = 480.dp
 private val bookListPaneDefaultWidth = 480.dp
 private val foldLayoutMinWidth = 600.dp
+private val bookPaneMinWidth = 280.dp
 
 /*
  * Why: the native Android host of the shared back stack, which replaces RootAppNavDisplay on Android: it follows the
@@ -109,10 +110,15 @@ fun AndroidRootNavDisplay(
         val isWide = maxWidth > studyPanelMinWidth
         /*
          * Why: a book opens beside the list from the expanded width class on a window tall enough for both, which
-         * leaves a phone on its side out.
+         * leaves a phone on its side out. A window lying off-center across a hinge keeps the default split unless
+         * both sides fit a pane.
          */
+        val minPaneWidthPx = with(LocalDensity.current) { bookPaneMinWidth.roundToPx() }
         val bookFold = fold?.takeIf {
-            it.orientation == WindowFoldOrientation.VERTICAL && maxWidth >= foldLayoutMinWidth
+            it.orientation == WindowFoldOrientation.VERTICAL &&
+                maxWidth >= foldLayoutMinWidth &&
+                it.bounds.left >= minPaneWidthPx &&
+                constraints.maxWidth - it.bounds.right >= minPaneWidthPx
         }
         // Why: standing like a laptop, a book takes the whole window and splits it at the hinge instead.
         val isBookPanelEnabled = fold?.isTabletop != true &&

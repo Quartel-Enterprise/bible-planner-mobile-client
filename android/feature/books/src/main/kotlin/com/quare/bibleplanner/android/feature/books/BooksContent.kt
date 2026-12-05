@@ -21,24 +21,22 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.round
 import com.quare.bibleplanner.android.designsystem.fold.LocalWindowFold
 import com.quare.bibleplanner.android.designsystem.list.createSegmentedListItemShape
 import com.quare.bibleplanner.android.designsystem.list.segmentedListGap
@@ -91,27 +89,25 @@ internal fun BooksContent(
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
     val fold = LocalWindowFold.current
-    var screenBounds by remember { mutableStateOf<IntRect?>(null) }
+    val windowWidthPx = LocalWindowInfo.current.containerSize.width
+    var screenWidthPx by remember { mutableIntStateOf(0) }
     val foldColumns = remember(
         fold,
-        screenBounds,
+        screenWidthPx,
+        windowWidthPx,
         density,
         layoutDirection,
     ) {
         createBooksFoldColumns(
             fold = fold,
-            screenBounds = screenBounds,
+            screenWidthPx = screenWidthPx,
+            windowWidthPx = windowWidthPx,
             density = density,
             layoutDirection = layoutDirection,
         )
     }
     Scaffold(
-        modifier = Modifier.onGloballyPositioned { coordinates ->
-            screenBounds = IntRect(
-                offset = coordinates.positionInWindow().round(),
-                size = coordinates.size,
-            )
-        },
+        modifier = Modifier.onSizeChanged { size -> screenWidthPx = size.width },
         topBar = {
             BooksTopBar(
                 state = state,

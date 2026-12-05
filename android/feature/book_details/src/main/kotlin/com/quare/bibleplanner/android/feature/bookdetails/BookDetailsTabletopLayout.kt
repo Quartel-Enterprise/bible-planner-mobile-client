@@ -9,14 +9,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
@@ -40,13 +43,17 @@ internal fun BookDetailsTabletopLayout(
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
-    var topInWindow by remember { mutableIntStateOf(0) }
-    val foldTop = with(density) { (fold.bounds.top - topInWindow).coerceAtLeast(0).toDp() }
+    // Why: until the layout knows where it sits in the window it can't tell where the hinge crosses it.
+    var topInWindow by remember { mutableStateOf<Int?>(null) }
+    val foldTop = with(density) { (fold.bounds.top - (topInWindow ?: 0)).coerceAtLeast(0).toDp() }
     val foldHeight = with(density) { fold.bounds.height.toDp() }
     Column(
         modifier = modifier
             .fillMaxSize()
             .onGloballyPositioned { coordinates -> topInWindow = coordinates.positionInWindow().y.roundToInt() }
+            .alpha(if (topInWindow == null) 0f else 1f)
+            .wrapContentWidth()
+            .widthIn(max = contentMaxWidth)
             .padding(horizontal = panePadding),
     ) {
         Row(
