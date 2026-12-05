@@ -4,7 +4,6 @@ package com.quare.bibleplanner.bridge
 
 import com.quare.bibleplanner.core.model.legal.LegalUrl
 import com.quare.bibleplanner.core.presentation.bridge.ViewModelHolder
-import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallLegalLink
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiAction
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiEvent
 import com.quare.bibleplanner.feature.paywall.presentation.viewmodel.PaywallViewModel
@@ -117,7 +116,7 @@ class PaywallPresenter(
 
     // Why: link is the PaywallLegalLink key ("terms_of_service", "privacy_policy"); one that names no link is ignored.
     fun handleLegalLinkClick(link: String) {
-        val legalLink = PaywallLegalLink.entries.firstOrNull { it.name.lowercase() == link } ?: return
+        val legalLink = link.toPaywallLegalLinkOrNull() ?: return
         send(PaywallUiEvent.OnLegalLinkClick(legalLink))
     }
 

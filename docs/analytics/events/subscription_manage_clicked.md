@@ -21,4 +21,4 @@ The user taps "Manage subscription" in the subscription details and the ViewMode
 ## Notes
 
 - The row only shows where the subscription can be managed from the device in hand (a Google Play subscription on Android); bought elsewhere, the dialog names the store instead. A subscription bought on the web or of an unknown store has no page to open, so nothing is tracked.
-- The native Android dialog and the web dialog send it. The web shows the row for a Google Play subscription too, whose page opens in any browser, and names the App Store for one bought there.
+- The native Android dialog and the web dialog track it, though the web binds `SilentAnalyticsService`, so nothing is sent from there yet. The web shows the row for a Google Play subscription too, whose page opens in any browser, and names the App Store for one bought there.
