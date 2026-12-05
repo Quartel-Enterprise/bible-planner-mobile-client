@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { I18nProvider } from '@/i18n/I18nProvider'
+import { ScreenIdContext, ScreenLabels, ScreenLabelsContext, ScreenPathContext } from '@/navigation/screenPath'
 import { messages } from '@/i18n/messages'
 import { featureText, paywallErrorText, selectedPlanPrice } from './format'
 import type { PaywallEvents, PaywallState } from './model'
@@ -87,20 +88,45 @@ describe('PaywallContent', () => {
     expect(screen.queryByRole('radio')).toBeNull()
   })
 
-  it('shows a loading status until the plans load', () => {
-    render(<PaywallContent state={null} events={fakeEvents()} />)
+  it('shows the shapes of the plans under the title until they load, offering nothing yet', () => {
+    render(<PaywallContent state={null} events={null} />)
 
     expect(screen.getByRole('status').textContent).toBe('Loading')
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Become Pro')
+    expect(screen.getByRole('heading', { name: 'Choose your plan' })).toBeTruthy()
+    expect(screen.queryByRole('radio')).toBeNull()
+    expect(screen.queryByRole('button', { name: /Subscribe/ })).toBeNull()
   })
 
-  it('goes back once', () => {
+  it('says where it is, names itself and goes back once through its own event', () => {
     const events = fakeEvents()
-    render(<PaywallContent state={aState()} events={events} />)
+    const labels = new ScreenLabels()
+    labels.set('main', 'Profile')
+    render(
+      <ScreenLabelsContext value={labels}>
+        <ScreenPathContext value={{ ids: ['main', 'paywall'], labels, popTo: vi.fn() }}>
+          <ScreenIdContext value="paywall">
+            <PaywallContent state={aState()} events={events} />
+          </ScreenIdContext>
+        </ScreenPathContext>
+      </ScreenLabelsContext>,
+    )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(screen.getByRole('navigation', { name: 'You are here' }).textContent).toBe('ProfileBecome Pro')
+    expect(labels.snapshot().get('paywall')).toBe('Become Pro')
+    expect(labels.isSentOnAnyLeave('paywall')).toBe(true)
+    labels.back('paywall')?.()
+    labels.back('paywall')?.()
 
     expect(events.handleBack).toHaveBeenCalledOnce()
+  })
+
+  it('marks what the annual plan saves with a neutral pill and keeps one filled button', () => {
+    render(<PaywallContent state={aState()} events={fakeEvents()} />)
+
+    expect(screen.getByText('SAVE 50%').className).toContain('bg-secondary')
+    const filled = screen.getAllByRole('button').filter((button) => button.className.split(' ').includes('bg-primary'))
+    expect(filled.map((button) => button.textContent)).toEqual(['Subscribe · $29.99/year'])
   })
 
   it('shows its strings in the provider locale', () => {

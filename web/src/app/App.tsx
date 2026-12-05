@@ -1,5 +1,5 @@
 import { NavigationPresenter, type JsRoute } from 'bibleplanner-shared'
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { AppFrame } from '@/app/AppFrame'
 import { tabOwning } from '@/app/mainTabs'
@@ -139,6 +139,9 @@ function renderDialog(route: JsRoute) {
 /** How long after going back a click that goes back from the same screen is taken for the same click, repeated. */
 const REPEATED_BACK_MS = 500
 
+/** How long going further back waits for a screen's own back event to pop it before giving up. */
+const PENDING_BACK_MS = 2000
+
 /**
  * The app: the screens of the shared back stack, which the presenters' ViewModels push and pop as on the other
  * platforms, with the browser's back and forward buttons moving through them, in the stored theme and language, and
@@ -165,6 +168,13 @@ export function App() {
    * dropped for a moment; if the stack never changes (a back event that didn't pop), the next click asks again.
    */
   const lastBack = useRef<{ topId: string | undefined; at: number } | null>(null)
+  /*
+   * Why: a screen whose own back is sent on any leave (the paywall) is popped by its ViewModel a moment after the
+   * event, so going further back waits here for that pop: the entry to reach, and the stack's size when the back was
+   * sent, which the next stack must be under for the rest to go. A stack that grew or stayed (the ViewModel opened
+   * something instead, or popped nothing) drops the wait, as does one that takes too long.
+   */
+  const pendingBack = useRef<{ id: string; size: number; at: number } | null>(null)
   const popTo = useCallback(
     (id: string) => {
       const ids = stackRef.current?.map((route) => route.id) ?? []
@@ -174,7 +184,8 @@ export function App() {
       const last = lastBack.current
       if (last && last.topId === topId && performance.now() - last.at < REPEATED_BACK_MS) return
       lastBack.current = { topId, at: performance.now() }
-      goBackTo(navigation, ids, index, labels)
+      const hasMore = goBackTo(navigation, ids, index, labels)
+      pendingBack.current = hasMore ? { id, size: ids.length, at: performance.now() } : null
     },
     [navigation, labels],
   )
@@ -183,10 +194,21 @@ export function App() {
     if (main) popTo(main.id)
   }, [popTo])
   const idsKey = stack?.map((route) => route.id).join(' ') ?? ''
-  const path = useMemo<ScreenPath>(
-    () => ({ ids: idsKey === '' ? [] : idsKey.split(' '), labels, popTo }),
-    [idsKey, labels, popTo],
-  )
+  const ids = useMemo(() => (idsKey === '' ? [] : idsKey.split(' ')), [idsKey])
+  useEffect(() => {
+    const pending = pendingBack.current
+    if (!pending || !navigation) return
+    pendingBack.current = null
+    const index = ids.indexOf(pending.id)
+    const hasLanded = ids.length < pending.size && performance.now() - pending.at < PENDING_BACK_MS
+    if (!hasLanded || index < 0 || index === ids.length - 1) return
+    // Why: a click meanwhile reads the stack this step leaves, so it is taken for the same click, as in popTo.
+    lastBack.current = { topId: ids.at(-1), at: performance.now() }
+    if (goBackTo(navigation, ids, index, labels)) {
+      pendingBack.current = { id: pending.id, size: ids.length, at: performance.now() }
+    }
+  }, [ids, navigation, labels])
+  const path = useMemo<ScreenPath>(() => ({ ids, labels, popTo }), [ids, labels, popTo])
   const shownKind = stack?.[shownScreenIndex(stack)]?.kind
   const ownerTab = useMemo(() => tabOwning(stack?.map((route) => route.kind) ?? []), [stack])
   return (
@@ -196,7 +218,12 @@ export function App() {
           {navigation && stack ? (
             <ScreenLabelsContext value={labels}>
               <ScreenPathContext value={path}>
-                <AppFrame shownKind={shownKind} ownerTab={ownerTab} onPopToMain={onPopToMain}>
+                <AppFrame
+                  shownKind={shownKind}
+                  stackSize={stack.length}
+                  ownerTab={ownerTab}
+                  onPopToMain={onPopToMain}
+                >
                   <NavigationHost
                     stack={stack}
                     renderScreen={renderScreen}

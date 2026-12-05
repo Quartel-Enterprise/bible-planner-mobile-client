@@ -9,6 +9,8 @@ interface Props {
   tabs: readonly MainTab[]
   /** The kind of the screen that shows, undefined for an empty back stack. */
   shownKind: string | undefined
+  /** How many entries the back stack holds. */
+  stackSize: number
   /** The tab the back stack's screens were opened from, undefined when they belong to none. */
   ownerTab: TabKey | undefined
   /** Goes back on the shared back stack until the main screen shows. */
@@ -22,7 +24,7 @@ interface Props {
  * while a day opens inside it, instead of each screen drawing a frame of its own. Picking a tab from a screen pushed
  * over the main one goes back to the main screen first.
  */
-export function AppFrameContent({ tabs, shownKind, ownerTab, onPopToMain, children }: Props) {
+export function AppFrameContent({ tabs, shownKind, stackSize, ownerTab, onPopToMain, children }: Props) {
   const [currentKey, setCurrentKey] = useState<TabKey>('plans')
   /*
    * Why: a screen the stack brings back on its own (the browser's Forward after a tab switch left it) belongs to the
@@ -48,28 +50,34 @@ export function AppFrameContent({ tabs, shownKind, ownerTab, onPopToMain, childr
   /*
    * Why: a tab picked from a screen pushed over another tab waits for the main screen to show again, since going back
    * lands a moment later (the screen's own back event goes through its ViewModel). Switching at once would mark the
-   * new tab, and name it in the breadcrumb, around the screen that is still there. A screen that opens meanwhile, in
-   * place of the main one, drops the wait.
+   * new tab, and name it in the breadcrumb, around the screen that is still there. Going back may land on a screen
+   * under the one it left before the main one (the paywall's own back pops it alone, and the app goes on from there),
+   * so only a screen that opens meanwhile, in place of the main one, with a back stack that didn't shrink, drops the
+   * wait.
    */
   const [pendingKey, setPendingKey] = useState<TabKey | null>(null)
-  const [seenShownKind, setSeenShownKind] = useState(shownKind)
+  const [seenShown, setSeenShown] = useState({ kind: shownKind, stackSize })
   /*
    * Why: the tab picked from a pushed screen starts from its top, but the back stack's host first gives the main screen
    * back where the tab that was left was scrolled. The effect runs after the host's own, being above it.
    */
   const startsFromTop = useRef(false)
-  if (shownKind !== seenShownKind) {
-    setSeenShownKind(shownKind)
-    if (pendingKey !== null) {
-      setPendingKey(null)
-      if (isMainShown) setCurrentKey(pendingKey)
+  if (shownKind !== seenShown.kind || stackSize !== seenShown.stackSize) {
+    setSeenShown({ kind: shownKind, stackSize })
+    if (pendingKey !== null && shownKind !== seenShown.kind) {
+      if (isMainShown) {
+        setPendingKey(null)
+        setCurrentKey(pendingKey)
+      } else if (stackSize >= seenShown.stackSize) {
+        setPendingKey(null)
+      }
     }
   }
   useLayoutEffect(() => {
-    if (!startsFromTop.current) return
+    if (!startsFromTop.current || (!isMainShown && pendingKey !== null)) return
     startsFromTop.current = false
     if (isMainShown) window.scrollTo({ top: 0 })
-  }, [shownKind, isMainShown])
+  }, [shownKind, isMainShown, pendingKey])
   const frame = frameOf(shownKind)
   return (
     <MainTabsContext value={mainTabs}>

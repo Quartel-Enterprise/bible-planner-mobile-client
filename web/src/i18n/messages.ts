@@ -992,7 +992,6 @@ export const messages: Record<Locale, Messages> = {
       dontShowAgain: "Don't show again",
     },
     paywall: {
-      back: 'Back',
       titleBecome: 'Become',
       titlePro: 'Pro',
       subtitle: 'Deepen your study without limits.',
@@ -2117,7 +2116,6 @@ export const messages: Record<Locale, Messages> = {
       dontShowAgain: 'Não mostrar novamente',
     },
     paywall: {
-      back: 'Voltar',
       titleBecome: 'Seja',
       titlePro: 'Pro',
       subtitle: 'Aprofunde seu estudo sem limites.',
@@ -3248,7 +3246,6 @@ export const messages: Record<Locale, Messages> = {
       dontShowAgain: 'No volver a mostrar',
     },
     paywall: {
-      back: 'Volver',
       titleBecome: 'Hazte',
       titlePro: 'Pro',
       subtitle: 'Profundiza tu estudio sin límites.',
@@ -4295,7 +4292,6 @@ export type PaywallErrorKey =
 
 /** The paywall, from android/feature/paywall's strings.xml; its snackbar's OK is the study suggestion's. */
 export interface PaywallMessages {
-  back: string
   titleBecome: string
   titlePro: string
   subtitle: string

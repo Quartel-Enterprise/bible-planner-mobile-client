@@ -1,17 +1,24 @@
-import { ArrowRight, Award, Check, Loader2, Lock } from 'lucide-react'
+import { ArrowRight, Award, Check, CircleAlert, Loader2, Lock } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 
+import { FrameHeader } from '@/components/FrameHeader'
 import { LoadingState } from '@/components/LoadingState'
-import { ScreenHeader } from '@/components/ScreenHeader'
+import { ScreenBreadcrumb } from '@/components/ScreenBreadcrumb'
+import { SkeletonBlock } from '@/components/SkeletonBlock'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useMessages } from '@/i18n/I18nProvider'
 import { useOnce } from '@/lib/useOnce'
 import { cn } from '@/lib/utils'
+import { useScreenLabel } from '@/navigation/screenPath'
 import { featureText, planStrings, selectedPlanPrice } from './format'
 import type { PaywallEvents, PaywallPlan, PaywallState } from './model'
 
+/*
+ * Why: the selected plan is told by the primary border and a faint tint of it, never by a fill, and what the annual
+ * plan saves is a neutral pill: the subscribe button is the paywall's only filled control.
+ */
 function PlanCard({ plan }: { plan: PaywallPlan }) {
   const { paywall: strings } = useMessages()
   const text = planStrings(plan.type, strings)
@@ -19,50 +26,48 @@ function PlanCard({ plan }: { plan: PaywallPlan }) {
   return (
     <label
       className={cn(
-        'relative flex cursor-pointer items-center gap-3.5 rounded-2xl border-[1.5px] px-4 py-3.5',
-        plan.isSelected ? 'border-primary bg-primary/10' : 'border-border hover:bg-accent/50',
+        'flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 has-disabled:cursor-default has-disabled:opacity-60',
+        plan.isSelected ? 'border-primary bg-primary/[0.06] ring-1 ring-primary' : 'border-border hover:bg-accent/50',
       )}
     >
       <RadioGroupItem value={plan.type} aria-describedby={descriptionId} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex flex-wrap items-center gap-2 font-semibold">
+        <span className="flex flex-wrap items-center gap-1.5 text-sm leading-5 font-semibold">
           {text.title}
-          {plan.savePercentage != null && <Badge>{strings.savePercent(plan.savePercentage)}</Badge>}
+          {plan.savePercentage != null && (
+            <Badge variant="secondary" className="rounded-full text-[11px] font-bold">
+              {strings.savePercent(plan.savePercentage)}
+            </Badge>
+          )}
         </span>
-        <span id={descriptionId} className="text-sm text-muted-foreground">
+        <span id={descriptionId} className="text-xs leading-4 text-muted-foreground">
           {text.description}
         </span>
       </span>
       <span className="flex shrink-0 flex-col items-end">
-        <span className="font-bold whitespace-nowrap">{plan.priceDescription}</span>
-        <span className="text-xs whitespace-nowrap text-muted-foreground">{text.perPeriod}</span>
+        <span className="text-base leading-6 font-semibold whitespace-nowrap">{plan.priceDescription}</span>
+        <span className="text-xs leading-4 whitespace-nowrap text-muted-foreground">{text.perPeriod}</span>
       </span>
     </label>
   )
 }
 
-function PlansSection({ state, events }: { state: PaywallState; events: PaywallEvents }) {
-  const { paywall: strings } = useMessages()
-  const headingId = useId()
+function PlanList({ state, events, headingId }: { state: PaywallState; events: PaywallEvents; headingId: string }) {
   const selected = state.plans.find((plan) => plan.isSelected)
   return (
-    <section className="flex flex-col gap-3">
-      <h2 id={headingId} className="text-sm font-semibold text-muted-foreground">
-        {strings.choosePlan}
-      </h2>
-      <RadioGroup
-        aria-labelledby={headingId}
-        value={selected?.type ?? ''}
-        onValueChange={(type) => {
-          events.handlePlanSelect(type)
-        }}
-        disabled={state.isPurchasing}
-      >
-        {state.plans.map((plan) => (
-          <PlanCard key={plan.type} plan={plan} />
-        ))}
-      </RadioGroup>
-    </section>
+    <RadioGroup
+      aria-labelledby={headingId}
+      className="gap-2"
+      value={selected?.type ?? ''}
+      onValueChange={(type) => {
+        events.handlePlanSelect(type)
+      }}
+      disabled={state.isPurchasing}
+    >
+      {state.plans.map((plan) => (
+        <PlanCard key={plan.type} plan={plan} />
+      ))}
+    </RadioGroup>
   )
 }
 
@@ -70,25 +75,20 @@ function FeaturesSection({ state }: { state: PaywallState }) {
   const { paywall: strings } = useMessages()
   const headingId = useId()
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-4">
-      <h2 id={headingId} className="text-xs font-semibold tracking-wide text-muted-foreground">
+    <section aria-labelledby={headingId} className="flex flex-col gap-3.5">
+      <h2 id={headingId} className="text-xs font-bold tracking-wide text-muted-foreground">
         {strings.whatYouUnlock}
       </h2>
-      <ul className="flex flex-col gap-4">
+      <ul className="flex flex-col gap-3">
         {state.features.map((feature) => {
           const text = featureText(feature, strings)
           if (!text) return null
           return (
-            <li key={feature.key} className="flex gap-3">
-              <span
-                aria-hidden
-                className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary"
-              >
-                <Check className="size-4" />
-              </span>
+            <li key={feature.key} className="flex gap-2.5">
+              <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
               <span className="flex flex-col gap-0.5">
-                <span className="font-medium">{text.title}</span>
-                <span className="text-sm text-muted-foreground">{text.description}</span>
+                <span className="text-sm leading-5 font-semibold">{text.title}</span>
+                <span className="text-xs leading-4 text-muted-foreground">{text.description}</span>
               </span>
             </li>
           )
@@ -98,22 +98,45 @@ function FeaturesSection({ state }: { state: PaywallState }) {
   )
 }
 
-/** The subscribe button, the restore link and where the payment goes, or the error when the plans didn't load. */
+/** The shapes of the plans and the subscribe button while the plans load. */
+function PlansSkeleton() {
+  return (
+    <>
+      <LoadingState isVisuallyHidden />
+      <div className="flex flex-col gap-2">
+        <SkeletonBlock className="h-[66px] rounded-xl" />
+        <SkeletonBlock className="h-[66px] rounded-xl" />
+      </div>
+      <SkeletonBlock className="h-10" />
+      <SkeletonBlock className="mx-auto h-4 w-56 max-w-full" />
+    </>
+  )
+}
+
+/** The shapes of what Pro unlocks while the plans, which bring the list, load. */
+function FeaturesSkeleton() {
+  return (
+    <div aria-hidden className="flex flex-col gap-3.5">
+      <SkeletonBlock className="h-3 w-36" />
+      {[0, 1, 2, 3, 4].map((index) => (
+        <div key={index} className="flex flex-col gap-1.5">
+          <SkeletonBlock className="h-4 w-52 max-w-full" />
+          <SkeletonBlock className="h-3 w-80 max-w-full" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** The subscribe button, the restore link and where the payment goes. */
 function ActionSection({ state, events }: { state: PaywallState; events: PaywallEvents }) {
   const { paywall: strings } = useMessages()
-  if (state.status === 'error') {
-    return (
-      <p role="alert" className="rounded-xl border border-destructive p-4 text-sm text-destructive">
-        {strings.loadError}
-      </p>
-    )
-  }
-  if (state.status !== 'success') return <LoadingState />
   const price = selectedPlanPrice(state.plans, strings)
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className="flex flex-col items-center gap-2.5">
       <Button
-        className="h-12 w-full rounded-xl text-base"
+        size="lg"
+        className="w-full"
         disabled={state.isPurchasing}
         aria-busy={state.isPurchasing}
         onClick={() => {
@@ -121,18 +144,18 @@ function ActionSection({ state, events }: { state: PaywallState; events: Paywall
         }}
       >
         {state.isPurchasing ? (
-          <Loader2 aria-hidden className="size-5 animate-spin" />
+          <Loader2 aria-hidden className="animate-spin" />
         ) : (
           <>
-            <span className="font-semibold">{strings.subscribe}</span>
-            {/* Why: the space keeps the price a word of its own in the button's accessible name. */}
-            {price && ' '}
-            {price && <span className="truncate font-medium opacity-75">· {price}</span>}
+            <span className="min-w-0 truncate">
+              {strings.subscribe}
+              {price && ` · ${price}`}
+            </span>
             <ArrowRight aria-hidden />
           </>
         )}
       </Button>
-      <p className="text-center text-xs text-muted-foreground">
+      <p className="text-center text-sm text-muted-foreground">
         {strings.alreadySubscribed}{' '}
         <button
           type="button"
@@ -145,63 +168,101 @@ function ActionSection({ state, events }: { state: PaywallState; events: Paywall
           {strings.restorePurchase}
         </button>
       </p>
-      <p className="flex items-center gap-1.5 text-center text-xs text-muted-foreground">
-        <Lock aria-hidden className="size-3.5 shrink-0" />
+      <p className="flex gap-2 text-xs leading-4 text-muted-foreground">
+        <Lock aria-hidden className="mt-px size-3.5 shrink-0" />
         {strings.paymentInfo(state.storeName)}
       </p>
     </div>
   )
 }
 
+/** The card that sells: the plans to choose from and the subscribe button, their shapes while they load, or why not. */
+function PurchaseCard({ state, events }: { state: PaywallState; events: PaywallEvents | null }) {
+  const { paywall: strings } = useMessages()
+  const headingId = useId()
+  return (
+    <section
+      aria-labelledby={headingId}
+      className="flex flex-col gap-3.5 rounded-xl border bg-card p-4 md:p-5 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
+    >
+      <h2 id={headingId} className="text-base leading-6 font-semibold">
+        {strings.choosePlan}
+      </h2>
+      {state.status === 'success' && events ? (
+        <>
+          <PlanList state={state} events={events} headingId={headingId} />
+          <ActionSection state={state} events={events} />
+        </>
+      ) : state.status === 'error' ? (
+        <p role="alert" className="flex gap-2.5 rounded-xl border border-destructive p-4 text-sm">
+          <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" />
+          {strings.loadError}
+        </p>
+      ) : (
+        <PlansSkeleton />
+      )}
+    </section>
+  )
+}
+
 /**
- * The paywall: the plans to choose from, what Pro unlocks and the subscribe button. On a phone the plans come first
- * and the button stays at the window's bottom; on a wide window what Pro unlocks sits beside the plans and the button,
- * as the other UIs' landscape layout does. children go after the content (its snackbar).
+ * The paywall, inside the app's frame: its title, the card with the plans and the subscribe button, and what Pro
+ * unlocks. A phone and a tablet read them in that order, in one column; the desktop puts what Pro unlocks under the
+ * title and the card beside them. children go after the content (its snackbar).
  */
 export function PaywallContent({
   state,
   events,
   children,
 }: {
+  /** null until the presenter's first state, when the page shows the shapes of the plans. */
   state: PaywallState | null
-  events: PaywallEvents
+  /** null until the presenter exists, when there is nothing to send events to. */
+  events: PaywallEvents | null
   children?: ReactNode
 }) {
   const { paywall: strings } = useMessages()
   // Why: going back pops the back stack once it lands, so a second click would pop the screen below too.
   const once = useOnce()
-  const current = state ?? { status: 'loading', plans: [], features: [], isPurchasing: false, storeName: '' }
+  const title = `${strings.titleBecome} ${strings.titlePro}`
+  /*
+   * Why: every way out the app draws (not the browser's Back button, which pops the stack itself, as before) sends the
+   * paywall's own back, which its ViewModel tracks as the dismissal of the purchase funnel: a crumb or a tab that goes
+   * further back than one screen too, hence the flag. Before the presenter exists there is no ViewModel to hear it, so
+   * the paywall leaves no back and the app pops the stack itself.
+   */
+  const leave = events
+    ? () => {
+        once(() => {
+          events.handleBack()
+        })
+      }
+    : undefined
+  useScreenLabel(title, leave, true)
+  const loading = { status: 'loading', plans: [], features: [], isPurchasing: false, storeName: '' }
+  const current = (events && state) ?? loading
   return (
     <>
-      <ScreenHeader
-        title={`${strings.titleBecome} ${strings.titlePro}`}
-        backLabel={strings.back}
-        onBack={() => {
-          once(() => {
-            events.handleBack()
-          })
-        }}
-      />
-      <main className="mx-auto grid max-w-5xl gap-8 px-4 pt-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:pb-10">
-        <div className="flex flex-col gap-8 lg:col-start-2 lg:row-start-1">
-          <p className="flex items-center gap-3 text-muted-foreground">
+      <FrameHeader>
+        <ScreenBreadcrumb current={title} />
+      </FrameHeader>
+      <main className="p-4 md:p-6 lg:px-8">
+        <div className="mx-auto grid max-w-[560px] gap-5 lg:max-w-[1040px] lg:grid-cols-[minmax(0,1fr)_420px] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-7">
+          <div className="flex items-center gap-3">
             <span
               aria-hidden
-              className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary"
+              className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-muted text-primary"
             >
-              <Award className="size-5" />
+              <Award className="size-6" />
             </span>
-            {strings.subtitle}
-          </p>
-          {current.status === 'success' && <PlansSection state={current} events={events} />}
-        </div>
-        {current.status === 'success' && (
-          <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:rounded-2xl lg:bg-muted/50 lg:p-8">
-            <FeaturesSection state={current} />
+            <div className="flex flex-col gap-0.5">
+              <h1 className="text-3xl leading-9 font-semibold tracking-tight">{title}</h1>
+              <p className="text-sm text-muted-foreground">{strings.subtitle}</p>
+            </div>
           </div>
-        )}
-        <div className="sticky bottom-0 -mx-4 border-t bg-background px-4 pt-3.5 pb-5 lg:static lg:col-start-2 lg:row-start-2 lg:mx-0 lg:self-start lg:border-0 lg:p-0">
-          <ActionSection state={current} events={events} />
+          <PurchaseCard state={current} events={events} />
+          {current.status === 'success' && <FeaturesSection state={current} />}
+          {current.status === 'loading' && <FeaturesSkeleton />}
         </div>
       </main>
       {children}

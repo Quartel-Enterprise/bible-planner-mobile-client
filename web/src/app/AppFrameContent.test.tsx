@@ -19,20 +19,20 @@ function Tab({ onBeforeSelect }: { onBeforeSelect: () => void }) {
   return <p>{`Tab ${currentKey}`}</p>
 }
 
-function renderFrame(shownKind: string, ownerTab?: TabKey) {
+function renderFrame(shownKind: string, ownerTab?: TabKey, stackSize = 2) {
   const onPopToMain = vi.fn<() => void>()
   const onBeforeSelect = vi.fn<() => void>()
-  const frame = (kind: string, owner?: TabKey) => (
-    <AppFrameContent tabs={tabs} shownKind={kind} ownerTab={owner} onPopToMain={onPopToMain}>
+  const frame = (kind: string, owner: TabKey | undefined, size: number) => (
+    <AppFrameContent tabs={tabs} shownKind={kind} stackSize={size} ownerTab={owner} onPopToMain={onPopToMain}>
       <Tab onBeforeSelect={onBeforeSelect} />
     </AppFrameContent>
   )
-  const view = render(frame(shownKind, ownerTab))
+  const view = render(frame(shownKind, ownerTab, stackSize))
   return {
     onPopToMain,
     onBeforeSelect,
-    rerender: (kind: string, owner?: TabKey) => {
-      view.rerender(frame(kind, owner))
+    rerender: (kind: string, owner?: TabKey, size = 2) => {
+      view.rerender(frame(kind, owner, size))
     },
   }
 }
@@ -104,6 +104,19 @@ describe('AppFrameContent', () => {
     expect(scrollTo).not.toHaveBeenCalled()
   })
 
+  it('keeps a tab picked from a paywall over a day while going back lands on the day first', () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+    const { rerender } = renderFrame('paywall', 'plans', 3)
+    fireEvent.click(railTab('Profile'))
+
+    rerender('day', 'plans', 2)
+    expect(scrollTo).not.toHaveBeenCalled()
+    rerender('main', undefined, 1)
+
+    expect(screen.getByText('Tab profile')).toBeTruthy()
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 0 })
+  })
+
   it('takes the Books tab with a book the back stack brings back', () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
     const { rerender } = renderFrame('main', 'books')
@@ -134,7 +147,7 @@ describe('AppFrameContent', () => {
     const { rerender } = renderFrame('main')
     fireEvent.click(railTab('Profile'))
 
-    rerender('paywall')
+    rerender('release_notes')
 
     expect(screen.getByText('Tab profile')).toBeTruthy()
   })
@@ -155,7 +168,9 @@ describe('AppFrameContent', () => {
     }
     rerender('chat', 'plans')
     expect([aside?.hidden, bottomBar?.hidden]).toEqual([false, true])
-    rerender('paywall')
+    rerender('paywall', 'profile')
+    expect([aside?.hidden, bottomBar?.hidden]).toEqual([false, false])
+    rerender('release_notes')
     expect([aside?.hidden, bottomBar?.hidden]).toEqual([true, true])
   })
 })

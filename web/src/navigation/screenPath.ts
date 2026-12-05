@@ -13,6 +13,7 @@ import type { Navigation } from './model'
 export class ScreenLabels {
   private labels: ReadonlyMap<string, string> = new Map()
   private readonly backs = new Map<string, () => void>()
+  private readonly leavingBacks = new Set<string>()
   private readonly listeners = new Set<() => void>()
 
   readonly subscribe = (listener: () => void): (() => void) => {
@@ -34,10 +35,23 @@ export class ScreenLabels {
     for (const listener of this.listeners) listener()
   }
 
-  /** Keeps the entry's own back event, or forgets it when back is null. */
-  setBack(id: string, back: (() => void) | null) {
-    if (back === null) this.backs.delete(id)
-    else this.backs.set(id, back)
+  /**
+   * Keeps the entry's own back event, or forgets it when back is null. isSentOnAnyLeave says the event is also what
+   * leaves the screen when the app goes further back than one screen (a tab, a crumb further up).
+   */
+  setBack(id: string, back: (() => void) | null, isSentOnAnyLeave = false) {
+    this.leavingBacks.delete(id)
+    if (back === null) {
+      this.backs.delete(id)
+      return
+    }
+    this.backs.set(id, back)
+    if (isSentOnAnyLeave) this.leavingBacks.add(id)
+  }
+
+  /** Whether the entry's own back event is what leaves its screen however far back the app goes. */
+  isSentOnAnyLeave(id: string): boolean {
+    return this.leavingBacks.has(id)
   }
 
   /** The entry's own back event, if its screen left one. */
@@ -70,9 +84,11 @@ export const ScreenIdContext = createContext<string | null>(null)
 
 /**
  * Names this screen for the breadcrumbs of the screens pushed over it; null while it has no name yet. onBack is the
- * screen's own back event, sent when the app goes back from it to the entry right under it.
+ * screen's own back event, sent when the app goes back from it to the entry right under it. With isBackSentOnAnyLeave
+ * it is sent when the app goes further back too, for a screen whose ViewModel must hear every way out the app draws
+ * (the paywall, whose dismissal is a step of the purchase funnel).
  */
-export function useScreenLabel(label: string | null, onBack?: () => void) {
+export function useScreenLabel(label: string | null, onBack?: () => void, isBackSentOnAnyLeave = false) {
   const labels = use(ScreenLabelsContext)
   const id = use(ScreenIdContext)
   const onBackRef = useRef(onBack)
@@ -87,11 +103,11 @@ export function useScreenLabel(label: string | null, onBack?: () => void) {
   }, [labels, id, label])
   useEffect(() => {
     if (!labels || id === null || !hasBack) return
-    labels.setBack(id, () => onBackRef.current?.())
+    labels.setBack(id, () => onBackRef.current?.(), isBackSentOnAnyLeave)
     return () => {
       labels.setBack(id, null)
     }
-  }, [labels, id, hasBack])
+  }, [labels, id, hasBack, isBackSentOnAnyLeave])
   /*
    * Why: a layout effect too, so a screen that draws its name from another place in its tree (a study, once its first
    * state arrives) forgets the old one before the new one names it, not after, as a passive cleanup would.
@@ -145,7 +161,7 @@ export function useScreenParents(): readonly ScreenParent[] {
 
 /**
  * A way back to the entry right under this screen when that entry has no name for a breadcrumb (a screen outside the
- * frame, such as the paywall, or a dialog), so a framed screen opened from it still has a way back of its own. Null when
+ * frame, such as the annotations, or a dialog), so a framed screen opened from it still has a way back of its own. Null when
  * the breadcrumb already leads there, and outside the app.
  */
 export function useUnnamedParentBack(): (() => void) | null {
@@ -168,14 +184,24 @@ export function useUnnamedParentBack(): (() => void) | null {
 /**
  * Goes back until the entry at index of the back stack, whose entries' ids are given bottom first, is on top. One
  * screen back is the top screen's own back event when it left one, so its ViewModel hears it; anything else pops the
- * stack, stopping when a pop leaves it as it was (nothing left to pop).
+ * stack, stopping when a pop leaves it as it was (nothing left to pop). A top screen whose back is sent on any leave
+ * gets it when the entry is further back too: its ViewModel pops it a moment later, so the function returns true to
+ * say there is more to go back once that lands, for the caller to call it again with the new stack.
  */
-export function goBackTo(navigation: Navigation, ids: readonly string[], index: number, labels: ScreenLabels) {
+export function goBackTo(
+  navigation: Navigation,
+  ids: readonly string[],
+  index: number,
+  labels: ScreenLabels,
+): boolean {
   const topId = ids.at(-1)
-  const back = index === ids.length - 2 && topId !== undefined ? labels.back(topId) : undefined
-  if (back) {
-    back()
-    return
+  const steps = ids.length - 1 - index
+  if (topId !== undefined && (steps === 1 || (steps > 1 && labels.isSentOnAnyLeave(topId)))) {
+    const back = labels.back(topId)
+    if (back) {
+      back()
+      return steps > 1
+    }
   }
   let current = ids.length
   while (current > index + 1) {
@@ -183,4 +209,5 @@ export function goBackTo(navigation: Navigation, ids: readonly string[], index: 
     if (next >= current) break
     current = next
   }
+  return false
 }

@@ -1,7 +1,6 @@
 import { PaywallPresenter, type JsPaywallError, type JsPaywallRoute, type JsPaywallState } from 'bibleplanner-shared'
 import { useCallback, useRef, useState } from 'react'
 
-import { LoadingState } from '@/components/LoadingState'
 import { Snackbar, type SnackbarMessage } from '@/components/Snackbar'
 import { useAction, usePresenter, useWatch } from '@/bridge/usePresenter'
 import { useMessages } from '@/i18n/I18nProvider'
@@ -29,9 +28,8 @@ export function PaywallScreen({ route }: { route: JsPaywallRoute }) {
       setMessage({ id: lastMessageId.current, text: paywallErrorText(error, strings) })
     },
   )
-  if (!presenter) return <LoadingState />
   return (
-    <PaywallContent state={state} events={presenter}>
+    <PaywallContent state={state ?? null} events={presenter}>
       <Snackbar message={message} dismissLabel={strings.ok} onDismiss={dismissMessage} />
     </PaywallContent>
   )
