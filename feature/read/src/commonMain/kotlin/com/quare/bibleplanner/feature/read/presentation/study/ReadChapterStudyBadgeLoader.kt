@@ -43,6 +43,7 @@ internal class ReadChapterStudyBadgeLoader(
             visibleBadge,
             observeShownBadges(
                 isStudyBeside = isStudyBeside,
+                visibleChapter = visibleChapter,
                 shownChapters = shownChapters,
             ),
         ) { visible, shown ->
@@ -55,19 +56,32 @@ internal class ReadChapterStudyBadgeLoader(
     }
 
     /*
-     * Why: vertical reading lists several chapters, each with its own study entry, so each keeps the badge it
-     * already has instead of only the chapter in view having one. Nothing is prefetched for them: a chapter gets
-     * its status when it comes into view, and its badge stays from then on.
+     * Why: vertical reading lists several chapters, each with its own study entry, so the chapters around the one
+     * in view keep the badge they already have instead of only that one having a badge. Only its two neighbours on each
+     * side are observed: they are the ones that can share the screen with it, and a long session would otherwise watch
+     * every chapter it has loaded. Nothing is prefetched for them, so a badge lasts as long as the status its
+     * chapter got when it was in view, and a generation, which clears every status, drops it until then.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun observeShownBadges(
         isStudyBeside: Flow<Boolean>,
+        visibleChapter: Flow<ChapterLocationModel?>,
         shownChapters: Flow<List<ChapterLocationModel>>,
     ): Flow<List<ReadChapterStudyBadgeUiModel>> = combine(
         isStudyBeside,
+        visibleChapter,
         shownChapters,
-    ) { isBeside, chapters -> if (isBeside) emptyList() else chapters }
-        .distinctUntilChanged()
+    ) { isBeside, visible, chapters ->
+        val visibleIndex = chapters.indexOf(visible)
+        if (isBeside || visibleIndex < 0) {
+            emptyList()
+        } else {
+            chapters.subList(
+                fromIndex = (visibleIndex - NEIGHBOUR_COUNT).coerceAtLeast(0),
+                toIndex = (visibleIndex + NEIGHBOUR_COUNT + 1).coerceAtMost(chapters.size),
+            )
+        }
+    }.distinctUntilChanged()
         .flatMapLatest { chapters ->
             if (chapters.isEmpty()) {
                 flowOf(emptyList())
@@ -108,5 +122,9 @@ internal class ReadChapterStudyBadgeLoader(
                 )
                 if (index == 0 || badge == null) studyUseCases.prefetchChapterStudyStatus(target)
             }
+    }
+
+    private companion object {
+        const val NEIGHBOUR_COUNT = 2
     }
 }

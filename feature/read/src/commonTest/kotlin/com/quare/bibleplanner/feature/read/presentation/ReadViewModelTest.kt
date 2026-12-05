@@ -1606,6 +1606,38 @@ internal class ReadViewModelTest {
         }
 
     @Test
+    fun `GIVEN vertical reading WHEN a third chapter loads below THEN it is too far away for a badge`() =
+        runTest(testDispatcher) {
+            // Given
+            chapterStudyBadges.value = (3..6).associate { chapterNumber ->
+                genesisTarget(chapterNumber) to ChapterStudyBadgeModel.Pro
+            }
+            prepareScenario(
+                isVerticalReadingEnabled = true,
+                getNextChapter = nextGenesisChapter,
+                getPreviousChapter = previousGenesisChapter,
+            )
+            showGenesisChapter(3)
+
+            // When
+            repeat(3) {
+                viewModel.onEvent(ReadUiEvent.OnReachedEnd)
+                runCurrent()
+            }
+
+            // Then
+            assertEquals(
+                expected = (3..5).map { chapterNumber ->
+                    genesisBadge(
+                        chapterNumber = chapterNumber,
+                        badge = ChapterStudyBadgeModel.Pro,
+                    )
+                },
+                actual = shownStudyBadges(),
+            )
+        }
+
+    @Test
     fun `GIVEN vertical reading WHEN the reader scrolls to the chapter below THEN keeps the badge of every chapter`() =
         runTest(testDispatcher) {
             // Given
