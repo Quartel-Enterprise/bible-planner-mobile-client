@@ -10,10 +10,9 @@
     <string name="listening_player_next_verse">Next verse</string>
     <string name="listening_player_pause">Pause</string>
     <string name="listening_player_play">Play</string>
-    <string name="listening_player_day_title">Today\'s reading</string>
-    <plurals name="listening_player_day_progress">
-        <item quantity="one">%1$d of %2$d chapter</item>
-        <item quantity="other">%1$d of %2$d chapters</item>
+    <plurals name="listening_player_day_caption">
+        <item quantity="one">Today\'s reading · %1$d of %2$d chapter</item>
+        <item quantity="other">Today\'s reading · %1$d of %2$d chapters</item>
     </plurals>
     <string name="listening_player_locked_sheet">Unlock %1$s to keep listening</string>
     <string name="listening_player_unlock">Unlock</string>

@@ -10,10 +10,9 @@
     <string name="listening_player_next_verse">Próximo versículo</string>
     <string name="listening_player_pause">Pausar</string>
     <string name="listening_player_play">Tocar</string>
-    <string name="listening_player_day_title">Leitura de hoje</string>
-    <plurals name="listening_player_day_progress">
-        <item quantity="one">%1$d de %2$d capítulo</item>
-        <item quantity="other">%1$d de %2$d capítulos</item>
+    <plurals name="listening_player_day_caption">
+        <item quantity="one">Leitura de hoje · %1$d de %2$d capítulo</item>
+        <item quantity="other">Leitura de hoje · %1$d de %2$d capítulos</item>
     </plurals>
     <string name="listening_player_locked_sheet">Libere %1$s para continuar ouvindo</string>
     <string name="listening_player_unlock">Liberar</string>
