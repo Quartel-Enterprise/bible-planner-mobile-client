@@ -109,7 +109,7 @@ struct SubscriptionDetailsView: View {
                 }
                 .buttonStyle(.plain)
             }
-        } else if store != .appStore {
+        } else {
             Section {
             } footer: {
                 Text(strings.manageElsewhereText(store))

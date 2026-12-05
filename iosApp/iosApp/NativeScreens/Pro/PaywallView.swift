@@ -403,6 +403,7 @@ private struct PaywallPurchase: View {
                 .foregroundStyle(Color.secondary)
         }
         .buttonStyle(.plain)
+        .accessibilityRemoveTraits(.isButton)
         .accessibilityAddTraits(.isLink)
     }
 
