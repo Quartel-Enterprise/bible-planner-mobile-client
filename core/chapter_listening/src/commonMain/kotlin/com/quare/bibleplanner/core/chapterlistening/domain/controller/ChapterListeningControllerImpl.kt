@@ -477,7 +477,7 @@ internal class ChapterListeningControllerImpl(
             sleepTimer.end(ListeningSleepTimerOption.END_OF_CHAPTER.key)
             return
         }
-        // Why: one preference for a single chapter and for today's reading alike; it is on until the person turns it off.
+        // Why: one preference for a single chapter and today's reading alike, on until the person turns it off.
         val next = if (store.settings.isAutoNextEnabled) {
             findAdjacentSegment(
                 current = current,
