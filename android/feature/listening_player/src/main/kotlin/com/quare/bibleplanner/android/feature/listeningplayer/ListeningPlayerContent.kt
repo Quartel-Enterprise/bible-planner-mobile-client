@@ -20,6 +20,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.list.createSegmentedListItemShape
+import com.quare.bibleplanner.android.designsystem.list.segmentedListGap
 import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimationEffect
 import com.quare.bibleplanner.android.designsystem.sheet.blockPointerInput
 import com.quare.bibleplanner.android.designsystem.sheet.rememberSheetCloseGuard
@@ -31,6 +33,7 @@ import com.quare.bibleplanner.feature.read.presentation.listening.player.Chapter
 private val horizontalPadding = 20.dp
 private val bottomPadding = 24.dp
 private val sectionSpacing = 8.dp
+private const val SETTINGS_COUNT = 4
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -144,23 +147,42 @@ private fun ListeningPlayerBodyContent(
         player = player,
         onEvent = onEvent,
     )
-    SpeedCard(
-        speed = uiState.speed,
-        speedOptions = uiState.speedOptions,
-        onEvent = onEvent,
-    )
-    SleepTimerCard(
-        sleepTimer = uiState.sleepTimer,
-        onEvent = onEvent,
-    )
-    AutoNextCard(
-        uiState = uiState,
-        onEvent = onEvent,
-    )
-    WordHighlightCard(
-        isEnabled = uiState.isWordHighlightEnabled,
-        onEvent = onEvent,
-    )
+    // Why: the four preferences read as one group, a hair apart, like every list of the redesign.
+    Column(verticalArrangement = Arrangement.spacedBy(segmentedListGap)) {
+        SpeedCard(
+            speed = uiState.speed,
+            speedOptions = uiState.speedOptions,
+            shape = createSegmentedListItemShape(
+                index = 0,
+                count = SETTINGS_COUNT,
+            ),
+            onEvent = onEvent,
+        )
+        SleepTimerCard(
+            sleepTimer = uiState.sleepTimer,
+            shape = createSegmentedListItemShape(
+                index = 1,
+                count = SETTINGS_COUNT,
+            ),
+            onEvent = onEvent,
+        )
+        AutoNextCard(
+            uiState = uiState,
+            shape = createSegmentedListItemShape(
+                index = 2,
+                count = SETTINGS_COUNT,
+            ),
+            onEvent = onEvent,
+        )
+        WordHighlightCard(
+            isEnabled = uiState.isWordHighlightEnabled,
+            shape = createSegmentedListItemShape(
+                index = 3,
+                count = SETTINGS_COUNT,
+            ),
+            onEvent = onEvent,
+        )
+    }
     AiVoiceLabel()
 }
 
