@@ -5,7 +5,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
@@ -59,46 +58,44 @@ internal fun SubscriptionPlanList(
         verticalArrangement = Arrangement.spacedBy(itemSpacing),
     ) {
         subscriptionPlans.forEach { plan ->
-            Box {
-                SubscriptionPlanCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    isSelected = plan.isSelected,
-                    onClick = { onPlanSelected(plan.type) },
+            SubscriptionPlanCard(
+                modifier = Modifier.fillMaxWidth(),
+                isSelected = plan.isSelected,
+                onClick = { onPlanSelected(plan.type) },
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(
-                            selected = plan.isSelected,
-                            onClick = null,
+                    RadioButton(
+                        selected = plan.isSelected,
+                        onClick = null,
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        PlanTitleRow(plan = plan)
+                        Spacer(modifier = Modifier.height(2.dp))
+                        PlanDescriptionText(type = plan.type)
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            text = plan.priceDescription,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            softWrap = false,
                         )
-                        Column(modifier = Modifier.weight(1f)) {
-                            PlanTitleRow(plan = plan)
-                            Spacer(modifier = Modifier.height(2.dp))
-                            PlanDescriptionText(type = plan.type)
-                        }
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text(
-                                text = plan.priceDescription,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                softWrap = false,
-                            )
-                            Text(
-                                text = stringResource(plan.type.toPeriod()),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                softWrap = false,
-                            )
-                        }
+                        Text(
+                            text = stringResource(plan.type.toPeriod()),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
                     }
                 }
             }

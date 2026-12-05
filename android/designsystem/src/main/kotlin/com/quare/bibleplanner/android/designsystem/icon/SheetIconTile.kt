@@ -12,7 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 
-private val tileSize = 64.dp
+// Why: public so a loading skeleton draws the tile's block at the same size and shape, and nothing jumps.
+val sheetIconTileSize = 64.dp
+val sheetIconTileShape = RoundedCornerShape(20.dp)
 private val iconSize = 32.dp
 
 // Why: the tile is neutral with a primary glyph, so the sheet's one filled button keeps the accent.
@@ -23,10 +25,10 @@ fun SheetIconTile(
 ) {
     Box(
         modifier = modifier
-            .size(tileSize)
+            .size(sheetIconTileSize)
             .background(
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                shape = RoundedCornerShape(20.dp),
+                shape = sheetIconTileShape,
             ),
         contentAlignment = Alignment.Center,
     ) {

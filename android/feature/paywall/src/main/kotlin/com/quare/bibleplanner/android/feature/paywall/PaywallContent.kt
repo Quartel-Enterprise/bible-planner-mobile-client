@@ -48,12 +48,14 @@ import com.quare.bibleplanner.android.designsystem.dialog.rememberAlertDialogRes
 import com.quare.bibleplanner.android.designsystem.fold.LocalWindowFold
 import com.quare.bibleplanner.android.designsystem.fold.WindowFold
 import com.quare.bibleplanner.android.designsystem.fold.WindowFoldOrientation
+import com.quare.bibleplanner.android.designsystem.fold.foldLayoutMinWidth
 import com.quare.bibleplanner.android.designsystem.layout.ReserveBottomOverlayHeightEffect
 import com.quare.bibleplanner.feature.paywall.domain.model.SubscriptionPlanType
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiEvent
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiState
 
 private val landscapeMinWidth = 600.dp
+private val foldPaneMinWidth = 280.dp
 private val compactLandscapeMaxHeight = 480.dp
 private val valuePanelMaxWidth = 400.dp
 private val portraitContentMaxWidth = 640.dp
@@ -84,8 +86,26 @@ internal fun PaywallContent(
     )
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         // Why: a fold only shapes the layout from a 600dp window, so a flip phone keeps the phone layout.
-        val fold = LocalWindowFold.current?.takeIf { maxWidth >= landscapeMinWidth }
+        val fold = LocalWindowFold.current?.takeIf { maxWidth >= foldLayoutMinWidth }
         val density = LocalDensity.current
+        val layoutDirection = LocalLayoutDirection.current
+        /*
+         * Why: a hinge leaving too little room on either side (a window lying off-center across it) keeps the
+         * default split, so neither the benefits nor the plans are squeezed out. The fold is in left-to-right window
+         * pixels.
+         */
+        val foldPaneMinWidthPx = with(density) { foldPaneMinWidth.roundToPx() }
+        val verticalFold = fold?.takeIf { candidate ->
+            val startPx = if (layoutDirection == LayoutDirection.Ltr) {
+                candidate.bounds.left
+            } else {
+                constraints.maxWidth - candidate.bounds.right
+            }
+            val endPx = constraints.maxWidth - startPx - candidate.bounds.width
+            candidate.orientation == WindowFoldOrientation.VERTICAL &&
+                startPx >= foldPaneMinWidthPx &&
+                endPx >= foldPaneMinWidthPx
+        }
         if (fold?.isTabletop == true) {
             PaywallTabletopContent(
                 uiState = uiState,
@@ -104,7 +124,7 @@ internal fun PaywallContent(
                 } else {
                     PaywallLandscapeDimensions.Regular
                 },
-                verticalFold = fold?.takeIf { it.orientation == WindowFoldOrientation.VERTICAL },
+                verticalFold = verticalFold,
             )
         } else {
             PaywallPortraitContent(
@@ -274,10 +294,12 @@ private fun PaywallLandscapeContent(
             if (verticalFold != null) {
                 Spacer(modifier = Modifier.width(with(density) { verticalFold.bounds.width.toDp() }))
             }
+            // Why: the renewal terms must stay readable on a short window or a large font, so the plans scroll.
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxHeight(),
+                    .fillMaxHeight()
+                    .verticalScroll(rememberScrollState()),
             ) {
                 if (dimensions.centersPlanBlock) {
                     Spacer(modifier = Modifier.weight(1f))

@@ -61,7 +61,7 @@ internal fun PaywallActionSection(
             StartProButton(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(buttonHeight),
+                    .heightIn(min = buttonHeight),
                 isLoading = uiState.isPurchasing,
                 priceDescription = selectedPlanPriceText(uiState),
                 onClick = onStartProClick,
