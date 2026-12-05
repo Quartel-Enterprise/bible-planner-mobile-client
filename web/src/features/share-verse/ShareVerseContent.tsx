@@ -27,11 +27,9 @@ function ShareOption({
       type="button"
       disabled={!isEnabled}
       onClick={onClick}
-      className="flex w-full items-center gap-3 rounded-2xl bg-muted/60 p-3 text-left outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
+      className="flex w-full items-center gap-3.5 rounded-lg border px-3.5 py-2.5 text-left outline-none hover:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
     >
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
-        <Icon aria-hidden className="size-6" />
-      </span>
+      <Icon aria-hidden className="size-5 shrink-0 text-primary" />
       <span className="flex flex-col gap-0.5">
         <span className="text-sm font-medium">{title}</span>
         <span className="text-xs text-muted-foreground">{description}</span>

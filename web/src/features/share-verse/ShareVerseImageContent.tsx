@@ -90,8 +90,9 @@ function TypographySection({ state, events }: { state: ShareVerseState; events: 
                 events.handleFontClick(font)
               }}
               className={cn(
-                'flex size-11 items-center justify-center rounded-xl text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
-                isSelected ? 'bg-primary/15 text-primary' : 'bg-muted/60 hover:bg-muted',
+                'flex size-11 items-center justify-center rounded-lg border text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                // Why: the chosen font is told by the neutral surface and a stronger border, so Share stays the accent.
+                isSelected ? 'border-foreground bg-muted' : 'border-transparent hover:bg-muted',
               )}
               style={{ fontFamily: readerFontFamily(font) }}
             >
@@ -309,7 +310,7 @@ function ShareActions({
         {strings.share}
       </Button>
       <Button
-        variant="secondary"
+        variant="outline"
         size="icon"
         aria-label={strings.download}
         disabled={!isEnabled}
@@ -334,7 +335,7 @@ function Composer({ state, events }: { state: ShareVerseState; events: ShareVers
       <div className="flex w-full min-w-0 flex-1 flex-col gap-5">
         <div className="hidden sm:block">
           <p className="text-sm font-medium">{state.reference}</p>
-          <p className="text-xs text-primary">{state.versionAbbreviation}</p>
+          <p className="text-xs text-muted-foreground">{state.versionAbbreviation}</p>
         </div>
         <CardToggles state={state} events={events} />
         <TypographySection state={state} events={events} />
