@@ -1,14 +1,14 @@
 package com.quare.bibleplanner.android.feature.read
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -17,46 +17,39 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
-private val pillHeight = 44.dp
-private val compactPillHeight = 34.dp
+private val pillHeight = 56.dp
+private val compactPillHeight = 40.dp
 private val iconSize = 18.dp
-private const val SOFT_PRIMARY_ALPHA = 0.12f
 
+/*
+ * Why: marking the chapter as read is the reader's one filled action. Once read it steps back to a tonal
+ * surface: the state still shows, but nothing on the screen asks for a tap anymore.
+ */
 @Composable
 internal fun ReadStatusPill(
     isRead: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     isCompact: Boolean = false,
-    label: String? = null,
+    shape: Shape = RoundedCornerShape(percent = 50),
 ) {
-    val containerColor = if (isRead) {
-        MaterialTheme.colorScheme.primary.copy(alpha = SOFT_PRIMARY_ALPHA)
-    } else {
-        Color.Transparent
-    }
-    val contentColor = if (isRead) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
     Button(
-        modifier = modifier.height(if (isCompact) compactPillHeight else pillHeight),
+        modifier = modifier.heightIn(min = if (isCompact) compactPillHeight else pillHeight),
         onClick = onClick,
-        shape = RoundedCornerShape(percent = 50),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = containerColor,
-            contentColor = contentColor,
+        shape = shape,
+        colors = if (isRead) {
+            ButtonDefaults.filledTonalButtonColors()
+        } else {
+            ButtonDefaults.buttonColors()
+        },
+        contentPadding = PaddingValues(
+            horizontal = if (isCompact) 16.dp else 22.dp,
+            vertical = 8.dp,
         ),
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (isRead) Color.Transparent else MaterialTheme.colorScheme.outlineVariant,
-        ),
-        contentPadding = ButtonDefaults.ContentPadding,
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -64,18 +57,13 @@ internal fun ReadStatusPill(
         ) {
             Icon(
                 modifier = Modifier.size(iconSize),
-                imageVector = if (isRead) {
-                    Icons.Outlined.CheckCircle
-                } else {
-                    Icons.Outlined.RadioButtonUnchecked
-                },
+                imageVector = if (isRead) Icons.Rounded.Check else Icons.Outlined.RadioButtonUnchecked,
                 contentDescription = null,
             )
             Text(
-                text = label ?: stringResource(
-                    if (isRead) R.string.read_status_read else R.string.read_mark_as_read,
-                ),
+                text = stringResource(if (isRead) R.string.read_status_read else R.string.read_mark_as_read),
                 style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
             )
         }
     }

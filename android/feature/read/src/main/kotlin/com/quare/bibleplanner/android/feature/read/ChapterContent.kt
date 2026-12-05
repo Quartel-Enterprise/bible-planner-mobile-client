@@ -14,6 +14,7 @@ import com.quare.bibleplanner.feature.read.presentation.component.VerseFlash
 import com.quare.bibleplanner.feature.read.presentation.listening.model.ReadListeningUiEvent
 import com.quare.bibleplanner.feature.read.presentation.listening.model.ReadListeningUiState
 import com.quare.bibleplanner.feature.read.presentation.model.ChapterStudyEntrySource
+import com.quare.bibleplanner.feature.read.presentation.model.ReadChapterStudyBadgeUiModel
 import com.quare.bibleplanner.feature.read.presentation.model.ReadChapterUiModel
 import com.quare.bibleplanner.feature.read.presentation.model.ReadHeaderUiModel
 import com.quare.bibleplanner.feature.read.presentation.model.ReadUiEvent
@@ -29,6 +30,7 @@ internal fun LazyListScope.chapterContent(
     header: ReadHeaderUiModel,
     settings: ReaderSettingsModel,
     isChapterStudyBeside: Boolean,
+    studyBadge: ReadChapterStudyBadgeUiModel?,
     isListenShortcutShown: Boolean,
     focusedVerseNumber: Int?,
     verseFlash: VerseFlash,
@@ -116,6 +118,11 @@ internal fun LazyListScope.chapterContent(
             )
             ChapterStudyEntryCard(
                 chapterLabel = chapterLabel.takeIf { settings.isVerticalReadingEnabled },
+                badge = studyBadge
+                    ?.takeIf { badge ->
+                        badge.chapter.bookId == chapter.chapter.bookId &&
+                            badge.chapter.chapterNumber == chapter.chapter.chapterNumber
+                    }?.badge,
                 onClick = {
                     onEvent(
                         ReadUiEvent.OnChapterStudyClick(
@@ -125,7 +132,7 @@ internal fun LazyListScope.chapterContent(
                         ),
                     )
                 },
-                modifier = Modifier.padding(top = 28.dp),
+                modifier = Modifier.padding(top = 40.dp),
             )
         }
     }

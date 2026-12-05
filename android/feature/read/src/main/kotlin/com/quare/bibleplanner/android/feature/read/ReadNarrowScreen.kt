@@ -213,6 +213,7 @@ internal fun ReadNarrowScreen(
                                     header = state.header,
                                     settings = state.settings,
                                     isChapterStudyBeside = state.isChapterStudyBeside,
+                                    studyBadge = state.chapterStudyBadge,
                                     // Why: paged reading already has the bottom bar's listen button.
                                     isListenShortcutShown = state.settings.isVerticalReadingEnabled,
                                     focusedVerseNumber = null,

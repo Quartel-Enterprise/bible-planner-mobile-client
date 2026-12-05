@@ -4,12 +4,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +33,7 @@ import com.quare.bibleplanner.feature.read.presentation.model.ReadHeaderUiModel
 import com.quare.bibleplanner.feature.read.presentation.model.ReadUiEvent
 
 private const val PROGRESS_BAR_WIDTH_FRACTION = 0.6f
+private val actionMinHeight = 56.dp
 
 @Composable
 internal fun ReadErrorContent(
@@ -42,7 +46,7 @@ internal fun ReadErrorContent(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(
-            space = 8.dp,
+            space = 16.dp,
             alignment = Alignment.CenterVertically,
         ),
     ) {
@@ -55,8 +59,10 @@ internal fun ReadErrorContent(
 
             is ReadContentUiState.Error.Unknown -> {
                 ErrorMessage(text = stringResource(R.string.read_unknown_error_occurred))
-                Button(
+                // Why: retrying is not the reader's main action, so it stays tonal.
+                FilledTonalButton(
                     onClick = { onEvent(content.errorUiEvent) },
+                    modifier = Modifier.heightIn(min = actionMinHeight),
                 ) {
                     Text(text = stringResource(R.string.read_retry))
                 }
@@ -127,7 +133,9 @@ private fun ChapterNotFoundContent(
 private fun ErrorMessage(text: String) {
     Text(
         text = text,
+        modifier = Modifier.padding(horizontal = 24.dp),
         style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
     )
 }
@@ -138,7 +146,10 @@ private fun DownloadButton(
     imageVector: ImageVector,
     onClick: () -> Unit,
 ) {
-    Button(onClick = onClick) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier.heightIn(min = actionMinHeight),
+    ) {
         Icon(
             imageVector = imageVector,
             contentDescription = null,

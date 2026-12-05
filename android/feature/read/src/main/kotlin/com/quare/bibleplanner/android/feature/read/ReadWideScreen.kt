@@ -126,6 +126,7 @@ internal fun ReadWideScreen(
                                         header = state.header,
                                         settings = state.settings,
                                         isChapterStudyBeside = state.isChapterStudyBeside,
+                                        studyBadge = state.chapterStudyBadge,
                                         // Why: the header's listen button is always there, in both reading modes.
                                         isListenShortcutShown = false,
                                         focusedVerseNumber = null,
@@ -194,11 +195,11 @@ private fun ReadWideHeader(
         val chapterNumber = visibleChapter?.chapter?.chapterNumber ?: header.chapterNumber
         Row(
             modifier = Modifier.fillMaxWidth().padding(
-                horizontal = 12.dp,
+                horizontal = 4.dp,
                 vertical = 8.dp,
             ),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             ReadBackButton(onClick = { onEvent(ReadUiEvent.OnArrowBackClick) })
             if (hasRoomForTitle) {
@@ -209,7 +210,7 @@ private fun ReadWideHeader(
                         chapterNumber = chapterNumber,
                         verseNumbers = emptyList(),
                     ),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -225,7 +226,6 @@ private fun ReadWideHeader(
                 ListenToggleButton(
                     isActive = player != null,
                     isPlaying = player?.status == ListeningStatusModel.PLAYING,
-                    size = 40.dp,
                     onClick = {
                         onListeningEvent(
                             ReadListeningUiEvent.OnListenClick(
