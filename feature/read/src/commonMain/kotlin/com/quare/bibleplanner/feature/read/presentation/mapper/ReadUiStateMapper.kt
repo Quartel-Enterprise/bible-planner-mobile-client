@@ -33,6 +33,7 @@ internal class ReadUiStateMapper {
         verseFocus = null,
         isOpeningChapterStudy = false,
         isChapterStudyBeside = false,
+        chapterStudyBadge = null,
     )
 
     fun dropReconciledOverrides(
@@ -75,6 +76,7 @@ internal class ReadUiStateMapper {
         verseFocus = null,
         isOpeningChapterStudy = false,
         isChapterStudyBeside = false,
+        chapterStudyBadge = null,
     )
 
     private fun ReadHeaderUiModel.withReadOverride(overrides: Map<ChapterLocationModel, Boolean>): ReadHeaderUiModel {

@@ -2,7 +2,10 @@ package com.quare.bibleplanner.core.chapterstudy.domain.store
 
 import com.quare.bibleplanner.core.chapterstudy.domain.model.ChapterStudyStatusModel
 import com.quare.bibleplanner.core.chapterstudy.domain.usecase.impl.ChapterStudyStatusKey
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 /*
@@ -17,6 +20,9 @@ internal class ChapterStudyStatusPrefetchStore {
             statusesByKey = emptyMap(),
         ),
     )
+
+    val statusesByKey: Flow<Map<ChapterStudyStatusKey, ChapterStudyStatusModel>> =
+        state.map { it.statusesByKey }.distinctUntilChanged()
 
     fun find(key: ChapterStudyStatusKey): ChapterStudyStatusModel? = state.value.statusesByKey[key]
 

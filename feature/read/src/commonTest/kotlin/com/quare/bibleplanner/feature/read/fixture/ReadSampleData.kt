@@ -149,4 +149,5 @@ internal fun readUiState(locale: String): ReadUiState = ReadUiState(
     verseFocus = null,
     isOpeningChapterStudy = false,
     isChapterStudyBeside = false,
+    chapterStudyBadge = null,
 )

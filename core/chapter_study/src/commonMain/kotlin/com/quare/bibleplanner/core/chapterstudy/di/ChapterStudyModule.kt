@@ -19,6 +19,7 @@ import com.quare.bibleplanner.core.chapterstudy.domain.usecase.FindCachedChapter
 import com.quare.bibleplanner.core.chapterstudy.domain.usecase.GenerateChapterStudy
 import com.quare.bibleplanner.core.chapterstudy.domain.usecase.GetChapterStudyAccess
 import com.quare.bibleplanner.core.chapterstudy.domain.usecase.GetChapterStudyQuota
+import com.quare.bibleplanner.core.chapterstudy.domain.usecase.ObserveChapterStudyBadge
 import com.quare.bibleplanner.core.chapterstudy.domain.usecase.PrefetchChapterStudyStatus
 import com.quare.bibleplanner.core.chapterstudy.domain.usecase.RefreshChapterStudyCache
 import com.quare.bibleplanner.core.chapterstudy.domain.usecase.impl.ChapterStudyLocalAccessChecker
@@ -29,6 +30,7 @@ import com.quare.bibleplanner.core.chapterstudy.domain.usecase.impl.FindCachedCh
 import com.quare.bibleplanner.core.chapterstudy.domain.usecase.impl.GenerateChapterStudyUseCase
 import com.quare.bibleplanner.core.chapterstudy.domain.usecase.impl.GetChapterStudyAccessUseCase
 import com.quare.bibleplanner.core.chapterstudy.domain.usecase.impl.GetChapterStudyQuotaUseCase
+import com.quare.bibleplanner.core.chapterstudy.domain.usecase.impl.ObserveChapterStudyBadgeUseCase
 import com.quare.bibleplanner.core.chapterstudy.domain.usecase.impl.PrefetchChapterStudyStatusUseCase
 import com.quare.bibleplanner.core.chapterstudy.domain.usecase.impl.RefreshChapterStudyCacheUseCase
 import com.quare.bibleplanner.core.clear.domain.ClearChapterStudyLocalData
@@ -59,6 +61,7 @@ val chapterStudyModule = module {
     factoryOf(::FindCachedChapterStudyUseCase).bind<FindCachedChapterStudy>()
     factoryOf(::GetChapterStudyAccessUseCase).bind<GetChapterStudyAccess>()
     factoryOf(::GetChapterStudyQuotaUseCase).bind<GetChapterStudyQuota>()
+    factoryOf(::ObserveChapterStudyBadgeUseCase).bind<ObserveChapterStudyBadge>()
     factoryOf(::PrefetchChapterStudyStatusUseCase).bind<PrefetchChapterStudyStatus>()
     factoryOf(::RefreshChapterStudyCacheUseCase).bind<RefreshChapterStudyCache>()
     factoryOf(::ClearChapterStudyLocalDataUseCase).bind<ClearChapterStudyLocalData>()

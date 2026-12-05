@@ -13,4 +13,5 @@ data class ReadUiState(
     val verseFocus: VerseFocusUiModel?,
     val isOpeningChapterStudy: Boolean,
     val isChapterStudyBeside: Boolean,
+    val chapterStudyBadge: ReadChapterStudyBadgeUiModel?,
 )

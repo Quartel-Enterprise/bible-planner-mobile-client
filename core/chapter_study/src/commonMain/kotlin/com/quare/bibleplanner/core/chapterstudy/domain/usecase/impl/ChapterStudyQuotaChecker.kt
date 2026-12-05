@@ -38,5 +38,17 @@ internal class ChapterStudyQuotaChecker(
         status: ChapterStudyStatusModel,
         target: ChapterStudyTargetModel,
     ): Boolean = status.isUnlocked ||
-        status.usedCount + generationCoordinator.getGeneratingCount(excluding = target) < status.freeLimit
+        getRemainingFree(
+            status = status,
+            target = target,
+        ) > 0
+
+    // Why: studies still generating for other chapters already count as used.
+    fun getRemainingFree(
+        status: ChapterStudyStatusModel,
+        target: ChapterStudyTargetModel,
+    ): Int {
+        val spentCount = status.usedCount + generationCoordinator.getGeneratingCount(excluding = target)
+        return (status.freeLimit - spentCount).coerceAtLeast(0)
+    }
 }
