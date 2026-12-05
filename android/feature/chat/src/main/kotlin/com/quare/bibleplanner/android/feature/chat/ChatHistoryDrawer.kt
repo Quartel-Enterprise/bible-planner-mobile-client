@@ -33,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
@@ -131,10 +132,11 @@ internal fun ChatHistorySidebar(
     history: ChatHistoryUiState,
     onEvent: (ChatUiEvent) -> Unit,
     onNavigateBack: () -> Unit,
+    width: Dp = sidebarWidth,
 ) {
     Surface(
         modifier = Modifier
-            .width(sidebarWidth)
+            .width(width)
             .fillMaxHeight(),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
