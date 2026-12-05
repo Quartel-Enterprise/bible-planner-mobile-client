@@ -27,7 +27,7 @@ import com.quare.bibleplanner.core.chapterstudy.domain.model.ChapterStudyBadgeMo
 
 /*
  * Why: the study is what the end of a chapter offers next, so its entry stands out as a tonal surface with the
- * badge of what the tap costs. It holds no filled button: the accents are the bar's study and read pills. On
+ * badge of what the tap costs. It holds no filled button: the read pill stays the screen's one accent. On
  * secondaryContainer only onSecondaryContainer is legible in every contrast scheme, so the icon and the badge sit
  * on their own neutral surfaces.
  */

@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 private val pillHeight = 56.dp
@@ -26,8 +27,8 @@ private val compactPillHeight = 40.dp
 private val iconSize = 18.dp
 
 /*
- * Why: marking the chapter as read is one of the reader's two filled actions, with the study entry. Once read it
- * steps back to a tonal surface: the state still shows, but it no longer asks for a tap.
+ * Why: marking the chapter as read is the reader's one filled action. Once read it steps back to a tonal
+ * surface: the state still shows, but nothing on the screen asks for a tap anymore.
  */
 @Composable
 internal fun ReadStatusPill(
@@ -64,6 +65,7 @@ internal fun ReadStatusPill(
                 text = stringResource(if (isRead) R.string.read_status_read else R.string.read_mark_as_read),
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

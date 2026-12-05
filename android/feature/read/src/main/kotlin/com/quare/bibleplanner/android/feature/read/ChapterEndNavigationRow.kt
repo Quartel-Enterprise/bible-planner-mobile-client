@@ -1,11 +1,13 @@
 package com.quare.bibleplanner.android.feature.read
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -35,9 +37,9 @@ private val pillMaxWidth = 280.dp
 private val chapterCardMinHeight = 48.dp
 
 /*
- * Why: at the end of the text the next step is the decision, so the neighbouring chapters are named there.
- * Vertical reading already has the next chapter below and no bottom bar, so there each chapter ends with its own
- * read pill instead.
+ * Why: at the end of the text the next step is the decision, and by then the bottom bar has slid away, so the read
+ * pill is repeated there with the neighbouring chapters named below it. Vertical reading already has the next
+ * chapter below, so there the pill stands alone.
  */
 @Composable
 internal fun ChapterEndNavigationRow(
@@ -47,41 +49,46 @@ internal fun ChapterEndNavigationRow(
     onEvent: (ReadUiEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (suggestions == null) {
-        Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(vertical = 24.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            ReadStatusPill(
-                modifier = Modifier
-                    .widthIn(max = pillMaxWidth)
-                    .fillMaxWidth(),
-                isRead = isRead,
-                onClick = onReadClick,
-            )
-        }
-        return
-    }
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        ChapterEndCard(
-            suggestion = suggestions.previous,
-            isNext = false,
-            onEvent = onEvent,
-            modifier = Modifier.weight(1f),
+        ReadStatusPill(
+            modifier = Modifier
+                .widthIn(max = pillMaxWidth)
+                .fillMaxWidth(),
+            isRead = isRead,
+            onClick = onReadClick,
         )
-        ChapterEndCard(
-            suggestion = suggestions.next,
-            isNext = true,
-            onEvent = onEvent,
-            modifier = Modifier.weight(1f),
-        )
+        suggestions?.let {
+            // Why: a name that wraps makes its card taller, and the one beside it follows.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                ChapterEndCard(
+                    suggestion = it.previous,
+                    isNext = false,
+                    onEvent = onEvent,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                )
+                ChapterEndCard(
+                    suggestion = it.next,
+                    isNext = true,
+                    onEvent = onEvent,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                )
+            }
+        }
     }
 }
 
@@ -105,6 +112,7 @@ private fun ChapterEndCard(
     ) {
         Row(
             modifier = Modifier
+                .fillMaxHeight()
                 .heightIn(min = chapterCardMinHeight)
                 .padding(
                     horizontal = 14.dp,

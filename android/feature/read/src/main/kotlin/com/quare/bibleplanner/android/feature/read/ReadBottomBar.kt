@@ -2,6 +2,7 @@ package com.quare.bibleplanner.android.feature.read
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,9 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.insets.asStable
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningStatusModel
@@ -73,15 +71,20 @@ internal fun ReadBottomBar(
             },
         contentAlignment = Alignment.TopCenter,
     ) {
-        Row(
+        // Why: on a narrow phone, a large font or beside a study panel the pill drops below the toolbar.
+        FlowRow(
             modifier = Modifier
                 .windowInsetsPadding(WindowInsets.navigationBars.asStable())
                 .padding(
                     horizontal = 16.dp,
                     vertical = 8.dp,
                 ),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(
+                space = 8.dp,
+                alignment = Alignment.CenterHorizontally,
+            ),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             ChapterToolbarRow(
                 header = header,
@@ -113,9 +116,7 @@ private fun ChapterToolbarRow(
     onEvent: (ReadUiEvent) -> Unit,
     onListeningEvent: (ReadListeningUiEvent) -> Unit,
 ) {
-    val toolbarDescription = stringResource(R.string.read_chapter_toolbar)
     Surface(
-        modifier = Modifier.semantics { contentDescription = toolbarDescription },
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shadowElevation = 3.dp,

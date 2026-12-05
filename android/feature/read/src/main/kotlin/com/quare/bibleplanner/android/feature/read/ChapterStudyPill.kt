@@ -21,7 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-// Why: the study and the read pill are the reader's two accents, so the study entry in the bar is filled too.
+// Why: tonal, so the study entry stands above the bar's neutral controls and below the read pill, the one accent.
 @Composable
 internal fun ChapterStudyPill(
     isLoading: Boolean,
@@ -32,8 +32,8 @@ internal fun ChapterStudyPill(
         onClick = onClick,
         modifier = modifier.height(36.dp),
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
     ) {
         Row(
             modifier = Modifier.padding(

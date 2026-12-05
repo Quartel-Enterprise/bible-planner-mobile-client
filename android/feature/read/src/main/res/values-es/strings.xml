@@ -65,7 +65,6 @@
     <string name="read_back">Volver</string>
     <string name="read_next_chapter_named">Siguiente: %1$s</string>
     <string name="read_previous_chapter_named">Anterior: %1$s</string>
-    <string name="read_chapter_toolbar">Capítulo</string>
     <string name="read_study_badge_free">%1$d gratis</string>
     <string name="read_study_badge_pro">PRO</string>
     <string name="read_study_badge_generated">Generado</string>
