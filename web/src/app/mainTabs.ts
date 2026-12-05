@@ -31,6 +31,8 @@ export function tabOwning(kinds: readonly string[]): TabKey | undefined {
     const tab = tabsByKind.get(kinds[index] ?? '')
     if (tab !== undefined) return tab
   }
+  // Why: only the Plans tab's hero opens the reader right over the main screen, to resume a plan that is behind.
+  if (kinds[0] === 'main' && kinds[1] === 'read') return 'plans'
   return undefined
 }
 

@@ -1,4 +1,4 @@
-import { Award, Check, CircleCheck, History, Zap } from 'lucide-react'
+import { Award, BookOpenText, Check, CircleCheck, History, Zap } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -14,22 +14,53 @@ interface Props {
   events: ReadingPlanEvents
 }
 
+function readLabel(mode: string, strings: ReadingPlanMessages): string {
+  switch (mode) {
+    case 'new':
+      return strings.heroRead.start
+    case 'caught_up':
+      return strings.heroRead.readAhead
+    case 'ahead':
+      return strings.heroRead.continue
+    default:
+      return strings.heroRead.readNow
+  }
+}
+
 /*
- * Why: the hero's read button opens the reader on the other UIs; the web has no reader yet, so the hero offers marking
- * the day read, which the plan list also does.
+ * Why: as on the other UIs, the hero leads to the reading: its button, the screen's only filled one, opens the day, and
+ * a plan that is behind resumes in the reader, on the day's first unread chapter. Marking the day read without opening
+ * it stays beside it, outlined: where the other UIs draw a circle, and also on a plan that is behind, as the web did
+ * before it had a reader.
  */
-function MarkReadButton({ day, events }: { day: PlanDayRef; events: ReadingPlanEvents }) {
+function HeroActions({
+  readText,
+  onRead,
+  day,
+  events,
+}: {
+  readText: string
+  onRead: () => void
+  day: PlanDayRef
+  events: ReadingPlanEvents
+}) {
   const { readingPlan: strings } = useMessages()
   return (
-    <Button
-      className="mt-3.5 self-start"
-      onClick={() => {
-        events.handleDayReadClick(day.weekNumber, day.dayNumber)
-      }}
-    >
-      <Check aria-hidden />
-      {strings.markAsRead}
-    </Button>
+    <div className="mt-3.5 flex flex-wrap gap-2">
+      <Button onClick={onRead}>
+        <BookOpenText aria-hidden />
+        {readText}
+      </Button>
+      <Button
+        variant="outline"
+        onClick={() => {
+          events.handleDayReadClick(day.weekNumber, day.dayNumber)
+        }}
+      >
+        <Check aria-hidden />
+        {strings.markAsRead}
+      </Button>
+    </div>
   )
 }
 
@@ -104,7 +135,14 @@ function StandardHero({ status, day, bookNames, events }: Props & { day: PlanDay
       <Passage>{readingLabel(day.passages, bookNames)}</Passage>
       <p className="text-sm text-muted-foreground">{dayText(status.mode, day, status.totalDays, strings)}</p>
       {note && <Note>{note}</Note>}
-      <MarkReadButton day={day} events={events} />
+      <HeroActions
+        readText={readLabel(status.mode, strings)}
+        onRead={() => {
+          events.handleDayClick(day.weekNumber, day.dayNumber)
+        }}
+        day={day}
+        events={events}
+      />
     </>
   )
 }
@@ -122,7 +160,14 @@ function BehindHero({ status, day, bookNames, events }: Props & { day: PlanDayRe
         {date ? strings.heroBehindDay(day.globalIndex, date) : strings.dayNumber(day.globalIndex)}
       </p>
       <Note>{strings.daysBehindReassure(status.daysBehind)}</Note>
-      <MarkReadButton day={day} events={events} />
+      <HeroActions
+        readText={strings.heroRead.resume}
+        onRead={() => {
+          events.handleResumeReadingClick(day.weekNumber, day.dayNumber)
+        }}
+        day={day}
+        events={events}
+      />
       {today && (
         <Button
           variant="link"
@@ -150,8 +195,8 @@ function DoneHero({ status }: { status: PlanStatus }) {
 }
 
 /**
- * Today's reading, or where to pick up, with the button to mark it read, the screen's only filled button; a medal once
- * the plan is done.
+ * Today's reading, or where to pick up, with the button that opens it, the screen's only filled button, and the one
+ * that marks it read; a medal once the plan is done.
  */
 export function PlanHeroCard({ status, bookNames, events }: Props) {
   const day = status.nextDay

@@ -27,6 +27,11 @@ describe('tabOwning', () => {
     expect(tabOwning(['main', 'annotations', 'read'])).toBe('profile')
   })
 
+  it('gives the reader the hero opens right over the main screen to the Plans tab', () => {
+    expect(tabOwning(['main', 'read'])).toBe('plans')
+    expect(tabOwning(['main', 'read', 'chapter_study'])).toBe('plans')
+  })
+
   it('belongs to no tab under screens every tab opens', () => {
     expect(tabOwning(['main', 'paywall'])).toBeUndefined()
   })

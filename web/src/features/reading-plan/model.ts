@@ -83,6 +83,7 @@ export interface ReadingPlanEvents {
   handleWeekExpandClick(weekNumber: number): void
   handleDayReadClick(weekNumber: number, dayNumber: number): void
   handleDayClick(weekNumber: number, dayNumber: number): void
+  handleResumeReadingClick(weekNumber: number, dayNumber: number): void
   handleToggleUpcomingExpanded(): void
   handleToggleCompletedExpanded(): void
   handleSkipToTodayClick(): void
