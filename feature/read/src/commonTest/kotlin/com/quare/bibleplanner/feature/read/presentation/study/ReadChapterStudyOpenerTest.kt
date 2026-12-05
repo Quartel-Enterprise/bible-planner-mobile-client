@@ -372,7 +372,7 @@ internal class ReadChapterStudyOpenerTest {
                 prefetchChapterStudyStatus = { error("unused") },
                 getChapterStudyAccess = getChapterStudyAccess,
                 getChapterStudyQuota = getChapterStudyQuota,
-                getChapterStudyBadge = { error("unused") },
+                observeChapterStudyBadge = { error("unused") },
                 pendingVerseFocusStore = PendingVerseFocusStore(),
                 chapterStudyGenerationCoordinator = chapterStudyCoordinator,
                 prepareRewardedUnlockOffer = { rewardedRemainingToday ->

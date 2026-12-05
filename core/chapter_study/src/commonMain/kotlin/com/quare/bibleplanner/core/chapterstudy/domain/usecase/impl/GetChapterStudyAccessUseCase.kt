@@ -10,7 +10,11 @@ internal class GetChapterStudyAccessUseCase(
 ) : GetChapterStudyAccess {
     override suspend fun invoke(target: ChapterStudyTargetModel): ChapterStudyAccessModel =
         when (val check = localAccessChecker.check(target)) {
-            is ChapterStudyAccessCheck.Decided -> check.access
+            ChapterStudyAccessCheck.HasLocalStudy,
+            ChapterStudyAccessCheck.ProUser,
+            -> ChapterStudyAccessModel.OPEN
+
+            ChapterStudyAccessCheck.LoggedOut -> ChapterStudyAccessModel.LOGIN_REQUIRED
 
             is ChapterStudyAccessCheck.NeedsStatus -> getAccessFromStatus(
                 target = target,

@@ -10,8 +10,6 @@ import com.quare.bibleplanner.core.books.domain.usecase.IsWholeChapterRead
 import com.quare.bibleplanner.core.books.domain.usecase.ToggleWholeChapterReadStatus
 import com.quare.bibleplanner.core.chapterstudy.domain.model.ChapterStudyAccessModel
 import com.quare.bibleplanner.core.chapterstudy.domain.model.ChapterStudyBadgeModel
-import com.quare.bibleplanner.core.chapterstudy.domain.model.ChapterStudyGenerationJob
-import com.quare.bibleplanner.core.chapterstudy.domain.model.ChapterStudyGenerationStatus
 import com.quare.bibleplanner.core.chapterstudy.domain.model.ChapterStudyQuotaModel
 import com.quare.bibleplanner.core.chapterstudy.domain.model.ChapterStudyTargetModel
 import com.quare.bibleplanner.core.chapterstudy.domain.model.PendingVerseFocusModel
@@ -85,6 +83,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -107,7 +106,7 @@ internal class ReadViewModelTest {
     private val studyUnlockResultStore = StudyUnlockResultStore()
     private var isRewardedUnlockOffered = false
     private var chapterStudyQuota: ChapterStudyQuotaModel? = null
-    private val chapterStudyBadges = mutableMapOf<ChapterStudyTargetModel, ChapterStudyBadgeModel>()
+    private val chapterStudyBadges = MutableStateFlow<Map<ChapterStudyTargetModel, ChapterStudyBadgeModel>>(emptyMap())
     private val dayReadingCompleteCommand: NavigationCommand = NavigationCommand.Navigate(
         DayReadingCompleteNavRoute(
             dayNumber = 2,
@@ -1137,7 +1136,7 @@ internal class ReadViewModelTest {
                 bookId = BookId.EXO,
                 chapterNumber = 7,
             )
-            chapterStudyBadges[target] = ChapterStudyBadgeModel.Free(remaining = 2)
+            chapterStudyBadges.value = mapOf(target to ChapterStudyBadgeModel.Free(remaining = 2))
             prepareScenario()
             viewModel.onEvent(ReadUiEvent.OnWidthClassChanged(isWide = false))
 
@@ -1164,14 +1163,14 @@ internal class ReadViewModelTest {
         }
 
     @Test
-    fun `GIVEN a shown study badge WHEN a study generation starts THEN reads the badge again`() =
+    fun `GIVEN a shown study badge WHEN the study moves beside the reader THEN clears the badge`() =
         runTest(testDispatcher) {
             // Given
             val target = ChapterStudyTargetModel(
                 bookId = BookId.EXO,
                 chapterNumber = 7,
             )
-            chapterStudyBadges[target] = ChapterStudyBadgeModel.Free(remaining = 2)
+            chapterStudyBadges.value = mapOf(target to ChapterStudyBadgeModel.Free(remaining = 2))
             prepareScenario()
             viewModel.onEvent(ReadUiEvent.OnWidthClassChanged(isWide = false))
             viewModel.onEvent(
@@ -1181,26 +1180,43 @@ internal class ReadViewModelTest {
                 ),
             )
             runCurrent()
-            chapterStudyBadges[target] = ChapterStudyBadgeModel.Free(remaining = 1)
 
             // When
-            chapterStudyCoordinator.jobsFlow.value = listOf(
-                ChapterStudyGenerationJob(
-                    target = ChapterStudyTargetModel(
-                        bookId = BookId.GEN,
-                        chapterNumber = 1,
-                    ),
-                    phase = null,
-                    status = ChapterStudyGenerationStatus.Generating,
+            viewModel.onEvent(ReadUiEvent.OnWidthClassChanged(isWide = true))
+            runCurrent()
+
+            // Then
+            assertNull(viewModel.uiState.value.chapterStudyBadge)
+        }
+
+    @Test
+    fun `GIVEN a shown study badge WHEN it has nothing to tell anymore THEN prefetches the status again`() =
+        runTest(testDispatcher) {
+            // Given
+            val target = ChapterStudyTargetModel(
+                bookId = BookId.EXO,
+                chapterNumber = 7,
+            )
+            chapterStudyBadges.value = mapOf(target to ChapterStudyBadgeModel.Free(remaining = 2))
+            prepareScenario()
+            viewModel.onEvent(ReadUiEvent.OnWidthClassChanged(isWide = false))
+            viewModel.onEvent(
+                ReadUiEvent.OnVisibleChapterChanged(
+                    bookId = BookId.EXO,
+                    chapterNumber = 7,
                 ),
             )
             runCurrent()
 
+            // When
+            chapterStudyBadges.value = emptyMap()
+            runCurrent()
+
             // Then
+            assertNull(viewModel.uiState.value.chapterStudyBadge)
             assertEquals(
-                expected = ChapterStudyBadgeModel.Free(remaining = 1),
-                actual = viewModel.uiState.value.chapterStudyBadge
-                    ?.badge,
+                expected = listOf(target, target),
+                actual = prefetchedChapterStudyTargets,
             )
         }
 
@@ -1638,7 +1654,7 @@ internal class ReadViewModelTest {
             },
             pendingVerseFocusStore = pendingVerseFocusStore,
             getChapterStudyQuota = { chapterStudyQuota },
-            getChapterStudyBadge = { target -> chapterStudyBadges[target] },
+            observeChapterStudyBadge = { target -> chapterStudyBadges.map { badges -> badges[target] } },
             chapterStudyGenerationCoordinator = chapterStudyCoordinator,
             prepareRewardedUnlockOffer = { isRewardedUnlockOffered },
             studyUnlockResultStore = studyUnlockResultStore,

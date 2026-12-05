@@ -1,6 +1,5 @@
 package com.quare.bibleplanner.core.chapterstudy.domain.usecase.impl
 
-import com.quare.bibleplanner.core.chapterstudy.domain.model.ChapterStudyAccessModel
 import com.quare.bibleplanner.core.chapterstudy.domain.model.ChapterStudyTargetModel
 import com.quare.bibleplanner.core.chapterstudy.domain.repository.ChapterStudyRepository
 import com.quare.bibleplanner.core.provider.billing.domain.usecase.ObserveIsProUser
@@ -19,10 +18,10 @@ internal class ChapterStudyLocalAccessChecker(
             chapter = scope.chapter,
             languageCode = scope.languageCode,
         ) != null
-        if (hasLocalStudy) return ChapterStudyAccessCheck.Decided(ChapterStudyAccessModel.OPEN)
+        if (hasLocalStudy) return ChapterStudyAccessCheck.HasLocalStudy
         val userId = observeAuthenticatedUserId().first()
-            ?: return ChapterStudyAccessCheck.Decided(ChapterStudyAccessModel.LOGIN_REQUIRED)
-        if (observeIsProUser().first()) return ChapterStudyAccessCheck.Decided(ChapterStudyAccessModel.OPEN)
+            ?: return ChapterStudyAccessCheck.LoggedOut
+        if (observeIsProUser().first()) return ChapterStudyAccessCheck.ProUser
         return ChapterStudyAccessCheck.NeedsStatus(
             ChapterStudyStatusKey(
                 userId = userId,

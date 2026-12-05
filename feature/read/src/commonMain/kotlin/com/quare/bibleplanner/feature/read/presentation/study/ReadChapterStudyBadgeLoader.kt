@@ -2,45 +2,51 @@ package com.quare.bibleplanner.feature.read.presentation.study
 
 import com.quare.bibleplanner.core.chapterstudy.domain.model.ChapterStudyTargetModel
 import com.quare.bibleplanner.core.model.book.ChapterLocationModel
-import com.quare.bibleplanner.core.utils.suspendRunCatching
 import com.quare.bibleplanner.feature.read.domain.usecase.ReadStudyUseCases
 import com.quare.bibleplanner.feature.read.presentation.model.ReadChapterStudyBadgeUiModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 
 internal class ReadChapterStudyBadgeLoader(
     private val studyUseCases: ReadStudyUseCases,
 ) {
     /*
-     * Why: mapLatest drops the request of a chapter the reader already scrolled past. The badge of the study entry
-     * is read from the status this just prefetched for the tap, and again whenever a generation starts or ends,
-     * since each one changes what is left of the free studies.
+     * Why: flatMapLatest drops the request of a chapter the reader already scrolled past, and a null chapter (the
+     * study sits beside the reader, where the entry is hidden) clears the badge and prefetches nothing. The status
+     * is prefetched once the chapter shows, as a head start for the tap, and again whenever the badge has nothing
+     * to tell: a generation clears the prefetched statuses, and a login makes them worth asking for.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun observe(visibleChapter: Flow<ChapterLocationModel>): Flow<ReadChapterStudyBadgeUiModel?> = combine(
-        visibleChapter,
-        studyUseCases.chapterStudyGenerationCoordinator.jobs
-            .map { jobs -> jobs.map { job -> job.target to job.status } }
-            .distinctUntilChanged(),
-    ) { chapter, _ -> chapter }.mapLatest(::load)
+    fun observe(visibleChapter: Flow<ChapterLocationModel?>): Flow<ReadChapterStudyBadgeUiModel?> =
+        visibleChapter.flatMapLatest { chapter ->
+            if (chapter == null) flowOf(null) else observeBadge(chapter)
+        }
 
-    private suspend fun load(chapter: ChapterLocationModel): ReadChapterStudyBadgeUiModel? {
+    private fun observeBadge(chapter: ChapterLocationModel): Flow<ReadChapterStudyBadgeUiModel?> {
         val target = ChapterStudyTargetModel(
             bookId = chapter.bookId,
             chapterNumber = chapter.chapterNumber,
         )
-        studyUseCases.prefetchChapterStudyStatus(target)
-        return suspendRunCatching { studyUseCases.getChapterStudyBadge(target) }
-            .getOrNull()
-            ?.let { badge ->
-                ReadChapterStudyBadgeUiModel(
-                    chapter = chapter,
-                    badge = badge,
-                )
-            }
+        var isFirstBadge = true
+        return studyUseCases
+            .observeChapterStudyBadge(target)
+            .onStart { studyUseCases.prefetchChapterStudyStatus(target) }
+            .onEach { badge ->
+                if (badge == null && !isFirstBadge) studyUseCases.prefetchChapterStudyStatus(target)
+                isFirstBadge = false
+            }.map { badge ->
+                badge?.let {
+                    ReadChapterStudyBadgeUiModel(
+                        chapter = chapter,
+                        badge = it,
+                    )
+                }
+            }.catch { emit(null) }
     }
 }

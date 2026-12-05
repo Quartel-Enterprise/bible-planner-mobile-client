@@ -14,14 +14,19 @@ import com.quare.bibleplanner.core.daystudy.domain.mapper.LanguageCodeMapper
 import com.quare.bibleplanner.core.model.book.BookId
 import com.quare.bibleplanner.core.model.book.ChapterRef
 import com.quare.bibleplanner.core.utils.locale.Language
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-internal class GetChapterStudyBadgeUseCaseTest {
+internal class ObserveChapterStudyBadgeUseCaseTest {
     private val target = ChapterStudyTargetModel(
         bookId = BookId.GEN,
         chapterNumber = 3,
@@ -48,14 +53,15 @@ internal class GetChapterStudyBadgeUseCaseTest {
         cacheToken = "token",
         rewardedRemainingToday = 2,
     )
-    private lateinit var useCase: GetChapterStudyBadgeUseCase
+    private lateinit var useCase: ObserveChapterStudyBadgeUseCase
+    private lateinit var store: ChapterStudyStatusPrefetchStore
+    private lateinit var userIdFlow: MutableStateFlow<String?>
+    private lateinit var isProFlow: MutableStateFlow<Boolean>
     private lateinit var repository: FakeChapterStudyRepository
     private lateinit var coordinator: FakeChapterStudyGenerationCoordinator
-    private var userIdReads = 0
-    private var isProReads = 0
 
     @Test
-    fun `GIVEN a free user with the study cached WHEN getting the badge THEN it is Generated`() = runTest {
+    fun `GIVEN a free user with the study cached WHEN observing the badge THEN it is Generated`() = runTest {
         // Given
         prepareScenario(
             cachedStudy = createChapterStudy(),
@@ -65,7 +71,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
         )
 
         // When
-        val badge = useCase(target)
+        val badge = useCase(target).first()
 
         // Then
         assertEquals(
@@ -80,7 +86,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
     }
 
     @Test
-    fun `GIVEN a logged out user with the study cached WHEN getting the badge THEN it is Generated`() = runTest {
+    fun `GIVEN a logged out user with the study cached WHEN observing the badge THEN it is Generated`() = runTest {
         // Given
         prepareScenario(
             cachedStudy = createChapterStudy(),
@@ -90,7 +96,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
         )
 
         // When
-        val badge = useCase(target)
+        val badge = useCase(target).first()
 
         // Then
         assertEquals(
@@ -101,34 +107,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
     }
 
     @Test
-    fun `GIVEN the study cached WHEN getting the badge THEN reads neither the user nor the plan nor the quota`() =
-        runTest {
-            // Given
-            prepareScenario(
-                cachedStudy = createChapterStudy(),
-                userId = "user-1",
-                isPro = true,
-                storedStatuses = mapOf(statusKey to status),
-            )
-
-            // When
-            useCase(target)
-
-            // Then
-            assertEquals(
-                expected = 0,
-                actual = userIdReads,
-            )
-            assertEquals(
-                expected = 0,
-                actual = isProReads,
-            )
-            assertTrue(coordinator.generatingCountExclusions.isEmpty())
-            assertTrue(repository.statusRequests.isEmpty())
-        }
-
-    @Test
-    fun `GIVEN a logged out user without the study WHEN getting the badge THEN there is none`() = runTest {
+    fun `GIVEN a logged out user without the study WHEN observing the badge THEN there is none`() = runTest {
         // Given
         prepareScenario(
             cachedStudy = null,
@@ -138,7 +117,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
         )
 
         // When
-        val badge = useCase(target)
+        val badge = useCase(target).first()
 
         // Then
         assertNull(badge)
@@ -146,7 +125,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
     }
 
     @Test
-    fun `GIVEN a Pro user without a prefetched status WHEN getting the badge THEN it is Pro`() = runTest {
+    fun `GIVEN a Pro user without a prefetched status WHEN observing the badge THEN it is Pro`() = runTest {
         // Given
         prepareScenario(
             cachedStudy = null,
@@ -156,7 +135,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
         )
 
         // When
-        val badge = useCase(target)
+        val badge = useCase(target).first()
 
         // Then
         assertEquals(
@@ -167,7 +146,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
     }
 
     @Test
-    fun `GIVEN a Pro user with free studies left in the status WHEN getting the badge THEN it is Pro`() = runTest {
+    fun `GIVEN a Pro user with free studies left in the status WHEN observing the badge THEN it is Pro`() = runTest {
         // Given
         prepareScenario(
             cachedStudy = null,
@@ -177,7 +156,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
         )
 
         // When
-        val badge = useCase(target)
+        val badge = useCase(target).first()
 
         // Then
         assertEquals(
@@ -188,7 +167,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
     }
 
     @Test
-    fun `GIVEN a free user without a prefetched status WHEN getting the badge THEN there is none`() = runTest {
+    fun `GIVEN a free user without a prefetched status WHEN observing the badge THEN there is none`() = runTest {
         // Given
         prepareScenario(
             cachedStudy = null,
@@ -198,7 +177,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
         )
 
         // When
-        val badge = useCase(target)
+        val badge = useCase(target).first()
 
         // Then
         assertNull(badge)
@@ -206,7 +185,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
     }
 
     @Test
-    fun `GIVEN a free user with the chapter unlocked WHEN getting the badge THEN it is Generated`() = runTest {
+    fun `GIVEN a free user with the chapter unlocked WHEN observing the badge THEN it is Generated`() = runTest {
         // Given
         prepareScenario(
             cachedStudy = null,
@@ -216,7 +195,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
         )
 
         // When
-        val badge = useCase(target)
+        val badge = useCase(target).first()
 
         // Then
         assertEquals(
@@ -227,7 +206,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
     }
 
     @Test
-    fun `GIVEN the chapter unlocked and the quota spent WHEN getting the badge THEN it is Generated`() = runTest {
+    fun `GIVEN the chapter unlocked and the quota spent WHEN observing the badge THEN it is Generated`() = runTest {
         // Given
         prepareScenario(
             cachedStudy = null,
@@ -242,7 +221,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
         )
 
         // When
-        val badge = useCase(target)
+        val badge = useCase(target).first()
 
         // Then
         assertEquals(
@@ -253,7 +232,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
     }
 
     @Test
-    fun `GIVEN a free user with free studies left WHEN getting the badge THEN it is Free with what is left`() =
+    fun `GIVEN a free user with free studies left WHEN observing the badge THEN it is Free with what is left`() =
         runTest {
             // Given
             prepareScenario(
@@ -264,7 +243,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
             )
 
             // When
-            val badge = useCase(target)
+            val badge = useCase(target).first()
 
             // Then
             assertEquals(
@@ -275,7 +254,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
         }
 
     @Test
-    fun `GIVEN a study generating for another chapter WHEN getting the badge THEN it counts as spent`() = runTest {
+    fun `GIVEN a study generating for another chapter WHEN observing the badge THEN it counts as spent`() = runTest {
         // Given
         prepareScenario(
             cachedStudy = null,
@@ -286,7 +265,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
         )
 
         // When
-        val badge = useCase(target)
+        val badge = useCase(target).first()
 
         // Then
         assertEquals(
@@ -301,7 +280,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
     }
 
     @Test
-    fun `GIVEN a free user who used the whole limit WHEN getting the badge THEN it is Pro`() = runTest {
+    fun `GIVEN a free user who used the whole limit WHEN observing the badge THEN it is Pro`() = runTest {
         // Given
         prepareScenario(
             cachedStudy = null,
@@ -311,7 +290,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
         )
 
         // When
-        val badge = useCase(target)
+        val badge = useCase(target).first()
 
         // Then
         assertEquals(
@@ -322,7 +301,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
     }
 
     @Test
-    fun `GIVEN a free user who used more than the limit WHEN getting the badge THEN it is Pro`() = runTest {
+    fun `GIVEN a free user who used more than the limit WHEN observing the badge THEN it is Pro`() = runTest {
         // Given
         prepareScenario(
             cachedStudy = null,
@@ -332,7 +311,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
         )
 
         // When
-        val badge = useCase(target)
+        val badge = useCase(target).first()
 
         // Then
         assertEquals(
@@ -343,7 +322,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
     }
 
     @Test
-    fun `GIVEN studies generating elsewhere take what is left WHEN getting the badge THEN it is Pro`() = runTest {
+    fun `GIVEN studies generating elsewhere take what is left WHEN observing the badge THEN it is Pro`() = runTest {
         // Given
         prepareScenario(
             cachedStudy = null,
@@ -354,7 +333,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
         )
 
         // When
-        val badge = useCase(target)
+        val badge = useCase(target).first()
 
         // Then
         assertEquals(
@@ -365,7 +344,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
     }
 
     @Test
-    fun `GIVEN studies generating elsewhere exceed what is left WHEN getting the badge THEN it is Pro`() = runTest {
+    fun `GIVEN studies generating elsewhere exceed what is left WHEN observing the badge THEN it is Pro`() = runTest {
         // Given
         prepareScenario(
             cachedStudy = null,
@@ -376,7 +355,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
         )
 
         // When
-        val badge = useCase(target)
+        val badge = useCase(target).first()
 
         // Then
         assertEquals(
@@ -387,7 +366,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
     }
 
     @Test
-    fun `GIVEN a status prefetched for another user WHEN getting the badge THEN there is none`() = runTest {
+    fun `GIVEN a status prefetched for another user WHEN observing the badge THEN there is none`() = runTest {
         // Given
         prepareScenario(
             cachedStudy = null,
@@ -397,7 +376,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
         )
 
         // When
-        val badge = useCase(target)
+        val badge = useCase(target).first()
 
         // Then
         assertNull(badge)
@@ -405,7 +384,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
     }
 
     @Test
-    fun `GIVEN a status prefetched for another chapter WHEN getting the badge THEN there is none`() = runTest {
+    fun `GIVEN a status prefetched for another chapter WHEN observing the badge THEN there is none`() = runTest {
         // Given
         val otherChapterKey = statusKey.copy(
             scope = statusKey.scope.copy(
@@ -420,7 +399,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
         )
 
         // When
-        val badge = useCase(target)
+        val badge = useCase(target).first()
 
         // Then
         assertNull(badge)
@@ -428,7 +407,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
     }
 
     @Test
-    fun `GIVEN a status prefetched for another Bible version WHEN getting the badge THEN there is none`() = runTest {
+    fun `GIVEN a status prefetched for another Bible version WHEN observing the badge THEN there is none`() = runTest {
         // Given
         val otherVersionKey = statusKey.copy(
             scope = statusKey.scope.copy(
@@ -443,7 +422,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
         )
 
         // When
-        val badge = useCase(target)
+        val badge = useCase(target).first()
 
         // Then
         assertNull(badge)
@@ -451,7 +430,7 @@ internal class GetChapterStudyBadgeUseCaseTest {
     }
 
     @Test
-    fun `GIVEN a status prefetched for another language WHEN getting the badge THEN there is none`() = runTest {
+    fun `GIVEN a status prefetched for another language WHEN observing the badge THEN there is none`() = runTest {
         // Given
         val otherLanguageKey = statusKey.copy(
             scope = statusKey.scope.copy(languageCode = "en"),
@@ -464,12 +443,111 @@ internal class GetChapterStudyBadgeUseCaseTest {
         )
 
         // When
-        val badge = useCase(target)
+        val badge = useCase(target).first()
 
         // Then
         assertNull(badge)
         assertTrue(repository.statusRequests.isEmpty())
     }
+
+    @Test
+    fun `GIVEN no free study left and a free retry pending WHEN observing the badge THEN there is none`() = runTest {
+        // Given
+        prepareScenario(
+            cachedStudy = null,
+            userId = "user-1",
+            isPro = false,
+            storedStatuses = mapOf(statusKey to status.copy(usedCount = 3)),
+        )
+        coordinator.unservedRewardTargets += target
+
+        // When
+        val badge = useCase(target).first()
+
+        // Then
+        assertNull(badge)
+        assertTrue(repository.statusRequests.isEmpty())
+    }
+
+    @Test
+    fun `GIVEN a free user without a prefetched status WHEN the status is prefetched THEN the badge follows it`() =
+        runTest {
+            // Given
+            prepareScenario(
+                cachedStudy = null,
+                userId = "user-1",
+                isPro = false,
+                storedStatuses = emptyMap(),
+            )
+            val badges = mutableListOf<ChapterStudyBadgeModel?>()
+            val collection = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                useCase(target).toList(badges)
+            }
+
+            // When
+            store.fetchAndKeep(statusKey) { status }
+
+            // Then
+            assertEquals(
+                expected = listOf<ChapterStudyBadgeModel?>(null, ChapterStudyBadgeModel.Free(remaining = 2)),
+                actual = badges,
+            )
+            collection.cancel()
+        }
+
+    @Test
+    fun `GIVEN a free user with free studies left WHEN they become Pro THEN the badge turns Pro`() = runTest {
+        // Given
+        prepareScenario(
+            cachedStudy = null,
+            userId = "user-1",
+            isPro = false,
+            storedStatuses = mapOf(statusKey to status),
+        )
+        val badges = mutableListOf<ChapterStudyBadgeModel?>()
+        val collection = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            useCase(target).toList(badges)
+        }
+
+        // When
+        isProFlow.value = true
+
+        // Then
+        assertEquals(
+            expected = listOf<ChapterStudyBadgeModel?>(
+                ChapterStudyBadgeModel.Free(remaining = 2),
+                ChapterStudyBadgeModel.Pro,
+            ),
+            actual = badges,
+        )
+        collection.cancel()
+    }
+
+    @Test
+    fun `GIVEN a logged out user WHEN they log in with a prefetched status THEN the badge shows what is left`() =
+        runTest {
+            // Given
+            prepareScenario(
+                cachedStudy = null,
+                userId = null,
+                isPro = false,
+                storedStatuses = mapOf(statusKey to status),
+            )
+            val badges = mutableListOf<ChapterStudyBadgeModel?>()
+            val collection = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                useCase(target).toList(badges)
+            }
+
+            // When
+            userIdFlow.value = "user-1"
+
+            // Then
+            assertEquals(
+                expected = listOf<ChapterStudyBadgeModel?>(null, ChapterStudyBadgeModel.Free(remaining = 2)),
+                actual = badges,
+            )
+            collection.cancel()
+        }
 
     private suspend fun prepareScenario(
         cachedStudy: ChapterStudyModel?,
@@ -486,30 +564,35 @@ internal class GetChapterStudyBadgeUseCaseTest {
         coordinator = FakeChapterStudyGenerationCoordinator().apply {
             generatingCount = generatingElsewhereCount
         }
-        val store = ChapterStudyStatusPrefetchStore()
+        store = ChapterStudyStatusPrefetchStore()
         storedStatuses.forEach { (key, storedStatus) ->
             store.fetchAndKeep(key) { storedStatus }
         }
-        useCase = GetChapterStudyBadgeUseCase(
-            repository = repository,
-            scopeResolver = ChapterStudyScopeResolver(
-                bibleRepository = FakeBibleRepository(
-                    bibles = emptyList(),
-                    selectedVersionId = "ACF",
+        userIdFlow = MutableStateFlow(userId)
+        isProFlow = MutableStateFlow(isPro)
+        useCase = ObserveChapterStudyBadgeUseCase(
+            localAccessChecker = ChapterStudyLocalAccessChecker(
+                repository = repository,
+                scopeResolver = ChapterStudyScopeResolver(
+                    bibleRepository = FakeBibleRepository(
+                        bibles = emptyList(),
+                        selectedVersionId = "ACF",
+                    ),
+                    getAppLanguageFlow = { flowOf(Language.PORTUGUESE_BRAZIL) },
+                    languageCodeMapper = LanguageCodeMapper(),
                 ),
-                getAppLanguageFlow = { flowOf(Language.PORTUGUESE_BRAZIL) },
-                languageCodeMapper = LanguageCodeMapper(),
+                observeAuthenticatedUserId = { userIdFlow },
+                observeIsProUser = { isProFlow },
+            ),
+            quotaChecker = ChapterStudyQuotaChecker(
+                repository = repository,
+                generationCoordinator = coordinator,
+                statusPrefetchStore = store,
             ),
             generationCoordinator = coordinator,
             statusPrefetchStore = store,
-            observeAuthenticatedUserId = {
-                userIdReads++
-                flowOf(userId)
-            },
-            observeIsProUser = {
-                isProReads++
-                flowOf(isPro)
-            },
+            observeAuthenticatedUserId = { userIdFlow },
+            observeIsProUser = { isProFlow },
         )
     }
 }

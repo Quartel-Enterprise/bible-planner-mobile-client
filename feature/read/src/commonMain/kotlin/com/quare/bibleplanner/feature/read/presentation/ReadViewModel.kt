@@ -222,7 +222,7 @@ class ReadViewModel internal constructor(
         prefetchStudyQuotaForDaysAboutToFinish()
         observeVerticalReading()
         showStudyOfVisibleChapter()
-        prefetchStudyStatusOfVisibleChapter()
+        observeStudyBadgeOfVisibleChapter()
         /*
          * Why: pushing is driven by the store, not the tap, so any way a selection starts opens
          * the panel; the navigator ignores a route already on the stack. Closing is never reactive.
@@ -389,8 +389,12 @@ class ReadViewModel internal constructor(
         }
     }
 
-    private fun prefetchStudyStatusOfVisibleChapter() {
-        observe(chapterStudyBadgeLoader.observe(observeVisibleChapter(isStudyBeside = false))) { badge ->
+    private fun observeStudyBadgeOfVisibleChapter() {
+        val chapterWithStudyEntry = combine(
+            isChapterStudyBeside,
+            visibleChapter,
+        ) { isBeside, chapter -> chapter.takeUnless { isBeside } }.distinctUntilChanged()
+        observe(chapterStudyBadgeLoader.observe(chapterWithStudyEntry)) { badge ->
             chapterStudyBadge.update { badge }
         }
     }
