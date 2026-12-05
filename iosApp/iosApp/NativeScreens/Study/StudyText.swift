@@ -130,6 +130,20 @@ struct StudyText: Equatable, LocalizedStringTable {
         return StudyBadgeText(text: format("quota_free", remainingFree), isAccent: false)
     }
 
+    /// The badge of a chapter's study entry in the reader, in the day study card's words.
+    func chapterBadge(_ badge: any ChapterStudyBadgeModel) -> StudyBadgeText? {
+        if badge is ChapterStudyBadgeModelGenerated {
+            return StudyBadgeText(text: text("day_generated"), isAccent: true)
+        }
+        if badge is ChapterStudyBadgeModelPro {
+            return StudyBadgeText(text: text("pro_badge"), isAccent: true)
+        }
+        if let free = badge as? ChapterStudyBadgeModelFree {
+            return StudyBadgeText(text: format("quota_free", Int(free.remaining)), isAccent: false)
+        }
+        return nil
+    }
+
     /// Whether the badge waits for the free studies left: a study to generate for a reader without Pro, while the
     /// quota loads, as the shared card shows a placeholder badge then.
     func isDayBadgeLoading(_ card: DayStudyCardUiModel) -> Bool {

@@ -1,0 +1,16 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "ios",
+        "mac"
+      ],
+      "text": {
+        "en": "In the reader, the chapter study card now shows what the study costs: your free studies left, PRO, or that it is already generated.",
+        "pt": "No leitor, o cartão de estudo do capítulo agora mostra quanto o estudo custa: suas análises grátis restantes, PRO ou que ele já foi gerado.",
+        "es": "En el lector, la tarjeta de estudio del capítulo ahora muestra cuánto cuesta el estudio: tus análisis gratis restantes, PRO o que ya está generado."
+      }
+    }
+  ]
+}

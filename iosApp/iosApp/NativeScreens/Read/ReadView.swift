@@ -212,6 +212,7 @@ private struct ReadContent: View {
                 chapterLabel: state.settings.isVerticalReadingEnabled
                     ? strings.chapterTitle(bookId: chapter.chapter.bookId, chapterNumber: chapter.chapter.chapterNumber)
                     : nil,
+                badge: studyBadge(for: chapter),
                 strings: strings,
                 onTap: {
                     model.send(
@@ -238,6 +239,16 @@ private struct ReadContent: View {
                 }
             }
         }
+    }
+
+    /// The badge of the study card of `chapter`: the reader knows it for the chapter at the top of the text only.
+    private func studyBadge(for chapter: ReadChapterUiModel) -> StudyBadgeText? {
+        guard let model = state.chapterStudyBadge,
+              ReadChapterKey(bookId: model.chapter.bookId, chapterNumber: model.chapter.chapterNumber)
+              == ReadChapterKey(chapter)
+        else { return nil }
+        let studyStrings = StudyText(localization: strings.localization, bookNames: [:])
+        return studyStrings.chapterBadge(model.badge)
     }
 
     /// Opens on the route's chapter, then brings a verse to focus (a note or study link's target) to the top and
