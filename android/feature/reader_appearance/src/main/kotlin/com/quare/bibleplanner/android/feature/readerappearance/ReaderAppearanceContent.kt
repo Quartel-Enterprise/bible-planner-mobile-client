@@ -145,32 +145,22 @@ private fun ReaderAppearanceSettingsSection(
     )
     // Why: the switches read as one group, a hair apart; focused verse only joins it on wide screens.
     val switchCount = if (isWideLayout) WIDE_SWITCH_COUNT else NARROW_SWITCH_COUNT
-    val noteShape = createSegmentedListItemShape(
-        index = 0,
-        count = switchCount,
-    )
-    val rulerShape = createSegmentedListItemShape(
-        index = 1,
-        count = switchCount,
-    )
-    val focusedVerseShape = createSegmentedListItemShape(
-        index = 2,
-        count = switchCount,
-    )
-    val verticalShape = createSegmentedListItemShape(
-        index = switchCount - 1,
-        count = switchCount,
-    )
     Column(verticalArrangement = Arrangement.spacedBy(segmentedListGap)) {
         SettingSwitchCard(
-            shape = noteShape,
+            shape = createSegmentedListItemShape(
+                index = 0,
+                count = switchCount,
+            ),
             title = stringResource(R.string.reader_appearance_note_icon),
             description = stringResource(R.string.reader_appearance_note_icon_description),
             isChecked = settings.isNoteIconEnabled,
             onCheckedChange = { isChecked -> onEvent(ReaderAppearanceUiEvent.OnNoteIconChange(isChecked)) },
         )
         SettingSwitchCard(
-            shape = rulerShape,
+            shape = createSegmentedListItemShape(
+                index = 1,
+                count = switchCount,
+            ),
             title = stringResource(R.string.reader_appearance_ruler),
             description = stringResource(
                 if (isWideLayout) {
@@ -197,7 +187,10 @@ private fun ReaderAppearanceSettingsSection(
         }
         if (isWideLayout) {
             SettingSwitchCard(
-                shape = focusedVerseShape,
+                shape = createSegmentedListItemShape(
+                    index = 2,
+                    count = switchCount,
+                ),
                 title = stringResource(R.string.reader_appearance_focused_verse),
                 description = stringResource(R.string.reader_appearance_focused_verse_description),
                 isChecked = settings.isFocusedVerseEnabled,
@@ -211,7 +204,10 @@ private fun ReaderAppearanceSettingsSection(
             )
         }
         SettingSwitchCard(
-            shape = verticalShape,
+            shape = createSegmentedListItemShape(
+                index = switchCount - 1,
+                count = switchCount,
+            ),
             title = stringResource(R.string.reader_appearance_vertical_reading),
             description = stringResource(R.string.reader_appearance_vertical_reading_description),
             isChecked = settings.isVerticalReadingEnabled,
