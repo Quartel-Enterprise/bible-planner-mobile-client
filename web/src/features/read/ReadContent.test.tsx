@@ -84,6 +84,17 @@ describe('ReadContent', () => {
       expect(events.handleBibleVersionClick).toHaveBeenCalledTimes(2)
     })
 
+    it('draws the study tonal, between the filled read button and the outlined controls', () => {
+      renderContent(aState())
+
+      for (const toolbar of Object.values(actions())) {
+        const classes = (name: string) => within(toolbar).getByRole('button', { name }).className.split(' ')
+        expect(classes('Study')).toEqual(expect.arrayContaining(['bg-primary/12', 'text-primary']))
+        expect(classes('Mark as Read')).toContain('bg-primary')
+        expect(classes('Reading appearance')).toContain('border')
+      }
+    })
+
     it('shows the row from the tablet up and the bar on a phone only', () => {
       renderContent(aState())
 

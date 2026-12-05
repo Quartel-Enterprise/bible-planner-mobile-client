@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "web"
+      ],
+      "text": {
+        "en": "In the reader, the Study button now stands out in a light blue, and the verse numbers are quieter.",
+        "pt": "No leitor, o botão Estudo agora se destaca em azul-claro, e os números dos versículos ficaram mais discretos.",
+        "es": "En el lector, el botón Estudio ahora se destaca en azul claro, y los números de los versículos son más discretos."
+      }
+    }
+  ]
+}

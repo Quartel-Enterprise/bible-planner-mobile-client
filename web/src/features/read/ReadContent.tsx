@@ -121,10 +121,15 @@ function ReaderActions({
       }}
     />
   )
+  /*
+   * Why: the study is the reader's second action, so its button is tonal: a light tint of the primary with the primary
+   * as its text, above the outlined controls and below the read button, which stays the only filled one.
+   */
   const studyButton = (
     <Button
-      variant="outline"
+      variant="secondary"
       size={isPhoneBar ? 'icon' : 'default'}
+      className="bg-primary/12 text-primary shadow-none hover:bg-primary/20"
       aria-label={isPhoneBar ? strings.chapterStudy : undefined}
       aria-busy={state.isOpeningChapterStudy}
       disabled={state.isOpeningChapterStudy || !visibleChapter}
