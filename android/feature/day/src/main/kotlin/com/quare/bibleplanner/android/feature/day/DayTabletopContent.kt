@@ -3,11 +3,14 @@ package com.quare.bibleplanner.android.feature.day
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -30,6 +33,7 @@ private val lowerHalfMinHeight = 200.dp
  * hands, so what is read (passages, study and dates) goes above the hinge and what is touched (mark as read, ask
  * the AI and the notes) below it. Each half scrolls on its own, since neither can borrow the other's height.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DayTabletopContent(
     state: DayUiState.Loaded,
@@ -50,9 +54,13 @@ internal fun DayTabletopContent(
          * Why: the keyboard takes the lower half's height. The upper half then gives up its own, so the notes being
          * typed stay above the keyboard, and it returns to the hinge once the keyboard closes.
          */
-        val shownUpperHalfHeight = upperHalfHeight
-            .coerceAtMost(maxHeight - foldHeight - lowerHalfMinHeight)
-            .coerceAtLeast(0.dp)
+        val shownUpperHalfHeight = if (WindowInsets.isImeVisible) {
+            upperHalfHeight
+                .coerceAtMost(maxHeight - foldHeight - lowerHalfMinHeight)
+                .coerceAtLeast(0.dp)
+        } else {
+            upperHalfHeight
+        }
         DayTabletopHalvesColumn(
             state = state,
             transitionScopes = transitionScopes,

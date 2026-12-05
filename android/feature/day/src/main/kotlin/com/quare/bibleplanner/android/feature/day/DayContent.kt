@@ -32,11 +32,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.quare.bibleplanner.android.designsystem.fold.LocalWindowFold
+import com.quare.bibleplanner.android.designsystem.fold.rememberTabletopFold
 import com.quare.bibleplanner.android.designsystem.insets.asStable
 import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
 import com.quare.bibleplanner.feature.day.presentation.model.DayPassageRow
@@ -64,14 +63,7 @@ internal fun DayContent(
     studySection: @Composable (DayUiState.Loaded) -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
-    val windowWidth = with(LocalDensity.current) {
-        LocalWindowInfo.current.containerSize.width
-            .toDp()
-    }
-    // Why: a flip phone folds too, but is too narrow for two columns in each half.
-    val tabletopFold = LocalWindowFold.current?.takeIf { fold ->
-        fold.isTabletop && windowWidth >= tabletopMinWindowWidth
-    }
+    val tabletopFold = rememberTabletopFold(minWindowWidth = tabletopMinWindowWidth)
     val isNarrow = !isWide && tabletopFold == null
     // Why: the tabletop layout draws its own header only once loaded, so its skeleton keeps the bar's back button.
     val hasTopBar = isNarrow || (tabletopFold != null && state is DayUiState.Loading)
