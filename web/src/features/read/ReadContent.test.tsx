@@ -414,6 +414,16 @@ describe('ReadContent', () => {
       expect(events.handleRetryClick).toHaveBeenCalledOnce()
     })
 
+    it('still leads to the chapters around a chapter missing from the selected version', () => {
+      const { events } = renderContent(
+        aState({ content: 'chapter_not_found', chapters: [], missingChapter: aMissingChapter() }),
+      )
+
+      fireEvent.click(within(chapterLinks()).getByRole('button', { name: 'Next, Genesis 2' }))
+
+      expect(events.handleNextClick).toHaveBeenCalledOnce()
+    })
+
     it('offers to download a chapter missing from the selected version, or to manage the versions', () => {
       const { events } = renderContent(
         aState({

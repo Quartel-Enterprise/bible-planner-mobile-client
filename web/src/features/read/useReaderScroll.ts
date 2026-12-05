@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 
+import { useMediaQuery } from '@/lib/useMediaQuery'
 import { verseElementId } from './format'
 import type { ReadVerseFocus } from './model'
 
@@ -10,11 +11,12 @@ import type { ReadVerseFocus } from './model'
 
 /*
  * Why: the band a chapter must reach to count as the one at the top starts under what sticks there: the breadcrumb
- * and, from the tablet up, the row of actions under it. A root margin is in pixels, so it is read as the chapters are
- * observed rather than from the CSS variable.
+ * and, from the tablet up, the row of actions under it. A root margin is in pixels, so it follows the breakpoint, and
+ * the chapters are observed again when the window crosses it, rather than reading the CSS variable.
  */
-function stickyTopHeight(): number {
-  const isWide = typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 768px)').matches
+const WIDE_QUERY = '(min-width: 768px)'
+
+function stickyTopHeight(isWide: boolean): number {
   return isWide ? 140 : 80
 }
 
@@ -29,6 +31,7 @@ function hasIntersectionObserver(): boolean {
  */
 export function useVisibleChapterKey(rootRef: RefObject<HTMLElement | null>, keys: string): string | null {
   const [visibleKey, setVisibleKey] = useState<string | null>(null)
+  const isWide = useMediaQuery(WIDE_QUERY)
   useEffect(() => {
     const root = rootRef.current
     if (!root || !hasIntersectionObserver() || keys === '') return
@@ -46,7 +49,7 @@ export function useVisibleChapterKey(rootRef: RefObject<HTMLElement | null>, key
         const top = sections.find((section) => visible.has(section.dataset.chapterKey ?? ''))
         if (top?.dataset.chapterKey !== undefined) setVisibleKey(top.dataset.chapterKey)
       },
-      { rootMargin: `-${String(stickyTopHeight())}px 0px -65% 0px` },
+      { rootMargin: `-${String(stickyTopHeight(isWide))}px 0px -65% 0px` },
     )
     root.querySelectorAll('[data-chapter-key]').forEach((section) => {
       observer.observe(section)
@@ -54,7 +57,7 @@ export function useVisibleChapterKey(rootRef: RefObject<HTMLElement | null>, key
     return () => {
       observer.disconnect()
     }
-  }, [rootRef, keys])
+  }, [rootRef, keys, isWide])
   return visibleKey
 }
 

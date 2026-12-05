@@ -81,7 +81,8 @@ export function shownScreenIndex(stack: readonly Route[]): number {
  * The kinds of screen drawn inside the app's frame, with the main tabs around them: the main screen and the screens of
  * the reading flow pushed over it. The others still fill the page, as they did before the frame. hasBottomBar says
  * whether the phone keeps the tabs under the screen: the reader, with a bar of its own there, doesn't. The tab a framed
- * screen keeps marked comes from tabsByKind (src/app/mainTabs.ts), so a new framed kind is listed there too.
+ * screen keeps marked comes from tabsByKind (src/app/mainTabs.ts), so a new framed kind that only one tab opens is listed
+ * there too; one every tab opens (the reader) takes the tab of the screen it was pushed over.
  */
 const framedKinds: ReadonlyMap<string, { hasBottomBar: boolean }> = new Map([
   ['main', { hasBottomBar: true }],

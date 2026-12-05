@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, Download, LoaderCircle, Play, Sparkles } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 
 import { FrameHeader } from '@/components/FrameHeader'
 import { LoadingState } from '@/components/LoadingState'
@@ -91,6 +91,22 @@ function DownloadButton({
   )
 }
 
+function PhoneBar({ label, children }: { label: string; children: ReactNode }) {
+  // Why: the snackbar stands on the phone's bar instead of covering it; hidden (wider, or under another screen), it
+  // measures 0.
+  const ref = useElementSizeVariable<HTMLDivElement>('--reader-bar-height')
+  return (
+    <div
+      ref={ref}
+      role="toolbar"
+      aria-label={label}
+      className="sticky bottom-0 z-10 flex gap-2 border-t bg-background px-4 py-3 md:hidden"
+    >
+      {children}
+    </div>
+  )
+}
+
 /*
  * Why: what acts on the chapter, drawn twice: a row over the text from the tablet up, which stays under the breadcrumb
  * as the text scrolls, and a bar at the phone's bottom, where the thumb is. The read button is the reader's only
@@ -109,9 +125,6 @@ function ReaderActions({
   isPhoneBar: boolean
 }) {
   const { read: strings } = useMessages()
-  // Why: the snackbar stands on the phone's bar instead of covering it; hidden (wider, or under another screen), it
-  // measures 0.
-  const phoneBarRef = useElementSizeVariable<HTMLDivElement>('--reader-bar-height')
   const readButton = !state.settings.isVerticalReadingEnabled && (
     <ReadStatusButton
       isRead={state.isChapterRead}
@@ -165,17 +178,12 @@ function ReaderActions({
   )
   if (isPhoneBar) {
     return (
-      <div
-        ref={phoneBarRef}
-        role="toolbar"
-        aria-label={strings.actions}
-        className="sticky bottom-0 z-10 flex gap-2 border-t bg-background px-4 py-3 md:hidden"
-      >
+      <PhoneBar label={strings.actions}>
         {appearanceButton}
         {versionButton}
         {readButton || <span className="flex-1" />}
         {studyButton}
-      </div>
+      </PhoneBar>
     )
   }
   return (
@@ -393,7 +401,6 @@ export function ReadContent({ state, bookNames, events }: Props) {
                 events={events}
               />
             ))}
-            {!isVertical && <ChapterLinks state={state} bookNames={bookNames} events={events} />}
             <EdgeLoading isLoading={state.isLoadingNextChapter} className="py-8" />
             <div ref={endRef} aria-hidden />
           </>
@@ -402,6 +409,8 @@ export function ReadContent({ state, bookNames, events }: Props) {
         ) : (
           <ErrorContent state={state} bookNames={bookNames} events={events} />
         )}
+        {/* Why: a chapter that fails to load (not downloaded) still leads to the ones around it. */}
+        {!isVertical && <ChapterLinks state={state} bookNames={bookNames} events={events} />}
       </main>
       <ReaderActions state={state} visibleChapter={visibleChapter} events={events} isPhoneBar />
     </div>

@@ -112,14 +112,20 @@ const noLabels: ReadonlyMap<string, string> = new Map()
 const subscribeToNothing = () => () => undefined
 const snapshotOfNothing = () => noLabels
 
-/** The named screens under this one, bottom first; none outside the app. */
-export function useScreenParents(): readonly ScreenParent[] {
+/** The app's back stack, this screen's entry id in it, and the entries' names, kept current. */
+function useScreenPathLabels() {
   const path = use(ScreenPathContext)
   const id = use(ScreenIdContext)
   const labels = useSyncExternalStore(
     path?.labels.subscribe ?? subscribeToNothing,
     path?.labels.snapshot ?? snapshotOfNothing,
   )
+  return { path, id, labels }
+}
+
+/** The named screens under this one, bottom first; none outside the app. */
+export function useScreenParents(): readonly ScreenParent[] {
+  const { path, id, labels } = useScreenPathLabels()
   return useMemo(() => {
     if (!path || id === null) return []
     const ownIndex = path.ids.indexOf(id)
@@ -141,16 +147,11 @@ export function useScreenParents(): readonly ScreenParent[] {
 
 /**
  * A way back to the entry right under this screen when that entry has no name for a breadcrumb (a screen outside the
- * frame, such as a study, or a dialog), so a framed screen opened from it still has a way back of its own. Null when
+ * frame, such as a day's study, or a dialog), so a framed screen opened from it still has a way back of its own. Null when
  * the breadcrumb already leads there, and outside the app.
  */
 export function useUnnamedParentBack(): (() => void) | null {
-  const path = use(ScreenPathContext)
-  const id = use(ScreenIdContext)
-  const labels = useSyncExternalStore(
-    path?.labels.subscribe ?? subscribeToNothing,
-    path?.labels.snapshot ?? snapshotOfNothing,
-  )
+  const { path, id, labels } = useScreenPathLabels()
   return useMemo(() => {
     if (!path || id === null) return null
     const parentId = path.ids[path.ids.indexOf(id) - 1]
