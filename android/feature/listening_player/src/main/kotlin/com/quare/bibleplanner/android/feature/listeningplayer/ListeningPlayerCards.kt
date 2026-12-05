@@ -22,7 +22,7 @@ import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.FormatColorText
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,12 +33,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.list.segmentedListOuterCorner
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningSleepTimerOption
 import com.quare.bibleplanner.feature.read.presentation.listening.model.ListeningDayProgressUiModel
 import com.quare.bibleplanner.feature.read.presentation.listening.model.ListeningPlayerUiModel
@@ -50,19 +52,20 @@ import java.text.NumberFormat
 private const val FIFTEEN_MINUTES = 15
 private const val SPEED_MAX_FRACTION_DIGITS = 2
 private const val THIRTY_MINUTES = 30
-private val cardShape = RoundedCornerShape(16.dp)
+private val cardShape = RoundedCornerShape(segmentedListOuterCorner)
 private val daySegmentHeight = 6.dp
 private val sleepTimerOptions = ListeningSleepTimerOption.entries
 
 @Composable
 internal fun PlayerSection(
     verticalPadding: Dp,
+    shape: Shape = cardShape,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(cardShape)
+            .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .padding(
                 horizontal = 14.dp,
@@ -95,7 +98,7 @@ internal fun LockedCard(
             Icon(
                 imageVector = Icons.Rounded.Lock,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 modifier = Modifier.weight(1f),
@@ -105,7 +108,7 @@ internal fun LockedCard(
                 ),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            Button(onClick = { onEvent(ChapterListeningPlayerUiEvent.OnUnlockClick) }) {
+            FilledTonalButton(onClick = { onEvent(ChapterListeningPlayerUiEvent.OnUnlockClick) }) {
                 Text(text = stringResource(R.string.listening_player_unlock))
             }
         }
@@ -126,7 +129,7 @@ internal fun UnavailableCard(
             Icon(
                 imageVector = copy.icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.tertiary,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -140,7 +143,7 @@ internal fun UnavailableCard(
                 )
             }
             copy.action?.let { action ->
-                Button(onClick = { onEvent(ChapterListeningPlayerUiEvent.OnUnavailableActionClick) }) {
+                FilledTonalButton(onClick = { onEvent(ChapterListeningPlayerUiEvent.OnUnavailableActionClick) }) {
                     Text(text = stringResource(action))
                 }
             }
@@ -171,7 +174,7 @@ internal fun DayProgressCard(
                     dayProgress.chapters.size,
                 ),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Row(
@@ -207,13 +210,17 @@ internal fun DayProgressCard(
 internal fun SpeedCard(
     speed: Float,
     speedOptions: List<Float>,
+    shape: Shape,
     onEvent: (ChapterListeningPlayerUiEvent) -> Unit,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val speedFormat = remember(locale) {
         NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = SPEED_MAX_FRACTION_DIGITS }
     }
-    PlayerSection(verticalPadding = 10.dp) {
+    PlayerSection(
+        verticalPadding = 10.dp,
+        shape = shape,
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -243,10 +250,14 @@ internal fun SpeedCard(
 @Composable
 internal fun SleepTimerCard(
     sleepTimer: ListeningSleepTimerUiModel,
+    shape: Shape,
     onEvent: (ChapterListeningPlayerUiEvent) -> Unit,
 ) {
     val remaining = sleepTimer.remaining
-    PlayerSection(verticalPadding = 10.dp) {
+    PlayerSection(
+        verticalPadding = 10.dp,
+        shape = shape,
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -309,10 +320,14 @@ private fun sleepTimerLabel(option: ListeningSleepTimerOption): String = when (o
 @Composable
 internal fun AutoNextCard(
     uiState: ChapterListeningPlayerUiState,
+    shape: Shape,
     onEvent: (ChapterListeningPlayerUiEvent) -> Unit,
 ) {
     val nextChapter = uiState.nextChapter
-    PlayerSection(verticalPadding = 12.dp) {
+    PlayerSection(
+        verticalPadding = 12.dp,
+        shape = shape,
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -348,9 +363,13 @@ internal fun AutoNextCard(
 @Composable
 internal fun WordHighlightCard(
     isEnabled: Boolean,
+    shape: Shape,
     onEvent: (ChapterListeningPlayerUiEvent) -> Unit,
 ) {
-    PlayerSection(verticalPadding = 12.dp) {
+    PlayerSection(
+        verticalPadding = 12.dp,
+        shape = shape,
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
