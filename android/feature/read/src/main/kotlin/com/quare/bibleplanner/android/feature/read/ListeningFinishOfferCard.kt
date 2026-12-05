@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -29,7 +28,6 @@ import com.quare.bibleplanner.feature.read.presentation.listening.model.Listenin
 
 private val cardMaxWidth = 520.dp
 private val cardCornerRadius = 20.dp
-private val actionHeight = 40.dp
 
 @Composable
 internal fun ListeningFinishOfferCard(
@@ -78,7 +76,6 @@ internal fun ListeningFinishOfferCard(
             }
             // Why: the reader's read pill is the filled action; this shortcut to it stays tonal.
             FilledTonalButton(
-                modifier = Modifier.heightIn(min = actionHeight),
                 onClick = onMarkReadClick,
                 contentPadding = PaddingValues(horizontal = 14.dp),
             ) {

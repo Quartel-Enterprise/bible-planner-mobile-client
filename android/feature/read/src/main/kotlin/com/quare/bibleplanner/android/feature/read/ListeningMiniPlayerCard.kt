@@ -52,7 +52,6 @@ private val rowMinHeight = 48.dp
 private val cardCorner = 20.dp
 private val progressHeight = 3.dp
 private val leadingSize = 44.dp
-private val actionButtonHeight = 40.dp
 private val contentMaxWidth = 640.dp
 
 @Composable
@@ -254,7 +253,6 @@ private fun RowScope.UnavailableContent(
     )
     copy.action?.let { action ->
         FilledTonalButton(
-            modifier = Modifier.heightIn(min = actionButtonHeight),
             onClick = { onEvent(ReadListeningUiEvent.OnUnavailableActionClick) },
             contentPadding = PaddingValues(horizontal = 12.dp),
         ) {
@@ -290,7 +288,6 @@ private fun RowScope.InterruptedContent(
         onEvent = onEvent,
     )
     FilledTonalButton(
-        modifier = Modifier.heightIn(min = actionButtonHeight),
         onClick = { onEvent(ReadListeningUiEvent.OnPlayPauseClick) },
         contentPadding = PaddingValues(horizontal = 14.dp),
     ) {
@@ -312,7 +309,6 @@ private fun RowScope.LockedContent(
         onEvent = onEvent,
     )
     FilledTonalButton(
-        modifier = Modifier.heightIn(min = actionButtonHeight),
         onClick = { onEvent(ReadListeningUiEvent.OnUnlockNextClick) },
         contentPadding = PaddingValues(horizontal = 14.dp),
     ) {
