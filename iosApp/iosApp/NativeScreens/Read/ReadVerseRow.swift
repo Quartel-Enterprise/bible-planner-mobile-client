@@ -95,7 +95,7 @@ struct ReadVerseRow: View {
         HStack(alignment: .firstTextBaseline, spacing: 9) {
             Text(verse.number, format: .number)
                 .font(ReadTextStyle.displayFont(size: style.fontSize * 0.68, weight: .semibold, faces: style.faces))
-                .foregroundStyle(.tint)
+                .foregroundStyle(.secondary)
                 .frame(minWidth: style.fontSize * 1.2, alignment: .trailing)
             Text(verseText)
                 .font(style.font())

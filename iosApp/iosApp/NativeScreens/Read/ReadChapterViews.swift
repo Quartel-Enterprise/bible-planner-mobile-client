@@ -62,18 +62,16 @@ struct ReadChapterStudyCard: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
-                Spacer(minLength: 0)
+                Spacer(minLength: 8)
+                DisclosureChevron()
             }
             .padding(16)
-            .background(Self.tonalBackground, in: RoundedRectangle(cornerRadius: GroupedCard.cornerRadius))
             .contentShape(RoundedRectangle(cornerRadius: GroupedCard.cornerRadius))
+            // The card is a button that stands out at the end of the text, on glass washed with the accent.
+            .tintedGlassCard(cornerRadius: GroupedCard.cornerRadius)
         }
         .buttonStyle(.plain)
     }
-
-    /// The card stands out at the end of the text as a wash of the accent, with no filled button inside it: the
-    /// reader's one filled control is the read button.
-    private static let tonalBackground = Color.accentColor.opacity(0.16)
 
     private var subtitle: String {
         guard let chapterLabel else { return strings.text("study_card_subtitle") }

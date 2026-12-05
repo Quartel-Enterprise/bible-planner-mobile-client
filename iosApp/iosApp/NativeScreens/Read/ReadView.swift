@@ -383,6 +383,8 @@ private struct ReadContent: View {
                         .font(.subheadline.weight(.semibold))
                 }
             }
+            // With the read button, one of the reader's two accents.
+            .tintedGlassButtonStyle()
         }
     }
 

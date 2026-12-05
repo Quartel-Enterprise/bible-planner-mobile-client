@@ -70,6 +70,40 @@ extension View {
     }
 }
 
+extension View {
+    /// A bar button that is one of the screen's accents, such as the reader's study button: tinted glass with a white
+    /// label, and the filled button before Liquid Glass.
+    @ViewBuilder
+    func tintedGlassButtonStyle() -> some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            buttonStyle(.glassProminent)
+                .tint(.accentColor)
+        } else {
+            buttonStyle(.borderedProminent)
+        }
+    }
+
+    /// A card that is a button and stands out in the content, the one exception to glass staying on navigation and
+    /// controls: glass with a light wash of the accent, and the wash alone before Liquid Glass.
+    @ViewBuilder
+    func tintedGlassCard(cornerRadius: CGFloat) -> some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            glassEffect(
+                .regular.tint(Color.accentColor.opacity(GlassTint.cardOpacity)).interactive(),
+                in: .rect(cornerRadius: cornerRadius)
+            )
+        } else {
+            background(Color.accentColor.opacity(GlassTint.fallbackOpacity), in: RoundedRectangle(cornerRadius: cornerRadius))
+        }
+    }
+}
+
+private enum GlassTint {
+    /// Light enough for the card's label to keep its contrast in both appearances.
+    static let cardOpacity = 0.22
+    static let fallbackOpacity = 0.16
+}
+
 /// Keeps the bar items after it apart from the ones before, each on its own glass; nothing before Liquid Glass, whose
 /// bars draw no glass to share.
 struct GlassToolbarSpacer: ToolbarContent {
