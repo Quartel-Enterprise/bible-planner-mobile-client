@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -206,8 +207,10 @@ private fun OutlineSectionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .heightIn(min = 56.dp)
+            .clickable(
+                role = Role.Button,
+                onClick = onClick,
+            ).heightIn(min = 56.dp)
             .padding(
                 horizontal = 16.dp,
                 vertical = 8.dp,
