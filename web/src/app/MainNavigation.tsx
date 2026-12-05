@@ -107,7 +107,17 @@ export function MainNavigation({
     isCurrent: tab.key === currentKey,
   }))
   return (
-    <div className={cn('flex min-h-dvh', isFramed && 'md:bg-sidebar')}>
+    <div
+      className={cn(
+        'flex min-h-dvh',
+        /*
+         * Why: --frame-inset is what the panel takes of the window's height around a screen, its margins and border
+         * (md:my-2 and md:border below), so a screen that fills the window's height (the chat) subtracts it instead of
+         * repeating those numbers; none where the screen fills the page.
+         */
+        isFramed && 'md:bg-sidebar md:[--frame-inset:1.125rem]',
+      )}
+    >
       <aside
         ref={railRef}
         hidden={!isFramed}

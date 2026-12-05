@@ -148,8 +148,10 @@ function ChatHeading({ state, events, isWide }: { state: ChatState; events: Chat
         </span>
       )}
       <span className="flex-1" />
+      {/* Why: the short label fits a phone; the full one names the button for screen readers. */}
       <Button
         variant="outline"
+        aria-label={strings.newConversation}
         onClick={() => {
           events.handleNewConversationClick()
         }}
@@ -177,9 +179,11 @@ function ChatHeading({ state, events, isWide }: { state: ChatState; events: Chat
  * Why: the chat fills what the frame leaves of the window instead of growing the page, so the thread scrolls between
  * the heading and the composer, which stays in view: the window's height less the breadcrumb's bar (FrameHeader's fixed
  * 3.5rem, rather than --header-height, which still holds the screen below's header until this one's effect measures),
- * the phone's bottom navigation and, from the tablet up, the margins and border of the frame's panel.
+ * and what the frame's panel takes around it from the tablet up (--frame-inset, which the frame sets). The phone's
+ * bottom navigation is hidden under the chat, as under the reader, so the composer has the whole height: a phone on
+ * its side has too little for both.
  */
-const FILL_FRAME = 'h-[calc(100dvh-3.5rem-var(--bottom-bar-height,0px))] md:h-[calc(100dvh-3.5rem-1.125rem)]'
+const FILL_FRAME = 'h-[calc(100dvh-3.5rem-var(--frame-inset,0px))]'
 
 interface Props {
   /** null until the presenter's first state. */
@@ -206,31 +210,32 @@ export function ChatContent({ state, events, scrollRequests, onBack }: Props) {
       <FrameHeader>
         <ScreenBreadcrumb current={strings.title} />
       </FrameHeader>
-      <main className={cn(FILL_FRAME, 'flex gap-6 px-4 pt-4 md:px-6 md:pt-6 lg:px-8')}>
-        {state && events ? (
-          <>
-            {isWide && (
-              <aside aria-label={strings.conversations} className="flex w-76 shrink-0 flex-col pb-6">
-                <ChatHistoryPane history={state.history} events={events} />
-              </aside>
-            )}
-            <div className="flex min-w-0 flex-1 flex-col gap-2">
+      {/* Why: the history is a landmark of its own beside the main one, not inside it. */}
+      <div className={cn(FILL_FRAME, 'flex gap-6 px-4 pt-4 md:px-6 md:pt-6 lg:px-8')}>
+        {state && events && isWide && (
+          <aside aria-label={strings.conversations} className="flex w-76 shrink-0 flex-col pb-6">
+            <ChatHistoryPane history={state.history} events={events} />
+          </aside>
+        )}
+        <main className="flex min-w-0 flex-1 flex-col gap-2">
+          {state && events ? (
+            <>
               <ChatHeading state={state} events={events} isWide={isWide} />
               {!isWide && <ChatContextPill contextLabel={state.contextLabel} />}
               <ChatThread state={state} events={events} scrollRequests={scrollRequests} />
               <ChatComposer state={state} events={events} />
+            </>
+          ) : (
+            <div className={cn(COLUMN, 'flex flex-col gap-3')}>
+              <LoadingState isVisuallyHidden />
+              <SkeletonBlock className="h-7 w-36" />
+              <SkeletonBlock className="h-16 w-4/5 rounded-2xl" />
+              <SkeletonBlock className="h-10 w-2/5 self-end rounded-2xl" />
             </div>
-            {!isWide && <ChatHistorySheet history={state.history} events={events} />}
-          </>
-        ) : (
-          <div className={cn(COLUMN, 'flex flex-col gap-3')}>
-            <LoadingState isVisuallyHidden />
-            <SkeletonBlock className="h-7 w-36" />
-            <SkeletonBlock className="h-16 w-4/5 rounded-2xl" />
-            <SkeletonBlock className="h-10 w-2/5 self-end rounded-2xl" />
-          </div>
-        )}
-      </main>
+          )}
+        </main>
+        {state && events && !isWide && <ChatHistorySheet history={state.history} events={events} />}
+      </div>
     </>
   )
 }

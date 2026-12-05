@@ -235,7 +235,7 @@ describe('ChatContent', () => {
     it('starts a new conversation from the heading', () => {
       const { events } = renderContent(aState())
 
-      fireEvent.click(screen.getByRole('button', { name: 'New' }))
+      fireEvent.click(screen.getByRole('button', { name: 'New conversation' }))
 
       expect(events.handleNewConversationClick).toHaveBeenCalledOnce()
     })
@@ -248,7 +248,7 @@ describe('ChatContent', () => {
       expect(within(panel).getByText('Cain and Abel')).toBeTruthy()
       expect(screen.queryByRole('button', { name: 'Conversations' })).toBeNull()
       expect(screen.getByText('Context of Genesis 4')).toBeTruthy()
-      fireEvent.click(screen.getByRole('button', { name: 'New' }))
+      fireEvent.click(screen.getByRole('button', { name: 'New conversation' }))
       expect(events.handleNewConversationClick).toHaveBeenCalledOnce()
     })
   })

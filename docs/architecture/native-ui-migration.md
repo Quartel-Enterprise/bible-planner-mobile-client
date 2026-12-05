@@ -523,7 +523,7 @@ which `useElementSizeVariable` sets), with the screen that shows beside them, fr
 sidebar surface. `AppFrame` draws it once, around `NavigationHost`, and keeps the tabs (`MainPresenter`) and the
 selected one (`MainTabsContext`, which the main screen reads), so the frame stays in place while a screen of the reading
 flow opens inside it: the main screen, a day, the reader, the day and chapter studies and the chat are framed (the reader
-without the phone's tabs, since it has a bar of its own there), with the tab they came from still marked (picking it, or another tab, pops the back stack
+without the phone's tabs, since it has a bar of its own there, and the chat too, whose composer needs the height), with the tab they came from still marked (picking it, or another tab, pops the back stack
 to the main screen first; a screen the browser's Forward brings back takes its tab with it, `tabOwning`). The other
 screens still fill the page: the navigations hide and the elements around the screens stay, so no screen is mounted
 again. A framed screen says where it is with a breadcrumb instead of a back button (`ScreenBreadcrumb` in a
@@ -593,7 +593,8 @@ chat (`src/features/chat`, over `ChatPresenter`), which sends the same `ChatUiEv
 the suggestions, the paywall from the locked composer and the login warning for a signed-out send go through
 `ChatViewModel` (the routes the web doesn't draw yet show the placeholder), and going back from it pops the stack like
 the Compose entry's back button. It is drawn inside the frame too, filling what the frame leaves of the window rather
-than growing the page, so the thread scrolls between the heading and the composer, follows its end while an answer streams until
+than growing the page (the window's height less the breadcrumb's bar and `--frame-inset`, which the frame sets to what
+its panel takes around a screen), so the thread scrolls between the heading and the composer, follows its end while an answer streams until
 the user scrolls it (a wheel, a touch, a key or the scroll bar), takes hold again at the end, and scrolls on
 `ChatUiAction.ScrollToBottom` only while it follows, as Android's `ChatScrollEffect` does (`useFollowEnd`). The rate
 limit's countdown is the ViewModel's `cooldownSeconds`. From 840 pixels wide the history is a column beside the thread
