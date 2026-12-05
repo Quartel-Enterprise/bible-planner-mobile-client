@@ -50,7 +50,7 @@ internal class CustomColorCodeEditor {
 
             else -> typed.copy(
                 hue = getHue(channels) ?: current.hue,
-                lightness = getLightness(channels).coerceIn(MIN_LIGHTNESS, MAX_LIGHTNESS),
+                lightness = getLightness(channels).coerceIn(MIN_LIGHTNESS..MAX_LIGHTNESS),
                 isApplyEnabled = true,
             )
         }
