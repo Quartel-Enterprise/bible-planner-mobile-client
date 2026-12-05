@@ -23,7 +23,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.quare.bibleplanner.android.designsystem.fold.rememberFoldHalfSheetModifier
+import com.quare.bibleplanner.android.designsystem.fold.foldHalfSheet
 import com.quare.bibleplanner.android.designsystem.list.createSegmentedListItemShape
 import com.quare.bibleplanner.android.designsystem.list.segmentedListGap
 import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimationEffect
@@ -71,7 +71,7 @@ internal fun ListeningPlayerContent(
         animateBackIn = sheetState::show,
     )
     ModalBottomSheet(
-        modifier = rememberFoldHalfSheetModifier(),
+        modifier = Modifier.foldHalfSheet(),
         onDismissRequest = { sheetCloseGuard.close { onEvent(ChapterListeningPlayerUiEvent.OnDismiss) } },
         sheetState = sheetState,
         sheetGesturesEnabled = !sheetCloseGuard.isClosing,

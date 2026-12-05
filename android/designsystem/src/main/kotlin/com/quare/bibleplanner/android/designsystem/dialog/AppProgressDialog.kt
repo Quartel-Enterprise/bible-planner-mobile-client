@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.quare.bibleplanner.android.designsystem.R
+import com.quare.bibleplanner.android.designsystem.fold.foldHalfDialog
 
 private val progressSpacing = 18.dp
 
@@ -26,14 +27,13 @@ private val progressSpacing = 18.dp
 fun AppProgressDialog(message: String?) {
     HideSceneDialogScrimEffect()
     AlertDialog(
-        modifier = rememberFoldHalfDialogModifier(),
+        modifier = Modifier.foldHalfDialog(),
         onDismissRequest = {},
         properties = DialogProperties(
             dismissOnBackPress = false,
             dismissOnClickOutside = false,
         ),
         text = {
-            FoldHalfDialogEffect()
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,

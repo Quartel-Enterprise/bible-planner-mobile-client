@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.quare.bibleplanner.android.designsystem.dialog.rememberAlertDialogResolution
+import com.quare.bibleplanner.android.designsystem.fold.foldHalfDialog
 import com.quare.bibleplanner.core.date.toTimestampUTC
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationDateRange
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationsUiEvent
@@ -41,6 +42,7 @@ internal fun AnnotationsRangePickerDialog(
     val resolution = rememberAlertDialogResolution()
     val onDismiss = { resolution.resolve { onEvent(AnnotationsUiEvent.OnCustomRangeDismiss) } }
     DatePickerDialog(
+        modifier = Modifier.foldHalfDialog(),
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(

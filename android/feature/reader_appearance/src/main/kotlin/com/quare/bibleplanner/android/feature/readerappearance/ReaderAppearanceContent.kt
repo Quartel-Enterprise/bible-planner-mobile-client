@@ -52,7 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.quare.bibleplanner.android.designsystem.fold.rememberFoldHalfSheetModifier
+import com.quare.bibleplanner.android.designsystem.fold.foldHalfSheet
 import com.quare.bibleplanner.android.designsystem.list.createSegmentedListItemShape
 import com.quare.bibleplanner.android.designsystem.list.segmentedListGap
 import com.quare.bibleplanner.android.designsystem.list.segmentedListOuterCorner
@@ -96,7 +96,7 @@ internal fun ReaderAppearanceContent(
         animateBackIn = sheetState::show,
     )
     ModalBottomSheet(
-        modifier = rememberFoldHalfSheetModifier(),
+        modifier = Modifier.foldHalfSheet(),
         onDismissRequest = { sheetCloseGuard.close { onEvent(ReaderAppearanceUiEvent.OnDismiss) } },
         sheetState = sheetState,
         sheetGesturesEnabled = !sheetCloseGuard.isClosing,

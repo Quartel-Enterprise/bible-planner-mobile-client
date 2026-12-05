@@ -6,8 +6,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.quare.bibleplanner.android.designsystem.dialog.rememberAlertDialogResolution
+import com.quare.bibleplanner.android.designsystem.fold.foldHalfDialog
 import com.quare.bibleplanner.feature.editplanstartdate.presentation.model.EditPlanStartDateUiEvent
 import com.quare.bibleplanner.feature.editplanstartdate.presentation.model.EditPlanStartDateUiState
 
@@ -22,6 +24,7 @@ internal fun EditPlanStartDateContent(
     val dismiss = { resolution.resolve { onEvent(EditPlanStartDateUiEvent.OnDismissDialog) } }
     val selectedDateMillis = datePickerState.selectedDateMillis
     DatePickerDialog(
+        modifier = Modifier.foldHalfDialog(),
         onDismissRequest = dismiss,
         confirmButton = {
             TextButton(

@@ -12,8 +12,10 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.quare.bibleplanner.android.designsystem.date.isSystem24HourFormat
+import com.quare.bibleplanner.android.designsystem.fold.foldHalfDialog
 import com.quare.bibleplanner.feature.day.domain.EditDaySelectableDates
 import com.quare.bibleplanner.feature.day.presentation.model.DatePickerUiState
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiEvent
@@ -40,6 +42,7 @@ internal fun DayReadDatePicker(
                 selectableDates = remember(selectableDates) { selectableDates.toSelectableDates() },
             )
             DatePickerDialog(
+                modifier = Modifier.foldHalfDialog(),
                 onDismissRequest = onDismiss,
                 confirmButton = {
                     TextButton(
@@ -65,6 +68,7 @@ internal fun DayReadDatePicker(
                 is24Hour = isSystem24HourFormat(),
             )
             TimePickerDialog(
+                modifier = Modifier.foldHalfDialog(),
                 onDismissRequest = onDismiss,
                 confirmButton = {
                     TextButton(

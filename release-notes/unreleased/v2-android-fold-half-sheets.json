@@ -6,9 +6,9 @@
         "android"
       ],
       "text": {
-        "en": "On foldables, sheets and dialogs now stay on one half of the screen instead of lying across the hinge: the right half when open like a book, the bottom half when standing half open.",
-        "pt": "Em dobráveis, folhas e diálogos agora ficam em uma metade da tela em vez de atravessar a dobra: a metade direita quando aberto como livro, a de baixo quando apoiado meio aberto.",
-        "es": "En plegables, las hojas y los diálogos ahora se quedan en una mitad de la pantalla en lugar de cruzar la bisagra: la mitad derecha cuando está abierto como libro, la de abajo cuando está apoyado medio abierto."
+        "en": "On foldables, sheets and dialogs now stay on one half of the screen instead of lying across the hinge: the half after the hinge when it is open with the hinge upright, the bottom half when standing half open.",
+        "pt": "Em dobráveis, folhas e diálogos agora ficam em uma metade da tela em vez de atravessar a dobra: a metade depois da dobra quando está aberto com a dobra em pé, a de baixo quando apoiado meio aberto.",
+        "es": "En plegables, las hojas y los diálogos ahora se quedan en una mitad de la pantalla en lugar de cruzar la bisagra: la mitad después de la bisagra cuando está abierto con la bisagra vertical, la de abajo cuando está apoyado medio abierto."
       }
     },
     {

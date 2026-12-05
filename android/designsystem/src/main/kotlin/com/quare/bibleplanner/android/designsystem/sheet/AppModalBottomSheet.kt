@@ -28,7 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.R
-import com.quare.bibleplanner.android.designsystem.fold.rememberFoldHalfSheetModifier
+import com.quare.bibleplanner.android.designsystem.fold.foldHalfSheet
 import com.quare.bibleplanner.android.designsystem.sheet.SheetCloseGuard
 import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimationEffect
 import com.quare.bibleplanner.android.designsystem.sheet.blockPointerInput
@@ -58,7 +58,7 @@ fun AppModalBottomSheet(
         animateBackIn = sheetState::show,
     )
     ModalBottomSheet(
-        modifier = rememberFoldHalfSheetModifier(),
+        modifier = Modifier.foldHalfSheet(),
         onDismissRequest = onClose,
         sheetState = sheetState,
         sheetMaxWidth = sheetMaxWidth,

@@ -16,10 +16,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.quare.bibleplanner.android.designsystem.dialog.FoldHalfDialogEffect
 import com.quare.bibleplanner.android.designsystem.dialog.HideSceneDialogScrimEffect
 import com.quare.bibleplanner.android.designsystem.dialog.rememberAlertDialogResolution
-import com.quare.bibleplanner.android.designsystem.dialog.rememberFoldHalfDialogModifier
+import com.quare.bibleplanner.android.designsystem.fold.foldHalfDialog
 import com.quare.bibleplanner.android.designsystem.highlight.toSwatchColor
 import com.quare.bibleplanner.core.verseannotations.domain.model.HighlightColor
 import com.quare.bibleplanner.feature.read.presentation.deletecolor.DeleteHighlightColorUiEvent
@@ -35,7 +34,7 @@ internal fun DeleteHighlightColorContent(
     val onCancel = { resolution.resolve { onEvent(DeleteHighlightColorUiEvent.OnCancelClick) } }
     HideSceneDialogScrimEffect()
     AlertDialog(
-        modifier = rememberFoldHalfDialogModifier(),
+        modifier = Modifier.foldHalfDialog(),
         onDismissRequest = onCancel,
         icon = color?.let { safeColor ->
             {
@@ -51,7 +50,6 @@ internal fun DeleteHighlightColorContent(
         },
         title = { Text(text = stringResource(R.string.delete_highlight_color_title)) },
         text = {
-            FoldHalfDialogEffect()
             Text(text = stringResource(R.string.delete_highlight_color_message))
         },
         /*

@@ -71,18 +71,14 @@ internal fun AnnotationsContent(
             AnnotationsTabletopContent(
                 fold = tabletopFold,
                 reading = {
-                    when {
-                        loaded == null -> AnnotationsListSkeleton()
-
-                        loaded.totalCount == 0 -> AnnotationsEmptyContent(
-                            otherVersions = loaded.otherVersions,
-                            onEvent = onEvent,
-                        )
-
-                        else -> AnnotationsResultsContent(
-                            content = loaded,
+                    AnnotationsLoadedContent(
+                        loaded = loaded,
+                        onEvent = onEvent,
+                    ) { content ->
+                        AnnotationsResultsContent(
+                            content = content,
                             state = state,
-                            isWide = true,
+                            isWide = isWide,
                             onEvent = onEvent,
                             contentPadding = PaddingValues(
                                 start = 16.dp,
@@ -112,29 +108,27 @@ internal fun AnnotationsContent(
                         .padding(padding)
                         .fillMaxSize(),
                 ) {
-                    when {
-                        loaded == null -> AnnotationsListSkeleton()
-
-                        loaded.totalCount == 0 -> AnnotationsEmptyContent(
-                            otherVersions = loaded.otherVersions,
-                            onEvent = onEvent,
-                        )
-
-                        isWide -> WideAnnotationsContent(
-                            content = loaded,
-                            state = state,
-                            foldSplit = rememberAnnotationsFoldSplit(
-                                windowWidthPx = windowWidthPx,
-                                startInset = padding.calculateStartPadding(LocalLayoutDirection.current),
-                            ),
-                            onEvent = onEvent,
-                        )
-
-                        else -> NarrowAnnotationsContent(
-                            content = loaded,
-                            state = state,
-                            onEvent = onEvent,
-                        )
+                    AnnotationsLoadedContent(
+                        loaded = loaded,
+                        onEvent = onEvent,
+                    ) { content ->
+                        if (isWide) {
+                            WideAnnotationsContent(
+                                content = content,
+                                state = state,
+                                foldSplit = rememberAnnotationsFoldSplit(
+                                    windowWidthPx = windowWidthPx,
+                                    startInset = padding.calculateStartPadding(LocalLayoutDirection.current),
+                                ),
+                                onEvent = onEvent,
+                            )
+                        } else {
+                            NarrowAnnotationsContent(
+                                content = content,
+                                state = state,
+                                onEvent = onEvent,
+                            )
+                        }
                     }
                 }
             }
@@ -152,6 +146,25 @@ internal fun AnnotationsContent(
             item = item,
             onEvent = onEvent,
         )
+    }
+}
+
+// Why: the loading and the empty states are the same in every layout; only how the results are laid out differs.
+@Composable
+private fun AnnotationsLoadedContent(
+    loaded: AnnotationsContentUiModel?,
+    onEvent: (AnnotationsUiEvent) -> Unit,
+    results: @Composable (AnnotationsContentUiModel) -> Unit,
+) {
+    when {
+        loaded == null -> AnnotationsListSkeleton()
+
+        loaded.totalCount == 0 -> AnnotationsEmptyContent(
+            otherVersions = loaded.otherVersions,
+            onEvent = onEvent,
+        )
+
+        else -> results(loaded)
     }
 }
 
