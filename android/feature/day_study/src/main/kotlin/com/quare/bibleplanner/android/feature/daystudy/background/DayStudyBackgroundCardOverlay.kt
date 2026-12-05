@@ -11,12 +11,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,14 +23,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -41,7 +40,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.pluralStringResource
@@ -65,16 +63,14 @@ private val wideCardWidth = DayStudyBackgroundCardLayout.WIDE_CARD_WIDTH_DP.dp
 private val wideEdgePadding = DayStudyBackgroundCardLayout.WIDE_EDGE_PADDING_DP.dp
 private val narrowHorizontalPadding = DayStudyBackgroundCardLayout.NARROW_HORIZONTAL_PADDING_DP.dp
 private val narrowBottomPadding = DayStudyBackgroundCardLayout.NARROW_BOTTOM_PADDING_DP.dp
-private const val TRACK_ALPHA = 0.12f
-private const val DIVIDER_ALPHA = 0.5f
 private const val PULSE_MAX_SCALE = 1.09f
 private const val PULSE_HALF_CYCLE_MILLIS = 950
 
 /*
  * Why: the card follows the study while it generates in the background, so it floats over every
- * screen of the root rather than living in one entry. It copies the shared Compose root's
- * DayStudyBackgroundGenerationOverlay (feature/day_study) until that root goes: apply a layout or
- * behavior fix to both.
+ * screen of the root rather than living in one entry. It follows the shared Compose root's
+ * DayStudyBackgroundGenerationOverlay (feature/day_study) until that root goes: apply a behavior fix to
+ * both. The look is this one's own (the v2 redesign is drawn per platform), so it is not copied back.
  */
 @Composable
 fun DayStudyBackgroundCardOverlay(
@@ -127,24 +123,18 @@ private fun BackgroundCard(
     val isMulti = jobs.size > 1
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant,
-        ),
-        shadowElevation = 8.dp,
+        shadowElevation = 6.dp,
     ) {
-        Column {
+        Column(modifier = Modifier.padding(vertical = 6.dp)) {
             if (isMulti) {
                 MultiJobHeader(
                     jobs = jobs,
                     onDismissAll = { onDismiss(jobs.map(DayStudyGenerationJob::key)) },
                 )
-                DividerLine()
             }
-            jobs.forEachIndexed { index, job ->
-                if (index > 0) DividerLine()
+            jobs.forEach { job ->
                 JobRow(
                     job = job,
                     isMulti = isMulti,
@@ -173,9 +163,7 @@ private fun MultiJobHeader(
             .fillMaxWidth()
             .padding(
                 start = 14.dp,
-                top = 12.dp,
-                end = 12.dp,
-                bottom = 9.dp,
+                end = 8.dp,
             ),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
@@ -206,9 +194,9 @@ private fun JobRow(
             .clickable(onClick = onOpen)
             .padding(
                 start = 14.dp,
-                top = 11.dp,
-                end = 12.dp,
-                bottom = 11.dp,
+                top = 6.dp,
+                end = 8.dp,
+                bottom = 6.dp,
             ),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -244,14 +232,13 @@ private fun JobRow(
                         .padding(top = 8.dp)
                         .height(4.dp),
                     color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.primary.copy(alpha = TRACK_ALPHA),
+                    trackColor = MaterialTheme.colorScheme.outlineVariant,
                     strokeCap = StrokeCap.Round,
                 )
             }
         }
         when {
             isDone -> Row(
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 OpenButton(onClick = onOpen)
@@ -295,67 +282,47 @@ private fun DayStudyPhaseModel?.toSubtitleRes(): Int = when (this) {
 
 @Composable
 private fun JobIcon(isDone: Boolean) {
-    Box(
-        modifier = Modifier
-            .size(40.dp)
-            .background(
-                color = if (isDone) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.primaryContainer
-                },
-                shape = RoundedCornerShape(12.dp),
+    if (isDone) {
+        Icon(
+            imageVector = Icons.Rounded.CheckCircleOutline,
+            contentDescription = null,
+            modifier = Modifier.size(24.dp),
+            tint = MaterialTheme.colorScheme.primary,
+        )
+    } else {
+        val transition = rememberInfiniteTransition(label = "bg_job_pulse")
+        val scale by transition.animateFloat(
+            initialValue = 1f,
+            targetValue = PULSE_MAX_SCALE,
+            animationSpec = infiniteRepeatable(
+                animation = tween(PULSE_HALF_CYCLE_MILLIS),
+                repeatMode = RepeatMode.Reverse,
             ),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (isDone) {
-            Icon(
-                imageVector = Icons.Rounded.Check,
-                contentDescription = null,
-                modifier = Modifier.size(21.dp),
-                tint = MaterialTheme.colorScheme.onPrimary,
-            )
-        } else {
-            val transition = rememberInfiniteTransition(label = "bg_job_pulse")
-            val scale by transition.animateFloat(
-                initialValue = 1f,
-                targetValue = PULSE_MAX_SCALE,
-                animationSpec = infiniteRepeatable(
-                    animation = tween(PULSE_HALF_CYCLE_MILLIS),
-                    repeatMode = RepeatMode.Reverse,
-                ),
-                label = "bg_job_pulse_scale",
-            )
-            Icon(
-                imageVector = Icons.Rounded.AutoAwesome,
-                contentDescription = null,
-                modifier = Modifier
-                    .size(21.dp)
-                    .graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
-                    },
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-        }
+            label = "bg_job_pulse_scale",
+        )
+        Icon(
+            imageVector = Icons.Rounded.AutoAwesome,
+            contentDescription = null,
+            modifier = Modifier
+                .size(24.dp)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                },
+            tint = MaterialTheme.colorScheme.primary,
+        )
     }
 }
 
+// Why: the card floats over another screen's own main action, so its button is tonal rather than filled.
 @Composable
 private fun OpenButton(onClick: () -> Unit) {
-    Surface(
+    FilledTonalButton(
         onClick = onClick,
-        shape = RoundedCornerShape(percent = 50),
-        color = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
+        contentPadding = PaddingValues(horizontal = 16.dp),
     ) {
         Text(
             text = stringResource(R.string.day_study_background_open),
-            modifier = Modifier.padding(
-                horizontal = 15.dp,
-                vertical = 8.dp,
-            ),
-            style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
         )
     }
@@ -374,23 +341,12 @@ private fun CloseButton(
     onClick: () -> Unit,
     contentDescription: String,
 ) {
-    Box(
-        modifier = Modifier
-            .size(30.dp)
-            .clip(CircleShape)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
+    IconButton(onClick = onClick) {
         Icon(
             imageVector = Icons.Rounded.Close,
             contentDescription = contentDescription,
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(20.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-}
-
-@Composable
-private fun DividerLine() {
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = DIVIDER_ALPHA))
 }

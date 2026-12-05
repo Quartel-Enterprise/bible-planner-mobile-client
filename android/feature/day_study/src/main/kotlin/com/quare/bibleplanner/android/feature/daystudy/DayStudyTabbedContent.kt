@@ -12,22 +12,24 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.HistoryEdu
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecondaryTabRow
@@ -42,11 +44,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.quare.bibleplanner.android.designsystem.study.AiDisclaimerText
 import com.quare.bibleplanner.android.designsystem.study.ExpandableText
 import com.quare.bibleplanner.core.daystudy.domain.model.DayStudyModel
@@ -56,14 +63,15 @@ import com.quare.bibleplanner.core.daystudy.domain.model.QaModel
 import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyTab
 import kotlinx.coroutines.launch
 
-private val contentMaxWidth = 720.dp
+private val contentMaxWidth = 680.dp
 private val tabContentPadding = PaddingValues(
     start = 20.dp,
-    top = 10.dp,
+    top = 16.dp,
     end = 20.dp,
     bottom = 24.dp,
 )
 private const val EXPANDED_ARROW_DEGREES = 180f
+private const val CONTEXT_COLLAPSED_MAX_LINES = 4
 
 @get:StringRes
 private val DayStudyTab.titleRes: Int
@@ -102,16 +110,20 @@ internal fun DayStudyTabbedContent(
         }
         SecondaryTabRow(
             selectedTabIndex = pagerState.currentPage,
-            modifier = Modifier
-                .widthIn(max = contentMaxWidth)
-                .fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
+            containerColor = Color.Transparent,
         ) {
             DayStudyTab.entries.forEach { tab ->
                 Tab(
                     selected = tab.ordinal == pagerState.currentPage,
                     onClick = { coroutineScope.launch { pagerState.animateScrollToPage(tab.ordinal) } },
-                    text = { Text(text = stringResource(tab.titleRes)) },
-                    selectedContentColor = MaterialTheme.colorScheme.primary,
+                    text = {
+                        Text(
+                            text = stringResource(tab.titleRes),
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    },
+                    selectedContentColor = MaterialTheme.colorScheme.onSurface,
                     unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -146,7 +158,7 @@ internal fun DayStudyTabbedContent(
                             onAskAiClick = onAskAiClick,
                         )
                     }
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(14.dp))
                     AiDisclaimerText()
                 }
             }
@@ -157,15 +169,17 @@ internal fun DayStudyTabbedContent(
 @Composable
 private fun SummaryTabContent(study: DayStudyModel) {
     ExpandableText(text = study.overview)
-    Spacer(modifier = Modifier.height(18.dp))
+    Spacer(modifier = Modifier.height(14.dp))
     Text(
         text = stringResource(R.string.day_study_summary_by_chapter),
+        modifier = Modifier.semantics { heading() },
         style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.Bold,
+        letterSpacing = 1.sp,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Spacer(modifier = Modifier.height(10.dp))
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Spacer(modifier = Modifier.height(14.dp))
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         study.chapterSummaries.forEachIndexed { index, chapterSummary ->
             ExpandableCard(
                 title = chapterSummary.title,
@@ -174,37 +188,34 @@ private fun SummaryTabContent(study: DayStudyModel) {
             )
         }
     }
-    Spacer(modifier = Modifier.height(22.dp))
+    Spacer(modifier = Modifier.height(14.dp))
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(
-            modifier = Modifier.padding(
-                horizontal = 18.dp,
-                vertical = 16.dp,
-            ),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
                 text = stringResource(R.string.day_study_summary_takeaways),
-                modifier = Modifier.padding(bottom = 2.dp),
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
             )
             study.takeaways.forEach { takeaway ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Icon(
-                        imageVector = Icons.Rounded.CheckCircle,
+                        imageVector = Icons.Rounded.CheckCircleOutline,
                         contentDescription = null,
                         modifier = Modifier
-                            .padding(top = 1.dp)
-                            .size(18.dp),
+                            .padding(top = 2.dp)
+                            .size(20.dp),
                         tint = MaterialTheme.colorScheme.primary,
                     )
                     Text(
                         text = takeaway,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyLarge,
                     )
                 }
             }
@@ -218,9 +229,12 @@ private fun ContextTabContent(context: HistoricalContextModel) {
         icon = Icons.Rounded.HistoryEdu,
         title = stringResource(R.string.day_study_context_title),
     )
-    Spacer(modifier = Modifier.height(12.dp))
-    ExpandableText(text = context.body)
-    Spacer(modifier = Modifier.height(16.dp))
+    Spacer(modifier = Modifier.height(14.dp))
+    ExpandableText(
+        text = context.body,
+        collapsedMaxLines = CONTEXT_COLLAPSED_MAX_LINES,
+    )
+    Spacer(modifier = Modifier.height(14.dp))
     FactsSurface(facts = context.facts)
 }
 
@@ -229,30 +243,28 @@ private fun FactsSurface(facts: List<FactModel>) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
-        Column(
-            modifier = Modifier.padding(
-                horizontal = 16.dp,
-                vertical = 14.dp,
-            ),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            facts.forEach { fact ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            facts.forEachIndexed { index, fact ->
+                if (index > 0) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 10.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
                         text = fact.label,
-                        modifier = Modifier
-                            .widthIn(min = 62.dp)
-                            .padding(top = 1.dp),
-                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.widthIn(min = 62.dp),
+                        style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Text(
                         text = fact.value,
                         modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyLarge,
                     )
                 }
             }
@@ -270,8 +282,8 @@ private fun QuestionsTabContent(
         icon = Icons.AutoMirrored.Rounded.HelpOutline,
         title = stringResource(R.string.day_study_questions_title),
     )
-    Spacer(modifier = Modifier.height(12.dp))
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Spacer(modifier = Modifier.height(14.dp))
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         questions.forEach { question ->
             ExpandableCard(
                 title = question.question,
@@ -280,7 +292,7 @@ private fun QuestionsTabContent(
             )
         }
     }
-    Spacer(modifier = Modifier.height(20.dp))
+    Spacer(modifier = Modifier.height(14.dp))
     AskAboutReadingCard(
         passageLabel = passageLabel,
         onClick = onAskAiClick,
@@ -304,8 +316,10 @@ private fun TabTitleRow(
         )
         Text(
             text = title,
+            modifier = Modifier.semantics { heading() },
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
         )
     }
 }
@@ -325,37 +339,31 @@ private fun ExpandableCard(
         onClick = { isExpanded = !isExpanded },
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
-        Column {
+        Column(modifier = Modifier.padding(16.dp)) {
             Row(
-                modifier = Modifier.padding(
-                    horizontal = 16.dp,
-                    vertical = 14.dp,
-                ),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = title,
                     modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
                 )
                 Icon(
                     imageVector = Icons.Rounded.ExpandMore,
                     contentDescription = null,
                     modifier = Modifier.graphicsLayer { rotationZ = arrowRotation },
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             AnimatedVisibility(isExpanded) {
                 Text(
                     text = body,
-                    modifier = Modifier.padding(
-                        start = 16.dp,
-                        end = 16.dp,
-                        bottom = 16.dp,
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 8.dp),
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -363,6 +371,7 @@ private fun ExpandableCard(
     }
 }
 
+// Why: the chat entry is a soft highlight, not the screen's main action, so it is tonal like the reader's end card.
 @Composable
 private fun AskAboutReadingCard(
     passageLabel: String,
@@ -372,41 +381,28 @@ private fun AskAboutReadingCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.primaryContainer,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
     ) {
         Column(
-            modifier = Modifier.padding(
-                horizontal = 16.dp,
-                vertical = 14.dp,
-            ),
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.Chat,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
-                Text(
-                    text = stringResource(R.string.day_study_chat_entry_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
-            }
-            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                text = stringResource(R.string.day_study_chat_entry_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(min = 48.dp)
                     .background(
-                        color = MaterialTheme.colorScheme.surface,
-                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                        shape = CircleShape,
                     ).padding(
-                        horizontal = 14.dp,
-                        vertical = 11.dp,
+                        start = 16.dp,
+                        end = 12.dp,
                     ),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -415,7 +411,9 @@ private fun AskAboutReadingCard(
                     text = stringResource(R.string.day_study_chat_entry_placeholder, passageLabel),
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.outline,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
@@ -424,7 +422,6 @@ private fun AskAboutReadingCard(
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }
-            Spacer(modifier = Modifier.height(8.dp))
             Row(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -433,12 +430,10 @@ private fun AskAboutReadingCard(
                     imageVector = Icons.Rounded.Bolt,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
                 Text(
                     text = stringResource(R.string.day_study_chat_entry_hint),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
         }

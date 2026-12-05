@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -40,8 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.R
 
 private val descriptionMaxWidth = 300.dp
-private val heroButtonHeight = 50.dp
-private const val ACCENT_CONTAINER_ALPHA = 0.12f
+private val heroButtonHeight = 56.dp
 
 /*
  * Why: the day and chapter studies share one empty state (icon, title, badge, hint and one action), so both
@@ -61,7 +62,7 @@ fun AiStudyHeroContent(
 ) {
     AiStudyCenteredColumn(modifier = modifier) {
         AiStudyHeroIcon(icon = icon)
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(14.dp))
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -69,18 +70,18 @@ fun AiStudyHeroContent(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
             )
             badge()
         }
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(14.dp))
         AiStudyDescriptionText(text = subtitle)
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(14.dp))
         Button(
             onClick = onClick,
             enabled = !isLoading,
-            modifier = Modifier.height(heroButtonHeight),
-            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.heightIn(min = heroButtonHeight),
+            contentPadding = PaddingValues(horizontal = 24.dp),
         ) {
             if (isLoading) {
                 CircularProgressIndicator(
@@ -95,7 +96,11 @@ fun AiStudyHeroContent(
                     modifier = Modifier.size(ButtonDefaults.IconSize),
                 )
                 Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
-                Text(text = buttonLabel)
+                Text(
+                    text = buttonLabel,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
             }
         }
     }
@@ -129,33 +134,25 @@ fun AiStudyLoadingContent(modifier: Modifier = Modifier) {
     }
 }
 
+// Why: a quota badge only informs, so "PRO", "Generated" and "3 free" are all the same neutral pill.
 @Composable
 fun AiStudyBadge(
     text: String,
-    isAccent: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(6.dp),
-        color = if (isAccent) {
-            MaterialTheme.colorScheme.primary.copy(alpha = ACCENT_CONTAINER_ALPHA)
-        } else {
-            MaterialTheme.colorScheme.surface
-        },
-        contentColor = if (isAccent) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        },
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
     ) {
         Text(
             text = text,
             modifier = Modifier.padding(
-                horizontal = 6.dp,
-                vertical = 2.dp,
+                horizontal = 10.dp,
+                vertical = 3.dp,
             ),
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
         )
     }
@@ -171,7 +168,7 @@ fun AiStudyHeroIcon(
         modifier = modifier
             .size(64.dp)
             .background(
-                color = MaterialTheme.colorScheme.primaryContainer,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 shape = RoundedCornerShape(20.dp),
             ),
         contentAlignment = Alignment.Center,
@@ -179,8 +176,8 @@ fun AiStudyHeroIcon(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            modifier = iconModifier.size(34.dp),
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            modifier = iconModifier.size(32.dp),
+            tint = MaterialTheme.colorScheme.primary,
         )
     }
 }
@@ -215,7 +212,7 @@ private fun AiStudyDescriptionText(text: String) {
     Text(
         text = text,
         modifier = Modifier.widthIn(max = descriptionMaxWidth),
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
     )

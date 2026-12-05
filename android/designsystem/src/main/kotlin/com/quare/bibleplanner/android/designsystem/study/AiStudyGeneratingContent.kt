@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.R
 
 private val generatingContentPadding = 34.dp
-private const val TRACK_ALPHA = 0.12f
 private const val PULSE_MAX_SCALE = 1.09f
 private const val PULSE_MIN_ALPHA = 0.82f
 private const val PULSE_HALF_CYCLE_MILLIS = 950
@@ -70,13 +69,13 @@ fun AiStudyGeneratingContent(
             Text(
                 text = stringResource(R.string.study_generating_title),
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = subtitle,
                 modifier = Modifier.widthIn(max = 280.dp),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
@@ -85,7 +84,7 @@ fun AiStudyGeneratingContent(
                 modifier = Modifier
                     .width(220.dp)
                     .height(4.dp),
-                trackColor = MaterialTheme.colorScheme.primary.copy(alpha = TRACK_ALPHA),
+                trackColor = MaterialTheme.colorScheme.outlineVariant,
                 strokeCap = StrokeCap.Round,
             )
             Spacer(modifier = Modifier.height(26.dp))
@@ -159,8 +158,8 @@ private fun PhaseRow(
         Spacer(modifier = Modifier.width(12.dp))
         Text(
             text = title,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Medium,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Normal,
             color = if (isDone || isActive) {
                 MaterialTheme.colorScheme.onSurface
             } else {

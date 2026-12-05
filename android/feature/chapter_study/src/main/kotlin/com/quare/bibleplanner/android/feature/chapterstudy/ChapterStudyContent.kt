@@ -23,13 +23,13 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import com.quare.bibleplanner.android.designsystem.insets.asStable
 import com.quare.bibleplanner.android.designsystem.study.AiStudyBadge
 import com.quare.bibleplanner.android.designsystem.study.AiStudyErrorContent
 import com.quare.bibleplanner.android.designsystem.study.AiStudyGeneratingContent
 import com.quare.bibleplanner.android.designsystem.study.AiStudyHeroContent
 import com.quare.bibleplanner.android.designsystem.study.AiStudyLoadingContent
+import com.quare.bibleplanner.android.designsystem.study.AiStudyTitleText
 import com.quare.bibleplanner.core.books.util.verseReferenceLabel
 import com.quare.bibleplanner.feature.chapterstudy.presentation.model.ChapterStudyContentUiState
 import com.quare.bibleplanner.feature.chapterstudy.presentation.model.ChapterStudyHeroUiModel
@@ -58,15 +58,11 @@ internal fun ChapterStudyContent(
                 TopAppBar(
                     title = {
                         Column {
-                            Text(
-                                text = stringResource(R.string.chapter_study_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                            )
+                            AiStudyTitleText(text = stringResource(R.string.chapter_study_title))
                             Text(
                                 text = chapterLabel,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     },
@@ -94,8 +90,17 @@ internal fun ChapterStudyContent(
                         )
                     },
                     text = { Text(text = label) },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    // Why: beside the reader its read pill is the one filled action, so this one steps down to tonal.
+                    containerColor = if (isBesideReader) {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    },
+                    contentColor = if (isBesideReader) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onPrimary
+                    },
                 )
             }
         },
@@ -191,14 +196,7 @@ private fun ChapterStudyHeroBadge(hero: ChapterStudyHeroUiModel) {
         ?.remainingFree
         ?.takeIf { remaining -> remaining > 0 }
     when {
-        hero.isPro || hero.isLocked -> AiStudyBadge(
-            text = stringResource(R.string.chapter_study_pro_badge),
-            isAccent = true,
-        )
-
-        freeLeft != null -> AiStudyBadge(
-            text = stringResource(R.string.chapter_study_quota_free, freeLeft),
-            isAccent = false,
-        )
+        hero.isPro || hero.isLocked -> AiStudyBadge(text = stringResource(R.string.chapter_study_pro_badge))
+        freeLeft != null -> AiStudyBadge(text = stringResource(R.string.chapter_study_quota_free, freeLeft))
     }
 }
