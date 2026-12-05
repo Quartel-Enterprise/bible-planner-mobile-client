@@ -1,5 +1,5 @@
 import { Award } from 'lucide-react'
-import { useId, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 import { CheckDot } from '@/components/CheckDot'
 import { LoadingState } from '@/components/LoadingState'
@@ -30,7 +30,6 @@ function DetailRow({ lead, label, value }: { lead?: ReactNode; label: string; va
 
 function LoadedDetails({ state, strings }: { state: SubscriptionDetailsState; strings: SubscriptionDetailsMessages }) {
   const locale = useLocale()
-  const headingId = useId()
   const purchaseDate = formatLocalDateTime(state.purchaseDate, locale, dateTimeFormat)
   const expirationDate = formatLocalDateTime(state.expirationDate, locale, dateTimeFormat)
   const store = keyedLookup(strings.stores, state.store, null)
@@ -43,8 +42,8 @@ function LoadedDetails({ state, strings }: { state: SubscriptionDetailsState; st
           value={keyedLookup(strings.plans, state.planType, strings.plans.unknown)}
         />
       </dl>
-      <section aria-labelledby={headingId} className="rounded-xl border">
-        <h3 id={headingId} className="px-4 pt-4 pb-2.5 text-base leading-6 font-semibold">
+      <div className="rounded-xl border">
+        <h3 className="px-4 pt-4 pb-2.5 text-base leading-6 font-semibold">
           {strings.purchaseTitle}
         </h3>
         <dl className="divide-y border-t">
@@ -54,7 +53,7 @@ function LoadedDetails({ state, strings }: { state: SubscriptionDetailsState; st
           )}
           {store && <DetailRow label={strings.origin} value={store} />}
         </dl>
-      </section>
+      </div>
     </div>
   )
 }

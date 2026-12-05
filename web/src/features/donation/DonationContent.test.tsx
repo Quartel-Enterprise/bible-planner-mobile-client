@@ -149,6 +149,13 @@ describe('DonationContent', () => {
     expect(events.handleOpenGitHubSponsors).toHaveBeenCalledOnce()
   })
 
+  it('keeps the way out in view while the ways to give scroll', () => {
+    renderContent(aState())
+
+    const wayOut = screen.getByRole('button', { name: 'Maybe later' }).parentElement
+    expect(wayOut?.className.split(' ')).toContain('sticky')
+  })
+
   it('dismisses once, from Maybe later or Escape', () => {
     const events = renderContent(aState())
 

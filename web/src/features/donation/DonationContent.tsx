@@ -28,15 +28,12 @@ import { useOnce } from '@/lib/useOnce'
 import { cn } from '@/lib/utils'
 import type { DonationEvents, DonationState } from './model'
 
-/*
- * Why: each way to give's icon, in the primary color like every other icon of the app rather than in its brand's
- * (Bitcoin's orange, Tether's green), which the design system keeps out.
- */
-const sectionIcons: Record<DonationSectionKey, LucideIcon> = {
-  bitcoin: Bitcoin,
-  usdt: CircleDollarSign,
-  pix: Banknote,
-  github: Heart,
+/** Each way to give's icon in its brand's own color, which is content rather than theme, as on the other UIs. */
+const sectionStyles: Record<DonationSectionKey, { icon: LucideIcon; className: string }> = {
+  bitcoin: { icon: Bitcoin, className: 'text-[#F7931A]' },
+  usdt: { icon: CircleDollarSign, className: 'text-[#44A186]' },
+  pix: { icon: Banknote, className: 'text-[#32BCAD]' },
+  github: { icon: Heart, className: 'text-[#EA4AAA]' },
 }
 
 const typeIcons: Partial<Record<DonationTypeKey, LucideIcon>> = {
@@ -51,10 +48,10 @@ const rowClassName =
 
 function MethodHeader({ section }: { section: DonationSectionKey }) {
   const { donation: strings } = useMessages()
-  const Icon = sectionIcons[section]
+  const { icon: Icon, className } = sectionStyles[section]
   return (
     <>
-      <Icon aria-hidden className="size-[18px] shrink-0 text-primary" />
+      <Icon aria-hidden className={cn('size-[18px] shrink-0', className)} />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-sm leading-5 font-medium">{strings.sections[section].title}</span>
         <span className="text-[13px] leading-[18px] text-muted-foreground">{strings.sections[section].description}</span>
@@ -277,9 +274,12 @@ export function DonationContent({
       ) : (
         <LoadingState />
       )}
-      <Button variant="ghost" className="w-full" onClick={dismiss}>
-        {strings.maybeLater}
-      </Button>
+      {/* Why: the way out stays in view while the ways to give, opened, scroll under it on a short window. */}
+      <div className="sticky -bottom-6 -mb-6 bg-background pb-6">
+        <Button variant="ghost" className="w-full" onClick={dismiss}>
+          {strings.maybeLater}
+        </Button>
+      </div>
     </PromptDialog>
   )
 }

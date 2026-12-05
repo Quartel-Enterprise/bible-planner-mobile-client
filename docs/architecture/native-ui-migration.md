@@ -721,9 +721,8 @@ paywall teaser and the purchase's congratulations (`src/features/paywall-teaser`
 `PromptDialog`s, short centered sheets whose buttons are the way out (the teaser's icon on a muted tile,
 `PromptIconTile`, the congratulations' a bare check, never gold, and one filled button), as is the donation dialog
 (`src/features/donation`), with its icon on the same tile and no filled button, whose ways to give are bordered rows
-with icons in the primary color and whose way out is "Maybe later", and the subscription details
-(`src/features/subscription-details`)
-a dialog of bordered cards, the active plan and the purchase's details, whose outlined Close sends
+with each method's icon in its brand's color and whose way out, "Maybe later", stays in view while they scroll, and the
+subscription details (`src/features/subscription-details`) a dialog of bordered cards, the active plan and the purchase's details, whose outlined Close sends
 `SubscriptionDetailsUiEvent.Dismiss`, which its ViewModel tracks before popping the route.
 
 The account routes the Profile tab opens are dialog routes too. Account details (`src/features/account-details`, over
