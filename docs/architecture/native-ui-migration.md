@@ -550,7 +550,13 @@ layouts. The Day screen is drawn as the v2 design: its title under its week, wit
 as outlined buttons, and cards for the passages (a checkbox and a Read button each), the daily study, whose button is
 the screen's only filled one, the planned and completed dates, and the notes. The desktop reads the passages and the
 notes in a wide column with the study and the dates beside them; a tablet and a phone lead with the study in one
-column, and the cards are placed in each layout's order rather than reordered with CSS. Its notes field
+column, and the cards are placed in each layout's order rather than reordered with CSS. The study's card has the
+ViewModel the other UIs give it (`DayStudyViewModel`), which `DayPresenter` holds beside the day's and starts with the
+day's passages once the day loads, as `DayStudySection` does: the card shows the free quota, Pro or generated badge
+beside the title and what generating costs, and its click is the ViewModel's to decide (it starts the study and opens
+its screen, opens the one that exists, unlocks or subscribes once the free analyses run out, or asks to log in). The
+presenter turns the card's navigation actions into the day's own events, and its notices (offline, others still
+generating) show in the day's snackbar. Its notes field
 keeps what the user types and skips the state's echoes of it (`useEchoedText`), the completed date is one form with the
 browser's date and time inputs that sends the ViewModel's two steps together, and the daily study, the chat and the
 reader open through the back stack. The Profile tab follows the SwiftUI one: every row sends its `UiEvent`, so the

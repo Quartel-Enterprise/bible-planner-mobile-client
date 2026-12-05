@@ -23,7 +23,7 @@ export interface StudyTopic {
   readonly body: string
 }
 
-/** A notice: key is "limit_reached" or "wait_for_generations" (count says how many studies are in progress). */
+/** A notice: key is "limit_reached", "offline" or "wait_for_generations" (count says how many studies are in progress). */
 export interface StudyMessage {
   readonly key: string
   readonly count: number

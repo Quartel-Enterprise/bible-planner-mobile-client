@@ -35,6 +35,7 @@ export function heroButtonLabel(hero: StudyHero, strings: StudyMessages): string
 /** A notice's text; null for a key this app doesn't know yet. */
 export function studyMessageText(message: StudyMessage, strings: StudyMessages): string | null {
   if (message.key === 'limit_reached') return strings.limitReached
+  if (message.key === 'offline') return strings.offline
   if (message.key === 'wait_for_generations') return strings.waitForGenerations(message.count)
   return null
 }

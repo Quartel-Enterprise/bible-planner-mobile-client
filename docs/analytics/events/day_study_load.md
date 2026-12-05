@@ -33,3 +33,4 @@ On a quota-load failure the event still fires with `success=false` (the surface 
 - Fired at most once per exhibition: the time mark is consumed on first fire, so later quota refreshes (pro-status changes, generation completions) don't re-emit.
 - Analyze `duration_ms` percentiles (p50/p90) split by `is_cached` and `target`.
 - The iOS app's SwiftUI Day screen didn't draw the study card until the SwiftUI card replaced its study row, so iOS app versions from the SwiftUI Day screen until then never send `target=card`; later iOS versions send it again, from `DayStudyViewModel` behind the SwiftUI card.
+- The React web app's Day screen opened the day study route from a row until it drew the study card, so web versions from before the card never sent `target=card`; later web versions send it from `DayStudyViewModel` behind the web card, which `DayPresenter` starts.

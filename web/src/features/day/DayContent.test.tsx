@@ -5,13 +5,17 @@ import { I18nProvider } from '@/i18n/I18nProvider'
 import { ScreenIdContext, ScreenLabels, ScreenLabelsContext, ScreenPathContext } from '@/navigation/screenPath'
 import { ScreenVisibilityContext } from '@/navigation/screenVisibility'
 import { DayContent } from './DayContent'
-import type { DayLoaded } from './model'
-import { aDatePicker, aDay, aRow, bookNames, fakeEvents } from './testData'
+import { aHero } from '@/features/study/testData'
+import type { DayLoaded, DayStudyCard } from './model'
+import { aDatePicker, aDay, aRow, aStudyCard, bookNames, fakeEvents } from './testData'
 
-function renderContent(state: DayLoaded | null, events = fakeEvents()) {
-  const view = render(<DayContent state={state} bookNames={bookNames} events={events} />)
-  const rerender = (next: DayLoaded | null) => {
-    view.rerender(<DayContent state={next} bookNames={bookNames} events={events} />)
+function renderContent(state: DayLoaded | null, events = fakeEvents(), card: DayStudyCard | null = aStudyCard()) {
+  const content = (next: DayLoaded | null, nextCard: DayStudyCard | null) => (
+    <DayContent state={next} studyCard={nextCard} bookNames={bookNames} events={events} />
+  )
+  const view = render(content(state, card))
+  const rerender = (next: DayLoaded | null, nextCard: DayStudyCard | null = card) => {
+    view.rerender(content(next, nextCard))
   }
   return { events, ...view, rerender }
 }
@@ -26,7 +30,7 @@ function renderOverPlans(state: DayLoaded | null) {
     <ScreenLabelsContext value={labels}>
       <ScreenPathContext value={{ ids: ['main', 'day'], labels, popTo }}>
         <ScreenIdContext value="day">
-          <DayContent state={state} bookNames={bookNames} events={events} />
+          <DayContent state={state} studyCard={aStudyCard()} bookNames={bookNames} events={events} />
         </ScreenIdContext>
       </ScreenPathContext>
     </ScreenLabelsContext>,
@@ -181,7 +185,14 @@ describe('DayContent', () => {
     })
 
     it('falls back to the book id while the names are missing', () => {
-      render(<DayContent state={aDay({ passageRows: [aRow()] })} bookNames={new Map()} events={fakeEvents()} />)
+      render(
+        <DayContent
+          state={aDay({ passageRows: [aRow()] })}
+          studyCard={aStudyCard()}
+          bookNames={new Map()}
+          events={fakeEvents()}
+        />,
+      )
 
       expect(screen.getByRole('checkbox', { name: 'Mark GEN 1 as read' })).toBeTruthy()
     })
@@ -222,14 +233,82 @@ describe('DayContent', () => {
     })
   })
 
-  it('opens the daily study', () => {
-    const { events } = renderContent(aDay())
+  describe('daily study', () => {
+    function studyCard(): HTMLElement {
+      return screen.getByRole('group', { name: 'Daily study' })
+    }
 
-    const open = screen.getByRole('button', { name: 'View' })
-    fireEvent.click(open)
+    it('says what generating costs, with the free analyses left, and sends its click to the card', () => {
+      const { events } = renderContent(aDay())
 
-    expect(events.handleDayStudyClick).toHaveBeenCalledOnce()
-    expect(document.getElementById(open.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Daily study')
+      expect(within(studyCard()).getByText('2 free')).toBeTruthy()
+      expect(within(studyCard()).getByText('Generating uses 1 free analysis')).toBeTruthy()
+      const generate = within(studyCard()).getByRole('button', { name: 'Generate' })
+      fireEvent.click(generate)
+
+      expect(events.handleStudyCardClick).toHaveBeenCalledOnce()
+      expect(document.getElementById(generate.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Daily study')
+    })
+
+    it('offers to view a study that exists', () => {
+      const generated = aStudyCard({ hero: aHero({ badge: 'generated', subtitle: 'view', button: 'view' }) })
+      const { events } = renderContent(aDay(), fakeEvents(), generated)
+
+      expect(within(studyCard()).getByText('Generated')).toBeTruthy()
+      expect(within(studyCard()).getByText("Overview of this day's passages")).toBeTruthy()
+      fireEvent.click(within(studyCard()).getByRole('button', { name: 'View' }))
+
+      expect(events.handleStudyCardClick).toHaveBeenCalledOnce()
+    })
+
+    it('offers to unlock or to subscribe once the free analyses ran out, and marks a Pro reader', () => {
+      const locked = aHero({ isLocked: true, badge: 'pro', subtitle: 'locked', button: 'unlock' })
+      const { events, rerender } = renderContent(aDay(), fakeEvents(), aStudyCard({ hero: locked }))
+
+      expect(within(studyCard()).getByText('PRO')).toBeTruthy()
+      expect(studyCard().querySelector('svg.lucide-lock')).toBeTruthy()
+      fireEvent.click(within(studyCard()).getByRole('button', { name: 'Unlock' }))
+      rerender(aDay(), aStudyCard({ hero: { ...locked, button: 'subscribe' } }))
+      fireEvent.click(within(studyCard()).getByRole('button', { name: 'Subscribe' }))
+
+      expect(events.handleStudyCardClick).toHaveBeenCalledTimes(2)
+    })
+
+    it('shows the phase a study being written is in, and opens it to follow', () => {
+      const { events } = renderContent(
+        aDay(),
+        fakeEvents(),
+        aStudyCard({ isGenerating: true, currentPhaseIndex: 1 }),
+      )
+
+      expect(within(studyCard()).getByRole('status').textContent).toBe('Summarizing each chapter')
+      expect(within(studyCard()).queryByText('2 free')).toBeNull()
+      fireEvent.click(within(studyCard()).getByRole('button', { name: 'View' }))
+
+      expect(events.handleStudyCardClick).toHaveBeenCalledOnce()
+    })
+
+    it('keeps the button busy while the study starts', () => {
+      renderContent(aDay(), fakeEvents(), aStudyCard({ hero: aHero({ isStarting: true }) }))
+
+      const button = within(studyCard()).getByRole<HTMLButtonElement>('button', { name: 'Generate' })
+      expect(button.disabled).toBe(true)
+      expect(button.getAttribute('aria-busy')).toBe('true')
+    })
+
+    it('draws a placeholder of its own while the card loads, apart from the day', () => {
+      const { rerender } = renderContent(aDay(), fakeEvents(), null)
+
+      expect(within(studyCard()).queryByRole('button')).toBeNull()
+      expect(screen.getByRole('button', { name: 'Read Genesis 2' })).toBeTruthy()
+      rerender(aDay(), aStudyCard({ hero: null }))
+      expect(within(studyCard()).queryByRole('button')).toBeNull()
+      rerender(aDay(), aStudyCard({ hero: aHero({ badge: 'loading' }) }))
+      expect(within(studyCard()).getByRole('status', { name: 'Loading' })).toBeTruthy()
+      expect(studyCard().querySelector('svg.lucide-lock')).toBeNull()
+      expect(within(studyCard()).getByRole('button', { name: 'Generate' })).toBeTruthy()
+      expect(within(studyCard()).queryByText('2 free')).toBeNull()
+    })
   })
 
   describe('completed date', () => {
@@ -291,6 +370,7 @@ describe('DayContent', () => {
         <ScreenVisibilityContext value={false}>
           <DayContent
             state={aDay({ isRead: true, datePicker: aDatePicker({ visiblePicker: 'date' }) })}
+            studyCard={aStudyCard()}
             bookNames={bookNames}
             events={events}
           />
@@ -364,7 +444,12 @@ describe('DayContent', () => {
   it('shows its strings in the provider locale', () => {
     render(
       <I18nProvider locale="es">
-        <DayContent state={aDay()} bookNames={bookNames} events={fakeEvents()} />
+        <DayContent
+          state={aDay()}
+          studyCard={aStudyCard()}
+          bookNames={bookNames}
+          events={fakeEvents()}
+        />
       </I18nProvider>,
     )
 
