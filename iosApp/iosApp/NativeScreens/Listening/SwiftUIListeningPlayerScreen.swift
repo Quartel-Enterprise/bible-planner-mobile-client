@@ -5,7 +5,8 @@ import SwiftUI
 import UIKit
 #endif
 
-/// Keeps the listening player's ViewModel for the sheet's lifetime and follows its state.
+/// Keeps the listening player's ViewModel for the lifetime of the sheet, or of the pane beside the reader, and follows
+/// its state.
 @Observable
 final class ListeningPlayerScreenModel {
     private(set) var state: ChapterListeningPlayerUiState?

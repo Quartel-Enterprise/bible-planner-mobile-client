@@ -50,14 +50,17 @@ final class ReaderSidePanel {
         shownCount = max(shownCount - 1, 0)
     }
 
+    /// Turns the pane at once, so the selector doesn't snap back while the ViewModel's state comes round to say so.
     func select(_ tab: Tab) {
-        reader?.sendListening(ReadListeningUiEventOnSidePanelSelect(panel: tab.panel))
+        guard let reader else { return }
+        self.tab = tab
+        reader.sendListening(ReadListeningUiEventOnSidePanelSelect(panel: tab.panel))
     }
 
     /// Starts listening to the chapter at the top of the reader beside the pane.
     func listen() {
         guard let reader, let chapter = reader.visibleChapter else { return }
-        reader.listen(to: chapter, source: .header)
+        reader.listen(to: chapter, source: .sidePanel)
     }
 }
 
