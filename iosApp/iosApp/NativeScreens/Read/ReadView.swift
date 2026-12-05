@@ -388,16 +388,29 @@ private struct ReadContent: View {
                     )
                 )
             } label: {
-                // Not a Label: a bar shows only a label's icon, and the study is named.
+                // Not a Label: a bar shows only a label's icon, and the study is named, while there is room.
                 HStack(spacing: 4) {
                     Image(systemName: "sparkles")
-                    Text(strings.text("chapter_study"))
-                        .font(.subheadline.weight(.semibold))
+                    if showsStudyName {
+                        Text(strings.text("chapter_study"))
+                            .font(.subheadline.weight(.semibold))
+                            .fixedSize()
+                    }
                 }
             }
+            .accessibilityLabel(strings.text("chapter_study"))
             // Above the neutral bar buttons, below the read button, the reader's one filled control.
             .tintedGlassButtonStyle()
         }
+    }
+
+    /// An iPhone's bar has no room for the study's name beside the chapter's title; the Mac's toolbar does.
+    private var showsStudyName: Bool {
+        #if os(iOS)
+        !isTitleShown
+        #else
+        true
+        #endif
     }
 
     /// Paged reading's bar at the bottom. Vertical reading has no single chapter to act on, and each chapter ends
