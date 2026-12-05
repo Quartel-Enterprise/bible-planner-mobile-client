@@ -26,8 +26,8 @@ private val compactPillHeight = 40.dp
 private val iconSize = 18.dp
 
 /*
- * Why: marking the chapter as read is the reader's one filled action. Once read it steps back to a tonal
- * surface: the state still shows, but nothing on the screen asks for a tap anymore.
+ * Why: marking the chapter as read is one of the reader's two filled actions, with the study entry. Once read it
+ * steps back to a tonal surface: the state still shows, but it no longer asks for a tap.
  */
 @Composable
 internal fun ReadStatusPill(
