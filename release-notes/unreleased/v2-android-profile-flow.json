@@ -17,9 +17,9 @@
         "android"
       ],
       "text": {
-        "en": "On the Profile tab, the two-column layout now starts on wider windows, so rows no longer stretch on tablets held upright, and the session error card has a \"Log in\" button.",
+        "en": "On the Profile tab, the two-column layout now starts on wider windows, so rows no longer stretch on tablets held upright, and the session error card has a \"Sign in\" button.",
         "pt": "Na aba Perfil, as duas colunas agora começam em janelas mais largas, então as linhas não esticam mais no tablet em pé, e o cartão de erro de sessão ganhou o botão \"Entrar\".",
-        "es": "En la pestaña Perfil, las dos columnas ahora empiezan en ventanas más anchas, así que las filas ya no se estiran en la tableta en vertical, y la tarjeta de error de sesión tiene el botón \"Entrar\"."
+        "es": "En la pestaña Perfil, las dos columnas ahora empiezan en ventanas más anchas, así que las filas ya no se estiran en la tableta en vertical, y la tarjeta de error de sesión tiene el botón \"Iniciar sesión\"."
       }
     },
     {
@@ -52,7 +52,7 @@
       "text": {
         "en": "Account details, Edit profile and Profile photo have a new look, with grouped rows. Signing out and deleting now keep red for the button that confirms.",
         "pt": "Detalhes da conta, Editar perfil e Foto do perfil estão de cara nova, com linhas agrupadas. Sair e excluir agora deixam o vermelho só no botão que confirma.",
-        "es": "Detalles de la cuenta, Editar perfil y Foto del perfil tienen nueva apariencia, con filas agrupadas. Salir y eliminar ahora dejan el rojo solo en el botón que confirma."
+        "es": "Detalles de la cuenta, Editar perfil y Foto de perfil tienen nueva apariencia, con filas agrupadas. Salir y eliminar ahora dejan el rojo solo en el botón que confirma."
       }
     },
     {
@@ -63,7 +63,7 @@
       "text": {
         "en": "Theme, App language and Study suggestion have a new look, with grouped rows and calmer colors. The notifications notice now always has a \"Not now\" button.",
         "pt": "Tema, Idioma do Aplicativo e Sugestão de estudo estão de cara nova, com linhas agrupadas e cores mais calmas. O aviso de notificações agora sempre tem o botão \"Agora não\".",
-        "es": "Tema, Idioma de la aplicación y Sugerencia de estudio tienen nueva apariencia, con filas agrupadas y colores más tranquilos. El aviso de notificaciones ahora siempre tiene el botón \"Ahora no\"."
+        "es": "Tema, Idioma de la Aplicación y Sugerencia de estudio tienen nueva apariencia, con filas agrupadas y colores más tranquilos. El aviso de notificaciones ahora siempre tiene el botón \"Ahora no\"."
       }
     }
   ]
