@@ -1,6 +1,7 @@
 import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
+import { LegalLink } from '@/components/LegalLink'
 import { LoadingState } from '@/components/LoadingState'
 import { SheetDialog } from '@/components/SheetDialog'
 import { Button } from '@/components/ui/button'
@@ -15,16 +16,6 @@ import { ProviderLogo } from './ProviderLogo'
 /** A provider's button label; a key Kotlin adds later shows as it is. */
 function providerLabel(provider: string, strings: LoginMessages): string {
   return keyedLookup(strings.continueWith, provider, provider)
-}
-
-function LegalLink({ href, children }: { href: string; children: string }) {
-  const { login: strings } = useMessages()
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">
-      {children}
-      <span className="sr-only"> {strings.opensInNewTab}</span>
-    </a>
-  )
 }
 
 /*

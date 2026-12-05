@@ -3,6 +3,8 @@
  * PaywallPresenter.kt), so the components take plain objects in tests and the real classes in the app.
  */
 
+import type { LegalLinks } from '@/components/LegalLink'
+
 export interface PaywallPlan {
   /** The SubscriptionPlanType key ("monthly", "annual"). */
   readonly type: string
@@ -36,6 +38,9 @@ export interface PaywallError {
   readonly error: string
   readonly storeName: string
 }
+
+/** Where the legal texts are, as PaywallPresenter gives them. */
+export type PaywallLinks = LegalLinks
 
 /** The events the screen sends: PaywallPresenter's handle methods, or a test's fake. */
 export interface PaywallEvents {

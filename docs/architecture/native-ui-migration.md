@@ -710,11 +710,16 @@ with `RouteAlertDialog`. The paywall (`src/features/paywall`, over `PaywallPrese
 title, a card with the plans as a radio group and the subscribe button with the restore link, and what Pro unlocks, in
 that order in one column on a phone and a tablet, and with the card beside the title and the list on the desktop, with a
 snackbar for a failed purchase or restore. The subscribe button is its only filled control (the selected plan is a
-primary border on a faint tint, the savings a neutral pill), and skeletons stand for the plans while they load. The web
-graph's billing is the Mac app's (RevenueCat's REST API, with the checkout in a new tab), so the paywall names Stripe as
-where the payment goes. The paywall teaser and the purchase's congratulations (`src/features/paywall-teaser`,
-`src/features/congrats`) are `PromptDialog`s, short centered sheets whose buttons are the way out, and the subscription
-details (`src/features/subscription-details`) a dialog whose Close sends `SubscriptionDetailsUiEvent.Dismiss`, which its
+primary border on a faint tint, the savings a neutral pill), and skeletons stand for the plans while they load. Under
+the button the paywall says that the selected plan renews at its price until cancelled and links the terms of service and
+the privacy policy (`PaywallPresenter` hands over `LegalUrl`'s addresses). While the checkout the subscribe button
+opened is awaited, a notice says to finish the payment in the browser's tab; a restore shows none. When the plans don't
+load, the error offers a retry: the shared ViewModel loads them once and has no event for it, so `PaywallScreen` draws
+the paywall anew under another key, with a new presenter and ViewModel. The web graph's billing is the Mac app's
+(RevenueCat's REST API, with the checkout in a new tab), so the paywall names Stripe as where the payment goes. The
+paywall teaser and the purchase's congratulations (`src/features/paywall-teaser`, `src/features/congrats`) are
+`PromptDialog`s, short centered sheets whose buttons are the way out, and the subscription details
+(`src/features/subscription-details`) a dialog whose Close sends `SubscriptionDetailsUiEvent.Dismiss`, which its
 ViewModel tracks before popping the route.
 
 The account routes the Profile tab opens are dialog routes too. Account details (`src/features/account-details`, over
