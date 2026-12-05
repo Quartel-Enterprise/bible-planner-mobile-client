@@ -273,14 +273,12 @@ final class NativeRootController: PlatformViewController {
               state.pages.count >= 2, state.pages[0].main.isMain
         else { return nil }
         let page = state.pages[1]
-        guard page.main.routeName == Self.bookDetailsRouteName, page.detail == nil, page.panel == nil,
-              let record = records[ObjectIdentifier(page.main)]
+        // Found by its screen, not by its route's class name, which Swift only gets for the logs.
+        guard page.detail == nil, page.panel == nil,
+              let record = records[ObjectIdentifier(page.main)], record.screen is BesideListScreen
         else { return nil }
         return (record, width)
     }
-
-    /// The route's class name, which is all Swift sees of an entry's route.
-    private static let bookDetailsRouteName = "BookDetailsNavRoute"
 
     /// The list closes the open book before it opens another, and every book screen learns
     /// whether it is the one beside the list, so it closes with an X there and goes back anywhere else.
@@ -596,14 +594,13 @@ final class NativeRootController: PlatformViewController {
     /// The Back command: the shared stack pops its top page, as a back swipe does on iOS. Not while a sheet or dialog
     /// route is on top, which closes through its own controls or Escape (and may refuse to, as delete account does).
     private func goBack() {
+        guard lastState?.overlays.contains(where: { $0.isShown }) != true else { return }
         // The book beside the Books list is no page of its own, and still what Back closes.
         if pages.count == 1, booksPaneWidth != nil {
             BooksSidePane.shared.closeOpenBook?()
             return
         }
-        guard pages.count > 1, pages.last?.acceptsBackSwipe == true,
-              lastState?.overlays.contains(where: { $0.isShown }) != true
-        else { return }
+        guard pages.count > 1, pages.last?.acceptsBackSwipe == true else { return }
         navigation.navigateBack()
     }
     #endif

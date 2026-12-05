@@ -26,17 +26,18 @@ struct BookDetailsView: View {
         Group {
             if let success {
                 BookDetailsList(state: success, synopsis: synopsis, strings: strings, onEvent: model.send)
-                    #if os(macOS)
-                    .safeAreaInset(edge: .top, spacing: 0) {
-                        if model.isBesideList {
-                            BookPaneHeader(state: success, strings: strings, onEvent: model.send)
-                        }
-                    }
-                    #endif
             } else {
                 BookDetailsSkeleton(label: strings.text("loading"))
             }
         }
+        #if os(macOS)
+        // While the book loads too, so it can always be closed.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if model.isBesideList {
+                BookPaneHeader(isFavorite: success?.isFavorite, strings: strings, onEvent: model.send)
+            }
+        }
+        #endif
         .navigationTitle(strings.bookName)
         .inlineNavigationTitle()
         .toolbar {
@@ -51,15 +52,7 @@ struct BookDetailsView: View {
                 }
                 ToolbarItem(placement: .trailingBar) {
                     if let success {
-                        Button {
-                            model.send(BookDetailsUiEventOnToggleFavorite.shared)
-                        } label: {
-                            Image(systemName: success.isFavorite ? "heart.fill" : "heart")
-                                .foregroundStyle(success.isFavorite ? Color.accentColor : Color.primary)
-                                .contentTransition(.symbolEffect(.replace))
-                        }
-                        .accessibilityLabel(strings.text("favorite"))
-                        .accessibilityAddTraits(success.isFavorite ? [.isSelected] : [])
+                        BookFavoriteButton(isFavorite: success.isFavorite, strings: strings, onEvent: model.send)
                     }
                 }
             }
@@ -84,11 +77,30 @@ struct BookDetailsView: View {
     }
 }
 
+/// Marks the book as a favorite or not, in the toolbar and in the Mac's header beside the Books list.
+private struct BookFavoriteButton: View {
+    let isFavorite: Bool
+    let strings: BookDetailsText
+    let onEvent: (any BookDetailsUiEvent) -> Void
+
+    var body: some View {
+        Button {
+            onEvent(BookDetailsUiEventOnToggleFavorite.shared)
+        } label: {
+            Image(systemName: isFavorite ? "heart.fill" : "heart")
+                .foregroundStyle(isFavorite ? Color.accentColor : Color.primary)
+                .contentTransition(.symbolEffect(.replace))
+        }
+        .accessibilityLabel(strings.text("favorite"))
+        .accessibilityAddTraits(isFavorite ? [.isSelected] : [])
+    }
+}
+
 #if os(macOS)
 /// The book's header beside the Books list on the Mac, where the window's toolbar stays the list's: its name, the
-/// favorite button and the close button.
+/// favorite button once the book loaded, and the close button.
 private struct BookPaneHeader: View {
-    let state: BookDetailsUiStateSuccess
+    let isFavorite: Bool?
     let strings: BookDetailsText
     let onEvent: (any BookDetailsUiEvent) -> Void
 
@@ -98,14 +110,9 @@ private struct BookPaneHeader: View {
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
-            Button {
-                onEvent(BookDetailsUiEventOnToggleFavorite.shared)
-            } label: {
-                Image(systemName: state.isFavorite ? "heart.fill" : "heart")
-                    .foregroundStyle(state.isFavorite ? Color.accentColor : Color.primary)
+            if let isFavorite {
+                BookFavoriteButton(isFavorite: isFavorite, strings: strings, onEvent: onEvent)
             }
-            .accessibilityLabel(strings.text("favorite"))
-            .accessibilityAddTraits(state.isFavorite ? [.isSelected] : [])
             Button {
                 onEvent(BookDetailsUiEventOnBackClick.shared)
             } label: {

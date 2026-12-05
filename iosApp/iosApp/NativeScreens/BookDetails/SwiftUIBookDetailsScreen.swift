@@ -45,6 +45,10 @@ final class SwiftUIBookDetailsScreen: NativeScreen, BesideListScreen {
     func setBesideList(_ isBeside: Bool) {
         guard model.isBesideList != isBeside else { return }
         model.isBesideList = isBeside
+        #if os(macOS)
+        // Beside the list the window's title and toolbar stay the list's, as a study beside its reader leaves them.
+        (viewController as? NSHostingController<AnyView>)?.sceneBridgingOptions = isBeside ? [] : [.title, .toolbars]
+        #endif
     }
 
     func dispose() {

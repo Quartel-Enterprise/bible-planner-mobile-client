@@ -421,11 +421,10 @@ The SwiftUI root draws the same `AppBackStack` with the same SwiftUI screens, wi
   shared back stack, and `NativeRootController` draws it on the main page (`bookBesideList`), at the trailing side
   of a narrowed tab view (`NativeRootPageController`'s trailing pane; `BooksSidePane.paneWidth` gives the list 380
   points on an iPad, half an open Duo, and 300 beside the Mac's sidebar). The narrowed list drops to one column by
-  itself. Swift only sees a route's class name, so the root finds the book by `routeName`. The book screen is a
-  `BesideListScreen`: beside the list it closes with an X, and on the Mac it leaves the window's toolbar to the list
-  and draws its own header. One book at a time: the list pops the open book before it opens another
-  (`BooksSidePane.closeOpenBook`), and a tab switch or the Mac's Back command pops it too. A page pushed from the
-  book (the reader) covers both.
+  itself. The root finds the book by its screen, a `BesideListScreen`: beside the list it closes with an X, and on
+  the Mac it leaves the window's title and toolbar to the list (no scene bridging) and draws its own header. One
+  book at a time: the list pops the open book before it opens another (`BooksSidePane.closeOpenBook`), and a tab
+  switch or the Mac's Back command pops it too. A page pushed from the book (the reader) covers both.
 
 What the SwiftUI root doesn't do yet that the Compose root does:
 
