@@ -36,9 +36,7 @@ private const val READING_WEIGHT = 2f
 private const val STUDY_WEIGHT = 3f
 private const val PULSE_MILLIS = 900
 private const val PULSE_MIN_ALPHA = 0.4f
-private val portraitContentMaxWidth = 560.dp
 private val passagesSkeletonHeight = 140.dp
-private val dateSkeletonHeight = 64.dp
 private val notesSkeletonHeight = 120.dp
 
 @Composable
@@ -78,7 +76,7 @@ private fun NarrowSkeleton(
     ) {
         Column(
             modifier = Modifier
-                .widthIn(max = portraitContentMaxWidth)
+                .widthIn(max = narrowContentMaxWidth)
                 .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(daySectionGap),
         ) {
@@ -96,7 +94,7 @@ private fun NarrowSkeleton(
             )
             BlockSkeleton(
                 pulse = pulse,
-                height = dateSkeletonHeight,
+                height = dayRowMinHeight,
             )
             BlockSkeleton(
                 pulse = pulse,

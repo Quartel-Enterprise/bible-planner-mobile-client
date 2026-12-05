@@ -26,7 +26,6 @@
     <string name="day_study_card_generate">Generar</string>
     <string name="day_study_card_view">Ver</string>
     <string name="day_study_card_subscribe">Suscribirse</string>
-    <string name="day_study_card_unlock">Desbloquear</string>
     <string name="day_study_card_generate_hint">Generar usa 1 análisis gratis</string>
     <string name="day_study_card_generate_hint_pro">Genera una visión general de los pasajes de este día</string>
     <string name="day_study_card_view_hint">Resumen de los pasajes de este día</string>

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,7 +24,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -41,8 +39,8 @@ import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyGenera
 import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyGenerationUiModel
 import software.quare.loadable.isLoading
 import software.quare.loadable.valueOrNull
+import com.quare.bibleplanner.android.designsystem.R as DesignSystemR
 
-private val cardMinHeight = 64.dp
 private val cardButtonHeight = 40.dp
 private val cardIconSize = 40.dp
 internal val dayStudyCardSkeletonHeight = 72.dp
@@ -60,39 +58,27 @@ internal fun DayStudyCard(
     modifier: Modifier = Modifier,
 ) {
     val isLocked = card.mode == DayStudyCardMode.LOCKED && generation == null
-    Surface(
-        modifier = modifier.fillMaxWidth(),
+    DaySurfaceRow(
         shape = RoundedCornerShape(segmentedListOuterCorner),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = modifier,
     ) {
-        Row(
-            modifier = Modifier
-                .heightIn(min = cardMinHeight)
-                .padding(
-                    horizontal = 16.dp,
-                    vertical = 8.dp,
-                ),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            DayStudyCardIcon(isLocked = isLocked)
-            if (generation == null) {
-                DayStudyIdleColumn(
-                    card = card,
-                    modifier = Modifier.weight(1f),
-                )
-            } else {
-                DayStudyGeneratingColumn(
-                    generation = generation,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            DayStudyCardButton(
-                label = stringResource(if (generation == null) card.toButtonLabel() else R.string.day_study_card_view),
-                isLoading = isOpening && generation == null,
-                onClick = onClick,
+        DayStudyCardIcon(isLocked = isLocked)
+        if (generation == null) {
+            DayStudyIdleColumn(
+                card = card,
+                modifier = Modifier.weight(1f),
+            )
+        } else {
+            DayStudyGeneratingColumn(
+                generation = generation,
+                modifier = Modifier.weight(1f),
             )
         }
+        DayStudyCardButton(
+            label = stringResource(if (generation == null) card.toButtonLabel() else R.string.day_study_card_view),
+            isLoading = isOpening && generation == null,
+            onClick = onClick,
+        )
     }
 }
 
@@ -251,7 +237,7 @@ private fun DayStudyCardUiModel.toButtonLabel(): Int = when (mode) {
     DayStudyCardMode.VIEW -> R.string.day_study_card_view
 
     DayStudyCardMode.LOCKED -> if (isRewardedUnlockOffered) {
-        R.string.day_study_card_unlock
+        DesignSystemR.string.study_unlock
     } else {
         R.string.day_study_card_subscribe
     }

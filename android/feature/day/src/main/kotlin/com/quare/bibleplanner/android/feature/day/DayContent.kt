@@ -41,7 +41,7 @@ import com.quare.bibleplanner.feature.day.presentation.model.DayUiEvent
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiState
 
 // Why: rows stretched past this width are hard to scan, so the column stays centered on tablets held upright.
-private val narrowContentMaxWidth = 560.dp
+internal val narrowContentMaxWidth = 560.dp
 internal val wideReadingMaxWidth = 560.dp
 private val askAiFabClearance = 88.dp
 internal val daySectionGap = 16.dp
@@ -57,7 +57,7 @@ internal fun DayContent(
     snackbarHostState: SnackbarHostState,
     transitionScopes: TransitionScopes?,
     onEvent: (DayUiEvent) -> Unit,
-    studySection: @Composable (DayUiState.Loaded, Modifier) -> Unit,
+    studySection: @Composable (DayUiState.Loaded) -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     Scaffold(
@@ -166,7 +166,7 @@ private fun DayNarrowContent(
     state: DayUiState.Loaded,
     transitionScopes: TransitionScopes?,
     onEvent: (DayUiEvent) -> Unit,
-    studySection: @Composable (DayUiState.Loaded, Modifier) -> Unit,
+    studySection: @Composable (DayUiState.Loaded) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val day = state.day
@@ -180,7 +180,7 @@ private fun DayNarrowContent(
         ),
     ) {
         centeredItem(key = "study") {
-            studySection(state, Modifier)
+            studySection(state)
         }
         centeredItem(key = "read_status") {
             DayReadStatusButton(

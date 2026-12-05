@@ -47,7 +47,7 @@ internal fun DayStoreScreenshotContent(locale: String) {
                     snackbarHostState = remember { SnackbarHostState() },
                     transitionScopes = null,
                     onEvent = {},
-                    studySection = { _, sectionModifier ->
+                    studySection = {
                         DayStudyCard(
                             card = DayStudyCardUiModel(
                                 mode = null,
@@ -64,7 +64,6 @@ internal fun DayStoreScreenshotContent(locale: String) {
                             generation = null,
                             isOpening = false,
                             onClick = {},
-                            modifier = sectionModifier,
                         )
                     },
                 )

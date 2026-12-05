@@ -8,7 +8,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import com.quare.bibleplanner.android.designsystem.action.ActionCollector
 import com.quare.bibleplanner.android.designsystem.list.segmentedListOuterCorner
 import com.quare.bibleplanner.core.books.util.toReadingLabel
@@ -34,7 +34,7 @@ internal fun DayStudySection(
     val viewModel = koinViewModel<DayStudyViewModel>()
     val uiState by viewModel.uiState.collectAsState()
     val label = passages.toReadingLabel()
-    val resources = LocalContext.current.resources
+    val resources = LocalResources.current
     LaunchedEffect(passages, dayRoute, label) {
         viewModel.onEvent(
             DayStudyUiEvent.OnStart(

@@ -1,6 +1,7 @@
 package com.quare.bibleplanner.android.feature.day
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -22,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -33,7 +35,7 @@ import com.quare.bibleplanner.feature.day.presentation.model.DatePresentationMod
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiState
 import kotlinx.datetime.LocalDateTime
 
-private val dateRowMinHeight = 64.dp
+internal val dayRowMinHeight = 64.dp
 
 /*
  * Why: the planned date only exists in a plan with a start date and the completed one only on a read day, so the
@@ -49,16 +51,18 @@ internal fun DayDatesSection(
 ) {
     val day = state.day
     val plannedReadDate = day.plannedReadDate
-    val plannedRowCount = if (plannedReadDate == null) 0 else 1
-    // Why: the completed row keeps its place in the group while it animates out, or its corners would jump.
-    val completedRowCount = plannedRowCount + 1
+    val completedRowVisibility = remember { MutableTransitionState(day.isRead) }
+    completedRowVisibility.targetState = day.isRead
+    // Why: the completed row keeps its place in the group while it animates out, or the corners would jump.
+    val isCompletedRowShown = completedRowVisibility.currentState || completedRowVisibility.targetState
+    val completedRowIndex = if (plannedReadDate == null) 0 else 1
     Column(modifier = modifier.fillMaxWidth()) {
         plannedReadDate?.let { date ->
             DateRow(
                 title = stringResource(R.string.day_planned_read_date),
                 shape = createSegmentedListItemShape(
                     index = 0,
-                    count = plannedRowCount + if (day.isRead) 1 else 0,
+                    count = if (isCompletedRowShown) 2 else 1,
                 ),
                 modifier = Modifier.padding(top = topSpacing),
             ) {
@@ -71,15 +75,15 @@ internal fun DayDatesSection(
             }
         }
         AnimatedVisibility(
-            visible = day.isRead,
+            visibleState = completedRowVisibility,
             enter = fadeIn() + expandVertically(),
             exit = fadeOut() + shrinkVertically(),
         ) {
             DateRow(
                 title = stringResource(R.string.day_completed_date),
                 shape = createSegmentedListItemShape(
-                    index = completedRowCount - 1,
-                    count = completedRowCount,
+                    index = completedRowIndex,
+                    count = completedRowIndex + 1,
                 ),
                 modifier = Modifier.padding(top = if (plannedReadDate == null) topSpacing else segmentedListGap),
                 trailing = {
@@ -107,6 +111,33 @@ private fun DateRow(
     trailing: @Composable RowScope.() -> Unit = {},
     value: @Composable () -> Unit,
 ) {
+    DaySurfaceRow(
+        shape = shape,
+        modifier = modifier,
+    ) {
+        // Why: a date read without the title that names it means nothing, so TalkBack reads the two as one item.
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .semantics(mergeDescendants = true) {},
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            value()
+        }
+        trailing()
+    }
+}
+
+@Composable
+internal fun DaySurfaceRow(
+    shape: Shape,
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = shape,
@@ -114,24 +145,15 @@ private fun DateRow(
     ) {
         Row(
             modifier = Modifier
-                .heightIn(min = dateRowMinHeight)
+                .heightIn(min = dayRowMinHeight)
                 .padding(
                     horizontal = 16.dp,
                     vertical = 8.dp,
                 ),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                value()
-            }
-            trailing()
-        }
+            content = content,
+        )
     }
 }
 

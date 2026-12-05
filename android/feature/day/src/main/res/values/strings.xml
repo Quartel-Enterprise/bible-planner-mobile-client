@@ -26,7 +26,6 @@
     <string name="day_study_card_generate">Generate</string>
     <string name="day_study_card_view">View</string>
     <string name="day_study_card_subscribe">Subscribe</string>
-    <string name="day_study_card_unlock">Unlock</string>
     <string name="day_study_card_generate_hint">Generating uses 1 free analysis</string>
     <string name="day_study_card_generate_hint_pro">Generate an overview of this day\'s passages</string>
     <string name="day_study_card_view_hint">Overview of this day\'s passages</string>

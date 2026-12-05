@@ -104,14 +104,16 @@ private fun DayProgressIndicator(
     completedCount: Int,
     totalCount: Int,
 ) {
-    AnimatedContent(
-        targetState = completedCount,
-        transitionSpec = { countTransition(isIncreasing = targetState > initialState) },
-        label = "completed_count",
-    ) { count ->
-        DaySubtitleText(text = count.toString())
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        AnimatedContent(
+            targetState = completedCount,
+            transitionSpec = { countTransition(isIncreasing = targetState > initialState) },
+            label = "completed_count",
+        ) { count ->
+            DaySubtitleText(text = count.toString())
+        }
+        DaySubtitleText(text = "/$totalCount ${stringResource(R.string.day_passages_completed)}")
     }
-    DaySubtitleText(text = "/$totalCount ${stringResource(R.string.day_passages_completed)}")
 }
 
 private fun countTransition(isIncreasing: Boolean): ContentTransform {

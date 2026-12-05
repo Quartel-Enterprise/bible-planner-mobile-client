@@ -65,7 +65,7 @@ internal fun DayNavRoute.toNavEntry(): NavEntry<NavKey> = NavEntry(
             snackbarHostState = snackbarHostState,
             transitionScopes = transitionScopes,
             onEvent = onEvent,
-            studySection = { loaded, modifier ->
+            studySection = { loaded ->
                 DayStudySection(
                     passages = loaded.day.passages,
                     dayRoute = loaded.dayRoute,
@@ -73,7 +73,6 @@ internal fun DayNavRoute.toNavEntry(): NavEntry<NavKey> = NavEntry(
                     onOpenLoginWarning = { onEvent(DayUiEvent.OnDayStudyLoginRequired) },
                     onShowSnackBar = { message -> onEvent(DayUiEvent.OnDayStudyMessage(message)) },
                     onNavigateToStudy = { onEvent(DayUiEvent.OnDayStudyNavigate) },
-                    modifier = modifier,
                 )
             },
         )
