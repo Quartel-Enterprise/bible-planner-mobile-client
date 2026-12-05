@@ -316,6 +316,7 @@ Setting `user_id` to the Supabase user id would allow cross-referencing with Rev
 | [reader_ruler_height_changed](events/reader_ruler_height_changed.md) | P2 | Reader |
 | [reader_vertical_reading_toggled](events/reader_vertical_reading_toggled.md) | P2 | Reader |
 | [reader_note_icon_toggled](events/reader_note_icon_toggled.md) | P2 | Reader |
+| [reader_side_panel_selected](events/reader_side_panel_selected.md) | P2 | Reader |
 
 ### Listening
 

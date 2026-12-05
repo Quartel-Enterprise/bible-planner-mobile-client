@@ -454,10 +454,60 @@ internal class ChapterListeningPlayerViewModelTest {
         assertEquals(speedOptions, viewModel.uiState.value.speedOptions)
     }
 
+    @Test
+    fun `GIVEN the player inside the side panel WHEN listening stops THEN stays with no player to show`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(
+                session = listeningSession(chapter = genesisOne),
+                isEmbedded = true,
+            )
+
+            // When
+            controller.setSession(null)
+
+            // Then
+            assertTrue(commands.isEmpty())
+            assertNull(viewModel.uiState.value.player)
+        }
+
+    @Test
+    fun `GIVEN nothing playing WHEN the player inside the side panel is created THEN stays with no player to show`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(
+                session = null,
+                isEmbedded = true,
+            )
+
+            // When
+            val state = viewModel.uiState.value
+
+            // Then
+            assertTrue(commands.isEmpty())
+            assertNull(state.player)
+        }
+
+    @Test
+    fun `GIVEN the player inside the side panel WHEN dismissing it THEN does not go back`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario(
+            session = listeningSession(chapter = genesisOne),
+            isEmbedded = true,
+        )
+
+        // When
+        viewModel.onEvent(ChapterListeningPlayerUiEvent.OnDismiss)
+
+        // Then
+        assertTrue(commands.isEmpty())
+    }
+
     private fun TestScope.prepareScenario(
         session: ListeningSessionModel?,
         access: ChapterListeningAccessModel = ChapterListeningAccessModel.Open,
         isMainDispatcherPaused: Boolean = false,
+        isEmbedded: Boolean = false,
     ) {
         if (isMainDispatcherPaused) {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))
@@ -485,6 +535,7 @@ internal class ChapterListeningPlayerViewModelTest {
             factory = viewModelFactory {
                 initializer {
                     ChapterListeningPlayerViewModel(
+                        isEmbedded = isEmbedded,
                         controller = controller,
                         gate = gate,
                         playbackActions = ListeningPlaybackActions(

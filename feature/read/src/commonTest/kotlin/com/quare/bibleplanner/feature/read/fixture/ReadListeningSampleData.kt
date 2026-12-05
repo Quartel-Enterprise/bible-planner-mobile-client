@@ -3,6 +3,7 @@ package com.quare.bibleplanner.feature.read.fixture
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningSleepTimerOption
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningStatusModel
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningWordTargetModel
+import com.quare.bibleplanner.core.chapterlistening.domain.model.ReaderSidePanel
 import com.quare.bibleplanner.core.model.book.BookId
 import com.quare.bibleplanner.core.model.book.ChapterLocationModel
 import com.quare.bibleplanner.feature.read.presentation.listening.model.ListeningFinishOfferUiModel
@@ -18,6 +19,7 @@ internal fun hiddenListeningUiState(): ReadListeningUiState = ReadListeningUiSta
     todayChapters = emptyList(),
     player = null,
     finishOffer = null,
+    sidePanel = ReaderSidePanel.STUDY,
 )
 
 internal fun availableListeningUiState(
@@ -30,6 +32,7 @@ internal fun availableListeningUiState(
     todayChapters = todayChapters,
     player = player,
     finishOffer = finishOffer,
+    sidePanel = ReaderSidePanel.STUDY,
 )
 
 internal fun listeningPlayer(

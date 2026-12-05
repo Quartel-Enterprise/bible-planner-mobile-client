@@ -8,11 +8,13 @@ import com.quare.bibleplanner.core.chapterlistening.data.mapper.ChapterAudioMapp
 import com.quare.bibleplanner.core.chapterlistening.data.repository.ChapterAudioRepositoryImpl
 import com.quare.bibleplanner.core.chapterlistening.data.repository.ChapterListeningSettingsRepositoryImpl
 import com.quare.bibleplanner.core.chapterlistening.data.repository.ChapterListeningUnlockRepositoryImpl
+import com.quare.bibleplanner.core.chapterlistening.data.repository.ReaderSidePanelRepositoryImpl
 import com.quare.bibleplanner.core.chapterlistening.domain.controller.ChapterListeningController
 import com.quare.bibleplanner.core.chapterlistening.domain.controller.createChapterListeningController
 import com.quare.bibleplanner.core.chapterlistening.domain.repository.ChapterAudioRepository
 import com.quare.bibleplanner.core.chapterlistening.domain.repository.ChapterListeningSettingsRepository
 import com.quare.bibleplanner.core.chapterlistening.domain.repository.ChapterListeningUnlockRepository
+import com.quare.bibleplanner.core.chapterlistening.domain.repository.ReaderSidePanelRepository
 import com.quare.bibleplanner.core.chapterlistening.domain.usecase.GetChapterListeningAccess
 import com.quare.bibleplanner.core.chapterlistening.domain.usecase.GetListeningChapterTitle
 import com.quare.bibleplanner.core.chapterlistening.domain.usecase.GetListeningTimeUseCase
@@ -42,6 +44,7 @@ internal const val CHAPTER_AUDIO_DIRECTORY = "chapter_audio"
 val chapterListeningModule = module {
     includes(platformChapterListeningModule)
     singleOf(::ChapterListeningSettingsRepositoryImpl).bind<ChapterListeningSettingsRepository>()
+    singleOf(::ReaderSidePanelRepositoryImpl).bind<ReaderSidePanelRepository>()
     singleOf(::ChapterListeningUnlockRepositoryImpl).bind<ChapterListeningUnlockRepository>()
     // Why: its renewal lock only spends a refresh token once while there is a single instance.
     single<ChapterAudioRemoteDataSource> {

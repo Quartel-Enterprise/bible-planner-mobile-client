@@ -13,6 +13,7 @@ import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningDayMod
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningSegmentModel
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningSessionModel
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningStatusModel
+import com.quare.bibleplanner.core.chapterlistening.domain.model.ReaderSidePanel
 import com.quare.bibleplanner.core.chapterlistening.domain.usecase.GetListeningTimeUseCase
 import com.quare.bibleplanner.core.model.NavigationCommand
 import com.quare.bibleplanner.core.model.Navigator
@@ -32,6 +33,7 @@ import com.quare.bibleplanner.feature.read.domain.model.ReaderFontSize
 import com.quare.bibleplanner.feature.read.domain.model.ReaderRulerLines
 import com.quare.bibleplanner.feature.read.domain.model.ReaderSettingsModel
 import com.quare.bibleplanner.feature.read.fake.FakeChapterListeningController
+import com.quare.bibleplanner.feature.read.fake.FakeReaderSidePanelRepository
 import com.quare.bibleplanner.feature.read.fixture.listeningSession
 import com.quare.bibleplanner.feature.read.presentation.listening.mapper.ListeningPlayerUiModelMapper
 import com.quare.bibleplanner.feature.read.presentation.listening.model.ListeningEntrySource
@@ -93,6 +95,7 @@ internal class ReadListeningViewModelTest {
     private lateinit var controller: FakeChapterListeningController
     private lateinit var followRequests: ListeningFollowRequests
     private lateinit var booksRepository: FakeBooksRepository
+    private lateinit var sidePanelRepository: FakeReaderSidePanelRepository
     private lateinit var commands: MutableList<NavigationCommand>
     private lateinit var actions: MutableList<ReadListeningUiAction>
     private lateinit var trackedEvents: MutableList<Pair<String, Map<String, Any>>>
@@ -525,6 +528,343 @@ internal class ReadListeningViewModelTest {
         assertFalse(state.isAvailable)
     }
 
+    @Test
+    fun `GIVEN no side panel chosen yet WHEN observing THEN shows the study panel`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario()
+
+        // When
+        val state = viewModel.uiState.value
+
+        // Then
+        assertEquals(ReaderSidePanel.STUDY, state.sidePanel)
+    }
+
+    @Test
+    fun `GIVEN the listen panel remembered WHEN observing THEN shows the listen panel`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario(sidePanel = ReaderSidePanel.LISTEN)
+
+        // When
+        val state = viewModel.uiState.value
+
+        // Then
+        assertEquals(ReaderSidePanel.LISTEN, state.sidePanel)
+    }
+
+    @Test
+    fun `GIVEN the study panel shown WHEN the remembered choice changes THEN follows it`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario()
+
+        // When
+        sidePanelRepository.panel.value = ReaderSidePanel.LISTEN
+
+        // Then
+        assertEquals(ReaderSidePanel.LISTEN, viewModel.uiState.value.sidePanel)
+    }
+
+    @Test
+    fun `GIVEN the study panel WHEN selecting listen THEN remembers it and tracks the choice`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+
+            // When
+            viewModel.onEvent(ReadListeningUiEvent.OnSidePanelSelect(ReaderSidePanel.LISTEN))
+
+            // Then
+            assertEquals(ReaderSidePanel.LISTEN, sidePanelRepository.panel.value)
+            assertEquals(ReaderSidePanel.LISTEN, viewModel.uiState.value.sidePanel)
+            assertEquals(
+                listOf("reader_side_panel_selected" to mapOf<String, Any>("panel" to "listen")),
+                trackedEvents,
+            )
+        }
+
+    @Test
+    fun `GIVEN the listen panel WHEN selecting study THEN remembers it and tracks the choice`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(sidePanel = ReaderSidePanel.LISTEN)
+
+            // When
+            viewModel.onEvent(ReadListeningUiEvent.OnSidePanelSelect(ReaderSidePanel.STUDY))
+
+            // Then
+            assertEquals(ReaderSidePanel.STUDY, sidePanelRepository.panel.value)
+            assertEquals(ReaderSidePanel.STUDY, viewModel.uiState.value.sidePanel)
+            assertEquals(
+                listOf("reader_side_panel_selected" to mapOf<String, Any>("panel" to "study")),
+                trackedEvents,
+            )
+        }
+
+    @Test
+    fun `GIVEN a reader WHEN the screen says a panel is beside it THEN tracks nothing and keeps the choice`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+
+            // When
+            viewModel.onEvent(ReadListeningUiEvent.OnSidePanelAvailabilityChange(isAvailable = true))
+
+            // Then
+            assertTrue(trackedEvents.isEmpty())
+            assertEquals(ReaderSidePanel.STUDY, sidePanelRepository.panel.value)
+            assertTrue(commands.isEmpty())
+        }
+
+    @Test
+    fun `GIVEN no panel beside the reader WHEN tapping the mini player THEN opens the sheet and keeps the choice`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(session = listeningSession(chapter = genesisOne))
+
+            // When
+            viewModel.onEvent(ReadListeningUiEvent.OnMiniPlayerClick)
+
+            // Then
+            assertEquals(
+                listOf<NavigationCommand>(NavigationCommand.Navigate(ChapterListeningPlayerNavRoute)),
+                commands,
+            )
+            assertEquals(ReaderSidePanel.STUDY, sidePanelRepository.panel.value)
+        }
+
+    @Test
+    fun `GIVEN no panel beside the reader WHEN tapping listen on the playing chapter THEN keeps the choice`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(session = listeningSession(chapter = genesisOne))
+
+            // When
+            viewModel.onEvent(
+                ReadListeningUiEvent.OnListenClick(
+                    chapter = genesisOne,
+                    source = ListeningEntrySource.HEADER,
+                ),
+            )
+
+            // Then
+            assertEquals(
+                listOf<NavigationCommand>(NavigationCommand.Navigate(ChapterListeningPlayerNavRoute)),
+                commands,
+            )
+            assertEquals(ReaderSidePanel.STUDY, sidePanelRepository.panel.value)
+        }
+
+    @Test
+    fun `GIVEN no panel beside the reader WHEN starting to listen to a chapter THEN keeps the choice`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(today = null)
+
+            // When
+            viewModel.onEvent(
+                ReadListeningUiEvent.OnListenClick(
+                    chapter = genesisOne,
+                    source = ListeningEntrySource.BOTTOM_BAR,
+                ),
+            )
+
+            // Then
+            assertEquals(listOf(genesisOne to true), controller.startedChapters)
+            assertEquals(ReaderSidePanel.STUDY, sidePanelRepository.panel.value)
+            assertTrue(commands.isEmpty())
+        }
+
+    @Test
+    fun `GIVEN a panel beside the reader WHEN tapping the mini player THEN turns the panel to listen in place`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(
+                session = listeningSession(chapter = genesisOne),
+                isSidePanelAvailable = true,
+            )
+
+            // When
+            viewModel.onEvent(ReadListeningUiEvent.OnMiniPlayerClick)
+
+            // Then
+            assertTrue(commands.isEmpty())
+            assertEquals(ReaderSidePanel.LISTEN, sidePanelRepository.panel.value)
+            assertEquals(ReaderSidePanel.LISTEN, viewModel.uiState.value.sidePanel)
+        }
+
+    @Test
+    fun `GIVEN a panel beside the reader WHEN tapping listen on the playing chapter THEN turns the panel to listen`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(
+                session = listeningSession(chapter = genesisOne),
+                isSidePanelAvailable = true,
+            )
+
+            // When
+            viewModel.onEvent(
+                ReadListeningUiEvent.OnListenClick(
+                    chapter = genesisOne,
+                    source = ListeningEntrySource.HEADER,
+                ),
+            )
+
+            // Then
+            assertTrue(commands.isEmpty())
+            assertTrue(controller.startedChapters.isEmpty())
+            assertEquals(ReaderSidePanel.LISTEN, sidePanelRepository.panel.value)
+        }
+
+    @Test
+    fun `GIVEN a panel beside the reader WHEN starting to listen to a chapter THEN turns the panel to listen`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(
+                today = null,
+                isSidePanelAvailable = true,
+            )
+
+            // When
+            viewModel.onEvent(
+                ReadListeningUiEvent.OnListenClick(
+                    chapter = genesisOne,
+                    source = ListeningEntrySource.BOTTOM_BAR,
+                ),
+            )
+
+            // Then
+            assertEquals(listOf(genesisOne to true), controller.startedChapters)
+            assertEquals(ReaderSidePanel.LISTEN, sidePanelRepository.panel.value)
+            assertTrue(commands.isEmpty())
+        }
+
+    @Test
+    fun `GIVEN a panel beside the reader and a free unlock WHEN listening to a chapter THEN turns it to listen`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(
+                today = null,
+                access = ChapterListeningAccessModel.UnlockAvailable(
+                    rewardedRemainingToday = 0,
+                    isFreeUnlockAvailable = true,
+                    allowance = ListeningAllowanceModel(
+                        hasRewardedUnlocks = false,
+                        hasFreeUnlocks = true,
+                    ),
+                ),
+                isSidePanelAvailable = true,
+            )
+
+            // When
+            viewModel.onEvent(
+                ReadListeningUiEvent.OnListenClick(
+                    chapter = genesisOne,
+                    source = ListeningEntrySource.BOTTOM_BAR,
+                ),
+            )
+
+            // Then
+            assertEquals(listOf(genesisOne to true), controller.startedChapters)
+            assertEquals(ReaderSidePanel.LISTEN, sidePanelRepository.panel.value)
+        }
+
+    @Test
+    fun `GIVEN a panel beside the reader and login required WHEN tapping listen THEN keeps the choice`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(
+                access = ChapterListeningAccessModel.LoginRequired,
+                isSidePanelAvailable = true,
+            )
+
+            // When
+            viewModel.onEvent(
+                ReadListeningUiEvent.OnListenClick(
+                    chapter = genesisOne,
+                    source = ListeningEntrySource.BOTTOM_BAR,
+                ),
+            )
+
+            // Then
+            assertTrue(controller.startedChapters.isEmpty())
+            assertTrue(controller.startedDays.isEmpty())
+            assertEquals(ReaderSidePanel.STUDY, sidePanelRepository.panel.value)
+        }
+
+    @Test
+    fun `GIVEN a panel beside the reader and the limit reached WHEN tapping listen THEN keeps the choice`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(
+                access = ChapterListeningAccessModel.LimitReached(
+                    ListeningAllowanceModel(
+                        hasRewardedUnlocks = true,
+                        hasFreeUnlocks = true,
+                    ),
+                ),
+                isSidePanelAvailable = true,
+            )
+
+            // When
+            viewModel.onEvent(
+                ReadListeningUiEvent.OnListenClick(
+                    chapter = genesisOne,
+                    source = ListeningEntrySource.BOTTOM_BAR,
+                ),
+            )
+
+            // Then
+            assertTrue(controller.startedChapters.isEmpty())
+            assertEquals(ReaderSidePanel.STUDY, sidePanelRepository.panel.value)
+        }
+
+    @Test
+    fun `GIVEN the panel no longer beside the reader WHEN tapping the mini player THEN opens the sheet again`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(
+                session = listeningSession(chapter = genesisOne),
+                isSidePanelAvailable = true,
+            )
+            viewModel.onEvent(ReadListeningUiEvent.OnSidePanelAvailabilityChange(isAvailable = false))
+
+            // When
+            viewModel.onEvent(ReadListeningUiEvent.OnMiniPlayerClick)
+
+            // Then
+            assertEquals(
+                listOf<NavigationCommand>(NavigationCommand.Navigate(ChapterListeningPlayerNavRoute)),
+                commands,
+            )
+            assertEquals(ReaderSidePanel.STUDY, sidePanelRepository.panel.value)
+        }
+
+    @Test
+    fun `GIVEN the panel no longer beside the reader WHEN tapping listen on the playing chapter THEN opens it`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(
+                session = listeningSession(chapter = genesisOne),
+                isSidePanelAvailable = true,
+            )
+            viewModel.onEvent(ReadListeningUiEvent.OnSidePanelAvailabilityChange(isAvailable = false))
+
+            // When
+            viewModel.onEvent(
+                ReadListeningUiEvent.OnListenClick(
+                    chapter = genesisOne,
+                    source = ListeningEntrySource.HEADER,
+                ),
+            )
+
+            // Then
+            assertEquals(
+                listOf<NavigationCommand>(NavigationCommand.Navigate(ChapterListeningPlayerNavRoute)),
+                commands,
+            )
+            assertEquals(ReaderSidePanel.STUDY, sidePanelRepository.panel.value)
+        }
+
     private fun TestScope.prepareScenario(
         session: ListeningSessionModel? = null,
         isFollowRequested: Boolean = false,
@@ -533,7 +873,10 @@ internal class ReadListeningViewModelTest {
         isVerticalReadingEnabled: Boolean = false,
         isEnabled: Boolean = true,
         authenticatedUserId: String? = null,
+        sidePanel: ReaderSidePanel = ReaderSidePanel.STUDY,
+        isSidePanelAvailable: Boolean = false,
     ) {
+        sidePanelRepository = FakeReaderSidePanelRepository(initialPanel = sidePanel)
         controller = FakeChapterListeningController(session = session)
         followRequests = ListeningFollowRequests()
         if (isFollowRequested) followRequests.request(genesisOne)
@@ -598,6 +941,7 @@ internal class ReadListeningViewModelTest {
                         navigator = navigator,
                         isWholeChapterRead = { chapterNumber, _ -> chapterNumber == 2 },
                         booksRepository = booksRepository,
+                        sidePanelRepository = sidePanelRepository,
                         playerUiModelMapper = ListeningPlayerUiModelMapper(GetListeningTimeUseCase()),
                         observeIsChapterListeningEnabled = { flowOf(isEnabled) },
                         observeReaderSettings = { flowOf(settings) },
@@ -608,6 +952,9 @@ internal class ReadListeningViewModelTest {
             },
         )[ReadListeningViewModel::class]
         backgroundScope.launch { viewModel.uiAction.collect { action -> actions += action } }
+        if (isSidePanelAvailable) {
+            viewModel.onEvent(ReadListeningUiEvent.OnSidePanelAvailabilityChange(isAvailable = true))
+        }
         commands.clear()
     }
 }

@@ -1,5 +1,6 @@
 package com.quare.bibleplanner.android.feature.read.screenshots
 
+import com.quare.bibleplanner.core.chapterlistening.domain.model.ReaderSidePanel
 import com.quare.bibleplanner.core.model.book.BookId
 import com.quare.bibleplanner.core.model.book.ChapterRef
 import com.quare.bibleplanner.core.model.font.ReaderFont
@@ -170,5 +171,6 @@ internal fun sampleListeningUiState(locale: String): ReadListeningUiState {
         todayChapters = emptyList(),
         player = null,
         finishOffer = null,
+        sidePanel = ReaderSidePanel.STUDY,
     )
 }

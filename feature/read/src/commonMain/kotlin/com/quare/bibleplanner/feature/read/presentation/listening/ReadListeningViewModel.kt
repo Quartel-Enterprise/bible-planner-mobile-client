@@ -9,6 +9,8 @@ import com.quare.bibleplanner.core.chapterlistening.domain.model.ChapterListenin
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ChapterListeningSettingsModel
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningDayModel
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningSessionModel
+import com.quare.bibleplanner.core.chapterlistening.domain.model.ReaderSidePanel
+import com.quare.bibleplanner.core.chapterlistening.domain.repository.ReaderSidePanelRepository
 import com.quare.bibleplanner.core.chapterlistening.domain.usecase.GetTodayListeningDay
 import com.quare.bibleplanner.core.chapterlistening.domain.usecase.ObserveIsChapterListeningEnabled
 import com.quare.bibleplanner.core.model.Navigator
@@ -57,6 +59,7 @@ class ReadListeningViewModel internal constructor(
     private val navigator: Navigator,
     private val isWholeChapterRead: IsWholeChapterRead,
     private val booksRepository: BooksRepository,
+    private val sidePanelRepository: ReaderSidePanelRepository,
     playerUiModelMapper: ListeningPlayerUiModelMapper,
     observeIsChapterListeningEnabled: ObserveIsChapterListeningEnabled,
     observeReaderSettings: ObserveReaderSettings,
@@ -76,6 +79,7 @@ class ReadListeningViewModel internal constructor(
             initialValue = false,
         )
     private var isFollowingSession = followRequests.consume(routeChapter)
+    private var isSidePanelAvailable = false
 
     val uiAction: SharedFlow<ReadListeningUiAction>
         field = MutableSharedFlow<ReadListeningUiAction>(extraBufferCapacity = 1)
@@ -85,7 +89,8 @@ class ReadListeningViewModel internal constructor(
         todayDay,
         controller.state,
         observeFinishOffer(),
-    ) { isEnabled, day, state, finishOffer ->
+        sidePanelRepository.observe(),
+    ) { isEnabled, day, state, finishOffer, sidePanel ->
         ReadListeningUiState(
             isAvailable = isEnabled,
             speed = state.settings.speed,
@@ -97,6 +102,7 @@ class ReadListeningViewModel internal constructor(
                 )
             },
             finishOffer = finishOffer,
+            sidePanel = sidePanel,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -107,6 +113,7 @@ class ReadListeningViewModel internal constructor(
             todayChapters = emptyList(),
             player = null,
             finishOffer = null,
+            sidePanel = ReaderSidePanel.STUDY,
         ),
     )
 
@@ -148,7 +155,7 @@ class ReadListeningViewModel internal constructor(
         when (event) {
             is ReadListeningUiEvent.OnListenClick -> listen(event)
 
-            ReadListeningUiEvent.OnMiniPlayerClick -> navigator.navigate(ChapterListeningPlayerNavRoute)
+            ReadListeningUiEvent.OnMiniPlayerClick -> openPlayer()
 
             ReadListeningUiEvent.OnPlayPauseClick -> playbackActions.togglePlayPause(ListeningSurface.MINI_PLAYER)
 
@@ -169,6 +176,10 @@ class ReadListeningViewModel internal constructor(
             ReadListeningUiEvent.OnFinishOfferDismissClick -> controller.dismissFinishOffer()
 
             ReadListeningUiEvent.OnBackToVerseClick -> Unit
+
+            is ReadListeningUiEvent.OnSidePanelSelect -> showSidePanel(event.panel)
+
+            is ReadListeningUiEvent.OnSidePanelAvailabilityChange -> isSidePanelAvailable = event.isAvailable
         }
     }
 
@@ -183,14 +194,31 @@ class ReadListeningViewModel internal constructor(
             ),
         )
         if (isActive) {
-            navigator.navigate(ChapterListeningPlayerNavRoute)
+            openPlayer()
             return
         }
         gate.request(
             scope = viewModelScope,
             chapter = event.chapter,
-            onAllowed = { start(event.chapter) },
+            onAllowed = {
+                start(event.chapter)
+                // Why: beside the reader the full player has room at once; on a phone it stays a tap away.
+                if (isSidePanelAvailable) showSidePanel(ReaderSidePanel.LISTEN)
+            },
         )
+    }
+
+    // Why: with a panel beside the reader the player is that panel, so nothing is opened over the text.
+    private fun openPlayer() {
+        if (isSidePanelAvailable) {
+            showSidePanel(ReaderSidePanel.LISTEN)
+        } else {
+            navigator.navigate(ChapterListeningPlayerNavRoute)
+        }
+    }
+
+    private fun showSidePanel(panel: ReaderSidePanel) {
+        viewModelScope.launch { sidePanelRepository.set(panel) }
     }
 
     private fun start(chapter: ChapterLocationModel) {
