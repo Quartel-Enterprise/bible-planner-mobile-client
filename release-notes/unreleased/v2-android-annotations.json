@@ -1,0 +1,37 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "Annotations, Release Notes and the share options have a new look: the highlights are the only strong colors in the list, and the labels in Release Notes are calmer.",
+        "pt": "Marcações, Notas de Atualização e as opções de compartilhar estão de cara nova: os destaques são as únicas cores fortes da lista, e as etiquetas das Notas de Atualização ficaram mais calmas.",
+        "es": "Anotaciones, Notas de la Versión y las opciones para compartir tienen nueva apariencia: los resaltados son los únicos colores fuertes de la lista, y las etiquetas de las Notas de la Versión son más tranquilas."
+      }
+    },
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "On large foldables open flat like a book, Annotations now keeps the filters on one side of the hinge and the list on the other.",
+        "pt": "Em dobráveis grandes totalmente abertos como livro, Marcações agora deixa os filtros de um lado da dobra e a lista do outro.",
+        "es": "En plegables grandes totalmente abiertos como libro, Anotaciones ahora deja los filtros de un lado de la bisagra y la lista del otro."
+      }
+    },
+    {
+      "kind": "fixed",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "In Contact support, when the device has no email app, the app now tells you so instead of doing nothing.",
+        "pt": "Em Contatar suporte, quando o aparelho não tem app de e-mail, o app agora avisa em vez de não fazer nada.",
+        "es": "En Contactar soporte, cuando el dispositivo no tiene app de correo, la app ahora avisa en vez de no hacer nada."
+      }
+    }
+  ]
+}

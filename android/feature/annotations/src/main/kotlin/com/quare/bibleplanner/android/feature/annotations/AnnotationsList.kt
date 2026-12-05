@@ -1,27 +1,22 @@
 package com.quare.bibleplanner.android.feature.annotations
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.list.SegmentedListTitle
+import com.quare.bibleplanner.android.designsystem.list.createSegmentedListItemShape
+import com.quare.bibleplanner.android.designsystem.list.segmentedListGap
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationGroupUiModel
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationsUiEvent
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.OtherVersionAnnotationsUiModel
 
-private val cardCorner = 16.dp
-private val dividerInset = 70.dp
 private const val OTHER_VERSIONS_KEY = "other-versions"
 
 @Composable
@@ -50,14 +45,10 @@ internal fun AnnotationsList(
         }
         groups.forEachIndexed { groupIndex, group ->
             item(key = "header-$groupIndex-${group.label}") {
-                Text(
+                SegmentedListTitle(
                     text = group.label.text(),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(
-                        start = 4.dp,
-                        top = if (groupIndex == 0) 4.dp else 18.dp,
+                        top = if (groupIndex == 0) 4.dp else 16.dp,
                         bottom = 8.dp,
                     ),
                 )
@@ -67,39 +58,23 @@ internal fun AnnotationsList(
                 key = { _, item -> item.key },
             ) { index, item ->
                 Surface(
-                    shape = createSegmentShape(
+                    shape = createSegmentedListItemShape(
                         index = index,
-                        lastIndex = group.items.lastIndex,
+                        count = group.items.size,
                     ),
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = if (index == 0) 0.dp else segmentedListGap),
                 ) {
-                    Column {
-                        if (index > 0) {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(start = dividerInset),
-                                color = MaterialTheme.colorScheme.outlineVariant,
-                            )
-                        }
-                        AnnotationItemRow(
-                            item = item,
-                            isMenuOpen = item.key == openMenuItemKey,
-                            isWide = isWide,
-                            onEvent = onEvent,
-                        )
-                    }
+                    AnnotationItemRow(
+                        item = item,
+                        isMenuOpen = item.key == openMenuItemKey,
+                        isWide = isWide,
+                        onEvent = onEvent,
+                    )
                 }
             }
         }
     }
 }
-
-private fun createSegmentShape(
-    index: Int,
-    lastIndex: Int,
-): Shape = RoundedCornerShape(
-    topStart = if (index == 0) cardCorner else 0.dp,
-    topEnd = if (index == 0) cardCorner else 0.dp,
-    bottomStart = if (index == lastIndex) cardCorner else 0.dp,
-    bottomEnd = if (index == lastIndex) cardCorner else 0.dp,
-)

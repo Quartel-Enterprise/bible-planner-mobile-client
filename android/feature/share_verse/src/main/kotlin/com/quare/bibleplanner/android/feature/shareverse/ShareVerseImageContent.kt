@@ -298,8 +298,9 @@ private fun TypographySection(
                     selected = isSelected,
                     onClick = { onFontClick(entry) },
                     shape = RoundedCornerShape(10.dp),
+                    // Why: the Share button is the composer's one filled action, so the chosen font is tonal.
                     color = if (isSelected) {
-                        MaterialTheme.colorScheme.primaryContainer
+                        MaterialTheme.colorScheme.secondaryContainer
                     } else {
                         MaterialTheme.colorScheme.surfaceContainerHigh
                     },

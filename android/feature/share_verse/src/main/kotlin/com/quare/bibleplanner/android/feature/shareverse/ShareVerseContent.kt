@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Subject
@@ -79,14 +80,14 @@ private fun ShareOptionItem(
         ) {
             Surface(
                 modifier = Modifier.size(optionIconSize),
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.primaryContainer,
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
             ) {
                 Icon(
                     modifier = Modifier.padding(10.dp),
                     imageVector = imageVector,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    tint = MaterialTheme.colorScheme.onSurface,
                 )
             }
             Column {

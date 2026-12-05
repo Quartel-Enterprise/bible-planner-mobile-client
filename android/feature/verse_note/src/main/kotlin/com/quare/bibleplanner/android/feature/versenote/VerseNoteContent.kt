@@ -46,7 +46,7 @@ import com.quare.bibleplanner.feature.verse.addnote.presentation.model.VerseNote
 
 private const val QUOTE_MAX_LINES = 3
 private val quoteBorderWidth = 3.dp
-private val fieldShape = RoundedCornerShape(12.dp)
+private val fieldShape = RoundedCornerShape(16.dp)
 
 @Composable
 internal fun VerseNoteContent(

@@ -45,6 +45,13 @@ internal fun ContactSupportNavRoute.toNavEntry(): NavEntry<NavKey> = NavEntry(
         when (uiAction) {
             is ContactSupportUiAction.OpenLink -> if (!isOpeningEmail) {
                 isOpeningEmail = context.openEmailApp(uiAction.url)
+                /*
+                 * Why: with no email app, or a launch the system refused, the tap did nothing at all; the message
+                 * points to the address and its copy button.
+                 */
+                if (!isOpeningEmail) {
+                    snackbarHostState.showSnackbar(context.getString(R.string.contact_support_no_email_app))
+                }
             }
 
             is ContactSupportUiAction.Copy -> clipboard.setClipEntry(uiAction.text.toClipEntry())
@@ -71,7 +78,6 @@ private fun Context.openEmailApp(mailto: String): Boolean = try {
     startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse(mailto)))
     true
 } catch (_: ActivityNotFoundException) {
-    // Why: with no email app the address stays on screen with its copy button.
     false
 } catch (_: SecurityException) {
     // Why: a work profile policy or a non-exported mail activity can refuse the launch, like no email app.

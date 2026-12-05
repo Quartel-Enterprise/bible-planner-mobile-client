@@ -67,7 +67,7 @@ internal fun AnnotationItemRow(
                 top = 12.dp,
                 bottom = 12.dp,
             ),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         AnnotationTile(passage = passage)
         Column(modifier = Modifier.weight(1f)) {
@@ -81,8 +81,8 @@ internal fun AnnotationItemRow(
                         chapterNumber = passage.chapter.chapterNumber,
                         verseNumbers = passage.verseNumbers,
                     ),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 Text(
@@ -95,7 +95,7 @@ internal fun AnnotationItemRow(
             if (item.text.isNotBlank()) {
                 Text(
                     text = item.text,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyLarge,
                     fontFamily = displaySerifFontFamily,
                     maxLines = if (isWide) Int.MAX_VALUE else TEXT_MAX_LINES,
                     overflow = TextOverflow.Ellipsis,
@@ -205,7 +205,7 @@ private fun AnnotationTile(passage: AnnotatedPassage) {
         modifier = Modifier
             .size(tileSize)
             .background(
-                color = highlightColor?.toBackgroundColor() ?: MaterialTheme.colorScheme.surfaceVariant,
+                color = highlightColor?.toBackgroundColor() ?: MaterialTheme.colorScheme.surfaceContainerHigh,
                 shape = RoundedCornerShape(12.dp),
             ),
         contentAlignment = Alignment.Center,
@@ -215,11 +215,8 @@ private fun AnnotationTile(passage: AnnotatedPassage) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = when {
-                        highlightColor != null -> inkOnHighlight
-                        icon == Icons.Default.Bookmark -> MaterialTheme.colorScheme.primary
-                        else -> MaterialTheme.colorScheme.onSurfaceVariant
-                    },
+                    // Why: the highlight is the only color of a row, so a passage without one stays neutral.
+                    tint = if (highlightColor != null) inkOnHighlight else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(iconSize),
                 )
             }
