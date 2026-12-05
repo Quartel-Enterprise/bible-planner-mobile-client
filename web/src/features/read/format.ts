@@ -21,14 +21,16 @@ export function verseElementId(chapter: ReadChapterLink, verseNumber: number): s
 
 /**
  * The badge of a chapter's study card, in the words the study screens use ("3 free", "PRO", "Generated"); null for
- * another chapter than the badge's, and for a kind this app doesn't know yet.
+ * a chapter none of the badges is for, and for a kind this app doesn't know yet.
  */
 export function studyBadgeText(
-  badge: ReadStudyBadge | null | undefined,
+  badges: readonly ReadStudyBadge[],
   chapter: ReadChapterLink,
   strings: StudyMessages,
 ): string | null {
-  if (!badge || chapterKey(badge) !== chapterKey(chapter)) return null
+  const key = chapterKey(chapter)
+  const badge = badges.find((candidate) => chapterKey(candidate) === key)
+  if (!badge) return null
   return studyBadgeLabel(badge.kind, badge.freeLeft, strings)
 }
 

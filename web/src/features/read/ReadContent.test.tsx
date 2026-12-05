@@ -247,20 +247,46 @@ describe('ReadContent', () => {
       const chapters = [aChapter(), aChapter({ chapterNumber: 2 })]
       const settings = someSettings({ isVerticalReadingEnabled: true })
       const { rerender } = renderContent(
-        aState({ chapters, settings, studyBadge: { bookId: 'GEN', chapterNumber: 2, kind: 'free', freeLeft: 3 } }),
+        aState({ chapters, settings, studyBadges: [{ bookId: 'GEN', chapterNumber: 2, kind: 'free', freeLeft: 3 }] }),
       )
 
       const second = screen.getByRole('region', { name: 'Genesis 2' })
       expect(within(second).getByText('3 free')).toBeTruthy()
       expect(within(screen.getByRole('region', { name: 'Genesis 1' })).queryByText('3 free')).toBeNull()
-      rerender(aState({ chapters, settings, studyBadge: { bookId: 'GEN', chapterNumber: 2, kind: 'pro', freeLeft: 0 } }))
+      rerender(
+        aState({ chapters, settings, studyBadges: [{ bookId: 'GEN', chapterNumber: 2, kind: 'pro', freeLeft: 0 }] }),
+      )
       expect(within(second).getByText('PRO')).toBeTruthy()
       rerender(
-        aState({ chapters, settings, studyBadge: { bookId: 'GEN', chapterNumber: 2, kind: 'generated', freeLeft: 0 } }),
+        aState({
+          chapters,
+          settings,
+          studyBadges: [{ bookId: 'GEN', chapterNumber: 2, kind: 'generated', freeLeft: 0 }],
+        }),
       )
       expect(within(second).getByText('Generated')).toBeTruthy()
-      rerender(aState({ chapters, settings, studyBadge: null }))
+      rerender(aState({ chapters, settings, studyBadges: [] }))
       expect(within(second).queryByText('Generated')).toBeNull()
+    })
+
+    it('keeps a badge on every chapter of vertical reading that has one', () => {
+      const chapters = [aChapter(), aChapter({ chapterNumber: 2 }), aChapter({ chapterNumber: 3 })]
+      renderContent(
+        aState({
+          chapters,
+          settings: someSettings({ isVerticalReadingEnabled: true }),
+          studyBadges: [
+            { bookId: 'GEN', chapterNumber: 1, kind: 'generated', freeLeft: 0 },
+            { bookId: 'GEN', chapterNumber: 2, kind: 'free', freeLeft: 2 },
+          ],
+        }),
+      )
+
+      expect(within(screen.getByRole('region', { name: 'Genesis 1' })).getByText('Generated')).toBeTruthy()
+      expect(within(screen.getByRole('region', { name: 'Genesis 2' })).getByText('2 free')).toBeTruthy()
+      const third = screen.getByRole('region', { name: 'Genesis 3' })
+      expect(within(third).queryByText('Generated')).toBeNull()
+      expect(within(third).queryByText('2 free')).toBeNull()
     })
 
     it('opens the study of the chapter from the card at its end', () => {

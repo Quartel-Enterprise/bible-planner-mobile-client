@@ -77,17 +77,28 @@ describe('studyBadgeText', () => {
   const study = messages.en.study
 
   it('words the badge of the chapter it is for', () => {
-    expect(studyBadgeText({ ...chapter, kind: 'free', freeLeft: 3 }, chapter, study)).toBe('3 free')
-    expect(studyBadgeText({ ...chapter, kind: 'pro', freeLeft: 0 }, chapter, study)).toBe('PRO')
-    expect(studyBadgeText({ ...chapter, kind: 'generated', freeLeft: 0 }, chapter, study)).toBe('Generated')
+    expect(studyBadgeText([{ ...chapter, kind: 'free', freeLeft: 3 }], chapter, study)).toBe('3 free')
+    expect(studyBadgeText([{ ...chapter, kind: 'pro', freeLeft: 0 }], chapter, study)).toBe('PRO')
+    expect(studyBadgeText([{ ...chapter, kind: 'generated', freeLeft: 0 }], chapter, study)).toBe('Generated')
+  })
+
+  it('picks each chapter its own badge out of several', () => {
+    const badges = [
+      { bookId: 'GEN', chapterNumber: 1, kind: 'generated', freeLeft: 0 },
+      { ...chapter, kind: 'free', freeLeft: 2 },
+    ]
+
+    expect(studyBadgeText(badges, { bookId: 'GEN', chapterNumber: 1 }, study)).toBe('Generated')
+    expect(studyBadgeText(badges, chapter, study)).toBe('2 free')
+    expect(studyBadgeText(badges, { bookId: 'GEN', chapterNumber: 3 }, study)).toBeNull()
   })
 
   it('says nothing for another chapter, without a badge, or for a kind it does not know', () => {
     const badge = { ...chapter, kind: 'free', freeLeft: 3 }
 
-    expect(studyBadgeText(badge, { bookId: 'GEN', chapterNumber: 1 }, study)).toBeNull()
-    expect(studyBadgeText(badge, { bookId: 'EXO', chapterNumber: 2 }, study)).toBeNull()
-    expect(studyBadgeText(null, chapter, study)).toBeNull()
-    expect(studyBadgeText({ ...chapter, kind: 'later', freeLeft: 0 }, chapter, study)).toBeNull()
+    expect(studyBadgeText([badge], { bookId: 'GEN', chapterNumber: 1 }, study)).toBeNull()
+    expect(studyBadgeText([badge], { bookId: 'EXO', chapterNumber: 2 }, study)).toBeNull()
+    expect(studyBadgeText([], chapter, study)).toBeNull()
+    expect(studyBadgeText([{ ...chapter, kind: 'later', freeLeft: 0 }], chapter, study)).toBeNull()
   })
 })

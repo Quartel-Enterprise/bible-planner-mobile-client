@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "web"
+      ],
+      "text": {
+        "en": "In vertical reading, the study card at the end of each chapter now keeps its own badge, instead of only the chapter on screen having one.",
+        "pt": "Na leitura vertical, o cartão de estudo no fim de cada capítulo agora mantém o próprio selo, em vez de só o capítulo na tela ter um.",
+        "es": "En la lectura vertical, la tarjeta de estudio al final de cada capítulo ahora conserva su propia insignia, en lugar de que solo la tenga el capítulo en pantalla."
+      }
+    }
+  ]
+}

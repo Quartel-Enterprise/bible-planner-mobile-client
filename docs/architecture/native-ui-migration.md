@@ -659,8 +659,9 @@ other shows: a row over the text from the tablet up, which stays under the bread
 the phone's bottom. Both hold the read button, the reader's only filled one until the chapter is read, the study, tonal
 (a tint of the primary given over the secondary variant, since shadcn/ui's components stay as they come), the Bible
 version and the appearance. The text ends
-with the AI study card, on a tinted surface, with what the study costs beside its title (`JsReadState.studyBadge`, the
-visible chapter's: the free analyses left, Pro or generated), and the chapters before and after, each named. Vertical
+with the AI study card, on a tinted surface, with what the study costs beside its title (`JsReadState.studyBadges`:
+the free analyses left, Pro or generated, known for the chapter in view and the two on each side, so each card of
+vertical reading keeps its own), and the chapters before and after, each named. Vertical
 reading asks for the chapters before and after as the page reaches its ends and keeps the text in place when one is
 added above; each chapter then ends with its own read button, so the row and the bar leave theirs out, and the
 chapters around aren't linked.

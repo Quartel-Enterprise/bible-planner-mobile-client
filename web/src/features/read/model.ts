@@ -77,8 +77,8 @@ export interface ReadState {
   readonly isLoadingNextChapter: boolean
   readonly verseFocus: ReadVerseFocus | null | undefined
   readonly isOpeningChapterStudy: boolean
-  /** What the study of the visible chapter costs, null while the reader has nothing to say about it. */
-  readonly studyBadge: ReadStudyBadge | null | undefined
+  /** What the studies of the chapter in view and of those around it cost; a chapter with nothing known is left out. */
+  readonly studyBadges: readonly ReadStudyBadge[]
 }
 
 /**
