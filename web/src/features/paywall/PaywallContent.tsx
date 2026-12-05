@@ -1,8 +1,8 @@
 import { ArrowRight, Award, Check, CircleAlert, Loader2, Lock, RefreshCw } from 'lucide-react'
-import { useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
-import { LegalLink } from '@/components/LegalLink'
 import { FrameHeader } from '@/components/FrameHeader'
+import { LegalLink } from '@/components/LegalLink'
 import { LoadingState } from '@/components/LoadingState'
 import { ScreenBreadcrumb } from '@/components/ScreenBreadcrumb'
 import { SkeletonBlock } from '@/components/SkeletonBlock'
@@ -154,9 +154,13 @@ function ActionSection({
   /*
    * Why: the ViewModel takes the first of two quick clicks and drops the second, and turns the buttons off only a
    * moment later, so the click that says which of the two is running is the first one too: a click right after
-   * another changes nothing here.
+   * another changes nothing here. Once the busy state ends the ViewModel takes the next click whenever it comes, so the
+   * window closes then too, or a purchase that failed fast would hide what the next click started.
    */
   const lastStartAt = useRef(Number.NEGATIVE_INFINITY)
+  useEffect(() => {
+    if (!state.isPurchasing) lastStartAt.current = Number.NEGATIVE_INFINITY
+  }, [state.isPurchasing])
   const start = (isCheckout: boolean) => {
     const now = performance.now()
     if (now - lastStartAt.current < SAME_START_MS) return
@@ -236,7 +240,7 @@ function PurchaseCard({
   links: PaywallLinks | null
   onRetry?: () => void
 }) {
-  const { paywall: strings } = useMessages()
+  const { paywall: strings, error } = useMessages()
   const headingId = useId()
   return (
     <section
@@ -260,7 +264,7 @@ function PurchaseCard({
           {onRetry && (
             <Button variant="outline" onClick={onRetry}>
               <RefreshCw aria-hidden />
-              {strings.retry}
+              {error.retry}
             </Button>
           )}
         </div>

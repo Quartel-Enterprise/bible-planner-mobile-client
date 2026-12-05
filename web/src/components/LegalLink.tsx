@@ -1,5 +1,11 @@
 import { useMessages } from '@/i18n/I18nProvider'
 
+/** Where the legal texts are, as the presenters that show them (LoginPresenter, PaywallPresenter) give them. */
+export interface LegalLinks {
+  readonly termsOfServiceUrl: string
+  readonly privacyPolicyUrl: string
+}
+
 /** A link to a legal text (the terms, the privacy policy), which opens in a new tab and says so to screen readers. */
 export function LegalLink({ href, children }: { href: string; children: string }) {
   const strings = useMessages()

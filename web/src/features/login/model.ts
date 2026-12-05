@@ -3,6 +3,8 @@
  * LoginPresenter.kt), so the components take plain objects in tests and the real classes in the app.
  */
 
+import type { LegalLinks } from '@/components/LegalLink'
+
 export interface LoginState {
   /** The LoginProvider keys ("google", "apple"), in the order to show them. */
   readonly providers: readonly string[]
@@ -12,10 +14,8 @@ export interface LoginState {
   readonly error: string | null | undefined
 }
 
-export interface LoginLinks {
-  readonly termsOfServiceUrl: string
-  readonly privacyPolicyUrl: string
-}
+/** Where the legal texts are, as LoginPresenter gives them. */
+export type LoginLinks = LegalLinks
 
 /** The events the sheet sends: LoginPresenter's handle methods, or a test's fake. */
 export interface LoginEvents {

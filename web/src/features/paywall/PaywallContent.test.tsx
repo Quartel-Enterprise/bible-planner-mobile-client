@@ -137,6 +137,22 @@ describe('PaywallContent', () => {
     now.mockRestore()
   })
 
+  it('goes by the next click right after a purchase that failed fast', () => {
+    const now = vi.spyOn(performance, 'now').mockReturnValue(0)
+    const events = fakeEvents()
+    const { rerender } = render(<PaywallContent state={aState()} events={events} />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Subscribe/ }))
+    rerender(<PaywallContent state={aState({ isPurchasing: true })} events={events} />)
+    rerender(<PaywallContent state={aState()} events={events} />)
+    now.mockReturnValue(300)
+    fireEvent.click(screen.getByRole('button', { name: 'Restore your purchase.' }))
+    rerender(<PaywallContent state={aState({ isPurchasing: true })} events={events} />)
+
+    expect(screen.queryByText(/Finish the payment/)).toBeNull()
+    now.mockRestore()
+  })
+
   it('turns the actions off while a purchase runs', () => {
     render(<PaywallContent state={aState({ isPurchasing: true })} events={fakeEvents()} />)
 

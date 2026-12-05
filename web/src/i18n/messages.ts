@@ -1042,7 +1042,6 @@ export const messages: Record<Locale, Messages> = {
       finishInBrowser: 'Finish the payment in the tab that opened in your browser. Pro unlocks here on its own.',
       loadError: 'Unable to load subscription options. Please try again later.',
       loadErrorRetriable: 'Unable to load subscription options.',
-      retry: 'Try again',
       errors: {
         purchase_cancelled: () => 'Purchase was cancelled.',
         network: () => 'Network error. Please try again.',
@@ -2172,7 +2171,6 @@ export const messages: Record<Locale, Messages> = {
       finishInBrowser: 'Conclua o pagamento na aba que abriu no navegador. O Pro é liberado aqui sozinho.',
       loadError: 'Não foi possível carregar as opções de assinatura. Por favor, tente novamente mais tarde.',
       loadErrorRetriable: 'Não foi possível carregar as opções de assinatura.',
-      retry: 'Tentar novamente',
       errors: {
         purchase_cancelled: () => 'A compra foi cancelada.',
         network: () => 'Erro de rede. Por favor, tente novamente.',
@@ -3311,7 +3309,6 @@ export const messages: Record<Locale, Messages> = {
       finishInBrowser: 'Completa el pago en la pestaña que se abrió en el navegador. Pro se activa aquí automáticamente.',
       loadError: 'No se pudieron cargar las opciones de suscripción. Por favor, inténtalo de nuevo más tarde.',
       loadErrorRetriable: 'No se pudieron cargar las opciones de suscripción.',
-      retry: 'Intentar de nuevo',
       errors: {
         purchase_cancelled: () => 'La compra fue cancelada.',
         network: () => 'Error de red. Por favor, inténtalo de nuevo.',
@@ -4256,7 +4253,6 @@ export interface LoginMessages {
   termsBetween: string
   privacyPolicy: string
   termsAfter: string
-  /** Read after a link that opens in a new tab, as the web's link convention asks. */
 }
 
 /** A LoginWarningReason key, as LoginWarningPresenter gives it. */
@@ -4333,7 +4329,6 @@ export interface PaywallMessages {
   loadError: string
   /** The load error where a retry follows it, without "try again later". */
   loadErrorRetriable: string
-  retry: string
   /** Each takes the store's name, which only the restore message names. */
   errors: Record<PaywallErrorKey, (storeName: string) => string>
   ok: string
