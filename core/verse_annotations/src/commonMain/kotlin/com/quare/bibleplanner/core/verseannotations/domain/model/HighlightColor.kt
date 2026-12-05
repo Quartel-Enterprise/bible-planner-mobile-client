@@ -22,6 +22,13 @@ sealed interface HighlightColor {
         val lightness: Int,
     ) : HighlightColor {
         override val key: String = listOf(CUSTOM_PREFIX, hue, lightness).joinToString(KEY_SEPARATOR)
+
+        // Why: one saturation and a lightness range for every custom colour keep verse text legible over it.
+        companion object {
+            const val SATURATION = 0.8f
+            const val MIN_LIGHTNESS = 30
+            const val MAX_LIGHTNESS = 85
+        }
     }
 
     companion object {

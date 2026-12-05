@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -199,7 +200,8 @@ private fun SelectionSurface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         shadowElevation = shadowElevation,
     ) {
-        Column(modifier = Modifier.navigationBarsPadding()) {
+        // Why: the custom colour's code field is typed into, and the keyboard would cover it and the Apply button.
+        Column(modifier = Modifier.navigationBarsPadding().imePadding()) {
             content()
         }
     }

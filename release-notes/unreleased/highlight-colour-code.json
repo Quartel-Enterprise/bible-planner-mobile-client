@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "new",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "When mixing a custom highlight color, you can now type its hex or RGB code. The color kept is the closest one that stays readable behind the verse text.",
+        "pt": "Ao criar uma cor de marcação personalizada, agora dá para digitar o código hex ou RGB. A cor guardada é a mais próxima que continua legível atrás do texto do versículo.",
+        "es": "Al crear un color de resaltado personalizado, ahora puedes escribir su código hex o RGB. El color guardado es el más cercano que sigue siendo legible detrás del texto del versículo."
+      }
+    }
+  ]
+}

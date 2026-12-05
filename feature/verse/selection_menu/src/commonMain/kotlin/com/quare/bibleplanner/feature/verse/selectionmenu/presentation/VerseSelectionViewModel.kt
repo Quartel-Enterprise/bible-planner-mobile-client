@@ -34,6 +34,7 @@ import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.Sel
 import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.VerseSelectionUiAction
 import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.VerseSelectionUiEvent
 import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.VerseSelectionUiState
+import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.utils.CustomColorCodeEditor
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,12 +63,13 @@ class VerseSelectionViewModel internal constructor(
     private val getMaxFreeVerseNotesAmount: GetMaxFreeVerseNotesAmount,
     val platform: Platform,
     private val navigator: Navigator,
+    private val customColorCodeEditor: CustomColorCodeEditor,
     observeChapterAnnotations: ObserveChapterAnnotations,
     observeHighlightPalette: ObserveHighlightPalette,
     observeIsProUser: ObserveIsProUser,
     trackEvent: TrackEvent,
 ) : TrackedViewModel<VerseSelectionUiEvent>(trackEvent) {
-    private val defaultCustomColor = CustomColorUiModel(
+    private val defaultCustomColor = customColorCodeEditor.fromSliders(
         hue = 265,
         lightness = 62,
     )
@@ -156,10 +158,22 @@ class VerseSelectionViewModel internal constructor(
             VerseSelectionUiEvent.OnLockedColorClick -> openColorPaywall()
 
             is VerseSelectionUiEvent.OnCustomColorChange -> {
-                customColorPicker.update {
-                    CustomColorUiModel(
-                        hue = event.hue,
-                        lightness = event.lightness,
+                // Why: a slider event that lands after Cancel or Apply must not bring the picker back.
+                customColorPicker.update { picker ->
+                    picker?.let {
+                        customColorCodeEditor.fromSliders(
+                            hue = event.hue,
+                            lightness = event.lightness,
+                        )
+                    }
+                }
+            }
+
+            is VerseSelectionUiEvent.OnCustomColorCodeChange -> customColorPicker.update { picker ->
+                picker?.let {
+                    customColorCodeEditor.fromCode(
+                        code = event.code,
+                        current = it,
                     )
                 }
             }
@@ -230,7 +244,7 @@ class VerseSelectionViewModel internal constructor(
     }
 
     private fun applyCustomColor() {
-        val picker = customColorPicker.value ?: return
+        val picker = customColorPicker.value?.takeIf(CustomColorUiModel::isApplyEnabled) ?: return
         val color = HighlightColor.Custom(
             hue = picker.hue,
             lightness = picker.lightness,
@@ -240,7 +254,10 @@ class VerseSelectionViewModel internal constructor(
             addCustomHighlightColor(color)
             trackEvent(
                 name = AnalyticsEventNames.HIGHLIGHT_CUSTOM_COLOR_CREATED,
-                params = mapOf(AnalyticsParams.COLOR to color.key),
+                params = mapOf(
+                    AnalyticsParams.COLOR to color.key,
+                    AnalyticsParams.INPUT to picker.input.key,
+                ),
             )
         }
         applyColor(color)
