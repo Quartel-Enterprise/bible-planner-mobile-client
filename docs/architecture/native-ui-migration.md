@@ -498,12 +498,23 @@ entry that carries its depth, an app pop goes back in history, and the browser's
 the stack (`NavigationPresenter.navigateBack()` and `navigateForward()` return the new size, so a forward the stack
 can't follow is undone). The URL never changes, so a reload starts from the main screen.
 
-The main route shows the main screen's tabs as Blitz Split's home does (`src/app/MainNavigation.tsx`): from 768 pixels
+The app's frame shows the main screen's tabs as Blitz Split's home does (`src/app/MainNavigation.tsx`): from 768 pixels
 wide an icon rail on the left, which widens into a sidebar with the app's name from 1024, and on a phone a bottom
 navigation (the snackbar stands on it through `--bottom-bar-height` and centers beside the rail through `--rail-width`,
-which `useElementSizeVariable` sets), with the selected tab beside them, from the tablet up in a panel on the sidebar
-surface. The navigation names the tab on the desktop and on the phone, so only the tablet, whose rail draws the icons
-alone, shows the tab's title over it; the others keep the heading for screen readers. The Plans tab
+which `useElementSizeVariable` sets), with the screen that shows beside them, from the tablet up in a panel on the
+sidebar surface. `AppFrame` draws it once, around `NavigationHost`, and keeps the tabs (`MainPresenter`) and the
+selected one (`MainTabsContext`, which the main screen reads), so the frame stays in place while a screen of the reading
+flow opens inside it: the main screen and a day are framed, with the tab they came from still marked (picking it, or
+another tab, pops the back stack to the main screen first; a screen the browser's Forward brings back takes its tab with
+it, `tabOwning`). The other screens still fill the page: the navigations hide and the elements around the screens stay,
+so no screen is mounted again. A framed screen says where it is with a breadcrumb instead of a back button
+(`ScreenBreadcrumb` in a `FrameHeader`): each screen names itself by its entry's id (`useScreenLabel`), and the one on
+top lists the named entries under it on the back stack (`useScreenParents`), each a way back to it; a phone keeps the
+last two names. A screen leaves its own back event with its name, and going back one screen, from the breadcrumb or from
+a tab, sends it (`goBackTo`), so the ViewModel hears it as it did from the back button. The navigation names the tab on
+the desktop and on the phone, so only the tablet, whose rail draws the icons alone, shows the tab's title over it; the
+others keep the heading for screen readers.
+The Plans tab
 (`src/features/reading-plan`, over `ReadingPlanPresenter`) and the Books tab (`src/features/books`, over
 `BooksPresenter`) and the Profile tab (`src/features/profile`, over `ProfilePresenter`) switch with plain state, which
 unmounts the hidden tab (so its presenter is disposed). A day of the plan opens the Day screen (`src/features/day`, over `DayPresenter`), and a book its
@@ -512,7 +523,11 @@ hands it to the main screen right below it (`ScreenControls.panel`) instead of d
 so the main screen stays the one that shows and draws the book inside its frame, beside the books on the desktop (1024+)
 and in the tab's place on a tablet or a phone. Picking another book beside the open one pops it first, so the back
 stack holds one book, and `usePanelPlace` keeps the page's scroll position and the keyboard focus across the two
-layouts. The Day screen follows the SwiftUI one: its notes field
+layouts. The Day screen is drawn as the v2 design: its title under its week, with asking the AI and marking the day
+as outlined buttons, and cards for the passages (a checkbox and a Read button each), the daily study, whose button is
+the screen's only filled one, the planned and completed dates, and the notes. The desktop reads the passages and the
+notes in a wide column with the study and the dates beside them; a tablet and a phone lead with the study in one
+column, and the cards are placed in each layout's order rather than reordered with CSS. Its notes field
 keeps what the user types and skips the state's echoes of it (`useEchoedText`), the completed date is one form with the
 browser's date and time inputs that sends the ViewModel's two steps together, and the daily study, the chat and the
 reader open through the back stack. The Profile tab follows the SwiftUI one: every row sends its `UiEvent`, so the

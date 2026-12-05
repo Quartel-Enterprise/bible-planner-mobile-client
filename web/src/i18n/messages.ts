@@ -104,7 +104,6 @@ export type BookSortKey = 'alphabetical_ascending' | 'alphabetical_descending'
 export interface DayMessages {
   dayTitle: (day: number) => string
   weekTitle: (week: number) => string
-  back: string
   askAi: string
   markDayRead: string
   markDayUnread: string
@@ -115,13 +114,16 @@ export interface DayMessages {
   statusUnread: string
   markPassageRead: (passage: string) => string
   markPassageUnread: (passage: string) => string
-  openChapterHint: string
+  readPassage: string
+  readPassageLabel: (passage: string) => string
   studyTitle: string
   studySubtitle: string
+  studyView: string
   plannedReadDate: string
   completedDate: string
   noDateSet: string
   editCompletedDate: string
+  edit: string
   selectTime: string
   notes: string
   notesPlaceholder: string
@@ -442,6 +444,8 @@ export interface Messages {
   loading: string
   /** The web's: the accessible name of the main tabs' navigation rail and bottom bar. */
   mainNavigation: string
+  /** The web's: the accessible name of the breadcrumb of a screen inside the app's frame. */
+  breadcrumb: string
   tabs: {
     plans: string
     books: string
@@ -520,6 +524,7 @@ export const messages: Record<Locale, Messages> = {
     appName: 'Bible Planner',
     loading: 'Loading',
     mainNavigation: 'Main navigation',
+    breadcrumb: 'You are here',
     tabs: { plans: 'Plans', books: 'Books', profile: 'Profile' },
     error: { message: 'Something went wrong. Please try again.', retry: 'Try again' },
     readingPlan: {
@@ -647,7 +652,6 @@ export const messages: Record<Locale, Messages> = {
     day: {
       dayTitle: (day) => `Day ${String(day)}`,
       weekTitle: (week) => `Week ${String(week)}`,
-      back: 'Back',
       askAi: 'Ask the AI',
       markDayRead: 'Mark as Read',
       markDayUnread: 'Mark as Unread',
@@ -659,13 +663,16 @@ export const messages: Record<Locale, Messages> = {
       statusUnread: 'Unread',
       markPassageRead: (passage) => `Mark ${passage} as read`,
       markPassageUnread: (passage) => `Mark ${passage} as unread`,
-      openChapterHint: 'Opens the chapter',
+      readPassage: 'Read',
+      readPassageLabel: (passage) => `Read ${passage}`,
       studyTitle: 'Daily study',
       studySubtitle: "Overview of this day's passages",
+      studyView: 'View',
       plannedReadDate: 'Planned Read Date',
       completedDate: 'Completed Date',
       noDateSet: 'No date set',
       editCompletedDate: 'Edit Completed Date',
+      edit: 'Edit',
       selectTime: 'Select Time',
       notes: 'Notes',
       notesPlaceholder: "Write your personal notes about the day's passages…",
@@ -1631,6 +1638,7 @@ export const messages: Record<Locale, Messages> = {
     appName: 'Planner Bíblico',
     loading: 'Carregando',
     mainNavigation: 'Navegação principal',
+    breadcrumb: 'Você está em',
     tabs: { plans: 'Planos', books: 'Livros', profile: 'Perfil' },
     error: { message: 'Algo deu errado. Por favor, tente novamente.', retry: 'Tentar novamente' },
     readingPlan: {
@@ -1758,7 +1766,6 @@ export const messages: Record<Locale, Messages> = {
     day: {
       dayTitle: (day) => `Dia ${String(day)}`,
       weekTitle: (week) => `Semana ${String(week)}`,
-      back: 'Voltar',
       askAi: 'Pergunte à IA',
       markDayRead: 'Marcar como lido',
       markDayUnread: 'Marcar como não lido',
@@ -1770,13 +1777,16 @@ export const messages: Record<Locale, Messages> = {
       statusUnread: 'Não lido',
       markPassageRead: (passage) => `Marcar ${passage} como lido`,
       markPassageUnread: (passage) => `Marcar ${passage} como não lido`,
-      openChapterHint: 'Abre o capítulo',
+      readPassage: 'Ler',
+      readPassageLabel: (passage) => `Ler ${passage}`,
       studyTitle: 'Estudo do dia',
       studySubtitle: 'Visão geral das passagens deste dia',
+      studyView: 'Ver',
       plannedReadDate: 'Data de leitura programada',
       completedDate: 'Data de conclusão',
       noDateSet: 'Nenhuma data definida',
       editCompletedDate: 'Editar data de conclusão',
+      edit: 'Editar',
       selectTime: 'Selecionar hora',
       notes: 'Notas',
       notesPlaceholder: 'Escreva suas notas pessoais sobre as passagens do dia…',
@@ -2752,6 +2762,7 @@ export const messages: Record<Locale, Messages> = {
     appName: 'Planner Bíblico',
     loading: 'Cargando',
     mainNavigation: 'Navegación principal',
+    breadcrumb: 'Estás en',
     tabs: { plans: 'Planes', books: 'Libros', profile: 'Perfil' },
     error: { message: 'Algo salió mal. Por favor, inténtalo de nuevo.', retry: 'Intentar de nuevo' },
     readingPlan: {
@@ -2879,7 +2890,6 @@ export const messages: Record<Locale, Messages> = {
     day: {
       dayTitle: (day) => `Día ${String(day)}`,
       weekTitle: (week) => `Semana ${String(week)}`,
-      back: 'Volver',
       askAi: 'Pregúntale a la IA',
       markDayRead: 'Marcar como leído',
       markDayUnread: 'Marcar como no leído',
@@ -2891,13 +2901,16 @@ export const messages: Record<Locale, Messages> = {
       statusUnread: 'No leído',
       markPassageRead: (passage) => `Marcar ${passage} como leído`,
       markPassageUnread: (passage) => `Marcar ${passage} como no leído`,
-      openChapterHint: 'Abre el capítulo',
+      readPassage: 'Leer',
+      readPassageLabel: (passage) => `Leer ${passage}`,
       studyTitle: 'Estudio del día',
       studySubtitle: 'Resumen de los pasajes de este día',
+      studyView: 'Ver',
       plannedReadDate: 'Fecha de lectura programada',
       completedDate: 'Fecha de finalización',
       noDateSet: 'No hay fecha establecida',
       editCompletedDate: 'Editar fecha de finalización',
+      edit: 'Editar',
       selectTime: 'Seleccionar hora',
       notes: 'Notas',
       notesPlaceholder: 'Escribe tus notas personales sobre los pasajes del día…',

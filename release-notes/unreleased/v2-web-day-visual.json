@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "web"
+      ],
+      "text": {
+        "en": "A day of the plan has a new look and opens inside the app, with the tabs still in view: its passages, daily study, dates and notes come in cleaner cards, and a trail at the top shows where you are.",
+        "pt": "O dia do plano ficou de cara nova e abre dentro do app, com as abas sempre à vista: as passagens, o estudo do dia, as datas e as notas vêm em cartões mais limpos, e uma trilha no topo mostra onde você está.",
+        "es": "El día del plan tiene una nueva apariencia y se abre dentro de la app, con las pestañas siempre a la vista: los pasajes, el estudio del día, las fechas y las notas vienen en tarjetas más limpias, y una ruta arriba muestra dónde estás."
+      }
+    }
+  ]
+}

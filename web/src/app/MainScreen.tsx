@@ -1,8 +1,7 @@
-import { MainPresenter, type JsMainTab, type JsRoute } from 'bibleplanner-shared'
-import { useMemo, useRef, useState, type ReactNode } from 'react'
+import type { JsRoute } from 'bibleplanner-shared'
+import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 
-import { usePresenter, useWatch } from '@/bridge/usePresenter'
-import { MainNavigation, type TabKey } from '@/app/MainNavigation'
+import { useMainTabs, type TabKey } from '@/app/mainTabs'
 import { usePanelPlace } from '@/app/usePanelPlace'
 import { BOOK_TITLE_ID } from '@/features/book-details/model'
 import { BooksScreen } from '@/features/books/BooksScreen'
@@ -13,22 +12,19 @@ import { useMessages } from '@/i18n/I18nProvider'
 import { useHeaderHeightVariable } from '@/lib/useHeaderHeightVariable'
 import { cn } from '@/lib/utils'
 import type { ScreenPanel } from '@/navigation/NavigationHost'
+import { useScreenLabel } from '@/navigation/screenPath'
 import { useIsTopScreen } from '@/navigation/screenVisibility'
 
 /*
- * Why: the main screen's tabs come from its shared ViewModel, and switch with plain state. The hidden tab's screen
- * unmounts and disposes its presenter, so a search or filter resets on the way back; the other UIs keep a tab's
- * ViewModel. The main screen itself stays mounted under the screens the back stack pushes over it, so a day opened from
- * the Plans tab, or a sheet opened from the Profile tab, returns to it as it was.
+ * Why: the app's frame draws the main tabs and keeps the selected one, which switches with plain state. The hidden
+ * tab's screen unmounts and disposes its presenter, so a search or filter resets on the way back; the other UIs keep a
+ * tab's ViewModel. The main screen itself stays mounted under the screens the back stack pushes over it, so a day opened
+ * from the Plans tab, or a sheet opened from the Profile tab, returns to it as it was.
  */
 const screens: Record<TabKey, () => ReactNode> = {
   plans: ReadingPlanScreen,
   books: BooksScreen,
   profile: ProfileScreen,
-}
-
-function isScreenKey(key: string): key is TabKey {
-  return key in screens
 }
 
 interface Props {
@@ -39,32 +35,29 @@ interface Props {
 }
 
 /**
- * The main route: the main tabs in a sidebar, a rail or a bottom bar, and the selected tab beside them. A book opens
- * inside the frame: beside the books on the desktop, in the tab's place on a tablet or a phone.
+ * The main route: the selected tab, inside the app's frame. A book opens inside the frame too: beside the books on the
+ * desktop, in the tab's place on a tablet or a phone.
  */
 export function MainScreen({ panel: stackPanel, onPanelClose }: Props) {
   const strings = useMessages()
-  const presenter = usePresenter(() => new MainPresenter())
-  const tabs = useWatch(presenter, (p, onChange: (tabs: JsMainTab[]) => void) => p.observeTabs(onChange))
   const headerRef = useHeaderHeightVariable()
-  const [currentKey, setCurrentKey] = useState<TabKey>('plans')
-  /*
-   * Why: a book the stack brings back on its own (the browser's Forward after a tab switch closed it) belongs to the
-   * Books tab, so the tab follows it instead of leaving an entry on the stack that nothing shows.
-   */
-  const stackPanelId = stackPanel?.route.id
-  const [seenPanelId, setSeenPanelId] = useState(stackPanelId)
-  if (stackPanelId !== seenPanelId) {
-    setSeenPanelId(stackPanelId)
-    if (stackPanelId !== undefined && currentKey !== 'books') setCurrentKey('books')
-  }
+  const { currentKey, onBeforeTabSelect } = useMainTabs()
   const Screen = screens[currentKey]
   const title = strings.tabs[currentKey]
+  // Why: the screens pushed over a tab name it as where they came from.
+  useScreenLabel(title)
   const panelRef = useRef<HTMLElement>(null)
   const isShown = useIsTopScreen()
-  // Why: a book belongs to the Books tab, so it leaves the frame with the tab, before the back stack has popped it.
+  /*
+   * Why: a book belongs to the Books tab, so it leaves the frame with the tab, before the back stack has popped it.
+   * One the stack brings back on its own (the browser's Forward after a tab switch closed it) takes the tab with it,
+   * which the frame sees to.
+   */
   const panel = currentKey === 'books' ? stackPanel : null
   const place = usePanelPlace(panel?.route.id, panelRef, isShown)
+  // Why: the open book belongs to the tab being left, so the frame, which pops it, leaves no place to come back to.
+  const { forgetTabPlace } = place
+  useEffect(() => onBeforeTabSelect(forgetTabPlace), [onBeforeTabSelect, forgetTabPlace])
   const openBookId = panel?.route.bookDetails?.bookId
   const openBook = useMemo<OpenBook | null>(
     () => (openBookId === undefined ? null : { bookId: openBookId, close: onPanelClose }),
@@ -72,40 +65,23 @@ export function MainScreen({ panel: stackPanel, onPanelClose }: Props) {
   )
 
   return (
-    <MainNavigation
-      // Why: a tab the shared ViewModel lists but the web doesn't draw yet would be an item that opens nothing.
-      tabs={tabs?.flatMap(({ key, profileName }) => (isScreenKey(key) ? [{ key, profileName }] : [])) ?? []}
-      currentKey={currentKey}
-      onTabSelect={(key) => {
-        // Why: the open book belongs to the tab being left, and the new tab starts from its top.
-        if (stackPanel) {
-          place.forgetTabPlace()
-          onPanelClose()
-        }
-        setCurrentKey(key)
-        window.scrollTo({ top: 0 })
-      }}
-      header={
-        /*
-         * Why: the sidebar names the tab on the desktop and the bottom navigation on the phone, so only the tablet,
-         * whose rail draws the icons alone, shows the title. The others keep it as the page's heading for screen
-         * readers, outside the bar, so the hidden bar measures 0 for what sticks under it. An open book is the page's
-         * heading instead, with a bar of its own where it takes the tab's place.
-         */
-        <>
-          {!panel && <h1 className="sr-only md:max-lg:hidden">{title}</h1>}
-          <header
-            ref={headerRef}
-            className={cn(
-              'sticky top-0 z-10 hidden h-14 items-center border-b bg-background/90 px-6 backdrop-blur',
-              !panel && 'md:max-lg:flex',
-            )}
-          >
-            <h1 className="text-lg font-semibold">{title}</h1>
-          </header>
-        </>
-      }
-    >
+    <>
+      {/*
+       * Why: the sidebar names the tab on the desktop and the bottom navigation on the phone, so only the tablet, whose
+       * rail draws the icons alone, shows the title. The others keep it as the page's heading for screen readers,
+       * outside the bar, so the hidden bar measures 0 for what sticks under it. An open book is the page's heading
+       * instead, with a bar of its own where it takes the tab's place.
+       */}
+      {!panel && <h1 className="sr-only md:max-lg:hidden">{title}</h1>}
+      <header
+        ref={headerRef}
+        className={cn(
+          'sticky top-0 z-10 hidden h-14 items-center border-b bg-background/90 px-6 backdrop-blur',
+          !panel && 'md:max-lg:flex',
+        )}
+      >
+        <h1 className="text-lg font-semibold">{title}</h1>
+      </header>
       <main className="mx-auto w-full max-w-6xl p-4 md:p-6 lg:px-8">
         <OpenBookContext value={openBook}>
           {/* Why: the tab keeps its place in the tree with and without a panel, so opening a book never remounts it. */}
@@ -133,6 +109,6 @@ export function MainScreen({ panel: stackPanel, onPanelClose }: Props) {
           </div>
         </OpenBookContext>
       </main>
-    </MainNavigation>
+    </>
   )
 }

@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { I18nProvider } from '@/i18n/I18nProvider'
+import { ScreenIdContext, ScreenLabels, ScreenLabelsContext, ScreenPathContext } from '@/navigation/screenPath'
 import { ScreenVisibilityContext } from '@/navigation/screenVisibility'
 import { DayContent } from './DayContent'
 import type { DayLoaded } from './model'
@@ -15,37 +16,136 @@ function renderContent(state: DayLoaded | null, events = fakeEvents()) {
   return { events, ...view, rerender }
 }
 
+/** The day over the Plans tab on the back stack, as the app draws it. */
+function renderOverPlans(state: DayLoaded | null) {
+  const events = fakeEvents()
+  const labels = new ScreenLabels()
+  labels.set('main', 'Plans')
+  const popTo = vi.fn<(id: string) => void>()
+  render(
+    <ScreenLabelsContext value={labels}>
+      <ScreenPathContext value={{ ids: ['main', 'day'], labels, popTo }}>
+        <ScreenIdContext value="day">
+          <DayContent state={state} bookNames={bookNames} events={events} />
+        </ScreenIdContext>
+      </ScreenPathContext>
+    </ScreenLabelsContext>,
+  )
+  return { events, labels, popTo }
+}
+
+function breadcrumb(): HTMLElement {
+  return screen.getByRole('navigation', { name: 'You are here' })
+}
+
+/** The titles of the day's cards, in the order the page reads them. */
+function cardOrder(): (string | null)[] {
+  return ['Daily study', 'Passages', 'Planned Read Date', 'Notes'].sort(
+    (first, second) =>
+      screen.getByText(first).compareDocumentPosition(screen.getByText(second)) & Node.DOCUMENT_POSITION_FOLLOWING
+        ? -1
+        : 1,
+  )
+}
+
 function notesField(): HTMLTextAreaElement {
   return screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Notes' })
 }
 
 describe('DayContent', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
   describe('loading', () => {
     it('shows a loading status with a way back before the day loads', () => {
-      const { events } = renderContent(null)
+      const { popTo } = renderOverPlans(null)
 
       expect(screen.getByRole('status').textContent).toBe('Loading')
       expect(screen.queryByRole('button', { name: 'Ask the AI' })).toBeNull()
-      fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-      expect(events.handleBackClick).toHaveBeenCalledOnce()
+      fireEvent.click(within(breadcrumb()).getByRole('button', { name: 'Plans' }))
+      expect(popTo).toHaveBeenCalledWith('main')
     })
   })
 
   describe('header', () => {
-    it('titles the day by its number in the plan', () => {
+    it('titles the day by its number in the plan, under its week', () => {
       renderContent(aDay())
 
       expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Day 12')
+      expect(screen.getAllByText('Week 2')).toHaveLength(2)
     })
 
-    it('goes back and asks the AI through the ViewModel', () => {
+    it('says where the day is: the tab it came from, its week and itself', () => {
+      renderOverPlans(aDay())
+
+      const items = within(breadcrumb())
+        .getAllByRole('listitem')
+        .map((item) => item.textContent)
+      expect(items).toEqual(['Plans', 'Week 2', 'Day 12'])
+      expect(within(breadcrumb()).getByText('Day 12').getAttribute('aria-current')).toBe('page')
+    })
+
+    it('names itself for the screens above, and leaves the app its back event to go back through the ViewModel', () => {
+      const { events, labels, popTo } = renderOverPlans(aDay())
+
+      fireEvent.click(within(breadcrumb()).getByRole('button', { name: 'Plans' }))
+      labels.back('day')?.()
+
+      expect(popTo).toHaveBeenCalledWith('main')
+      expect(events.handleBackClick).toHaveBeenCalledOnce()
+      expect(labels.snapshot().get('day')).toBe('Day 12')
+    })
+
+    it('asks the AI through the ViewModel', () => {
       const { events } = renderContent(aDay())
 
-      fireEvent.click(screen.getByRole('button', { name: 'Back' }))
       fireEvent.click(screen.getByRole('button', { name: 'Ask the AI' }))
 
-      expect(events.handleBackClick).toHaveBeenCalledOnce()
       expect(events.handleAskAiClick).toHaveBeenCalledOnce()
+    })
+  })
+
+  describe('layout', () => {
+    it('leads with the study in one column on a tablet and a phone', () => {
+      renderContent(aDay())
+
+      expect(cardOrder()).toEqual(['Daily study', 'Passages', 'Planned Read Date', 'Notes'])
+    })
+
+    it('keeps what was typed in the notes when the window crosses from one layout to the other', () => {
+      let isDesktop = false
+      const listeners = new Set<() => void>()
+      vi.stubGlobal('matchMedia', () => ({
+        get matches() {
+          return isDesktop
+        },
+        addEventListener: (_: string, listener: () => void) => listeners.add(listener),
+        removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
+      }))
+      const { rerender } = renderContent(aDay())
+      fireEvent.change(notesField(), { target: { value: 'a' } })
+      fireEvent.change(notesField(), { target: { value: 'ab' } })
+
+      act(() => {
+        isDesktop = true
+        for (const listener of listeners) listener()
+      })
+      rerender(aDay({ notes: 'a' }))
+
+      expect(cardOrder()[0]).toBe('Passages')
+      expect(notesField().value).toBe('ab')
+    })
+
+    it('reads the passages and the notes before the study and the dates on the desktop', () => {
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: query === '(min-width: 1024px)',
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }))
+      renderContent(aDay())
+
+      expect(cardOrder()).toEqual(['Passages', 'Notes', 'Daily study', 'Planned Read Date'])
     })
   })
 
@@ -53,9 +153,8 @@ describe('DayContent', () => {
     it('shows the week, the passages read and the planned date', () => {
       renderContent(aDay())
 
-      expect(screen.getByText('Week 2')).toBeTruthy()
+      expect(screen.getAllByText('Week 2')).not.toHaveLength(0)
       expect(screen.getByText('1 of 3 passages read')).toBeTruthy()
-      expect(screen.getByRole('progressbar', { name: '1 of 3 passages read' })).toBeTruthy()
       expect(screen.getByText('Planned Read Date')).toBeTruthy()
       expect(screen.getByText('Jan 5, 2026')).toBeTruthy()
     })
@@ -95,17 +194,21 @@ describe('DayContent', () => {
       expect(events.handlePassageReadToggle).toHaveBeenCalledWith(2)
     })
 
-    it('opens a passage by its row index, telling its read state and what it does', () => {
+    it('opens a passage in the reader by its row index, from a button that names it', () => {
       const { events } = renderContent(aDay())
-      const open = screen.getByRole('button', { name: /^Genesis 2/ })
+      const open = screen.getByRole('button', { name: 'Read Genesis 2' })
 
       fireEvent.click(open)
 
       expect(events.handlePassageClick).toHaveBeenCalledWith(1)
-      expect(open.textContent).toContain('Unread')
-      expect(document.getElementById(open.getAttribute('aria-describedby') ?? '')?.textContent).toBe(
-        'Opens the chapter',
-      )
+      expect(open.textContent).toBe('Read')
+    })
+
+    it('tells each passage\'s read state to screen readers', () => {
+      renderContent(aDay())
+
+      const rows = screen.getAllByRole('listitem').filter((item) => item.textContent.includes('Genesis'))
+      expect(rows.map((row) => row.textContent)).toEqual(['Genesis 1, ReadRead', 'Genesis 2Verses 1–17, UnreadRead'])
     })
 
     it('marks an unread day read, and a read day unread', () => {
@@ -122,23 +225,27 @@ describe('DayContent', () => {
   it('opens the daily study', () => {
     const { events } = renderContent(aDay())
 
-    fireEvent.click(screen.getByRole('button', { name: /Daily study/ }))
+    const open = screen.getByRole('button', { name: 'View' })
+    fireEvent.click(open)
 
     expect(events.handleDayStudyClick).toHaveBeenCalledOnce()
+    expect(document.getElementById(open.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Daily study')
   })
 
   describe('completed date', () => {
     it('shows only once the day is read', () => {
       renderContent(aDay())
 
-      expect(screen.queryByRole('heading', { name: 'Completed Date' })).toBeNull()
+      expect(screen.queryByText('Completed Date')).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Edit Completed Date' })).toBeNull()
     })
 
     it('shows the completed date and time, and opens the editor', () => {
       const { events } = renderContent(aDay({ isRead: true, readDate: '2026-01-05T07:05' }))
 
-      expect(screen.getByRole('heading', { name: 'Completed Date' })).toBeTruthy()
-      fireEvent.click(screen.getByRole('button', { name: /Jan 5, 2026, 7:05/ }))
+      expect(screen.getByText('Completed Date')).toBeTruthy()
+      expect(screen.getByText(/Jan 5, 2026, 7:05/)).toBeTruthy()
+      fireEvent.click(screen.getByRole('button', { name: 'Edit Completed Date' }))
 
       expect(events.handleEditDateClick).toHaveBeenCalledOnce()
     })

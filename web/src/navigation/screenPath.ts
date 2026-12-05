@@ -1,0 +1,160 @@
+import { createContext, use, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react'
+
+import type { Navigation } from './model'
+
+/*
+ * Why: a screen inside the app's frame says where it is with a breadcrumb ("Plans / Day 87 / Judges 4") instead of a
+ * back button, and its parents are the screens under it on the shared back stack. Only a screen knows its own name (a
+ * day's number comes from its ViewModel), so each one that can be a parent names itself here, by its entry's id, and
+ * the screen on top reads the names of the entries below it. A screen also leaves its own back event here: going back
+ * one screen, from a breadcrumb or from a tab, then goes through its ViewModel, as its back button did, instead of
+ * popping the stack under it.
+ */
+export class ScreenLabels {
+  private labels: ReadonlyMap<string, string> = new Map()
+  private readonly backs = new Map<string, () => void>()
+  private readonly listeners = new Set<() => void>()
+
+  readonly subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener)
+    return () => {
+      this.listeners.delete(listener)
+    }
+  }
+
+  readonly snapshot = (): ReadonlyMap<string, string> => this.labels
+
+  /** Names the entry, or forgets its name when label is null. */
+  set(id: string, label: string | null) {
+    if ((this.labels.get(id) ?? null) === label) return
+    const next = new Map(this.labels)
+    if (label === null) next.delete(id)
+    else next.set(id, label)
+    this.labels = next
+    for (const listener of this.listeners) listener()
+  }
+
+  /** Keeps the entry's own back event, or forgets it when back is null. */
+  setBack(id: string, back: (() => void) | null) {
+    if (back === null) this.backs.delete(id)
+    else this.backs.set(id, back)
+  }
+
+  /** The entry's own back event, if its screen left one. */
+  back(id: string): (() => void) | undefined {
+    return this.backs.get(id)
+  }
+}
+
+/** What the app gives its screens to draw their breadcrumbs: the back stack's entries, their names and a way back. */
+export interface ScreenPath {
+  /** The ids of the back stack's entries, bottom first. */
+  readonly ids: readonly string[]
+  readonly labels: ScreenLabels
+  /** Goes back until the entry is on top. */
+  readonly popTo: (id: string) => void
+}
+
+/** Null outside the app (tests, a lone screen), where a screen has no parents. */
+export const ScreenPathContext = createContext<ScreenPath | null>(null)
+
+/*
+ * Why: the app's ScreenLabels, the same object for the app's lifetime. A screen that only names itself reads it here
+ * rather than from ScreenPathContext, which changes with every push and pop, so the screens NavigationHost keeps
+ * mounted below (the main screen's whole plan) don't re-render on each change of the stack. Null outside the app.
+ */
+export const ScreenLabelsContext = createContext<ScreenLabels | null>(null)
+
+/** The id of the back stack entry a screen is drawn for; null outside a NavigationHost. */
+export const ScreenIdContext = createContext<string | null>(null)
+
+/**
+ * Names this screen for the breadcrumbs of the screens pushed over it; null while it has no name yet. onBack is the
+ * screen's own back event, sent when the app goes back from it to the entry right under it.
+ */
+export function useScreenLabel(label: string | null, onBack?: () => void) {
+  const labels = use(ScreenLabelsContext)
+  const id = use(ScreenIdContext)
+  const onBackRef = useRef(onBack)
+  useEffect(() => {
+    onBackRef.current = onBack
+  })
+  const hasBack = onBack !== undefined
+  // Why: before the browser paints, so the screen on top never shows a name its parent has just changed (its tab).
+  useLayoutEffect(() => {
+    if (!labels || id === null) return
+    labels.set(id, label)
+  }, [labels, id, label])
+  useEffect(() => {
+    if (!labels || id === null || !hasBack) return
+    labels.setBack(id, () => onBackRef.current?.())
+    return () => {
+      labels.setBack(id, null)
+    }
+  }, [labels, id, hasBack])
+  useEffect(() => {
+    if (!labels || id === null) return
+    return () => {
+      labels.set(id, null)
+    }
+  }, [labels, id])
+}
+
+/** A named screen under this one on the back stack. */
+export interface ScreenParent {
+  readonly id: string
+  readonly label: string
+  /** Goes back to it. */
+  readonly open: () => void
+}
+
+const noLabels: ReadonlyMap<string, string> = new Map()
+const subscribeToNothing = () => () => undefined
+const snapshotOfNothing = () => noLabels
+
+/** The named screens under this one, bottom first; none outside the app. */
+export function useScreenParents(): readonly ScreenParent[] {
+  const path = use(ScreenPathContext)
+  const id = use(ScreenIdContext)
+  const labels = useSyncExternalStore(
+    path?.labels.subscribe ?? subscribeToNothing,
+    path?.labels.snapshot ?? snapshotOfNothing,
+  )
+  return useMemo(() => {
+    if (!path || id === null) return []
+    const ownIndex = path.ids.indexOf(id)
+    return path.ids.slice(0, Math.max(ownIndex, 0)).flatMap((parentId) => {
+      const label = labels.get(parentId)
+      if (label === undefined) return []
+      return [
+        {
+          id: parentId,
+          label,
+          open: () => {
+            path.popTo(parentId)
+          },
+        },
+      ]
+    })
+  }, [path, id, labels])
+}
+
+/**
+ * Goes back until the entry at index of the back stack, whose entries' ids are given bottom first, is on top. One
+ * screen back is the top screen's own back event when it left one, so its ViewModel hears it; anything else pops the
+ * stack, stopping when a pop leaves it as it was (nothing left to pop).
+ */
+export function goBackTo(navigation: Navigation, ids: readonly string[], index: number, labels: ScreenLabels) {
+  const topId = ids.at(-1)
+  const back = index === ids.length - 2 && topId !== undefined ? labels.back(topId) : undefined
+  if (back) {
+    back()
+    return
+  }
+  let current = ids.length
+  while (current > index + 1) {
+    const next = navigation.navigateBack()
+    if (next >= current) break
+    current = next
+  }
+}

@@ -1,158 +1,202 @@
-import { BookOpenText, Calendar, ChevronRight, CircleCheck, Sparkles, Trash2, Undo2 } from 'lucide-react'
+import { Calendar, CalendarCheck, Check, Sparkles, Trash2, Undo2 } from 'lucide-react'
 import { useId, type ReactNode, type Ref } from 'react'
 
-import { LoadingState } from '@/components/LoadingState'
-import { ScreenHeader } from '@/components/ScreenHeader'
+import { FrameHeader } from '@/components/FrameHeader'
+import { ScreenBreadcrumb } from '@/components/ScreenBreadcrumb'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Progress } from '@/components/ui/progress'
+import { Card } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
 import { useLocale, useMessages } from '@/i18n/I18nProvider'
 import { formatLocalDateTime, formatPlanDate } from '@/lib/format'
 import { useEchoedText } from '@/lib/useEchoedText'
+import { useMediaQuery } from '@/lib/useMediaQuery'
+import { useScreenLabel } from '@/navigation/screenPath'
+import { DaySkeleton } from './DaySkeleton'
 import { PassageRow } from './PassageRow'
 import { ReadDateDialog } from './ReadDateDialog'
 import type { BookNames, DayEvents, DayLoaded } from './model'
 
-function SummaryCard({ loaded }: { loaded: DayLoaded }) {
+/** The day's title over its week and its progress, beside the actions on the whole day. */
+function DayHeading({ loaded, events }: { loaded: DayLoaded; events: DayEvents }) {
   const { day: strings } = useMessages()
-  const locale = useLocale()
-  const plannedDate = formatPlanDate(loaded.plannedReadDate, locale, { dateStyle: 'medium' })
-  const progressText = strings.passagesProgress(loaded.completedPassagesCount, loaded.totalPassagesCount)
-  const share = (loaded.completedPassagesCount / Math.max(loaded.totalPassagesCount, 1)) * 100
   return (
-    <Card>
-      <CardContent className="flex flex-col gap-2">
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-col gap-1">
         <p className="text-sm text-muted-foreground">{strings.weekTitle(loaded.weekNumber)}</p>
-        <Progress value={share} aria-label={progressText} />
-        <p className="text-sm text-muted-foreground tabular-nums">{progressText}</p>
-        {plannedDate && (
-          <p className="flex justify-between gap-2 border-t pt-2 text-sm">
-            <span>{strings.plannedReadDate}</span>
-            <time dateTime={loaded.plannedReadDate ?? undefined} className="text-muted-foreground">
-              {plannedDate}
-            </time>
-          </p>
-        )}
-      </CardContent>
+        <h1 className="text-3xl leading-9 font-semibold tracking-tight">{strings.dayTitle(loaded.dayIndex)}</h1>
+        <p className="text-sm text-muted-foreground tabular-nums">
+          {strings.passagesProgress(loaded.completedPassagesCount, loaded.totalPassagesCount)}
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="outline"
+          onClick={() => {
+            events.handleAskAiClick()
+          }}
+        >
+          <Sparkles aria-hidden />
+          {strings.askAi}
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() => {
+            events.handleDayReadToggle()
+          }}
+        >
+          {loaded.isRead ? <Undo2 aria-hidden /> : <Check aria-hidden />}
+          {loaded.isRead ? strings.markDayUnread : strings.markDayRead}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+/** A row of a card: an icon, a title over a line of detail, and what the row ends with. */
+function CardRow({
+  icon,
+  title,
+  detail,
+  action,
+}: {
+  icon: ReactNode
+  title: ReactNode
+  detail: ReactNode
+  action?: ReactNode
+}) {
+  return (
+    <div className="flex min-h-[52px] items-center gap-3 px-4 py-2">
+      <span aria-hidden className="shrink-0 [&_svg]:size-[18px]">
+        {icon}
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col">
+        {title}
+        <span className="text-[13px] leading-[18px] text-muted-foreground">{detail}</span>
+      </div>
+      {action}
+    </div>
+  )
+}
+
+/*
+ * Why: the daily study is what the screen leads to, so opening it is the screen's only filled button; the web opens
+ * the study's own screen, which tells what it costs and generates it.
+ */
+function StudyCard({ events }: { events: DayEvents }) {
+  const { day: strings } = useMessages()
+  const titleId = useId()
+  return (
+    <Card role="group" aria-labelledby={titleId} className="gap-0 py-1">
+      <CardRow
+        icon={<Sparkles className="text-primary" />}
+        title={
+          <h2 id={titleId} className="text-sm font-medium">
+            {strings.studyTitle}
+          </h2>
+        }
+        detail={strings.studySubtitle}
+        action={
+          <Button
+            aria-describedby={titleId}
+            onClick={() => {
+              events.handleDayStudyClick()
+            }}
+          >
+            {strings.studyView}
+          </Button>
+        }
+      />
     </Card>
   )
 }
 
-function PassagesSection({ loaded, bookNames, events }: { loaded: DayLoaded; bookNames: BookNames; events: DayEvents }) {
+function PassagesCard({ loaded, bookNames, events }: { loaded: DayLoaded; bookNames: BookNames; events: DayEvents }) {
   const { day: strings } = useMessages()
   const titleId = useId()
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-2">
-      <h2 id={titleId} className="px-1 text-sm font-semibold text-muted-foreground">
+    <Card role="group" aria-labelledby={titleId} className="gap-0 overflow-hidden py-0">
+      <h2 id={titleId} className="px-4 pt-4 pb-2.5 text-base leading-6 font-semibold">
         {strings.passagesSection}
       </h2>
-      <div className="overflow-hidden rounded-xl border bg-card text-card-foreground">
-        <ul className="divide-y">
-          {loaded.passageRows.map((row, index) => (
-            <PassageRow
-              key={`${row.bookId}-${String(row.chapterNumber ?? 0)}-${String(index)}`}
-              row={row}
-              rowIndex={index}
-              bookNames={bookNames}
-              events={events}
-            />
-          ))}
-        </ul>
-        <div className="border-t p-2">
-          <Button
-            variant="ghost"
-            className="w-full justify-start text-primary hover:text-primary"
-            onClick={() => {
-              events.handleDayReadToggle()
-            }}
-          >
-            {loaded.isRead ? <Undo2 aria-hidden /> : <CircleCheck aria-hidden />}
-            {loaded.isRead ? strings.markDayUnread : strings.markDayRead}
-          </Button>
-        </div>
-      </div>
-    </section>
+      <ul className="divide-y border-t">
+        {loaded.passageRows.map((row, index) => (
+          <PassageRow
+            key={`${row.bookId}-${String(row.chapterNumber ?? 0)}-${String(index)}`}
+            row={row}
+            rowIndex={index}
+            bookNames={bookNames}
+            events={events}
+          />
+        ))}
+      </ul>
+    </Card>
   )
 }
 
-/** A card-sized button that opens something, such as the daily study or the completed date editor. */
-function RowButton({
-  icon,
-  title,
-  subtitle,
-  onClick,
-}: {
-  icon: ReactNode
-  title: string
-  subtitle?: string
-  onClick: () => void
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex w-full items-center gap-3 rounded-xl border bg-card p-4 text-left text-card-foreground transition-colors outline-none hover:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:shrink-0"
-    >
-      <span aria-hidden className="text-primary [&_svg]:size-5">
-        {icon}
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="font-medium">{title}</span>
-        {subtitle && <span className="text-sm text-muted-foreground">{subtitle}</span>}
-      </span>
-      <ChevronRight aria-hidden className="size-4 text-muted-foreground" />
-    </button>
-  )
-}
-
-function CompletedDateSection({ loaded, events }: { loaded: DayLoaded; events: DayEvents }) {
+/** The day's planned date and, once the day is read, when it was completed, which can be edited. */
+function DatesCard({ loaded, events }: { loaded: DayLoaded; events: DayEvents }) {
   const { day: strings } = useMessages()
   const locale = useLocale()
-  const titleId = useId()
+  const plannedDate = formatPlanDate(loaded.plannedReadDate, locale, { dateStyle: 'medium' })
   const readDate = formatLocalDateTime(loaded.readDate, locale, { dateStyle: 'medium', timeStyle: 'short' })
+  if (!plannedDate && !loaded.isRead) return null
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-2">
-      <h2 id={titleId} className="px-1 text-sm font-semibold text-muted-foreground">
-        {strings.completedDate}
-      </h2>
-      <RowButton
-        icon={<Calendar />}
-        title={readDate ?? strings.noDateSet}
-        subtitle={strings.editCompletedDate}
-        onClick={() => {
-          events.handleEditDateClick()
-        }}
-      />
-    </section>
+    <Card className="gap-0 divide-y py-1">
+      {plannedDate && (
+        <CardRow
+          icon={<Calendar className="text-muted-foreground" />}
+          title={<span className="text-sm font-medium">{strings.plannedReadDate}</span>}
+          detail={<time dateTime={loaded.plannedReadDate ?? undefined}>{plannedDate}</time>}
+        />
+      )}
+      {loaded.isRead && (
+        <CardRow
+          icon={<CalendarCheck className="text-muted-foreground" />}
+          title={<span className="text-sm font-medium">{strings.completedDate}</span>}
+          detail={readDate ? <time dateTime={loaded.readDate ?? undefined}>{readDate}</time> : strings.noDateSet}
+          action={
+            <Button
+              variant="outline"
+              size="sm"
+              aria-label={strings.editCompletedDate}
+              onClick={() => {
+                events.handleEditDateClick()
+              }}
+            >
+              {strings.edit}
+            </Button>
+          }
+        />
+      )}
+    </Card>
   )
 }
 
-function NotesSection({
-  loaded,
+function NotesCard({
+  notes,
+  onNotesChange,
   events,
   notesRef,
 }: {
-  loaded: DayLoaded
+  /** What the field shows: the stored notes, or what the user typed since. */
+  notes: string
+  onNotesChange: (notes: string) => void
   events: DayEvents
   notesRef?: Ref<HTMLTextAreaElement>
 }) {
   const { day: strings } = useMessages()
-  const titleId = useId()
-  const [notes, changeNotes] = useEchoedText(loaded, (day) => day.notes, (text) => {
-    events.handleNotesChange(text)
-  })
+  const fieldId = useId()
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-2 px-1">
-        <h2 id={titleId} className="text-sm font-semibold text-muted-foreground">
+    <Card className="gap-2.5 p-4">
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor={fieldId} className="text-base leading-6 font-semibold">
           {strings.notes}
-        </h2>
+        </label>
         <Button
-          variant="ghost"
+          variant="outline"
           size="icon"
           aria-label={strings.clearNotes}
-          className="text-destructive hover:text-destructive"
+          className="-my-1.5 -me-1.5 text-muted-foreground"
           onClick={() => {
             events.handleNotesClear()
           }}
@@ -162,18 +206,68 @@ function NotesSection({
       </div>
       <Textarea
         ref={notesRef}
-        aria-labelledby={titleId}
+        id={fieldId}
         placeholder={strings.notesPlaceholder}
-        className="min-h-32 bg-card"
+        className="min-h-24"
         value={notes}
         onFocus={() => {
           events.handleNotesFocus()
         }}
         onChange={(event) => {
-          changeNotes(event.target.value)
+          onNotesChange(event.target.value)
         }}
       />
-    </section>
+    </Card>
+  )
+}
+
+interface LoadedProps {
+  loaded: DayLoaded
+  bookNames: BookNames
+  events: DayEvents
+  notesRef?: Ref<HTMLTextAreaElement>
+}
+
+/*
+ * Why: the desktop reads the passages and the notes in a wide column with the study and the dates beside them, while
+ * a tablet and a phone lead with the study in one column. The cards are placed in the order each layout reads, rather
+ * than reordered with CSS, so the keyboard and a screen reader go through them as the page shows them.
+ */
+function DayCards({ loaded, bookNames, events, notesRef }: LoadedProps) {
+  const isDesktop = useMediaQuery('(min-width: 1024px)')
+  /*
+   * Why: the notes' draft is kept here, above the two layouts, since the cards are mounted again when the window
+   * crosses from one to the other (a tablet turned on its side), and the draft tells the user's typing from the
+   * state's late echoes of it.
+   */
+  const [draftNotes, changeNotes] = useEchoedText(loaded, (day) => day.notes, (text) => {
+    events.handleNotesChange(text)
+  })
+  const study = <StudyCard events={events} />
+  const passages = <PassagesCard loaded={loaded} bookNames={bookNames} events={events} />
+  const dates = <DatesCard loaded={loaded} events={events} />
+  const notes = <NotesCard notes={draftNotes} onNotesChange={changeNotes} events={events} notesRef={notesRef} />
+  if (isDesktop) {
+    return (
+      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start gap-6">
+        <div className="flex flex-col gap-6">
+          {passages}
+          {notes}
+        </div>
+        <div className="flex flex-col gap-6">
+          {study}
+          {dates}
+        </div>
+      </div>
+    )
+  }
+  return (
+    <div className="flex flex-col gap-4 md:gap-6">
+      {study}
+      {passages}
+      {dates}
+      {notes}
+    </div>
   )
 }
 
@@ -187,52 +281,34 @@ interface Props {
 }
 
 /**
- * A reading plan day: its passages and their read state, the day's read state and completed date, and its notes. It
- * only draws the state and sends events; DayScreen connects it to the shared ViewModel, which navigates.
+ * A reading plan day, inside the app's frame: where it is in the plan, its passages and their read state, the daily
+ * study, the day's read state and dates, and its notes. It only draws the state and sends events; DayScreen connects
+ * it to the shared ViewModel, which navigates.
  */
 export function DayContent({ state, bookNames, events, notesRef }: Props) {
   const strings = useMessages()
+  const title = state ? strings.day.dayTitle(state.dayIndex) : null
+  // Why: going back to the tab sends the day's own back event, and a screen pushed over the day names it.
+  useScreenLabel(title, () => {
+    events.handleBackClick()
+  })
   return (
     <>
-      <ScreenHeader
-        title={state ? strings.day.dayTitle(state.dayIndex) : strings.loading}
-        backLabel={strings.day.back}
-        onBack={() => {
-          events.handleBackClick()
-        }}
-        actions={
-          state && (
-            <Button
-              variant="ghost"
-              onClick={() => {
-                events.handleAskAiClick()
-              }}
-            >
-              <Sparkles aria-hidden />
-              <span className="max-sm:sr-only">{strings.day.askAi}</span>
-            </Button>
-          )
-        }
-      />
-      <main className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6">
+      <FrameHeader>
+        <ScreenBreadcrumb
+          groups={state ? [strings.day.weekTitle(state.weekNumber)] : []}
+          current={title ?? strings.loading}
+        />
+      </FrameHeader>
+      <main className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-4 md:gap-6 md:p-6 lg:px-8">
         {state ? (
           <>
-            <SummaryCard loaded={state} />
-            <PassagesSection loaded={state} bookNames={bookNames} events={events} />
-            <RowButton
-              icon={<BookOpenText />}
-              title={strings.day.studyTitle}
-              subtitle={strings.day.studySubtitle}
-              onClick={() => {
-                events.handleDayStudyClick()
-              }}
-            />
-            {state.isRead && <CompletedDateSection loaded={state} events={events} />}
-            <NotesSection loaded={state} events={events} notesRef={notesRef} />
+            <DayHeading loaded={state} events={events} />
+            <DayCards loaded={state} bookNames={bookNames} events={events} notesRef={notesRef} />
             <ReadDateDialog datePicker={state.datePicker} events={events} />
           </>
         ) : (
-          <LoadingState />
+          <DaySkeleton />
         )}
       </main>
     </>

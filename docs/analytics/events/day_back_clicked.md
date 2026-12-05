@@ -6,7 +6,9 @@ Captures the user tapping the back control on the Day screen. Because this click
 
 ## When it fires
 
-User taps the back control in the top bar of the Day screen.
+User taps the back control in the top bar of the Day screen. On the web, where the day is drawn inside the app's frame
+without a back button, it is going back to the tab from the day: the tab's name in the breadcrumb, or a tab of the
+navigation.
 
 ## Trigger source
 

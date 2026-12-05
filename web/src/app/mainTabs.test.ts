@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest'
+
+import { isTabKey, tabOwning } from './mainTabs'
+
+describe('isTabKey', () => {
+  it('knows the tabs the web draws', () => {
+    expect(['plans', 'books', 'profile', 'more'].map(isTabKey)).toEqual([true, true, true, false])
+  })
+})
+
+describe('tabOwning', () => {
+  it('belongs to no tab with the main screen alone', () => {
+    expect(tabOwning(['main'])).toBeUndefined()
+  })
+
+  it('gives a day, and what is pushed over it, to the Plans tab', () => {
+    expect(tabOwning(['main', 'day'])).toBe('plans')
+    expect(tabOwning(['main', 'day', 'read', 'reader_appearance'])).toBe('plans')
+  })
+
+  it('gives a book, and the reader opened from it, to the Books tab', () => {
+    expect(tabOwning(['main', 'book_details'])).toBe('books')
+    expect(tabOwning(['main', 'book_details', 'read'])).toBe('books')
+  })
+
+  it('belongs to no tab under screens every tab opens', () => {
+    expect(tabOwning(['main', 'paywall'])).toBeUndefined()
+  })
+})
