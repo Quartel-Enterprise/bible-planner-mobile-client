@@ -48,6 +48,7 @@ import com.quare.bibleplanner.android.designsystem.fold.WindowFoldPaneSplit
 import com.quare.bibleplanner.android.designsystem.fold.rememberFoldPaneSplit
 import com.quare.bibleplanner.android.designsystem.layout.ReserveBottomOverlayHeightEffect
 import com.quare.bibleplanner.feature.paywall.domain.model.SubscriptionPlanType
+import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallLegalLink
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiEvent
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiState
 
@@ -79,6 +80,8 @@ internal fun PaywallContent(
         onPlanSelected = { planType -> onEvent(PaywallUiEvent.OnPlanSelected(planType)) },
         onStartProClick = { onEvent(PaywallUiEvent.OnStartProJourneyClick) },
         onRestoreClick = { onEvent(PaywallUiEvent.OnRestorePurchases) },
+        onRetryClick = { onEvent(PaywallUiEvent.OnRetryClick) },
+        onLegalLinkClick = { link -> onEvent(PaywallUiEvent.OnLegalLinkClick(link)) },
     )
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         // Why: a fold only shapes the layout where the two panes show, so a flip phone keeps the phone layout.
@@ -121,6 +124,8 @@ private class PaywallActions(
     val onPlanSelected: (SubscriptionPlanType) -> Unit,
     val onStartProClick: () -> Unit,
     val onRestoreClick: () -> Unit,
+    val onRetryClick: () -> Unit,
+    val onLegalLinkClick: (PaywallLegalLink) -> Unit,
 )
 
 @Composable
@@ -154,6 +159,7 @@ private fun PaywallPortraitContent(
                             buttonHeight = portraitActionButtonHeight,
                             onStartProClick = actions.onStartProClick,
                             onRestoreClick = actions.onRestoreClick,
+                            onLegalLinkClick = actions.onLegalLinkClick,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .navigationBarsPadding()
@@ -201,7 +207,7 @@ private fun PaywallPortraitContent(
                         itemSpacing = portraitPlansSpacing,
                     )
 
-                    PaywallUiState.Error -> PaywallErrorCard()
+                    PaywallUiState.Error -> PaywallErrorCard(onRetryClick = actions.onRetryClick)
                 }
                 if (uiState is PaywallUiState.Success) {
                     PaywallUnlockTitle()
@@ -308,6 +314,7 @@ private fun PaywallLandscapeContent(
                             ),
                         uiState = uiState,
                         onRestoreClick = actions.onRestoreClick,
+                        onLegalLinkClick = actions.onLegalLinkClick,
                     )
                 }
                 Spacer(modifier = Modifier.weight(1f))
@@ -369,6 +376,7 @@ private fun PaywallTabletopContent(
                             ),
                         uiState = uiState,
                         onRestoreClick = actions.onRestoreClick,
+                        onLegalLinkClick = actions.onLegalLinkClick,
                     )
                 }
             }
@@ -411,6 +419,9 @@ private fun PaywallLandscapePlanSection(
             modifier = contentModifier,
         )
 
-        PaywallUiState.Error -> PaywallErrorCard(modifier = contentModifier)
+        PaywallUiState.Error -> PaywallErrorCard(
+            onRetryClick = actions.onRetryClick,
+            modifier = contentModifier,
+        )
     }
 }

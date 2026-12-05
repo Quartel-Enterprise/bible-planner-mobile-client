@@ -5,6 +5,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import com.quare.bibleplanner.android.designsystem.action.ActionCollector
@@ -20,8 +21,11 @@ internal fun PaywallNavRoute.toNavEntry(): NavEntry<NavKey> = NavEntry(key = thi
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
     ActionCollector(viewModel.uiAction) { uiAction ->
         when (uiAction) {
+            is PaywallUiAction.OpenLink -> uriHandler.openUri(uiAction.url)
+
             is PaywallUiAction.ShowError -> {
                 snackbarHostState.showSnackbar(
                     context.getString(uiAction.error.toMessage(), uiAction.storeName),

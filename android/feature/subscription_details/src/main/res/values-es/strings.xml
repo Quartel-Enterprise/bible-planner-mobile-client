@@ -14,4 +14,7 @@
     <string name="subscription_details_store_app_store">App Store</string>
     <string name="subscription_details_store_web">Sitio web</string>
     <string name="subscription_details_close">Cerrar</string>
+    <string name="subscription_details_manage">Gestionar suscripción</string>
+    <string name="subscription_details_manage_app_store">Para cambiar o cancelar, usa el App Store, donde se hizo la suscripción.</string>
+    <string name="subscription_details_manage_web">Para cambiar o cancelar, usa el sitio web, donde se hizo la suscripción.</string>
 </resources>

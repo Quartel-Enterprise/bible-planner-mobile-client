@@ -112,6 +112,8 @@ object AnalyticsEventNames {
     const val RESTORE_COMPLETED = "restore_completed"
     const val RESTORE_FAILED = "restore_failed"
     const val PAYWALL_DISMISSED = "paywall_dismissed"
+    const val PAYWALL_RETRY_CLICKED = "paywall_retry_clicked"
+    const val PAYWALL_LEGAL_LINK_CLICKED = "paywall_legal_link_clicked"
     const val CONGRATS_DISMISSED = "congrats_dismissed"
     const val CONGRATS_EXPLORE_CLICKED = "congrats_explore_clicked"
     const val DONATION_DISMISSED = "donation_dismissed"
@@ -121,6 +123,7 @@ object AnalyticsEventNames {
     const val PIX_QR_OPENED = "pix_qr_opened"
     const val PIX_QR_SHARED = "pix_qr_shared"
     const val PIX_QR_DISMISSED = "pix_qr_dismissed"
+    const val SUBSCRIPTION_MANAGE_CLICKED = "subscription_manage_clicked"
     const val SUBSCRIPTION_DETAILS_DISMISSED = "subscription_details_dismissed"
 
     const val LOGIN = "login"

@@ -6,10 +6,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -21,6 +24,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.date.rememberDateTimeLabel
 import com.quare.bibleplanner.android.designsystem.dialog.AppAlertDialog
+import com.quare.bibleplanner.android.designsystem.list.SegmentedListColumn
+import com.quare.bibleplanner.android.designsystem.list.SegmentedListRow
 import com.quare.bibleplanner.android.designsystem.list.SegmentedListTitle
 import com.quare.bibleplanner.android.designsystem.list.createSegmentedListItemShape
 import com.quare.bibleplanner.android.designsystem.list.segmentedListGap
@@ -31,6 +36,7 @@ import com.quare.bibleplanner.feature.subscriptiondetails.presentation.model.Sub
 @Composable
 internal fun SubscriptionDetailsContent(
     state: SubscriptionDetailsUiState.Loaded,
+    onManageClick: () -> Unit,
     onClose: () -> Unit,
 ) {
     AppAlertDialog(
@@ -74,8 +80,59 @@ internal fun SubscriptionDetailsContent(
                     }
                 }
             }
+            ManageSection(
+                store = state.store,
+                onManageClick = onManageClick,
+            )
         }
     }
+}
+
+/*
+ * Why: a subscription can only be changed or cancelled where it was bought. One from Google Play opens Play's
+ * own page; one from another store names that store, since nothing on this device can change it.
+ */
+@Composable
+private fun ManageSection(
+    store: PurchaseStore?,
+    onManageClick: () -> Unit,
+) {
+    when (store) {
+        PurchaseStore.PLAY_STORE -> SegmentedListColumn(modifier = Modifier.padding(top = 8.dp)) {
+            SegmentedListRow(onClick = onManageClick) {
+                Text(
+                    text = stringResource(R.string.subscription_details_manage),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        PurchaseStore.APP_STORE -> ManageElsewhereText(textRes = R.string.subscription_details_manage_app_store)
+
+        PurchaseStore.WEB -> ManageElsewhereText(textRes = R.string.subscription_details_manage_web)
+
+        null -> Unit
+    }
+}
+
+@Composable
+private fun ManageElsewhereText(
+    @StringRes textRes: Int,
+) {
+    Text(
+        text = stringResource(textRes),
+        modifier = Modifier.padding(horizontal = 8.dp),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 private class PurchaseRow(

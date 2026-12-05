@@ -2,7 +2,7 @@
 <resources>
     <string name="paywall_already_subscribed">Already subscribed?</string>
     <string name="paywall_restore_purchase">Restore your purchase.</string>
-    <string name="paywall_error_message">Unable to load subscription options. Please try again later.</string>
+    <string name="paywall_error_message">Unable to load subscription options.</string>
     <string name="paywall_title_part_1">Become</string>
     <string name="paywall_title_part_2">Pro</string>
     <string name="paywall_subtitle">Deepen your study without limits.</string>
@@ -42,5 +42,8 @@
     <string name="paywall_error_payment_pending">Payment is pending approval.</string>
     <string name="paywall_error_browser_checkout_not_confirmed">Purchase not confirmed yet. Finish the checkout in your browser — Pro unlocks automatically.</string>
     <string name="paywall_error_restore_purchase">No active subscription found in the %1$s.</string>
+    <string name="paywall_retry">Try again</string>
+    <string name="paywall_terms_of_service">Terms of Service</string>
+    <string name="paywall_privacy_policy">Privacy Policy</string>
     <string name="paywall_back">Back</string>
 </resources>

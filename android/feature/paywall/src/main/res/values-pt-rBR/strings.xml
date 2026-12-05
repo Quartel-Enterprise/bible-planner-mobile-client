@@ -2,7 +2,7 @@
 <resources>
     <string name="paywall_already_subscribed">Já é assinante?</string>
     <string name="paywall_restore_purchase">Restaure sua compra.</string>
-    <string name="paywall_error_message">Não foi possível carregar as opções de assinatura. Por favor, tente novamente mais tarde.</string>
+    <string name="paywall_error_message">Não foi possível carregar as opções de assinatura.</string>
     <string name="paywall_title_part_1">Seja</string>
     <string name="paywall_title_part_2">Pro</string>
     <string name="paywall_subtitle">Aprofunde seu estudo sem limites.</string>
@@ -42,5 +42,8 @@
     <string name="paywall_error_payment_pending">O pagamento está pendente de aprovação.</string>
     <string name="paywall_error_browser_checkout_not_confirmed">Compra ainda não confirmada. Conclua o pagamento no navegador — o Pro é liberado automaticamente.</string>
     <string name="paywall_error_restore_purchase">Nenhuma assinatura ativa encontrada na %1$s.</string>
+    <string name="paywall_retry">Tentar novamente</string>
+    <string name="paywall_terms_of_service">Termos de Serviço</string>
+    <string name="paywall_privacy_policy">Política de Privacidade</string>
     <string name="paywall_back">Voltar</string>
 </resources>

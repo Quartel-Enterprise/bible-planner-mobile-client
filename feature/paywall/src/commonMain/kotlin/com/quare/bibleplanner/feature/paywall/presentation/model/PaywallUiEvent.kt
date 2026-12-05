@@ -30,6 +30,22 @@ sealed interface PaywallUiEvent : UiEvent {
         )
     }
 
+    // Why: tracked in the ViewModel, only when the tap really loads the plans again.
+    data object OnRetryClick : PaywallUiEvent {
+        override val analytics: EventAnalytics = EventAnalytics.Track.Manual(
+            AnalyticsEventNames.PAYWALL_RETRY_CLICKED,
+        )
+    }
+
+    // Why: tracked in the ViewModel, only when the tap really opens the page.
+    data class OnLegalLinkClick(
+        val link: PaywallLegalLink,
+    ) : PaywallUiEvent {
+        override val analytics: EventAnalytics = EventAnalytics.Track.Manual(
+            AnalyticsEventNames.PAYWALL_LEGAL_LINK_CLICKED,
+        )
+    }
+
     data object OnRestorePurchases : PaywallUiEvent {
         override val analytics: EventAnalytics = EventAnalytics.Track.Manual(
             setOf(
