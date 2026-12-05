@@ -44,6 +44,23 @@ private struct AnnotationsContent: View {
         #endif
     }
 
+    /// Whether the screen is wide enough for the filters beside the list, not its width, so a resize that doesn't
+    /// cross the threshold doesn't redraw the screen.
+    @State private var isWideEnoughForFilterColumn = WideLayout.isLikely(atLeast: AnnotationsLayout.filterColumnMinWidth)
+    #if os(iOS)
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    #endif
+
+    /// The filters stand in a column beside the list from 840 points, and on an iPhone on its side, where they would
+    /// otherwise take most of a short screen above the list.
+    private var showsFilterColumn: Bool {
+        #if os(iOS)
+        isWideEnoughForFilterColumn || verticalSizeClass == .compact
+        #else
+        isWideEnoughForFilterColumn
+        #endif
+    }
+
     /// The removal the user already answered, so the alert doesn't come back before the ViewModel closes it.
     @State private var answeredRemovalKey: String?
     /// The removal alert's last title, kept while the alert animates away after its removal is answered.
@@ -58,12 +75,22 @@ private struct AnnotationsContent: View {
                 if content.totalCount == 0 {
                     AnnotationsEmptyView(otherVersions: content.otherVersions, strings: strings, onEvent: model.send)
                 } else {
-                    list(content: content)
+                    // The list keeps its place whether or not the column shows, so crossing the threshold (a rotation,
+                    // a resize) keeps its scroll position and the search field instead of building a new list.
+                    HStack(alignment: .top, spacing: 0) {
+                        if showsFilterColumn {
+                            AnnotationsFilterColumn(content: content, strings: strings, onEvent: model.send)
+                                .frame(width: AnnotationsLayout.filterColumnWidth)
+                        }
+                        list(content: content)
+                    }
+                    .background(showsFilterColumn ? Color(uiColor: .systemGroupedBackground) : Color.clear)
                 }
             } else {
                 AnnotationsSkeleton(label: strings.text("loading"))
             }
         }
+        .readsWidth(atLeast: AnnotationsLayout.filterColumnMinWidth, $isWideEnoughForFilterColumn)
         #if os(macOS)
         .readsRegularWidth($isWideWindow)
         #endif
@@ -105,7 +132,9 @@ private struct AnnotationsContent: View {
 
     private func list(content: AnnotationsContentUiModel) -> some View {
         List {
-            AnnotationsFilterSection(content: content, strings: strings, onEvent: model.send)
+            if !showsFilterColumn {
+                AnnotationsFilterSection(content: content, strings: strings, onEvent: model.send)
+            }
             if content.shownCount == 0 {
                 noResults
             } else {
@@ -134,6 +163,7 @@ private struct AnnotationsContent: View {
             }
         }
         .groupedList()
+        .readableColumn(maxWidth: AnnotationsLayout.listMaxWidth, isEnabled: showsFilterColumn)
         .searchable(
             text: Binding(get: { model.searchText }, set: model.editSearch),
             isPresented: searchPresentedBinding,
@@ -320,4 +350,12 @@ private struct AnnotationsSkeleton: View {
             }
         }
     }
+}
+
+enum AnnotationsLayout {
+    /// From this width the filters stand beside the list, as on Android.
+    static let filterColumnMinWidth: CGFloat = 840
+    static let filterColumnWidth: CGFloat = 240
+    /// Beside the filters the list keeps a readable column instead of the room that is left.
+    static let listMaxWidth: CGFloat = 680
 }

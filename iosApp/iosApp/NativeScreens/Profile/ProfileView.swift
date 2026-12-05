@@ -55,7 +55,7 @@ private struct ProfileList: View {
 
     /// Whether the screen is wide enough for two columns, not its width, so a resize that doesn't cross the threshold
     /// doesn't redraw the screen.
-    @State private var isWideEnoughForTwoColumns = false
+    @State private var isWideEnoughForTwoColumns = WideLayout.isLikely(atLeast: ProfileColumns.minWidth)
     #if os(iOS)
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     #endif
@@ -83,9 +83,7 @@ private struct ProfileList: View {
                 list
             }
         }
-        .onGeometryChange(for: Bool.self) { $0.size.width >= ProfileColumns.minWidth } action: {
-            isWideEnoughForTwoColumns = $0
-        }
+        .readsWidth(atLeast: ProfileColumns.minWidth, $isWideEnoughForTwoColumns)
     }
 
     private var list: some View {

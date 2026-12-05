@@ -414,6 +414,11 @@ name:
   sheet already presented stays one when the window widens. On the Mac the pane leaves the window's toolbar to the
   profile (`setShownInPane`), so `SheetNavigation` draws the title and Done itself there, and Escape closes it. Login, log out, delete account and the other alerts
   stay sheets and alerts over the window.
+- From 840 points of width, and on an iPhone on its side, Annotations shows its filters in a column beside the list
+  (`AnnotationsFilterColumn`) instead of in the list's first section: the types, the highlight colors, the periods
+  and the books as lists of options with their counts, the selected one on a neutral fill with its title in the
+  tint. It sends the events the narrow layout's picker and menus send, and the list keeps a readable column of 680
+  points beside it.
 - Loading is a skeleton of the content's shape (`SkeletonBlock`), not a spinner in an empty screen. It pulses
   unless Reduce Motion is on, and the screen labels it once for VoiceOver. `.redacted(reason: .placeholder)` stays
   for a value that loads inside content already on screen, such as the study badge.

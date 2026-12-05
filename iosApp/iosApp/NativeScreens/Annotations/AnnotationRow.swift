@@ -25,8 +25,9 @@ struct AnnotationRow: View {
             Menu {
                 menuItems
             } label: {
+                // The color by name: inside a button, the hierarchical styles are shades of the tint.
                 Image(systemName: "ellipsis")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.secondary)
                     .frame(width: 32, height: 32)
                     .contentShape(Rectangle())
             }

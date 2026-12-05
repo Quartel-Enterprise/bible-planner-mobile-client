@@ -99,6 +99,108 @@ struct AnnotationsFilterSection: View {
     }
 }
 
+/// The filters as a column beside the list on a wide screen: the types, the highlight colors, the periods and the
+/// books, each as a list of its options with how many passages it has, and the button that clears them all. It sends
+/// the same events as the menus of the narrow layout.
+struct AnnotationsFilterColumn: View {
+    let content: AnnotationsContentUiModel
+    let strings: AnnotationsText
+    let onEvent: (AnnotationsUiEvent) -> Void
+
+    var body: some View {
+        let isAnyColorSelected = content.colorFilters.contains { $0.isSelected }
+        // The options keep their identity by what they filter, not by their count or selection, so picking one
+        // updates it in place and VoiceOver's focus stays on it.
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 2) {
+                ForEach(content.typeFilters, id: \.type.name) { filter in
+                    option(strings.typeTitle(filter.type), count: filter.count, isSelected: filter.isSelected) {
+                        onEvent(AnnotationsUiEventOnTypeFilterClick(type: filter.type))
+                    }
+                }
+                header(strings.text("filter_color"))
+                StudyFlowLayout(spacing: 2).callAsFunction {
+                    ForEach(content.colorFilters, id: \.color.key) { filter in
+                        ColorFilterToggle(
+                            filter: filter,
+                            isAnyColorSelected: isAnyColorSelected,
+                            label: strings.colorFilterLabel(filter.color)
+                        ) {
+                            onEvent(AnnotationsUiEventOnColorFilterClick(color: filter.color))
+                        }
+                    }
+                }
+                .padding(.horizontal, 8)
+                header(strings.text("filter_period"))
+                ForEach(content.periodFilters, id: \.period.name) { filter in
+                    option(
+                        strings.periodTitle(filter.period, content: content, isMenuLabel: false),
+                        count: strings.periodCount(filter, content: content),
+                        isSelected: filter.isSelected
+                    ) {
+                        onEvent(AnnotationsUiEventOnPeriodSelected(period: filter.period))
+                    }
+                }
+                header(strings.text("filter_book"))
+                ForEach(content.bookFilters, id: \.bookId?.name) { filter in
+                    option(strings.bookTitle(filter.bookId), count: filter.count, isSelected: filter.isSelected) {
+                        onEvent(AnnotationsUiEventOnBookSelected(bookId: filter.bookId))
+                    }
+                }
+                if content.hasActiveFilters {
+                    Button(strings.text("clear_all_filters")) {
+                        onEvent(AnnotationsUiEventOnClearFiltersClick.shared)
+                    }
+                    .buttonStyle(.borderless)
+                    .padding(.horizontal, 12)
+                    .padding(.top, 12)
+                }
+            }
+            .padding(.leading, 16)
+            .padding(.trailing, 4)
+            .padding(.vertical, 12)
+        }
+    }
+
+    private func header(_ title: String) -> some View {
+        Text(title)
+            .font(.footnote.bold())
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 12)
+            .padding(.top, 16)
+            .padding(.bottom, 4)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// An option of a filter: selected in a neutral fill with its title in the tint, never filled with it.
+    private func option(_ title: String, count: Int32?, isSelected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Text(title)
+                    .fontWeight(isSelected ? .semibold : .regular)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let count {
+                    Text(Int(count), format: .number)
+                        .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
+                        .monospacedDigit()
+                }
+            }
+            .font(.subheadline)
+            .foregroundStyle(isSelected ? Color.accentColor : Color.primary)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 36)
+            .background(
+                isSelected ? Color.primary.opacity(0.1) : Color.clear,
+                in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
 private extension View {
     /// A capsule button for a filter menu: neutral, and a light wash of the accent with its label in the tint while
     /// its filter is on. Never filled: on this screen the strong colors are the highlights, which are content.

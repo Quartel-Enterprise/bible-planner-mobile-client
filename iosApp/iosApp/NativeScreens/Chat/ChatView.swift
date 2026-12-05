@@ -16,7 +16,7 @@ struct ChatView: View {
     /// Whether the screen is wide enough for the conversations beside the thread, not its width, so a resize that
     /// doesn't cross the threshold doesn't redraw the screen. It starts from the screen's or the window's width, so
     /// the first frame already has the layout the first measure confirms.
-    @State private var isWideEnoughForHistoryColumn = ChatLayout.isLikelyWideEnoughForHistoryColumn
+    @State private var isWideEnoughForHistoryColumn = WideLayout.isLikely(atLeast: ChatLayout.historyColumnMinWidth)
     #if os(iOS)
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     #endif
@@ -51,9 +51,7 @@ struct ChatView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(ChatLayout.background)
-        .onGeometryChange(for: Bool.self) { $0.size.width >= ChatLayout.historyColumnMinWidth } action: {
-            isWideEnoughForHistoryColumn = $0
-        }
+        .readsWidth(atLeast: ChatLayout.historyColumnMinWidth, $isWideEnoughForHistoryColumn)
         // The column shows the history already, so a sheet left open as the window widens closes rather than coming
         // back when the window narrows again.
         .onChange(of: showsHistoryColumn && model.state?.history.isOpen == true) { _, isSheetLeftOpen in
@@ -238,21 +236,6 @@ enum ChatLayout {
     static let bubbleCornerRadius: CGFloat = 18
     /// From this width the conversations stand beside the thread, as on Android.
     static let historyColumnMinWidth: CGFloat = 840
-    /// A first guess before the screen is measured: the device's screen on iOS, where a pushed page spans it, and
-    /// the app's window less its sidebar on the Mac.
-    static var isLikelyWideEnoughForHistoryColumn: Bool {
-        #if os(iOS)
-        UIScreen.main.bounds.width >= historyColumnMinWidth
-        #else
-        (NSApplication.shared.mainWindow?.frame.width ?? 0) - macSidebarWidth >= historyColumnMinWidth
-        #endif
-    }
-
-    #if os(macOS)
-    /// About the width of the window's sidebar, which the chat doesn't get.
-    private static let macSidebarWidth: CGFloat = 220
-    #endif
-
     static var historyColumnWidth: CGFloat {
         #if os(iOS)
         320
