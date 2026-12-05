@@ -46,6 +46,19 @@ class JsReadState internal constructor(
     val isLoadingNextChapter: Boolean,
     val verseFocus: JsReadVerseFocus?,
     val isOpeningChapterStudy: Boolean,
+    val studyBadge: JsReadStudyBadge?,
+)
+
+/*
+ * Why: what the study entry of one chapter costs, which the card at that chapter's end shows: kind is "generated",
+ * "pro" or "free" (freeLeft holds how many free analyses are left). It is the visible chapter's only, null while the
+ * reader has nothing to say (signed out, or before the quota arrives).
+ */
+class JsReadStudyBadge internal constructor(
+    val bookId: String,
+    val chapterNumber: Int,
+    val kind: String,
+    val freeLeft: Int,
 )
 
 class JsReadChapterLink internal constructor(

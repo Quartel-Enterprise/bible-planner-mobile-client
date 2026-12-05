@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
 import { messages } from '@/i18n/messages'
-import { downloadButtonText, downloadStatusText, highlightBackground, megabytesText, percentText } from './format'
+import {
+  downloadButtonText,
+  downloadStatusText,
+  highlightBackground,
+  megabytesText,
+  percentText,
+  studyBadgeText,
+} from './format'
 import { aMissingChapter } from './testData'
 
 const strings = messages.en.read
@@ -62,5 +69,25 @@ describe('downloadButtonText', () => {
     )
     expect(downloadButtonText(aMissingChapter({ downloadStatus: 'paused' }), strings, 'en')).toBe('Resume download')
     expect(downloadButtonText(aMissingChapter({ downloadStatus: 'downloading' }), strings, 'en')).toBeNull()
+  })
+})
+
+describe('studyBadgeText', () => {
+  const chapter = { bookId: 'GEN', chapterNumber: 2 }
+  const study = messages.en.study
+
+  it('words the badge of the chapter it is for', () => {
+    expect(studyBadgeText({ ...chapter, kind: 'free', freeLeft: 3 }, chapter, study)).toBe('3 free')
+    expect(studyBadgeText({ ...chapter, kind: 'pro', freeLeft: 0 }, chapter, study)).toBe('PRO')
+    expect(studyBadgeText({ ...chapter, kind: 'generated', freeLeft: 0 }, chapter, study)).toBe('Generated')
+  })
+
+  it('says nothing for another chapter, without a badge, or for a kind it does not know', () => {
+    const badge = { ...chapter, kind: 'free', freeLeft: 3 }
+
+    expect(studyBadgeText(badge, { bookId: 'GEN', chapterNumber: 1 }, study)).toBeNull()
+    expect(studyBadgeText(badge, { bookId: 'EXO', chapterNumber: 2 }, study)).toBeNull()
+    expect(studyBadgeText(null, chapter, study)).toBeNull()
+    expect(studyBadgeText({ ...chapter, kind: 'later', freeLeft: 0 }, chapter, study)).toBeNull()
   })
 })

@@ -1,6 +1,7 @@
 import { Check, ChevronRight, CircleCheck, NotebookPen, Sparkles } from 'lucide-react'
 import { memo, useRef, type CSSProperties } from 'react'
 
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useLocale, useMessages } from '@/i18n/I18nProvider'
 import { bookName } from '@/lib/format'
@@ -152,9 +153,10 @@ const VerseRow = memo(function VerseRow({ bookId, chapterNumber, verse, settings
 
 /*
  * Why: the study is what the end of a chapter leads to, so its card stands out from the text on a tinted surface, with
- * room before it; it stays a card to click, with no filled button of its own next to the read button's.
+ * room before it and what the study costs beside its title (the free analyses left, Pro, or that it is generated
+ * already); it stays a card to click, with no filled button of its own next to the read button's.
  */
-function StudyCard({ label, onClick }: { label: string | null; onClick: () => void }) {
+function StudyCard({ label, badge, onClick }: { label: string | null; badge: string | null; onClick: () => void }) {
   const { read: strings } = useMessages()
   return (
     <button
@@ -169,7 +171,14 @@ function StudyCard({ label, onClick }: { label: string | null; onClick: () => vo
         <Sparkles className="size-5" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-base leading-[22px] font-semibold">{strings.studyCardTitle}</span>
+        <span className="flex flex-wrap items-center gap-2 text-base leading-[22px] font-semibold">
+          {strings.studyCardTitle}
+          {badge !== null && (
+            <Badge variant="outline" className="rounded-full border-transparent bg-background font-bold">
+              {badge}
+            </Badge>
+          )}
+        </span>
         <span className="text-[13px] leading-[18px] text-foreground/85">
           {label ? strings.studyCardSubtitleWithChapter(label) : strings.studyCardSubtitle}
         </span>
@@ -185,6 +194,8 @@ interface Props {
   bookNames: BookNames
   /** The verses a note or study link focused, which flash for a moment. */
   flashingVerses: ReadonlySet<string>
+  /** What the chapter's study costs ("3 free"), null when the reader has nothing to say about this chapter's. */
+  studyBadge: string | null
   events: ReadEvents
 }
 
@@ -198,6 +209,7 @@ export const ChapterSection = memo(function ChapterSection({
   settings,
   bookNames,
   flashingVerses,
+  studyBadge,
   events,
 }: Props) {
   const { read: strings } = useMessages()
@@ -224,6 +236,7 @@ export const ChapterSection = memo(function ChapterSection({
       </div>
       <StudyCard
         label={settings.isVerticalReadingEnabled ? chapterTitle(chapter, bookNames, strings) : null}
+        badge={studyBadge}
         onClick={() => {
           events.handleChapterStudyClick(chapter.bookId, chapter.chapterNumber, true)
         }}

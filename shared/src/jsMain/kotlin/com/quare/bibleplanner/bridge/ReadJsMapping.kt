@@ -1,9 +1,11 @@
 package com.quare.bibleplanner.bridge
 
+import com.quare.bibleplanner.core.chapterstudy.domain.model.ChapterStudyBadgeModel
 import com.quare.bibleplanner.core.model.book.ChapterRef
 import com.quare.bibleplanner.core.model.downloadstatus.DownloadStatusModel
 import com.quare.bibleplanner.feature.read.domain.model.ReadNavigationSuggestionModel
 import com.quare.bibleplanner.feature.read.domain.model.ReaderSettingsModel
+import com.quare.bibleplanner.feature.read.presentation.model.ReadChapterStudyBadgeUiModel
 import com.quare.bibleplanner.feature.read.presentation.model.ReadChapterUiModel
 import com.quare.bibleplanner.feature.read.presentation.model.ReadContentUiState
 import com.quare.bibleplanner.feature.read.presentation.model.ReadUiState
@@ -95,6 +97,18 @@ private fun ReadUiState.toJs(
     isLoadingNextChapter = isLoadingNextChapter,
     verseFocus = verseFocus?.toJs(),
     isOpeningChapterStudy = isOpeningChapterStudy,
+    studyBadge = chapterStudyBadge?.toJs(),
+)
+
+private fun ReadChapterStudyBadgeUiModel.toJs(): JsReadStudyBadge = JsReadStudyBadge(
+    bookId = chapter.bookId.name,
+    chapterNumber = chapter.chapterNumber,
+    kind = when (badge) {
+        ChapterStudyBadgeModel.Generated -> "generated"
+        ChapterStudyBadgeModel.Pro -> "pro"
+        is ChapterStudyBadgeModel.Free -> "free"
+    },
+    freeLeft = (badge as? ChapterStudyBadgeModel.Free)?.remaining ?: 0,
 )
 
 private fun ReadNavigationSuggestionModel.toJs(): JsReadChapterLink = JsReadChapterLink(

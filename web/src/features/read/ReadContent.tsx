@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils'
 import { useScreenLabel } from '@/navigation/screenPath'
 import { useIsTopScreen } from '@/navigation/screenVisibility'
 import { ChapterSection, ReadStatusButton } from './ChapterSection'
-import { chapterKey, chapterTitle, downloadButtonText, downloadStatusText } from './format'
+import { chapterKey, chapterTitle, downloadButtonText, downloadStatusText, studyBadgeText } from './format'
 import { displayFont, loadReaderFont } from './readerFonts'
 import { useEdgeReached, usePrependAnchor, useVerseFocus, useVisibleChapterKey } from './useReaderScroll'
 import type { BookNames, ReadChapter, ReadChapterLink, ReadEvents, ReadMissingChapter, ReadState } from './model'
@@ -390,6 +390,8 @@ export function ReadContent({ state, bookNames, events }: Props) {
                 settings={settings}
                 bookNames={bookNames}
                 flashingVerses={flashingVerses}
+                // Why: as its text, so the memoized chapters only draw again when what their badge says changes.
+                studyBadge={studyBadgeText(state.studyBadge, chapter, strings.study)}
                 events={events}
               />
             ))}

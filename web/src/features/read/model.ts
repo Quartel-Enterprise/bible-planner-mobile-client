@@ -51,6 +51,14 @@ export interface ReadVerseFocus {
   readonly verseNumbers: readonly number[]
 }
 
+/** What one chapter's study entry costs: kind is "generated", "pro" or "free" (freeLeft says how many are left). */
+export interface ReadStudyBadge {
+  readonly bookId: string
+  readonly chapterNumber: number
+  readonly kind: string
+  readonly freeLeft: number
+}
+
 export interface ReadState {
   /** The route's chapter, which the bottom bar acts on. */
   readonly bookId: string
@@ -69,6 +77,8 @@ export interface ReadState {
   readonly isLoadingNextChapter: boolean
   readonly verseFocus: ReadVerseFocus | null | undefined
   readonly isOpeningChapterStudy: boolean
+  /** What the study of the visible chapter costs, null while the reader has nothing to say about it. */
+  readonly studyBadge: ReadStudyBadge | null | undefined
 }
 
 /**

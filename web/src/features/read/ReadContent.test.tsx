@@ -221,6 +221,26 @@ describe('ReadContent', () => {
       expect(screen.queryByRole('button', { name: 'Open note' })).toBeNull()
     })
 
+    it('says what the study costs on the card of the chapter the badge is for', () => {
+      const chapters = [aChapter(), aChapter({ chapterNumber: 2 })]
+      const settings = someSettings({ isVerticalReadingEnabled: true })
+      const { rerender } = renderContent(
+        aState({ chapters, settings, studyBadge: { bookId: 'GEN', chapterNumber: 2, kind: 'free', freeLeft: 3 } }),
+      )
+
+      const second = screen.getByRole('region', { name: 'Genesis 2' })
+      expect(within(second).getByText('3 free')).toBeTruthy()
+      expect(within(screen.getByRole('region', { name: 'Genesis 1' })).queryByText('3 free')).toBeNull()
+      rerender(aState({ chapters, settings, studyBadge: { bookId: 'GEN', chapterNumber: 2, kind: 'pro', freeLeft: 0 } }))
+      expect(within(second).getByText('PRO')).toBeTruthy()
+      rerender(
+        aState({ chapters, settings, studyBadge: { bookId: 'GEN', chapterNumber: 2, kind: 'generated', freeLeft: 0 } }),
+      )
+      expect(within(second).getByText('Generated')).toBeTruthy()
+      rerender(aState({ chapters, settings, studyBadge: null }))
+      expect(within(second).queryByText('Generated')).toBeNull()
+    })
+
     it('opens the study of the chapter from the card at its end', () => {
       const { events } = renderContent(aState())
 
