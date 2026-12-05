@@ -179,7 +179,9 @@ private struct BookDetailsList: View {
         // Not where the two columns already share the width.
         .readableColumn(maxWidth: bookDetailsMaxWidth, isEnabled: !isShort)
         .alert(strings.text("unmark_all_title"), isPresented: unmarkAllAlertBinding) {
-            Button(strings.text("cancel"), role: .cancel) {}
+            Button(strings.text("cancel"), role: .cancel) {
+                onEvent(BookDetailsUiEventOnUnmarkAllDismiss.shared)
+            }
             Button(strings.text("unmark_all_confirm"), role: .destructive) {
                 onEvent(BookDetailsUiEventOnUnmarkAllConfirm.shared)
             }
@@ -189,19 +191,11 @@ private struct BookDetailsList: View {
         .animation(.default, value: state.isSynopsisExpanded)
     }
 
-    /// The shared state says when to ask. The alert closing by itself (Cancel, Escape) is a dismissal, sent a turn
-    /// of the main loop later: SwiftUI may close the alert before it runs the confirm button's action, and a confirm
-    /// must reach the ViewModel first, which then ignores the dismissal, the question being put away already.
+    /// The shared state says when to ask, and each button answers it: nothing is read from the alert closing, since
+    /// SwiftUI doesn't say whether it closes before or after it runs a button's action, and a confirm must never
+    /// count as a dismissal too. Escape and the Mac's cancel key run the Cancel button.
     private var unmarkAllAlertBinding: Binding<Bool> {
-        Binding(
-            get: { state.isConfirmingUnmarkAll },
-            set: { isShowing in
-                guard !isShowing else { return }
-                DispatchQueue.main.async {
-                    onEvent(BookDetailsUiEventOnUnmarkAllDismiss.shared)
-                }
-            }
-        )
+        Binding(get: { state.isConfirmingUnmarkAll }, set: { _ in })
     }
 
     // MARK: Progress
