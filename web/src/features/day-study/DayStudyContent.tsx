@@ -55,25 +55,27 @@ export function DayStudyContent({
   events,
   onBack,
 }: {
-  state: DayStudyState
-  events: DayStudyEvents
+  /** null until the presenter's first state, when the page shows the open study's shapes. */
+  state: DayStudyState | null
+  /** null until the presenter exists, when there is nothing to send events to. */
+  events: DayStudyEvents | null
   onBack: () => void
 }) {
   const { study: strings } = useMessages()
   const once = useOnce()
-  const { shouldAutoOpen } = state
+  const shouldAutoOpen = state?.shouldAutoOpen ?? false
   useEffect(() => {
-    if (shouldAutoOpen) events.handleCardClick()
+    if (shouldAutoOpen) events?.handleCardClick()
   }, [shouldAutoOpen, events])
   return (
     <StudyPage
       title={strings.dayTitle}
-      subtitle={state.passageLabel}
+      subtitle={state?.passageLabel}
       onBack={() => {
         once(onBack)
       }}
     >
-      <DayStudyBody state={state} events={events} />
+      {state && events ? <DayStudyBody state={state} events={events} /> : <DayStudySkeleton />}
     </StudyPage>
   )
 }

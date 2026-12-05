@@ -190,9 +190,11 @@ export function ChapterStudyContent({
   events,
   onBack,
 }: {
-  state: ChapterStudyState
+  /** null until the presenter's first state, when the page shows the open study's shapes. */
+  state: ChapterStudyState | null
   bookNames: BookNames
-  events: ChapterStudyEvents
+  /** null until the presenter exists, when there is nothing to send events to. */
+  events: ChapterStudyEvents | null
   onBack: () => void
 }) {
   const { study: strings } = useMessages()
@@ -200,16 +202,16 @@ export function ChapterStudyContent({
   return (
     <StudyPage
       title={strings.chapterTitle}
-      subtitle={studiedChapter(state, bookNames)}
+      subtitle={state && studiedChapter(state, bookNames)}
       onBack={() => {
         once(onBack)
       }}
       action={
-        state.content === 'loaded' && (
+        state?.content === 'loaded' && (
           <Button
             variant="outline"
             onClick={() => {
-              events.handleAskAiClick()
+              events?.handleAskAiClick()
             }}
           >
             <MessageCircle aria-hidden />
@@ -218,7 +220,11 @@ export function ChapterStudyContent({
         )
       }
     >
-      <ChapterStudyBody state={state} bookNames={bookNames} events={events} />
+      {state && events ? (
+        <ChapterStudyBody state={state} bookNames={bookNames} events={events} />
+      ) : (
+        <ChapterStudySkeleton />
+      )}
     </StudyPage>
   )
 }

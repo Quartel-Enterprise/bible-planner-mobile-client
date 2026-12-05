@@ -27,6 +27,14 @@ describe('ChapterStudyContent', () => {
     expect(screen.queryByRole('button', { name: 'Chat' })).toBeNull()
   })
 
+  it("shows the study's shapes under its title until the first state", () => {
+    render(<ChapterStudyContent state={null} bookNames={bookNames} events={null} onBack={vi.fn()} />)
+
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('AI study')
+    expect(screen.getByRole('status').textContent).toBe('Loading')
+    expect(screen.queryByRole('button', { name: 'Chat' })).toBeNull()
+  })
+
   it('goes back once, however many times the app asks', () => {
     const labels = new ScreenLabels()
     const onBack = vi.fn<() => void>()

@@ -54,6 +54,13 @@ describe('DayStudyContent', () => {
     expect(screen.getByRole('status').textContent).toBe('Loading')
   })
 
+  it("shows the study's shapes under its title until the first state", () => {
+    render(<DayStudyContent state={null} events={null} onBack={vi.fn()} />)
+
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Daily study')
+    expect(screen.getByRole('status').textContent).toBe('Loading')
+  })
+
   it('goes back once, however many times the app asks', () => {
     const labels = new ScreenLabels()
     const onBack = vi.fn<() => void>()
