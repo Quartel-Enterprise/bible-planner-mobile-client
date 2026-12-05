@@ -26,7 +26,7 @@ const COLUMN = 'mx-auto w-full max-w-[680px]'
 
 /*
  * Why: which reading the chat knows about, or that it answers about any reading. A neutral pill either way, so the
- * send button stays the chat's only accent.
+ * composer's button stays the chat's only accent.
  */
 function ChatContextPill({ contextLabel }: { contextLabel: string | null | undefined }) {
   const strings = useMessages().chat
@@ -134,16 +134,6 @@ function ChatHistorySheet({ history, events }: { history: ChatHistory; events: C
   )
 }
 
-interface Props {
-  /** null until the presenter's first state. */
-  state: ChatState | null
-  /** null until the presenter exists, when there is nothing to send events to. */
-  events: ChatEvents | null
-  /** Counts ChatUiAction.ScrollToBottom, so the thread scrolls to its end on each one while it follows the end. */
-  scrollRequests: number
-  onBack: () => void
-}
-
 /** The chat's title, with the reading it knows about on a wide window, then a new conversation and the history. */
 function ChatHeading({ state, events, isWide }: { state: ChatState; events: ChatEvents; isWide: boolean }) {
   const strings = useMessages().chat
@@ -185,11 +175,21 @@ function ChatHeading({ state, events, isWide }: { state: ChatState; events: Chat
 
 /*
  * Why: the chat fills what the frame leaves of the window instead of growing the page, so the thread scrolls between
- * the heading and the composer, which stays in view: the window's height less the breadcrumb's bar, the phone's
- * bottom navigation and, from the tablet up, the margins and border of the frame's panel.
+ * the heading and the composer, which stays in view: the window's height less the breadcrumb's bar (FrameHeader's fixed
+ * 3.5rem, rather than --header-height, which still holds the screen below's header until this one's effect measures),
+ * the phone's bottom navigation and, from the tablet up, the margins and border of the frame's panel.
  */
-const FILL_FRAME =
-  'h-[calc(100dvh-var(--header-height,3.5rem)-var(--bottom-bar-height,0px))] md:h-[calc(100dvh-var(--header-height,3.5rem)-1.125rem)]'
+const FILL_FRAME = 'h-[calc(100dvh-3.5rem-var(--bottom-bar-height,0px))] md:h-[calc(100dvh-3.5rem-1.125rem)]'
+
+interface Props {
+  /** null until the presenter's first state. */
+  state: ChatState | null
+  /** null until the presenter exists, when there is nothing to send events to. */
+  events: ChatEvents | null
+  /** Counts ChatUiAction.ScrollToBottom, so the thread scrolls to its end on each one while it follows the end. */
+  scrollRequests: number
+  onBack: () => void
+}
 
 /*
  * Why: the AI study chat inside the app's frame, laid out as the Compose one: on a wide window the history is a column
@@ -210,7 +210,7 @@ export function ChatContent({ state, events, scrollRequests, onBack }: Props) {
         {state && events ? (
           <>
             {isWide && (
-              <aside aria-label={strings.conversations} className="flex w-76 shrink-0 flex-col pb-4 md:pb-6">
+              <aside aria-label={strings.conversations} className="flex w-76 shrink-0 flex-col pb-6">
                 <ChatHistoryPane history={state.history} events={events} />
               </aside>
             )}

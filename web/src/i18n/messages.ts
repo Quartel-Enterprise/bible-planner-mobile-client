@@ -4171,7 +4171,7 @@ export interface StudyMessages {
  */
 export interface ChatMessages {
   title: string
-  /** The wide header's new conversation button. */
+  /** The chat heading's new conversation button. */
   newShort: string
   newConversation: string
   conversations: string

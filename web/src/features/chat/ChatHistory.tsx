@@ -186,13 +186,14 @@ function EmptyHistory({ hasConversations }: { hasConversations: boolean }) {
 interface PaneProps {
   history: ChatHistory
   events: ChatHistoryEvents
-  /** The sheet's close button; the side panel has none. */
+  /** The sheet's close button; the side panel has none, nor a new conversation button. */
   onClose?: () => void
 }
 
 /**
- * The conversation history: a search, the conversations grouped by day or month, and a new conversation button. The
- * side panel of a wide window and the narrow layout's sheet both draw it. Memoized, since ChatPresenter hands the same
+ * The conversation history: a search and the conversations grouped by day or month. The side panel of a wide window
+ * and the narrow layout's sheet both draw it; the sheet adds a new conversation and a close button, which the side
+ * panel leaves to the chat's heading. Memoized, since ChatPresenter hands the same
  * history object back while it is unchanged, so an answer's tokens don't redraw every row.
  */
 export const ChatHistoryPane = memo(function ChatHistoryPane({ history, events, onClose }: PaneProps) {
@@ -208,21 +209,21 @@ export const ChatHistoryPane = memo(function ChatHistoryPane({ history, events, 
         </h2>
         {/* Why: beside the thread, the chat's heading already offers a new conversation. */}
         {onClose && (
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={strings.newConversation}
-            onClick={() => {
-              events.handleNewConversationClick()
-            }}
-          >
-            <Plus aria-hidden />
-          </Button>
-        )}
-        {onClose && (
-          <Button variant="ghost" size="icon" aria-label={strings.close} onClick={onClose}>
-            <X aria-hidden />
-          </Button>
+          <>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={strings.newConversation}
+              onClick={() => {
+                events.handleNewConversationClick()
+              }}
+            >
+              <Plus aria-hidden />
+            </Button>
+            <Button variant="ghost" size="icon" aria-label={strings.close} onClick={onClose}>
+              <X aria-hidden />
+            </Button>
+          </>
         )}
       </div>
       <div className={cn('flex', onClose && 'px-4')}>

@@ -598,11 +598,11 @@ the user scrolls it (a wheel, a touch, a key or the scroll bar), takes hold agai
 `ChatUiAction.ScrollToBottom` only while it follows, as Android's `ChatScrollEffect` does (`useFollowEnd`). The rate
 limit's countdown is the ViewModel's `cooldownSeconds`. From 840 pixels wide the history is a column beside the thread
 and the heading offers a new conversation and the context; narrower, the heading also offers the history, a sheet from
-the end edge. The send button is the chat's only filled one: the user's bubble is a tint of the primary, and the
-context pill, the suggestions and the failure card's retry are neutral. The thread and the composer share a column of
-at most 680 pixels. Rename and
-delete open under a conversation's options button, as in Compose. The composer and the rename field keep what the user
-types over the ViewModel's echoes (`useEchoedText`, which the day's notes use too). The other screens come feature by
+the end edge. The send button, or the subscribe button that takes its place once the free questions run out, is the
+chat's only filled one: the user's bubble is a tint of the primary, and the context pill, the suggestions and the
+failure card's retry are neutral. The thread and the composer share a column of at most 680 pixels. Rename and delete
+open under a conversation's options button, as in Compose. The composer and the rename field keep what the user types
+over the ViewModel's echoes (`useEchoedText`, which the day's notes use too). The other screens come feature by
 feature.
 A screen's components take the presenter's values through local interfaces (`model.ts`) and its `handle...` methods
 through an events interface, so their tests pass plain objects and a fake. Book names

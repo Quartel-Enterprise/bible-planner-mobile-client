@@ -6,8 +6,8 @@ import { cn } from '@/lib/utils'
 
 /*
  * Why: one message of the thread, the user's on the trailing side on a tint of the primary, the assistant's on the
- * leading side, with a caret while its answer streams. Neither is filled, so the send button stays the chat's only
- * accent. The AI writes plain text, so nothing reads as Markdown.
+ * leading side, with a caret while its answer streams. Neither is filled, so the composer's button stays the chat's
+ * only accent. The AI writes plain text, so nothing reads as Markdown.
  */
 export function ChatBubble({ text, isFromUser, isStreaming }: { text: string; isFromUser: boolean; isStreaming: boolean }) {
   return (
