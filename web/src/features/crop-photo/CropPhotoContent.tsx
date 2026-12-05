@@ -195,7 +195,7 @@ export function CropPhotoContent({ state, events }: Props) {
         {diameter > 0 && (
           <div
             aria-hidden
-            className="pointer-events-none absolute top-1/2 left-1/2 -translate-1/2 rounded-full border-2 border-white/90 shadow-[0_0_0_100vmax_rgba(11,11,15,0.72)]"
+            className="pointer-events-none absolute top-1/2 left-1/2 -translate-1/2 rounded-full border-2 border-white/90 shadow-[0_0_0_100vmax_rgba(0,0,0,0.72)]"
             style={{ width: diameter, height: diameter }}
           />
         )}

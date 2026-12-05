@@ -10,7 +10,7 @@ import type { LoginMessages } from '@/i18n/messages'
 import { keyedLookup } from '@/lib/keyed'
 import { useOnce } from '@/lib/useOnce'
 import { cn } from '@/lib/utils'
-import { loginErrorText } from './format'
+import { loginErrorText, providerButtonClassName } from './format'
 import type { LoginEvents, LoginLinks, LoginState } from './model'
 import { ProviderLogo } from './ProviderLogo'
 
@@ -59,16 +59,7 @@ function ProviderButtons({ state, events }: { state: LoginState; events: LoginEv
           <Button
             key={provider}
             variant="outline"
-            /*
-             * Why: each provider's own button, as its brand asks: Google's on a neutral surface with the colored G,
-             * Apple's black on the light theme and white on the dark one (the foreground, with the page behind as its
-             * text), so neither is the app's primary.
-             */
-            className={cn(
-              'h-10 w-full gap-2.5',
-              provider === 'apple' &&
-                'border-transparent bg-foreground text-background hover:bg-foreground/90 hover:text-background dark:border-transparent dark:bg-foreground dark:hover:bg-foreground/90',
-            )}
+            className={cn('h-10 w-full gap-2.5', providerButtonClassName(provider))}
             disabled={isStarting}
             aria-busy={isLoading}
             onClick={() => {
