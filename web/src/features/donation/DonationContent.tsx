@@ -2,6 +2,7 @@ import {
   Banknote,
   Bitcoin,
   ChevronDown,
+  ChevronRight,
   CircleCheck,
   CircleDollarSign,
   Copy,
@@ -18,7 +19,7 @@ import {
 import { useState, type ReactNode } from 'react'
 
 import { LoadingState } from '@/components/LoadingState'
-import { SheetDialog } from '@/components/SheetDialog'
+import { PromptDialog } from '@/components/PromptDialog'
 import { Button } from '@/components/ui/button'
 import { useMessages } from '@/i18n/I18nProvider'
 import type { DonationSectionKey, DonationTypeKey } from '@/i18n/messages'
@@ -27,12 +28,15 @@ import { useOnce } from '@/lib/useOnce'
 import { cn } from '@/lib/utils'
 import type { DonationEvents, DonationState } from './model'
 
-/** Each way to give's brand color and icon. */
-const sectionStyles: Record<DonationSectionKey, { icon: LucideIcon; className: string }> = {
-  bitcoin: { icon: Bitcoin, className: 'bg-[#F7931A]/15 text-[#F7931A]' },
-  usdt: { icon: CircleDollarSign, className: 'bg-[#44A186]/15 text-[#44A186]' },
-  pix: { icon: Banknote, className: 'bg-[#32BCAD]/15 text-[#32BCAD]' },
-  github: { icon: Heart, className: 'bg-[#EA4AAA]/15 text-[#EA4AAA]' },
+/*
+ * Why: each way to give's icon, in the primary color like every other icon of the app rather than in its brand's
+ * (Bitcoin's orange, Tether's green), which the design system keeps out.
+ */
+const sectionIcons: Record<DonationSectionKey, LucideIcon> = {
+  bitcoin: Bitcoin,
+  usdt: CircleDollarSign,
+  pix: Banknote,
+  github: Heart,
 }
 
 const typeIcons: Partial<Record<DonationTypeKey, LucideIcon>> = {
@@ -43,19 +47,17 @@ const typeIcons: Partial<Record<DonationTypeKey, LucideIcon>> = {
 }
 
 const rowClassName =
-  'flex w-full items-center gap-3 px-4 py-3 text-left transition-colors outline-none hover:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50'
+  'flex min-h-[52px] w-full items-center gap-3 px-4 py-2 text-left text-sm transition-colors outline-none hover:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50'
 
 function MethodHeader({ section }: { section: DonationSectionKey }) {
   const { donation: strings } = useMessages()
-  const { icon: Icon, className } = sectionStyles[section]
+  const Icon = sectionIcons[section]
   return (
     <>
-      <span aria-hidden className={cn('flex size-10 shrink-0 items-center justify-center rounded-[10px]', className)}>
-        <Icon className="size-5" />
-      </span>
+      <Icon aria-hidden className="size-[18px] shrink-0 text-primary" />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="font-semibold">{strings.sections[section].title}</span>
-        <span className="text-sm text-muted-foreground">{strings.sections[section].description}</span>
+        <span className="text-sm leading-5 font-medium">{strings.sections[section].title}</span>
+        <span className="text-[13px] leading-[18px] text-muted-foreground">{strings.sections[section].description}</span>
       </span>
     </>
   )
@@ -86,9 +88,13 @@ function CopyRow({ type, state, copiedType, onCopy }: CopyProps & { type: Donati
         onCopy(type, address)
       }}
     >
-      {Icon ? <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" /> : <span className="size-5" />}
+      {Icon ? (
+        <Icon aria-hidden className="size-[18px] shrink-0 text-muted-foreground" />
+      ) : (
+        <span className="size-[18px]" />
+      )}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span>{labelOf(strings.types, type)}</span>
+        <span className="font-medium">{labelOf(strings.types, type)}</span>
         {isCopied ? (
           <span className="text-xs font-semibold text-primary">{strings.addressCopied}</span>
         ) : (
@@ -96,9 +102,9 @@ function CopyRow({ type, state, copiedType, onCopy }: CopyProps & { type: Donati
         )}
       </span>
       {isCopied ? (
-        <CircleCheck aria-hidden className="size-5 shrink-0 text-primary" />
+        <CircleCheck aria-hidden className="size-4 shrink-0 text-primary" />
       ) : (
-        <Copy aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+        <Copy aria-hidden className="size-4 shrink-0 text-muted-foreground" />
       )}
     </button>
   )
@@ -188,8 +194,9 @@ function Section({ section, ...props }: CopyProps & { section: string }) {
               events.handleOpenPixQr()
             }}
           >
-            <QrCode aria-hidden className="size-5 shrink-0 text-primary" />
-            <span className="flex-1 text-primary">{strings.pixQrCode}</span>
+            <QrCode aria-hidden className="size-[18px] shrink-0 text-muted-foreground" />
+            <span className="flex-1 font-medium">{strings.pixQrCode}</span>
+            <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
           </button>
         </ExpandableSection>
       )
@@ -215,8 +222,8 @@ function Section({ section, ...props }: CopyProps & { section: string }) {
 }
 
 /*
- * Why: the ways to support the project, a dialog route. It stays open until its ViewModel pops it, so Done, "Maybe
- * later", Escape and a click outside only send the dismiss event, once, since a second would pop the screen below.
+ * Why: the ways to support the project, a dialog route. It stays open until its ViewModel pops it, so "Maybe later",
+ * Escape and a click outside only send the dismiss event, once, since a second would pop the screen below.
  */
 export function DonationContent({
   state,
@@ -250,11 +257,16 @@ export function DonationContent({
     })
   }
   return (
-    <SheetDialog title={strings.title} doneLabel={strings.close} onDismiss={dismiss}>
-      <div className="flex flex-col items-center gap-2 text-center">
-        <HandHeart aria-hidden className="size-10 text-primary" />
-        <p className="text-sm text-muted-foreground">{strings.description}</p>
-      </div>
+    <PromptDialog
+      icon={
+        <span aria-hidden className="flex size-12 items-center justify-center rounded-2xl bg-muted text-primary">
+          <HandHeart className="size-[22px]" />
+        </span>
+      }
+      title={strings.title}
+      description={strings.description}
+      onDismiss={dismiss}
+    >
       {state ? (
         state.sections.map((section) => (
           <Section
@@ -272,6 +284,6 @@ export function DonationContent({
       <Button variant="ghost" onClick={dismiss}>
         {strings.maybeLater}
       </Button>
-    </SheetDialog>
+    </PromptDialog>
   )
 }

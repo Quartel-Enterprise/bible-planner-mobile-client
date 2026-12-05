@@ -149,11 +149,10 @@ describe('DonationContent', () => {
     expect(events.handleOpenGitHubSponsors).toHaveBeenCalledOnce()
   })
 
-  it('dismisses once, from Maybe later, Close or Escape', () => {
+  it('dismisses once, from Maybe later or Escape', () => {
     const events = renderContent(aState())
 
     fireEvent.click(screen.getByRole('button', { name: 'Maybe later' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
 
     expect(events.handleDismiss).toHaveBeenCalledOnce()

@@ -29,8 +29,8 @@ export function PaywallTeaserContent({ reason, events }: { reason: string; event
   return (
     <PromptDialog
       icon={
-        <span aria-hidden className="flex size-14 items-center justify-center rounded-2xl bg-primary/15 text-primary">
-          <Award className="size-7" />
+        <span aria-hidden className="flex size-12 items-center justify-center rounded-2xl bg-muted text-primary">
+          <Award className="size-[22px]" />
         </span>
       }
       title={copy.title}
@@ -38,14 +38,13 @@ export function PaywallTeaserContent({ reason, events }: { reason: string; event
       onDismiss={dismiss}
     >
       <Button
-        className="h-11 w-full"
+        className="w-full"
         onClick={() => {
           once(() => {
             events.handleSubscribe()
           })
         }}
       >
-        <Award aria-hidden />
         {strings.subscribe}
       </Button>
       <Button variant="ghost" className="w-full" onClick={dismiss}>

@@ -718,9 +718,11 @@ load, the error offers a retry: the shared ViewModel loads them once and has no 
 the paywall anew under another key, with a new presenter and ViewModel. The web graph's billing is the Mac app's
 (RevenueCat's REST API, with the checkout in a new tab), so the paywall names Stripe as where the payment goes. The
 paywall teaser and the purchase's congratulations (`src/features/paywall-teaser`, `src/features/congrats`) are
-`PromptDialog`s, short centered sheets whose buttons are the way out, and the subscription details
-(`src/features/subscription-details`) a dialog whose Close sends `SubscriptionDetailsUiEvent.Dismiss`, which its
-ViewModel tracks before popping the route.
+`PromptDialog`s, short centered sheets whose buttons are the way out (an icon on a muted tile, never gold, and one
+filled button), as is the donation dialog (`src/features/donation`), whose ways to give are bordered rows with icons in
+the primary color and whose way out is "Maybe later", and the subscription details (`src/features/subscription-details`)
+a dialog of bordered cards, the active plan and the purchase's details, whose outlined Close sends
+`SubscriptionDetailsUiEvent.Dismiss`, which its ViewModel tracks before popping the route.
 
 The account routes the Profile tab opens are dialog routes too. Account details (`src/features/account-details`, over
 `AccountDetailsPresenter`) and edit profile (`src/features/edit-profile`) are `SheetDialog`s that close through their

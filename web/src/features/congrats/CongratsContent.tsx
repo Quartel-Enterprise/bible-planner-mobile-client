@@ -18,7 +18,7 @@ export function CongratsContent({ events }: { events: CongratsEvents }) {
   const once = useOnce()
   return (
     <PromptDialog
-      icon={<CircleCheck aria-hidden className="size-20 text-primary" />}
+      icon={<CircleCheck aria-hidden className="size-14 text-primary" strokeWidth={1.6} />}
       title={strings.title}
       description={strings.message}
       onDismiss={() => {
@@ -28,7 +28,7 @@ export function CongratsContent({ events }: { events: CongratsEvents }) {
       }}
     >
       <Button
-        className="h-11 w-full"
+        className="w-full"
         onClick={() => {
           once(() => {
             events.handleStartExploring()
