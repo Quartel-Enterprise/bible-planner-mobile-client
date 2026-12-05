@@ -136,6 +136,9 @@ function renderDialog(route: JsRoute) {
   return null
 }
 
+/** How long after going back a click that goes back from the same screen is taken for the same click, repeated. */
+const REPEATED_BACK_MS = 500
+
 /**
  * The app: the screens of the shared back stack, which the presenters' ViewModels push and pop as on the other
  * platforms, with the browser's back and forward buttons moving through them, in the stored theme and language, and
@@ -156,15 +159,22 @@ export function App() {
     stackRef.current = stack
   })
   const [labels] = useState(() => new ScreenLabels())
+  /*
+   * Why: the new stack arrives a moment after going back, so a second click meanwhile (a double click) would read the
+   * old one and go back again, past the entry that was picked. A click that asks again for what was just asked is
+   * dropped for a moment; if the stack never changes (a back event that didn't pop), the next click asks again.
+   */
+  const lastBack = useRef<{ topId: string | undefined; at: number } | null>(null)
   const popTo = useCallback(
     (id: string) => {
-      const entries = stackRef.current ?? []
-      const ids = entries.map((route) => route.id)
+      const ids = stackRef.current?.map((route) => route.id) ?? []
       const index = ids.indexOf(id)
-      if (!navigation || index < 0) return
+      if (!navigation || index < 0 || index === ids.length - 1) return
+      const topId = ids.at(-1)
+      const last = lastBack.current
+      if (last && last.topId === topId && performance.now() - last.at < REPEATED_BACK_MS) return
+      lastBack.current = { topId, at: performance.now() }
       goBackTo(navigation, ids, index, labels)
-      // Why: a second click before the new stack arrives (a double click) finds nothing left to go back from.
-      stackRef.current = entries.slice(0, index + 1)
     },
     [navigation, labels],
   )

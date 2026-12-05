@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { I18nProvider } from '@/i18n/I18nProvider'
@@ -111,6 +111,30 @@ describe('DayContent', () => {
       renderContent(aDay())
 
       expect(cardOrder()).toEqual(['Daily study', 'Passages', 'Planned Read Date', 'Notes'])
+    })
+
+    it('keeps what was typed in the notes when the window crosses from one layout to the other', () => {
+      let isDesktop = false
+      const listeners = new Set<() => void>()
+      vi.stubGlobal('matchMedia', () => ({
+        get matches() {
+          return isDesktop
+        },
+        addEventListener: (_: string, listener: () => void) => listeners.add(listener),
+        removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
+      }))
+      const { rerender } = renderContent(aDay())
+      fireEvent.change(notesField(), { target: { value: 'a' } })
+      fireEvent.change(notesField(), { target: { value: 'ab' } })
+
+      act(() => {
+        isDesktop = true
+        for (const listener of listeners) listener()
+      })
+      rerender(aDay({ notes: 'a' }))
+
+      expect(cardOrder()[0]).toBe('Passages')
+      expect(notesField().value).toBe('ab')
     })
 
     it('reads the passages and the notes before the study and the dates on the desktop', () => {

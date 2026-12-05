@@ -83,10 +83,25 @@ describe('AppFrameContent', () => {
     fireEvent.click(railTab('Profile'))
 
     expect(onPopToMain).toHaveBeenCalledOnce()
-    expect(screen.getByText('Tab profile')).toBeTruthy()
+    expect(screen.getByText('Tab plans')).toBeTruthy()
+    expect(railTab('Plans').getAttribute('aria-current')).toBe('true')
     expect(scrollTo).not.toHaveBeenCalled()
     rerender('main')
+    expect(screen.getByText('Tab profile')).toBeTruthy()
+    expect(railTab('Profile').getAttribute('aria-current')).toBe('page')
     expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 0 })
+  })
+
+  it('drops a tab picked from a day when another screen opens instead of the main one', () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+    const { rerender } = renderFrame('day', 'plans')
+    fireEvent.click(railTab('Profile'))
+
+    rerender('chat', 'plans')
+    rerender('main')
+
+    expect(screen.getByText('Tab plans')).toBeTruthy()
+    expect(scrollTo).not.toHaveBeenCalled()
   })
 
   it('takes the Books tab with a book the back stack brings back', () => {

@@ -2,15 +2,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode
 
 import { MainNavigation, type MainTab } from '@/app/MainNavigation'
 import { MainTabsContext, type MainTabs, type TabKey } from '@/app/mainTabs'
-
-/*
- * The kinds of screen drawn inside the frame, with the main tabs around them: the main screen and the screens of the
- * reading flow pushed over it. The others still fill the page, as they did before the frame.
- */
-const framedKinds: ReadonlyMap<string, { hasBottomBar: boolean }> = new Map([
-  ['main', { hasBottomBar: true }],
-  ['day', { hasBottomBar: true }],
-])
+import { frameOf } from '@/navigation/stackLayout'
 
 interface Props {
   /** The main tabs the web draws, empty until the shared ViewModel lists them. */
@@ -52,19 +44,33 @@ export function AppFrameContent({ tabs, shownKind, ownerTab, onPopToMain, childr
     [beforeTabSelect],
   )
   const mainTabs = useMemo<MainTabs>(() => ({ currentKey, onBeforeTabSelect }), [currentKey, onBeforeTabSelect])
+  const isMainShown = shownKind === 'main'
   /*
-   * Why: a tab picked from a screen pushed over another tab starts from its top, but the back stack's host first gives
-   * the main screen back where the tab that was left was scrolled. This runs after the host's own effect, being above
-   * it, once the main screen shows again.
+   * Why: a tab picked from a screen pushed over another tab waits for the main screen to show again, since going back
+   * lands a moment later (the screen's own back event goes through its ViewModel). Switching at once would mark the
+   * new tab, and name it in the breadcrumb, around the screen that is still there. A screen that opens meanwhile, in
+   * place of the main one, drops the wait.
+   */
+  const [pendingKey, setPendingKey] = useState<TabKey | null>(null)
+  const [seenShownKind, setSeenShownKind] = useState(shownKind)
+  /*
+   * Why: the tab picked from a pushed screen starts from its top, but the back stack's host first gives the main screen
+   * back where the tab that was left was scrolled. The effect runs after the host's own, being above it.
    */
   const startsFromTop = useRef(false)
-  const isMainShown = shownKind === 'main'
+  if (shownKind !== seenShownKind) {
+    setSeenShownKind(shownKind)
+    if (pendingKey !== null) {
+      setPendingKey(null)
+      if (isMainShown) setCurrentKey(pendingKey)
+    }
+  }
   useLayoutEffect(() => {
-    if (!isMainShown || !startsFromTop.current) return
+    if (!startsFromTop.current) return
     startsFromTop.current = false
-    window.scrollTo({ top: 0 })
-  }, [isMainShown])
-  const frame = shownKind === undefined ? undefined : framedKinds.get(shownKind)
+    if (isMainShown) window.scrollTo({ top: 0 })
+  }, [shownKind, isMainShown])
+  const frame = frameOf(shownKind)
   return (
     <MainTabsContext value={mainTabs}>
       <MainNavigation
@@ -77,10 +83,17 @@ export function AppFrameContent({ tabs, shownKind, ownerTab, onPopToMain, childr
           for (const listener of beforeTabSelect) listener()
           onPopToMain()
           // Why: the tab a screen goes back to keeps where it was scrolled; another tab starts from its top.
-          if (key === currentKey) return
-          setCurrentKey(key)
-          if (isMainShown) window.scrollTo({ top: 0 })
-          else startsFromTop.current = true
+          if (key === currentKey) {
+            setPendingKey(null)
+            return
+          }
+          if (isMainShown) {
+            setCurrentKey(key)
+            window.scrollTo({ top: 0 })
+          } else {
+            setPendingKey(key)
+            startsFromTop.current = true
+          }
         }}
       >
         {children}

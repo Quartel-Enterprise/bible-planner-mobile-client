@@ -173,19 +173,19 @@ function DatesCard({ loaded, events }: { loaded: DayLoaded; events: DayEvents })
 }
 
 function NotesCard({
-  loaded,
+  notes,
+  onNotesChange,
   events,
   notesRef,
 }: {
-  loaded: DayLoaded
+  /** What the field shows: the stored notes, or what the user typed since. */
+  notes: string
+  onNotesChange: (notes: string) => void
   events: DayEvents
   notesRef?: Ref<HTMLTextAreaElement>
 }) {
   const { day: strings } = useMessages()
   const fieldId = useId()
-  const [notes, changeNotes] = useEchoedText(loaded, (day) => day.notes, (text) => {
-    events.handleNotesChange(text)
-  })
   return (
     <Card className="gap-2.5 p-4">
       <div className="flex items-center justify-between gap-2">
@@ -214,7 +214,7 @@ function NotesCard({
           events.handleNotesFocus()
         }}
         onChange={(event) => {
-          changeNotes(event.target.value)
+          onNotesChange(event.target.value)
         }}
       />
     </Card>
@@ -235,10 +235,18 @@ interface LoadedProps {
  */
 function DayCards({ loaded, bookNames, events, notesRef }: LoadedProps) {
   const isDesktop = useMediaQuery('(min-width: 1024px)')
+  /*
+   * Why: the notes' draft is kept here, above the two layouts, since the cards are mounted again when the window
+   * crosses from one to the other (a tablet turned on its side), and the draft tells the user's typing from the
+   * state's late echoes of it.
+   */
+  const [draftNotes, changeNotes] = useEchoedText(loaded, (day) => day.notes, (text) => {
+    events.handleNotesChange(text)
+  })
   const study = <StudyCard events={events} />
   const passages = <PassagesCard loaded={loaded} bookNames={bookNames} events={events} />
   const dates = <DatesCard loaded={loaded} events={events} />
-  const notes = <NotesCard loaded={loaded} events={events} notesRef={notesRef} />
+  const notes = <NotesCard notes={draftNotes} onNotesChange={changeNotes} events={events} notesRef={notesRef} />
   if (isDesktop) {
     return (
       <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start gap-6">
