@@ -40,6 +40,7 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.sheet.SheetActionButtonText
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiState
 
 private const val PRICE_ALPHA = 0.75f
@@ -98,11 +99,7 @@ internal fun StartProButton(
                 strokeWidth = 2.dp,
             )
         } else {
-            Text(
-                text = stringResource(R.string.paywall_subscribe),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
+            SheetActionButtonText(text = stringResource(R.string.paywall_subscribe))
             if (priceDescription != null) {
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
@@ -158,17 +155,23 @@ internal fun PaywallLegalFooter(
     }
 }
 
-// Why: the stores ask a subscription screen to say, next to the button, what renews, for how much and how often.
+/*
+ * Why: the stores ask a subscription screen to say, next to the button, what renews, for how much and how often.
+ * One string holds the whole sentence, so each language orders it its own way.
+ */
 @Composable
 private fun paywallTermsText(uiState: PaywallUiState.Success): String {
-    val paymentInfo = stringResource(R.string.paywall_footer_payment_info, uiState.storeName)
-    val selectedPlan = uiState.subscriptionPlans.firstOrNull { plan -> plan.isSelected } ?: return paymentInfo
-    val renewal = stringResource(
-        R.string.paywall_footer_renewal,
-        selectedPlan.priceDescription,
-        stringResource(selectedPlan.type.toPeriod()),
-    )
-    return "$renewal $paymentInfo"
+    val selectedPlan = uiState.subscriptionPlans.firstOrNull { plan -> plan.isSelected }
+    return if (selectedPlan == null) {
+        stringResource(R.string.paywall_footer_payment_info, uiState.storeName)
+    } else {
+        stringResource(
+            R.string.paywall_footer_terms,
+            selectedPlan.priceDescription,
+            stringResource(selectedPlan.type.toPeriod()),
+            uiState.storeName,
+        )
+    }
 }
 
 // Why: with no plans there is nothing to buy; the outline keeps the error from reading as a filled action.

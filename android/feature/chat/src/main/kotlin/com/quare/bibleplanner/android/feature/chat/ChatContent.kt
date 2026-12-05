@@ -53,16 +53,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quare.bibleplanner.android.designsystem.fold.LocalWindowFold
 import com.quare.bibleplanner.android.designsystem.fold.WindowFold
-import com.quare.bibleplanner.android.designsystem.fold.WindowFoldOrientation
+import com.quare.bibleplanner.android.designsystem.fold.foldLayoutMinWidth
+import com.quare.bibleplanner.android.designsystem.fold.rememberFoldPaneSplit
 import com.quare.bibleplanner.android.designsystem.fold.rememberTabletopFold
 import com.quare.bibleplanner.android.designsystem.layout.ReserveBottomOverlayHeightEffect
 import com.quare.bibleplanner.feature.chat.domain.model.ChatSendFailureModel
@@ -77,8 +76,6 @@ private const val THINKING_KEY = "thinking"
 private const val FAILURE_KEY = "failure"
 private const val SUGGESTIONS_KEY = "suggestions"
 private val sidebarLayoutMinWidth = 840.dp
-private val foldLayoutMinWidth = 600.dp
-private val foldPaneMinWidth = 280.dp
 private val headerElevation = 4.dp
 private val sparkleSize = 22.dp
 private val chatContentMaxWidth = 680.dp
@@ -105,30 +102,11 @@ internal fun ChatContent(
         val tabletopFold = rememberTabletopFold(minWindowWidth = foldLayoutMinWidth)
         // Why: a panel as tall as the window would run across a horizontal hinge, so tabletop keeps the drawer.
         val isWide = maxWidth >= sidebarLayoutMinWidth && tabletopFold == null
-        val density = LocalDensity.current
-        val layoutDirection = LocalLayoutDirection.current
         /*
          * Why: with a vertical fold the conversations end where the hinge starts and the chat begins where it ends,
-         * so nothing to read or tap lies across it. The fold is in left-to-right window pixels. A hinge leaving too
-         * little room on either side keeps the default split.
+         * so nothing to read or tap lies across it.
          */
-        val foldPaneMinWidthPx = with(density) { foldPaneMinWidth.roundToPx() }
-        val sidebarFold = LocalWindowFold.current
-            ?.takeIf { isWide && it.orientation == WindowFoldOrientation.VERTICAL }
-            ?.let { verticalFold ->
-                val startPx = if (layoutDirection == LayoutDirection.Ltr) {
-                    verticalFold.bounds.left
-                } else {
-                    constraints.maxWidth - verticalFold.bounds.right
-                }
-                val endPx = constraints.maxWidth - startPx - verticalFold.bounds.width
-                if (startPx >= foldPaneMinWidthPx && endPx >= foldPaneMinWidthPx) {
-                    with(density) { startPx.toDp() to verticalFold.bounds.width.toDp() }
-                } else {
-                    null
-                }
-            }
-        // Why: a fold only shapes the layout from a 600dp window, so a flip phone keeps the phone layout.
+        val sidebarFold = rememberFoldPaneSplit(windowWidthPx = constraints.maxWidth).takeIf { isWide }
         if (isWide) {
             // Why: the sidebar replaces the drawer, which would otherwise reopen by itself once the window narrows.
             LaunchedEffect(uiState.history.isOpen) {
@@ -140,10 +118,10 @@ internal fun ChatContent(
                     history = uiState.history,
                     onEvent = onEvent,
                     onNavigateBack = onNavigateBack,
-                    width = sidebarFold?.first ?: sidebarWidth,
+                    width = sidebarFold?.startPaneWidth ?: sidebarWidth,
                 )
-                sidebarFold?.let { (_, hingeWidth) ->
-                    Spacer(modifier = Modifier.width(hingeWidth))
+                sidebarFold?.let { split ->
+                    Spacer(modifier = Modifier.width(split.foldWidth))
                 }
                 ChatThreadScaffold(
                     uiState = uiState,

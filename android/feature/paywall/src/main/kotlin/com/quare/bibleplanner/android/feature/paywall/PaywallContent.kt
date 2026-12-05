@@ -35,27 +35,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quare.bibleplanner.android.designsystem.dialog.rememberAlertDialogResolution
 import com.quare.bibleplanner.android.designsystem.fold.LocalWindowFold
-import com.quare.bibleplanner.android.designsystem.fold.WindowFold
-import com.quare.bibleplanner.android.designsystem.fold.WindowFoldOrientation
-import com.quare.bibleplanner.android.designsystem.fold.foldLayoutMinWidth
+import com.quare.bibleplanner.android.designsystem.fold.WindowFoldPaneSplit
+import com.quare.bibleplanner.android.designsystem.fold.rememberFoldPaneSplit
 import com.quare.bibleplanner.android.designsystem.layout.ReserveBottomOverlayHeightEffect
 import com.quare.bibleplanner.feature.paywall.domain.model.SubscriptionPlanType
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiEvent
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiState
 
 private val landscapeMinWidth = 600.dp
-private val foldPaneMinWidth = 280.dp
 private val compactLandscapeMaxHeight = 480.dp
 private val valuePanelMaxWidth = 400.dp
 private val portraitContentMaxWidth = 640.dp
@@ -85,36 +81,20 @@ internal fun PaywallContent(
         onRestoreClick = { onEvent(PaywallUiEvent.OnRestorePurchases) },
     )
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        // Why: a fold only shapes the layout from a 600dp window, so a flip phone keeps the phone layout.
-        val fold = LocalWindowFold.current?.takeIf { maxWidth >= foldLayoutMinWidth }
+        // Why: a fold only shapes the layout where the two panes show, so a flip phone keeps the phone layout.
+        val isTwoPanes = maxWidth > landscapeMinWidth
         val density = LocalDensity.current
-        val layoutDirection = LocalLayoutDirection.current
-        /*
-         * Why: a hinge leaving too little room on either side (a window lying off-center across it) keeps the
-         * default split, so neither the benefits nor the plans are squeezed out. The fold is in left-to-right window
-         * pixels.
-         */
-        val foldPaneMinWidthPx = with(density) { foldPaneMinWidth.roundToPx() }
-        val verticalFold = fold?.takeIf { candidate ->
-            val startPx = if (layoutDirection == LayoutDirection.Ltr) {
-                candidate.bounds.left
-            } else {
-                constraints.maxWidth - candidate.bounds.right
-            }
-            val endPx = constraints.maxWidth - startPx - candidate.bounds.width
-            candidate.orientation == WindowFoldOrientation.VERTICAL &&
-                startPx >= foldPaneMinWidthPx &&
-                endPx >= foldPaneMinWidthPx
-        }
-        if (fold?.isTabletop == true) {
+        val tabletopFold = LocalWindowFold.current?.takeIf { fold -> isTwoPanes && fold.isTabletop }
+        val foldSplit = rememberFoldPaneSplit(windowWidthPx = constraints.maxWidth).takeIf { isTwoPanes }
+        if (tabletopFold != null) {
             PaywallTabletopContent(
                 uiState = uiState,
                 snackbarHostState = snackbarHostState,
                 actions = actions,
-                foldTop = with(density) { fold.bounds.top.toDp() },
-                foldHeight = with(density) { fold.bounds.height.toDp() },
+                foldTop = with(density) { tabletopFold.bounds.top.toDp() },
+                foldHeight = with(density) { tabletopFold.bounds.height.toDp() },
             )
-        } else if (maxWidth > landscapeMinWidth) {
+        } else if (isTwoPanes) {
             PaywallLandscapeContent(
                 uiState = uiState,
                 snackbarHostState = snackbarHostState,
@@ -124,7 +104,7 @@ internal fun PaywallContent(
                 } else {
                     PaywallLandscapeDimensions.Regular
                 },
-                verticalFold = verticalFold,
+                foldSplit = foldSplit,
             )
         } else {
             PaywallPortraitContent(
@@ -254,11 +234,9 @@ private fun PaywallLandscapeContent(
     snackbarHostState: SnackbarHostState,
     actions: PaywallActions,
     dimensions: PaywallLandscapeDimensions,
-    verticalFold: WindowFold?,
+    foldSplit: WindowFoldPaneSplit?,
 ) {
     val layoutDirection = LocalLayoutDirection.current
-    val density = LocalDensity.current
-    val windowWidthPx = LocalWindowInfo.current.containerSize.width
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { innerPadding ->
@@ -272,18 +250,13 @@ private fun PaywallLandscapeContent(
              * so nothing to read or tap lies across it. The fold is in window pixels, and this row starts after
              * the start inset.
              */
-            val panelModifier = if (verticalFold == null) {
+            val panelModifier = if (foldSplit == null) {
                 Modifier
                     .fillMaxWidth(VALUE_PANEL_WIDTH_FRACTION)
                     .widthIn(max = valuePanelMaxWidth)
             } else {
                 val startInset = innerPadding.calculateStartPadding(layoutDirection)
-                val foldStartPx = if (layoutDirection == LayoutDirection.Ltr) {
-                    verticalFold.bounds.left
-                } else {
-                    windowWidthPx - verticalFold.bounds.right
-                }
-                Modifier.width((with(density) { foldStartPx.toDp() } - startInset).coerceAtLeast(0.dp))
+                Modifier.width((foldSplit.startPaneWidth - startInset).coerceAtLeast(0.dp))
             }
             PaywallLandscapeValuePanel(
                 modifier = panelModifier.fillMaxHeight(),
@@ -291,8 +264,8 @@ private fun PaywallLandscapeContent(
                 dimensions = dimensions,
                 onBackClick = actions.onBackClick,
             )
-            if (verticalFold != null) {
-                Spacer(modifier = Modifier.width(with(density) { verticalFold.bounds.width.toDp() }))
+            if (foldSplit != null) {
+                Spacer(modifier = Modifier.width(foldSplit.foldWidth))
             }
             // Why: the renewal terms must stay readable on a short window or a large font, so the plans scroll.
             Column(

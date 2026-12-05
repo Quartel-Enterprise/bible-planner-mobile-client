@@ -42,17 +42,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.icon.SheetIconTile
+import com.quare.bibleplanner.android.designsystem.sheet.SheetActionButtonText
 import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimationEffect
 import com.quare.bibleplanner.android.designsystem.sheet.blockPointerInput
 import com.quare.bibleplanner.android.designsystem.sheet.rememberSheetCloseGuard
+import com.quare.bibleplanner.android.designsystem.sheet.sheetActionButtonMinHeight
+import com.quare.bibleplanner.android.designsystem.sheet.sheetDismissButtonMinHeight
 import com.quare.bibleplanner.core.model.route.StudyUnlockSurface
 import com.quare.bibleplanner.feature.studyunlock.presentation.model.StudyUnlockUiEvent
 import com.quare.bibleplanner.feature.studyunlock.presentation.model.StudyUnlockUiState
 import com.quare.bibleplanner.feature.studyunlock.presentation.model.StudyUnlockVideoState
 
 private val bodyMaxWidth = 360.dp
-private val actionButtonHeight = 56.dp
-private val dismissButtonHeight = 48.dp
 private val progressSize = 18.dp
 private val progressStrokeWidth = 2.dp
 
@@ -114,23 +115,23 @@ internal fun StudyUnlockContent(
             Button(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = actionButtonHeight),
+                    .heightIn(min = sheetActionButtonMinHeight),
                 enabled = !isPlaying,
                 onClick = { sheetCloseGuard.close { onEvent(StudyUnlockUiEvent.OnSubscribeClick) } },
             ) {
                 ButtonIcon(imageVector = Icons.Rounded.WorkspacePremium)
-                ActionButtonText(text = stringResource(R.string.study_unlock_subscribe))
+                SheetActionButtonText(text = stringResource(R.string.study_unlock_subscribe))
             }
             Spacer(modifier = Modifier.height(8.dp))
             if (uiState.isFreeUnlockShown) {
                 OutlinedButton(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = actionButtonHeight),
+                        .heightIn(min = sheetActionButtonMinHeight),
                     onClick = { sheetCloseGuard.close { onEvent(StudyUnlockUiEvent.OnUnlockWithoutVideoClick) } },
                 ) {
                     ButtonIcon(imageVector = Icons.Rounded.Headphones)
-                    ActionButtonText(text = stringResource(R.string.study_unlock_listen_free))
+                    SheetActionButtonText(text = stringResource(R.string.study_unlock_listen_free))
                 }
             } else {
                 WatchVideoButton(
@@ -149,7 +150,7 @@ internal fun StudyUnlockContent(
             TextButton(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = dismissButtonHeight),
+                    .heightIn(min = sheetDismissButtonMinHeight),
                 enabled = !isPlaying,
                 onClick = onDismiss,
             ) {
@@ -167,7 +168,7 @@ private fun WatchVideoButton(
     OutlinedButton(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = actionButtonHeight),
+            .heightIn(min = sheetActionButtonMinHeight),
         enabled = videoState == StudyUnlockVideoState.READY,
         onClick = onClick,
     ) {
@@ -180,17 +181,8 @@ private fun WatchVideoButton(
         } else {
             ButtonIcon(imageVector = Icons.Rounded.PlayCircle)
         }
-        ActionButtonText(text = stringResource(R.string.study_unlock_watch_video))
+        SheetActionButtonText(text = stringResource(R.string.study_unlock_watch_video))
     }
-}
-
-@Composable
-private fun ActionButtonText(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold,
-    )
 }
 
 @Composable

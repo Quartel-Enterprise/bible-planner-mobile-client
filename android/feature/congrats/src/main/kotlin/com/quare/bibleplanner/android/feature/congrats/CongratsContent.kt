@@ -25,9 +25,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.sheet.SheetActionButtonText
 import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimationEffect
 import com.quare.bibleplanner.android.designsystem.sheet.blockPointerInput
 import com.quare.bibleplanner.android.designsystem.sheet.rememberSheetCloseGuard
+import com.quare.bibleplanner.android.designsystem.sheet.sheetActionButtonMinHeight
 import com.quare.bibleplanner.feature.congrats.presentation.model.CongratsUiEvent
 
 private val horizontalPadding = 20.dp
@@ -37,7 +39,6 @@ private val iconSize = 56.dp
 private val iconSpacing = 12.dp
 private val titleSpacing = 12.dp
 private val buttonSpacing = 16.dp
-private val buttonHeight = 56.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -90,13 +91,9 @@ internal fun CongratsContent(onEvent: (CongratsUiEvent) -> Unit) {
                 onClick = { sheetCloseGuard.close { onEvent(CongratsUiEvent.OnStartExploring) } },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = buttonHeight),
+                    .heightIn(min = sheetActionButtonMinHeight),
             ) {
-                Text(
-                    text = stringResource(R.string.congrats_button),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
+                SheetActionButtonText(text = stringResource(R.string.congrats_button))
             }
         }
     }

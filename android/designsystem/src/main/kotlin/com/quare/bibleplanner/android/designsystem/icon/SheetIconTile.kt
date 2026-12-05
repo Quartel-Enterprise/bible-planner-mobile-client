@@ -9,7 +9,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 // Why: public so a loading skeleton draws the tile's block at the same size and shape, and nothing jumps.
@@ -22,18 +24,21 @@ private val iconSize = 32.dp
 fun SheetIconTile(
     imageVector: ImageVector,
     modifier: Modifier = Modifier,
+    size: Dp = sheetIconTileSize,
+    shape: Shape = sheetIconTileShape,
+    glyphSize: Dp = iconSize,
 ) {
     Box(
         modifier = modifier
-            .size(sheetIconTileSize)
+            .size(size)
             .background(
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                shape = sheetIconTileShape,
+                shape = shape,
             ),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            modifier = Modifier.size(iconSize),
+            modifier = Modifier.size(glyphSize),
             imageVector = imageVector,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,

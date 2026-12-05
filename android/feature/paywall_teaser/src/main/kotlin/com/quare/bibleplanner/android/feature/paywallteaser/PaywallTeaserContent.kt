@@ -30,15 +30,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.icon.SheetIconTile
+import com.quare.bibleplanner.android.designsystem.sheet.SheetActionButtonText
 import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimationEffect
 import com.quare.bibleplanner.android.designsystem.sheet.blockPointerInput
 import com.quare.bibleplanner.android.designsystem.sheet.rememberSheetCloseGuard
+import com.quare.bibleplanner.android.designsystem.sheet.sheetActionButtonMinHeight
+import com.quare.bibleplanner.android.designsystem.sheet.sheetDismissButtonMinHeight
 import com.quare.bibleplanner.core.model.route.PaywallTeaserReason
 import com.quare.bibleplanner.feature.paywallteaser.presentation.model.PaywallTeaserUiEvent
 
 private val bodyMaxWidth = 360.dp
-private val primaryButtonHeight = 56.dp
-private val dismissButtonHeight = 48.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -90,7 +91,7 @@ internal fun PaywallTeaserContent(
             Button(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = primaryButtonHeight),
+                    .heightIn(min = sheetActionButtonMinHeight),
                 onClick = { sheetCloseGuard.close { onEvent(PaywallTeaserUiEvent.OnSubscribeClick) } },
             ) {
                 Icon(
@@ -99,17 +100,13 @@ internal fun PaywallTeaserContent(
                     contentDescription = null,
                 )
                 Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
-                Text(
-                    text = stringResource(R.string.paywall_teaser_subscribe),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
+                SheetActionButtonText(text = stringResource(R.string.paywall_teaser_subscribe))
             }
             Spacer(modifier = Modifier.height(4.dp))
             TextButton(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = dismissButtonHeight),
+                    .heightIn(min = sheetDismissButtonMinHeight),
                 onClick = onDismiss,
             ) {
                 Text(text = stringResource(copy.dismiss))

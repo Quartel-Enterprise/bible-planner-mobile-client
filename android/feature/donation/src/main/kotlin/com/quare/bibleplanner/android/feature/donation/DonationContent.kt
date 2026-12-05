@@ -60,6 +60,7 @@ import com.quare.bibleplanner.android.designsystem.icon.SheetIconTile
 import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimationEffect
 import com.quare.bibleplanner.android.designsystem.sheet.blockPointerInput
 import com.quare.bibleplanner.android.designsystem.sheet.rememberSheetCloseGuard
+import com.quare.bibleplanner.android.designsystem.sheet.sheetDismissButtonMinHeight
 import com.quare.bibleplanner.feature.donation.presentation.DonationIcons
 import com.quare.bibleplanner.feature.donation.presentation.DonationSection
 import com.quare.bibleplanner.feature.donation.presentation.DonationType
@@ -71,7 +72,6 @@ private val bodyMaxWidth = 360.dp
 private val methodIconTileSize = 40.dp
 private val methodIconSize = 22.dp
 private val methodCardShape = RoundedCornerShape(20.dp)
-private val dismissButtonHeight = 48.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -133,7 +133,7 @@ internal fun DonationContent(
             TextButton(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = dismissButtonHeight),
+                    .heightIn(min = sheetDismissButtonMinHeight),
                 onClick = onDismiss,
             ) {
                 Text(text = stringResource(R.string.donation_maybe_later))
