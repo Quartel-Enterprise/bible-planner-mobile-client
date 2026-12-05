@@ -14,7 +14,7 @@ function fakeEvents() {
     handleSubscribe: vi.fn<() => void>(),
     handleRestore: vi.fn<() => void>(),
     handleRetry: vi.fn<() => void>(),
-    handleLegalLinkClick: vi.fn<(link: string) => void>(),
+    handleLegalLinkClick: vi.fn<(link: 'terms_of_service' | 'privacy_policy') => void>(),
     handleBack: vi.fn<() => void>(),
   } satisfies PaywallEvents
 }
