@@ -39,11 +39,13 @@ import com.quare.bibleplanner.feature.read.domain.usecase.SetReaderFocusAid
 import com.quare.bibleplanner.feature.read.presentation.daycompletion.ReadDayCompletionFactory
 import com.quare.bibleplanner.feature.read.presentation.factory.ObserveReadData
 import com.quare.bibleplanner.feature.read.presentation.mapper.ReadUiStateMapper
+import com.quare.bibleplanner.feature.read.presentation.model.ReadChapterStudyBadgeUiModel
 import com.quare.bibleplanner.feature.read.presentation.model.ReadContentUiState
 import com.quare.bibleplanner.feature.read.presentation.model.ReadUiEvent
 import com.quare.bibleplanner.feature.read.presentation.model.ReadUiState
 import com.quare.bibleplanner.feature.read.presentation.model.VerseFocusUiModel
 import com.quare.bibleplanner.feature.read.presentation.model.VerticalChapterCounts
+import com.quare.bibleplanner.feature.read.presentation.study.ReadChapterStudyBadgeLoader
 import com.quare.bibleplanner.feature.read.presentation.study.ReadChapterStudyOpener
 import com.quare.bibleplanner.feature.read.presentation.vertical.ReadVerticalChaptersFactory
 import com.quare.bibleplanner.ui.utils.observe
@@ -53,7 +55,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -112,6 +113,8 @@ class ReadViewModel internal constructor(
     private val isOpeningChapterStudy = MutableStateFlow(false)
     private val chaptersBeingMarked = mutableSetOf<ChapterLocationModel>()
     private val isChapterStudyBeside = MutableStateFlow(false)
+    private val chapterStudyBadge = MutableStateFlow<ReadChapterStudyBadgeUiModel?>(null)
+    private val chapterStudyBadgeLoader = ReadChapterStudyBadgeLoader(studyUseCases)
     private val visibleChapter = MutableStateFlow<ChapterLocationModel?>(null)
 
     private val verseFocus = MutableStateFlow(
@@ -188,14 +191,19 @@ class ReadViewModel internal constructor(
         },
         dayCompletion.banner,
         verseFocus,
-        isOpeningChapterStudy,
-        isChapterStudyBeside,
-    ) { state, banner, focus, isOpeningStudy, isStudyBeside ->
+        combine(
+            isOpeningChapterStudy,
+            isChapterStudyBeside,
+            chapterStudyBadge,
+            transform = ::Triple,
+        ),
+    ) { state, banner, focus, (isOpeningStudy, isStudyBeside, studyBadge) ->
         state.copy(
             dayCompletionBanner = banner,
             verseFocus = focus,
             isOpeningChapterStudy = isOpeningStudy,
             isChapterStudyBeside = isStudyBeside,
+            chapterStudyBadge = studyBadge,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -381,17 +389,9 @@ class ReadViewModel internal constructor(
         }
     }
 
-    // Why: collectLatest drops the request of a chapter the reader already scrolled past.
     private fun prefetchStudyStatusOfVisibleChapter() {
-        viewModelScope.launch {
-            observeVisibleChapter(isStudyBeside = false).collectLatest { chapter ->
-                studyUseCases.prefetchChapterStudyStatus(
-                    ChapterStudyTargetModel(
-                        bookId = chapter.bookId,
-                        chapterNumber = chapter.chapterNumber,
-                    ),
-                )
-            }
+        observe(chapterStudyBadgeLoader.observe(observeVisibleChapter(isStudyBeside = false))) { badge ->
+            chapterStudyBadge.update { badge }
         }
     }
 

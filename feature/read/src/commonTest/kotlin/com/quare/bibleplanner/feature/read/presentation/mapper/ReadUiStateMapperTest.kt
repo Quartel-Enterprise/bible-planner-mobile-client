@@ -82,6 +82,7 @@ internal class ReadUiStateMapperTest {
                 verseFocus = null,
                 isOpeningChapterStudy = false,
                 isChapterStudyBeside = false,
+                chapterStudyBadge = null,
             ),
             actual = state,
         )
@@ -373,6 +374,7 @@ internal class ReadUiStateMapperTest {
                 verseFocus = null,
                 isOpeningChapterStudy = false,
                 isChapterStudyBeside = false,
+                chapterStudyBadge = null,
             ),
             actual = state,
         )
