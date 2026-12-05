@@ -12,6 +12,13 @@ struct SheetNavigation<Content: View>: View {
     #endif
 
     var body: some View {
+        // The Mac lays a form out in columns, centered, unless asked for the grouped one iOS draws.
+        layout
+            .formStyle(.grouped)
+    }
+
+    @ViewBuilder
+    private var layout: some View {
         #if os(macOS)
         // Beside the profile the window's toolbar stays the profile's, so the screen draws its title and Done itself.
         if placement?.isInPane == true {
@@ -79,8 +86,22 @@ struct CheckmarkRow: View {
             }
             .contentShape(Rectangle())
         }
+        .choiceRowButtonStyle()
         .foregroundStyle(.primary)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+extension View {
+    /// A row of a list or a form that is a button. iOS draws it as a row; the Mac would draw a push button across the
+    /// row, so there it is borderless, which keeps it in the keyboard's focus order as the other row buttons are.
+    @ViewBuilder
+    func choiceRowButtonStyle() -> some View {
+        #if os(macOS)
+        buttonStyle(.borderless)
+        #else
+        self
+        #endif
     }
 }
 

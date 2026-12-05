@@ -7,10 +7,31 @@ import UIKit
 
 /// The sizes the Sign in with Apple button and the Google button share, so they read as one group.
 private enum SignInButtonMetrics {
+    #if os(iOS)
     static let height: CGFloat = 50
+    static let googleLogoSize: CGFloat = 18
+    static let spinnerSize = ControlSize.regular
+    #else
+    // AppKit draws Apple's button at its own height whatever frame it gets, so the Google button takes that height:
+    // measured from the button itself, once, rather than a number that a system update could leave behind.
+    static let height: CGFloat = ASAuthorizationAppleIDButton(
+        authorizationButtonType: .continue,
+        authorizationButtonStyle: .black
+    ).fittingSize.height
+    static let googleLogoSize: CGFloat = 14
+    // The regular spinner is taller than the button on the Mac, so the Google button would grow while it loads.
+    static let spinnerSize = ControlSize.small
+    #endif
+    static var titleFont: Font {
+        #if os(iOS)
+        .body.weight(.semibold)
+        #else
+        .callout.weight(.medium)
+        #endif
+    }
+
     /// Half the height: both buttons are capsules, like the app's other main buttons.
     static let cornerRadius: CGFloat = height / 2
-    static let googleLogoSize: CGFloat = 18
 }
 
 /// The login sheet: a button per sign-in provider, the error of the last try, the terms and a way out.
@@ -89,6 +110,7 @@ struct LoginView: View {
                 .overlay {
                     if isLoading {
                         ProgressView()
+                            .controlSize(SignInButtonMetrics.spinnerSize)
                     }
                 }
         case .google:
@@ -155,6 +177,12 @@ private struct AppleIDButtonRepresentable: NSViewRepresentable {
     func updateNSView(_ nsView: ASAuthorizationAppleIDButton, context: Context) {
         context.coordinator.action = action
     }
+
+    /// As wide as it is offered, like the Google button under it, at AppKit's own height for it.
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: ASAuthorizationAppleIDButton, context: Context) -> CGSize? {
+        let fitting = nsView.fittingSize
+        return CGSize(width: proposal.width ?? fitting.width, height: fitting.height)
+    }
 }
 #endif
 
@@ -191,6 +219,7 @@ private struct GoogleSignInButton: View {
             HStack(spacing: 8) {
                 if isLoading {
                     ProgressView()
+                        .controlSize(SignInButtonMetrics.spinnerSize)
                 } else {
                     Image("GoogleLogo")
                         .resizable()
@@ -198,7 +227,7 @@ private struct GoogleSignInButton: View {
                         .accessibilityHidden(true)
                 }
                 Text(title)
-                    .font(.body.weight(.semibold))
+                    .font(SignInButtonMetrics.titleFont)
             }
             .frame(maxWidth: .infinity, minHeight: SignInButtonMetrics.height)
             .foregroundStyle(.primary)

@@ -421,6 +421,13 @@ name:
   and the books as lists of options with their counts, the selected one on a neutral fill with its title in the
   tint. It sends the events the narrow layout's picker and menus send, and the list keeps a readable column of 680
   points beside it.
+- Three things the Mac needs said, since AppKit's defaults differ from iOS's. A form lays out in columns, centered,
+  unless it takes `.formStyle(.grouped)`, which `SheetNavigation` gives every sheet's content, so a Mac sheet is the
+  grouped list iOS draws. A button that is a row of a list or a form would be a push button across the row, so a row
+  takes `choiceRowButtonStyle()` (borderless on the Mac, which keeps it in the keyboard's focus order, and the row's own
+  style on iOS); `ProfileSection` gives it to every row of the profile's list. And AppKit draws the Sign in with
+  Apple button at its own height whatever frame it gets, so on the Mac the Google button takes that height, measured from the button, and the
+  Apple one is told to span the width (`sizeThatFits`).
 - Loading is a skeleton of the content's shape (`SkeletonBlock`), not a spinner in an empty screen. It pulses
   unless Reduce Motion is on, and the screen labels it once for VoiceOver. `.redacted(reason: .placeholder)` stays
   for a value that loads inside content already on screen, such as the study badge.

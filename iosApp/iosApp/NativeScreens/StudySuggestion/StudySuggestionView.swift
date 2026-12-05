@@ -220,6 +220,7 @@ private struct StudySuggestionSettingsSections: View {
             .contentShape(Rectangle())
             .opacity(settings.isEnabled ? 1 : disabledModesOpacity)
         }
+        .choiceRowButtonStyle()
         .foregroundStyle(.primary)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
