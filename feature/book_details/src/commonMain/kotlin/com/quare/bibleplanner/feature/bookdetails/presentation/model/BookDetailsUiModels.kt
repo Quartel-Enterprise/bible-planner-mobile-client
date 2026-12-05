@@ -60,6 +60,12 @@ sealed interface BookDetailsUiEvent : UiEvent {
         )
     }
 
+    data object OnMarkAllReadClick : BookDetailsUiEvent {
+        override val analytics: EventAnalytics = EventAnalytics.Track.Manual(
+            AnalyticsEventNames.BOOK_READ_TOGGLED,
+        )
+    }
+
     data object OnUnmarkAllConfirm : BookDetailsUiEvent {
         override val analytics: EventAnalytics = EventAnalytics.Track.Manual(
             AnalyticsEventNames.BOOK_READ_TOGGLED,

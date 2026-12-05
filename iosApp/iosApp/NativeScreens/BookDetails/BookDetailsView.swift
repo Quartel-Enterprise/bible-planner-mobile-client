@@ -276,7 +276,7 @@ private struct BookDetailsList: View {
                     if state.areAllChaptersRead {
                         isConfirmingUnmarkAll = true
                     } else {
-                        onEvent(BookDetailsUiEventOnToggleAllChapters.shared)
+                        onEvent(BookDetailsUiEventOnMarkAllReadClick.shared)
                     }
                 }
                 .font(.footnote.weight(.semibold))

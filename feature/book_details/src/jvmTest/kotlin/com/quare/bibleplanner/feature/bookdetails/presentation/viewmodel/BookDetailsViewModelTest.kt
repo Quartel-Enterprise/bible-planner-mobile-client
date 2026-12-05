@@ -285,6 +285,46 @@ internal class BookDetailsViewModelTest {
         }
 
     @Test
+    fun `GIVEN an unfinished book WHEN marking all as read THEN marks every chapter and tracks it`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            seedGenesisChapters()
+
+            // When
+            sendEvent(BookDetailsUiEvent.OnMarkAllReadClick)
+            loginNudgeRequests.first { it == 1 }
+
+            // Then
+            assertTrue(database.chapterDao().getChaptersByBookId("GEN").all(ChapterEntity::isRead))
+            assertEquals(
+                AnalyticsEventNames.BOOK_READ_TOGGLED to mapOf<String, Any>(
+                    AnalyticsParams.BOOK_ID to "gen",
+                    AnalyticsParams.IS_READ to true,
+                ),
+                trackedEvents.single(),
+            )
+        }
+
+    @Test
+    fun `GIVEN a finished book WHEN marking all as read THEN asks nothing and tracks nothing`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(book = finishedGenesis)
+
+            // When
+            sendEvent(BookDetailsUiEvent.OnMarkAllReadClick)
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = false,
+                actual = successState().isConfirmingUnmarkAll,
+            )
+            assertTrue(trackedEvents.isEmpty())
+        }
+
+    @Test
     fun `GIVEN an unfinished book WHEN toggling all chapters THEN marks every chapter as read`() =
         runTest(testDispatcher) {
             // Given

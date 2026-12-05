@@ -10,7 +10,7 @@ User taps the mark-all-chapters toggle on the book details screen.
 
 ## Trigger source
 
-`feature/book_details/src/commonMain/kotlin/com/quare/bibleplanner/feature/bookdetails/presentation/viewmodel/BookDetailsViewModel.kt` — `BookDetailsUiEvent.OnToggleAllChapters` (`is_read=true`) and `BookDetailsUiEvent.OnUnmarkAllConfirm` (`is_read=false`)
+`feature/book_details/src/commonMain/kotlin/com/quare/bibleplanner/feature/bookdetails/presentation/viewmodel/BookDetailsViewModel.kt` — `BookDetailsUiEvent.OnToggleAllChapters` and `BookDetailsUiEvent.OnMarkAllReadClick` (`is_read=true`), and `BookDetailsUiEvent.OnUnmarkAllConfirm` (`is_read=false`)
 
 ## Parameters
 

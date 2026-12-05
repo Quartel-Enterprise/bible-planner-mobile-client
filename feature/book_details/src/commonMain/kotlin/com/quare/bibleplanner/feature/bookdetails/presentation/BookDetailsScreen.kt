@@ -175,5 +175,5 @@ fun BookDetailsScreen(
 private fun BookDetailsUiState.Success.toToggleAllEvent(): BookDetailsUiEvent = if (areAllChaptersRead) {
     BookDetailsUiEvent.OnUnmarkAllConfirm
 } else {
-    BookDetailsUiEvent.OnToggleAllChapters
+    BookDetailsUiEvent.OnMarkAllReadClick
 }

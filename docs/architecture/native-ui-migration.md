@@ -241,8 +241,9 @@ SwiftUI root draws the same screens:
   label ("Genesis 1-3, Mark 1", what the study is generated with) come from the shared Compose resources through
   `NativeBookNames.loadSynopsis` and `loadReadingLabel`. "Mark all as unread" asks first, in a system alert the
   screen shows by itself, and sends `OnUnmarkAllConfirm` only once confirmed, so a cancelled alert reaches neither
-  the ViewModel nor analytics; "Mark all as read" still acts at once through `OnToggleAllChapters`, which on a
-  finished book only opens the shared question (`isConfirmingUnmarkAll`) that the Android screen draws.
+  the ViewModel nor analytics; "Mark all as read" still acts at once, through `OnMarkAllReadClick`.
+  `OnToggleAllChapters` is for a screen that draws the shared question (`isConfirmingUnmarkAll`), as Android does:
+  on a finished book it only opens it.
 - The annotations screen (`Annotations`) is a root route too. Its search is the system search field, its type
   filter a segmented control, and its book and period filters SwiftUI `Menu`s, which send only the option picked: the
   menu, row menu and search clear events the Compose dropdowns and field send never come from iOS, and their analytics
