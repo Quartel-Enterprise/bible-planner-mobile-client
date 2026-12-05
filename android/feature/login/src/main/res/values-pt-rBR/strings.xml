@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="login_title">Fazer login</string>
     <string name="login_continue_with_google">Continuar com Google</string>
     <string name="login_continue_with_apple">Continuar com Apple</string>
     <string name="login_not_now">Agora não</string>
