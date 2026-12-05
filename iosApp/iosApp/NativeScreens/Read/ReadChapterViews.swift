@@ -142,7 +142,8 @@ private struct ReadChapterNamedStep: View {
                         Text(strings.chapterTitle(suggestion))
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.primary)
-                            .lineLimit(1)
+                            .lineLimit(2)
+                            .multilineTextAlignment(isNext ? .trailing : .leading)
                     }
                     if isNext {
                         chevron

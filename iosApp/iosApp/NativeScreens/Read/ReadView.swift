@@ -390,10 +390,10 @@ private struct ReadContent: View {
 
     /// Paged reading's bar at the bottom. Vertical reading has no single chapter to act on, and each chapter ends
     /// with its own button. Laid out wide, the bar's controls move up to the navigation bar, and the chapter's end
-    /// names the chapters around it; a chapter that didn't load has no end, so it keeps the bar to step away.
+    /// names the chapters around it; a chapter that failed to load has no end, so it keeps the bar to step away.
     private var showsBottomBar: Bool {
         guard !state.settings.isVerticalReadingEnabled else { return false }
-        return !model.isWide || !(state.content is ReadContentUiStateSuccess)
+        return !model.isWide || state.content is any ReadContentUiStateError
     }
 
     /// Paged reading with no bottom bar, which happens only laid out wide, has its read button in the navigation bar.
