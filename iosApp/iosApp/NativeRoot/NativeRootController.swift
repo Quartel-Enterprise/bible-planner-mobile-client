@@ -38,6 +38,12 @@ final class NativeRootController: PlatformViewController {
     private var tabsController: PlatformViewController?
     private var watches: [any Watch] = []
     private var records: [ObjectIdentifier: RootEntryRecord] = [:]
+    private var measuredSidebarWidth: CGFloat?
+    /// The tab last reported as shown, so only a change of tab closes the book beside the Books list.
+    private var shownTab: RootTab?
+    /// Set while a render ends the book beside the list (the window narrowed), whose page then shows at once: the
+    /// book was on screen already, so it doesn't slide in again.
+    private var endsBookPane = false
     /// How wide the book beside the Books list was last drawn, or nil with none.
     private var booksPaneWidth: CGFloat?
     /// The pages the stack shows, in order; a back swipe leaves the stack with fewer than these.
@@ -142,6 +148,7 @@ final class NativeRootController: PlatformViewController {
             self.isWide = isWide
             navigation.onWideLayoutChange(isWide: isWide)
         }
+        measureSidebar()
         // A window that crosses the width where a book shows beside the list, or resizes with one there, lays its
         // pages out again.
         if let lastState, bookBesideList(in: lastState)?.width != booksPaneWidth {
@@ -241,6 +248,7 @@ final class NativeRootController: PlatformViewController {
     private func renderPages(_ state: NativeRootState) {
         var newPages: [NativeRootPageController] = []
         let bookBeside = bookBesideList(in: state)
+        endsBookPane = booksPaneWidth != nil && bookBeside == nil
         // Before the pages take their screens, so a book knows where it is drawn on its first frame.
         tellBooksAboutPane(bookBeside, in: state)
         for page in state.pages {
@@ -269,7 +277,7 @@ final class NativeRootController: PlatformViewController {
     /// not asked, or the book would slide over the next tab as a page for the moment its pop takes to arrive. The
     /// shared back stack keeps it as any other page, as the Android and web hosts do; only where it is drawn changes.
     private func bookBesideList(in state: NativeRootState) -> (record: RootEntryRecord, width: CGFloat)? {
-        guard let width = BooksSidePane.paneWidth(windowSize: view.bounds.size),
+        guard let width = BooksSidePane.paneWidth(windowSize: view.bounds.size, sidebarWidth: sidebarWidth),
               state.pages.count >= 2, state.pages[0].main.isMain
         else { return nil }
         let page = state.pages[1]
@@ -304,7 +312,7 @@ final class NativeRootController: PlatformViewController {
         let joinsPageBelow = leavingPages.contains { leavingPage in
             newPages.contains { $0.shows(leavingPage.main) }
         }
-        let isAnimated = view.window != nil && !stack.viewControllers.isEmpty && !joinsPageBelow
+        let isAnimated = view.window != nil && !stack.viewControllers.isEmpty && !joinsPageBelow && !endsBookPane
         stack.setViewControllers(newPages, animated: isAnimated)
         if !isAnimated {
             disposeLeavingRecordsIfSettled()
@@ -332,8 +340,12 @@ final class NativeRootController: PlatformViewController {
     private func makeTabsController() -> PlatformViewController {
         if let tabsController { return tabsController }
         let model = NativeRootTabsModel(screenFactory: screenFactory) { [weak self] tab in
-            // A book beside the Books list leaves with its tab, or it would show over the other tabs.
-            BooksSidePane.shared.closeOpenBook?()
+            // A book beside the Books list leaves with its tab, or it would show beside the other tabs. Only on a
+            // change of tab: the model also reports the tab it starts on, with a restored book already there.
+            if let shownTab = self?.shownTab, shownTab != tab {
+                BooksSidePane.shared.closeOpenBook?()
+            }
+            self?.shownTab = tab
             self?.navigation.onTabSelected(tab: tab.destination)
         }
         model.onBottomInsetChange = { [weak self] in self?.view.invalidateLayout() }
@@ -443,6 +455,21 @@ final class NativeRootController: PlatformViewController {
             covered = 0
         }
         return max(view.safeAreaInsets.bottom, covered)
+    }
+
+    /// The Mac's tab sidebar, which stays beside the Books list when a book opens beside it; zero on iOS. Measured
+    /// while no book is beside the list and the tabs are on top, since the pane's own width feeds the measure.
+    private var sidebarWidth: CGFloat {
+        #if os(iOS)
+        0
+        #else
+        measuredSidebarWidth ?? BooksSidePane.defaultSidebarWidth
+        #endif
+    }
+
+    private func measureSidebar() {
+        guard booksPaneWidth == nil, pages.last?.main.entry.isMain == true, tabsModel?.contentWidth != nil else { return }
+        measuredSidebarWidth = overlayLeadingInset
     }
 
     /// How far the Mac's tab sidebar covers the leading side of the main page, so the overlays stay beside it.

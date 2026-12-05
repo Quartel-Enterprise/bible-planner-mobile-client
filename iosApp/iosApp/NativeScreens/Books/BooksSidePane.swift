@@ -14,6 +14,9 @@ final class BooksSidePane {
     func willOpen(bookId: String) -> Bool {
         if openBookId == bookId { return false }
         closeOpenBook?()
+        // Already the open book for a second tap that comes before the root draws it.
+        closeOpenBook = nil
+        openBookId = bookId
         return true
     }
 
@@ -29,19 +32,22 @@ final class BooksSidePane {
     #if os(iOS)
     private static let listWidth: CGFloat = 380
     #else
-    /// The list's column plus the window's sidebar, which the root can't measure.
-    private static let listWidth: CGFloat = 300 + 220
+    private static let listWidth: CGFloat = 300
     #endif
+    /// The Mac sidebar's width until the root has measured it.
+    static let defaultSidebarWidth: CGFloat = 220
 
     /// How wide the book's pane is in a window of this size, or nil where a book opens over the list.
-    static func paneWidth(windowSize: CGSize) -> CGFloat? {
+    /// `sidebarWidth` is the Mac's tab sidebar, which stays beside the list; zero on iOS.
+    static func paneWidth(windowSize: CGSize, sidebarWidth: CGFloat) -> CGFloat? {
         guard windowSize.width >= minWindowWidth, windowSize.height >= minWindowHeight else { return nil }
         #if os(iOS)
         if windowSize.width < halvesMaxWidth {
             return (windowSize.width / 2).rounded()
         }
         #endif
-        return windowSize.width - listWidth
+        // Never less than half the window, whatever the sidebar takes.
+        return max(windowSize.width - listWidth - sidebarWidth, (windowSize.width / 2).rounded())
     }
 }
 
