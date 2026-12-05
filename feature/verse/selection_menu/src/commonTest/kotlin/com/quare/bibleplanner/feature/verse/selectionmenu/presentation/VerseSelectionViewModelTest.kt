@@ -22,10 +22,14 @@ import com.quare.bibleplanner.core.verseannotations.domain.model.HighlightColor
 import com.quare.bibleplanner.core.verseannotations.domain.model.PresetHighlightColor
 import com.quare.bibleplanner.core.verseannotations.domain.model.VerseRef
 import com.quare.bibleplanner.core.verseannotations.domain.model.VerseSelection
+import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.CustomColorCodeError
+import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.CustomColorInput
+import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.CustomColorUiModel
 import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.SelectionNoteUiModel
 import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.VerseSelectionUiAction
 import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.VerseSelectionUiEvent
 import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.VerseSelectionUiState
+import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.utils.CustomColorCodeEditor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -40,6 +44,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -622,6 +627,361 @@ internal class VerseSelectionViewModelTest {
         )
     }
 
+    @Test
+    fun `GIVEN a pro user WHEN opening the custom color picker THEN shows the code of the default color`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(isPro = true)
+
+            // When
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorPickerOpen)
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = CustomColorUiModel(
+                    hue = 265,
+                    lightness = 62,
+                    code = "#9151EC",
+                    codeError = null,
+                    isApplyEnabled = true,
+                    input = CustomColorInput.SLIDERS,
+                ),
+                actual = viewModel.uiState.value?.customColorPicker,
+            )
+        }
+
+    @Test
+    fun `GIVEN an open custom color picker WHEN moving a slider THEN the code follows the stored color`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(isPro = true)
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorPickerOpen)
+
+            // When
+            viewModel.onEvent(
+                VerseSelectionUiEvent.OnCustomColorChange(
+                    hue = 120,
+                    lightness = 60,
+                ),
+            )
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = CustomColorUiModel(
+                    hue = 120,
+                    lightness = 60,
+                    code = "#47EB47",
+                    codeError = null,
+                    isApplyEnabled = true,
+                    input = CustomColorInput.SLIDERS,
+                ),
+                actual = viewModel.uiState.value?.customColorPicker,
+            )
+        }
+
+    @Test
+    fun `GIVEN an open custom color picker WHEN typing a complete code THEN the sliders follow the nearest color`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(isPro = true)
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorPickerOpen)
+
+            // When
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorCodeChange("#000080"))
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = CustomColorUiModel(
+                    hue = 240,
+                    lightness = 30,
+                    code = "#000080",
+                    codeError = null,
+                    isApplyEnabled = true,
+                    input = CustomColorInput.CODE,
+                ),
+                actual = viewModel.uiState.value?.customColorPicker,
+            )
+        }
+
+    @Test
+    fun `GIVEN an open custom color picker WHEN typing a wrong code THEN shows the error and keeps the color`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(isPro = true)
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorPickerOpen)
+
+            // When
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorCodeChange("300, 10, 10"))
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = CustomColorUiModel(
+                    hue = 265,
+                    lightness = 62,
+                    code = "300, 10, 10",
+                    codeError = CustomColorCodeError.RGB_OUT_OF_RANGE,
+                    isApplyEnabled = false,
+                    input = CustomColorInput.CODE,
+                ),
+                actual = viewModel.uiState.value?.customColorPicker,
+            )
+        }
+
+    @Test
+    fun `GIVEN a closed custom color picker WHEN a code change arrives THEN does nothing`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario(isPro = true)
+
+        // When
+        viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorCodeChange("#3A7BD5"))
+        runCurrent()
+
+        // Then
+        assertNull(viewModel.uiState.value?.customColorPicker)
+        assertTrue(addedCustomColors.isEmpty())
+        assertTrue(trackedEvents.isEmpty())
+    }
+
+    @Test
+    fun `GIVEN a typed code with an error WHEN moving a slider THEN goes back to the sliders and clears the error`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(isPro = true)
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorPickerOpen)
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorCodeChange("#3A7BDZ"))
+
+            // When
+            viewModel.onEvent(
+                VerseSelectionUiEvent.OnCustomColorChange(
+                    hue = 120,
+                    lightness = 60,
+                ),
+            )
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = CustomColorUiModel(
+                    hue = 120,
+                    lightness = 60,
+                    code = "#47EB47",
+                    codeError = null,
+                    isApplyEnabled = true,
+                    input = CustomColorInput.SLIDERS,
+                ),
+                actual = viewModel.uiState.value?.customColorPicker,
+            )
+        }
+
+    @Test
+    fun `GIVEN an unfinished typed code WHEN applying THEN keeps the picker open and adds no color`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(isPro = true)
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorPickerOpen)
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorCodeChange("#3A7"))
+
+            // When
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorApplyClick)
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = "#3A7",
+                actual = viewModel.uiState.value
+                    ?.customColorPicker
+                    ?.code,
+            )
+            assertTrue(addedCustomColors.isEmpty())
+            assertTrue(appliedHighlights.isEmpty())
+            assertFalse(trackedEvents.contains("highlight_custom_color_created"))
+            assertFalse(trackedEvents.contains("verse_highlight_applied"))
+        }
+
+    @Test
+    fun `GIVEN a wrong typed code WHEN applying THEN keeps the picker open and adds no color`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(isPro = true)
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorPickerOpen)
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorCodeChange("#3A7BDZ"))
+
+            // When
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorApplyClick)
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = CustomColorCodeError.NOT_A_CODE,
+                actual = viewModel.uiState.value
+                    ?.customColorPicker
+                    ?.codeError,
+            )
+            assertTrue(addedCustomColors.isEmpty())
+            assertTrue(appliedHighlights.isEmpty())
+            assertFalse(trackedEvents.contains("highlight_custom_color_created"))
+            assertFalse(trackedEvents.contains("verse_highlight_applied"))
+        }
+
+    @Test
+    fun `GIVEN a valid code that was then made unfinished WHEN applying THEN adds no color`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(isPro = true)
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorPickerOpen)
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorCodeChange("#000080"))
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorCodeChange("#00008"))
+
+            // When
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorApplyClick)
+            runCurrent()
+
+            // Then
+            assertTrue(viewModel.uiState.value?.customColorPicker != null)
+            assertTrue(addedCustomColors.isEmpty())
+            assertTrue(appliedHighlights.isEmpty())
+            assertFalse(trackedEvents.contains("highlight_custom_color_created"))
+        }
+
+    @Test
+    fun `GIVEN a closed custom color picker WHEN an apply arrives THEN adds no color`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario(isPro = true)
+
+        // When
+        viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorApplyClick)
+        runCurrent()
+
+        // Then
+        assertTrue(addedCustomColors.isEmpty())
+        assertTrue(appliedHighlights.isEmpty())
+        assertTrue(trackedEvents.isEmpty())
+    }
+
+    @Test
+    fun `GIVEN a valid typed code WHEN applying THEN adds and applies the nearest stored color as typed by code`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(isPro = true)
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorPickerOpen)
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorCodeChange("#000080"))
+
+            // When
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorApplyClick)
+            runCurrent()
+
+            // Then
+            val nearestColor = HighlightColor.Custom(
+                hue = 240,
+                lightness = 30,
+            )
+            assertEquals(
+                expected = listOf(nearestColor),
+                actual = addedCustomColors,
+            )
+            assertEquals(
+                expected = nearestColor,
+                actual = appliedHighlights.single().second,
+            )
+            assertNull(viewModel.uiState.value?.customColorPicker)
+            assertEquals(
+                expected = mapOf<String, Any>(
+                    "color" to "c:240:30",
+                    "input" to "code",
+                ),
+                actual = trackedParams["highlight_custom_color_created"],
+            )
+        }
+
+    @Test
+    fun `GIVEN a color set by the sliders WHEN applying THEN tracks the sliders as the input`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(isPro = true)
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorPickerOpen)
+            viewModel.onEvent(
+                VerseSelectionUiEvent.OnCustomColorChange(
+                    hue = 120,
+                    lightness = 60,
+                ),
+            )
+
+            // When
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorApplyClick)
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = mapOf<String, Any>(
+                    "color" to "c:120:60",
+                    "input" to "sliders",
+                ),
+                actual = trackedParams["highlight_custom_color_created"],
+            )
+        }
+
+    @Test
+    fun `GIVEN a picker just opened WHEN applying the default color THEN tracks the sliders as the input`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(isPro = true)
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorPickerOpen)
+
+            // When
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorApplyClick)
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = listOf(
+                    HighlightColor.Custom(
+                        hue = 265,
+                        lightness = 62,
+                    ),
+                ),
+                actual = addedCustomColors,
+            )
+            assertEquals(
+                expected = mapOf<String, Any>(
+                    "color" to "c:265:62",
+                    "input" to "sliders",
+                ),
+                actual = trackedParams["highlight_custom_color_created"],
+            )
+        }
+
+    @Test
+    fun `GIVEN a typed code followed by a slider move WHEN applying THEN applies the slider color as set by sliders`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(isPro = true)
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorPickerOpen)
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorCodeChange("#000080"))
+            viewModel.onEvent(
+                VerseSelectionUiEvent.OnCustomColorChange(
+                    hue = 120,
+                    lightness = 60,
+                ),
+            )
+
+            // When
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorApplyClick)
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = mapOf<String, Any>(
+                    "color" to "c:120:60",
+                    "input" to "sliders",
+                ),
+                actual = trackedParams["highlight_custom_color_created"],
+            )
+        }
+
     private fun verseSelection(verseNumbers: List<Int>): VerseSelection = VerseSelection(
         chapter = testChapter,
         verseNumbers = verseNumbers,
@@ -683,6 +1043,7 @@ internal class VerseSelectionViewModelTest {
                         getMaxFreeVerseNotesAmount = { MAX_FREE_VERSE_NOTES },
                         platform = Platform.Android,
                         navigator = navigator,
+                        customColorCodeEditor = CustomColorCodeEditor(),
                         trackEvent = { name, params ->
                             trackedEvents += name
                             trackedParams[name] = params

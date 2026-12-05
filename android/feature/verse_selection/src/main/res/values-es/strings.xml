@@ -12,4 +12,7 @@
     <string name="verse_selection_cancel">Cancelar</string>
     <string name="verse_selection_apply_color">Aplicar color</string>
     <string name="verse_selection_copied_to_clipboard">Copiado al portapapeles</string>
+    <string name="verse_selection_color_code">Código del color (hex o RGB)</string>
+    <string name="verse_selection_color_code_error">Escribe un código como #3A7BD5</string>
+    <string name="verse_selection_color_rgb_error">Cada valor va de 0 a 255</string>
 </resources>

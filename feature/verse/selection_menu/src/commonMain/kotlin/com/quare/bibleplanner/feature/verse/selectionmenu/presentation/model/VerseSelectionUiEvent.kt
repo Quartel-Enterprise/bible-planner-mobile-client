@@ -46,6 +46,12 @@ sealed interface VerseSelectionUiEvent : UiEvent {
         override val analytics: EventAnalytics = EventAnalytics.NotTracked
     }
 
+    data class OnCustomColorCodeChange(
+        val code: String,
+    ) : VerseSelectionUiEvent {
+        override val analytics: EventAnalytics = EventAnalytics.NotTracked
+    }
+
     data object OnCustomColorApplyClick : VerseSelectionUiEvent {
         override val analytics: EventAnalytics = EventAnalytics.Track.Manual(
             AnalyticsEventNames.HIGHLIGHT_CUSTOM_COLOR_CREATED,
