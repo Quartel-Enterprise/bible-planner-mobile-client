@@ -80,8 +80,9 @@ struct PaywallPlanCard: View {
     private func saveBadge(_ percentage: Int) -> some View {
         Text(strings.format("save_percent", percentage))
             .font(.caption2.bold())
+            // Under the title in a narrow card (see `terms`), and smaller still rather than past the card's outline.
             .lineLimit(1)
-            .fixedSize()
+            .minimumScaleFactor(0.7)
             .foregroundStyle(.primary)
             .padding(.horizontal, 8)
             .padding(.vertical, 2)

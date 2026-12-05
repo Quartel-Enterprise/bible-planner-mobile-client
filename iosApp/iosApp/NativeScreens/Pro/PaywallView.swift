@@ -47,6 +47,14 @@ private struct PaywallContent: View {
     /// doesn't redraw the screen.
     @State private var isWideEnoughForTwoColumns = false
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// At an accessibility text size the restore line, the terms and the legal links scroll with the page, under what
+    /// Pro unlocks: floating with the button, they would take most of a small screen and couldn't scroll.
+    private var floatsButtonOnly: Bool {
+        dynamicTypeSize.isAccessibilitySize
+    }
+
     /// The Mac has no size classes: its window keeps one column.
     private var usesTwoColumns: Bool {
         #if os(iOS)
@@ -78,6 +86,9 @@ private struct PaywallContent: View {
                 plans(sideBySide: PaywallMetrics.plansSideBySide)
                 if let success = state as? PaywallUiStateSuccess {
                     features(success)
+                    if floatsButtonOnly {
+                        PaywallPurchase(state: success, part: .details, strings: strings, onEvent: onEvent)
+                    }
                 }
             }
             .padding(.horizontal, 16)
@@ -88,7 +99,12 @@ private struct PaywallContent: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let success = state as? PaywallUiStateSuccess {
-                PaywallPurchase(state: success, strings: strings, onEvent: onEvent)
+                PaywallPurchase(
+                    state: success,
+                    part: floatsButtonOnly ? .button : .all,
+                    strings: strings,
+                    onEvent: onEvent
+                )
                     .padding(.horizontal, 16)
                     .padding(.top, 20)
                     .padding(.bottom, 8)
@@ -117,7 +133,7 @@ private struct PaywallContent: View {
                 VStack(alignment: .leading, spacing: 10) {
                     plans(sideBySide: true)
                     if let success = state as? PaywallUiStateSuccess {
-                        PaywallPurchase(state: success, strings: strings, onEvent: onEvent)
+                        PaywallPurchase(state: success, part: .all, strings: strings, onEvent: onEvent)
                     }
                 }
                 .padding(.horizontal, 20)
@@ -233,12 +249,7 @@ private struct PaywallHero: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: "crown")
-                .font(.system(size: isCompact ? 22 : 28, weight: .medium))
-                .foregroundStyle(Color.accentColor)
-                .frame(width: isCompact ? 48 : 64, height: isCompact ? 48 : 64)
-                .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: isCompact ? 15 : 20))
-                .accessibilityHidden(true)
+            AccentIconTile(systemImage: "crown", isCompact: isCompact)
             VStack(alignment: .leading, spacing: 2) {
                 Text(strings.text("title_become") + " " + strings.text("title_pro"))
                     .font(isCompact ? .title2.bold() : .largeTitle.bold())
@@ -277,7 +288,15 @@ private struct PremiumFeatureRow: View {
 /// Subscribe with the selected plan's price, restore an earlier purchase, and the terms: that the plan renews by
 /// itself and for how much, where the payment happens, and the Terms of Use and the Privacy Policy.
 private struct PaywallPurchase: View {
+    /// What of the purchase a place shows: the subscribe button, what goes under it, or both.
+    enum Part {
+        case all
+        case button
+        case details
+    }
+
     let state: PaywallUiStateSuccess
+    let part: Part
     let strings: ProText
     let onEvent: (any PaywallUiEvent) -> Void
 
@@ -293,6 +312,19 @@ private struct PaywallPurchase: View {
 
     var body: some View {
         VStack(spacing: 10) {
+            if part != .details {
+                subscribeButton
+            }
+            if part != .button {
+                restoreButton
+                terms
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    @ViewBuilder
+    private var subscribeButton: some View {
             Button {
                 #if os(macOS)
                 isCheckingOut = true
@@ -325,6 +357,9 @@ private struct PaywallPurchase: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             #endif
+    }
+
+    private var restoreButton: some View {
             Button {
                 #if os(macOS)
                 isCheckingOut = false
@@ -340,8 +375,6 @@ private struct PaywallPurchase: View {
             .buttonStyle(.plain)
             .disabled(state.isPurchasing)
             .opacity(state.isPurchasing ? 0.45 : 1)
-            terms
-        }
     }
 
     private var terms: some View {

@@ -28,16 +28,17 @@ struct SheetIconHeader: View {
 /// A symbol in the accent color on a neutral tile, the mark at the top of a sheet: the sheet's one filled control
 /// stays its main button.
 struct AccentIconTile: View {
-    private let tileSize: CGFloat = 64
-
     let systemImage: String
+    /// A smaller tile, for a screen too short for the full one.
+    var isCompact = false
 
     var body: some View {
+        let tileSize: CGFloat = isCompact ? 48 : 64
         Image(systemName: systemImage)
-            .font(.system(size: 28, weight: .medium))
+            .font(.system(size: isCompact ? 22 : 28, weight: .medium))
             .foregroundStyle(Color.accentColor)
             .frame(width: tileSize, height: tileSize)
-            .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 20))
+            .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: isCompact ? 15 : 20))
             .accessibilityHidden(true)
     }
 }
