@@ -5,10 +5,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -40,6 +42,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -53,6 +56,7 @@ private val cardCorner = 20.dp
 private val progressHeight = 3.dp
 private val leadingSize = 44.dp
 private val contentMaxWidth = 640.dp
+private val noticeLeadingMinWidth = 340.dp
 
 @Composable
 internal fun ListeningMiniPlayerCard(
@@ -88,36 +92,47 @@ internal fun ListeningMiniPlayerCard(
                 ),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                // Why: a notice (interrupted, locked, unavailable) is not playing anything to show progress of.
-                if (player.status.hasPlaybackProgress()) {
+                /*
+                 * Why: a notice (interrupted, locked, unavailable) is not playing anything to show progress of, but
+                 * the line's room stays, because the reader reserves the card's height and the text would jump.
+                 */
+                if (player.status.isNotice()) {
+                    Spacer(modifier = Modifier.height(progressHeight))
+                } else {
                     LinearProgressIndicator(
                         progress = { progress },
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(end = 6.dp)
-                            .height(progressHeight),
+                            .height(progressHeight)
+                            // Why: decoration, as the bar's strip was; the remaining time is already in the subtitle.
+                            .clearAndSetSemantics {},
                         trackColor = MaterialTheme.colorScheme.outlineVariant,
                         strokeCap = StrokeCap.Round,
                         gapSize = 0.dp,
                         drawStopIndicator = {},
                     )
                 }
-                MiniPlayerRow(
-                    player = player,
-                    onEvent = onEvent,
-                )
+                BoxWithConstraints {
+                    MiniPlayerRow(
+                        player = player,
+                        isLeadingShown = maxWidth >= noticeLeadingMinWidth,
+                        onEvent = onEvent,
+                    )
+                }
             }
         }
     }
 }
 
-private fun ListeningStatusModel.hasPlaybackProgress(): Boolean = !isUnavailable &&
-    this != ListeningStatusModel.INTERRUPTED &&
-    this != ListeningStatusModel.NEXT_LOCKED
+private fun ListeningStatusModel.isNotice(): Boolean = toUnavailableCopy() != null ||
+    this == ListeningStatusModel.INTERRUPTED ||
+    this == ListeningStatusModel.NEXT_LOCKED
 
 @Composable
 private fun MiniPlayerRow(
     player: ListeningPlayerUiModel,
+    isLeadingShown: Boolean,
     onEvent: (ReadListeningUiEvent) -> Unit,
 ) {
     Row(
@@ -130,6 +145,7 @@ private fun MiniPlayerRow(
             unavailableCopy != null -> UnavailableContent(
                 player = player,
                 copy = unavailableCopy,
+                isLeadingShown = isLeadingShown,
                 onEvent = onEvent,
             )
 
@@ -145,6 +161,7 @@ private fun MiniPlayerRow(
 
             player.status == ListeningStatusModel.NEXT_LOCKED -> LockedContent(
                 player = player,
+                isLeadingShown = isLeadingShown,
                 onEvent = onEvent,
             )
 
@@ -242,9 +259,11 @@ private fun RowScope.PreparingContent(
 private fun RowScope.UnavailableContent(
     player: ListeningPlayerUiModel,
     copy: ListeningUnavailableCopy,
+    isLeadingShown: Boolean,
     onEvent: (ReadListeningUiEvent) -> Unit,
 ) {
-    LeadingIcon(imageVector = copy.icon)
+    // Why: on a narrow phone the icon gives its room to the message when an action button sits beside it.
+    if (isLeadingShown || copy.action == null) LeadingIcon(imageVector = copy.icon)
     PlayerTitleColumn(
         title = stringResource(copy.title, player.versionAbbreviation),
         subtitle = stringResource(copy.body),
@@ -298,10 +317,11 @@ private fun RowScope.InterruptedContent(
 @Composable
 private fun RowScope.LockedContent(
     player: ListeningPlayerUiModel,
+    isLeadingShown: Boolean,
     onEvent: (ReadListeningUiEvent) -> Unit,
 ) {
     val lockedChapter = player.lockedChapter ?: player.chapter
-    LeadingIcon(imageVector = Icons.Rounded.Lock)
+    if (isLeadingShown) LeadingIcon(imageVector = Icons.Rounded.Lock)
     PlayerTitleColumn(
         title = stringResource(R.string.read_listening_locked_title, chapterTitle(lockedChapter)),
         subtitle = stringResource(R.string.read_listening_locked_body),

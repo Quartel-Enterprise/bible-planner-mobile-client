@@ -23,7 +23,7 @@ internal fun ListeningOverlay(
     val player = listening.player
     Box(
         modifier = modifier.fillMaxWidth().padding(
-            horizontal = 14.dp,
+            horizontal = 16.dp,
             vertical = 12.dp,
         ),
         contentAlignment = Alignment.BottomCenter,

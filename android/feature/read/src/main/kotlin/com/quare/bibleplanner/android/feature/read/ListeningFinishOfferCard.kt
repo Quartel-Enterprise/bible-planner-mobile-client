@@ -26,7 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.feature.read.presentation.listening.model.ListeningFinishOfferUiModel
 
-private val cardMaxWidth = 520.dp
+private val cardMaxWidth = 640.dp
 private val cardCornerRadius = 20.dp
 
 @Composable
