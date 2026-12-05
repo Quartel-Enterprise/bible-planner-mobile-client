@@ -24,7 +24,9 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.fold.FoldColumnSplit
 import com.quare.bibleplanner.android.designsystem.fold.rememberFoldPaneSplit
+import com.quare.bibleplanner.android.designsystem.fold.toColumnSplit
 import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
 import com.quare.bibleplanner.feature.profile.domain.model.AccountStatusModel
 import com.quare.bibleplanner.feature.profile.presentation.model.ProfileOptionItemType
@@ -73,14 +75,11 @@ internal fun ProfileContent(
              */
             val foldSplit = rememberFoldPaneSplit(windowWidthPx = LocalWindowInfo.current.containerSize.width)
                 ?.takeIf { isTwoColumns }
-                ?.let { split ->
-                    val railWidth = windowWidth - maxWidth
-                    ProfileFoldSplit(
-                        firstColumnWidth = split.startPaneWidth - railWidth - startInset - screenPadding -
-                            sectionSpacing / 2,
-                        gap = split.foldWidth + sectionSpacing,
-                    )
-                }?.takeIf { split -> split.firstColumnWidth >= foldColumnMinWidth }
+                ?.toColumnSplit(
+                    startOffset = windowWidth - maxWidth + startInset + screenPadding,
+                    columnSpacing = sectionSpacing,
+                    startColumnMinWidth = foldColumnMinWidth,
+                )
             val centeringPadding = if (foldSplit == null) {
                 ((availableWidth - availableWidth.coerceAtMost(contentMaxWidth)) / 2).coerceAtLeast(0.dp)
             } else {
@@ -196,7 +195,7 @@ private fun LazyListScope.profileSingleColumnItems(
 private fun LazyListScope.profileTwoColumnItems(
     state: ProfileUiState,
     transitionScopes: TransitionScopes?,
-    foldSplit: ProfileFoldSplit?,
+    foldSplit: FoldColumnSplit?,
     onEvent: (ProfileUiEvent) -> Unit,
 ) {
     val isLoggedIn = state.accountStatusModel is AccountStatusModel.LoggedIn
@@ -206,7 +205,7 @@ private fun LazyListScope.profileTwoColumnItems(
             horizontalArrangement = Arrangement.spacedBy(foldSplit?.gap ?: sectionSpacing),
         ) {
             Column(
-                modifier = if (foldSplit == null) Modifier.weight(1f) else Modifier.width(foldSplit.firstColumnWidth),
+                modifier = if (foldSplit == null) Modifier.weight(1f) else Modifier.width(foldSplit.startColumnWidth),
                 verticalArrangement = Arrangement.spacedBy(sectionSpacing),
             ) {
                 ProfileAccountCard(
@@ -256,8 +255,3 @@ private fun LazyListScope.profileTwoColumnItems(
         }
     }
 }
-
-private class ProfileFoldSplit(
-    val firstColumnWidth: Dp,
-    val gap: Dp,
-)

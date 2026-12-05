@@ -47,5 +47,9 @@ export interface PaywallEvents {
   handlePlanSelect(type: string): void
   handleSubscribe(): void
   handleRestore(): void
+  /** Loads the plans again; the ViewModel takes it only after they failed to load. */
+  handleRetry(): void
+  /** Opens a legal text, by its PaywallLegalLink key, which the presenter ignores when it names no link. */
+  handleLegalLinkClick(link: 'terms_of_service' | 'privacy_policy'): void
   handleBack(): void
 }

@@ -1096,6 +1096,8 @@ export const messages: Record<Locale, Messages> = {
       expires: 'Expires',
       origin: 'Origin',
       stores: { play_store: 'Google Play', app_store: 'App Store', web: 'Website' },
+      manage: 'Manage subscription',
+      manageAppStore: 'To change or cancel, use the App Store, where the subscription was made.',
       close: 'Close',
     },
     annotations: {
@@ -2220,6 +2222,8 @@ export const messages: Record<Locale, Messages> = {
       expires: 'Expira em',
       origin: 'Origem',
       stores: { play_store: 'Google Play', app_store: 'App Store', web: 'Site' },
+      manage: 'Gerenciar assinatura',
+      manageAppStore: 'Para alterar ou cancelar, use a App Store, onde a assinatura foi feita.',
       close: 'Fechar',
     },
     annotations: {
@@ -3353,6 +3357,8 @@ export const messages: Record<Locale, Messages> = {
       expires: 'Expira el',
       origin: 'Origen',
       stores: { play_store: 'Google Play', app_store: 'App Store', web: 'Sitio web' },
+      manage: 'Gestionar suscripción',
+      manageAppStore: 'Para cambiar o cancelar, usa el App Store, donde se hizo la suscripción.',
       close: 'Cerrar',
     },
     annotations: {
@@ -4349,6 +4355,9 @@ export interface SubscriptionDetailsMessages {
   origin: string
   /** By the PurchaseStore key SubscriptionDetailsPresenter gives. */
   stores: Record<'play_store' | 'app_store' | 'web', string>
+  manage: string
+  /** Where to change or cancel a subscription bought on the App Store, which the web can't open. */
+  manageAppStore: string
   close: string
 }
 

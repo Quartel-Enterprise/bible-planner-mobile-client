@@ -8,10 +8,6 @@ Captures every paywall impression together with the surface that drove the user 
 
 The paywall screen is shown, regardless of which flow navigated to it — once per `PaywallViewModel` instance.
 
-On the web, "Try again" on the plans that failed to load draws the paywall with a new `PaywallViewModel` instead of
-sending `PaywallUiEvent.OnRetryClick`, as Android and the SwiftUI screens do. The web binds `SilentAnalyticsService`,
-so nothing is sent there today; once the web sends analytics, each retry would count as another impression.
-
 ## Trigger source
 
 `feature/paywall/.../presentation/viewmodel/PaywallViewModel.kt` — the `init` block, reading `PaywallNavRoute.source`.

@@ -1,4 +1,4 @@
-import { Award } from 'lucide-react'
+import { Award, ExternalLink } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { CheckDot } from '@/components/CheckDot'
@@ -28,7 +28,53 @@ function DetailRow({ lead, label, value }: { lead?: ReactNode; label: string; va
   )
 }
 
-function LoadedDetails({ state, strings }: { state: SubscriptionDetailsState; strings: SubscriptionDetailsMessages }) {
+/*
+ * Why: a subscription can only be changed or cancelled where it was bought. Google Play's own page opens in any
+ * browser, so a subscription from there gets the row; the App Store's only opens on an Apple device, so one from there
+ * names the store instead. One bought on the website has no page to open yet, so it gets neither.
+ */
+function ManageSection({
+  state,
+  strings,
+  events,
+}: {
+  state: SubscriptionDetailsState
+  strings: SubscriptionDetailsMessages
+  events: SubscriptionDetailsEvents
+}) {
+  const { opensInNewTab } = useMessages()
+  if (state.store === 'play_store') {
+    return (
+      <button
+        type="button"
+        className="flex min-h-[52px] w-full items-center gap-3 rounded-xl border px-4 py-2 text-left text-sm leading-5 font-medium transition-colors outline-none hover:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        onClick={() => {
+          events.handleManageSubscription()
+        }}
+      >
+        <span className="flex-1">
+          {strings.manage}
+          <span className="sr-only"> {opensInNewTab}</span>
+        </span>
+        <ExternalLink aria-hidden className="size-4 text-muted-foreground" />
+      </button>
+    )
+  }
+  if (state.store === 'app_store') {
+    return <p className="px-1 text-xs leading-4 text-muted-foreground">{strings.manageAppStore}</p>
+  }
+  return null
+}
+
+function LoadedDetails({
+  state,
+  strings,
+  events,
+}: {
+  state: SubscriptionDetailsState
+  strings: SubscriptionDetailsMessages
+  events: SubscriptionDetailsEvents
+}) {
   const locale = useLocale()
   const purchaseDate = formatLocalDateTime(state.purchaseDate, locale, dateTimeFormat)
   const expirationDate = formatLocalDateTime(state.expirationDate, locale, dateTimeFormat)
@@ -54,19 +100,27 @@ function LoadedDetails({ state, strings }: { state: SubscriptionDetailsState; st
           {store && <DetailRow label={strings.origin} value={store} />}
         </dl>
       </div>
+      <ManageSection state={state} strings={strings} events={events} />
     </div>
   )
 }
 
-function DetailsBody({ state }: { state: SubscriptionDetailsState | null }) {
+function DetailsBody({
+  state,
+  events,
+}: {
+  state: SubscriptionDetailsState | null
+  events: SubscriptionDetailsEvents
+}) {
   const { subscriptionDetails: strings, error } = useMessages()
-  if (state?.status === 'loaded') return <LoadedDetails state={state} strings={strings} />
+  if (state?.status === 'loaded') return <LoadedDetails state={state} strings={strings} events={events} />
   if (state?.status === 'error') return <p className="text-sm text-muted-foreground">{error.message}</p>
   return <LoadingState />
 }
 
 /**
- * The Pro subscription's details: its plan, when it was bought and renews or expires, and where. Close, Escape and a
+ * The Pro subscription's details: its plan, when it was bought and renews or expires, where, and how to manage it
+ * (the ViewModel tracks the click and opens the store's page; the dialog stays open). Close, Escape and a
  * click outside send the ViewModel its dismissal, which it tracks before popping the route; without a subscription to
  * describe they send OnNothingToShow instead, which it doesn't track.
  */
@@ -96,7 +150,7 @@ export function SubscriptionDetailsContent({
           <Award aria-hidden className="size-[22px] shrink-0 text-primary" />
           <DialogTitle>{strings.title}</DialogTitle>
         </DialogHeader>
-        <DetailsBody state={state} />
+        <DetailsBody state={state} events={events} />
         <DialogFooter>
           <Button variant="outline" onClick={close}>
             {strings.close}
