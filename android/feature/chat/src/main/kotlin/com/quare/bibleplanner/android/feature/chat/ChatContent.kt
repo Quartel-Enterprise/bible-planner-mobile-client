@@ -92,7 +92,9 @@ internal fun ChatContent(
 ) {
     val listState = rememberLazyListState()
     var composerHeightPx by remember { mutableFloatStateOf(0f) }
-    ReserveBottomOverlayHeightEffect { composerHeightPx }
+    // Why: standing half open the field sits under the hinge, not at the bottom, so messages keep the bottom edge.
+    val isComposerAtBottom = LocalWindowFold.current?.isTabletop != true
+    ReserveBottomOverlayHeightEffect { if (isComposerAtBottom) composerHeightPx else 0f }
     ChatScrollEffect(
         requests = scrollToBottomRequests,
         listState = listState,
@@ -100,7 +102,9 @@ internal fun ChatContent(
         isAnswering = uiState.isAnswering,
     )
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val isWide = maxWidth >= sidebarLayoutMinWidth
+        val tabletopFold = rememberTabletopFold(minWindowWidth = foldLayoutMinWidth)
+        // Why: a panel as tall as the window would run across a horizontal hinge, so tabletop keeps the drawer.
+        val isWide = maxWidth >= sidebarLayoutMinWidth && tabletopFold == null
         val density = LocalDensity.current
         val layoutDirection = LocalLayoutDirection.current
         /*
@@ -125,7 +129,6 @@ internal fun ChatContent(
                 }
             }
         // Why: a fold only shapes the layout from a 600dp window, so a flip phone keeps the phone layout.
-        val tabletopFold = rememberTabletopFold(minWindowWidth = foldLayoutMinWidth)
         if (isWide) {
             // Why: the sidebar replaces the drawer, which would otherwise reopen by itself once the window narrows.
             LaunchedEffect(uiState.history.isOpen) {
