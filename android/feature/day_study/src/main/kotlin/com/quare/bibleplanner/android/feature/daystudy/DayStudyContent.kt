@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.quare.bibleplanner.android.designsystem.insets.asStable
 import com.quare.bibleplanner.android.designsystem.study.AiStudyBadge
 import com.quare.bibleplanner.android.designsystem.study.AiStudyErrorContent
@@ -241,7 +242,7 @@ private fun DayStudyCardBadge(card: DayStudyCardUiModel) {
                 .height(18.dp)
                 .background(
                     color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    shape = RoundedCornerShape(6.dp),
+                    shape = CircleShape,
                 ),
         )
         return
@@ -253,10 +254,7 @@ private fun DayStudyCardBadge(card: DayStudyCardUiModel) {
         remainingFree > 0 -> stringResource(R.string.day_study_quota_free, remainingFree)
         else -> return
     }
-    AiStudyBadge(
-        text = text,
-        isAccent = isGenerated || isProBadge,
-    )
+    AiStudyBadge(text = text)
 }
 
 @Composable
@@ -281,19 +279,16 @@ internal fun DayStudyHeader(
             Text(
                 text = stringResource(R.string.day_study_title),
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = 20.sp,
+                fontWeight = if (showIcon) FontWeight.Bold else FontWeight.SemiBold,
             )
         }
         passageLabel?.let { label ->
             Text(
                 text = label,
-                modifier = Modifier.padding(
-                    start = if (showIcon) 30.dp else 0.dp,
-                    top = 3.dp,
-                ),
+                modifier = Modifier.padding(start = if (showIcon) 30.dp else 0.dp),
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

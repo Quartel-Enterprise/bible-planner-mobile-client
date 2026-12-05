@@ -62,7 +62,7 @@ fun AiDisclaimerText(modifier: Modifier = Modifier) {
             )
             Text(
                 text = stringResource(R.string.study_ai_disclaimer),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

@@ -1,6 +1,7 @@
 package com.quare.bibleplanner.android.feature.chapterstudy
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -10,11 +11,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -22,6 +25,7 @@ import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -51,15 +55,15 @@ import com.quare.bibleplanner.feature.chapterstudy.presentation.model.ChapterStu
 import com.quare.bibleplanner.feature.chapterstudy.presentation.model.ChapterStudyUiEvent
 import com.quare.bibleplanner.feature.chapterstudy.presentation.model.ChapterStudyUiState
 
-private val contentMaxWidth = 720.dp
+private val contentMaxWidth = 680.dp
 private val contentPadding = PaddingValues(
     start = 18.dp,
     top = 12.dp,
     end = 18.dp,
     bottom = 96.dp,
 )
-private val chipSpacing = 6.dp
-private val rowSpacing = 6.dp
+private val chipSpacing = 8.dp
+private val rowSpacing = 8.dp
 
 @Composable
 internal fun ChapterStudyLoadedContent(
@@ -84,25 +88,18 @@ internal fun ChapterStudyLoadedContent(
                 text = stringResource(R.string.chapter_study_section_summary),
                 isFirst = true,
             )
-            ExpandableText(
-                text = study.summary,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            ExpandableText(text = study.summary)
             SectionLabel(text = stringResource(R.string.chapter_study_section_context))
             Text(
                 text = study.context,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
             )
             if (study.outline.isNotEmpty()) {
                 SectionLabel(text = stringResource(R.string.chapter_study_section_outline))
-                Column(verticalArrangement = Arrangement.spacedBy(rowSpacing)) {
-                    study.outline.forEach { section ->
-                        OutlineSectionRow(
-                            section = section,
-                            onClick = { onEvent(ChapterStudyUiEvent.OnOutlineSectionClick(section)) },
-                        )
-                    }
-                }
+                OutlineCard(
+                    outline = study.outline,
+                    onSectionClick = { section -> onEvent(ChapterStudyUiEvent.OnOutlineSectionClick(section)) },
+                )
             }
             if (study.peopleAndPlaces.isNotEmpty()) {
                 SectionLabel(text = stringResource(R.string.chapter_study_section_people_and_places))
@@ -163,7 +160,7 @@ private fun SectionLabel(
         text = text,
         modifier = Modifier
             .padding(
-                top = if (isFirst) 0.dp else 18.dp,
+                top = if (isFirst) 0.dp else 20.dp,
                 bottom = 8.dp,
             ).semantics { heading() },
         style = MaterialTheme.typography.labelMedium,
@@ -173,66 +170,79 @@ private fun SectionLabel(
     )
 }
 
+// Why: the outline is one list, so its sections share a card and are told apart by a hairline, not by gaps.
 @Composable
-private fun OutlineSectionRow(
-    section: OutlineSectionModel,
-    onClick: () -> Unit,
+private fun OutlineCard(
+    outline: List<OutlineSectionModel>,
+    onSectionClick: (OutlineSectionModel) -> Unit,
 ) {
     Surface(
-        onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
-        Row(
-            modifier = Modifier.padding(
-                horizontal = 14.dp,
-                vertical = 11.dp,
-            ),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = (section.startVerse..section.endVerse).toList().toVerseNumbersLabel(),
-                modifier = Modifier.widthIn(min = 38.dp),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Text(
-                text = section.title,
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.outline,
-            )
+        Column {
+            outline.forEachIndexed { index, section ->
+                if (index > 0) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                    )
+                }
+                OutlineSectionRow(
+                    section = section,
+                    onClick = { onSectionClick(section) },
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun NameChip(name: String) {
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = Color.Transparent,
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant,
-        ),
+private fun OutlineSectionRow(
+    section: OutlineSectionModel,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .heightIn(min = 56.dp)
+            .padding(
+                horizontal = 16.dp,
+                vertical = 8.dp,
+            ),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = name,
-            modifier = Modifier.padding(
-                horizontal = 13.dp,
-                vertical = 7.dp,
-            ),
-            style = MaterialTheme.typography.bodySmall,
+            text = (section.startVerse..section.endVerse).toList().toVerseNumbersLabel(),
+            modifier = Modifier.widthIn(min = 44.dp),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Text(
+            text = section.title,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        Icon(
+            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            contentDescription = null,
+            modifier = Modifier.size(20.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+@Composable
+private fun NameChip(name: String) {
+    StudyChip(
+        text = name,
+        textColor = MaterialTheme.colorScheme.onSurface,
+        onClick = null,
+    )
 }
 
 @Composable
@@ -240,24 +250,54 @@ private fun CrossReferenceChip(
     reference: CrossReferenceModel,
     onClick: () -> Unit,
 ) {
-    Surface(
+    StudyChip(
+        text = verseReferenceLabel(
+            bookId = reference.bookId,
+            chapterNumber = reference.chapterNumber,
+            verseNumbers = (reference.startVerse..reference.endVerse).toList(),
+        ),
+        textColor = MaterialTheme.colorScheme.primary,
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) {
+    )
+}
+
+// Why: names and references are the same outlined pill; only a reference opens something, so only it is primary.
+@Composable
+private fun StudyChip(
+    text: String,
+    textColor: Color,
+    onClick: (() -> Unit)?,
+) {
+    val border = BorderStroke(
+        width = 1.dp,
+        color = MaterialTheme.colorScheme.outlineVariant,
+    )
+    val label: @Composable () -> Unit = {
         Text(
-            text = verseReferenceLabel(
-                bookId = reference.bookId,
-                chapterNumber = reference.chapterNumber,
-                verseNumbers = (reference.startVerse..reference.endVerse).toList(),
-            ),
+            text = text,
             modifier = Modifier.padding(
-                horizontal = 13.dp,
-                vertical = 7.dp,
+                horizontal = 12.dp,
+                vertical = 6.dp,
             ),
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.primary,
+            color = textColor,
+        )
+    }
+    if (onClick == null) {
+        Surface(
+            shape = CircleShape,
+            color = Color.Transparent,
+            border = border,
+            content = label,
+        )
+    } else {
+        Surface(
+            onClick = onClick,
+            shape = CircleShape,
+            color = Color.Transparent,
+            border = border,
+            content = label,
         )
     }
 }
@@ -277,23 +317,20 @@ private fun KeyVerseCard(
     )
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
-        Column(
-            modifier = Modifier.padding(
-                horizontal = 18.dp,
-                vertical = 16.dp,
-            ),
-        ) {
+        Column(modifier = Modifier.padding(16.dp)) {
             text?.let { verseText ->
                 Text(
                     text = verseText,
                     style = MaterialTheme.typography.bodyLarge,
+                    fontSize = 18.sp,
+                    lineHeight = 28.sp,
                     fontFamily = FontFamily.Serif,
                     fontStyle = FontStyle.Italic,
                 )
-                Spacer(modifier = Modifier.height(9.dp))
+                Spacer(modifier = Modifier.height(10.dp))
             }
             Text(
                 text = if (keyVerse.note.isBlank()) {
@@ -301,9 +338,8 @@ private fun KeyVerseCard(
                 } else {
                     stringResource(R.string.chapter_study_key_verse_caption, reference, keyVerse.note)
                 },
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(12.dp))
             OutlinedButton(onClick = onShareClick) {
@@ -323,27 +359,24 @@ private fun KeyVerseCard(
 private fun ReflectionQuestionCard(question: String) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Row(
-            modifier = Modifier.padding(
-                horizontal = 14.dp,
-                vertical = 12.dp,
-            ),
+            modifier = Modifier.padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.HelpOutline,
                 contentDescription = null,
                 modifier = Modifier
-                    .padding(top = 1.dp)
-                    .size(18.dp),
+                    .padding(top = 2.dp)
+                    .size(20.dp),
                 tint = MaterialTheme.colorScheme.primary,
             )
             Text(
                 text = question,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
             )
         }
     }
