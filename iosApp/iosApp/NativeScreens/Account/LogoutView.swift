@@ -66,7 +66,7 @@ final class LogoutScreenModel {
 }
 
 /// The sign out dialog: a system alert to confirm, a progress card while it syncs and ends the session, and the offer
-/// to sign out anyway when unsynced favorites would be lost.
+/// to sign out anyway when unsynced changes would be lost.
 struct LogoutView: View {
     @Bindable var model: LogoutScreenModel
     @State private var localization = NativeLocalization.current()
@@ -92,7 +92,7 @@ struct LogoutView: View {
                     model.send(LogoutUiEventOnCancel.shared)
                 }
             } message: {
-                Text(isPendingChangesError ? strings.logoutPendingChangesMessage : strings.text("logout_message"))
+                Text(strings.text(isPendingChangesError ? "logout_pending_changes_error_message" : "logout_message"))
             }
             .environment(\.locale, localization.locale)
             .followingAppLanguage($localization)

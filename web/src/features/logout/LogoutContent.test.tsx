@@ -67,14 +67,14 @@ describe('LogoutContent', () => {
     expect(events.handleDismiss).not.toHaveBeenCalled()
   })
 
-  it('offers to sign out anyway when the favorites could not sync', () => {
+  it('offers to sign out anyway when the pending changes could not sync, whatever they are', () => {
     const { events, rerender } = renderContent(idle)
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
     rerender({ status: 'loading', phase: 'syncing' })
     rerender({ status: 'pending_changes_error', phase: null })
 
     expect(screen.getByRole('alertdialog', { name: "Couldn't sign out" }).textContent).toContain(
-      "We couldn't sync your favorites before signing out.",
+      "We couldn't sync your latest changes before signing out.",
     )
     fireEvent.click(screen.getByRole('button', { name: 'Sign out anyway' }))
 

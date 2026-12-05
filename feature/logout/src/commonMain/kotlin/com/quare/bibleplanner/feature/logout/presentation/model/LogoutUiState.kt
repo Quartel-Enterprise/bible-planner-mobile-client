@@ -9,6 +9,6 @@ sealed interface LogoutUiState {
         val phase: LogoutPhase,
     ) : LogoutUiState
 
-    // Why: unsynced favorites are the only pending changes a logout can lose, so the UI names them itself.
+    // Why: the flush fails on any synchronizer's error or on its timeout, so the UI can't name what is unsynced.
     data object PendingChangesError : LogoutUiState
 }

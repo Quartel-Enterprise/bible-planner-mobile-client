@@ -55,8 +55,7 @@
 "logout_error_message" = "Não foi possível sair. Tente novamente.";
 "logout_sign_out_anyway" = "Sair mesmo assim";
 "logout_pending_changes_error_title" = "Não foi possível sair";
-"logout_pending_changes_error_message" = "Não conseguimos sincronizar seus %@ antes de sair. Tente novamente ou continue conectado.";
-"logout_pending_favorites" = "favoritos";
+"logout_pending_changes_error_message" = "Não conseguimos sincronizar suas últimas alterações antes de sair. Tente novamente ou continue conectado.";
 "logout_syncing_progress" = "Sincronizando seu progresso…";
 "logout_ending_session" = "Encerrando sessão…";
 "logout_success_message" = "Você saiu com segurança";
