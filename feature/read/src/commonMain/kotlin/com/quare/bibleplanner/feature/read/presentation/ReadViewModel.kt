@@ -72,6 +72,7 @@ class ReadViewModel internal constructor(
     private val chapterUseCases: ReadChapterUseCases,
     private val studyUseCases: ReadStudyUseCases,
     private val chapterStudyOpener: ReadChapterStudyOpener,
+    private val chapterStudyBadgeLoader: ReadChapterStudyBadgeLoader,
     private val requestLoginNudgeIfNeeded: RequestLoginNudgeIfNeeded,
     private val downloaderFacade: BibleVersionDownloaderFacade,
     private val getSelectedVersionIdFlow: GetSelectedVersionIdFlow,
@@ -114,7 +115,6 @@ class ReadViewModel internal constructor(
     private val chaptersBeingMarked = mutableSetOf<ChapterLocationModel>()
     private val isChapterStudyBeside = MutableStateFlow(false)
     private val chapterStudyBadge = MutableStateFlow<ReadChapterStudyBadgeUiModel?>(null)
-    private val chapterStudyBadgeLoader = ReadChapterStudyBadgeLoader(studyUseCases)
     private val visibleChapter = MutableStateFlow<ChapterLocationModel?>(null)
 
     private val verseFocus = MutableStateFlow(

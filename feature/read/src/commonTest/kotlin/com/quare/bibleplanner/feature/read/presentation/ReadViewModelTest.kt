@@ -75,6 +75,7 @@ import com.quare.bibleplanner.feature.read.presentation.model.VerseFocusUiModel
 import com.quare.bibleplanner.feature.read.presentation.model.VerseNoteMarkPosition
 import com.quare.bibleplanner.feature.read.presentation.model.VerseNoteMarkUiModel
 import com.quare.bibleplanner.feature.read.presentation.model.VerseUiModel
+import com.quare.bibleplanner.feature.read.presentation.study.ReadChapterStudyBadgeLoader
 import com.quare.bibleplanner.feature.read.presentation.study.ReadChapterStudyOpener
 import com.quare.bibleplanner.feature.read.presentation.vertical.ReadVerticalChaptersFactory
 import kotlinx.coroutines.CancellationException
@@ -1735,6 +1736,7 @@ internal class ReadViewModelTest {
                             navigator = navigator,
                             trackEvent = trackEvent,
                         ),
+                        chapterStudyBadgeLoader = ReadChapterStudyBadgeLoader(studyUseCases),
                         uiStateMapper = ReadUiStateMapper(),
                         requestLoginNudgeIfNeeded = { },
                         downloaderFacade = downloaderFacade,

@@ -6,7 +6,6 @@ import com.quare.bibleplanner.feature.read.domain.usecase.ReadStudyUseCases
 import com.quare.bibleplanner.feature.read.presentation.model.ReadChapterStudyBadgeUiModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.transform
@@ -46,6 +45,6 @@ internal class ReadChapterStudyBadgeLoader(
                     },
                 )
                 if (index == 0 || badge == null) studyUseCases.prefetchChapterStudyStatus(target)
-            }.catch { emit(null) }
+            }
     }
 }

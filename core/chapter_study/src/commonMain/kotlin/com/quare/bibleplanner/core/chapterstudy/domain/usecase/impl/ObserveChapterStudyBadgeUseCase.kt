@@ -8,6 +8,7 @@ import com.quare.bibleplanner.core.chapterstudy.domain.store.ChapterStudyStatusP
 import com.quare.bibleplanner.core.chapterstudy.domain.usecase.ObserveChapterStudyBadge
 import com.quare.bibleplanner.core.provider.billing.domain.usecase.ObserveIsProUser
 import com.quare.bibleplanner.core.user.domain.usecase.ObserveAuthenticatedUserId
+import com.quare.bibleplanner.core.utils.suspendRunCatching
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -40,12 +41,21 @@ internal class ObserveChapterStudyBadgeUseCase(
             .map { jobs -> jobs.map { job -> job.target to job.status } }
             .distinctUntilChanged(),
         statusPrefetchStore.statusesByKey,
-    ) { _, _, _, _, statusesByKey ->
-        val check = localAccessChecker.check(target)
+    ) { userId, isProUser, scope, _, statusesByKey ->
+        // Why: one failed read (the local database) leaves this emission without a badge, not the whole flow.
+        val check = suspendRunCatching {
+            localAccessChecker.check(
+                scope = scope,
+                userId = userId,
+                isProUser = isProUser,
+            )
+        }.getOrNull()
         val badge = when (check) {
             ChapterStudyAccessCheck.HasLocalStudy -> ChapterStudyBadgeModel.Generated
 
-            ChapterStudyAccessCheck.LoggedOut -> null
+            ChapterStudyAccessCheck.LoggedOut,
+            null,
+            -> null
 
             ChapterStudyAccessCheck.ProUser -> ChapterStudyBadgeModel.Pro
 
