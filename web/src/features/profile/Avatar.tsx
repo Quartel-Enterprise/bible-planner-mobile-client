@@ -31,7 +31,7 @@ export function Avatar({ photoUrl, displayName, className }: Props) {
   return (
     <span
       className={cn(
-        'flex items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground',
+        'flex items-center justify-center rounded-full bg-muted font-semibold text-foreground',
         className,
       )}
     >

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { I18nProvider } from '@/i18n/I18nProvider'
 import type { ProfileState } from './model'
 import { ProfileContent } from './ProfileContent'
-import { aProfile, aSignedInAccount, anAccount, fakeEvents } from './testData'
+import { aProfile, aSignedInAccount, aSummary, anAccount, fakeEvents } from './testData'
 
 function renderContent(state: ProfileState | null, events = fakeEvents()) {
   render(<ProfileContent state={state} events={events} />)
@@ -69,6 +69,15 @@ describe('ProfileContent', () => {
       expect(events.handleItemClick).toHaveBeenCalledWith('DELETE_ACCOUNT')
     })
 
+    it('keeps them neutral, leaving red for the buttons that confirm in their dialogs', () => {
+      renderContent(aProfile({ account: aSignedInAccount() }))
+
+      for (const name of ['Sign out', 'Delete account']) {
+        const button = screen.getByRole('button', { name })
+        expect(button.outerHTML).not.toMatch(/(text|bg)-destructive/)
+      }
+    })
+
     it('leaves them out when logged out', () => {
       renderContent(aProfile({ account: anAccount() }))
 
@@ -84,6 +93,13 @@ describe('ProfileContent', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Annotations', description: '3 highlights · 1 saved · 0 notes' }))
 
       expect(events.handleItemClick).toHaveBeenCalledWith('ANNOTATIONS')
+    })
+
+    it('adds what the other versions hold under the summary', () => {
+      renderContent(aProfile({ annotations: aSummary({ otherVersions: [{ versionAbbreviation: 'NVI', count: 4 }] }) }))
+
+      const row = screen.getByRole('button', { name: 'Annotations' })
+      expect(within(row).getByText('4 marks in NVI')).toBeTruthy()
     })
   })
 

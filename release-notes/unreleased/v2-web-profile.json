@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "web"
+      ],
+      "text": {
+        "en": "The Profile tab got the new look: lighter rows, an Edit profile button on your account card, and red only on the buttons that confirm deleting something.",
+        "pt": "A aba Perfil ganhou o novo visual: linhas mais leves, o botão Editar perfil no cartão da conta e vermelho só nos botões que confirmam uma exclusão.",
+        "es": "La pestaña Perfil estrena el nuevo diseño: filas más ligeras, el botón Editar perfil en la tarjeta de la cuenta y rojo solo en los botones que confirman una eliminación."
+      }
+    }
+  ]
+}

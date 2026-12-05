@@ -12,7 +12,8 @@ interface RowProps {
   subtitle?: string | null
   isSubtitleLoading?: boolean
   accessory?: RowAccessory
-  isDestructive?: boolean
+  /** A line under the subtitle in the primary color, such as what the other Bible versions hold. */
+  note?: string | null
   onClick: () => void
 }
 
@@ -29,7 +30,8 @@ function Accessory({ kind }: { kind: RowAccessory }) {
 
 /**
  * One row of a profile section: an icon, a title and a subtitle, and what a click does (opens a screen, a page in a
- * new tab, or runs a while). The whole row is one button, named by its title and described by its subtitle.
+ * new tab, or runs a while). The whole row is one button, named by its title and described by its subtitle. Every row
+ * is neutral, the ones that delete too: red is kept for the button that confirms, in the dialog the row opens.
  */
 export function ProfileRow({
   icon,
@@ -37,40 +39,42 @@ export function ProfileRow({
   subtitle,
   isSubtitleLoading = false,
   accessory = 'chevron',
-  isDestructive = false,
+  note = null,
   onClick,
 }: RowProps) {
   const titleId = useId()
   const subtitleId = useId()
+  const noteId = useId()
+  // Why: two ids, so the description reads the subtitle and the note as two phrases instead of running them together.
+  const describedBy = [subtitle ? subtitleId : null, note ? noteId : null].filter((id) => id !== null).join(' ')
   return (
     <li>
       <button
         type="button"
         onClick={onClick}
         aria-labelledby={titleId}
-        aria-describedby={subtitle && !isSubtitleLoading ? subtitleId : undefined}
+        aria-describedby={describedBy !== '' && !isSubtitleLoading ? describedBy : undefined}
         aria-busy={accessory === 'progress' || undefined}
-        className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors outline-none hover:bg-accent/50 focus-visible:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
+        className="flex min-h-[52px] w-full items-center gap-3 px-4 py-2 text-left transition-colors outline-none hover:bg-accent/50 focus-visible:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
       >
-        <span
-          aria-hidden
-          className={cn(
-            'flex size-9 shrink-0 items-center justify-center rounded-lg [&_svg]:size-5',
-            isDestructive ? 'bg-destructive/10 text-destructive' : 'bg-secondary text-secondary-foreground',
-          )}
-        >
+        <span aria-hidden className="shrink-0 [&_svg]:size-[18px]">
           {icon}
         </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span id={titleId} className={cn('font-medium', isDestructive && 'text-destructive')}>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span id={titleId} className="text-sm leading-5 font-medium">
             {title}
           </span>
           {isSubtitleLoading ? (
-            <SkeletonText className="w-32" />
+            <SkeletonText className="my-0.5 w-32" />
           ) : (
-            subtitle && (
-              <span id={subtitleId} className="text-sm text-muted-foreground">
-                {subtitle}
+            (subtitle || note) && (
+              <span className="flex flex-col text-[13px] leading-[18px] text-muted-foreground">
+                {subtitle && <span id={subtitleId}>{subtitle}</span>}
+                {note && (
+                  <span id={noteId} className="text-primary">
+                    {note}
+                  </span>
+                )}
               </span>
             )
           )}
@@ -87,7 +91,7 @@ export function ProfileSection({ title, children }: { title?: string; children: 
   return (
     <section aria-labelledby={title ? titleId : undefined} className="flex flex-col gap-2">
       {title && (
-        <h2 id={titleId} className="px-1 text-sm font-semibold text-muted-foreground">
+        <h2 id={titleId} className="text-sm leading-5 font-semibold text-muted-foreground">
           {title}
         </h2>
       )}

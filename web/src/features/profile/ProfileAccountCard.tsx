@@ -1,7 +1,8 @@
-import { ChevronRight, CircleAlert, CircleUser, Pencil } from 'lucide-react'
+import { ChevronRight, CircleAlert, CircleUser } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { useMessages } from '@/i18n/I18nProvider'
+import { cn } from '@/lib/utils'
 import { Avatar } from './Avatar'
 import { accountSubtitle, accountTitle } from './format'
 import type { ProfileAccount, ProfileEvents } from './model'
@@ -13,8 +14,8 @@ function AccountText({ account }: { account: ProfileAccount }) {
   const { profile: strings } = useMessages()
   return (
     <span className="flex min-w-0 flex-1 flex-col">
-      <span className="truncate font-semibold">{accountTitle(account, strings)}</span>
-      <span className="truncate text-sm text-muted-foreground">{accountSubtitle(account, strings)}</span>
+      <span className="truncate text-sm leading-5 font-semibold">{accountTitle(account, strings)}</span>
+      <span className="truncate text-sm leading-5 text-muted-foreground">{accountSubtitle(account, strings)}</span>
     </span>
   )
 }
@@ -45,14 +46,13 @@ function LoggedInCard({ account, events }: { account: ProfileAccount; events: Pr
         <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
       </button>
       <Button
-        variant="ghost"
-        size="icon"
-        aria-label={strings.editProfile}
+        variant="outline"
+        size="sm"
         onClick={() => {
           events.handleEditProfileClick()
         }}
       >
-        <Pencil aria-hidden />
+        {strings.editProfile}
       </Button>
     </div>
   )
@@ -77,14 +77,20 @@ export function ProfileAccountCard({ account, events }: { account: ProfileAccoun
   return (
     <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground">
       <div className="flex items-center gap-3">
-        <Icon
+        <span
           aria-hidden
-          className={account.status === 'error' ? 'size-12 text-destructive' : 'size-12 text-muted-foreground'}
-        />
+          className={cn(
+            'flex size-12 shrink-0 items-center justify-center rounded-full',
+            account.status === 'error' ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground',
+          )}
+        >
+          <Icon className="size-6" />
+        </span>
         <AccountText account={account} />
       </div>
       {account.status !== 'error' && (
         <Button
+          className="self-start"
           onClick={() => {
             events.handleLoginClick()
           }}

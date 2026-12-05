@@ -3,8 +3,8 @@ import {
   Bookmark,
   CalendarDays,
   Camera,
-  ChevronRight,
   CircleArrowDown,
+  Crown,
   FileText,
   Heart,
   Languages,
@@ -12,12 +12,10 @@ import {
   Mail,
   Palette,
   Sparkles,
-  Star,
   ThumbsUp,
   Trash2,
   UserX,
 } from 'lucide-react'
-import { useId } from 'react'
 
 import { LoadingState } from '@/components/LoadingState'
 import { Button } from '@/components/ui/button'
@@ -33,7 +31,7 @@ import {
 } from './format'
 import type { ProfileEvents, ProfileItemType, ProfileState } from './model'
 import { ProfileAccountCard } from './ProfileAccountCard'
-import { ProfileRow, ProfileSection, SkeletonText } from './ProfileRow'
+import { ProfileRow, ProfileSection } from './ProfileRow'
 
 interface SectionProps {
   state: ProfileState
@@ -46,38 +44,21 @@ function itemClick(events: ProfileEvents, type: ProfileItemType) {
   }
 }
 
-function AnnotationsCard({ state, events }: SectionProps) {
+/** The annotations of the selected Bible version, and what the other versions hold, in a section of its own. */
+function AnnotationsSection({ state, events }: SectionProps) {
   const { profile: strings } = useMessages()
-  const titleId = useId()
-  const summaryId = useId()
   const summary = state.annotations
-  const otherVersions = summary ? otherVersionsText(summary, strings) : null
   return (
-    <button
-      type="button"
-      aria-labelledby={titleId}
-      aria-describedby={summary ? summaryId : undefined}
-      onClick={itemClick(events, 'ANNOTATIONS')}
-      className="flex w-full items-center gap-3 rounded-xl border bg-card p-4 text-left text-card-foreground transition-colors outline-none hover:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
-    >
-      <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground [&_svg]:size-5">
-        <Bookmark />
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span id={titleId} className="font-medium">
-          {strings.annotationsOption}
-        </span>
-        {summary ? (
-          <span id={summaryId} className="flex flex-col text-sm">
-            <span className="text-muted-foreground">{annotationsSummaryText(summary, strings)}</span>
-            {otherVersions && <span className="text-primary">{otherVersions}</span>}
-          </span>
-        ) : (
-          <SkeletonText className="w-48" />
-        )}
-      </span>
-      <ChevronRight aria-hidden className="size-4 text-muted-foreground" />
-    </button>
+    <ProfileSection>
+      <ProfileRow
+        icon={<Bookmark />}
+        title={strings.annotationsOption}
+        subtitle={summary ? annotationsSummaryText(summary, strings) : null}
+        note={summary ? otherVersionsText(summary, strings) : null}
+        isSubtitleLoading={!summary}
+        onClick={itemClick(events, 'ANNOTATIONS')}
+      />
+    </ProfileSection>
   )
 }
 
@@ -92,7 +73,7 @@ function ProSection({ state, events }: SectionProps) {
       {showsProRow &&
         (subscription === 'pro' ? (
           <ProfileRow
-            icon={<Star />}
+            icon={<Crown />}
             title={strings.youArePro}
             subtitle={strings.proDescription}
             onClick={() => {
@@ -101,7 +82,7 @@ function ProSection({ state, events }: SectionProps) {
           />
         ) : (
           <ProfileRow
-            icon={<Star />}
+            icon={<Crown />}
             title={strings.becomePro}
             subtitle={strings.becomeProSubtitle}
             isSubtitleLoading={subscription === 'loading'}
@@ -230,7 +211,6 @@ function AccountDataSection({ state, events }: SectionProps) {
             icon={<UserX />}
             title={strings.deleteAccountOption}
             subtitle={strings.deleteAccountSubtitle}
-            isDestructive
             onClick={itemClick(events, 'DELETE_ACCOUNT')}
           />
         )}
@@ -238,7 +218,7 @@ function AccountDataSection({ state, events }: SectionProps) {
       {isLoggedIn && (
         <Button
           variant="outline"
-          className="text-destructive hover:text-destructive"
+          className="self-start"
           onClick={() => {
             events.handleLogoutClick()
           }}
@@ -260,11 +240,16 @@ function LegalFooter({ state, events }: SectionProps) {
   ]
   if (state.isPrivacyOptionsVisible) links.push({ type: 'PRIVACY_OPTIONS', label: strings.privacyOptions })
   return (
-    <footer className="flex flex-col items-center gap-2 pb-4 text-sm text-muted-foreground">
+    <footer className="flex flex-col items-center gap-2 pb-4 text-xs text-muted-foreground">
       <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1">
         {links.map((link) => (
           <li key={link.type}>
-            <Button variant="link" size="sm" className="h-auto p-0 text-primary" onClick={itemClick(events, link.type)}>
+            <Button
+              variant="link"
+              size="sm"
+              className="h-auto p-0 text-xs font-semibold text-primary"
+              onClick={itemClick(events, link.type)}
+            >
               {link.label}
             </Button>
           </li>
@@ -282,9 +267,9 @@ function LegalFooter({ state, events }: SectionProps) {
 export function ProfileContent({ state, events }: { state: ProfileState | null; events: ProfileEvents }) {
   if (!state) return <LoadingState />
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6">
+    <div className="mx-auto flex max-w-2xl flex-col gap-5">
       <ProfileAccountCard account={state.account} events={events} />
-      <AnnotationsCard state={state} events={events} />
+      <AnnotationsSection state={state} events={events} />
       <ProSection state={state} events={events} />
       <PreferencesSection state={state} events={events} />
       <SupportAndAppSections state={state} events={events} />
