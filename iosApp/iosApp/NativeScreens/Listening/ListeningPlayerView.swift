@@ -79,19 +79,21 @@ struct ListeningPlayerView: View {
                     )
                     .navigationTitle(strings.chapterTitle(player.chapter))
                     .toolbar {
-                        // In the reading of today the caption under the title says where the chapter stands in it.
-                        if let caption = strings.dayCaption(player) {
-                            ToolbarItem(placement: .principal) {
-                                VStack(spacing: 0) {
-                                    Text(strings.chapterTitle(player.chapter))
-                                        .font(.headline)
+                        // Always the bar's own item, so the title shows the same with and without the caption: the
+                        // Mac's sheet bridges only toolbar items, not the navigation title. In the reading of today
+                        // the caption under the title says where the chapter stands in it.
+                        ToolbarItem(placement: .principal) {
+                            VStack(spacing: 0) {
+                                Text(strings.chapterTitle(player.chapter))
+                                    .font(.headline)
+                                if let caption = strings.dayCaption(player) {
                                     Text(caption)
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
-                                .accessibilityElement(children: .combine)
-                                .accessibilityAddTraits(.isHeader)
                             }
+                            .accessibilityElement(children: .combine)
+                            .accessibilityAddTraits(.isHeader)
                         }
                     }
                 } else {
