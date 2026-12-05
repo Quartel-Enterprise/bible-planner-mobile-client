@@ -57,7 +57,7 @@ internal fun ThemeOptionCard(
 ) {
     val isSelected = model.isActive
     val primary = MaterialTheme.colorScheme.primary
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(16.dp)
     Card(
         modifier = modifier
             .clip(shape)
@@ -104,7 +104,7 @@ private fun ThemeOptionLabel(
     theme: Theme,
     isSelected: Boolean,
 ) {
-    val contentColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+    val contentColor = MaterialTheme.colorScheme.onSurface
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(

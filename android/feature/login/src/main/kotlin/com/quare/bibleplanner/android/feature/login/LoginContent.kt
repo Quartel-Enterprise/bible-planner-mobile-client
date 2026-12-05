@@ -2,39 +2,47 @@ package com.quare.bibleplanner.android.feature.login
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.quare.bibleplanner.android.designsystem.dialog.AppAlertDialog
 import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimationEffect
 import com.quare.bibleplanner.android.designsystem.sheet.blockPointerInput
@@ -47,6 +55,8 @@ import com.quare.bibleplanner.feature.login.presentation.model.LoginUiEvent
 import com.quare.bibleplanner.feature.login.presentation.model.LoginUiState
 
 private val progressSize = 20.dp
+private val providerIconSize = 18.dp
+private val buttonMinHeight = 48.dp
 private val progressStrokeWidth = 2.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -73,8 +83,21 @@ internal fun LoginContent(
                 .blockPointerInput(isBlocked = sheetCloseGuard.isClosing)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .padding(
+                    start = 20.dp,
+                    end = 20.dp,
+                    bottom = 16.dp,
+                ),
         ) {
+            Text(
+                text = stringResource(R.string.login_title),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { heading() },
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Medium,
+            )
+            Spacer(modifier = Modifier.height(16.dp))
             LoginProvidersColumn(
                 providers = uiState.enabledProviders,
                 loadingProvider = uiState.loadingProvider,
@@ -89,22 +112,23 @@ internal fun LoginContent(
                     textAlign = TextAlign.Center,
                 )
             }
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(24.dp))
             Text(
                 text = termsText(),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
-            Spacer(modifier = Modifier.height(32.dp))
-            TextButton(onClick = { sheetCloseGuard.close { onEvent(LoginUiEvent.NotNowClick) } }) {
+            Spacer(modifier = Modifier.height(16.dp))
+            TextButton(
+                modifier = Modifier.heightIn(min = buttonMinHeight),
+                onClick = { sheetCloseGuard.close { onEvent(LoginUiEvent.NotNowClick) } },
+            ) {
                 Text(
                     text = stringResource(R.string.login_not_now),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.SemiBold,
                 )
             }
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
     if (uiState.showGoogleSignInUnavailableDialog) {
@@ -125,15 +149,13 @@ private fun LoginProvidersColumn(
     loadingProvider: LoginProvider?,
     onProviderClick: (LoginProvider) -> Unit,
 ) {
-    val isDark = MaterialTheme.colorScheme.isDark()
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         providers.forEach { provider ->
             SocialLoginButton(
-                text = stringResource(provider.toText()),
-                iconRes = provider.toIcon(isDark),
+                provider = provider,
                 isLoading = loadingProvider == provider,
                 onClick = { onProviderClick(provider) },
             )
@@ -141,34 +163,75 @@ private fun LoginProvidersColumn(
     }
 }
 
+/*
+ * Why: each provider asks for its own button. Google's is a neutral surface with the colored G; Apple's rules allow
+ * only solid black or white, so it is black on a light theme and white on a dark one, never a tinted theme role.
+ */
 @Composable
 private fun SocialLoginButton(
-    text: String,
-    @DrawableRes iconRes: Int,
+    provider: LoginProvider,
     isLoading: Boolean,
     onClick: () -> Unit,
 ) {
-    OutlinedButton(
-        modifier = Modifier.fillMaxWidth(),
-        enabled = !isLoading,
+    val isApple = provider == LoginProvider.APPLE
+    val isDark = MaterialTheme.colorScheme.isDark()
+    val containerColor = when {
+        !isApple -> MaterialTheme.colorScheme.surfaceContainerLowest
+        isDark -> Color.White
+        else -> Color.Black
+    }
+    val contentColor = when {
+        !isApple -> MaterialTheme.colorScheme.onSurface
+        isDark -> Color.Black
+        else -> Color.White
+    }
+    Surface(
         onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = buttonMinHeight),
+        enabled = !isLoading,
+        shape = CircleShape,
+        color = containerColor,
+        contentColor = contentColor,
+        border = if (isApple) {
+            null
+        } else {
+            BorderStroke(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant,
+            )
+        },
     ) {
-        Box(
-            modifier = Modifier.fillMaxWidth(),
-            contentAlignment = Alignment.Center,
+        Row(
+            modifier = Modifier.padding(
+                horizontal = 20.dp,
+                vertical = 12.dp,
+            ),
+            horizontalArrangement = Arrangement.spacedBy(
+                space = 12.dp,
+                alignment = Alignment.CenterHorizontally,
+            ),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             if (isLoading) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(progressSize),
+                    color = contentColor,
                     strokeWidth = progressStrokeWidth,
                 )
             } else {
                 Image(
-                    modifier = Modifier.align(Alignment.CenterStart),
-                    painter = painterResource(iconRes),
+                    modifier = Modifier.size(providerIconSize),
+                    painter = painterResource(provider.toIcon(isDark = isDark)),
                     contentDescription = null,
                 )
-                Text(text = text)
+                Text(
+                    text = stringResource(provider.toText()),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
             }
         }
     }
@@ -213,8 +276,10 @@ private fun LoginProvider.toText(): Int = when (this) {
 
 @DrawableRes
 private fun LoginProvider.toIcon(isDark: Boolean): Int = when (this) {
-    LoginProvider.GOOGLE -> if (isDark) R.drawable.login_google_icon_white else R.drawable.login_google_icon_dark
-    LoginProvider.APPLE -> if (isDark) R.drawable.login_apple_icon_white else R.drawable.login_apple_icon_dark
+    LoginProvider.GOOGLE -> R.drawable.login_google_icon_color
+
+    // Why: the Apple button is the inverse of the theme, so its mark is too: white on the light theme's black button.
+    LoginProvider.APPLE -> if (isDark) R.drawable.login_apple_icon_dark else R.drawable.login_apple_icon_white
 }
 
 @StringRes

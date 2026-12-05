@@ -1,26 +1,33 @@
 package com.quare.bibleplanner.android.feature.profile
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -31,57 +38,74 @@ import com.quare.bibleplanner.core.profile.domain.model.photoUrl
 import com.quare.bibleplanner.feature.profile.domain.model.AccountStatusModel
 import com.quare.bibleplanner.feature.profile.presentation.model.ProfileUiEvent
 
-private val avatarSize = 48.dp
+private val avatarSize = 56.dp
+private val statusIconSize = 28.dp
+private val cardShape = RoundedCornerShape(28.dp)
 
 @Composable
 internal fun ProfileAccountCard(
     accountStatusModel: AccountStatusModel,
+    isEditLabelAllowed: Boolean,
     onEvent: (ProfileUiEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val content: @Composable () -> Unit = {
-        Column {
-            ListItem(
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                leadingContent = {
-                    AccountLeadingIcon(
-                        accountStatusModel = accountStatusModel,
-                        onAvatarClick = { onEvent(ProfileUiEvent.OnAvatarClick) },
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                AccountLeadingIcon(
+                    accountStatusModel = accountStatusModel,
+                    onAvatarClick = { onEvent(ProfileUiEvent.OnAvatarClick) },
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    AccountHeadlineText(accountStatusModel = accountStatusModel)
+                    AccountSupportingText(accountStatusModel = accountStatusModel)
+                }
+                if (accountStatusModel is AccountStatusModel.LoggedIn) {
+                    ProfileEditButton(
+                        isLabelAllowed = isEditLabelAllowed,
+                        onClick = { onEvent(ProfileUiEvent.OnEditProfileClick) },
                     )
-                },
-                headlineContent = { AccountHeadlineText(accountStatusModel = accountStatusModel) },
-                supportingContent = { AccountSupportingText(accountStatusModel = accountStatusModel) },
-                trailingContent = if (accountStatusModel is AccountStatusModel.LoggedIn) {
-                    { ProfileEditButton(onClick = { onEvent(ProfileUiEvent.OnEditProfileClick) }) }
-                } else {
-                    null
-                },
-            )
+                }
+            }
             if (accountStatusModel == AccountStatusModel.LoggedOut) {
                 Button(
                     onClick = { onEvent(ProfileUiEvent.OnLoginClick) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .padding(bottom = 16.dp),
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    contentPadding = PaddingValues(horizontal = 20.dp),
                 ) {
-                    Text(text = stringResource(R.string.profile_login_card_button))
+                    LoginButtonText()
                 }
             }
         }
     }
     if (accountStatusModel is AccountStatusModel.LoggedIn) {
-        ElevatedCard(
+        Surface(
             onClick = { onEvent(ProfileUiEvent.OnAccountCardClick) },
             modifier = modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
+            shape = cardShape,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
         ) { content() }
     } else {
-        ElevatedCard(
+        Surface(
             modifier = modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
+            shape = cardShape,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
         ) { content() }
     }
+}
+
+@Composable
+private fun LoginButtonText() {
+    Text(
+        text = stringResource(R.string.profile_login_card_button),
+        fontWeight = FontWeight.SemiBold,
+    )
 }
 
 @Composable
@@ -90,10 +114,8 @@ private fun AccountLeadingIcon(
     onAvatarClick: () -> Unit,
 ) {
     when (accountStatusModel) {
-        AccountStatusModel.Error -> Icon(
-            imageVector = Icons.Default.Error,
-            contentDescription = null,
-            modifier = Modifier.size(avatarSize),
+        AccountStatusModel.Error -> AccountStatusIconTile(
+            icon = Icons.Default.ErrorOutline,
             tint = MaterialTheme.colorScheme.error,
         )
 
@@ -115,11 +137,32 @@ private fun AccountLeadingIcon(
             )
         }
 
-        AccountStatusModel.LoggedOut -> Icon(
-            imageVector = Icons.Default.AccountCircle,
-            contentDescription = null,
-            modifier = Modifier.size(avatarSize),
+        AccountStatusModel.LoggedOut -> AccountStatusIconTile(
+            icon = Icons.Default.Person,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun AccountStatusIconTile(
+    icon: ImageVector,
+    tint: Color,
+) {
+    Box(
+        modifier = Modifier
+            .size(avatarSize)
+            .background(
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                shape = CircleShape,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(statusIconSize),
+            tint = tint,
         )
     }
 }
@@ -141,8 +184,8 @@ private fun AccountHeadlineText(accountStatusModel: AccountStatusModel) {
     }
     Text(
         text = text,
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.bodyLarge,
+        fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurface,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -172,7 +215,7 @@ private fun AccountSupportingText(accountStatusModel: AccountStatusModel) {
         text = text,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
+        maxLines = 2,
         overflow = TextOverflow.Ellipsis,
     )
 }

@@ -1,0 +1,70 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "The Profile tab has a new look: sections as grouped rows, \"Become Pro\" as the one highlighted card, no gold on the Pro card, and red kept for the buttons that confirm signing out or deleting.",
+        "pt": "A aba Perfil está de cara nova: seções em linhas agrupadas, \"Seja Pro\" como o único cartão em destaque, sem dourado no cartão Pro, e o vermelho fica só nos botões que confirmam sair ou excluir.",
+        "es": "La pestaña Perfil tiene nueva apariencia: secciones en filas agrupadas, \"Hazte Pro\" como la única tarjeta destacada, sin dorado en la tarjeta Pro, y el rojo queda solo en los botones que confirman salir o eliminar."
+      }
+    },
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "On the Profile tab, the two-column layout now starts on wider windows, so rows no longer stretch on tablets held upright.",
+        "pt": "Na aba Perfil, as duas colunas agora começam em janelas mais largas, então as linhas não esticam mais no tablet em pé.",
+        "es": "En la pestaña Perfil, las dos columnas ahora empiezan en ventanas más anchas, así que las filas ya no se estiran en la tableta en vertical."
+      }
+    },
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "On foldables, the Profile tab now splits its two columns at the hinge.",
+        "pt": "Em dobráveis, a aba Perfil agora divide as duas colunas na dobra.",
+        "es": "En plegables, la pestaña Perfil ahora divide sus dos columnas en la bisagra."
+      }
+    },
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "The login sheet now has a title and each provider's own button: Google's with the colored G, and Apple's in solid black or white.",
+        "pt": "A folha de login agora tem título e o botão próprio de cada provedor: o do Google com o G colorido e o da Apple em preto ou branco.",
+        "es": "La hoja de inicio de sesión ahora tiene título y el botón propio de cada proveedor: el de Google con la G de colores y el de Apple en negro o blanco."
+      }
+    },
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "Account details, Edit profile and Profile photo have a new look, with grouped rows. Signing out and deleting now keep red for the button that confirms.",
+        "pt": "Detalhes da conta, Editar perfil e Foto do perfil estão de cara nova, com linhas agrupadas. Sair e excluir agora deixam o vermelho só no botão que confirma.",
+        "es": "Detalles de la cuenta, Editar perfil y Foto de perfil tienen nueva apariencia, con filas agrupadas. Salir y eliminar ahora dejan el rojo solo en el botón que confirma."
+      }
+    },
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "Theme, App language and Study suggestion have a new look, with grouped rows and calmer colors.",
+        "pt": "Tema, Idioma do Aplicativo e Sugestão de estudo estão de cara nova, com linhas agrupadas e cores mais calmas.",
+        "es": "Tema, Idioma de la Aplicación y Sugerencia de estudio tienen nueva apariencia, con filas agrupadas y colores más tranquilos."
+      }
+    }
+  ]
+}

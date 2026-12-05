@@ -1,8 +1,9 @@
 package com.quare.bibleplanner.android.feature.profile
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,7 +25,6 @@ import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Update
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
@@ -61,7 +62,6 @@ internal fun ProfilePreferencesSection(
             isSubtitleLoading = state.theme.isLoading(),
             onClick = { onEvent(ProfileUiEvent.OnItemClick(ProfileOptionItemType.THEME)) },
         )
-        HorizontalDivider()
         ProfileMenuItem(
             title = stringResource(R.string.profile_app_language_option),
             icon = rememberVectorPainter(Icons.Default.Translate),
@@ -69,7 +69,6 @@ internal fun ProfilePreferencesSection(
             isSubtitleLoading = state.selectedLanguage.isLoading(),
             onClick = { onEvent(ProfileUiEvent.OnItemClick(ProfileOptionItemType.APP_LANGUAGE)) },
         )
-        HorizontalDivider()
         ProfileMenuItem(
             title = stringResource(R.string.profile_bible_version_option),
             icon = rememberVectorPainter(Icons.AutoMirrored.Filled.MenuBook),
@@ -77,7 +76,6 @@ internal fun ProfilePreferencesSection(
             isSubtitleLoading = state.bibleVersionName.isLoading(),
             onClick = { onEvent(ProfileUiEvent.OnItemClick(ProfileOptionItemType.BIBLE_VERSION)) },
         )
-        HorizontalDivider()
         ProfileMenuItem(
             title = stringResource(R.string.profile_start_date),
             icon = rememberVectorPainter(Icons.Default.EditCalendar),
@@ -85,7 +83,6 @@ internal fun ProfilePreferencesSection(
             isSubtitleLoading = state.planStartDate.isLoading(),
             onClick = { onEvent(ProfileUiEvent.OnItemClick(ProfileOptionItemType.EDIT_PLAN_START_DAY)) },
         )
-        HorizontalDivider()
         ProfileMenuItem(
             title = stringResource(R.string.profile_study_suggestion_option),
             icon = rememberVectorPainter(Icons.Default.AutoAwesome),
@@ -104,7 +101,6 @@ internal fun ProfileSupportSection(onEvent: (ProfileUiEvent) -> Unit) {
             icon = rememberVectorPainter(Icons.Default.SupportAgent),
             onClick = { onEvent(ProfileUiEvent.OnItemClick(ProfileOptionItemType.CONTACT_SUPPORT)) },
         )
-        HorizontalDivider()
         ProfileMenuItem(
             title = stringResource(R.string.profile_rate_app_option),
             icon = rememberVectorPainter(Icons.Default.RateReview),
@@ -135,6 +131,7 @@ internal fun ProfileAppSection(
                         onEvent(ProfileUiEvent.OnItemClick(ProfileOptionItemType.CHECK_FOR_UPDATE))
                     }
                 },
+                // Why: this row opens nothing, so it has no chevron: it only spins while it checks.
                 trailingContent = if (state.isCheckingForUpdate) {
                     {
                         CircularProgressIndicator(
@@ -146,7 +143,6 @@ internal fun ProfileAppSection(
                     null
                 },
             )
-            HorizontalDivider()
         }
         ProfileMenuItem(
             title = stringResource(R.string.profile_release_notes_option),
@@ -184,42 +180,45 @@ internal fun ProfileAccountDataSection(
             icon = rememberVectorPainter(Icons.Default.DeleteSweep),
             subtitle = stringResource(R.string.profile_delete_progress_option_subtitle),
             onClick = { onEvent(ProfileUiEvent.OnItemClick(ProfileOptionItemType.DELETE_PROGRESS)) },
+            trailingContent = null,
         )
         if (isLoggedIn) {
-            HorizontalDivider()
             ProfileMenuItem(
                 title = stringResource(R.string.profile_delete_account_option),
                 icon = rememberVectorPainter(Icons.Default.PersonRemove),
                 subtitle = stringResource(R.string.profile_delete_account_option_subtitle),
                 onClick = { onEvent(ProfileUiEvent.OnItemClick(ProfileOptionItemType.DELETE_ACCOUNT)) },
-                iconColor = MaterialTheme.colorScheme.error,
-                headlineColor = MaterialTheme.colorScheme.error,
+                // Why: red is kept for the button that confirms the deletion, in the dialog this row opens.
+                trailingContent = null,
             )
         }
     }
 }
 
+// Why: signing out is confirmed in a dialog, where the red is, so here it is a neutral outlined button.
 @Composable
 internal fun ProfileLogoutButton(onClick: () -> Unit) {
-    OutlinedButton(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = logoutButtonMinHeight),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant,
-        ),
-        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+    Box(
+        modifier = Modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.Logout,
-            contentDescription = null,
-            modifier = Modifier.size(ButtonDefaults.IconSize),
-        )
-        Spacer(modifier = Modifier.size(ButtonDefaults.IconSpacing))
-        Text(text = stringResource(R.string.profile_logout_button))
+        OutlinedButton(
+            onClick = onClick,
+            modifier = Modifier.heightIn(min = logoutButtonMinHeight),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+            contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.Logout,
+                contentDescription = null,
+                modifier = Modifier.size(ButtonDefaults.IconSize),
+            )
+            Spacer(modifier = Modifier.size(ButtonDefaults.IconSpacing))
+            Text(
+                text = stringResource(R.string.profile_logout_button),
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
     }
 }
 
@@ -232,30 +231,55 @@ internal fun ProfileFooterColumn(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Row(
+        FlowRow(
             horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = { onEvent(ProfileUiEvent.OnItemClick(ProfileOptionItemType.PRIVACY_POLICY)) }) {
-                Text(text = stringResource(R.string.profile_privacy_policy))
-            }
-            Text(text = LEGAL_SEPARATOR)
-            TextButton(onClick = { onEvent(ProfileUiEvent.OnItemClick(ProfileOptionItemType.TERMS)) }) {
-                Text(text = stringResource(R.string.profile_terms_of_service))
-            }
+            LegalLinkButton(
+                text = stringResource(R.string.profile_privacy_policy),
+                hasLeadingSeparator = false,
+                onClick = { onEvent(ProfileUiEvent.OnItemClick(ProfileOptionItemType.PRIVACY_POLICY)) },
+            )
+            LegalLinkButton(
+                text = stringResource(R.string.profile_terms_of_service),
+                hasLeadingSeparator = true,
+                onClick = { onEvent(ProfileUiEvent.OnItemClick(ProfileOptionItemType.TERMS)) },
+            )
             if (state.isPrivacyOptionsVisible) {
-                Text(text = LEGAL_SEPARATOR)
-                TextButton(onClick = { onEvent(ProfileUiEvent.OnItemClick(ProfileOptionItemType.PRIVACY_OPTIONS)) }) {
-                    Text(text = stringResource(R.string.profile_privacy_options))
-                }
+                LegalLinkButton(
+                    text = stringResource(R.string.profile_privacy_options),
+                    hasLeadingSeparator = true,
+                    onClick = { onEvent(ProfileUiEvent.OnItemClick(ProfileOptionItemType.PRIVACY_OPTIONS)) },
+                )
             }
         }
         Text(
             text = stringResource(R.string.profile_app_version_disclaimer, state.appVersion),
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
+    }
+}
+
+// Why: the separator travels with the link after it, so a wrapped line never ends in a lone dot.
+@Composable
+private fun LegalLinkButton(
+    text: String,
+    hasLeadingSeparator: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (hasLeadingSeparator) {
+            Text(
+                text = LEGAL_SEPARATOR,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        TextButton(onClick = onClick) {
+            Text(text = text)
+        }
     }
 }
 
@@ -264,5 +288,7 @@ private fun OpenInNewIcon() {
     Icon(
         imageVector = Icons.AutoMirrored.Filled.OpenInNew,
         contentDescription = null,
+        modifier = Modifier.size(20.dp),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }

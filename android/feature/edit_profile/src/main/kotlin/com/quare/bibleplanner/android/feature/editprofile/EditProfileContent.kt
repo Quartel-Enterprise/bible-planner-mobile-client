@@ -1,6 +1,6 @@
 package com.quare.bibleplanner.android.feature.editprofile
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -8,9 +8,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddAPhoto
 import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -19,8 +16,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.list.SegmentedListColumn
+import com.quare.bibleplanner.android.designsystem.list.SegmentedListDefaults
+import com.quare.bibleplanner.android.designsystem.list.SegmentedListIconTile
+import com.quare.bibleplanner.android.designsystem.list.SegmentedListRow
 import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimationEffect
 import com.quare.bibleplanner.android.designsystem.sheet.blockPointerInput
 import com.quare.bibleplanner.android.designsystem.sheet.rememberSheetCloseGuard
@@ -47,46 +52,58 @@ internal fun EditProfileContent(
             modifier = Modifier
                 .blockPointerInput(isBlocked = sheetCloseGuard.isClosing)
                 .fillMaxWidth()
-                .padding(bottom = 16.dp),
+                .padding(
+                    start = 20.dp,
+                    end = 20.dp,
+                    bottom = 16.dp,
+                ),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
-                modifier = Modifier.padding(
-                    horizontal = 24.dp,
-                    vertical = 8.dp,
-                ),
                 text = stringResource(R.string.edit_profile_title),
+                modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Medium,
             )
             // Why: each option replaces this sheet with the next screen; a second tap would replace that screen too.
-            EditProfileItem(
-                icon = Icons.Rounded.Badge,
-                text = stringResource(R.string.edit_profile_change_name),
-                onClick = { sheetCloseGuard.close { onEvent(EditProfileUiEvent.OnChangeNameClick) } },
-            )
-            EditProfileItem(
-                icon = Icons.Rounded.AddAPhoto,
-                text = stringResource(R.string.edit_profile_change_image),
-                onClick = { sheetCloseGuard.close { onEvent(EditProfileUiEvent.OnChangeImageClick) } },
-            )
+            SegmentedListColumn {
+                SheetOptionRow(
+                    icon = Icons.Rounded.Badge,
+                    text = stringResource(R.string.edit_profile_change_name),
+                    onClick = { sheetCloseGuard.close { onEvent(EditProfileUiEvent.OnChangeNameClick) } },
+                )
+                SheetOptionRow(
+                    icon = Icons.Rounded.AddAPhoto,
+                    text = stringResource(R.string.edit_profile_change_image),
+                    onClick = { sheetCloseGuard.close { onEvent(EditProfileUiEvent.OnChangeImageClick) } },
+                )
+            }
         }
     }
 }
 
+// Why: the sheet is already one step above the page, so its rows take the next one to still read as surfaces.
 @Composable
-private fun EditProfileItem(
+internal fun SheetOptionRow(
     icon: ImageVector,
     text: String,
     onClick: () -> Unit,
+    textColor: Color = MaterialTheme.colorScheme.onSurface,
 ) {
-    ListItem(
-        modifier = Modifier.clickable(onClick = onClick),
-        headlineContent = { Text(text = text) },
-        leadingContent = {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-            )
-        },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    )
+    SegmentedListRow(
+        onClick = onClick,
+        color = SegmentedListDefaults.sheetRowColor,
+    ) {
+        SegmentedListIconTile(
+            icon = rememberVectorPainter(icon),
+            containerColor = SegmentedListDefaults.sheetIconTileColor,
+        )
+        Text(
+            text = text,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = textColor,
+        )
+    }
 }

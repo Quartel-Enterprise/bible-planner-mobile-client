@@ -112,7 +112,7 @@ private fun SheetHeader(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.Medium,
             )
             if (subtitle != null) {
                 Text(

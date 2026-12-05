@@ -2,31 +2,26 @@ package com.quare.bibleplanner.android.feature.accountdetails
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.EventAvailable
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.list.SegmentedListColumn
+import com.quare.bibleplanner.android.designsystem.list.SegmentedListRow
 import com.quare.bibleplanner.feature.accountdetails.presentation.model.AccountInfo
 import com.quare.bibleplanner.feature.accountdetails.presentation.model.LoginMethod
 import software.quare.loadable.Loadable
@@ -45,44 +40,55 @@ internal fun AccountInfoSection(accountInfo: Loadable<AccountInfo?>) {
 @Composable
 private fun LoadedAccountInfoColumn(accountInfo: AccountInfo) {
     val unknownValue = stringResource(R.string.account_details_value_unknown)
-    Column {
-        InfoRow(
-            icon = Icons.Outlined.VerifiedUser,
-            label = stringResource(R.string.account_details_login_method),
-        ) {
+    SegmentedListColumn {
+        InfoRow(label = stringResource(R.string.account_details_login_method)) {
             LoginMethodLabel(loginMethod = accountInfo.loginMethod)
         }
-        InfoRow(
-            icon = Icons.Outlined.Schedule,
-            label = stringResource(R.string.account_details_last_login),
-        ) {
-            Text(text = accountInfo.lastSignInAt?.let { instant -> rememberLastLoginLabel(instant) } ?: unknownValue)
+        InfoRow(label = stringResource(R.string.account_details_last_login)) {
+            InfoValueText(
+                text = accountInfo.lastSignInAt?.let { instant -> rememberLastLoginLabel(instant) } ?: unknownValue,
+            )
         }
-        InfoRow(
-            icon = Icons.Outlined.EventAvailable,
-            label = stringResource(R.string.account_details_created_at),
-        ) {
-            Text(text = accountInfo.createdAt?.let { instant -> rememberCreatedAtLabel(instant) } ?: unknownValue)
+        InfoRow(label = stringResource(R.string.account_details_created_at)) {
+            InfoValueText(
+                text = accountInfo.createdAt?.let { instant -> rememberCreatedAtLabel(instant) } ?: unknownValue,
+            )
         }
     }
 }
 
 @Composable
 private fun InfoRow(
-    icon: ImageVector,
     label: String,
     value: @Composable () -> Unit,
 ) {
-    ListItem(
-        overlineContent = { Text(text = label) },
-        headlineContent = value,
-        leadingContent = {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-            )
-        },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+    SegmentedListRow(color = accountRowColor()) {
+        Text(
+            text = label,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.SemiBold,
+        )
+        // Why: an unweighted value is measured first and could take the whole row, squeezing the label to nothing.
+        Box(
+            modifier = Modifier.weight(
+                weight = 1f,
+                fill = false,
+            ),
+            contentAlignment = Alignment.CenterEnd,
+        ) {
+            value()
+        }
+    }
+}
+
+@Composable
+private fun InfoValueText(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.End,
     )
 }
 
@@ -90,7 +96,7 @@ private fun InfoRow(
 private fun LoginMethodLabel(loginMethod: LoginMethod) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         ProviderLogoIcon(loginMethod = loginMethod)
-        Text(text = stringResource(loginMethod.toLabel()))
+        InfoValueText(text = stringResource(loginMethod.toLabel()))
     }
 }
 
@@ -117,27 +123,21 @@ private fun ProviderLogoIcon(loginMethod: LoginMethod) {
 
 @Composable
 private fun AccountInfoSkeleton() {
-    Column {
+    SegmentedListColumn {
         repeat(SKELETON_ROWS) {
-            ListItem(
-                overlineContent = {
-                    PlaceholderBox(
-                        modifier = Modifier
-                            .fillMaxWidth(0.35f)
-                            .height(12.dp),
-                    )
-                },
-                headlineContent = {
-                    PlaceholderBox(
-                        modifier = Modifier
-                            .padding(top = 6.dp)
-                            .fillMaxWidth(0.6f)
-                            .height(16.dp),
-                    )
-                },
-                leadingContent = { PlaceholderBox(modifier = Modifier.size(24.dp)) },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            )
+            SegmentedListRow(color = accountRowColor()) {
+                PlaceholderBox(
+                    modifier = Modifier
+                        .fillMaxWidth(0.4f)
+                        .height(16.dp),
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                PlaceholderBox(
+                    modifier = Modifier
+                        .width(96.dp)
+                        .height(14.dp),
+                )
+            }
         }
     }
 }

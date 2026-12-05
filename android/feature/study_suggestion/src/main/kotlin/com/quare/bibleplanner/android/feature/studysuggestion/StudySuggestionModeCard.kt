@@ -24,7 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.core.preferences.studysuggestion.domain.model.StudySuggestionMode
 
-private val cardShape = RoundedCornerShape(14.dp)
+private val cardShape = RoundedCornerShape(20.dp)
 private const val SELECTED_CONTAINER_ALPHA = 0.12f
 
 @Composable
