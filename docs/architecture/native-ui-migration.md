@@ -416,6 +416,17 @@ The SwiftUI root draws the same `AppBackStack` with the same SwiftUI screens, wi
 - The release notes are a SwiftUI screen over `ReleaseNotesViewModel` (`ReleaseNotes/SwiftUIReleaseNotesScreen`,
   `createReleaseNotesScreen`), in both roots.
 
+- A book opened from the Books list shows beside it on a wide window (840 points and at least 500 tall: an iPad on
+  its side, an open iPhone Duo, a Mac window), as the Android and web hosts do: the book's route stays a page of the
+  shared back stack, and `NativeRootController` draws it on the main page (`bookBesideList`), at the trailing side
+  of a narrowed tab view (`NativeRootPageController`'s trailing pane; `BooksSidePane.paneWidth` gives the list 380
+  points on an iPad, half an open Duo, and 300 beside the Mac's sidebar). The narrowed list drops to one column by
+  itself. Swift only sees a route's class name, so the root finds the book by `routeName`. The book screen is a
+  `BesideListScreen`: beside the list it closes with an X, and on the Mac it leaves the window's toolbar to the list
+  and draws its own header. One book at a time: the list pops the open book before it opens another
+  (`BooksSidePane.closeOpenBook`), and a tab switch or the Mac's Back command pops it too. A page pushed from the
+  book (the reader) covers both.
+
 What the SwiftUI root doesn't do yet that the Compose root does:
 
 - The profile tab shows the system symbol, not the user's photo or initials (`MainNavigationIcon.Profile`).

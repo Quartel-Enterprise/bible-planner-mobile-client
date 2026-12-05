@@ -15,7 +15,14 @@ struct BooksView: View {
             state: model.state,
             scrollToTopRequest: model.scrollToTopRequest,
             strings: strings,
-            onEvent: model.send
+            onEvent: { event in
+                // One book beside the list: the open one leaves before another opens, and stays on a tap on its row.
+                if let click = event as? BooksUiEventOnBookClick,
+                   !BooksSidePane.shared.willOpen(bookId: click.book.id.name) {
+                    return
+                }
+                model.send(event)
+            }
         )
         .navigationTitle(strings.text("title"))
         #if os(iOS)

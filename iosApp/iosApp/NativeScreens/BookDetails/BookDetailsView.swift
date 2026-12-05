@@ -11,12 +11,28 @@ struct BookDetailsView: View {
     @State private var groupTitle = ""
     @State private var synopsis = ""
 
+    /// On the Mac a book beside the Books list leaves the window's toolbar to the list and draws its own header.
+    private var showsBarItems: Bool {
+        #if os(macOS)
+        !model.isBesideList
+        #else
+        true
+        #endif
+    }
+
     var body: some View {
         let strings = BookDetailsText(localization: localization, bookName: bookName, groupTitle: groupTitle)
         let success = model.state as? BookDetailsUiStateSuccess
         Group {
             if let success {
                 BookDetailsList(state: success, synopsis: synopsis, strings: strings, onEvent: model.send)
+                    #if os(macOS)
+                    .safeAreaInset(edge: .top, spacing: 0) {
+                        if model.isBesideList {
+                            BookPaneHeader(state: success, strings: strings, onEvent: model.send)
+                        }
+                    }
+                    #endif
             } else {
                 BookDetailsSkeleton(label: strings.text("loading"))
             }
@@ -24,25 +40,27 @@ struct BookDetailsView: View {
         .navigationTitle(strings.bookName)
         .inlineNavigationTitle()
         .toolbar {
-            ToolbarItem(placement: .leadingBar) {
-                Button {
-                    model.send(BookDetailsUiEventOnBackClick.shared)
-                } label: {
-                    Image(systemName: "chevron.backward")
-                }
-                .accessibilityLabel(strings.text("back"))
-            }
-            ToolbarItem(placement: .trailingBar) {
-                if let success {
+            if showsBarItems {
+                ToolbarItem(placement: .leadingBar) {
                     Button {
-                        model.send(BookDetailsUiEventOnToggleFavorite.shared)
+                        model.send(BookDetailsUiEventOnBackClick.shared)
                     } label: {
-                        Image(systemName: success.isFavorite ? "heart.fill" : "heart")
-                            .foregroundStyle(success.isFavorite ? Color.accentColor : Color.primary)
-                            .contentTransition(.symbolEffect(.replace))
+                        Image(systemName: model.isBesideList ? "xmark" : "chevron.backward")
                     }
-                    .accessibilityLabel(strings.text("favorite"))
-                    .accessibilityAddTraits(success.isFavorite ? [.isSelected] : [])
+                    .accessibilityLabel(strings.text(model.isBesideList ? "close" : "back"))
+                }
+                ToolbarItem(placement: .trailingBar) {
+                    if let success {
+                        Button {
+                            model.send(BookDetailsUiEventOnToggleFavorite.shared)
+                        } label: {
+                            Image(systemName: success.isFavorite ? "heart.fill" : "heart")
+                                .foregroundStyle(success.isFavorite ? Color.accentColor : Color.primary)
+                                .contentTransition(.symbolEffect(.replace))
+                        }
+                        .accessibilityLabel(strings.text("favorite"))
+                        .accessibilityAddTraits(success.isFavorite ? [.isSelected] : [])
+                    }
                 }
             }
         }
@@ -65,6 +83,43 @@ struct BookDetailsView: View {
         }
     }
 }
+
+#if os(macOS)
+/// The book's header beside the Books list on the Mac, where the window's toolbar stays the list's: its name, the
+/// favorite button and the close button.
+private struct BookPaneHeader: View {
+    let state: BookDetailsUiStateSuccess
+    let strings: BookDetailsText
+    let onEvent: (any BookDetailsUiEvent) -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(strings.bookName)
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            Button {
+                onEvent(BookDetailsUiEventOnToggleFavorite.shared)
+            } label: {
+                Image(systemName: state.isFavorite ? "heart.fill" : "heart")
+                    .foregroundStyle(state.isFavorite ? Color.accentColor : Color.primary)
+            }
+            .accessibilityLabel(strings.text("favorite"))
+            .accessibilityAddTraits(state.isFavorite ? [.isSelected] : [])
+            Button {
+                onEvent(BookDetailsUiEventOnBackClick.shared)
+            } label: {
+                Image(systemName: "xmark")
+            }
+            .accessibilityLabel(strings.text("close"))
+        }
+        .buttonStyle(.borderless)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(.bar)
+    }
+}
+#endif
 
 /// Keeps the chapters grid and the synopsis from stretching across a wide iPad screen.
 private let bookDetailsMaxWidth: CGFloat = 760
