@@ -6,7 +6,9 @@ Captures the user tapping the back arrow on the release-notes screen. Shows enga
 
 ## When it fires
 
-User taps the back arrow on the release-notes screen.
+User taps the back arrow on the release-notes screen. On the web, where the release notes are drawn inside the app's
+frame without a back button, it is going back to the tab from them: the tab's name in the breadcrumb, or a tab of the
+navigation.
 
 ## Trigger source
 

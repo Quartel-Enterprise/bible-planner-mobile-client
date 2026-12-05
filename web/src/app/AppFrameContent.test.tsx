@@ -147,7 +147,7 @@ describe('AppFrameContent', () => {
     const { rerender } = renderFrame('main')
     fireEvent.click(railTab('Profile'))
 
-    rerender('release_notes')
+    rerender('paywall')
 
     expect(screen.getByText('Tab profile')).toBeTruthy()
   })
