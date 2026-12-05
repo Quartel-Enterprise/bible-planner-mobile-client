@@ -25,7 +25,9 @@ internal fun ReadContent(
     } else {
         listening.copy(isAvailable = false)
     }
+    // Why: the tabletop layout has no room for the reading ruler's band, which only the phone layout draws.
     val tabletopFold = rememberTabletopFold(minWindowWidth = tabletopMinWindowWidth)
+        .takeUnless { state.settings.isRulerEnabled }
     if (tabletopFold != null) {
         ReadTabletopScreen(
             state = state,

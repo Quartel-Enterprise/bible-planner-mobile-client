@@ -46,7 +46,7 @@ internal fun ReadNavRoute.toNavEntry(): NavEntry<NavKey> = NavEntry(
         viewModel.onEvent(ReadUiEvent.OnWidthClassChanged(isWindowWide))
     }
     ExpressiveTheme {
-        ReaderWidthLayout {
+        ReaderWidthLayout(isRulerEnabled = state.settings.isRulerEnabled) {
             ReadContent(
                 state = state,
                 listening = listeningState,
