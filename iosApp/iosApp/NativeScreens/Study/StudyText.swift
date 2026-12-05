@@ -141,6 +141,8 @@ struct StudyText: Equatable, LocalizedStringTable {
         if let free = badge as? ChapterStudyBadgeModelFree {
             return freeBadge(remaining: Int(free.remaining))
         }
+        // A sealed interface reaches Swift as a protocol, so a case added in Kotlin compiles here unhandled.
+        assertionFailure("Unhandled chapter study badge: \(badge)")
         return nil
     }
 
