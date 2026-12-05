@@ -517,6 +517,27 @@ internal class VerseSelectionViewModelTest {
         }
 
     @Test
+    fun `GIVEN a cancelled custom color picker WHEN a late slider change arrives THEN the picker stays closed`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(isPro = true)
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorPickerOpen)
+            viewModel.onEvent(VerseSelectionUiEvent.OnCustomColorCancelClick)
+
+            // When
+            viewModel.onEvent(
+                VerseSelectionUiEvent.OnCustomColorChange(
+                    hue = 120,
+                    lightness = 50,
+                ),
+            )
+            runCurrent()
+
+            // Then
+            assertNull(viewModel.uiState.value?.customColorPicker)
+        }
+
+    @Test
     fun `GIVEN a custom color WHEN long pressing it THEN opens its delete confirmation`() = runTest(testDispatcher) {
         // Given
         prepareScenario()

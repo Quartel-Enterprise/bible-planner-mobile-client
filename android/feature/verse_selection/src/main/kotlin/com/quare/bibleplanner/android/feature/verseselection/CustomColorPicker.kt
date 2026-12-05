@@ -27,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -41,10 +40,7 @@ import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.Cus
 import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.CustomColorUiModel
 import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.VerseSelectionUiEvent
 
-private const val MIN_LIGHTNESS = 30
-private const val MAX_LIGHTNESS = 85
 private const val MAX_LIGHTNESS_TRACK = 88
-private const val SATURATION = 0.8f
 private const val PREVIEW_RING_ALPHA = 0.12f
 private val previewSize = 46.dp
 private val previewRingWidth = 2.dp
@@ -91,9 +87,9 @@ internal fun CustomColorPicker(
                     modifier = Modifier.weight(1f),
                     hue = color.hue,
                     lightness = color.lightness,
-                    lightnessRange = MIN_LIGHTNESS..MAX_LIGHTNESS,
+                    lightnessRange = HighlightColor.Custom.MIN_LIGHTNESS..HighlightColor.Custom.MAX_LIGHTNESS,
                     lightnessTrackEnd = MAX_LIGHTNESS_TRACK,
-                    saturation = SATURATION,
+                    saturation = HighlightColor.Custom.SATURATION,
                     onColorChange = { hue, lightness ->
                         onEvent(
                             VerseSelectionUiEvent.OnCustomColorChange(
@@ -145,9 +141,7 @@ private fun CustomColorCodeField(
     }
     val error = color.codeError
     OutlinedTextField(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("custom_color_code"),
+        modifier = Modifier.fillMaxWidth(),
         value = text,
         onValueChange = { newText ->
             text = newText

@@ -158,11 +158,14 @@ class VerseSelectionViewModel internal constructor(
             VerseSelectionUiEvent.OnLockedColorClick -> openColorPaywall()
 
             is VerseSelectionUiEvent.OnCustomColorChange -> {
-                customColorPicker.update {
-                    customColorCodeEditor.fromSliders(
-                        hue = event.hue,
-                        lightness = event.lightness,
-                    )
+                // Why: a slider event that lands after Cancel or Apply must not bring the picker back.
+                customColorPicker.update { picker ->
+                    picker?.let {
+                        customColorCodeEditor.fromSliders(
+                            hue = event.hue,
+                            lightness = event.lightness,
+                        )
+                    }
                 }
             }
 

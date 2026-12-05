@@ -9,7 +9,6 @@ import com.quare.bibleplanner.core.verseannotations.domain.model.PresetHighlight
  * native screens, until :ui:component is deleted.
  */
 
-private const val CUSTOM_SATURATION = 0.8f
 private const val CUSTOM_BACKGROUND_ALPHA = 0.35f
 private const val PERCENT = 100f
 
@@ -25,7 +24,7 @@ fun HighlightColor.toBackgroundColor(): Color = when (this) {
 
 private fun HighlightColor.Custom.toColor(alpha: Float): Color = Color.hsl(
     hue = hue.toFloat(),
-    saturation = CUSTOM_SATURATION,
+    saturation = HighlightColor.Custom.SATURATION,
     lightness = lightness / PERCENT,
     alpha = alpha,
 )

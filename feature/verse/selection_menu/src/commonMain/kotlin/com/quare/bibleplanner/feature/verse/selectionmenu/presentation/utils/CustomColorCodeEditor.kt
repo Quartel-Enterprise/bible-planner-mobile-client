@@ -1,5 +1,6 @@
 package com.quare.bibleplanner.feature.verse.selectionmenu.presentation.utils
 
+import com.quare.bibleplanner.core.verseannotations.domain.model.HighlightColor
 import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.CustomColorCodeError
 import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.CustomColorInput
 import com.quare.bibleplanner.feature.verse.selectionmenu.presentation.model.CustomColorUiModel
@@ -50,7 +51,9 @@ internal class CustomColorCodeEditor {
 
             else -> typed.copy(
                 hue = getHue(channels) ?: current.hue,
-                lightness = getLightness(channels).coerceIn(MIN_LIGHTNESS..MAX_LIGHTNESS),
+                lightness = getLightness(
+                    channels,
+                ).coerceIn(HighlightColor.Custom.MIN_LIGHTNESS..HighlightColor.Custom.MAX_LIGHTNESS),
                 isApplyEnabled = true,
             )
         }
@@ -117,16 +120,16 @@ internal class CustomColorCodeEditor {
         lightness: Int,
     ): String {
         val light = lightness / PERCENT
-        val chroma = (1 - abs(2 * light - 1)) * SATURATION
+        val chroma = (1 - abs(2 * light - 1)) * HighlightColor.Custom.SATURATION
         val sector = hue.mod(FULL_TURN) / SECTOR_DEGREES
         val second = chroma * (1 - abs(sector.mod(2f) - 1))
         val (red, green, blue) = when (sector.toInt()) {
-            0 -> Triple(chroma, second, 0f)
-            1 -> Triple(second, chroma, 0f)
-            2 -> Triple(0f, chroma, second)
-            3 -> Triple(0f, second, chroma)
-            4 -> Triple(second, 0f, chroma)
-            else -> Triple(chroma, 0f, second)
+            0 -> listOf(chroma, second, 0f)
+            1 -> listOf(second, chroma, 0f)
+            2 -> listOf(0f, chroma, second)
+            3 -> listOf(0f, second, chroma)
+            4 -> listOf(second, 0f, chroma)
+            else -> listOf(chroma, 0f, second)
         }
         val base = light - chroma / 2
         return listOf(red, green, blue).joinToString(
@@ -145,9 +148,6 @@ internal class CustomColorCodeEditor {
     }
 
     private companion object {
-        const val MIN_LIGHTNESS = 30
-        const val MAX_LIGHTNESS = 85
-        const val SATURATION = 0.8f
         const val PERCENT = 100f
         const val MAX_CHANNEL = 255
         const val MAX_CHANNEL_DIGITS = 9
