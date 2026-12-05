@@ -120,6 +120,9 @@ private struct ReadContent: View {
             .onChange(of: visibleChapter, initial: true) { _, chapter in
                 model.reportVisibleChapter(chapter)
             }
+            .background {
+                ReaderSidePanelLink(model: model)
+            }
             .task(id: state.settings.font.name) {
                 await loadFaces(fontName: state.settings.font.name)
             }
@@ -469,6 +472,59 @@ private struct ReadSkeleton: View {
         .scrollDisabled(true)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
+    }
+}
+
+/// Keeps the pane beside the reader and the reader's listening ViewModel in step, in two views so that each reads
+/// one of the reader's two states: a new word read reaches only the second, which scans nothing.
+private struct ReaderSidePanelLink: View {
+    let model: ReadScreenModel
+
+    var body: some View {
+        ReaderSidePanelAvailability(model: model)
+        ReaderSidePanelChoice(model: model)
+    }
+}
+
+/// Tells the listening ViewModel whether a pane is there to turn, when the reader first shows too, since each new
+/// ViewModel starts with none: the study's pane, while the verse selection panel doesn't take its place.
+private struct ReaderSidePanelAvailability: View {
+    let model: ReadScreenModel
+
+    var body: some View {
+        Color.clear
+            .onChange(of: ReaderPaneCoordinator.shared.isShown && !hasVerseSelection, initial: true) { _, isAvailable in
+                model.sendListening(ReadListeningUiEventOnSidePanelAvailabilityChange(isAvailable: isAvailable))
+            }
+            .onAppear {
+                // The reader on screen is the one beside the pane, again after a reader pushed over it leaves.
+                ReaderPaneCoordinator.shared.reader = model
+            }
+    }
+
+    private var hasVerseSelection: Bool {
+        guard let success = model.state?.content as? ReadContentUiStateSuccess else { return false }
+        return success.chapters.contains { chapter in chapter.verses.contains(where: \.isSelected) }
+    }
+}
+
+/// Mirrors the side the listening ViewModel chose, and whether listening is offered at all, into the pane. A value
+/// the ViewModel doesn't know yet leaves the pane as it is.
+private struct ReaderSidePanelChoice: View {
+    let model: ReadScreenModel
+
+    var body: some View {
+        Color.clear
+            .onChange(of: ReaderPaneCoordinator.Tab(model.listening?.sidePanel), initial: true) { _, tab in
+                if let tab {
+                    ReaderPaneCoordinator.shared.tab = tab
+                }
+            }
+            .onChange(of: model.listening?.isAvailable, initial: true) { _, isAvailable in
+                if let isAvailable {
+                    ReaderPaneCoordinator.shared.isListeningOffered = isAvailable
+                }
+            }
     }
 }
 

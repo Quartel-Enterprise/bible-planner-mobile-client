@@ -4,6 +4,7 @@ enum class ListeningEntrySource {
     BOTTOM_BAR,
     HEADER,
     SHORTCUT,
+    SIDE_PANEL,
     ;
 
     val key: String

@@ -1,16 +1,71 @@
 import Shared
 import SwiftUI
 
+/// The player outside its sheet, in the pane beside a wide reader: what it says while nothing plays, and how it
+/// starts the reader's chapter.
+struct ListeningPlayerEmbedding {
+    let emptyTitle: String
+    let emptyText: String
+    let onListen: () -> Void
+}
+
 /// The listening player sheet: the verse being read, the position in the chapter, the playback controls, and the
 /// speed, sleep timer, auto-next and word highlight settings.
 struct ListeningPlayerView: View {
     let model: ListeningPlayerScreenModel
+    /// Nil in the sheet, which has a bar with Done and keeps the last chapter while it slides away.
+    var embedded: ListeningPlayerEmbedding? = nil
     @State private var localization = NativeLocalization.current()
     @State private var bookNames: [String: String] = [:]
     @State private var displayPostScriptName: String?
 
     var body: some View {
         let strings = ListeningText(localization: localization, bookNames: bookNames)
+        Group {
+            if let embedded {
+                embeddedPlayer(embedded, strings: strings)
+            } else {
+                sheetPlayer(strings: strings)
+            }
+        }
+        .environment(\.locale, localization.locale)
+        .task {
+            // Runs on the main actor, which Kotlin suspend functions called from Swift require.
+            if let names = try? await NativeBookNames.shared.load() {
+                bookNames = names
+            }
+            displayPostScriptName = await ReaderFontRegistry.shared.postScriptName(for: ReaderFaces.displayFontName)
+        }
+    }
+
+    /// The pane shows only a chapter that plays now: once listening stops, it offers to start again.
+    @ViewBuilder
+    private func embeddedPlayer(_ embedded: ListeningPlayerEmbedding, strings: ListeningText) -> some View {
+        if let state = model.state, let player = state.player {
+            ListeningPlayerList(
+                state: state,
+                player: player,
+                strings: strings,
+                displayPostScriptName: displayPostScriptName,
+                onEvent: model.send
+            )
+        } else if model.state != nil {
+            ContentUnavailableView {
+                Label(embedded.emptyTitle, systemImage: "headphones")
+            } description: {
+                Text(embedded.emptyText)
+            } actions: {
+                Button(strings.text("listen"), action: embedded.onListen)
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
+            }
+        } else {
+            ProgressView()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    private func sheetPlayer(strings: ListeningText) -> some View {
         NavigationStack {
             Group {
                 if let state = model.state, let player = model.player {
@@ -35,14 +90,6 @@ struct ListeningPlayerView: View {
                     }
                 }
             }
-        }
-        .environment(\.locale, localization.locale)
-        .task {
-            // Runs on the main actor, which Kotlin suspend functions called from Swift require.
-            if let names = try? await NativeBookNames.shared.load() {
-                bookNames = names
-            }
-            displayPostScriptName = await ReaderFontRegistry.shared.postScriptName(for: ReaderFaces.displayFontName)
         }
     }
 }
