@@ -1,6 +1,8 @@
 import { NavigationPresenter, type JsRoute } from 'bibleplanner-shared'
-import { useCallback } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import { AppFrame } from '@/app/AppFrame'
+import { tabOwning } from '@/app/mainTabs'
 import { AppPreferencesProvider } from '@/app/AppPreferencesProvider'
 import { MainScreen } from '@/app/MainScreen'
 import { usePresenter, useWatch } from '@/bridge/usePresenter'
@@ -50,6 +52,8 @@ import { SubscriptionDetailsDialog } from '@/features/subscription-details/Subsc
 import { VerseNoteDialog } from '@/features/verse-note/VerseNoteDialog'
 import { VerseSelectionPanel } from '@/features/verse-selection/VerseSelectionPanel'
 import { NavigationHost, type ScreenControls } from '@/navigation/NavigationHost'
+import { popToIndex, ScreenLabels, ScreenPathContext, type ScreenPath } from '@/navigation/screenPath'
+import { shownScreenIndex } from '@/navigation/stackLayout'
 import { UnsupportedRouteScreen } from '@/navigation/UnsupportedRouteScreen'
 import { useHistorySync } from '@/navigation/useHistorySync'
 
@@ -129,7 +133,8 @@ function renderDialog(route: JsRoute) {
 /**
  * The app: the screens of the shared back stack, which the presenters' ViewModels push and pop as on the other
  * platforms, with the browser's back and forward buttons moving through them, in the stored theme and language, and
- * the snackbar a route that closes hands its message to.
+ * the snackbar a route that closes hands its message to. The frame with the main tabs stays around the screens drawn
+ * inside it, which say where they are with the names of the screens under them.
  */
 export function App() {
   const navigation = usePresenter(() => new NavigationPresenter())
@@ -139,12 +144,42 @@ export function App() {
   const onBack = useCallback(() => {
     navigation?.navigateBack()
   }, [navigation])
+  // Why: the ways back read the stack as it is when they are used, so they stay stable across its changes.
+  const stackRef = useRef(stack)
+  useEffect(() => {
+    stackRef.current = stack
+  })
+  const popTo = useCallback(
+    (id: string) => {
+      const entries = stackRef.current
+      const index = entries?.findIndex((route) => route.id === id) ?? -1
+      if (!navigation || !entries || index < 0) return
+      popToIndex(navigation, entries.length, index)
+    },
+    [navigation],
+  )
+  const onPopToMain = useCallback(() => {
+    const main = stackRef.current?.filter((route) => route.kind === 'main').at(-1)
+    if (main) popTo(main.id)
+  }, [popTo])
+  const [labels] = useState(() => new ScreenLabels())
+  const idsKey = stack?.map((route) => route.id).join(' ') ?? ''
+  const path = useMemo<ScreenPath>(
+    () => ({ ids: idsKey === '' ? [] : idsKey.split(' '), labels, popTo }),
+    [idsKey, labels, popTo],
+  )
+  const shownKind = stack?.[shownScreenIndex(stack)]?.kind
+  const ownerTab = useMemo(() => tabOwning(stack?.map((route) => route.kind) ?? []), [stack])
   return (
     <AppPreferencesProvider>
       <RootSnackbarProvider>
         <div className="min-h-svh bg-background text-foreground">
           {navigation && stack ? (
-            <NavigationHost stack={stack} renderScreen={renderScreen} renderDialog={renderDialog} onBack={onBack} />
+            <ScreenPathContext value={path}>
+              <AppFrame shownKind={shownKind} ownerTab={ownerTab} onPopToMain={onPopToMain}>
+                <NavigationHost stack={stack} renderScreen={renderScreen} renderDialog={renderDialog} onBack={onBack} />
+              </AppFrame>
+            </ScreenPathContext>
           ) : (
             <LoadingState />
           )}

@@ -1,75 +1,9 @@
 import { memo, useLayoutEffect, useMemo, useRef, type FocusEvent, type ReactNode } from 'react'
 
 import type { Route } from './model'
+import { ScreenIdContext } from './screenPath'
 import { ScreenVisibilityContext } from './screenVisibility'
-
-/*
- * The kinds drawn as a dialog over the screen below them instead of in its place: the alert dialogs, the routes the
- * other UIs draw as a sheet or a picker dialog, and the verse selection panel, which floats over the reader without
- * covering it.
- */
-const dialogKinds: ReadonlySet<string> = new Set([
-  'delete_notes',
-  'theme',
-  'app_language',
-  'contact_support',
-  'bible_version',
-  'edit_plan_start_date',
-  'study_suggestion',
-  'reader_appearance',
-  'verse_selection',
-  'verse_note',
-  'delete_highlight_color',
-  'add_notes_free_warning',
-  'day_reading_complete',
-  'pending_bible_updates',
-  'delete_version',
-  'donation',
-  'pix_qr',
-  'login',
-  'login_warning',
-  'login_sync_nudge',
-  'paywall_teaser',
-  'congrats',
-  'subscription_details',
-  'account_details',
-  'rename_device',
-  'edit_profile',
-  'edit_name',
-  'edit_photo_source',
-  'expanded_photo',
-  'logout',
-  'delete_account',
-  'delete_all_progress',
-  'share_verse',
-  'share_verse_image',
-])
-
-function isDialogRoute(route: Route): boolean {
-  return dialogKinds.has(route.kind)
-}
-
-/*
- * The kinds drawn inside the screen below them instead of in its place: a book opens inside the main screen, beside the
- * books on a wide window, so the navigation stays in view. Only the Books tab opens a book, so one is always right
- * above the main screen, and its screen is laid out for that frame alone.
- */
-const panelKinds: ReadonlySet<string> = new Set(['book_details'])
-
-/** Whether the entry at index is drawn as a panel of the main screen right below it. */
-function isPanelAt(stack: readonly Route[], index: number): boolean {
-  const route = stack[index]
-  return route !== undefined && panelKinds.has(route.kind) && stack[index - 1]?.kind === 'main'
-}
-
-/** The index of the top screen: the last entry that isn't a dialog. */
-function topScreenIndex(stack: readonly Route[]): number {
-  for (let index = stack.length - 1; index >= 0; index--) {
-    const route = stack[index]
-    if (route && !isDialogRoute(route)) return index
-  }
-  return -1
-}
+import { isDialogRoute, isPanelAt, shownScreenIndex, topScreenIndex } from './stackLayout'
 
 /** The entry a screen draws inside itself: its route, and its screen, ready to place. */
 export interface ScreenPanel<R extends Route = Route> {
@@ -171,8 +105,7 @@ export function NavigationHost<R extends Route>({ stack, renderScreen, renderDia
   const panelIndex = stack.findIndex((_, index) => isPanelAt(stack, index))
   const panelRoute = panelIndex >= 0 ? stack[panelIndex] : undefined
   const isPanelOnTop = panelIndex === topIndex
-  // Why: a panel on top leaves the screen it is drawn in showing, with its scroll position and focus.
-  const shownIndex = panelIndex >= 0 && isPanelOnTop ? panelIndex - 1 : topIndex
+  const shownIndex = shownScreenIndex(stack)
   const visibleId = stack[shownIndex]?.id
   const { rootRef, onFocus } = useScreenRestoration(visibleId, stack)
   const controls = useMemo<ScreenControls<R>>(() => ({ onBack }), [onBack])
@@ -189,9 +122,11 @@ export function NavigationHost<R extends Route>({ stack, renderScreen, renderDia
       panel: {
         route,
         content: (
-          <ScreenVisibilityContext key={route.id} value={isPanelOnTop}>
-            <ScreenEntry route={route} controls={controls} renderScreen={renderScreen} />
-          </ScreenVisibilityContext>
+          <ScreenIdContext key={route.id} value={route.id}>
+            <ScreenVisibilityContext value={isPanelOnTop}>
+              <ScreenEntry route={route} controls={controls} renderScreen={renderScreen} />
+            </ScreenVisibilityContext>
+          </ScreenIdContext>
         ),
       },
     }
@@ -213,13 +148,15 @@ export function NavigationHost<R extends Route>({ stack, renderScreen, renderDia
         if (index === panelIndex) return null
         return (
           <div key={route.id} data-route-id={route.id} hidden={index !== shownIndex} tabIndex={-1} className="outline-none">
-            <ScreenVisibilityContext value={index === shownIndex}>
-              <ScreenEntry
-                route={route}
-                controls={index === panelIndex - 1 ? hostControls : controls}
-                renderScreen={renderScreen}
-              />
-            </ScreenVisibilityContext>
+            <ScreenIdContext value={route.id}>
+              <ScreenVisibilityContext value={index === shownIndex}>
+                <ScreenEntry
+                  route={route}
+                  controls={index === panelIndex - 1 ? hostControls : controls}
+                  renderScreen={renderScreen}
+                />
+              </ScreenVisibilityContext>
+            </ScreenIdContext>
           </div>
         )
       })}

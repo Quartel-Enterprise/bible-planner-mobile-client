@@ -2,7 +2,8 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { I18nProvider } from '@/i18n/I18nProvider'
-import { MainNavigation, type MainTab, type TabKey } from './MainNavigation'
+import { MainNavigation, type MainTab } from './MainNavigation'
+import type { TabKey } from './mainTabs'
 
 const allTabs: MainTab[] = [
   { key: 'plans', profileName: null },
@@ -13,10 +14,27 @@ const allTabs: MainTab[] = [
 function renderNavigation({
   tabs = allTabs,
   currentKey = 'plans',
+  isTabShown = true,
+  isFramed = true,
+  hasBottomBar = true,
   onTabSelect = vi.fn<(key: TabKey) => void>(),
-}: { tabs?: MainTab[]; currentKey?: TabKey; onTabSelect?: (key: TabKey) => void } = {}) {
+}: {
+  tabs?: MainTab[]
+  currentKey?: TabKey
+  isTabShown?: boolean
+  isFramed?: boolean
+  hasBottomBar?: boolean
+  onTabSelect?: (key: TabKey) => void
+} = {}) {
   return render(
-    <MainNavigation tabs={tabs} currentKey={currentKey} onTabSelect={onTabSelect} header={<header>Header</header>}>
+    <MainNavigation
+      tabs={tabs}
+      currentKey={currentKey}
+      isTabShown={isTabShown}
+      isFramed={isFramed}
+      hasBottomBar={hasBottomBar}
+      onTabSelect={onTabSelect}
+    >
       <p>Tab content</p>
     </MainNavigation>,
   )
@@ -39,13 +57,12 @@ describe('MainNavigation', () => {
     document.documentElement.style.removeProperty('--rail-width')
   })
 
-  it('lists every tab in both the rail and the bottom bar, around the header and the tab', () => {
+  it('lists every tab in both the rail and the bottom bar, around the screens', () => {
     renderNavigation()
 
     const { rail, bottomBar } = navigations()
     expect(buttonTexts(rail)).toEqual(['Plans', 'Books', 'Profile'])
     expect(buttonTexts(bottomBar)).toEqual(['Plans', 'Books', 'Profile'])
-    expect(screen.getByText('Header')).toBeTruthy()
     expect(screen.getByText('Tab content')).toBeTruthy()
   })
 
@@ -103,6 +120,39 @@ describe('MainNavigation', () => {
     expect(onTabSelect.mock.calls).toEqual([['books'], ['profile']])
   })
 
+  it('keeps the tab a pushed screen came from marked, and goes back to it when it is picked', () => {
+    const onTabSelect = vi.fn<(key: TabKey) => void>()
+    renderNavigation({ isTabShown: false, onTabSelect })
+
+    const { rail, bottomBar } = navigations()
+    for (const navigation of [rail, bottomBar]) {
+      const plans = within(navigation).getByRole('button', { name: 'Plans' })
+      expect(plans.getAttribute('aria-current')).toBe('true')
+    }
+    fireEvent.click(within(rail).getByRole('button', { name: 'Plans' }))
+    fireEvent.click(within(bottomBar).getByRole('button', { name: 'Books' }))
+
+    expect(onTabSelect.mock.calls).toEqual([['plans'], ['books']])
+  })
+
+  it('hides both navigations and the frame around a screen that fills the page', () => {
+    const { container } = renderNavigation({ isFramed: false, hasBottomBar: false })
+
+    const [rail, bottomBar] = Array.from(container.querySelectorAll('nav'))
+    expect(rail?.closest('aside')?.hidden).toBe(true)
+    expect(bottomBar?.hidden).toBe(true)
+    expect(container.firstElementChild?.className).not.toContain('md:bg-sidebar')
+    expect(screen.getByText('Tab content')).toBeTruthy()
+  })
+
+  it("hides only the phone's tabs under a framed screen with a bar of its own", () => {
+    const { container } = renderNavigation({ isTabShown: false, hasBottomBar: false })
+
+    const [rail, bottomBar] = Array.from(container.querySelectorAll('nav'))
+    expect(rail?.closest('aside')?.hidden).toBe(false)
+    expect(bottomBar?.hidden).toBe(true)
+  })
+
   it('labels the profile tab with the signed in name', () => {
     renderNavigation({ tabs: [{ key: 'plans', profileName: null }, { key: 'profile', profileName: 'Ana' }] })
 
@@ -118,7 +168,7 @@ describe('MainNavigation', () => {
   it('labels the tabs and the navigations in the provider locale', () => {
     render(
       <I18nProvider locale="pt-BR">
-        <MainNavigation tabs={allTabs} currentKey="plans" onTabSelect={vi.fn()} header={null}>
+        <MainNavigation tabs={allTabs} currentKey="plans" isTabShown isFramed hasBottomBar onTabSelect={vi.fn()}>
           <p>Tab content</p>
         </MainNavigation>
       </I18nProvider>,
@@ -134,7 +184,7 @@ describe('MainNavigation', () => {
   it('draws no navigation, nor its empty landmarks, until the tabs load', () => {
     const onTabSelect = vi.fn<(key: TabKey) => void>()
     const { rerender } = render(
-      <MainNavigation tabs={[]} currentKey="plans" onTabSelect={onTabSelect} header={null}>
+      <MainNavigation tabs={[]} currentKey="plans" isTabShown isFramed hasBottomBar onTabSelect={onTabSelect}>
         <p>Tab content</p>
       </MainNavigation>,
     )
@@ -144,7 +194,7 @@ describe('MainNavigation', () => {
     expect(document.documentElement.style.getPropertyValue('--bottom-bar-height')).toBe('')
 
     rerender(
-      <MainNavigation tabs={allTabs} currentKey="plans" onTabSelect={onTabSelect} header={null}>
+      <MainNavigation tabs={allTabs} currentKey="plans" isTabShown isFramed hasBottomBar onTabSelect={onTabSelect}>
         <p>Tab content</p>
       </MainNavigation>,
     )

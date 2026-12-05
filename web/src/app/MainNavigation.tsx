@@ -5,9 +5,7 @@ import { useMessages } from '@/i18n/I18nProvider'
 import { useElementSizeVariable } from '@/lib/useElementSizeVariable'
 import { cn } from '@/lib/utils'
 import type { Messages } from '@/i18n/messages'
-
-/** A main tab the web draws. */
-export type TabKey = keyof Messages['tabs']
+import type { TabKey } from './mainTabs'
 
 /** The shape of the shared library's JsMainTab that the navigation reads, once the web knows it draws its tab. */
 export interface MainTab {
@@ -29,14 +27,20 @@ function getTabLabel(tab: MainTab, labels: Messages['tabs']): string {
 interface Props {
   tabs: readonly MainTab[]
   currentKey: TabKey
+  /** Whether the selected tab itself shows, rather than a screen pushed over it inside the frame. */
+  isTabShown: boolean
+  /** Whether the screen that shows is drawn inside the frame; the others fill the page on their own. */
+  isFramed: boolean
+  /** Whether the phone keeps the tabs under the screen; a screen with a bar of its own there (the reader) doesn't. */
+  hasBottomBar: boolean
   onTabSelect: (key: TabKey) => void
-  /** The bar over the selected tab, in the column next to the rail. */
-  header: ReactNode
+  /** The screens, the one that shows in the column next to the rail. */
   children: ReactNode
 }
 
 interface TabButtonProps {
-  isCurrent: boolean
+  /** "page" while the tab itself shows, "true" while a screen pushed over it does. */
+  current: 'page' | 'true' | undefined
   label: string
   onClick: () => void
   className: string
@@ -47,12 +51,12 @@ interface TabButtonProps {
   children: ReactNode
 }
 
-/** A tab of the rail or the bottom bar, marked as the current page while its tab shows. */
-function TabButton({ isCurrent, label, onClick, className, labelClassName, title, children }: TabButtonProps) {
+/** A tab of the rail or the bottom bar, marked as current while its tab, or a screen opened from it, shows. */
+function TabButton({ current, label, onClick, className, labelClassName, title, children }: TabButtonProps) {
   return (
     <button
       type="button"
-      aria-current={isCurrent ? 'page' : undefined}
+      aria-current={current}
       title={title}
       onClick={onClick}
       className={cn(
@@ -70,9 +74,20 @@ function TabButton({ isCurrent, label, onClick, className, labelClassName, title
  * The main screen's frame, as the v2 design system draws the web app: from the tablet up (768+) an icon rail on the
  * sidebar surface, which widens into a sidebar with the app's name on the desktop (1024+), with the tab in a panel
  * beside it; on a phone the tab fills the page over a bottom navigation. Both navigations list the same tabs, each
- * hidden where the other shows, so the focus and reading order follow what the screen shows.
+ * hidden where the other shows, so the focus and reading order follow what the screen shows. The frame stays around
+ * the screens pushed over a tab that are drawn inside it (a day, the reader), with the tab they came from still marked,
+ * and picking that tab goes back to it. A screen outside the frame fills the page: the navigations hide, and the
+ * elements around the screens stay in place, so no screen is mounted again when the frame comes and goes.
  */
-export function MainNavigation({ tabs, currentKey, onTabSelect, header, children }: Props) {
+export function MainNavigation({
+  tabs,
+  currentKey,
+  isTabShown,
+  isFramed,
+  hasBottomBar,
+  onTabSelect,
+  children,
+}: Props) {
   const strings = useMessages()
   /*
    * Why: the snackbar stands on the phone's bottom navigation instead of covering it; hidden (a tablet, or a screen
@@ -82,8 +97,9 @@ export function MainNavigation({ tabs, currentKey, onTabSelect, header, children
   // Why: the snackbar centers on the content beside the rail; hidden (a phone, or a screen pushed over), it measures 0.
   const railRef = useElementSizeVariable<HTMLElement>('--rail-width', 'width')
   const select = (key: TabKey) => {
-    if (key !== currentKey) onTabSelect(key)
+    if (key !== currentKey || !isTabShown) onTabSelect(key)
   }
+  const current = isTabShown ? 'page' : 'true'
   const items = tabs.map((tab) => ({
     key: tab.key,
     label: getTabLabel(tab, strings.tabs),
@@ -91,9 +107,10 @@ export function MainNavigation({ tabs, currentKey, onTabSelect, header, children
     isCurrent: tab.key === currentKey,
   }))
   return (
-    <div className="flex min-h-dvh md:bg-sidebar">
+    <div className={cn('flex min-h-dvh', isFramed && 'md:bg-sidebar')}>
       <aside
         ref={railRef}
+        hidden={!isFramed}
         className="sticky top-0 hidden h-dvh w-20 shrink-0 flex-col items-center gap-3 py-3.5 md:flex lg:w-60 lg:items-stretch lg:gap-4 lg:px-3 lg:py-4"
       >
         <p className="flex items-center gap-2.5 text-[15px] font-semibold lg:px-2">
@@ -111,7 +128,7 @@ export function MainNavigation({ tabs, currentKey, onTabSelect, header, children
             {items.map(({ key, label, Icon, isCurrent }) => (
               <TabButton
                 key={key}
-                isCurrent={isCurrent}
+                current={isCurrent ? current : undefined}
                 label={label}
                 onClick={() => {
                   select(key)
@@ -138,19 +155,24 @@ export function MainNavigation({ tabs, currentKey, onTabSelect, header, children
 
       {/* Why: the panel clips its rounded corners itself, so a bar that sticks to its top needs none of its own; clip
           rather than hidden, which would make the panel the scroll container and stop the bar from sticking. */}
-      <div className="flex min-w-0 flex-1 flex-col bg-background md:my-2 md:me-2 md:overflow-clip md:rounded-xl md:border md:shadow-sm">
-        {header}
+      <div
+        className={cn(
+          'flex min-w-0 flex-1 flex-col bg-background',
+          isFramed && 'md:my-2 md:me-2 md:overflow-clip md:rounded-xl md:border md:shadow-sm',
+        )}
+      >
         <div className="flex min-w-0 flex-1 flex-col">{children}</div>
         {items.length > 0 && (
           <nav
             ref={bottomBarRef}
+            hidden={!hasBottomBar}
             aria-label={strings.mainNavigation}
             className="sticky bottom-0 z-10 grid h-16 auto-cols-fr grid-flow-col border-t bg-background md:hidden"
           >
             {items.map(({ key, label, Icon, isCurrent }) => (
               <TabButton
                 key={key}
-                isCurrent={isCurrent}
+                current={isCurrent ? current : undefined}
                 label={label}
                 onClick={() => {
                   select(key)
