@@ -10,6 +10,7 @@ import com.quare.bibleplanner.core.provider.billing.domain.model.ProPlanType
 import com.quare.bibleplanner.core.provider.billing.domain.model.PurchaseStore
 import com.quare.bibleplanner.core.provider.billing.domain.model.SubscriptionStatus
 import com.quare.bibleplanner.core.provider.billing.domain.usecase.GetSubscriptionStatusFlowUseCase
+import com.quare.bibleplanner.feature.subscriptiondetails.presentation.model.SubscriptionDetailsUiAction
 import com.quare.bibleplanner.feature.subscriptiondetails.presentation.model.SubscriptionDetailsUiEvent
 import com.quare.bibleplanner.feature.subscriptiondetails.presentation.model.SubscriptionDetailsUiState
 import kotlinx.coroutines.Dispatchers
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -27,6 +29,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class SubscriptionDetailsViewModelTest {
@@ -35,6 +38,11 @@ internal class SubscriptionDetailsViewModelTest {
     private val trackedParams = mutableListOf<Map<String, Any>>()
     private val commands = mutableListOf<NavigationCommand>()
     private val closeDetails: NavigationCommand = NavigationCommand.NavigateBackFrom(SubscriptionDetailsNavRoute)
+    private val actions = mutableListOf<SubscriptionDetailsUiAction>()
+    private val playSubscriptionsUrl = "https://play.google.com/store/account/subscriptions"
+    private val appStoreSubscriptionsUrl = "https://apps.apple.com/account/subscriptions"
+    private val withinRepeatGuard = 900.milliseconds
+    private val pastRepeatGuard = 1100.milliseconds
     private lateinit var viewModel: SubscriptionDetailsViewModel
 
     @BeforeTest
@@ -251,7 +259,39 @@ internal class SubscriptionDetailsViewModelTest {
         }
 
     @Test
-    fun `GIVEN a Google Play subscription WHEN asking to manage it THEN tracks the store and keeps the dialog open`() =
+    fun `GIVEN a Google Play subscription WHEN asking to manage it THEN opens the Google Play subscriptions page`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(getSubscriptionStatusFlow = { flowOf(createProStatus(store = PurchaseStore.PLAY_STORE)) })
+
+            // When
+            viewModel.onEvent(SubscriptionDetailsUiEvent.OnManageSubscriptionClick)
+
+            // Then
+            assertEquals(
+                listOf<SubscriptionDetailsUiAction>(SubscriptionDetailsUiAction.OpenLink(playSubscriptionsUrl)),
+                actions,
+            )
+        }
+
+    @Test
+    fun `GIVEN an App Store subscription WHEN asking to manage it THEN opens the App Store subscriptions page`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(getSubscriptionStatusFlow = { flowOf(createProStatus(store = PurchaseStore.APP_STORE)) })
+
+            // When
+            viewModel.onEvent(SubscriptionDetailsUiEvent.OnManageSubscriptionClick)
+
+            // Then
+            assertEquals(
+                listOf<SubscriptionDetailsUiAction>(SubscriptionDetailsUiAction.OpenLink(appStoreSubscriptionsUrl)),
+                actions,
+            )
+        }
+
+    @Test
+    fun `GIVEN a Google Play subscription WHEN asking to manage it THEN tracks the tap with the play store`() =
         runTest(testDispatcher) {
             // Given
             prepareScenario(getSubscriptionStatusFlow = { flowOf(createProStatus(store = PurchaseStore.PLAY_STORE)) })
@@ -262,11 +302,70 @@ internal class SubscriptionDetailsViewModelTest {
             // Then
             assertEquals(listOf(AnalyticsEventNames.SUBSCRIPTION_MANAGE_CLICKED), trackedEvents)
             assertEquals(listOf<Map<String, Any>>(mapOf(AnalyticsParams.STORE to "play_store")), trackedParams)
+        }
+
+    @Test
+    fun `GIVEN an App Store subscription WHEN asking to manage it THEN tracks the tap with the app store`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(getSubscriptionStatusFlow = { flowOf(createProStatus(store = PurchaseStore.APP_STORE)) })
+
+            // When
+            viewModel.onEvent(SubscriptionDetailsUiEvent.OnManageSubscriptionClick)
+
+            // Then
+            assertEquals(listOf(AnalyticsEventNames.SUBSCRIPTION_MANAGE_CLICKED), trackedEvents)
+            assertEquals(listOf<Map<String, Any>>(mapOf(AnalyticsParams.STORE to "app_store")), trackedParams)
+        }
+
+    @Test
+    fun `GIVEN a Google Play subscription WHEN asking to manage it THEN keeps the dialog open`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(getSubscriptionStatusFlow = { flowOf(createProStatus(store = PurchaseStore.PLAY_STORE)) })
+
+            // When
+            viewModel.onEvent(SubscriptionDetailsUiEvent.OnManageSubscriptionClick)
+
+            // Then
             assertEquals(emptyList<NavigationCommand>(), commands)
         }
 
     @Test
-    fun `GIVEN a subscription of an unknown store WHEN asking to manage it THEN tracks the tap without a store`() =
+    fun `GIVEN a native UI watches the actions WHEN asking to manage the subscription THEN gets the page to open`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(getSubscriptionStatusFlow = { flowOf(createProStatus(store = PurchaseStore.PLAY_STORE)) })
+            val watchedActions = mutableListOf<SubscriptionDetailsUiAction>()
+            viewModel.actionWatcher.observe { watchedActions += it }
+
+            // When
+            viewModel.onEvent(SubscriptionDetailsUiEvent.OnManageSubscriptionClick)
+
+            // Then
+            assertEquals(
+                listOf<SubscriptionDetailsUiAction>(SubscriptionDetailsUiAction.OpenLink(playSubscriptionsUrl)),
+                watchedActions,
+            )
+        }
+
+    @Test
+    fun `GIVEN a subscription bought on the web WHEN asking to manage it THEN opens nothing and tracks nothing`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(getSubscriptionStatusFlow = { flowOf(createProStatus(store = PurchaseStore.WEB)) })
+
+            // When
+            viewModel.onEvent(SubscriptionDetailsUiEvent.OnManageSubscriptionClick)
+
+            // Then
+            assertEquals(emptyList<SubscriptionDetailsUiAction>(), actions)
+            assertEquals(emptyList<String>(), trackedEvents)
+            assertEquals(emptyList<NavigationCommand>(), commands)
+        }
+
+    @Test
+    fun `GIVEN a subscription of an unknown store WHEN asking to manage it THEN opens nothing and tracks nothing`() =
         runTest(testDispatcher) {
             // Given
             prepareScenario(getSubscriptionStatusFlow = { flowOf(createProStatus(store = null)) })
@@ -275,8 +374,104 @@ internal class SubscriptionDetailsViewModelTest {
             viewModel.onEvent(SubscriptionDetailsUiEvent.OnManageSubscriptionClick)
 
             // Then
+            assertEquals(emptyList<SubscriptionDetailsUiAction>(), actions)
+            assertEquals(emptyList<String>(), trackedEvents)
+            assertEquals(emptyList<NavigationCommand>(), commands)
+        }
+
+    @Test
+    fun `GIVEN a free user WHEN asking to manage the subscription THEN opens nothing and tracks nothing`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(getSubscriptionStatusFlow = { flowOf(SubscriptionStatus.Free) })
+
+            // When
+            viewModel.onEvent(SubscriptionDetailsUiEvent.OnManageSubscriptionClick)
+
+            // Then
+            assertEquals(emptyList<SubscriptionDetailsUiAction>(), actions)
+            assertEquals(emptyList<String>(), trackedEvents)
+            assertEquals(emptyList<NavigationCommand>(), commands)
+        }
+
+    @Test
+    fun `GIVEN the subscription is still loading WHEN asking to manage it THEN opens nothing and tracks nothing`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(getSubscriptionStatusFlow = { MutableSharedFlow() })
+
+            // When
+            viewModel.onEvent(SubscriptionDetailsUiEvent.OnManageSubscriptionClick)
+
+            // Then
+            assertEquals(emptyList<SubscriptionDetailsUiAction>(), actions)
+            assertEquals(emptyList<String>(), trackedEvents)
+            assertEquals(emptyList<NavigationCommand>(), commands)
+        }
+
+    @Test
+    fun `GIVEN the store page was just opened WHEN asking to manage again right away THEN opens and tracks it once`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(getSubscriptionStatusFlow = { flowOf(createProStatus(store = PurchaseStore.PLAY_STORE)) })
+            viewModel.onEvent(SubscriptionDetailsUiEvent.OnManageSubscriptionClick)
+
+            // When
+            viewModel.onEvent(SubscriptionDetailsUiEvent.OnManageSubscriptionClick)
+
+            // Then
+            assertEquals(
+                listOf<SubscriptionDetailsUiAction>(SubscriptionDetailsUiAction.OpenLink(playSubscriptionsUrl)),
+                actions,
+            )
             assertEquals(listOf(AnalyticsEventNames.SUBSCRIPTION_MANAGE_CLICKED), trackedEvents)
-            assertEquals(listOf<Map<String, Any>>(emptyMap()), trackedParams)
+        }
+
+    @Test
+    fun `GIVEN the store page opened under a second ago WHEN asking to manage again THEN opens and tracks it once`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(getSubscriptionStatusFlow = { flowOf(createProStatus(store = PurchaseStore.PLAY_STORE)) })
+            viewModel.onEvent(SubscriptionDetailsUiEvent.OnManageSubscriptionClick)
+            advanceTimeBy(withinRepeatGuard)
+
+            // When
+            viewModel.onEvent(SubscriptionDetailsUiEvent.OnManageSubscriptionClick)
+
+            // Then
+            assertEquals(
+                listOf<SubscriptionDetailsUiAction>(SubscriptionDetailsUiAction.OpenLink(playSubscriptionsUrl)),
+                actions,
+            )
+            assertEquals(listOf(AnalyticsEventNames.SUBSCRIPTION_MANAGE_CLICKED), trackedEvents)
+        }
+
+    @Test
+    fun `GIVEN the store page opened over a second ago WHEN asking to manage again THEN opens and tracks it again`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(getSubscriptionStatusFlow = { flowOf(createProStatus(store = PurchaseStore.PLAY_STORE)) })
+            viewModel.onEvent(SubscriptionDetailsUiEvent.OnManageSubscriptionClick)
+            advanceTimeBy(pastRepeatGuard)
+
+            // When
+            viewModel.onEvent(SubscriptionDetailsUiEvent.OnManageSubscriptionClick)
+
+            // Then
+            assertEquals(
+                listOf<SubscriptionDetailsUiAction>(
+                    SubscriptionDetailsUiAction.OpenLink(playSubscriptionsUrl),
+                    SubscriptionDetailsUiAction.OpenLink(playSubscriptionsUrl),
+                ),
+                actions,
+            )
+            assertEquals(
+                listOf(
+                    AnalyticsEventNames.SUBSCRIPTION_MANAGE_CLICKED,
+                    AnalyticsEventNames.SUBSCRIPTION_MANAGE_CLICKED,
+                ),
+                trackedEvents,
+            )
         }
 
     @Test
@@ -297,6 +492,42 @@ internal class SubscriptionDetailsViewModelTest {
                 ),
                 trackedEvents,
             )
+            assertEquals(listOf(closeDetails), commands)
+        }
+
+    @Test
+    fun `GIVEN the store page was opened WHEN the dialog reports the close twice THEN tracks and closes it once`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(getSubscriptionStatusFlow = { flowOf(createProStatus(store = PurchaseStore.PLAY_STORE)) })
+            viewModel.onEvent(SubscriptionDetailsUiEvent.OnManageSubscriptionClick)
+
+            // When
+            viewModel.onEvent(SubscriptionDetailsUiEvent.Dismiss)
+            viewModel.onEvent(SubscriptionDetailsUiEvent.Dismiss)
+
+            // Then
+            assertEquals(
+                listOf(
+                    AnalyticsEventNames.SUBSCRIPTION_MANAGE_CLICKED,
+                    AnalyticsEventNames.SUBSCRIPTION_DETAILS_DISMISSED,
+                ),
+                trackedEvents,
+            )
+            assertEquals(listOf(closeDetails), commands)
+        }
+
+    @Test
+    fun `GIVEN the dialog was already dismissed WHEN asking to manage the subscription THEN does not navigate again`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(getSubscriptionStatusFlow = { flowOf(createProStatus(store = PurchaseStore.PLAY_STORE)) })
+            viewModel.onEvent(SubscriptionDetailsUiEvent.Dismiss)
+
+            // When
+            viewModel.onEvent(SubscriptionDetailsUiEvent.OnManageSubscriptionClick)
+
+            // Then
             assertEquals(listOf(closeDetails), commands)
         }
 
@@ -322,6 +553,7 @@ internal class SubscriptionDetailsViewModelTest {
                 trackedParams += params
             },
         )
+        backgroundScope.launch { viewModel.uiAction.collect(actions::add) }
         if (collectUiState) {
             backgroundScope.launch { viewModel.uiState.collect {} }
         }

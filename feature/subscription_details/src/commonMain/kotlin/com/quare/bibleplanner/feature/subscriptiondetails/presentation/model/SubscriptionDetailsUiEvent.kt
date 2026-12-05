@@ -12,7 +12,7 @@ sealed interface SubscriptionDetailsUiEvent : UiEvent {
         )
     }
 
-    // Why: the UI opens the store's page itself; the ViewModel only tracks the tap, with the store of the subscription.
+    // Why: tracked in the ViewModel, with the store of the subscription, only when the store's page is opened.
     data object OnManageSubscriptionClick : SubscriptionDetailsUiEvent {
         override val analytics: EventAnalytics = EventAnalytics.Track.Manual(
             AnalyticsEventNames.SUBSCRIPTION_MANAGE_CLICKED,

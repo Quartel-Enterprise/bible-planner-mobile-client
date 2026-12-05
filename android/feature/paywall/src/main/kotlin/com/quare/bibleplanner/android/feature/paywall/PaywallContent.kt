@@ -376,6 +376,7 @@ private fun PaywallTabletopContent(
                             ),
                         uiState = uiState,
                         onRestoreClick = actions.onRestoreClick,
+                        onLegalLinkClick = actions.onLegalLinkClick,
                     )
                 }
             }
