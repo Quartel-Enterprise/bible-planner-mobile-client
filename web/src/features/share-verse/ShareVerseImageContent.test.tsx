@@ -84,6 +84,17 @@ describe('ShareVerseImageContent', () => {
     expect(events.handleBackgroundClick.mock.calls).toEqual([['PARCHMENT']])
   })
 
+  it('keeps Share the only filled button, with Save outlined and the chosen font on a neutral surface', () => {
+    render(<ShareVerseImageContent state={aState()} events={fakeImageEvents()} />)
+
+    const classesOf = (name: string) => screen.getByRole('button', { name }).className.split(' ')
+    expect(classesOf('Share')).toContain('bg-primary')
+    expect(classesOf('Save image')).toContain('border')
+    expect(classesOf('Save image')).not.toContain('bg-primary')
+    expect(classesOf('Lora')).toEqual(expect.arrayContaining(['bg-muted', 'border-foreground']))
+    expect(classesOf('Lora').some((name) => name.startsWith('bg-primary'))).toBe(false)
+  })
+
   it('locks the custom color for free users, still sending the tap the ViewModel answers with the paywall', () => {
     const events = fakeImageEvents()
     const { rerender } = render(<ShareVerseImageContent state={aState()} events={events} />)
