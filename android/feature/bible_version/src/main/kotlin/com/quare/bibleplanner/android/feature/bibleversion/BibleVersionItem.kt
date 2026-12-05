@@ -34,14 +34,9 @@ import com.quare.bibleplanner.core.books.domain.model.BibleModel
 import com.quare.bibleplanner.core.model.downloadstatus.DownloadStatusModel
 import com.quare.bibleplanner.feature.bibleversion.presentation.model.BibleVersionUiEvent
 
-private const val MAX_ABBREVIATION_LENGTH = 3
 private val rowMinHeight = 64.dp
 
-/*
- * Why: a row of the language's segmented list. The radio alone says which version is the default, and every action
- * is a neutral icon with its own label, so a downloading version fits both of its actions (pause and delete) and no
- * row competes with the others.
- */
+// Why: one accent per screen: the radio alone marks the default, so no row is tinted and every action stays neutral.
 @Composable
 internal fun BibleVersionItem(
     model: BibleModel,
@@ -81,7 +76,8 @@ internal fun BibleVersionItem(
                     fontWeight = FontWeight.SemiBold,
                 )
                 BibleVersionStatusText(
-                    abbreviation = versionId.take(MAX_ABBREVIATION_LENGTH).uppercase(),
+                    // Why: the whole id, as the reader's version chip shows it.
+                    abbreviation = versionId.uppercase(),
                     downloadStatus = model.downloadStatus,
                     hasPendingUpdate = model.hasPendingUpdate,
                     size = model.version.size,

@@ -123,10 +123,7 @@ private fun PendingBibleUpdateRow(
             checked = item.isSelected,
             onCheckedChange = null,
         )
-        BibleVersionAbbreviationChip(
-            versionId = item.id,
-            isSelected = false,
-        )
+        BibleVersionAbbreviationChip(versionId = item.id)
         Column {
             Text(
                 text = item.name,
