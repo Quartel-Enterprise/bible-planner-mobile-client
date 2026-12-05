@@ -2,8 +2,10 @@ package com.quare.bibleplanner.android.feature.chat
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,10 +16,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -48,11 +52,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.quare.bibleplanner.android.designsystem.fold.LocalWindowFold
+import com.quare.bibleplanner.android.designsystem.fold.WindowFold
+import com.quare.bibleplanner.android.designsystem.fold.WindowFoldOrientation
+import com.quare.bibleplanner.android.designsystem.fold.rememberTabletopFold
 import com.quare.bibleplanner.android.designsystem.layout.ReserveBottomOverlayHeightEffect
 import com.quare.bibleplanner.feature.chat.domain.model.ChatSendFailureModel
 import com.quare.bibleplanner.feature.chat.presentation.model.ChatMessageUiModel
@@ -66,6 +77,8 @@ private const val THINKING_KEY = "thinking"
 private const val FAILURE_KEY = "failure"
 private const val SUGGESTIONS_KEY = "suggestions"
 private val sidebarLayoutMinWidth = 840.dp
+private val foldLayoutMinWidth = 600.dp
+private val foldPaneMinWidth = 280.dp
 private val headerElevation = 4.dp
 private val sparkleSize = 22.dp
 private val chatContentMaxWidth = 680.dp
@@ -79,7 +92,9 @@ internal fun ChatContent(
 ) {
     val listState = rememberLazyListState()
     var composerHeightPx by remember { mutableFloatStateOf(0f) }
-    ReserveBottomOverlayHeightEffect { composerHeightPx }
+    // Why: standing half open the field sits under the hinge, not at the bottom, so messages keep the bottom edge.
+    val isComposerAtBottom = LocalWindowFold.current?.isTabletop != true
+    ReserveBottomOverlayHeightEffect { if (isComposerAtBottom) composerHeightPx else 0f }
     ChatScrollEffect(
         requests = scrollToBottomRequests,
         listState = listState,
@@ -87,22 +102,54 @@ internal fun ChatContent(
         isAnswering = uiState.isAnswering,
     )
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val isWide = maxWidth >= sidebarLayoutMinWidth
+        val tabletopFold = rememberTabletopFold(minWindowWidth = foldLayoutMinWidth)
+        // Why: a panel as tall as the window would run across a horizontal hinge, so tabletop keeps the drawer.
+        val isWide = maxWidth >= sidebarLayoutMinWidth && tabletopFold == null
+        val density = LocalDensity.current
+        val layoutDirection = LocalLayoutDirection.current
+        /*
+         * Why: with a vertical fold the conversations end where the hinge starts and the chat begins where it ends,
+         * so nothing to read or tap lies across it. The fold is in left-to-right window pixels. A hinge leaving too
+         * little room on either side keeps the default split.
+         */
+        val foldPaneMinWidthPx = with(density) { foldPaneMinWidth.roundToPx() }
+        val sidebarFold = LocalWindowFold.current
+            ?.takeIf { isWide && it.orientation == WindowFoldOrientation.VERTICAL }
+            ?.let { verticalFold ->
+                val startPx = if (layoutDirection == LayoutDirection.Ltr) {
+                    verticalFold.bounds.left
+                } else {
+                    constraints.maxWidth - verticalFold.bounds.right
+                }
+                val endPx = constraints.maxWidth - startPx - verticalFold.bounds.width
+                if (startPx >= foldPaneMinWidthPx && endPx >= foldPaneMinWidthPx) {
+                    with(density) { startPx.toDp() to verticalFold.bounds.width.toDp() }
+                } else {
+                    null
+                }
+            }
+        // Why: a fold only shapes the layout from a 600dp window, so a flip phone keeps the phone layout.
         if (isWide) {
             // Why: the sidebar replaces the drawer, which would otherwise reopen by itself once the window narrows.
             LaunchedEffect(uiState.history.isOpen) {
                 if (uiState.history.isOpen) onEvent(ChatUiEvent.OnHistoryDismiss)
             }
             Row(modifier = Modifier.fillMaxSize()) {
+                // Why: one call whatever the posture, so the conversations keep their state once the fold is read.
                 ChatHistorySidebar(
                     history = uiState.history,
                     onEvent = onEvent,
                     onNavigateBack = onNavigateBack,
+                    width = sidebarFold?.first ?: sidebarWidth,
                 )
+                sidebarFold?.let { (_, hingeWidth) ->
+                    Spacer(modifier = Modifier.width(hingeWidth))
+                }
                 ChatThreadScaffold(
                     uiState = uiState,
                     listState = listState,
                     isWide = true,
+                    tabletopFold = tabletopFold,
                     onNavigateBack = onNavigateBack,
                     onEvent = onEvent,
                     onComposerHeightChange = { height -> composerHeightPx = height },
@@ -114,6 +161,7 @@ internal fun ChatContent(
                 uiState = uiState,
                 listState = listState,
                 isWide = false,
+                tabletopFold = tabletopFold,
                 onNavigateBack = onNavigateBack,
                 onEvent = onEvent,
                 onComposerHeightChange = { height -> composerHeightPx = height },
@@ -127,16 +175,25 @@ internal fun ChatContent(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ChatThreadScaffold(
     uiState: ChatUiState,
     listState: LazyListState,
     isWide: Boolean,
+    tabletopFold: WindowFold?,
     onNavigateBack: () -> Unit,
     onEvent: (ChatUiEvent) -> Unit,
     onComposerHeightChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val density = LocalDensity.current
+    /*
+     * Why: standing like a laptop, the conversation is read on the upright half and the suggestions and the field
+     * are touched on the half lying flat. With the keyboard open the flat half is the keyboard's, so the field goes
+     * back above it.
+     */
+    val layoutFold = tabletopFold?.takeIf { !WindowInsets.isImeVisible }
     Scaffold(
         modifier = modifier,
         contentWindowInsets = if (isWide) {
@@ -177,17 +234,36 @@ private fun ChatThreadScaffold(
                 .consumeWindowInsets(padding)
                 .imePadding(),
         ) {
+            /*
+             * Why: the list and the composer are called once whatever the posture, so the keyboard opening doesn't
+             * rebuild the focused field, which would close the keyboard and bring the tabletop layout back.
+             */
             ChatMessageList(
                 uiState = uiState,
                 listState = listState,
                 onEvent = onEvent,
-                modifier = Modifier.weight(1f),
+                modifier = if (layoutFold != null) {
+                    val listHeight = with(density) { layoutFold.bounds.top.toDp() } - padding.calculateTopPadding()
+                    Modifier.height(listHeight.coerceAtLeast(0.dp))
+                } else {
+                    Modifier.weight(1f)
+                },
             )
-            ChatComposerColumn(
-                uiState = uiState,
-                onEvent = onEvent,
-                onHeightChange = onComposerHeightChange,
-            )
+            if (layoutFold != null) {
+                Spacer(modifier = Modifier.height(with(density) { layoutFold.bounds.height.toDp() }))
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(if (layoutFold != null) Modifier.weight(1f) else Modifier),
+                contentAlignment = Alignment.TopCenter,
+            ) {
+                ChatComposerColumn(
+                    uiState = uiState,
+                    onEvent = onEvent,
+                    onHeightChange = onComposerHeightChange,
+                )
+            }
         }
     }
 }

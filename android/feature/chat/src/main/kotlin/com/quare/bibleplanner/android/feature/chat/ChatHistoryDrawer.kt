@@ -33,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
@@ -41,7 +42,7 @@ import com.quare.bibleplanner.feature.chat.presentation.model.ChatHistoryUiState
 import com.quare.bibleplanner.feature.chat.presentation.model.ChatUiEvent
 
 private val drawerWidth = 320.dp
-private val sidebarWidth = 304.dp
+internal val sidebarWidth = 304.dp
 private val drawerListPadding = PaddingValues(
     start = 12.dp,
     end = 12.dp,
@@ -131,10 +132,11 @@ internal fun ChatHistorySidebar(
     history: ChatHistoryUiState,
     onEvent: (ChatUiEvent) -> Unit,
     onNavigateBack: () -> Unit,
+    width: Dp = sidebarWidth,
 ) {
     Surface(
         modifier = Modifier
-            .width(sidebarWidth)
+            .width(width)
             .fillMaxHeight(),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {

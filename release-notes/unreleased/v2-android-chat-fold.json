@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "On foldables, the Assistant chat now keeps the hinge clear: conversations on one side and the chat on the other, or the conversation on top and the field below when the phone stands half open.",
+        "pt": "Em dobráveis, o chat do Assistente agora deixa a dobra livre: conversas de um lado e o chat do outro, ou a conversa em cima e o campo embaixo quando o aparelho fica meio aberto.",
+        "es": "En plegables, el chat del Asistente ahora deja libre la bisagra: conversaciones de un lado y el chat del otro, o la conversación arriba y el campo abajo cuando el teléfono queda medio abierto."
+      }
+    }
+  ]
+}
