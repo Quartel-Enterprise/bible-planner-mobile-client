@@ -42,7 +42,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.dialog.AppAlertDialog
-import com.quare.bibleplanner.android.designsystem.fold.rememberWindowFold
+import com.quare.bibleplanner.android.designsystem.fold.LocalWindowFold
 import com.quare.bibleplanner.android.designsystem.transition.SharedTransitionModifierFactory
 import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
 import com.quare.bibleplanner.android.designsystem.transition.sharedElementOf
@@ -252,7 +252,7 @@ private fun BookDetailsLoadedContent(
     val windowInfo = LocalWindowInfo.current
     val windowWidth = with(LocalDensity.current) { windowInfo.containerSize.width.toDp() }
     // Why: a flip phone folds too, but is too narrow for two halves of two columns.
-    val tabletopFold = rememberWindowFold()?.takeIf { fold ->
+    val tabletopFold = LocalWindowFold.current?.takeIf { fold ->
         fold.isTabletop && !isInSidePanel && windowWidth >= twoColumnsMinWidth
     }
     if (tabletopFold != null) {

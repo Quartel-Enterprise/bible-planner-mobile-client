@@ -89,17 +89,20 @@ internal fun BooksContent(
     onEvent: (BooksUiEvent) -> Unit,
 ) {
     val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
     val fold = LocalWindowFold.current
     var screenBounds by remember { mutableStateOf<IntRect?>(null) }
     val foldColumns = remember(
         fold,
         screenBounds,
         density,
+        layoutDirection,
     ) {
         createBooksFoldColumns(
             fold = fold,
             screenBounds = screenBounds,
             density = density,
+            layoutDirection = layoutDirection,
         )
     }
     Scaffold(
@@ -120,14 +123,15 @@ internal fun BooksContent(
         // Why: BooksTopBar pads for side display cutouts, so the body does too and the books stay aligned under it.
         contentWindowInsets = ScaffoldDefaults.contentWindowInsets.union(WindowInsets.displayCutout),
     ) { innerPadding ->
-        val layoutDirection = LocalLayoutDirection.current
         // Why: the books scroll under the main screen's bar, so the last one clears it while it shows.
         val bottomPadding = innerPadding.calculateBottomPadding() + hostedTabBarHeight
+        val bodyStartPadding = innerPadding.calculateStartPadding(layoutDirection)
+        val bodyEndPadding = innerPadding.calculateEndPadding(layoutDirection)
         val bodyModifier = Modifier
             .padding(
-                start = innerPadding.calculateStartPadding(layoutDirection),
+                start = bodyStartPadding,
                 top = innerPadding.calculateTopPadding(),
-                end = innerPadding.calculateEndPadding(layoutDirection),
+                end = bodyEndPadding,
             ).fillMaxSize()
         // Why: on a first launch the state is already Success while the books are still being seeded, with none yet.
         val loadedState = (state as? BooksUiState.Success)?.takeIf { it.books.isNotEmpty() }
@@ -141,7 +145,13 @@ internal fun BooksContent(
         } else {
             BooksGrid(
                 state = loadedState,
-                foldColumns = foldColumns,
+                // Why: the columns are measured from the screen's edges, and the body sits inside its side insets.
+                foldColumns = foldColumns?.let { columns ->
+                    columns.copy(
+                        startPadding = (columns.startPadding - bodyStartPadding).coerceAtLeast(0.dp),
+                        endPadding = (columns.endPadding - bodyEndPadding).coerceAtLeast(0.dp),
+                    )
+                },
                 lazyGridState = lazyGridState,
                 bottomPadding = bottomPadding,
                 transitionScopes = transitionScopes,
