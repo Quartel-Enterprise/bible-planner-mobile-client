@@ -10,7 +10,7 @@ Close button, swipe down or tap outside the player sheet.
 
 ## Trigger source
 
-`feature/read/.../presentation/listening/player/ChapterListeningPlayerViewModel.kt` — `ChapterListeningPlayerUiEvent.OnDismiss`.
+`feature/read/.../presentation/listening/player/ChapterListeningPlayerViewModel.kt` — `ChapterListeningPlayerUiEvent.OnDismiss` (manual, so the player embedded in the reader's side panel sends nothing).
 
 ## Parameters
 

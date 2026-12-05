@@ -44,6 +44,7 @@ import com.quare.bibleplanner.feature.read.presentation.study.ReadChapterStudyOp
 import com.quare.bibleplanner.feature.read.presentation.vertical.ReadVerticalChaptersFactory
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -78,7 +79,18 @@ val featureReadModule = module {
     factoryOf(::ListeningPlayerUiModelMapper)
     viewModelOf(::ReadViewModel)
     viewModelOf(::ReadListeningViewModel)
-    viewModelOf(::ChapterListeningPlayerViewModel)
+    viewModel { parameters ->
+        ChapterListeningPlayerViewModel(
+            // Why: only the panel beside the reader asks for the embedded player; every other caller passes nothing.
+            isEmbedded = parameters.getOrNull<Boolean>() == true,
+            controller = get(),
+            gate = get(),
+            playbackActions = get(),
+            navigator = get(),
+            playerUiModelMapper = get(),
+            trackEvent = get(),
+        )
+    }
     viewModelOf(::ReaderAppearanceViewModel)
     viewModelOf(::DeleteHighlightColorViewModel)
 }

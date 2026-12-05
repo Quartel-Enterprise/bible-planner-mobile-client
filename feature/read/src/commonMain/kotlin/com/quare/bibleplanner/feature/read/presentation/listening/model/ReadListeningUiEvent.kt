@@ -1,5 +1,6 @@
 package com.quare.bibleplanner.feature.read.presentation.listening.model
 
+import com.quare.bibleplanner.core.chapterlistening.domain.model.ReaderSidePanel
 import com.quare.bibleplanner.core.model.book.ChapterLocationModel
 import com.quare.bibleplanner.core.presentation.UiEvent
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
@@ -79,5 +80,24 @@ sealed interface ReadListeningUiEvent : UiEvent {
             name = AnalyticsEventNames.CHAPTER_LISTENING_BACK_TO_VERSE_CLICKED,
             params = emptyMap(),
         )
+    }
+
+    data class OnSidePanelSelect(
+        val panel: ReaderSidePanel,
+    ) : ReadListeningUiEvent {
+        override val analytics: EventAnalytics = EventAnalytics.Track.Automatic(
+            name = AnalyticsEventNames.READER_SIDE_PANEL_SELECTED,
+            params = mapOf(AnalyticsParams.PANEL to panel.key),
+        )
+    }
+
+    /*
+     * Why: the screen says whether a panel sits beside the reader, so listening turns it instead of opening the sheet.
+     * Every new ViewModel starts without a panel, so a screen sends this when it first appears as well as on each change.
+     */
+    data class OnSidePanelAvailabilityChange(
+        val isAvailable: Boolean,
+    ) : ReadListeningUiEvent {
+        override val analytics: EventAnalytics = EventAnalytics.NotTracked
     }
 }

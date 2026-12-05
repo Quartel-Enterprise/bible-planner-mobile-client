@@ -113,6 +113,13 @@ object NativeViewModels {
             KoinPlatform.getKoin().get()
         }
 
+    // Why: the player drawn inside the panel beside the reader, which never leaves the screen by itself.
+    @Throws(Exception::class)
+    fun createEmbeddedListeningPlayer(): ViewModelHolder<ChapterListeningPlayerViewModel> =
+        ViewModelHolder(ChapterListeningPlayerViewModel::class) {
+            KoinPlatform.getKoin().get { parametersOf(true) }
+        }
+
     @Throws(Exception::class)
     fun createMain(): ViewModelHolder<MainScreenViewModel> = ViewModelHolder(MainScreenViewModel::class) {
         KoinPlatform.getKoin().get()

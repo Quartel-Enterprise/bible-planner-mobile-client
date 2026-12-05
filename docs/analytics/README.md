@@ -29,7 +29,7 @@ Because the member is abstract, **adding a new `UiEvent` case that doesn't decla
 
 - `Track` — the event is tracked. Splits on *how*:
   - `Track.Automatic(name, params)` — the event and its params are fully known from the event itself. The base ViewModel emits it automatically; do **not** also call `trackEvent` manually.
-  - `Track.Manual(names)` — the event *is* tracked, but inside the `when` branch, because its params only exist after a domain call (e.g. `is_read` is the result of a toggle) or depend on `UiState`. Keep the `trackEvent(...)` call(s) in the branch; `names` lists every event name the branch may emit for that case.
+  - `Track.Manual(names)` — the event *is* tracked, but inside the `when` branch, because its params only exist after a domain call (e.g. `is_read` is the result of a toggle) or depend on `UiState`, or because the event is only sent on some paths of the branch (the player embedded beside the reader never sends `chapter_listening_player_closed`). Keep the `trackEvent(...)` call(s) in the branch; `names` lists every event name the branch may emit for that case.
 - `NotTracked` — genuinely not a trackable action: UI plumbing only (scroll, menu open/close, animation callbacks, retry; see "Explicitly not tracked" below). No business action should ever be classified this way — if a case neither navigates nor calls `trackEvent`, that's a gap, not a `NotTracked`.
 
 **Every click gets its own event, even when it also triggers navigation.** A click and the
@@ -316,6 +316,7 @@ Setting `user_id` to the Supabase user id would allow cross-referencing with Rev
 | [reader_ruler_height_changed](events/reader_ruler_height_changed.md) | P2 | Reader |
 | [reader_vertical_reading_toggled](events/reader_vertical_reading_toggled.md) | P2 | Reader |
 | [reader_note_icon_toggled](events/reader_note_icon_toggled.md) | P2 | Reader |
+| [reader_side_panel_selected](events/reader_side_panel_selected.md) | P2 | Reader |
 
 ### Listening
 
@@ -603,6 +604,9 @@ low-signal-sounding names):
   decode, so it can fall back; not a user action.
 - A UI reporting that it has nothing to draw (`SubscriptionDetailsUiEvent.OnNothingToShow`, sent by the iOS
   sheet and the Android dialog when there is no active subscription so they close) — not a user action.
+- A screen reporting its layout (`ReadListeningUiEvent.OnSidePanelAvailabilityChange`, sent when a panel starts or
+  stops sitting beside the reader, so listening turns that panel instead of opening the player sheet) — not a user
+  action.
 - VM lifecycle hooks not triggered by the user (`DayStudyUiEvent.OnStart`) and incoming
   messages/snackbar bridges (`DayUiEvent.OnDayStudyMessage`).
 - Navigation bridges that relay a child ViewModel's action rather than a tap

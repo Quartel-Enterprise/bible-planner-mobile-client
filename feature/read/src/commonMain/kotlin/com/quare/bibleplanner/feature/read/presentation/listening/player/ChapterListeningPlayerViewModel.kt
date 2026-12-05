@@ -30,7 +30,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
+/*
+ * Why: isEmbedded marks the player drawn inside the panel beside the reader instead of as a sheet of its own. That
+ * player has nothing to leave: it stays, with no session to show, until the person listens again.
+ */
 class ChapterListeningPlayerViewModel internal constructor(
+    private val isEmbedded: Boolean,
     private val controller: ChapterListeningController,
     private val gate: ChapterListeningGate,
     private val playbackActions: ListeningPlaybackActions,
@@ -79,7 +84,7 @@ class ChapterListeningPlayerViewModel internal constructor(
                 .distinctUntilChanged()
                 .filter { isStopped -> isStopped },
         ) {
-            navigator.navigateBack()
+            if (!isEmbedded) navigator.navigateBack()
         }
         observe(
             controller.state
@@ -130,8 +135,17 @@ class ChapterListeningPlayerViewModel internal constructor(
                 surface = ListeningSurface.PLAYER,
             )
 
-            ChapterListeningPlayerUiEvent.OnDismiss -> navigator.navigateBack()
+            ChapterListeningPlayerUiEvent.OnDismiss -> dismiss()
         }
+    }
+
+    private fun dismiss() {
+        if (isEmbedded) return
+        trackEvent(
+            name = AnalyticsEventNames.CHAPTER_LISTENING_PLAYER_CLOSED,
+            params = emptyMap(),
+        )
+        navigator.navigateBack()
     }
 
     private fun seek(fraction: Float) {
