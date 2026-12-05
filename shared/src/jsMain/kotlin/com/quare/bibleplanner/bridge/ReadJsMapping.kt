@@ -97,7 +97,7 @@ private fun ReadUiState.toJs(
     isLoadingNextChapter = isLoadingNextChapter,
     verseFocus = verseFocus?.toJs(),
     isOpeningChapterStudy = isOpeningChapterStudy,
-    studyBadge = chapterStudyBadge?.toJs(),
+    studyBadges = chapterStudyBadges.map { it.toJs() }.toTypedArray(),
 )
 
 private fun ReadChapterStudyBadgeUiModel.toJs(): JsReadStudyBadge {

@@ -63,7 +63,7 @@ export function aState(overrides: Partial<ReadState> = {}): ReadState {
     isLoadingNextChapter: false,
     verseFocus: null,
     isOpeningChapterStudy: false,
-    studyBadge: null,
+    studyBadges: [],
     ...overrides,
   }
 }

@@ -399,7 +399,7 @@ export function ReadContent({ state, bookNames, events }: Props) {
                 bookNames={bookNames}
                 flashingVerses={flashingVerses}
                 // Why: as its text, so the memoized chapters only draw again when what their badge says changes.
-                studyBadge={studyBadgeText(state.studyBadge, chapter, strings.study)}
+                studyBadge={studyBadgeText(state.studyBadges, chapter, strings.study)}
                 events={events}
               />
             ))}
