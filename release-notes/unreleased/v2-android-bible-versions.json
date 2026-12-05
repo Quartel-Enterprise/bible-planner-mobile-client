@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "The Bible version list has a new look: each language is its own group, and downloading, pausing, updating and deleting a version are quiet icons beside it.",
+        "pt": "A lista de versões da Bíblia está de cara nova: cada idioma é um grupo, e baixar, pausar, atualizar e excluir uma versão são ícones discretos ao lado dela.",
+        "es": "La lista de versiones de la Biblia tiene un nuevo aspecto: cada idioma es un grupo, y descargar, pausar, actualizar y eliminar una versión son iconos discretos a su lado."
+      }
+    }
+  ]
+}
