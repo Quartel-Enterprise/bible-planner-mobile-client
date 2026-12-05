@@ -35,6 +35,11 @@ function chapterLinks(): HTMLElement {
 }
 
 describe('ReadContent', () => {
+  // Why: addRange is ignored while the selection holds a range, and focusing a control leaves a collapsed one.
+  afterEach(() => {
+    window.getSelection()?.removeAllRanges()
+  })
+
   describe('header', () => {
     it('titles the screen by the chapter, in its breadcrumb too', () => {
       renderContent(aState())
@@ -238,14 +243,11 @@ describe('ReadContent', () => {
       const verse = screen.getByText('The earth was without form.')
       const range = document.createRange()
       range.selectNodeContents(verse)
-      // Why: addRange is ignored while the selection holds a range, and focusing a control leaves a collapsed one.
-      window.getSelection()?.removeAllRanges()
       window.getSelection()?.addRange(range)
 
       fireEvent.click(verse)
 
       expect(events.handleVerseClick).not.toHaveBeenCalled()
-      window.getSelection()?.removeAllRanges()
     })
 
     it('takes back the first click of a double-click that selects a word', () => {
@@ -267,15 +269,12 @@ describe('ReadContent', () => {
       const verse = screen.getByText('The earth was without form.')
       const range = document.createRange()
       range.selectNodeContents(verse)
-      // Why: addRange is ignored while the selection holds a range, and focusing a control leaves a collapsed one.
-      window.getSelection()?.removeAllRanges()
       window.getSelection()?.addRange(range)
 
       fireEvent.click(verse, { detail: 1 })
       fireEvent.click(verse, { detail: 2 })
 
       expect(events.handleVerseClick).not.toHaveBeenCalled()
-      window.getSelection()?.removeAllRanges()
     })
 
     it('opens a note from its icon, unless the settings hide the icons', () => {

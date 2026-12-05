@@ -28,12 +28,16 @@ const tabsByKind: ReadonlyMap<string, TabKey> = new Map([
  * belongs to one tab (the main screen alone, or under screens every tab opens).
  */
 export function tabOwning(kinds: readonly string[]): TabKey | undefined {
-  for (let index = kinds.length - 1; index >= 0; index--) {
-    const tab = tabsByKind.get(kinds[index] ?? '')
-    if (tab !== undefined) return tab
-  }
   // Why: only the Plans tab's hero opens the reader right over the main screen, to resume a plan that is behind.
   if (kinds[0] === 'main' && kinds[1] === 'read') return 'plans'
+  /*
+   * Why: the lowest one decides, since a tab's screen can be pushed from another tab's flow (the reader's More options
+   * opens the annotations over a day's reader), and the stack still belongs to the tab it started in.
+   */
+  for (const kind of kinds) {
+    const tab = tabsByKind.get(kind)
+    if (tab !== undefined) return tab
+  }
   return undefined
 }
 
