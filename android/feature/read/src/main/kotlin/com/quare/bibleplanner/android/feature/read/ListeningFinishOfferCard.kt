@@ -1,12 +1,11 @@
 package com.quare.bibleplanner.android.feature.read
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -14,7 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -28,10 +27,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.feature.read.presentation.listening.model.ListeningFinishOfferUiModel
 
-private const val BORDER_ALPHA = 0.2f
 private val cardMaxWidth = 520.dp
-private val cardCornerRadius = 18.dp
-private val actionHeight = 36.dp
+private val cardCornerRadius = 20.dp
+private val actionHeight = 40.dp
 
 @Composable
 internal fun ListeningFinishOfferCard(
@@ -45,12 +43,8 @@ internal fun ListeningFinishOfferCard(
             .widthIn(max = cardMaxWidth)
             .fillMaxWidth(),
         shape = RoundedCornerShape(cardCornerRadius),
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.primary.copy(alpha = BORDER_ALPHA),
-        ),
-        shadowElevation = 8.dp,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shadowElevation = 3.dp,
     ) {
         Row(
             modifier = Modifier.padding(
@@ -82,8 +76,9 @@ internal fun ListeningFinishOfferCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Button(
-                modifier = Modifier.height(actionHeight),
+            // Why: the reader's read pill is the filled action; this shortcut to it stays tonal.
+            FilledTonalButton(
+                modifier = Modifier.heightIn(min = actionHeight),
                 onClick = onMarkReadClick,
                 contentPadding = PaddingValues(horizontal = 14.dp),
             ) {
