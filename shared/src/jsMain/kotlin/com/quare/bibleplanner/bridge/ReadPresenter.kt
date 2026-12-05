@@ -51,8 +51,9 @@ class JsReadState internal constructor(
 
 /*
  * Why: what the study entry of one chapter costs, which the card at that chapter's end shows: kind is "generated",
- * "pro" or "free" (freeLeft holds how many free analyses are left). It is the visible chapter's only, null while the
- * reader has nothing to say (signed out, or before the quota arrives).
+ * "pro" or "free" (freeLeft holds how many free analyses are left). It is the visible chapter's only, null whenever
+ * there is no badge to show: signed out and before the quota arrives, but also after some failures, so null doesn't
+ * mean "still loading".
  */
 class JsReadStudyBadge internal constructor(
     val bookId: String,

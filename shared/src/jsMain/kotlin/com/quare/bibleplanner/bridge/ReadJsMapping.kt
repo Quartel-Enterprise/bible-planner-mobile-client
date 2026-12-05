@@ -100,16 +100,19 @@ private fun ReadUiState.toJs(
     studyBadge = chapterStudyBadge?.toJs(),
 )
 
-private fun ReadChapterStudyBadgeUiModel.toJs(): JsReadStudyBadge = JsReadStudyBadge(
-    bookId = chapter.bookId.name,
-    chapterNumber = chapter.chapterNumber,
-    kind = when (badge) {
-        ChapterStudyBadgeModel.Generated -> "generated"
-        ChapterStudyBadgeModel.Pro -> "pro"
-        is ChapterStudyBadgeModel.Free -> "free"
-    },
-    freeLeft = (badge as? ChapterStudyBadgeModel.Free)?.remaining ?: 0,
-)
+private fun ReadChapterStudyBadgeUiModel.toJs(): JsReadStudyBadge {
+    val (kind, freeLeft) = when (val badge = badge) {
+        ChapterStudyBadgeModel.Generated -> "generated" to 0
+        ChapterStudyBadgeModel.Pro -> "pro" to 0
+        is ChapterStudyBadgeModel.Free -> "free" to badge.remaining
+    }
+    return JsReadStudyBadge(
+        bookId = chapter.bookId.name,
+        chapterNumber = chapter.chapterNumber,
+        kind = kind,
+        freeLeft = freeLeft,
+    )
+}
 
 private fun ReadNavigationSuggestionModel.toJs(): JsReadChapterLink = JsReadChapterLink(
     bookId = bookId.name,
