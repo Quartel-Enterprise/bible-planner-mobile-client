@@ -110,15 +110,11 @@ private fun ListeningPlayerHeader(player: ListeningPlayerUiModel) {
         )
         player.dayProgress?.let { dayProgress ->
             Text(
-                text = stringResource(
-                    R.string.listening_player_day_caption,
-                    stringResource(R.string.listening_player_day_title),
-                    pluralStringResource(
-                        R.plurals.listening_player_day_progress,
-                        dayProgress.chapters.size,
-                        dayProgress.currentIndex + 1,
-                        dayProgress.chapters.size,
-                    ),
+                text = pluralStringResource(
+                    R.plurals.listening_player_day_caption,
+                    dayProgress.chapters.size,
+                    dayProgress.currentIndex + 1,
+                    dayProgress.chapters.size,
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

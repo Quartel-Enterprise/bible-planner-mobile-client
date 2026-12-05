@@ -346,10 +346,7 @@ internal fun WordHighlightCard(
 internal fun AiVoiceLabel() {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(
-            space = 6.dp,
-            alignment = Alignment.CenterHorizontally,
-        ),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Icon(
             modifier = Modifier.size(16.dp),
