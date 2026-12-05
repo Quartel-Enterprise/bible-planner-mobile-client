@@ -8,6 +8,7 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -41,6 +42,7 @@ internal class StudyPanelScene(
     private val mainEntry: NavEntry<NavKey>,
     private val detailEntry: NavEntry<NavKey>,
     override val previousEntries: List<NavEntry<NavKey>>,
+    private val foldSplit: StudyPanelFoldSplit?,
     initialReadingFraction: Float,
     readingFractionRange: ClosedFloatingPointRange<Float>,
     onReadingFractionCommit: (Float) -> Unit,
@@ -48,39 +50,20 @@ internal class StudyPanelScene(
     override val entries: List<NavEntry<NavKey>> = listOf(mainEntry, detailEntry)
 
     override val content: @Composable () -> Unit = {
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            var readingFraction by remember(initialReadingFraction) {
-                mutableFloatStateOf(initialReadingFraction)
-            }
-            val totalWidthPx = constraints.maxWidth.toFloat()
-            val layoutDirection = LocalLayoutDirection.current
-            val dragSign = if (layoutDirection == LayoutDirection.Ltr) 1f else -1f
-            val draggableState = rememberDraggableState { deltaPx ->
-                if (totalWidthPx > 0f) {
-                    readingFraction = (readingFraction + dragSign * deltaPx / totalWidthPx)
-                        .coerceIn(readingFractionRange)
-                }
-            }
-            Row(modifier = Modifier.fillMaxSize()) {
-                Box(
-                    modifier = Modifier
-                        .weight(readingFraction)
-                        .fillMaxHeight(),
-                ) {
-                    mainEntry.Content()
-                }
-                DividerHandle(
-                    draggableState = draggableState,
-                    onDragStopped = { onReadingFractionCommit(readingFraction) },
-                )
-                Box(
-                    modifier = Modifier
-                        .weight(1f - readingFraction)
-                        .fillMaxHeight(),
-                ) {
-                    detailEntry.Content()
-                }
-            }
+        if (foldSplit == null) {
+            DraggableSplitLayout(
+                mainEntry = mainEntry,
+                detailEntry = detailEntry,
+                initialReadingFraction = initialReadingFraction,
+                readingFractionRange = readingFractionRange,
+                onReadingFractionCommit = onReadingFractionCommit,
+            )
+        } else {
+            FoldSplitLayout(
+                mainEntry = mainEntry,
+                detailEntry = detailEntry,
+                split = foldSplit,
+            )
         }
     }
 
@@ -93,16 +76,88 @@ internal class StudyPanelScene(
         return key == other.key &&
             mainEntry == other.mainEntry &&
             detailEntry == other.detailEntry &&
-            previousEntries == other.previousEntries
+            previousEntries == other.previousEntries &&
+            foldSplit == other.foldSplit
     }
 
     override fun hashCode(): Int = key.hashCode() * 31 +
         mainEntry.hashCode() * 31 +
         detailEntry.hashCode() * 31 +
-        previousEntries.hashCode() * 31
+        previousEntries.hashCode() * 31 +
+        foldSplit.hashCode()
 
     override fun toString(): String = "StudyPanelScene(key=$key, mainEntry=$mainEntry, detailEntry=$detailEntry, " +
         "previousEntries=$previousEntries)"
+}
+
+@Composable
+private fun DraggableSplitLayout(
+    mainEntry: NavEntry<NavKey>,
+    detailEntry: NavEntry<NavKey>,
+    initialReadingFraction: Float,
+    readingFractionRange: ClosedFloatingPointRange<Float>,
+    onReadingFractionCommit: (Float) -> Unit,
+) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        var readingFraction by remember(initialReadingFraction) {
+            mutableFloatStateOf(initialReadingFraction)
+        }
+        val totalWidthPx = constraints.maxWidth.toFloat()
+        val layoutDirection = LocalLayoutDirection.current
+        val dragSign = if (layoutDirection == LayoutDirection.Ltr) 1f else -1f
+        val draggableState = rememberDraggableState { deltaPx ->
+            if (totalWidthPx > 0f) {
+                readingFraction = (readingFraction + dragSign * deltaPx / totalWidthPx)
+                    .coerceIn(readingFractionRange)
+            }
+        }
+        Row(modifier = Modifier.fillMaxSize()) {
+            Box(
+                modifier = Modifier
+                    .weight(readingFraction)
+                    .fillMaxHeight(),
+            ) {
+                mainEntry.Content()
+            }
+            DividerHandle(
+                draggableState = draggableState,
+                onDragStopped = { onReadingFractionCommit(readingFraction) },
+            )
+            Box(
+                modifier = Modifier
+                    .weight(1f - readingFraction)
+                    .fillMaxHeight(),
+            ) {
+                detailEntry.Content()
+            }
+        }
+    }
+}
+
+// Why: on a foldable opened like a book the hinge is the line between the two panes, so there is nothing to drag.
+@Composable
+private fun FoldSplitLayout(
+    mainEntry: NavEntry<NavKey>,
+    detailEntry: NavEntry<NavKey>,
+    split: StudyPanelFoldSplit,
+) {
+    Row(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .width(split.mainPaneWidth)
+                .fillMaxHeight(),
+        ) {
+            mainEntry.Content()
+        }
+        Spacer(modifier = Modifier.width(split.gap))
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight(),
+        ) {
+            detailEntry.Content()
+        }
+    }
 }
 
 @Composable

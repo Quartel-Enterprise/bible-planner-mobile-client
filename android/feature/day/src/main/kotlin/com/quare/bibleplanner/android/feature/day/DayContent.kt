@@ -31,9 +31,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.fold.LocalWindowFold
 import com.quare.bibleplanner.android.designsystem.insets.asStable
 import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
 import com.quare.bibleplanner.feature.day.presentation.model.DayPassageRow
@@ -44,8 +47,9 @@ import com.quare.bibleplanner.feature.day.presentation.model.DayUiState
 internal val narrowContentMaxWidth = 560.dp
 internal val wideReadingMaxWidth = 560.dp
 private val askAiFabClearance = 88.dp
+private val tabletopMinWindowWidth = 600.dp
 internal val daySectionGap = 16.dp
-private val dayWideSectionGap = 20.dp
+internal val dayWideSectionGap = 20.dp
 private val dayNotesGap = 4.dp // Why: the delete button beside the notes title already adds space above it.
 private const val DAY_CONTENT_TAG = "day_content" // Why: the baseline profile journeys find the day by this tag.
 
@@ -60,18 +64,27 @@ internal fun DayContent(
     studySection: @Composable (DayUiState.Loaded) -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+    val windowWidth = with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.width
+            .toDp()
+    }
+    // Why: a flip phone folds too, but is too narrow for two columns in each half.
+    val tabletopFold = LocalWindowFold.current?.takeIf { fold ->
+        fold.isTabletop && windowWidth >= tabletopMinWindowWidth
+    }
+    val isNarrow = !isWide && tabletopFold == null
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
-            .then(if (isWide) Modifier else Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)),
+            .then(if (isNarrow) Modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else Modifier),
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
-            if (!isWide && state is DayUiState.Loaded) {
+            if (isNarrow && state is DayUiState.Loaded) {
                 DayAskAiFab(onClick = { onEvent(DayUiEvent.OnAskAiClick) })
             }
         },
         topBar = {
-            if (!isWide) {
+            if (isNarrow) {
                 DayTopBar(
                     state = state,
                     transitionScopes = transitionScopes,
@@ -90,7 +103,7 @@ internal fun DayContent(
             .imePadding()
         when (state) {
             DayUiState.Loading -> DayLoadingSkeleton(
-                isWide = isWide,
+                isWide = !isNarrow,
                 onBackClick = { onEvent(DayUiEvent.OnBackClick) },
                 modifier = contentModifier,
             )
@@ -100,6 +113,19 @@ internal fun DayContent(
                     state = state,
                     transitionScopes = transitionScopes,
                     onEvent = onEvent,
+                    modifier = contentModifier,
+                )
+            } else if (tabletopFold != null) {
+                // Why: the day fills the window, so the fold's window pixels only lack the insets the content skips.
+                val density = LocalDensity.current
+                val topPadding = paddingValues.calculateTopPadding()
+                DayTabletopContent(
+                    state = state,
+                    transitionScopes = transitionScopes,
+                    upperHalfHeight = with(density) { tabletopFold.bounds.top.toDp() } - topPadding,
+                    foldHeight = with(density) { tabletopFold.bounds.height.toDp() },
+                    onEvent = onEvent,
+                    studySection = studySection,
                     modifier = contentModifier,
                 )
             } else {
@@ -221,7 +247,7 @@ private fun DayNarrowContent(
  * each notes keystroke causes; the rows only change with the passages and their read status.
  */
 @Composable
-private fun rememberPassageRows(state: DayUiState.Loaded): List<DayPassageRow> =
+internal fun rememberPassageRows(state: DayUiState.Loaded): List<DayPassageRow> =
     remember(state.day.passages, state.chapterReadStatus) { state.passageRows }
 
 private fun LazyListScope.centeredItem(

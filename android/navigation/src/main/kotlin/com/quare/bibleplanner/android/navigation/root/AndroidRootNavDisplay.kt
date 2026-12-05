@@ -44,6 +44,7 @@ import com.quare.bibleplanner.android.designsystem.layout.LocalIsWideLayout
 import com.quare.bibleplanner.android.designsystem.layout.bottomPadding
 import com.quare.bibleplanner.android.designsystem.layout.mainContentBottomInsetPx
 import com.quare.bibleplanner.android.designsystem.transition.LocalSharedTransitionScope
+import com.quare.bibleplanner.android.navigation.root.scene.StudyPanelFoldSplit
 import com.quare.bibleplanner.android.navigation.root.strategy.BookPanelSceneStrategy
 import com.quare.bibleplanner.android.navigation.root.strategy.SheetSceneStrategy
 import com.quare.bibleplanner.android.navigation.root.strategy.StudyPanelSceneStrategy
@@ -107,7 +108,8 @@ fun AndroidRootNavDisplay(
             .fillMaxSize()
             .mouseBackForwardNavigation(),
     ) {
-        val isWide = maxWidth > studyPanelMinWidth
+        // Why: standing like a laptop, a screen splits at the hinge into what is read and what is touched instead.
+        val isWide = maxWidth > studyPanelMinWidth && fold?.isTabletop != true
         /*
          * Why: a book opens beside the list from the expanded width class on a window tall enough for both, which
          * leaves a phone on its side out. A window lying off-center across a hinge keeps the default split unless
@@ -138,6 +140,13 @@ fun AndroidRootNavDisplay(
             with(density) { listPaneWidthPx.coerceAtLeast(0).toDp() }
         } ?: bookListPaneDefaultWidth
         val bookPaneGap = bookFold?.let { with(density) { it.bounds.width.toDp() } } ?: 0.dp
+        // Why: a study beside the day or the reader meets it at the same hinge as a book meets the list.
+        val studyPanelFoldSplit = bookFold?.let {
+            StudyPanelFoldSplit(
+                mainPaneWidth = bookListPaneWidth,
+                gap = bookPaneGap,
+            )
+        }
         val displayBackStack = rememberDisplayBackStack(
             isWide = isWide,
             backStack = backStack,
@@ -170,11 +179,12 @@ fun AndroidRootNavDisplay(
                         sceneStrategies = listOf(
                             SheetSceneStrategy(),
                             DialogSceneStrategy(),
-                            remember(isWide, readingFraction, readingFractionRange) {
+                            remember(isWide, readingFraction, readingFractionRange, studyPanelFoldSplit) {
                                 StudyPanelSceneStrategy(
                                     isWide = isWide,
                                     readingFraction = readingFraction,
                                     readingFractionRange = readingFractionRange,
+                                    foldSplit = studyPanelFoldSplit,
                                     onReadingFractionCommit = { fraction -> currentOnReadingFractionCommit(fraction) },
                                 )
                             },

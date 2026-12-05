@@ -7,6 +7,7 @@ import androidx.navigation3.runtime.contains
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.scene.SceneStrategyScope
+import com.quare.bibleplanner.android.navigation.root.scene.StudyPanelFoldSplit
 import com.quare.bibleplanner.android.navigation.root.scene.StudyPanelScene
 import com.quare.bibleplanner.core.model.route.ChapterStudyPaneKey
 import com.quare.bibleplanner.core.model.route.DayStudyDetailPaneKey
@@ -21,6 +22,7 @@ internal class StudyPanelSceneStrategy(
     private val isWide: Boolean,
     private val readingFraction: Float,
     private val readingFractionRange: ClosedFloatingPointRange<Float>,
+    private val foldSplit: StudyPanelFoldSplit?,
     private val onReadingFractionCommit: (Float) -> Unit,
 ) : SceneStrategy<NavKey> {
     private val mainPaneKeys: Map<NavMetadataKey<Boolean>, NavMetadataKey<Boolean>> = mapOf(
@@ -43,6 +45,7 @@ internal class StudyPanelSceneStrategy(
             previousEntries = entries.dropLast(2),
             initialReadingFraction = readingFraction,
             readingFractionRange = readingFractionRange,
+            foldSplit = foldSplit,
             onReadingFractionCommit = onReadingFractionCommit,
         )
     }
