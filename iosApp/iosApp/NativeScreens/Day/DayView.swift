@@ -55,8 +55,7 @@ private struct DayContent: View {
                 list(loaded: loaded)
                     .navigationTitle(strings.format("day_title", Int(loaded.dayIndex)))
             } else {
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                DaySkeleton(label: strings.text("loading"), isWide: model.isWide)
             }
         }
         .inlineNavigationTitle()
@@ -85,6 +84,7 @@ private struct DayContent: View {
             notesSection
         }
         .groupedList()
+        .readableColumn(maxWidth: dayMaxWidth)
         .scrollDismissesKeyboard(.interactively)
         .animation(.default, value: loaded.day.isRead)
         .sheet(isPresented: pickerBinding(loaded: loaded)) {
@@ -103,14 +103,8 @@ private struct DayContent: View {
 
     private func summarySection(loaded: DayUiStateLoaded) -> some View {
         Section {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(strings.format("week_title", Int(loaded.weekNumber)))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                ProgressView(
-                    value: Double(loaded.completedPassagesCount),
-                    total: Double(max(loaded.totalPassagesCount, 1))
-                )
                 Text(
                     strings.format(
                         "passages_progress",
@@ -118,15 +112,26 @@ private struct DayContent: View {
                         Int(loaded.totalPassagesCount)
                     )
                 )
-                .font(.footnote)
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .contentTransition(.numericText())
                 .animation(.default, value: loaded.completedPassagesCount)
+                ProgressView(
+                    value: Double(loaded.completedPassagesCount),
+                    total: Double(max(loaded.totalPassagesCount, 1))
+                )
+                .padding(.top, 6)
             }
             .padding(.vertical, 4)
             .accessibilityElement(children: .combine)
             if let plannedDate = strings.plannedDateText(loaded.day) {
-                LabeledContent(strings.text("planned_read_date"), value: plannedDate)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(strings.text("planned_read_date"))
+                    Text(plannedDate)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
             }
         }
     }
@@ -136,33 +141,28 @@ private struct DayContent: View {
             ForEach(Array(loaded.passageRows.enumerated()), id: \.offset) { _, row in
                 DayPassageRowView(row: row, strings: strings, onEvent: model.send)
             }
-            Button {
+            #if os(iOS)
+            // The Mac keeps this action in the window's toolbar.
+            Button(strings.text(loaded.day.isRead ? "mark_day_unread" : "mark_day_read")) {
                 model.send(DayUiEventOnDayReadToggle.shared)
-            } label: {
-                Label(
-                    strings.text(loaded.day.isRead ? "mark_day_unread" : "mark_day_read"),
-                    systemImage: loaded.day.isRead ? "arrow.uturn.backward.circle" : "checkmark.circle"
-                )
-                .contentTransition(.symbolEffect(.replace))
             }
+            #endif
         }
     }
 
     private func completedDateSection(loaded: DayUiStateLoaded) -> some View {
         Section(strings.text("completed_date")) {
-            Button {
-                model.send(DayUiEventOnEditDateClick.shared)
-            } label: {
-                HStack {
-                    Label(strings.readDateText(loaded.formattedReadDate), systemImage: "calendar")
-                        .foregroundStyle(.primary)
-                    Spacer(minLength: 8)
-                    DisclosureChevron()
+            HStack {
+                Label(strings.readDateText(loaded.formattedReadDate), systemImage: "calendar")
+                Spacer(minLength: 8)
+                Button(strings.text("edit")) {
+                    model.send(DayUiEventOnEditDateClick.shared)
                 }
-                .contentShape(Rectangle())
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.capsule)
+                .controlSize(.small)
+                .accessibilityLabel(strings.text("edit_completed_date"))
             }
-            .buttonStyle(.plain)
-            .accessibilityHint(strings.text("edit_completed_date"))
         }
     }
 
@@ -180,11 +180,14 @@ private struct DayContent: View {
             HStack {
                 Text(strings.text("notes"))
                 Spacer()
-                Button(role: .destructive) {
+                // Neutral: only the alert's confirming button is red.
+                Button {
                     model.send(DayUiEventOnNotesClear.shared)
                 } label: {
                     Image(systemName: "trash")
                 }
+                .buttonStyle(.borderless)
+                .foregroundStyle(.secondary)
                 .accessibilityLabel(strings.text("clear_notes"))
             }
         }
@@ -202,14 +205,30 @@ private struct DayContent: View {
             }
             .accessibilityLabel(strings.text("back"))
         }
-        ToolbarItem(placement: .trailingBar) {
-            if model.state is DayUiStateLoaded {
-                Button {
-                    model.send(DayUiEventOnAskAiClick.shared)
-                } label: {
-                    Label(strings.text("ask_ai"), systemImage: "sparkles")
+        #if os(macOS)
+        if let loaded = model.state as? DayUiStateLoaded {
+            ToolbarItemGroup(placement: .trailingBar) {
+                askAiButton
+                    .labelStyle(.titleAndIcon)
+                Button(strings.text(loaded.day.isRead ? "mark_day_unread" : "mark_day_read")) {
+                    model.send(DayUiEventOnDayReadToggle.shared)
                 }
             }
+        }
+        #else
+        if model.state is DayUiStateLoaded {
+            ToolbarItem(placement: .trailingBar) {
+                askAiButton
+            }
+        }
+        #endif
+    }
+
+    private var askAiButton: some View {
+        Button {
+            model.send(DayUiEventOnAskAiClick.shared)
+        } label: {
+            Label(strings.text("ask_ai"), systemImage: "sparkles")
         }
     }
 
@@ -224,6 +243,27 @@ private struct DayContent: View {
                 }
             }
         )
+    }
+}
+
+/// Keeps the day's rows from stretching across a wide window: the canvas's column, as on the book page.
+private let dayMaxWidth: CGFloat = 640
+
+/// The day while it loads: the shape of its summary, study card, passages and notes.
+private struct DaySkeleton: View {
+    let label: String
+    /// A wide day has no study card: the study sits in the panel beside it.
+    let isWide: Bool
+
+    var body: some View {
+        SkeletonPage(label: label, maxWidth: dayMaxWidth, spacing: 20) {
+            SkeletonBlock(height: 120, cornerRadius: GroupedCard.cornerRadius)
+            if !isWide {
+                SkeletonBlock(height: 72, cornerRadius: GroupedCard.cornerRadius)
+            }
+            SkeletonBlock(height: 140, cornerRadius: GroupedCard.cornerRadius)
+            SkeletonBlock(height: 120, cornerRadius: GroupedCard.cornerRadius)
+        }
     }
 }
 

@@ -34,7 +34,17 @@ struct DayPassageRowView: View {
                         }
                     }
                     Spacer(minLength: 8)
+                    #if os(iOS)
                     DisclosureChevron()
+                    #else
+                    // A Mac row names its action instead of ending in a chevron.
+                    Text(strings.text("read"))
+                        .font(.callout)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 3)
+                        .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 6))
+                        .accessibilityHidden(true)
+                    #endif
                 }
                 .contentShape(Rectangle())
             }

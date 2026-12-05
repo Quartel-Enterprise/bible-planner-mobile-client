@@ -12,21 +12,14 @@ struct DayStudyCardSection: View {
             if let card = model.card {
                 if let generation = model.state?.generation {
                     generatingRow(generation: generation)
-                        .listRowBackground(Self.tintedBackground)
                 } else {
-                    let isLocked = DayStudyCardModeKind(card.mode) == .locked
-                    idleRow(card: card, isLocked: isLocked)
-                        .listRowBackground(isLocked ? Color(uiColor: .secondarySystemGroupedBackground) : Self.tintedBackground)
+                    idleRow(card: card, isLocked: DayStudyCardModeKind(card.mode) == .locked)
                 }
             } else {
                 skeletonRow
-                    .listRowBackground(Self.tintedBackground)
             }
         }
     }
-
-    /// The accent wash the card takes while it offers or shows a study, as the shared card's tinted container.
-    private static let tintedBackground = Color.accentColor.opacity(0.12)
 
     private func idleRow(card: DayStudyCardUiModel, isLocked: Bool) -> some View {
         let isOpening = model.state?.isOpeningStudy ?? false
@@ -35,7 +28,8 @@ struct DayStudyCardSection: View {
                 Text(strings.text("day_title"))
                     .font(.headline)
                 if let badge = strings.dayBadge(card) {
-                    StudyBadge(badge: badge)
+                    // Neutral here: the card's button is the day's one accent.
+                    StudyBadge(badge: StudyBadgeText(text: badge.text, isAccent: false))
                 } else if strings.isDayBadgeLoading(card) {
                     StudyBadgeSkeleton()
                 }
@@ -77,7 +71,9 @@ struct DayStudyCardSection: View {
         } trailing: {
             Button(strings.text("day_view"), action: model.onCardClick)
                 .fontWeight(.semibold)
-                .buttonStyle(.borderless)
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
+                .controlSize(.small)
         }
     }
 
@@ -108,8 +104,13 @@ private struct DayStudyCardRow<Content: View, Trailing: View>: View {
     @ViewBuilder let trailing: Trailing
 
     var body: some View {
-        HStack(spacing: 14) {
-            StudySymbolTile(systemImage: systemImage, size: 46, isPulsing: isPulsing)
+        HStack(spacing: 12) {
+            Image(systemName: systemImage)
+                .font(.title3)
+                .foregroundStyle(.tint)
+                .symbolEffect(.pulse, isActive: isPulsing)
+                .frame(width: 28)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 content
             }
@@ -117,6 +118,6 @@ private struct DayStudyCardRow<Content: View, Trailing: View>: View {
             .accessibilityElement(children: .combine)
             trailing
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, 4)
     }
 }

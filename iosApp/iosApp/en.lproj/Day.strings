@@ -31,3 +31,6 @@
 "delete_notes_message" = "Are you sure you want to delete the notes for this day? This action cannot be undone.";
 "delete" = "Delete";
 "delete_notes_progress" = "Deleting…";
+"edit" = "Edit";
+"read" = "Read";
+"loading" = "Loading…";
