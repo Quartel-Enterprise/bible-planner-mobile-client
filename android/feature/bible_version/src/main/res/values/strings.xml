@@ -19,4 +19,5 @@
     <string name="bible_version_updates_available">Updates available</string>
     <string name="bible_version_updates_description">New revisions for versions you downloaded. Choose which to update.</string>
     <string name="bible_version_update_count">Update (%1$d)</string>
+    <string name="bible_version_id_with_status">%1$s · %2$s</string>
 </resources>

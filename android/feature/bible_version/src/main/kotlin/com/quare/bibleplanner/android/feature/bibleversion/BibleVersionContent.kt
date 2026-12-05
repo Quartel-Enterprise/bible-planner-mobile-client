@@ -15,12 +15,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.language.toNameRes
+import com.quare.bibleplanner.android.designsystem.list.SegmentedListTitle
 import com.quare.bibleplanner.android.designsystem.list.createSegmentedListItemShape
 import com.quare.bibleplanner.android.designsystem.list.segmentedListGap
 import com.quare.bibleplanner.android.designsystem.sheet.AppModalBottomSheet
@@ -100,15 +98,7 @@ private fun BibleVersionGroupsList(
     ) {
         versionsByLanguage.forEach { (language, versions) ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    modifier = Modifier
-                        .padding(horizontal = 8.dp)
-                        .semantics { heading() },
-                    text = stringResource(language.toNameRes()),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                SegmentedListTitle(text = stringResource(language.toNameRes()))
                 Column(verticalArrangement = Arrangement.spacedBy(segmentedListGap)) {
                     versions.forEachIndexed { index, version ->
                         BibleVersionItem(

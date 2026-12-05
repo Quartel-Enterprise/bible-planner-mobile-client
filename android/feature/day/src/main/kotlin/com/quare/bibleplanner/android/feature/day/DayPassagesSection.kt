@@ -21,10 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.list.SegmentedListTitle
 import com.quare.bibleplanner.android.designsystem.list.createSegmentedListItemShape
 import com.quare.bibleplanner.android.designsystem.list.segmentedListGap
 import com.quare.bibleplanner.core.books.util.getBookName
@@ -46,7 +45,7 @@ internal fun DayPassagesSection(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(daySectionSpacing),
     ) {
-        DaySectionTitle(text = stringResource(R.string.day_passages))
+        SegmentedListTitle(text = stringResource(R.string.day_passages))
         Column(
             modifier = Modifier.testTag(DAY_PASSAGES_TAG),
             verticalArrangement = Arrangement.spacedBy(segmentedListGap),
@@ -63,22 +62,6 @@ internal fun DayPassagesSection(
             }
         }
     }
-}
-
-@Composable
-internal fun DaySectionTitle(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Text(
-        text = text,
-        modifier = modifier
-            .padding(horizontal = 8.dp)
-            .semantics { heading() },
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }
 
 @Composable

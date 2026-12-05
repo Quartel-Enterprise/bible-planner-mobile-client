@@ -1,6 +1,5 @@
 package com.quare.bibleplanner.android.feature.bibleversion
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,6 +27,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.text.megabytesText
 import com.quare.bibleplanner.core.books.domain.model.BibleModel
@@ -62,12 +62,13 @@ internal fun BibleVersionItem(
                     top = 8.dp,
                     bottom = 8.dp,
                 ),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // Why: the action buttons bring their own touch-target padding, so only the radio needs a gap.
             RadioButton(
                 selected = model.isSelected,
                 onClick = null,
+                modifier = Modifier.padding(end = 14.dp),
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -213,12 +214,15 @@ private fun BibleVersionStatusText(
     }
     Text(
         text = stringResource(
-            R.string.bible_version_status_with_size,
+            R.string.bible_version_id_with_status,
             abbreviation,
             text,
         ),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
+        // Why: the numbers of a running download change width, and a wrapping line would make the row jump.
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
     )
 }
 
