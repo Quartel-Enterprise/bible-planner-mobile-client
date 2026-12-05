@@ -35,3 +35,6 @@
 "previous" = "Previous";
 "next" = "Next";
 "loading" = "Loading…";
+"side_panel" = "Side panel";
+"side_panel_listen" = "Listen";
+"side_panel_listen_empty" = "Listen to the chapter while you follow the text.";

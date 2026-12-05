@@ -1,0 +1,16 @@
+{
+  "notes": [
+    {
+      "kind": "new",
+      "platforms": [
+        "ios",
+        "mac"
+      ],
+      "text": {
+        "en": "On wide screens, the panel beside the reader now switches between Study and Listen: listen to the chapter with the full player beside the text, and the app remembers your choice.",
+        "pt": "Em telas largas, o painel ao lado do leitor agora alterna entre Estudo e Ouvir: ouça o capítulo com o player completo ao lado do texto, e o app lembra a sua escolha.",
+        "es": "En pantallas anchas, el panel junto al lector ahora alterna entre Estudio y Escuchar: escucha el capítulo con el reproductor completo junto al texto, y la app recuerda tu elección."
+      }
+    }
+  ]
+}

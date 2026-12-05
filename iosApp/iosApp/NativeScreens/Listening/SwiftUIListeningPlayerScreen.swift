@@ -15,9 +15,13 @@ final class ListeningPlayerScreenModel {
     @ObservationIgnored private var holder: ViewModelHolder<ChapterListeningPlayerViewModel>?
     @ObservationIgnored private var watches: [any Watch] = []
 
-    init() {
+    /// `isEmbedded` is the player in the pane beside the reader, whose ViewModel never navigates; the sheet's closes
+    /// its route when listening stops.
+    init(isEmbedded: Bool = false) {
         // Koin only fails here on a wiring bug; the sheet then stays on its loading state instead of crashing.
-        guard let holder = try? NativeViewModels.shared.createListeningPlayer() else { return }
+        let viewModels = NativeViewModels.shared
+        guard let holder = try? (isEmbedded ? viewModels.createEmbeddedListeningPlayer() : viewModels.createListeningPlayer())
+        else { return }
         self.holder = holder
         // The player's ViewModel has no UiAction: it closes itself through the shared back stack.
         watches = [

@@ -23,6 +23,11 @@ final class ReadScreenModel {
     @ObservationIgnored private var reportedBottomBarHeight: CGFloat?
     @ObservationIgnored private var reportedVisibleChapter: ReadChapterKey?
 
+    /// The chapter at the top of the text, as last reported.
+    var visibleChapter: ReadChapterKey? {
+        reportedVisibleChapter
+    }
+
     init(route: ReadNavRoute, host: NativeReadHost) {
         self.host = host
         // Koin only fails here on a wiring bug; the screen then stays on its loading state instead of crashing.
