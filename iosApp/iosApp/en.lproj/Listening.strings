@@ -51,7 +51,6 @@
 "auto_next_day" = "In today’s reading, the chapters of the day play in sequence";
 "auto_next_on" = "When it ends, moves on to %@";
 "auto_next_off" = "Stops at the end of this chapter";
-"day_title" = "Today’s Reading";
 "locked_sheet" = "Unlock %@ to keep listening";
 "verse_of" = "Verse %1$ld of %2$ld";
 "time_remaining" = "%1$@ · %2$@ left";

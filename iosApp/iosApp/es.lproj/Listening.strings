@@ -51,7 +51,6 @@
 "auto_next_day" = "En la lectura de hoy, los capítulos del día suenan en secuencia";
 "auto_next_on" = "Al terminar, sigue con %@";
 "auto_next_off" = "Se detiene al final de este capítulo";
-"day_title" = "Lectura de Hoy";
 "locked_sheet" = "Desbloquea %@ para seguir escuchando";
 "verse_of" = "Versículo %1$ld de %2$ld";
 "time_remaining" = "%1$@ · quedan %2$@";

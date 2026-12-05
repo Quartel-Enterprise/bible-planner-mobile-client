@@ -1,0 +1,16 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "ios",
+        "mac"
+      ],
+      "text": {
+        "en": "The listening player is simpler: in today's reading, a line under the chapter's title says where you are (\"Today's reading · 1 of 2 chapters\"), and the version and verse count moved to the bottom.",
+        "pt": "O player de escuta ficou mais simples: na leitura de hoje, uma linha sob o título do capítulo diz onde você está (\"Leitura de hoje · 1 de 2 capítulos\"), e a versão e o número de versículos foram para o rodapé.",
+        "es": "El reproductor es más sencillo: en la lectura de hoy, una línea bajo el título del capítulo dice dónde estás (\"Lectura de hoy · 1 de 2 capítulos\"), y la versión y el número de versículos pasaron al pie."
+      }
+    }
+  ]
+}

@@ -47,6 +47,7 @@ struct ListeningPlayerView: View {
                 player: player,
                 strings: strings,
                 displayPostScriptName: displayPostScriptName,
+                showsTitle: true,
                 onEvent: model.send
             )
         } else if model.state != nil {
@@ -77,6 +78,27 @@ struct ListeningPlayerView: View {
                         onEvent: model.send
                     )
                     .navigationTitle(strings.chapterTitle(player.chapter))
+                    .toolbar {
+                        // Always the bar's own item, so the title shows the same with and without the caption: the
+                        // Mac's sheet bridges only toolbar items, not the navigation title. In the reading of today
+                        // the caption under the title says where the chapter stands in it.
+                        ToolbarItem(placement: .principal) {
+                            VStack(spacing: 0) {
+                                Text(strings.chapterTitle(player.chapter))
+                                    .font(.headline)
+                                    .lineLimit(1)
+                                if let caption = strings.dayCaption(player) {
+                                    Text(caption)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.8)
+                                }
+                            }
+                            .accessibilityElement(children: .combine)
+                            .accessibilityAddTraits(.isHeader)
+                        }
+                    }
                 } else {
                     ProgressView()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -99,6 +121,8 @@ private struct ListeningPlayerList: View {
     let player: ListeningPlayerUiModel
     let strings: ListeningText
     let displayPostScriptName: String?
+    /// In the pane beside the reader, which has no bar to name the chapter: the list opens with it.
+    var showsTitle = false
     let onEvent: (any ChapterListeningPlayerUiEvent) -> Void
 
     @ScaledMetric(relativeTo: .title3) private var verseSize: CGFloat = 20
@@ -110,11 +134,8 @@ private struct ListeningPlayerList: View {
         let status = ListeningStatusKind(player.status)
         List {
             Section {
-                if let day = player.dayProgress {
-                    LabeledContent(strings.text("day_title")) {
-                        Text(strings.format("day_progress", Int(day.currentIndex) + 1, day.chapters.count))
-                            .foregroundStyle(.tint)
-                    }
+                if showsTitle {
+                    titleRow
                 }
                 if status == .nextLocked {
                     lockedCard
@@ -123,16 +144,6 @@ private struct ListeningPlayerList: View {
                     unavailableCard(copy)
                 }
                 currentVerse
-            } header: {
-                Text(
-                    strings.format(
-                        "sheet_subtitle",
-                        player.versionAbbreviation,
-                        Int(player.verseCount),
-                        player.totalClockText
-                    )
-                )
-                .textCase(nil)
             }
             Section {
                 position
@@ -144,6 +155,20 @@ private struct ListeningPlayerList: View {
     }
 
     // MARK: Now reading
+
+    private var titleRow: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(strings.chapterTitle(player.chapter))
+                .font(.title3.bold())
+            if let caption = strings.dayCaption(player) {
+                Text(caption)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
 
     private var lockedCard: some View {
         HStack(spacing: 12) {
@@ -184,8 +209,11 @@ private struct ListeningPlayerList: View {
 
     private var currentVerse: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(strings.verseReference(player.chapter, verseNumber: player.verseNumber))
-                .font(.headline)
+            // Before a verse plays the reference is the chapter's, which the pane's title row says already.
+            if !showsTitle || player.verseNumber != nil {
+                Text(strings.verseReference(player.chapter, verseNumber: player.verseNumber))
+                    .font(.headline)
+            }
             if let verseText = player.verseText {
                 Text(spokenVerse(verseText))
                     .font(verseFont)
@@ -351,10 +379,27 @@ private struct ListeningPlayerList: View {
             Toggle(strings.text("word_highlight"), isOn: wordHighlightBinding)
                 .tint(.accentColor)
         } footer: {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(strings.text(state.isWordHighlightEnabled ? "word_highlight_on" : "word_highlight_off"))
+            Text(strings.text(state.isWordHighlightEnabled ? "word_highlight_on" : "word_highlight_off"))
+        }
+        // What the chapter is narrated from, under everything one acts on, in a footer of its own so it doesn't read
+        // as part of a setting. A chapter that hasn't loaded has no verse count or length to say yet.
+        Section {
+        } footer: {
+            VStack(spacing: 4) {
+                if player.verseCount > 0 {
+                    Text(
+                        strings.format(
+                            "sheet_subtitle",
+                            player.versionAbbreviation,
+                            Int(player.verseCount),
+                            player.totalClockText
+                        )
+                    )
+                }
                 Label(strings.text("ai_voice"), systemImage: "waveform")
             }
+            .frame(maxWidth: .infinity)
+            .multilineTextAlignment(.center)
         }
     }
 
