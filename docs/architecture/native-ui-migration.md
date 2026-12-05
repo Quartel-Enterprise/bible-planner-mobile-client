@@ -532,9 +532,9 @@ again. A framed screen says where it is with a breadcrumb instead of a back butt
 entries under it on the back stack (`useScreenParents`), each a way back to it; a phone keeps the last two names, and a
 screen opened from one that has no name there gets a back button before them. A screen leaves its own back event with
 its name, and going back one screen, from the breadcrumb or from a tab, sends it (`goBackTo`), so the ViewModel hears it
-as it did from the back button. A screen whose ViewModel must hear every way out (the paywall, whose dismissal is
-tracked) asks for its back on any leave: going further back sends it too, and the app pops the rest once the ViewModel's
-own pop lands. The navigation names the tab on the desktop and on the phone, so only the tablet, whose
+as it did from the back button. A screen whose ViewModel must hear every way out the app draws (the paywall, whose
+dismissal is tracked) asks for its back on any leave: going further back sends it too, and the app pops the rest once
+the ViewModel's own pop lands. The navigation names the tab on the desktop and on the phone, so only the tablet, whose
 rail draws the icons alone, shows the tab's title over it; the others keep the heading for screen readers.
 The Plans tab
 (`src/features/reading-plan`, over `ReadingPlanPresenter`) and the Books tab (`src/features/books`, over

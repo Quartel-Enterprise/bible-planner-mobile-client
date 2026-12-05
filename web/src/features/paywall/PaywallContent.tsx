@@ -226,9 +226,10 @@ export function PaywallContent({
   const once = useOnce()
   const title = `${strings.titleBecome} ${strings.titlePro}`
   /*
-   * Why: every way out inside the app sends the paywall's own back, which its ViewModel tracks as the dismissal of the
-   * purchase funnel: a crumb or a tab that goes further back than one screen too, hence the flag. Before the presenter
-   * exists there is no ViewModel to hear it, so the paywall leaves no back and the app pops the stack itself.
+   * Why: every way out the app draws (not the browser's Back button, which pops the stack itself, as before) sends the
+   * paywall's own back, which its ViewModel tracks as the dismissal of the purchase funnel: a crumb or a tab that goes
+   * further back than one screen too, hence the flag. Before the presenter exists there is no ViewModel to hear it, so
+   * the paywall leaves no back and the app pops the stack itself.
    */
   const leave = events
     ? () => {

@@ -85,8 +85,8 @@ export const ScreenIdContext = createContext<string | null>(null)
 /**
  * Names this screen for the breadcrumbs of the screens pushed over it; null while it has no name yet. onBack is the
  * screen's own back event, sent when the app goes back from it to the entry right under it. With isBackSentOnAnyLeave
- * it is sent when the app goes further back too, for a screen whose ViewModel must hear every way out (the paywall,
- * whose dismissal is a step of the purchase funnel).
+ * it is sent when the app goes further back too, for a screen whose ViewModel must hear every way out the app draws
+ * (the paywall, whose dismissal is a step of the purchase funnel).
  */
 export function useScreenLabel(label: string | null, onBack?: () => void, isBackSentOnAnyLeave = false) {
   const labels = use(ScreenLabelsContext)
