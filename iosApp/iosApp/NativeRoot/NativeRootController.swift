@@ -310,14 +310,17 @@ final class NativeRootController: PlatformViewController {
     /// only where it is drawn changes. A sheet already presented stays one when the window widens, since a sheet
     /// can't join a page while it slides away; one beside the profile becomes a sheet when the window narrows.
     private func screenBesideProfile(in state: NativeRootState) -> (record: RootEntryRecord, width: CGFloat)? {
-        guard shownTab == .profile, state.pages.count == 1, state.pages[0].main.isMain,
+        guard state.pages.count == 1, state.pages[0].main.isMain,
               let width = BooksSidePane.paneWidth(windowSize: view.bounds.size, sidebarWidth: sidebarWidth)
         else { return nil }
         let shown = state.overlays.filter { $0.isShown }
         // The first one shown: an alert or a sheet it opens later is presented over the window, as over any screen.
         guard let overlay = shown.first, let record = records[ObjectIdentifier(overlay.entry)],
               let sheet = record.screen as? SwiftUISheetScreen, sheet.profilePaneKind != nil,
-              !record.isSheetPresented
+              !record.isSheetPresented,
+              // Only the Profile tab opens one beside it. One already there stays until the pop a change of tab asked
+              // for arrives, or it would slide over the next tab as a sheet for that moment.
+              shownTab == .profile || record === profilePane?.record
         else { return nil }
         return (record, width)
     }
@@ -325,8 +328,11 @@ final class NativeRootController: PlatformViewController {
     /// The profile marks the row whose screen is beside it and closes that screen before it opens another.
     private func tellProfileAboutPane(_ pane: (record: RootEntryRecord, width: CGFloat)?) {
         profilePane = pane
-        let sheet = pane?.record.screen as? SwiftUISheetScreen
-        ProfileSidePane.shared.openKind = sheet?.profilePaneKind
+        let openKind = (pane?.record.screen as? SwiftUISheetScreen)?.profilePaneKind
+        // Only on a change: every render passes here, and each write redraws the observing profile.
+        if ProfileSidePane.shared.openKind != openKind {
+            ProfileSidePane.shared.openKind = openKind
+        }
         ProfileSidePane.shared.closeOpenPane = pane.map { pane in { [weak self] in self?.closeProfilePane(pane.record) } }
     }
 
@@ -656,9 +662,12 @@ final class NativeRootController: PlatformViewController {
     /// The Back command: the shared stack pops its top page, as a back swipe does on iOS. Not while a sheet or dialog
     /// route is on top, which closes through its own controls or Escape (and may refuse to, as delete account does).
     private func goBack() {
-        // The screen beside the profile is a sheet route, and still what Back closes.
+        // The screen beside the profile is a sheet route, and still what Back closes, unless a sheet or dialog is shown
+        // over it: that one closes through its own controls, and the pane's ViewModel would leave under it (or pop it).
         if let profilePane {
-            closeProfilePane(profilePane.record)
+            if lastState?.overlays.last(where: { $0.isShown })?.entry === profilePane.record.entry {
+                closeProfilePane(profilePane.record)
+            }
             return
         }
         guard lastState?.overlays.contains(where: { $0.isShown }) != true else { return }

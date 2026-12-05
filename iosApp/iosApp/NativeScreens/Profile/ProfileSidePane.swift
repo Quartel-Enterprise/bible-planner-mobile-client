@@ -27,6 +27,8 @@ final class ProfileSidePane {
         if openKind == kind { return false }
         closeOpenPane?()
         closeOpenPane = nil
+        // Already the open screen for a second tap that comes before the root draws it.
+        openKind = kind
         return true
     }
 
