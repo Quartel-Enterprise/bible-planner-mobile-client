@@ -35,7 +35,6 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.quare.bibleplanner.android.designsystem.highlight.toBackgroundColor
 import com.quare.bibleplanner.android.designsystem.theme.displaySerifFontFamily
 import com.quare.bibleplanner.core.books.util.verseReferenceLabel
@@ -96,9 +95,7 @@ internal fun AnnotationItemRow(
             if (item.text.isNotBlank()) {
                 Text(
                     text = item.text,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontSize = 15.sp,
-                    lineHeight = 22.sp,
+                    style = MaterialTheme.typography.bodyLarge,
                     fontFamily = displaySerifFontFamily,
                     maxLines = if (isWide) Int.MAX_VALUE else TEXT_MAX_LINES,
                     overflow = TextOverflow.Ellipsis,
