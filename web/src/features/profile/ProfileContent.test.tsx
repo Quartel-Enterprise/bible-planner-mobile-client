@@ -69,6 +69,25 @@ describe('ProfileContent', () => {
       expect(events.handleItemClick).toHaveBeenCalledWith('DELETE_ACCOUNT')
     })
 
+    it('keeps them neutral, leaving red for the buttons that confirm in their dialogs', () => {
+      renderContent(aProfile({ account: aSignedInAccount() }))
+
+      for (const name of ['Sign out', 'Delete account']) {
+        const button = screen.getByRole('button', { name })
+        expect(button.outerHTML).not.toMatch(/(text|bg)-destructive/)
+      }
+    })
+
+    it('offers editing the profile by name on the account card, and the annotations as a row', () => {
+      const events = renderContent(aProfile({ account: aSignedInAccount() }))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Edit profile' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Annotations' }))
+
+      expect(events.handleEditProfileClick).toHaveBeenCalledOnce()
+      expect(events.handleItemClick).toHaveBeenCalledWith('ANNOTATIONS')
+    })
+
     it('leaves them out when logged out', () => {
       renderContent(aProfile({ account: anAccount() }))
 
