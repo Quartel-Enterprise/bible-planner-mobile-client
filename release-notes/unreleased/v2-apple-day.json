@@ -1,0 +1,27 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "ios",
+        "mac"
+      ],
+      "text": {
+        "en": "The reading day has a new look: the day's study is the one highlighted action, the completed date has its own Edit button, and the screen shows the shape of its content while it loads.",
+        "pt": "O dia de leitura está de cara nova: o estudo do dia é a única ação em destaque, a data de conclusão ganhou um botão Editar e a tela mostra o formato do conteúdo enquanto carrega.",
+        "es": "El día de lectura tiene un nuevo aspecto: el estudio del día es la única acción destacada, la fecha de finalización tiene su propio botón Editar y la pantalla muestra la forma de su contenido mientras carga."
+      }
+    },
+    {
+      "kind": "improved",
+      "platforms": [
+        "mac"
+      ],
+      "text": {
+        "en": "On the reading day, Mark as Read and Ask the AI are now in the window's toolbar, and each passage has an Open button.",
+        "pt": "No dia de leitura, Marcar como lido agora fica na barra de ferramentas da janela, ao lado de Pergunte à IA, e cada passagem tem um botão Ler.",
+        "es": "En el día de lectura, Marcar como leído ahora está en la barra de herramientas de la ventana, junto a Pregúntale a la IA, y cada pasaje tiene un botón Leer."
+      }
+    }
+  ]
+}
