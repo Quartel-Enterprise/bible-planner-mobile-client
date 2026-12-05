@@ -13,18 +13,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import com.quare.bibleplanner.android.designsystem.fold.LocalWindowFold
-import com.quare.bibleplanner.android.designsystem.fold.WindowFoldOrientation
+import com.quare.bibleplanner.android.designsystem.fold.rememberFoldPaneSplit
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationsContentUiModel
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationsUiEvent
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationsUiState
@@ -209,28 +205,17 @@ private class AnnotationsFoldSplit(
 
 /*
  * Why: on a foldable open like a book the filters take the half before the hinge and the list the half after it,
- * so nothing to read or tap lies across it. The fold is in left-to-right window pixels.
+ * so nothing to read or tap lies across it.
  */
 @Composable
 private fun rememberAnnotationsFoldSplit(
     windowWidthPx: Int,
     startInset: Dp,
 ): AnnotationsFoldSplit? {
-    val fold = LocalWindowFold.current?.takeIf { it.orientation == WindowFoldOrientation.VERTICAL } ?: return null
-    val density = LocalDensity.current
-    val layoutDirection = LocalLayoutDirection.current
-    return remember(fold, windowWidthPx, startInset, density, layoutDirection) {
-        val foldStartPx = if (layoutDirection == LayoutDirection.Ltr) {
-            fold.bounds.left
-        } else {
-            windowWidthPx - fold.bounds.right
-        }
-        with(density) {
-            AnnotationsFoldSplit(
-                filterPanelWidth = (foldStartPx.toDp() - startInset - wideHorizontalPadding - wideColumnGap / 2)
-                    .coerceAtLeast(filterPanelWidth),
-                gap = fold.bounds.width.toDp() + wideColumnGap,
-            )
-        }
-    }
+    val split = rememberFoldPaneSplit(windowWidthPx = windowWidthPx) ?: return null
+    return AnnotationsFoldSplit(
+        filterPanelWidth = (split.startPaneWidth - startInset - wideHorizontalPadding - wideColumnGap / 2)
+            .coerceAtLeast(filterPanelWidth),
+        gap = split.foldWidth + wideColumnGap,
+    )
 }
