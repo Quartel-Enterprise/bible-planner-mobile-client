@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "The Books tab has a new look: books come grouped in tidy blocks, finished books and favorites use the app's blue, and the active sort and filter buttons are easier to spot.",
+        "pt": "A aba Livros está de cara nova: os livros vêm agrupados em blocos organizados, livros concluídos e favoritos usam o azul do app, e os botões de ordenar e filtrar ativos ficaram mais fáceis de notar.",
+        "es": "La pestaña Libros tiene un nuevo aspecto: los libros vienen agrupados en bloques ordenados, los libros terminados y los favoritos usan el azul de la app, y los botones de ordenar y filtrar activos son más fáciles de notar."
+      }
+    }
+  ]
+}

@@ -79,7 +79,7 @@ private fun TestamentFilterChip(
             modifier = Modifier.semantics { role = Role.DropdownList },
             onClick = { onEvent(BooksUiEvent.OnToggleTestamentMenu) },
             shape = RoundedCornerShape(8.dp),
-            color = MaterialTheme.colorScheme.surface,
+            color = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurface,
             border = BorderStroke(
                 width = 1.dp,
@@ -139,7 +139,7 @@ private fun LayoutFormatToggle(
     Row(
         modifier = Modifier
             .background(
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                color = MaterialTheme.colorScheme.surfaceContainer,
                 shape = CircleShape,
             ).padding(2.dp)
             .selectableGroup(),
@@ -165,7 +165,7 @@ private fun LayoutFormatOption(
         modifier = Modifier
             .size(layoutOptionSize)
             .clip(CircleShape)
-            .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+            .background(if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
             .selectable(
                 selected = isSelected,
                 role = Role.RadioButton,
@@ -177,7 +177,7 @@ private fun LayoutFormatOption(
             imageVector = format.toIcon(),
             contentDescription = stringResource(format.toLabelRes()),
             tint = if (isSelected) {
-                MaterialTheme.colorScheme.onPrimaryContainer
+                MaterialTheme.colorScheme.onSecondaryContainer
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
             },

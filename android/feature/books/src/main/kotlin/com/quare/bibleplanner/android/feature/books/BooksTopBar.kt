@@ -34,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
@@ -79,7 +80,7 @@ internal fun BooksTopBar(
                     .background(MaterialTheme.colorScheme.background)
                     .padding(
                         top = statusBarTop.coerceAtLeast(topBarMinTopPadding),
-                        bottom = 12.dp,
+                        bottom = 8.dp,
                     ).padding(horizontal = 16.dp),
             ) {
                 Row(
@@ -187,6 +188,9 @@ private fun BooksSearchField(
         onExpandedChange = {},
         modifier = modifier,
         shape = CircleShape,
+        colors = SearchBarDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
     ) {}
 }
 
@@ -204,21 +208,21 @@ private fun BooksActionButton(
             .size(actionButtonSize)
             .semantics { selected = isSelected },
         shape = CircleShape,
-        color = if (isSelected) {
-            colorScheme.primary.copy(alpha = 0.3f)
+        color = if (isSelected) colorScheme.secondaryContainer else Color.Transparent,
+        border = if (isSelected) {
+            null
         } else {
-            colorScheme.surfaceVariant.copy(alpha = 0.3f)
+            BorderStroke(
+                width = 1.dp,
+                color = colorScheme.outlineVariant,
+            )
         },
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (isSelected) colorScheme.primary else colorScheme.outlineVariant.copy(alpha = 0.5f),
-        ),
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
-                tint = if (isSelected) colorScheme.primary else colorScheme.onSurfaceVariant,
+                tint = if (isSelected) colorScheme.onSecondaryContainer else colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(actionIconSize),
             )
         }

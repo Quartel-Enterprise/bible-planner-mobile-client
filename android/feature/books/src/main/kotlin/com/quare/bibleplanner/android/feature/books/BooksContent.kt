@@ -16,7 +16,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
@@ -27,6 +27,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.list.createSegmentedListItemShape
+import com.quare.bibleplanner.android.designsystem.list.segmentedListGap
 import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
 import com.quare.bibleplanner.feature.books.presentation.model.BookLayoutFormat
 import com.quare.bibleplanner.feature.books.presentation.model.BookPresentationModel
@@ -38,6 +40,9 @@ private val threeColumnsMinWidth = 600.dp
 private val contentMaxWidth = 800.dp
 private val listSidePadding = 16.dp
 private val listBottomPadding = 16.dp
+private val listTopPadding = 4.dp
+private val gridSpacing = 8.dp
+private val groupTopSpacing = 12.dp
 private const val BOOKS_CONTENT_TAG = "books_content"
 
 @Composable
@@ -114,11 +119,14 @@ private fun BooksGrid(
              */
             contentPadding = PaddingValues(
                 start = listSidePadding + centeringPadding,
+                top = listTopPadding,
                 end = listSidePadding + centeringPadding,
                 bottom = listBottomPadding + bottomPadding,
             ),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(gridSpacing),
+            verticalArrangement = Arrangement.spacedBy(
+                if (state.layoutFormat == BookLayoutFormat.Grid) gridSpacing else segmentedListGap,
+            ),
         ) {
             booksGridItems(
                 state = state,
@@ -163,6 +171,10 @@ private fun LazyGridScope.booksGridItems(
             span = { GridItemSpan(totalColumns) },
         ) {
             BookGroupHeader(
+                modifier = Modifier.padding(
+                    top = groupTopSpacing + state.layoutFormat.toTitleSpacing(),
+                    bottom = state.layoutFormat.toTitleSpacing(),
+                ),
                 group = presentationGroup.group,
                 transitionScopes = transitionScopes,
             )
@@ -185,15 +197,19 @@ private fun LazyGridScope.bookItems(
     onEvent: (BooksUiEvent) -> Unit,
 ) {
     val isGrid = state.layoutFormat == BookLayoutFormat.Grid
-    items(
+    itemsIndexed(
         items = books,
-        key = { book -> "book-${book.id.name}" },
-        span = { GridItemSpan(if (isGrid) 1 else totalColumns) },
-    ) { book ->
+        key = { _, book -> "book-${book.id.name}" },
+        span = { _, _ -> GridItemSpan(if (isGrid) 1 else totalColumns) },
+    ) { index, book ->
         when (state.layoutFormat) {
             BookLayoutFormat.List -> BookListItem(
                 book = book,
                 searchQuery = state.searchQuery,
+                shape = createSegmentedListItemShape(
+                    index = index,
+                    count = books.size,
+                ),
                 transitionScopes = transitionScopes,
                 onEvent = onEvent,
             )
@@ -206,4 +222,11 @@ private fun LazyGridScope.bookItems(
             )
         }
     }
+}
+
+// Why: the gaps around a title are the same in the list, whose rows sit a hair apart, and in the grid.
+private fun BookLayoutFormat.toTitleSpacing(): Dp = if (this == BookLayoutFormat.Grid) {
+    0.dp
+} else {
+    gridSpacing - segmentedListGap
 }
