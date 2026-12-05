@@ -1037,11 +1037,10 @@ export const messages: Record<Locale, Messages> = {
       restorePurchase: 'Restore your purchase.',
       autoRenewal: (price, perPeriod) => `Renews automatically at ${price} ${perPeriod} until you cancel.`,
       paymentInfo: (storeName) => `Secure payment via ${storeName}. Cancel anytime.`,
-      termsOfUse: 'Terms of Use',
+      termsOfService: 'Terms of Service',
       privacyPolicy: 'Privacy Policy',
       finishInBrowser: 'Finish the payment in the tab that opened in your browser. Pro unlocks here on its own.',
-      loadError: 'Unable to load subscription options. Please try again later.',
-      loadErrorRetriable: 'Unable to load subscription options.',
+      loadError: 'Unable to load subscription options.',
       errors: {
         purchase_cancelled: () => 'Purchase was cancelled.',
         network: () => 'Network error. Please try again.',
@@ -2166,11 +2165,10 @@ export const messages: Record<Locale, Messages> = {
       restorePurchase: 'Restaure sua compra.',
       autoRenewal: (price, perPeriod) => `Renova automaticamente por ${price} ${perPeriod} até você cancelar.`,
       paymentInfo: (storeName) => `Pagamento seguro via ${storeName}. Cancele a qualquer momento.`,
-      termsOfUse: 'Termos de Uso',
+      termsOfService: 'Termos de Serviço',
       privacyPolicy: 'Política de Privacidade',
       finishInBrowser: 'Conclua o pagamento na aba que abriu no navegador. O Pro é liberado aqui sozinho.',
-      loadError: 'Não foi possível carregar as opções de assinatura. Por favor, tente novamente mais tarde.',
-      loadErrorRetriable: 'Não foi possível carregar as opções de assinatura.',
+      loadError: 'Não foi possível carregar as opções de assinatura.',
       errors: {
         purchase_cancelled: () => 'A compra foi cancelada.',
         network: () => 'Erro de rede. Por favor, tente novamente.',
@@ -3304,11 +3302,10 @@ export const messages: Record<Locale, Messages> = {
       restorePurchase: 'Restaura tu compra.',
       autoRenewal: (price, perPeriod) => `Se renueva automáticamente por ${price} ${perPeriod} hasta que canceles.`,
       paymentInfo: (storeName) => `Pago seguro a través de ${storeName}. Cancela en cualquier momento.`,
-      termsOfUse: 'Términos de Uso',
+      termsOfService: 'Términos de Servicio',
       privacyPolicy: 'Política de Privacidad',
       finishInBrowser: 'Completa el pago en la pestaña que se abrió en el navegador. Pro se activa aquí automáticamente.',
-      loadError: 'No se pudieron cargar las opciones de suscripción. Por favor, inténtalo de nuevo más tarde.',
-      loadErrorRetriable: 'No se pudieron cargar las opciones de suscripción.',
+      loadError: 'No se pudieron cargar las opciones de suscripción.',
       errors: {
         purchase_cancelled: () => 'La compra fue cancelada.',
         network: () => 'Error de red. Por favor, inténtalo de nuevo.',
@@ -4322,13 +4319,12 @@ export interface PaywallMessages {
   /** That the plan renews at its price each period ("R$ 49,90", "per year") until it is cancelled. */
   autoRenewal: (price: string, perPeriod: string) => string
   paymentInfo: (storeName: string) => string
-  termsOfUse: string
+  termsOfService: string
   privacyPolicy: string
   /** Shown while the browser's checkout is awaited. */
   finishInBrowser: string
+  /** Why the plans didn't load, over the retry. */
   loadError: string
-  /** The load error where a retry follows it, without "try again later". */
-  loadErrorRetriable: string
   /** Each takes the store's name, which only the restore message names. */
   errors: Record<PaywallErrorKey, (storeName: string) => string>
   ok: string

@@ -17,14 +17,22 @@ export function PaywallScreen({ route }: { route: JsPaywallRoute }) {
   const retry = useCallback(() => {
     setAttempt((count) => count + 1)
   }, [])
-  return <PaywallAttempt key={attempt} route={route} onRetry={retry} />
+  return <PaywallAttempt key={attempt} route={route} onRetry={retry} isRetried={attempt > 0} />
 }
 
 /*
  * The paywall over the shared PaywallViewModel, through its presenter, with a snackbar for a failed purchase or
  * restore. On the web a purchase opens the billing provider's checkout in a new tab, as in the Compose web app.
  */
-function PaywallAttempt({ route, onRetry }: { route: JsPaywallRoute; onRetry: () => void }) {
+function PaywallAttempt({
+  route,
+  onRetry,
+  isRetried,
+}: {
+  route: JsPaywallRoute
+  onRetry: () => void
+  isRetried: boolean
+}) {
   const { paywall: strings } = useMessages()
   const presenter = usePresenter(() => new PaywallPresenter(route))
   const state = useWatch(presenter, (p, onChange: (state: JsPaywallState) => void) => p.observeState(onChange))
@@ -42,7 +50,7 @@ function PaywallAttempt({ route, onRetry }: { route: JsPaywallRoute; onRetry: ()
     },
   )
   return (
-    <PaywallContent state={state ?? null} events={presenter} links={presenter} onRetry={onRetry}>
+    <PaywallContent state={state ?? null} events={presenter} links={presenter} onRetry={onRetry} isRetried={isRetried}>
       <Snackbar message={message} dismissLabel={strings.ok} onDismiss={dismissMessage} />
     </PaywallContent>
   )

@@ -9,7 +9,8 @@ Captures every paywall impression together with the surface that drove the user 
 The paywall screen is shown, regardless of which flow navigated to it — once per `PaywallViewModel` instance.
 
 On the web, "Try again" on the plans that failed to load draws the paywall with a new `PaywallViewModel`, since the
-ViewModel loads the plans once and has no retry event yet, so each retry counts as another impression there.
+ViewModel loads the plans once and has no retry event yet. The web binds `SilentAnalyticsService`, so nothing is sent
+there today; once the web sends analytics, each retry would count as another impression.
 
 ## Trigger source
 

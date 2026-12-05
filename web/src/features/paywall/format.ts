@@ -21,20 +21,23 @@ export function featureText(
   return keyedLookup(strings.features, feature.key, null)
 }
 
-/** The selected plan's price for the subscribe button ("$4.99/month"), null while none is selected. */
-export function selectedPlanPrice(plans: readonly PaywallPlan[], strings: PaywallMessages): string | null {
-  const plan = plans.find((candidate) => candidate.isSelected)
-  if (!plan) return null
-  const unit = planStrings(plan.type, strings).unit
-  return unit ? `${plan.priceDescription}/${unit}` : plan.priceDescription
+/** What the purchase's texts say about the selected plan. */
+export interface SelectedPlanText {
+  /** Its price for the subscribe button ("$4.99/month"). */
+  readonly price: string
+  /** That it renews at its price each period until cancelled; null for a plan type with no period to word it. */
+  readonly renewal: string | null
 }
 
-/** That the selected plan renews at its price each period until cancelled, null while none is selected. */
-export function selectedPlanRenewal(plans: readonly PaywallPlan[], strings: PaywallMessages): string | null {
+/** The selected plan's price and renewal texts, null while none is selected. */
+export function selectedPlanText(plans: readonly PaywallPlan[], strings: PaywallMessages): SelectedPlanText | null {
   const plan = plans.find((candidate) => candidate.isSelected)
   if (!plan) return null
-  const perPeriod = planStrings(plan.type, strings).perPeriod
-  return perPeriod ? strings.autoRenewal(plan.priceDescription, perPeriod) : null
+  const { unit, perPeriod } = planStrings(plan.type, strings)
+  return {
+    price: unit ? `${plan.priceDescription}/${unit}` : plan.priceDescription,
+    renewal: perPeriod ? strings.autoRenewal(plan.priceDescription, perPeriod) : null,
+  }
 }
 
 /** A failed purchase's or restore's text; an error Kotlin adds later reads as the unknown one. */

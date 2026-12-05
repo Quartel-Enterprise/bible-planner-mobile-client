@@ -701,7 +701,7 @@ title, a card with the plans as a radio group and the subscribe button with the 
 that order in one column on a phone and a tablet, and with the card beside the title and the list on the desktop, with a
 snackbar for a failed purchase or restore. The subscribe button is its only filled control (the selected plan is a
 primary border on a faint tint, the savings a neutral pill), and skeletons stand for the plans while they load. Under
-the button the paywall says that the selected plan renews at its price until cancelled and links the terms of use and
+the button the paywall says that the selected plan renews at its price until cancelled and links the terms of service and
 the privacy policy (`PaywallPresenter` hands over `LegalUrl`'s addresses). While the checkout the subscribe button
 opened is awaited, a notice says to finish the payment in the browser's tab; a restore shows none. When the plans don't
 load, the error offers a retry: the shared ViewModel loads them once and has no event for it, so `PaywallScreen` draws

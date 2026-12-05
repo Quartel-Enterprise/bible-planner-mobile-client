@@ -13,7 +13,7 @@ import { useMessages } from '@/i18n/I18nProvider'
 import { useOnce } from '@/lib/useOnce'
 import { cn } from '@/lib/utils'
 import { useScreenLabel } from '@/navigation/screenPath'
-import { featureText, planStrings, selectedPlanPrice, selectedPlanRenewal } from './format'
+import { featureText, planStrings, selectedPlanText } from './format'
 import type { PaywallEvents, PaywallLinks, PaywallPlan, PaywallState } from './model'
 
 /*
@@ -148,8 +148,9 @@ function ActionSection({
   links: PaywallLinks | null
 }) {
   const { paywall: strings } = useMessages()
-  const price = selectedPlanPrice(state.plans, strings)
-  const renewal = selectedPlanRenewal(state.plans, strings)
+  const selected = selectedPlanText(state.plans, strings)
+  const price = selected?.price
+  const renewal = selected?.renewal
   const [isCheckoutStarted, setIsCheckoutStarted] = useState(false)
   /*
    * Why: the ViewModel takes the first of two quick clicks and drops the second, and turns the buttons off only a
@@ -191,11 +192,12 @@ function ActionSection({
           </>
         )}
       </Button>
-      {state.isPurchasing && isCheckoutStarted && (
-        <p role="status" className="w-full rounded-lg bg-muted px-3 py-2.5 text-xs leading-4">
-          {strings.finishInBrowser}
-        </p>
-      )}
+      {/* Why: the live region is there before its text, which screen readers need to announce the notice. */}
+      <div role="status" className="w-full empty:hidden">
+        {state.isPurchasing && isCheckoutStarted && (
+          <p className="rounded-lg bg-muted px-3 py-2.5 text-xs leading-4">{strings.finishInBrowser}</p>
+        )}
+      </div>
       <p className="text-center text-sm text-muted-foreground">
         {strings.alreadySubscribed}{' '}
         <button
@@ -219,7 +221,7 @@ function ActionSection({
       </p>
       {links && (
         <p className="text-xs leading-4 text-muted-foreground">
-          <LegalLink href={links.termsOfServiceUrl}>{strings.termsOfUse}</LegalLink>
+          <LegalLink href={links.termsOfServiceUrl}>{strings.termsOfService}</LegalLink>
           {' · '}
           <LegalLink href={links.privacyPolicyUrl}>{strings.privacyPolicy}</LegalLink>
         </p>
@@ -234,20 +236,30 @@ function PurchaseCard({
   events,
   links,
   onRetry,
+  isRetried,
 }: {
   state: PaywallState
   events: PaywallEvents | null
   links: PaywallLinks | null
-  onRetry?: () => void
+  onRetry: () => void
+  isRetried: boolean
 }) {
   const { paywall: strings, error } = useMessages()
   const headingId = useId()
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  /*
+   * Why: a retry draws the paywall anew, which takes the retry button and the focus it had away, so the card's heading
+   * takes it: the keyboard and a screen reader go on from the plans instead of from the top of the page.
+   */
+  useEffect(() => {
+    if (isRetried) headingRef.current?.focus()
+  }, [isRetried])
   return (
     <section
       aria-labelledby={headingId}
       className="flex flex-col gap-3.5 rounded-xl border bg-card p-4 md:p-5 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
     >
-      <h2 id={headingId} className="text-base leading-6 font-semibold">
+      <h2 id={headingId} ref={headingRef} tabIndex={-1} className="text-base leading-6 font-semibold outline-none">
         {strings.choosePlan}
       </h2>
       {state.status === 'success' && events ? (
@@ -259,14 +271,12 @@ function PurchaseCard({
         <div role="alert" className="flex flex-col items-start gap-3 rounded-xl border border-destructive p-4 text-sm">
           <p className="flex gap-2.5">
             <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" />
-            {onRetry ? strings.loadErrorRetriable : strings.loadError}
+            {strings.loadError}
           </p>
-          {onRetry && (
-            <Button variant="outline" onClick={onRetry}>
-              <RefreshCw aria-hidden />
-              {error.retry}
-            </Button>
-          )}
+          <Button variant="outline" onClick={onRetry}>
+            <RefreshCw aria-hidden />
+            {error.retry}
+          </Button>
         </div>
       ) : (
         <PlansSkeleton />
@@ -285,6 +295,7 @@ export function PaywallContent({
   events,
   links = null,
   onRetry,
+  isRetried = false,
   children,
 }: {
   /** null until the presenter's first state, when the page shows the shapes of the plans. */
@@ -293,8 +304,10 @@ export function PaywallContent({
   events: PaywallEvents | null
   /** Where the legal texts are; null leaves their links out. */
   links?: PaywallLinks | null
-  /** Loads the plans again after they failed to load; without it the error offers no retry. */
-  onRetry?: () => void
+  /** Loads the plans again after they failed to load. */
+  onRetry: () => void
+  /** True for a paywall drawn anew by a retry, which takes the focus the retry button had. */
+  isRetried?: boolean
   children?: ReactNode
 }) {
   const { paywall: strings } = useMessages()
@@ -336,7 +349,7 @@ export function PaywallContent({
               <p className="text-sm text-muted-foreground">{strings.subtitle}</p>
             </div>
           </div>
-          <PurchaseCard state={current} events={events} links={links} onRetry={onRetry} />
+          <PurchaseCard state={current} events={events} links={links} onRetry={onRetry} isRetried={isRetried} />
           {current.status === 'success' && <FeaturesSection state={current} />}
           {current.status === 'loading' && <FeaturesSkeleton />}
         </div>
