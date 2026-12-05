@@ -2,6 +2,7 @@
 
 package com.quare.bibleplanner.bridge
 
+import com.quare.bibleplanner.core.model.legal.LegalUrl
 import com.quare.bibleplanner.core.presentation.bridge.ViewModelHolder
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiAction
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiEvent
@@ -55,7 +56,8 @@ class JsPaywallError internal constructor(
  * Why: the paywall, a screen route. React reaches its ViewModel through this presenter, which maps its state to
  * exported types and clears its ViewModelHolder on dispose(). On the web the purchase opens the billing provider's
  * checkout in a new tab (the web graph's billing, shared with the Mac app), so the screen only starts it and shows
- * the error the ViewModel reports.
+ * the error the ViewModel reports. The legal links under the subscribe button come from LegalUrl, so TypeScript never
+ * copies them.
  */
 class PaywallPresenter(
     route: JsPaywallRoute,
@@ -63,6 +65,10 @@ class PaywallPresenter(
     private val holder = ViewModelHolder(PaywallViewModel::class) {
         KoinPlatform.getKoin().get { parametersOf(route.route) }
     }
+
+    val termsOfServiceUrl: String = LegalUrl.TERMS_OF_SERVICE
+
+    val privacyPolicyUrl: String = LegalUrl.PRIVACY_POLICY
 
     fun observeState(onChange: (JsPaywallState) -> Unit): JsWatch {
         val watch = holder.viewModel.stateWatcher.observe { state -> onChange(state.toJs()) }

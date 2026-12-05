@@ -8,6 +8,9 @@ Captures every paywall impression together with the surface that drove the user 
 
 The paywall screen is shown, regardless of which flow navigated to it — once per `PaywallViewModel` instance.
 
+On the web, "Try again" on the plans that failed to load draws the paywall with a new `PaywallViewModel`, since the
+ViewModel loads the plans once and has no retry event yet, so each retry counts as another impression there.
+
 ## Trigger source
 
 `feature/paywall/.../presentation/viewmodel/PaywallViewModel.kt` — the `init` block, reading `PaywallNavRoute.source`.

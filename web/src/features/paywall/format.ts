@@ -29,6 +29,14 @@ export function selectedPlanPrice(plans: readonly PaywallPlan[], strings: Paywal
   return unit ? `${plan.priceDescription}/${unit}` : plan.priceDescription
 }
 
+/** That the selected plan renews at its price each period until cancelled, null while none is selected. */
+export function selectedPlanRenewal(plans: readonly PaywallPlan[], strings: PaywallMessages): string | null {
+  const plan = plans.find((candidate) => candidate.isSelected)
+  if (!plan) return null
+  const perPeriod = planStrings(plan.type, strings).perPeriod
+  return perPeriod ? strings.autoRenewal(plan.priceDescription, perPeriod) : null
+}
+
 /** A failed purchase's or restore's text; an error Kotlin adds later reads as the unknown one. */
 export function paywallErrorText(error: PaywallError, strings: PaywallMessages): string {
   return keyedLookup(strings.errors, error.error, strings.errors.unknown)(error.storeName)

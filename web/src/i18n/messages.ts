@@ -449,6 +449,8 @@ export interface Messages {
   breadcrumb: string
   /** The back button of a framed screen opened from one the breadcrumb can't name. */
   back: string
+  /** Said to screen readers after the text of a link that opens in a new tab. */
+  opensInNewTab: string
   tabs: {
     plans: string
     books: string
@@ -529,6 +531,7 @@ export const messages: Record<Locale, Messages> = {
     mainNavigation: 'Main navigation',
     breadcrumb: 'You are here',
     back: 'Back',
+    opensInNewTab: '(opens in a new tab)',
     tabs: { plans: 'Plans', books: 'Books', profile: 'Profile' },
     error: { message: 'Something went wrong. Please try again.', retry: 'Try again' },
     readingPlan: {
@@ -966,7 +969,6 @@ export const messages: Record<Locale, Messages> = {
       termsBetween: ' and ',
       privacyPolicy: 'Privacy Policy',
       termsAfter: '.',
-      opensInNewTab: '(opens in a new tab)',
     },
     loginWarning: {
       title: 'Login required',
@@ -1033,8 +1035,14 @@ export const messages: Record<Locale, Messages> = {
       subscribe: 'Subscribe',
       alreadySubscribed: 'Already subscribed?',
       restorePurchase: 'Restore your purchase.',
+      autoRenewal: (price, perPeriod) => `Renews automatically at ${price} ${perPeriod} until you cancel.`,
       paymentInfo: (storeName) => `Secure payment via ${storeName}. Cancel anytime.`,
+      termsOfUse: 'Terms of Use',
+      privacyPolicy: 'Privacy Policy',
+      finishInBrowser: 'Finish the payment in the tab that opened in your browser. Pro unlocks here on its own.',
       loadError: 'Unable to load subscription options. Please try again later.',
+      loadErrorRetriable: 'Unable to load subscription options.',
+      retry: 'Try again',
       errors: {
         purchase_cancelled: () => 'Purchase was cancelled.',
         network: () => 'Network error. Please try again.',
@@ -1648,6 +1656,7 @@ export const messages: Record<Locale, Messages> = {
     mainNavigation: 'Navegação principal',
     breadcrumb: 'Você está em',
     back: 'Voltar',
+    opensInNewTab: '(abre em uma nova aba)',
     tabs: { plans: 'Planos', books: 'Livros', profile: 'Perfil' },
     error: { message: 'Algo deu errado. Por favor, tente novamente.', retry: 'Tentar novamente' },
     readingPlan: {
@@ -2085,7 +2094,6 @@ export const messages: Record<Locale, Messages> = {
       termsBetween: ' e ',
       privacyPolicy: 'Política de Privacidade',
       termsAfter: '.',
-      opensInNewTab: '(abre em uma nova aba)',
     },
     loginWarning: {
       title: 'Login necessário',
@@ -2157,8 +2165,14 @@ export const messages: Record<Locale, Messages> = {
       subscribe: 'Assinar',
       alreadySubscribed: 'Já é assinante?',
       restorePurchase: 'Restaure sua compra.',
+      autoRenewal: (price, perPeriod) => `Renova automaticamente por ${price} ${perPeriod} até você cancelar.`,
       paymentInfo: (storeName) => `Pagamento seguro via ${storeName}. Cancele a qualquer momento.`,
+      termsOfUse: 'Termos de Uso',
+      privacyPolicy: 'Política de Privacidade',
+      finishInBrowser: 'Conclua o pagamento na aba que abriu no navegador. O Pro é liberado aqui sozinho.',
       loadError: 'Não foi possível carregar as opções de assinatura. Por favor, tente novamente mais tarde.',
+      loadErrorRetriable: 'Não foi possível carregar as opções de assinatura.',
+      retry: 'Tentar novamente',
       errors: {
         purchase_cancelled: () => 'A compra foi cancelada.',
         network: () => 'Erro de rede. Por favor, tente novamente.',
@@ -2777,6 +2791,7 @@ export const messages: Record<Locale, Messages> = {
     mainNavigation: 'Navegación principal',
     breadcrumb: 'Estás en',
     back: 'Volver',
+    opensInNewTab: '(se abre en una pestaña nueva)',
     tabs: { plans: 'Planes', books: 'Libros', profile: 'Perfil' },
     error: { message: 'Algo salió mal. Por favor, inténtalo de nuevo.', retry: 'Intentar de nuevo' },
     readingPlan: {
@@ -3215,7 +3230,6 @@ export const messages: Record<Locale, Messages> = {
       termsBetween: ' y ',
       privacyPolicy: 'Política de Privacidad',
       termsAfter: '.',
-      opensInNewTab: '(se abre en una pestaña nueva)',
     },
     loginWarning: {
       title: 'Inicio de sesión requerido',
@@ -3290,8 +3304,14 @@ export const messages: Record<Locale, Messages> = {
       subscribe: 'Suscribirse',
       alreadySubscribed: '¿Ya estás suscrito?',
       restorePurchase: 'Restaura tu compra.',
+      autoRenewal: (price, perPeriod) => `Se renueva automáticamente por ${price} ${perPeriod} hasta que canceles.`,
       paymentInfo: (storeName) => `Pago seguro a través de ${storeName}. Cancela en cualquier momento.`,
+      termsOfUse: 'Términos de Uso',
+      privacyPolicy: 'Política de Privacidad',
+      finishInBrowser: 'Completa el pago en la pestaña que se abrió en el navegador. Pro se activa aquí automáticamente.',
       loadError: 'No se pudieron cargar las opciones de suscripción. Por favor, inténtalo de nuevo más tarde.',
+      loadErrorRetriable: 'No se pudieron cargar las opciones de suscripción.',
+      retry: 'Intentar de nuevo',
       errors: {
         purchase_cancelled: () => 'La compra fue cancelada.',
         network: () => 'Error de red. Por favor, inténtalo de nuevo.',
@@ -4237,7 +4257,6 @@ export interface LoginMessages {
   privacyPolicy: string
   termsAfter: string
   /** Read after a link that opens in a new tab, as the web's link convention asks. */
-  opensInNewTab: string
 }
 
 /** A LoginWarningReason key, as LoginWarningPresenter gives it. */
@@ -4304,8 +4323,17 @@ export interface PaywallMessages {
   subscribe: string
   alreadySubscribed: string
   restorePurchase: string
+  /** That the plan renews at its price each period ("R$ 49,90", "per year") until it is cancelled. */
+  autoRenewal: (price: string, perPeriod: string) => string
   paymentInfo: (storeName: string) => string
+  termsOfUse: string
+  privacyPolicy: string
+  /** Shown while the browser's checkout is awaited. */
+  finishInBrowser: string
   loadError: string
+  /** The load error where a retry follows it, without "try again later". */
+  loadErrorRetriable: string
+  retry: string
   /** Each takes the store's name, which only the restore message names. */
   errors: Record<PaywallErrorKey, (storeName: string) => string>
   ok: string

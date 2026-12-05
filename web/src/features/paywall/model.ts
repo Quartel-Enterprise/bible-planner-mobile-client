@@ -37,6 +37,12 @@ export interface PaywallError {
   readonly storeName: string
 }
 
+/** Where the legal texts are, as PaywallPresenter gives them. */
+export interface PaywallLinks {
+  readonly termsOfServiceUrl: string
+  readonly privacyPolicyUrl: string
+}
+
 /** The events the screen sends: PaywallPresenter's handle methods, or a test's fake. */
 export interface PaywallEvents {
   handlePlanSelect(type: string): void
