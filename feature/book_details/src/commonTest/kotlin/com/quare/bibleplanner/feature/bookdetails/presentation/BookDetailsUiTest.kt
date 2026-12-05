@@ -92,6 +92,23 @@ internal class BookDetailsUiTest {
     }
 
     @Test
+    fun `GIVEN a fully read book WHEN clicking mark all as unread THEN emits OnUnmarkAllConfirm`() = runComposeUiTest {
+        // Given
+        prepareScenario(uiState = bookDetailsUiState().copy(areAllChaptersRead = true))
+        val unmarkAllMatcher = hasText(getString(Res.string.mark_all_as_unread))
+
+        // When
+        onNode(hasScrollToNodeAction()).performScrollToNode(unmarkAllMatcher)
+        onNode(unmarkAllMatcher).performClick()
+
+        // Then
+        assertEquals(
+            expected = listOf<BookDetailsUiEvent>(BookDetailsUiEvent.OnUnmarkAllConfirm),
+            actual = events,
+        )
+    }
+
+    @Test
     fun `GIVEN a fully read book WHEN rendered THEN offers to mark all as unread`() = runComposeUiTest {
         // Given
         prepareScenario(

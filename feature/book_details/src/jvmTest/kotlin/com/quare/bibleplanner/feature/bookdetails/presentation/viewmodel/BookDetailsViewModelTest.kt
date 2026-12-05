@@ -71,6 +71,8 @@ internal class BookDetailsViewModelTest {
         isFavorite = false,
     )
 
+    private val finishedGenesis = genesis.copy(chapters = genesis.chapters.map { it.copy(isRead = true) })
+
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
@@ -109,6 +111,7 @@ internal class BookDetailsViewModelTest {
                 isFavorite = false,
                 bookGroup = BookGroup.Pentateuch,
                 isSynopsisExpanded = false,
+                isConfirmingUnmarkAll = false,
             ),
             state,
         )
@@ -304,18 +307,299 @@ internal class BookDetailsViewModelTest {
         }
 
     @Test
-    fun `GIVEN a finished book WHEN toggling all chapters THEN marks every chapter as unread`() =
+    fun `GIVEN a finished book WHEN confirming to unmark it THEN marks every chapter as unread`() =
         runTest(testDispatcher) {
             // Given
             prepareScenario(book = genesis.copy(chapters = genesis.chapters.map { it.copy(isRead = true) }))
             seedGenesisChapters()
 
             // When
-            sendEvent(BookDetailsUiEvent.OnToggleAllChapters)
+            sendEvent(BookDetailsUiEvent.OnUnmarkAllConfirm)
             loginNudgeRequests.first { it == 1 }
 
             // Then
             assertTrue(database.chapterDao().getChaptersByBookId("GEN").none(ChapterEntity::isRead))
+        }
+
+    @Test
+    fun `GIVEN a finished book WHEN opening THEN does not ask to unmark it`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario(book = finishedGenesis)
+
+        // When
+        val state = successState()
+
+        // Then
+        assertFalse(state.isConfirmingUnmarkAll)
+    }
+
+    @Test
+    fun `GIVEN an unfinished book WHEN toggling all chapters THEN does not ask anything`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario()
+        seedGenesisChapters()
+
+        // When
+        sendEvent(BookDetailsUiEvent.OnToggleAllChapters)
+        loginNudgeRequests.first { it == 1 }
+
+        // Then
+        assertFalse(successState().isConfirmingUnmarkAll)
+    }
+
+    @Test
+    fun `GIVEN a finished book WHEN toggling all chapters THEN asks before unmarking and keeps the book as it is`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(book = finishedGenesis)
+            seedGenesisChapters()
+
+            // When
+            sendEvent(BookDetailsUiEvent.OnToggleAllChapters)
+
+            // Then
+            assertTrue(successState().isConfirmingUnmarkAll)
+            assertEquals(
+                listOf(
+                    AnalyticsEventNames.BOOK_UNMARK_ALL_CONFIRMATION_SHOWN to mapOf<String, Any>(
+                        AnalyticsParams.BOOK_ID to "gen",
+                    ),
+                ),
+                trackedEvents,
+            )
+            assertTrue(database.chapterDao().getChaptersByBookId("GEN").all(ChapterEntity::isRead))
+            assertEquals(0, loginNudgeRequests.value)
+        }
+
+    @Test
+    fun `GIVEN the unmark question is showing WHEN confirming THEN unmarks the book and closes the question`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(book = finishedGenesis)
+            seedGenesisChapters()
+            sendEvent(BookDetailsUiEvent.OnToggleAllChapters)
+
+            // When
+            sendEvent(BookDetailsUiEvent.OnUnmarkAllConfirm)
+            loginNudgeRequests.first { it == 1 }
+
+            // Then
+            assertFalse(successState().isConfirmingUnmarkAll)
+            assertTrue(database.chapterDao().getChaptersByBookId("GEN").none(ChapterEntity::isRead))
+            assertEquals(
+                AnalyticsEventNames.BOOK_READ_TOGGLED to mapOf<String, Any>(
+                    AnalyticsParams.BOOK_ID to "gen",
+                    AnalyticsParams.IS_READ to false,
+                ),
+                trackedEvents.last(),
+            )
+            assertEquals(2, trackedEvents.size)
+        }
+
+    @Test
+    fun `GIVEN a finished book without the question showing WHEN confirming THEN tracks the book as unread`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(book = finishedGenesis)
+            seedGenesisChapters()
+
+            // When
+            sendEvent(BookDetailsUiEvent.OnUnmarkAllConfirm)
+            loginNudgeRequests.first { it == 1 }
+
+            // Then
+            assertEquals(
+                listOf(
+                    AnalyticsEventNames.BOOK_READ_TOGGLED to mapOf<String, Any>(
+                        AnalyticsParams.BOOK_ID to "gen",
+                        AnalyticsParams.IS_READ to false,
+                    ),
+                ),
+                trackedEvents,
+            )
+            assertFalse(successState().isConfirmingUnmarkAll)
+        }
+
+    @Test
+    fun `GIVEN an unfinished book WHEN confirming to unmark it THEN changes nothing and tracks nothing`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            seedGenesisChapters()
+
+            // When
+            sendEvent(BookDetailsUiEvent.OnUnmarkAllConfirm)
+
+            // Then
+            assertTrue(trackedEvents.isEmpty())
+            assertEquals(0, loginNudgeRequests.value)
+            assertEquals(
+                listOf(true, false),
+                database
+                    .chapterDao()
+                    .getChaptersByBookId(
+                        "GEN",
+                    ).sortedBy(ChapterEntity::number)
+                    .map(ChapterEntity::isRead),
+            )
+        }
+
+    @Test
+    fun `GIVEN the unmark question is showing WHEN dismissing it THEN closes it and keeps the book as it is`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(book = finishedGenesis)
+            seedGenesisChapters()
+            sendEvent(BookDetailsUiEvent.OnToggleAllChapters)
+
+            // When
+            sendEvent(BookDetailsUiEvent.OnUnmarkAllDismiss)
+
+            // Then
+            assertFalse(successState().isConfirmingUnmarkAll)
+            assertEquals(
+                AnalyticsEventNames.BOOK_UNMARK_ALL_CONFIRMATION_DISMISSED to mapOf<String, Any>(
+                    AnalyticsParams.BOOK_ID to "gen",
+                ),
+                trackedEvents.last(),
+            )
+            assertEquals(2, trackedEvents.size)
+            assertTrue(database.chapterDao().getChaptersByBookId("GEN").all(ChapterEntity::isRead))
+            assertEquals(0, loginNudgeRequests.value)
+        }
+
+    @Test
+    fun `GIVEN the unmark question is not showing WHEN dismissing it THEN tracks nothing`() = runTest(testDispatcher) {
+        // Given
+        prepareScenario(book = finishedGenesis)
+
+        // When
+        sendEvent(BookDetailsUiEvent.OnUnmarkAllDismiss)
+
+        // Then
+        assertTrue(trackedEvents.isEmpty())
+        assertFalse(successState().isConfirmingUnmarkAll)
+    }
+
+    @Test
+    fun `GIVEN the unmark was just confirmed WHEN a dismissal follows THEN does not track a dismissal`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(book = finishedGenesis)
+            seedGenesisChapters()
+            sendEvent(BookDetailsUiEvent.OnToggleAllChapters)
+            sendEvent(BookDetailsUiEvent.OnUnmarkAllConfirm)
+            loginNudgeRequests.first { it == 1 }
+
+            // When
+            sendEvent(BookDetailsUiEvent.OnUnmarkAllDismiss)
+
+            // Then
+            assertEquals(
+                listOf(
+                    AnalyticsEventNames.BOOK_UNMARK_ALL_CONFIRMATION_SHOWN,
+                    AnalyticsEventNames.BOOK_READ_TOGGLED,
+                ),
+                trackedEvents.map { it.first },
+            )
+        }
+
+    @Test
+    fun `GIVEN the unmark question is showing WHEN a chapter becomes unread THEN closes it without a dismissal`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(book = finishedGenesis)
+            sendEvent(BookDetailsUiEvent.OnToggleAllChapters)
+
+            // When
+            repository.books.value = listOf(genesis)
+            viewModel.uiState.first { (it as? BookDetailsUiState.Success)?.areAllChaptersRead == false }
+
+            // Then
+            assertFalse(successState().isConfirmingUnmarkAll)
+            assertEquals(
+                listOf(AnalyticsEventNames.BOOK_UNMARK_ALL_CONFIRMATION_SHOWN),
+                trackedEvents.map { it.first },
+            )
+        }
+
+    @Test
+    fun `GIVEN the question closed by itself WHEN the book is finished again THEN does not ask again`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(book = finishedGenesis)
+            sendEvent(BookDetailsUiEvent.OnToggleAllChapters)
+            repository.books.value = listOf(genesis)
+            viewModel.uiState.first { (it as? BookDetailsUiState.Success)?.areAllChaptersRead == false }
+
+            // When
+            repository.books.value = listOf(finishedGenesis)
+            viewModel.uiState.first { (it as? BookDetailsUiState.Success)?.areAllChaptersRead == true }
+
+            // Then
+            assertFalse(successState().isConfirmingUnmarkAll)
+        }
+
+    @Test
+    fun `GIVEN the unmark question is showing WHEN the book changes but stays finished THEN keeps asking`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(book = finishedGenesis)
+            sendEvent(BookDetailsUiEvent.OnToggleAllChapters)
+
+            // When
+            repository.books.value = listOf(finishedGenesis.copy(isFavorite = true))
+            viewModel.uiState.first { (it as? BookDetailsUiState.Success)?.isFavorite == true }
+
+            // Then
+            assertTrue(successState().isConfirmingUnmarkAll)
+        }
+
+    @Test
+    fun `GIVEN an expanded synopsis and the question showing WHEN a chapter becomes unread THEN keeps it expanded`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(book = finishedGenesis)
+            sendEvent(BookDetailsUiEvent.OnToggleSynopsisExpanded)
+            sendEvent(BookDetailsUiEvent.OnToggleAllChapters)
+
+            // When
+            repository.books.value = listOf(genesis)
+            viewModel.uiState.first { (it as? BookDetailsUiState.Success)?.areAllChaptersRead == false }
+
+            // Then
+            assertTrue(successState().isSynopsisExpanded)
+        }
+
+    @Test
+    fun `GIVEN an expanded synopsis WHEN asking to unmark and dismissing THEN keeps the synopsis expanded`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(book = finishedGenesis)
+            sendEvent(BookDetailsUiEvent.OnToggleSynopsisExpanded)
+            sendEvent(BookDetailsUiEvent.OnToggleAllChapters)
+
+            // When
+            sendEvent(BookDetailsUiEvent.OnUnmarkAllDismiss)
+
+            // Then
+            assertTrue(successState().isSynopsisExpanded)
+        }
+
+    @Test
+    fun `GIVEN the book is still loading WHEN answering the unmark question THEN ignores it`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario(book = null)
+
+            // When
+            sendEvent(BookDetailsUiEvent.OnUnmarkAllConfirm)
+            sendEvent(BookDetailsUiEvent.OnUnmarkAllDismiss)
+
+            // Then
+            assertTrue(trackedEvents.isEmpty())
+            assertEquals(0, loginNudgeRequests.value)
+            assertEquals(BookDetailsUiState.Loading, viewModel.uiState.value)
         }
 
     @Test

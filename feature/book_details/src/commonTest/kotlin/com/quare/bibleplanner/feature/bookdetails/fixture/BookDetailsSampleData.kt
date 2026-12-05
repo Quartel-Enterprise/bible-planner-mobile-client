@@ -30,4 +30,5 @@ internal fun bookDetailsUiState(): BookDetailsUiState.Success = BookDetailsUiSta
     isFavorite = true,
     bookGroup = BookGroup.WisdomBooks,
     isSynopsisExpanded = true,
+    isConfirmingUnmarkAll = false,
 )

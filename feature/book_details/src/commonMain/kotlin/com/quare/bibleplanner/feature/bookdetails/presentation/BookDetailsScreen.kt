@@ -108,7 +108,7 @@ fun BookDetailsScreen(
                                     chapters = state.chapters,
                                     areAllChaptersRead = state.areAllChaptersRead,
                                     onChapterClick = { onEvent(BookDetailsUiEvent.OnChapterClick(it)) },
-                                    onToggleAllClick = { onEvent(BookDetailsUiEvent.OnToggleAllChapters) },
+                                    onToggleAllClick = { onEvent(state.toToggleAllEvent()) },
                                 )
                             }
                             responsiveItem(key = "bottom_spacer") { VerticalSpacer(32) }
@@ -154,7 +154,7 @@ fun BookDetailsScreen(
                                             chapters = state.chapters,
                                             areAllChaptersRead = state.areAllChaptersRead,
                                             onChapterClick = { onEvent(BookDetailsUiEvent.OnChapterClick(it)) },
-                                            onToggleAllClick = { onEvent(BookDetailsUiEvent.OnToggleAllChapters) },
+                                            onToggleAllClick = { onEvent(state.toToggleAllEvent()) },
                                             bookName = stringResource(state.id.toBookNameResource()),
                                             animatedVisibilityScope = animatedVisibilityScope,
                                             sharedTransitionScope = sharedTransitionScope,
@@ -169,4 +169,11 @@ fun BookDetailsScreen(
             }
         }
     }
+}
+
+// Why: this screen has no confirmation of its own, so it unmarks a finished book at once, as it always did.
+private fun BookDetailsUiState.Success.toToggleAllEvent(): BookDetailsUiEvent = if (areAllChaptersRead) {
+    BookDetailsUiEvent.OnUnmarkAllConfirm
+} else {
+    BookDetailsUiEvent.OnToggleAllChapters
 }

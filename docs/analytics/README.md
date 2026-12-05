@@ -218,6 +218,8 @@ Setting `user_id` to the Supabase user id would allow cross-referencing with Rev
 | [chapter_read_toggled](events/chapter_read_toggled.md) | P1 | Reading |
 | [day_read_toggled](events/day_read_toggled.md) | P1 | Reading |
 | [book_read_toggled](events/book_read_toggled.md) | P1 | Reading |
+| [book_unmark_all_confirmation_shown](events/book_unmark_all_confirmation_shown.md) | P2 | Reading |
+| [book_unmark_all_confirmation_dismissed](events/book_unmark_all_confirmation_dismissed.md) | P2 | Reading |
 | [book_completed](events/book_completed.md) | P1 | Reading |
 | [week_completed](events/week_completed.md) | P1 | Reading |
 | [plan_completed](events/plan_completed.md) | P1 | Reading |

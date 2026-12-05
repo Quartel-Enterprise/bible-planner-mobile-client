@@ -6,6 +6,7 @@ import com.quare.bibleplanner.core.model.book.BookId
 import com.quare.bibleplanner.core.model.route.BookDetailsNavRoute
 import com.quare.bibleplanner.core.presentation.bridge.ViewModelHolder
 import com.quare.bibleplanner.feature.bookdetails.presentation.model.BookDetailsUiEvent
+import com.quare.bibleplanner.feature.bookdetails.presentation.model.BookDetailsUiState
 import com.quare.bibleplanner.feature.bookdetails.presentation.utils.toSynopsisResource
 import com.quare.bibleplanner.feature.bookdetails.presentation.viewmodel.BookDetailsViewModel
 import org.jetbrains.compose.resources.getString
@@ -83,8 +84,10 @@ class BookDetailsPresenter(
         send(BookDetailsUiEvent.OnToggleSynopsisExpanded)
     }
 
+    // Why: the web asks before unmarking a finished book and calls this once the answer is yes.
     fun handleToggleAllChapters() {
-        send(BookDetailsUiEvent.OnToggleAllChapters)
+        val isFinished = (holder.viewModel.uiState.value as? BookDetailsUiState.Success)?.areAllChaptersRead == true
+        send(if (isFinished) BookDetailsUiEvent.OnUnmarkAllConfirm else BookDetailsUiEvent.OnToggleAllChapters)
     }
 
     fun handleChapterClick(chapterNumber: Int) {

@@ -184,7 +184,7 @@ private struct BookDetailsList: View {
             Button(strings.text("unmark_all_confirm"), role: .destructive) {
                 // The book may have changed while the alert stood: only a complete book is unmarked.
                 if state.areAllChaptersRead {
-                    onEvent(BookDetailsUiEventOnToggleAllChapters.shared)
+                    onEvent(BookDetailsUiEventOnUnmarkAllConfirm.shared)
                 }
             }
         } message: {
