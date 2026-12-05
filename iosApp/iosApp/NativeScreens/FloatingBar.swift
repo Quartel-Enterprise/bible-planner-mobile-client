@@ -26,6 +26,20 @@ extension View {
         floatingBarBackground(in: RoundedRectangle(cornerRadius: cornerRadius))
     }
 
+    /// The fade controls float over at the bottom of scrolling content, in place of a bar: clear at its top and `color`
+    /// from `opaqueFrom` down to the screen's edge. It takes the taps beside the controls, as a bar would, so they
+    /// don't reach content hidden under it.
+    func bottomFadeBackground(_ color: Color, opaqueFrom location: CGFloat = 1) -> some View {
+        background {
+            LinearGradient(
+                stops: [.init(color: color.opacity(0), location: 0), .init(color: color, location: location)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea(edges: .bottom)
+        }
+    }
+
     /// The floating bars' material in any shape, such as the capsule of a floating control before Liquid Glass.
     func floatingBarBackground<S: InsettableShape>(in shape: S) -> some View {
         background(

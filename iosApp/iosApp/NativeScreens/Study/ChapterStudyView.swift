@@ -178,15 +178,7 @@ private struct ChapterStudyLoadedView: View {
         .padding(.horizontal, 16)
         .padding(.top, 24)
         .padding(.bottom, 8)
-        .background {
-            LinearGradient(
-                colors: [Color(uiColor: .systemGroupedBackground).opacity(0), Color(uiColor: .systemGroupedBackground)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea(edges: .bottom)
-            .allowsHitTesting(false)
-        }
+        .bottomFadeBackground(Color(uiColor: .systemGroupedBackground))
     }
 
     private func outlineCard(_ outline: [OutlineSectionModel]) -> some View {

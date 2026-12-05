@@ -30,6 +30,8 @@ struct ChatComposer: View {
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: ChatComposerMetrics.controlHeight)
                     .background(.fill.tertiary, in: Capsule())
+                    // The fill is translucent, and the fade above the quota is not opaque yet.
+                    .background(ChatLayout.background, in: Capsule())
             case .locked:
                 // The one filled control here: the send button is gone with the field.
                 Button {
@@ -54,18 +56,7 @@ struct ChatComposer: View {
         .padding(.bottom, 8)
         .frame(maxWidth: ChatLayout.contentMaxWidth)
         .frame(maxWidth: .infinity)
-        .background {
-            LinearGradient(
-                stops: [
-                    .init(color: ChatLayout.background.opacity(0), location: 0),
-                    .init(color: ChatLayout.background, location: 0.45),
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea(edges: .bottom)
-            .allowsHitTesting(false)
-        }
+        .bottomFadeBackground(ChatLayout.background, opaqueFrom: 0.45)
     }
 
     private var inputRow: some View {
@@ -179,6 +170,8 @@ private struct ChatSuggestionBar: View {
             }
         }
         .background(GroupedCard.background, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        // The bar sits where the fade is still clear: the Mac's card fill is translucent and would show the thread.
+        .background(ChatLayout.background, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .animation(.default, value: isExpanded)
     }
 
