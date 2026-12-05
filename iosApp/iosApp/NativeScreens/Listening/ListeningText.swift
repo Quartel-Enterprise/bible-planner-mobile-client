@@ -15,6 +15,12 @@ struct ListeningText: Equatable, LocalizedStringTable {
             .chapterTitle(bookId: chapter.bookId, chapterNumber: chapter.chapterNumber)
     }
 
+    /// Where the chapter stands in the reading of today ("Today's reading · 1 of 2 chapters"), or nil outside it.
+    func dayCaption(_ player: ListeningPlayerUiModel) -> String? {
+        guard let day = player.dayProgress else { return nil }
+        return format("day_caption", Int(day.currentIndex) + 1, day.chapters.count)
+    }
+
     /// A verse's reference, such as "Genesis 3:5", or the chapter's before a verse plays.
     func verseReference(_ chapter: ChapterLocationModel, verseNumber: KotlinInt?) -> String {
         guard let verseNumber else { return chapterTitle(chapter) }
