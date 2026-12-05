@@ -383,7 +383,7 @@ private struct ReadContent: View {
                         .font(.subheadline.weight(.semibold))
                 }
             }
-            // With the read button, one of the reader's two accents.
+            // Above the neutral bar buttons, below the read button, the reader's one filled control.
             .tintedGlassButtonStyle()
         }
     }

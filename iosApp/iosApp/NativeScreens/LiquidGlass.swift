@@ -71,15 +71,18 @@ extension View {
 }
 
 extension View {
-    /// A bar button that is one of the screen's accents, such as the reader's study button: tinted glass with a white
-    /// label, and the filled button before Liquid Glass.
+    /// A bar button that stands above the neutral ones without competing with the screen's filled action, such as
+    /// the reader's study button: glass with a light wash of the accent and its label in the tint, and a bordered
+    /// button in the tint before Liquid Glass.
     @ViewBuilder
     func tintedGlassButtonStyle() -> some View {
         if #available(iOS 26.0, macOS 26.0, *) {
-            buttonStyle(.glassProminent)
-                .tint(.accentColor)
+            buttonStyle(.glass)
+                .tint(Color.accentColor.opacity(GlassTint.fallbackOpacity))
+                .foregroundStyle(Color.accentColor)
         } else {
-            buttonStyle(.borderedProminent)
+            buttonStyle(.bordered)
+                .tint(.accentColor)
         }
     }
 

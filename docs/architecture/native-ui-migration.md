@@ -344,8 +344,9 @@ name:
   plain grouped row with a neutral badge, "Mark as read" is the passages section's last row (a toolbar button on the
   Mac, where a passage row ends in its action ("Open") instead of a chevron), the completed date ends in a bordered "Edit", and
   the notes' trash is neutral, since only the alert's confirming button is red.
-- The reader has two accents: the read button, filled, and the study button in the navigation bar, tinted glass with
-  a white label (`tintedGlassButtonStyle()`). In paged reading the read button floats at the bottom beside a glass
+- The reader's one filled control is the read button. The study button in the navigation bar stands between it and
+  the neutral bar buttons: glass with a light wash of the accent and its label in the tint
+  (`tintedGlassButtonStyle()`). In paged reading the read button floats at the bottom beside a glass
   group of icons (the chapter before, listen, the chapter after: `glassControlGroup()`), over a fade of the text
   rather than a bar; once read it steps back to a glass capsule in the tint (`floatingSecondaryButtonStyle()`). Laid
   out wide there is no bottom bar: the read button stands in the navigation bar beside the group with listen, the
