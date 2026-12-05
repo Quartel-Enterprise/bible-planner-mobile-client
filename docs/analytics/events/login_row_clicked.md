@@ -6,7 +6,8 @@ Captures the user tapping the login row on the Profile screen, the entry point i
 
 ## When it fires
 
-User taps the login row on the Profile screen (shown when the user is signed out).
+User taps the login row on the Profile screen (shown when the user is signed out). On Android it also fires from
+the "Sign in" button of the account card's session error state.
 
 ## Trigger source
 

@@ -2,6 +2,7 @@ package com.quare.bibleplanner.android.feature.accountdetails
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -68,7 +69,16 @@ private fun InfoRow(
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.SemiBold,
         )
-        value()
+        // Why: an unweighted value is measured first and could take the whole row, squeezing the label to nothing.
+        Box(
+            modifier = Modifier.weight(
+                weight = 1f,
+                fill = false,
+            ),
+            contentAlignment = Alignment.CenterEnd,
+        ) {
+            value()
+        }
     }
 }
 

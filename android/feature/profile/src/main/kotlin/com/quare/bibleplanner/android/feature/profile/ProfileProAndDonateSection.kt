@@ -26,8 +26,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.list.SegmentedListTitle
+import com.quare.bibleplanner.android.designsystem.list.segmentedListOuterCorner
 import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
 import com.quare.bibleplanner.android.designsystem.transition.sharedElementWithRelayoutOf
 import com.quare.bibleplanner.core.provider.billing.domain.model.SubscriptionStatus
@@ -37,7 +39,8 @@ import com.quare.bibleplanner.feature.profile.presentation.model.ProfileUiState
 import software.quare.loadable.Loadable
 import software.quare.loadable.valueOrNull
 
-private val cardShape = RoundedCornerShape(20.dp)
+private val cardShape = RoundedCornerShape(segmentedListOuterCorner)
+private val cardMinHeight = 72.dp
 
 @Composable
 internal fun ProfileProAndDonateSection(
@@ -137,6 +140,7 @@ private fun ActionCardTitle(
         fontWeight = FontWeight.SemiBold,
         maxLines = 1,
         softWrap = false,
+        overflow = TextOverflow.Ellipsis,
     )
 }
 
@@ -168,7 +172,7 @@ private fun ProfileActionCard(
     ) {
         Row(
             modifier = Modifier
-                .heightIn(min = 72.dp)
+                .heightIn(min = cardMinHeight)
                 .padding(
                     horizontal = 16.dp,
                     vertical = 12.dp,
@@ -200,16 +204,28 @@ private fun ProCardSkeleton(modifier: Modifier = Modifier) {
         shape = cardShape,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+        // Why: the same row as the loaded card, so the section keeps its height when the status arrives.
+        Row(
+            modifier = Modifier
+                .heightIn(min = cardMinHeight)
+                .padding(
+                    horizontal = 16.dp,
+                    vertical = 12.dp,
+                ),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             ProfileSkeletonBox(
                 modifier = Modifier.size(24.dp),
                 shape = CircleShape,
             )
-            ProfileSkeletonBox(modifier = Modifier.fillMaxWidth(0.6f).height(20.dp))
-            ProfileSkeletonBox(modifier = Modifier.fillMaxWidth().height(14.dp))
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                ProfileSkeletonBox(modifier = Modifier.fillMaxWidth(0.6f).height(18.dp))
+                ProfileSkeletonBox(modifier = Modifier.fillMaxWidth().height(14.dp))
+            }
         }
     }
 }

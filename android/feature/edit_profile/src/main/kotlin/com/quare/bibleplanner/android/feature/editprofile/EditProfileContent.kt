@@ -66,12 +66,12 @@ internal fun EditProfileContent(
             )
             // Why: each option replaces this sheet with the next screen; a second tap would replace that screen too.
             SegmentedListColumn {
-                EditProfileItem(
+                SheetOptionRow(
                     icon = Icons.Rounded.Badge,
                     text = stringResource(R.string.edit_profile_change_name),
                     onClick = { sheetCloseGuard.close { onEvent(EditProfileUiEvent.OnChangeNameClick) } },
                 )
-                EditProfileItem(
+                SheetOptionRow(
                     icon = Icons.Rounded.AddAPhoto,
                     text = stringResource(R.string.edit_profile_change_image),
                     onClick = { sheetCloseGuard.close { onEvent(EditProfileUiEvent.OnChangeImageClick) } },
@@ -81,27 +81,13 @@ internal fun EditProfileContent(
     }
 }
 
-@Composable
-private fun EditProfileItem(
-    icon: ImageVector,
-    text: String,
-    onClick: () -> Unit,
-) {
-    SheetOptionRow(
-        icon = icon,
-        text = text,
-        textColor = MaterialTheme.colorScheme.onSurface,
-        onClick = onClick,
-    )
-}
-
 // Why: the sheet is already one step above the page, so its rows take the next one to still read as surfaces.
 @Composable
 internal fun SheetOptionRow(
     icon: ImageVector,
     text: String,
-    textColor: Color,
     onClick: () -> Unit,
+    textColor: Color = MaterialTheme.colorScheme.onSurface,
 ) {
     SegmentedListRow(
         onClick = onClick,

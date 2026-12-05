@@ -20,8 +20,6 @@ internal fun LogoutContent(
             text = stringResource(R.string.logout_message),
             confirmText = stringResource(R.string.logout_confirm),
             confirmEvent = LogoutUiEvent.ConfirmLogoutClick.OnConfirmLogout,
-            // Why: the rows and buttons that lead here are neutral, so the red is on the button that signs out.
-            isDestructive = true,
             onEvent = onEvent,
         )
 
@@ -30,7 +28,6 @@ internal fun LogoutContent(
             text = stringResource(R.string.logout_pending_changes_error_message),
             confirmText = stringResource(R.string.logout_sign_out_anyway),
             confirmEvent = LogoutUiEvent.ConfirmLogoutClick.OnForceLogout,
-            isDestructive = true,
             onEvent = onEvent,
         )
 
@@ -51,16 +48,16 @@ private fun LogoutConfirmationDialog(
     text: String,
     confirmText: String,
     confirmEvent: LogoutUiEvent.ConfirmLogoutClick,
-    isDestructive: Boolean,
     onEvent: (LogoutUiEvent) -> Unit,
 ) {
+    // Why: the rows and buttons that lead here are neutral, so the red is on the button that signs out.
     AppAlertDialog(
         title = title,
         confirmText = confirmText,
         onConfirm = { onEvent(confirmEvent) },
         dismissText = stringResource(R.string.logout_cancel),
         onDismiss = { onEvent(LogoutUiEvent.OnCancel) },
-        isDestructive = isDestructive,
+        isDestructive = true,
         onDismissRequest = { onEvent(LogoutUiEvent.OnDismiss) },
     ) {
         Text(text = text)
