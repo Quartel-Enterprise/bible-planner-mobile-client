@@ -68,9 +68,9 @@ private const val PULSE_HALF_CYCLE_MILLIS = 950
 
 /*
  * Why: the card follows the study while it generates in the background, so it floats over every
- * screen of the root rather than living in one entry. It copies the shared Compose root's
- * DayStudyBackgroundGenerationOverlay (feature/day_study) until that root goes: apply a layout or
- * behavior fix to both.
+ * screen of the root rather than living in one entry. It follows the shared Compose root's
+ * DayStudyBackgroundGenerationOverlay (feature/day_study) until that root goes: apply a behavior fix to
+ * both. The look is this one's own (the v2 redesign is drawn per platform), so it is not copied back.
  */
 @Composable
 fun DayStudyBackgroundCardOverlay(

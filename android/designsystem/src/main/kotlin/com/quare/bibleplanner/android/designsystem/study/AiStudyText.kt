@@ -33,12 +33,28 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.quare.bibleplanner.android.designsystem.R
 
 private const val DEFAULT_COLLAPSED_MAX_LINES = 3
 private const val ELLIPSIS = "… "
 private const val TOGGLE_SEPARATOR = "  "
 private const val TOGGLE_TAG = "expandable_text_toggle"
+
+// Why: one title for both studies, in the top bar and in the header of the side panel, so they can't drift apart.
+@Composable
+fun AiStudyTitleText(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        style = MaterialTheme.typography.titleLarge,
+        fontSize = 20.sp,
+        fontWeight = FontWeight.SemiBold,
+    )
+}
 
 @Composable
 fun AiDisclaimerText(modifier: Modifier = Modifier) {

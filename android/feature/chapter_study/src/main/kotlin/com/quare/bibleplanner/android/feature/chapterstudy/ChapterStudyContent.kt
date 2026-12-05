@@ -23,14 +23,13 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import com.quare.bibleplanner.android.designsystem.insets.asStable
 import com.quare.bibleplanner.android.designsystem.study.AiStudyBadge
 import com.quare.bibleplanner.android.designsystem.study.AiStudyErrorContent
 import com.quare.bibleplanner.android.designsystem.study.AiStudyGeneratingContent
 import com.quare.bibleplanner.android.designsystem.study.AiStudyHeroContent
 import com.quare.bibleplanner.android.designsystem.study.AiStudyLoadingContent
+import com.quare.bibleplanner.android.designsystem.study.AiStudyTitleText
 import com.quare.bibleplanner.core.books.util.verseReferenceLabel
 import com.quare.bibleplanner.feature.chapterstudy.presentation.model.ChapterStudyContentUiState
 import com.quare.bibleplanner.feature.chapterstudy.presentation.model.ChapterStudyHeroUiModel
@@ -59,12 +58,7 @@ internal fun ChapterStudyContent(
                 TopAppBar(
                     title = {
                         Column {
-                            Text(
-                                text = stringResource(R.string.chapter_study_title),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.SemiBold,
-                            )
+                            AiStudyTitleText(text = stringResource(R.string.chapter_study_title))
                             Text(
                                 text = chapterLabel,
                                 style = MaterialTheme.typography.bodyMedium,
