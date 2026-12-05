@@ -33,7 +33,7 @@ private const val BLOCKED_ALPHA = 0.55f
  * Why: one switch row for every sheet, its own surface one step above the sheet. The whole row is the switch,
  * except in two cases. A blocked row stays tappable instead of disabled, so the tap can explain why it is blocked.
  * A row with a button after its title can't be one target, so there only the Switch toggles and it carries the
- * title as its label.
+ * title as its label; the button brings its own height, so that row has no vertical padding. A row can't be both.
  */
 @Composable
 fun SheetSwitchRow(
@@ -46,6 +46,7 @@ fun SheetSwitchRow(
     onBlockedClick: (() -> Unit)? = null,
     titleAccessory: (@Composable () -> Unit)? = null,
 ) {
+    require(onBlockedClick == null || titleAccessory == null) { "A blocked row can't have a title accessory" }
     val isBlocked = onBlockedClick != null
     val interaction = when {
         onBlockedClick != null -> Modifier.clickable(
@@ -70,7 +71,7 @@ fun SheetSwitchRow(
             .heightIn(min = minHeight)
             .padding(
                 horizontal = 16.dp,
-                vertical = 8.dp,
+                vertical = if (titleAccessory == null) 8.dp else 0.dp,
             ).alpha(if (isBlocked) BLOCKED_ALPHA else 1f),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -88,7 +89,6 @@ fun SheetSwitchRow(
                     ),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 titleAccessory?.invoke()
             }
@@ -100,7 +100,7 @@ fun SheetSwitchRow(
                 )
             }
         }
-        if (titleAccessory != null && !isBlocked) {
+        if (titleAccessory != null) {
             Switch(
                 checked = isChecked,
                 onCheckedChange = onToggle,
