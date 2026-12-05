@@ -1,0 +1,16 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "ios",
+        "mac"
+      ],
+      "text": {
+        "en": "The reader has a new look: the read button stands out beside the chapter controls, the end of a chapter names the chapters before and after, the chapter study card is easier to spot, and the chapter shows the shape of its text while it loads.",
+        "pt": "O leitor está de cara nova: o botão de lido se destaca ao lado dos controles do capítulo, o fim do capítulo mostra o nome do capítulo anterior e do próximo, o cartão de estudo do capítulo ficou mais fácil de achar e o capítulo mostra o formato do texto enquanto carrega.",
+        "es": "El lector tiene un nuevo aspecto: el botón de leído destaca junto a los controles del capítulo, el final del capítulo muestra el nombre del capítulo anterior y del siguiente, la tarjeta de estudio del capítulo es más fácil de encontrar y el capítulo muestra la forma de su texto mientras carga."
+      }
+    }
+  ]
+}

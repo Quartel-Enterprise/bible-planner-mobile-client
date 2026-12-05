@@ -208,7 +208,8 @@ SwiftUI root draws the same screens:
 - The reader (`Read`) is a root route too, built with the `getReaderPane()` metadata so the verse selection and
   study panel scenes still find it: tapping a verse selects it, and the shared selection panel (highlight, note,
   share, copy) opens over the SwiftUI text. `createReadScreen` also gets a `NativeReadHost`, through which the
-  screen tells the root around it what only SwiftUI knows: its bottom bar's height (zero in vertical reading), which
+  screen tells the root around it what only SwiftUI knows: its bottom bar's height (zero in vertical reading, and on
+  wide windows once the chapter loaded), which
   the Compose entry reserves with `ReserveBottomOverlayHeightEffect` and the SwiftUI root keeps its snackbar above.
   The day completion banner over the bar is the reader's own SwiftUI view (`Read/DayCompletionBannerView`), over
   `DayReadingCompleteBannerViewModel`, one per day the reader offers it (`ReadUiState.dayCompletionBanner`); its
@@ -311,8 +312,9 @@ that have none of it. The material itself arrived with iOS 26 and macOS 26, whic
 name:
 
 - Glass is the system's, on navigation and controls only: the bars, the tab bar, menus, alerts and half-height
-  sheets draw it by themselves. Content (cards, rows, the reader) never sits on glass, and nothing depends on seeing
-  through it, since the user can turn its transparency down.
+  sheets draw it by themselves. Content (cards, rows, the reader's text) never sits on glass, and nothing depends on
+  seeing through it, since the user can turn its transparency down. The reader's mini player is a control, not
+  content, so it floats as a glass card (`glassCard(cornerRadius:)`).
 - A screen never checks the system version. `LiquidGlass.swift` names each role and draws the glass where it exists
   and the earlier material elsewhere: `floatingGlassButtonStyle()` for a control that floats over the content (the
   reading plan's shortcut to the active day, above the tab bar on an iPhone) and `BarSymbol.more` for the overflow
@@ -320,7 +322,8 @@ name:
   snackbar and the background study card over the tabs, in the same place, so it reports the room they take
   (`RootBottomOverlay`) and a floating control sits above it.
 - One accent per screen: only the main action is `.borderedProminent`, and it stays in the content, never inside a
-  glass bar. The buttons around it are `.bordered` or `.borderless`.
+  glass bar's group of items. The one exception is a wide reader, which has no bottom bar: its read button is a
+  navigation bar item of its own, apart from the group. The buttons around it are `.bordered` or `.borderless`.
 - A root tab has no large title, since the tab bar names it: `SwiftUITabScreen(usesLargeTitle: false)`. Plans
   and Books are drawn this way, with `BarSymbol.more` and `BarSymbol.filter(isActive:)` in their bars; Profile follows
   when it is redrawn. Books keeps the system's search field, which an iPhone always shows under the bar's buttons
@@ -341,6 +344,17 @@ name:
   plain grouped row with a neutral badge, "Mark as read" is the passages section's last row (a toolbar button on the
   Mac, where a passage row ends in its action ("Open") instead of a chevron), the completed date ends in a bordered "Edit", and
   the notes' trash is neutral, since only the alert's confirming button is red.
+- The reader's one filled control is the read button. The study button in the navigation bar stands between it and
+  the neutral bar buttons: glass with a light wash of the accent and its label in the tint
+  (`tintedGlassButtonStyle()`). In paged reading the read button floats at the bottom beside a glass
+  group of icons (the chapter before, listen, the chapter after: `glassControlGroup()`), over a fade of the text
+  rather than a bar; once read it steps back to a glass capsule in the tint (`floatingSecondaryButtonStyle()`). Laid
+  out wide there is no bottom bar: the read button stands in the navigation bar beside the group with listen, the
+  appearance and the version, apart from it (`ToolbarSpacer`). The end of a chapter names the chapters before and
+  after, the study card there is a button on glass washed with the accent (`tintedGlassCard(cornerRadius:)`, the one
+  exception to glass staying on navigation and controls; a plain wash before Liquid Glass), and the mini player floats as a glass
+  card (`glassCard(cornerRadius:)`) with tonal controls. Vertical reading, which has no bar, still ends each chapter
+  with its read button.
 - Loading is a skeleton of the content's shape (`SkeletonBlock`), not a spinner in an empty screen. It pulses
   unless Reduce Motion is on, and the screen labels it once for VoiceOver. `.redacted(reason: .placeholder)` stays
   for a value that loads inside content already on screen, such as the study badge.

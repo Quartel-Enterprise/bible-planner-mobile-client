@@ -32,3 +32,6 @@
 "reading_ruler" = "Régua de Leitura";
 "reading_ruler_hint" = "Deslize para cima ou para baixo para movê-la pelo texto";
 "dismiss_ruler" = "Desligar a Régua de Leitura";
+"previous" = "Anterior";
+"next" = "Próximo";
+"loading" = "Carregando…";

@@ -28,14 +28,94 @@ private struct MaterialCapsuleButtonStyle: ButtonStyle {
             .padding(.horizontal, 18)
             .padding(.vertical, 10)
             .frame(minHeight: 48)
-            .background(
-                Capsule()
-                    .fill(.regularMaterial)
-                    .shadow(color: .black.opacity(0.18), radius: 10, y: 4)
-            )
-            .overlay(Capsule().strokeBorder(Color(uiColor: .separator).opacity(0.5), lineWidth: 0.5))
+            .floatingBarBackground(in: Capsule())
             .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
+extension View {
+    /// The capsule a group of icon buttons floats on over the content, such as the reader's chapter controls: glass
+    /// where it exists, the floating bars' material before it. The main action never goes inside: it stands beside
+    /// the group.
+    @ViewBuilder
+    func glassControlGroup() -> some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            glassEffect(.regular, in: .capsule)
+        } else {
+            floatingBarBackground(in: Capsule())
+        }
+    }
+
+    /// A card that floats over the content, such as the reader's mini player: glass where it exists, the floating
+    /// bars' material before it.
+    @ViewBuilder
+    func glassCard(cornerRadius: CGFloat) -> some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            glassEffect(.regular, in: .rect(cornerRadius: cornerRadius))
+        } else {
+            floatingBarBackground(cornerRadius: cornerRadius)
+        }
+    }
+
+    /// A secondary action that floats over the content beside a filled one, such as the reader's "Read" state: a
+    /// glass capsule with its label in the tint, and a bordered capsule before Liquid Glass.
+    @ViewBuilder
+    func floatingSecondaryButtonStyle() -> some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            buttonStyle(.glass)
+        } else {
+            buttonStyle(.bordered)
+        }
+    }
+}
+
+extension View {
+    /// A bar button that stands above the neutral ones without competing with the screen's filled action, such as
+    /// the reader's study button: glass with a light wash of the accent and its label in the tint, and a bordered
+    /// button in the tint before Liquid Glass.
+    @ViewBuilder
+    func tintedGlassButtonStyle() -> some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            buttonStyle(.glass)
+                .tint(Color.accentColor.opacity(GlassTint.fallbackOpacity))
+                .foregroundStyle(Color.accentColor)
+        } else {
+            buttonStyle(.bordered)
+                .tint(.accentColor)
+        }
+    }
+
+    /// A card that is a button and stands out in the content, the one exception to glass staying on navigation and
+    /// controls: glass with a light wash of the accent, and the wash alone before Liquid Glass.
+    @ViewBuilder
+    func tintedGlassCard(cornerRadius: CGFloat) -> some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            glassEffect(
+                .regular.tint(Color.accentColor.opacity(GlassTint.cardOpacity)).interactive(),
+                in: .rect(cornerRadius: cornerRadius)
+            )
+        } else {
+            background(Color.accentColor.opacity(GlassTint.fallbackOpacity), in: RoundedRectangle(cornerRadius: cornerRadius))
+        }
+    }
+}
+
+private enum GlassTint {
+    /// Light enough for the card's label to keep its contrast in both appearances.
+    static let cardOpacity = 0.22
+    static let fallbackOpacity = 0.16
+}
+
+/// Keeps the bar items after it apart from the ones before, each on its own glass; nothing before Liquid Glass, whose
+/// bars draw no glass to share.
+struct GlassToolbarSpacer: ToolbarContent {
+    let placement: ToolbarItemPlacement
+
+    var body: some ToolbarContent {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            ToolbarSpacer(.fixed, placement: placement)
+        }
     }
 }
 

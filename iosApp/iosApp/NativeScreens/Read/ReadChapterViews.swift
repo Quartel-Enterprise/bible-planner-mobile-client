@@ -52,11 +52,11 @@ struct ReadChapterStudyCard: View {
                     .font(.title3)
                     .foregroundStyle(.tint)
                     .frame(width: 44, height: 44)
-                    .background(Color.accentColor.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
+                    .background(Color(uiColor: .systemBackground), in: Circle())
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(strings.text("study_card_title"))
-                        .font(.subheadline.weight(.semibold))
+                        .font(.callout.weight(.semibold))
                         .foregroundStyle(.primary)
                     Text(subtitle)
                         .font(.footnote)
@@ -66,12 +66,9 @@ struct ReadChapterStudyCard: View {
                 DisclosureChevron()
             }
             .padding(16)
-            .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
-            .overlay {
-                RoundedRectangle(cornerRadius: 16)
-                    .strokeBorder(Color.accentColor.opacity(0.3))
-            }
-            .contentShape(RoundedRectangle(cornerRadius: 16))
+            .contentShape(RoundedRectangle(cornerRadius: GroupedCard.cornerRadius))
+            // The card is a button that stands out at the end of the text, on glass washed with the accent.
+            .tintedGlassCard(cornerRadius: GroupedCard.cornerRadius)
         }
         .buttonStyle(.plain)
     }
@@ -82,8 +79,8 @@ struct ReadChapterStudyCard: View {
     }
 }
 
-/// Ends each chapter with its read button, between the chapter arrows in paged reading, where the next step is
-/// the decision.
+/// Ends each chapter. Paged reading names the chapters before and after, since the read button is in the reader's
+/// bar; vertical reading, which has no bar and the next chapter right below, ends each chapter with its read button.
 struct ReadChapterEndRow: View {
     private static let readButtonMaxWidth: CGFloat = 280
 
@@ -93,45 +90,86 @@ struct ReadChapterEndRow: View {
     let onEvent: (any ReadUiEvent) -> Void
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        Group {
             if let suggestions {
-                captionedStep(suggestions.previous, isNext: false)
-            }
-            ReadStatusButton(isRead: chapter.isRead, strings: strings) {
-                onEvent(
-                    ReadUiEventToggleReadStatus(
-                        bookId: chapter.chapter.bookId,
-                        chapterNumber: chapter.chapter.chapterNumber
+                HStack(spacing: 12) {
+                    ReadChapterNamedStep(
+                        suggestion: suggestions.previous,
+                        isNext: false,
+                        strings: strings,
+                        onEvent: onEvent
                     )
-                )
-            }
-            .frame(maxWidth: Self.readButtonMaxWidth)
-            .frame(maxWidth: .infinity)
-            if let suggestions {
-                captionedStep(suggestions.next, isNext: true)
+                    Spacer(minLength: 0)
+                    ReadChapterNamedStep(suggestion: suggestions.next, isNext: true, strings: strings, onEvent: onEvent)
+                }
+            } else {
+                ReadStatusButton(isRead: chapter.isRead, placement: .inline, strings: strings) {
+                    onEvent(
+                        ReadUiEventToggleReadStatus(
+                            bookId: chapter.chapter.bookId,
+                            chapterNumber: chapter.chapter.chapterNumber
+                        )
+                    )
+                }
+                .frame(maxWidth: Self.readButtonMaxWidth)
+                .frame(maxWidth: .infinity)
             }
         }
         .padding(.vertical, 24)
     }
+}
 
-    private func captionedStep(_ suggestion: ReadNavigationSuggestionModel?, isNext: Bool) -> some View {
-        VStack(spacing: 4) {
-            ReadChapterStepButton(suggestion: suggestion, isNext: isNext, strings: strings, onEvent: onEvent)
-            if let suggestion {
-                // The button already reads the chapter to VoiceOver.
-                Text(strings.chapterTitle(suggestion))
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: 80)
-                    .accessibilityHidden(true)
+/// The chapter before or after, by name, at the end of the text; nothing at either end of the reading order.
+private struct ReadChapterNamedStep: View {
+    let suggestion: ReadNavigationSuggestionModel?
+    let isNext: Bool
+    let strings: ReadText
+    let onEvent: (any ReadUiEvent) -> Void
+
+    var body: some View {
+        if let suggestion {
+            Button {
+                onEvent(ReadUiEventOnNavigationSuggestionClick(suggestion: suggestion))
+            } label: {
+                HStack(spacing: 10) {
+                    if !isNext {
+                        chevron
+                    }
+                    VStack(alignment: isNext ? .trailing : .leading, spacing: 0) {
+                        Text(strings.text(isNext ? "next" : "previous"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Text(strings.chapterTitle(suggestion))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .lineLimit(2)
+                            .multilineTextAlignment(isNext ? .trailing : .leading)
+                    }
+                    if isNext {
+                        chevron
+                    }
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 6)
+                .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 18))
+                .contentShape(RoundedRectangle(cornerRadius: 18))
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel(strings.text(isNext ? "next_chapter" : "previous_chapter"))
+            .accessibilityValue(strings.chapterTitle(suggestion))
         }
+    }
+
+    private var chevron: some View {
+        Image(systemName: isNext ? "chevron.forward" : "chevron.backward")
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.secondary)
     }
 }
 
-/// The paged reader's bar: the chapter before, the listen button when listening is offered, the chapter's read button
-/// and the chapter after.
+/// The paged reader's bar, floating over the end of the text: a group with the chapter before, the listen button when
+/// listening is offered and the chapter after, and beside it the chapter's read button, the reader's one filled
+/// control.
 struct ReadBottomBar<Listen: View>: View {
     let header: ReadHeaderUiModel
     let strings: ReadText
@@ -139,36 +177,50 @@ struct ReadBottomBar<Listen: View>: View {
     @ViewBuilder let listen: Listen
 
     var body: some View {
-        HStack(spacing: 12) {
-            ReadChapterStepButton(
-                suggestion: header.navigationSuggestions.previous,
-                isNext: false,
-                strings: strings,
-                onEvent: onEvent
-            )
-            listen
+        HStack(spacing: 8) {
+            HStack(spacing: 2) {
+                ReadChapterStepButton(
+                    suggestion: header.navigationSuggestions.previous,
+                    isNext: false,
+                    strings: strings,
+                    onEvent: onEvent
+                )
+                listen
+                ReadChapterStepButton(
+                    suggestion: header.navigationSuggestions.next,
+                    isNext: true,
+                    strings: strings,
+                    onEvent: onEvent
+                )
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 4)
+            .glassControlGroup()
             ReadStatusButton(isRead: header.isChapterRead, strings: strings) {
                 onEvent(ReadUiEventToggleReadStatus(bookId: header.bookId, chapterNumber: header.chapterNumber))
             }
-            ReadChapterStepButton(
-                suggestion: header.navigationSuggestions.next,
-                isNext: true,
-                strings: strings,
-                onEvent: onEvent
-            )
         }
         .padding(.horizontal)
-        .padding(.vertical, 8)
-        .background(.bar)
-        .overlay(alignment: .top) {
-            Divider()
-        }
+        .padding(.top, 8)
+        .padding(.bottom, 8)
+        .frame(maxWidth: .infinity)
     }
 }
 
 /// Marks the chapter read, or back to unread once it is.
 struct ReadStatusButton: View {
+    /// Where the button stands, which decides how a read chapter's button steps back.
+    enum Placement {
+        /// Floating over the text beside the chapter controls: a glass capsule.
+        case floating
+        /// In a navigation bar, which draws its own glass under each item and shows the symbol alone.
+        case bar
+        /// In the text, at a chapter's end in vertical reading: bordered, since content never sits on glass.
+        case inline
+    }
+
     let isRead: Bool
+    var placement: Placement = .floating
     let strings: ReadText
     let onToggle: () -> Void
 
@@ -179,18 +231,48 @@ struct ReadStatusButton: View {
                 systemImage: isRead ? "checkmark.circle.fill" : "circle"
             )
             .contentTransition(.symbolEffect(.replace))
-            .frame(maxWidth: .infinity)
+            .fontWeight(.semibold)
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .readStateTint(isRead)
         }
-        // Prominent while it is the next step; a read chapter's button steps back.
-        .borderedButtonStyle(isProminent: !isRead)
-        .controlSize(.large)
+        // Filled while it is the next step; a read chapter's button steps back.
+        .readStatusButtonStyle(isRead: isRead, placement: placement)
+        .controlSize(placement == .bar ? .regular : .large)
         .buttonBorderShape(.capsule)
         .accessibilityHint(isRead ? strings.text("mark_as_unread_hint") : "")
         .sensoryFeedback(.success, trigger: isRead) { wasRead, isReadNow in !wasRead && isReadNow }
     }
 }
 
-/// Opens the chapter before or after; disabled at either end of the reading order.
+private extension View {
+    @ViewBuilder
+    func readStatusButtonStyle(isRead: Bool, placement: ReadStatusButton.Placement) -> some View {
+        if !isRead {
+            buttonStyle(.borderedProminent)
+        } else {
+            switch placement {
+            case .floating: floatingSecondaryButtonStyle()
+            case .bar: buttonStyle(.automatic)
+            case .inline: buttonStyle(.bordered)
+            }
+        }
+    }
+
+    /// A read chapter's state is drawn in the tint, like every other state; an unread one keeps the color its
+    /// button style gives it, which a bar before Liquid Glass draws with no fill behind.
+    @ViewBuilder
+    func readStateTint(_ isRead: Bool) -> some View {
+        if isRead {
+            foregroundStyle(.tint)
+        } else {
+            self
+        }
+    }
+}
+
+/// Opens the chapter before or after from the reader's bar, by its arrow alone for lack of room; disabled at either
+/// end of the reading order.
 struct ReadChapterStepButton: View {
     let suggestion: ReadNavigationSuggestionModel?
     let isNext: Bool
@@ -205,11 +287,11 @@ struct ReadChapterStepButton: View {
         } label: {
             Image(systemName: isNext ? "chevron.forward" : "chevron.backward")
                 .font(.body.weight(.semibold))
-                .frame(minWidth: 28, minHeight: 28)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Circle())
         }
-        .buttonStyle(.bordered)
-        .buttonBorderShape(.circle)
-        .controlSize(.large)
+        .buttonStyle(.borderless)
+        .foregroundStyle(suggestion == nil ? .tertiary : .primary)
         .disabled(suggestion == nil)
         .accessibilityLabel(strings.text(isNext ? "next_chapter" : "previous_chapter"))
         .accessibilityValue(suggestion.map { strings.chapterTitle($0) } ?? "")

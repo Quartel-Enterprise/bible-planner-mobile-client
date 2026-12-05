@@ -35,10 +35,14 @@ struct ReadErrorView: View {
             .foregroundStyle(.secondary)
             .accessibilityHidden(true)
         Text(strings.text("unknown_error"))
-        Button(strings.text("retry")) {
+        Button {
             onEvent(error.errorUiEvent)
+        } label: {
+            Label(strings.text("retry"), systemImage: "arrow.clockwise")
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
     }
 
     @ViewBuilder
@@ -111,5 +115,7 @@ struct ReadErrorView: View {
             Label(title, systemImage: systemImage)
         }
         .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
     }
 }

@@ -183,6 +183,8 @@ struct ReadBottomStack: View {
         VStack(spacing: 0) {
             if let miniPlayer {
                 ListeningMiniPlayer(player: miniPlayer, strings: listeningStrings, onEvent: model.sendListening)
+                    // With no bar under it, the card keeps clear of the screen's edge.
+                    .padding(.bottom, showsBottomBar ? 0 : 8)
             }
             if showsBottomBar {
                 ReadBottomBar(header: header, strings: strings, onEvent: model.send) {
@@ -190,6 +192,18 @@ struct ReadBottomStack: View {
                         listenButton
                     }
                 }
+            }
+        }
+        .background {
+            // The text fades out under the floating bar instead of meeting a bar's edge. The fade takes the taps
+            // beside the controls, as the bar did, so they don't select a verse hidden under it.
+            if showsBottomBar || miniPlayer != nil {
+                LinearGradient(
+                    colors: [Color(uiColor: .systemBackground).opacity(0), Color(uiColor: .systemBackground)],
+                    startPoint: .top,
+                    endPoint: UnitPoint(x: 0.5, y: 0.75)
+                )
+                .ignoresSafeArea(edges: .bottom)
             }
         }
         .onGeometryChange(for: CGFloat.self) { proxy in

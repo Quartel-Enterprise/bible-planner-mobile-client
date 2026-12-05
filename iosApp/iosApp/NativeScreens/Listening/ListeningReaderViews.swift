@@ -14,11 +14,12 @@ struct ListenToggleButton: View {
             Image(systemName: isPlaying ? "waveform" : "headphones")
                 .symbolEffect(.variableColor.iterative, isActive: isPlaying)
                 .font(.body.weight(.semibold))
-                .frame(minWidth: 28, minHeight: 28)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Circle())
         }
-        .borderedButtonStyle(isProminent: isActive)
-        .buttonBorderShape(.circle)
-        .controlSize(.large)
+        // In the tint once the chapter plays, never filled: the bar's one filled control is the read button.
+        .buttonStyle(.borderless)
+        .foregroundStyle(isActive ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
         .accessibilityLabel(strings.text(isActive ? "open_player" : "listen"))
     }
 }
@@ -51,7 +52,7 @@ struct ListenShortcutPill: View {
             .font(.subheadline.weight(.semibold))
             .lineLimit(1)
         }
-        .borderedButtonStyle(isProminent: player != nil)
+        .buttonStyle(.bordered)
         .buttonBorderShape(.capsule)
         .frame(maxWidth: .infinity)
         .padding(.bottom, 12)
@@ -110,6 +111,7 @@ private struct ListeningEstimateKey: Equatable {
 /// way to stop; a tap on the text opens the player. A chapter that can't play says why, with the way out.
 struct ListeningMiniPlayer: View {
     private static let leadingSize: CGFloat = 40
+    private static let cornerRadius: CGFloat = 26
 
     let player: ListeningPlayerUiModel
     let strings: ListeningText
@@ -120,6 +122,9 @@ struct ListeningMiniPlayer: View {
             ProgressView(value: Double(min(max(player.progress, 0), 1)))
                 .progressViewStyle(.linear)
                 .animation(.linear(duration: 0.25), value: player.progress)
+                // Inside the card's rounded corners, which would cut the bar's ends.
+                .padding(.horizontal, 20)
+                .padding(.top, 8)
                 .accessibilityHidden(true)
             HStack(spacing: 8) {
                 content
@@ -137,10 +142,13 @@ struct ListeningMiniPlayer: View {
             .padding(.leading, 12)
             .padding(.trailing, 4)
             .padding(.vertical, 6)
-            .frame(maxWidth: 640)
-            .frame(maxWidth: .infinity)
         }
-        .background(.bar)
+        .clipShape(RoundedRectangle(cornerRadius: Self.cornerRadius))
+        .glassCard(cornerRadius: Self.cornerRadius)
+        .frame(maxWidth: 640)
+        .padding(.horizontal)
+        .padding(.top, 8)
+        .frame(maxWidth: .infinity)
     }
 
     @ViewBuilder
@@ -184,7 +192,7 @@ struct ListeningMiniPlayer: View {
                 Button(strings.text("resume")) {
                     onEvent(ReadListeningUiEventOnPlayPauseClick.shared)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.bordered)
                 .controlSize(.small)
             case .nextLocked:
                 leadingSymbol("lock.fill", tint: .accentColor)
@@ -196,7 +204,7 @@ struct ListeningMiniPlayer: View {
                 Button(strings.text("unlock")) {
                     onEvent(ReadListeningUiEventOnUnlockNextClick.shared)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.bordered)
                 .controlSize(.small)
             default:
                 let isPlaying = status == .playing
@@ -242,9 +250,11 @@ struct ListeningMiniPlayer: View {
             Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: Self.leadingSize, height: Self.leadingSize)
+                .background(.fill.tertiary, in: Circle())
+                .contentShape(Circle())
         }
-        .buttonStyle(.borderedProminent)
-        .buttonBorderShape(.circle)
+        // Tonal: the mini player's controls leave the fill to the read button.
+        .buttonStyle(.borderless)
         .accessibilityLabel(strings.text(isPlaying ? "pause" : "play"))
     }
 
@@ -310,8 +320,9 @@ struct ListeningFinishOfferCard: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
+            // Bordered: the reader's one filled control is its read button.
             Button(strings.text("mark_as_read"), action: onMarkRead)
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.bordered)
                 .controlSize(.small)
             Button(action: onDismiss) {
                 Image(systemName: "xmark")
@@ -344,10 +355,9 @@ struct ListeningBackToVerseChip: View {
             Label(strings.format("back_to_verse", verseLabel), systemImage: isVerseAbove ? "arrow.up" : "arrow.down")
                 .font(.subheadline.weight(.semibold))
                 .lineLimit(1)
+                .foregroundStyle(.tint)
         }
-        .buttonStyle(.borderedProminent)
-        .buttonBorderShape(.capsule)
-        .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
+        .floatingGlassButtonStyle()
     }
 }
 

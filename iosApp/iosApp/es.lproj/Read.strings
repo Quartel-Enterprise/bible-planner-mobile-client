@@ -32,3 +32,6 @@
 "reading_ruler" = "Regla de Lectura";
 "reading_ruler_hint" = "Desliza hacia arriba o hacia abajo para moverla por el texto";
 "dismiss_ruler" = "Apagar la Regla de Lectura";
+"previous" = "Anterior";
+"next" = "Siguiente";
+"loading" = "Cargando…";
