@@ -304,11 +304,6 @@ private fun TypographySection(
                     } else {
                         MaterialTheme.colorScheme.surfaceContainerHigh
                     },
-                    contentColor = if (isSelected) {
-                        MaterialTheme.colorScheme.onSecondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    },
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(

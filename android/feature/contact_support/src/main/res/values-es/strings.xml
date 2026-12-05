@@ -19,5 +19,5 @@
     <string name="contact_support_open_email">Abrir correo</string>
     <string name="contact_support_copy_email">Copiar dirección de correo</string>
     <string name="contact_support_email_copied">Correo copiado al portapapeles</string>
-    <string name="contact_support_no_email_app">No se encontró ninguna app de correo. Copia la dirección y escríbenos.</string>
+    <string name="contact_support_no_email_app">No se pudo abrir una app de correo. Copia la dirección y escríbenos.</string>
 </resources>

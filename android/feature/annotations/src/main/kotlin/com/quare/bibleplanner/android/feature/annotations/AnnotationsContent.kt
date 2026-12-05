@@ -198,14 +198,15 @@ private fun AnnotationsResultsContent(
     }
 }
 
-private class AnnotationsFoldSplit(
+private data class AnnotationsFoldSplit(
     val filterPanelWidth: Dp,
     val gap: Dp,
 )
 
 /*
  * Why: on a foldable open like a book the filters take the half before the hinge and the list the half after it,
- * so nothing to read or tap lies across it.
+ * so nothing to read or tap lies across it. A start pane too narrow for the panel keeps the default split, since a
+ * wider panel would run across the hinge.
  */
 @Composable
 private fun rememberAnnotationsFoldSplit(
@@ -213,9 +214,10 @@ private fun rememberAnnotationsFoldSplit(
     startInset: Dp,
 ): AnnotationsFoldSplit? {
     val split = rememberFoldPaneSplit(windowWidthPx = windowWidthPx) ?: return null
+    val panelWidth = split.startPaneWidth - startInset - wideHorizontalPadding - wideColumnGap / 2
+    if (panelWidth < filterPanelWidth) return null
     return AnnotationsFoldSplit(
-        filterPanelWidth = (split.startPaneWidth - startInset - wideHorizontalPadding - wideColumnGap / 2)
-            .coerceAtLeast(filterPanelWidth),
+        filterPanelWidth = panelWidth,
         gap = split.foldWidth + wideColumnGap,
     )
 }

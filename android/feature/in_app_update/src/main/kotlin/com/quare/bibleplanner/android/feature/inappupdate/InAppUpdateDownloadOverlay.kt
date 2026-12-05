@@ -82,7 +82,6 @@ private fun DownloadProgressCard(
         // Why: it floats over any screen like the study generation card, so it is drawn as that card is.
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onSurface,
         shadowElevation = 6.dp,
     ) {
         Column(

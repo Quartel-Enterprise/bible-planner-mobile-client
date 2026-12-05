@@ -10,28 +10,28 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.skeleton.SkeletonBox
-import com.valentinilk.shimmer.Shimmer
 import com.valentinilk.shimmer.ShimmerBounds
 import com.valentinilk.shimmer.rememberShimmer
 import com.valentinilk.shimmer.shimmer
 
 private const val PLACEHOLDER_ROWS = 5
+private val lineShape = RoundedCornerShape(8.dp)
 
 @Composable
 internal fun AnnotationsListSkeleton() {
     // Why: window bounds keep every placeholder in one sweep, as the shared screen's shimmer does.
     val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.Window)
     Column(
-        modifier = Modifier.padding(16.dp),
+        modifier = Modifier
+            .padding(16.dp)
+            .shimmer(customShimmer = shimmer),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         repeat(PLACEHOLDER_ROWS) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                AnnotationsSkeletonBox(
-                    shimmer = shimmer,
+                SkeletonBox(
                     modifier = Modifier.size(44.dp),
                     shape = RoundedCornerShape(12.dp),
                 )
@@ -39,32 +39,20 @@ internal fun AnnotationsListSkeleton() {
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    AnnotationsSkeletonBox(
-                        shimmer = shimmer,
+                    SkeletonBox(
                         modifier = Modifier.fillMaxWidth(0.4f).height(14.dp),
+                        shape = lineShape,
                     )
-                    AnnotationsSkeletonBox(
-                        shimmer = shimmer,
+                    SkeletonBox(
                         modifier = Modifier.fillMaxWidth().height(12.dp),
+                        shape = lineShape,
                     )
-                    AnnotationsSkeletonBox(
-                        shimmer = shimmer,
+                    SkeletonBox(
                         modifier = Modifier.fillMaxWidth(0.8f).height(12.dp),
+                        shape = lineShape,
                     )
                 }
             }
         }
     }
-}
-
-@Composable
-private fun AnnotationsSkeletonBox(
-    shimmer: Shimmer,
-    modifier: Modifier,
-    shape: Shape = RoundedCornerShape(8.dp),
-) {
-    SkeletonBox(
-        modifier = modifier.shimmer(customShimmer = shimmer),
-        shape = shape,
-    )
 }

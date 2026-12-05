@@ -45,7 +45,10 @@ internal fun ContactSupportNavRoute.toNavEntry(): NavEntry<NavKey> = NavEntry(
         when (uiAction) {
             is ContactSupportUiAction.OpenLink -> if (!isOpeningEmail) {
                 isOpeningEmail = context.openEmailApp(uiAction.url)
-                // Why: with no email app the tap did nothing at all; the message points to the address and its copy button.
+                /*
+                 * Why: with no email app, or a launch the system refused, the tap did nothing at all; the message
+                 * points to the address and its copy button.
+                 */
                 if (!isOpeningEmail) {
                     snackbarHostState.showSnackbar(context.getString(R.string.contact_support_no_email_app))
                 }
