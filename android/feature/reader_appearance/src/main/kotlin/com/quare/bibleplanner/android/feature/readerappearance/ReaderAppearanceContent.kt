@@ -17,12 +17,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.StickyNote2
-import androidx.compose.material.icons.filled.CenterFocusStrong
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.Straighten
-import androidx.compose.material.icons.filled.SwipeVertical
-import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -48,14 +43,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.quare.bibleplanner.android.designsystem.list.createSegmentedListItemShape
+import com.quare.bibleplanner.android.designsystem.list.segmentedListGap
+import com.quare.bibleplanner.android.designsystem.list.segmentedListOuterCorner
 import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimationEffect
 import com.quare.bibleplanner.android.designsystem.sheet.blockPointerInput
 import com.quare.bibleplanner.android.designsystem.sheet.rememberSheetCloseGuard
@@ -74,7 +73,9 @@ private val smallSampleFontSize = 13.sp
 private val largeSampleFontSize = 22.sp
 private val fontTileHeight = 64.dp
 private val fontTileShape = RoundedCornerShape(12.dp)
-private val cardShape = RoundedCornerShape(16.dp)
+private val cardShape = RoundedCornerShape(segmentedListOuterCorner)
+private const val NARROW_SWITCH_COUNT = 3
+private const val WIDE_SWITCH_COUNT = 4
 private val horizontalPadding = 16.dp
 private val cardSpacing = 8.dp
 private val bottomPadding = 24.dp
@@ -142,61 +143,81 @@ private fun ReaderAppearanceSettingsSection(
         isExpanded = uiState.isFontMenuExpanded,
         onEvent = onEvent,
     )
-    SettingSwitchCard(
-        icon = Icons.AutoMirrored.Outlined.StickyNote2,
-        title = stringResource(R.string.reader_appearance_note_icon),
-        description = stringResource(R.string.reader_appearance_note_icon_description),
-        isChecked = settings.isNoteIconEnabled,
-        onCheckedChange = { isChecked -> onEvent(ReaderAppearanceUiEvent.OnNoteIconChange(isChecked)) },
+    // Why: the switches read as one group, a hair apart; focused verse only joins it on wide screens.
+    val switchCount = if (isWideLayout) WIDE_SWITCH_COUNT else NARROW_SWITCH_COUNT
+    val noteShape = createSegmentedListItemShape(
+        index = 0,
+        count = switchCount,
     )
-    SettingSwitchCard(
-        icon = Icons.Default.Straighten,
-        title = stringResource(R.string.reader_appearance_ruler),
-        description = stringResource(
-            if (isWideLayout) {
-                R.string.reader_appearance_ruler_description_wide
-            } else {
-                R.string.reader_appearance_ruler_description
-            },
-        ),
-        isChecked = settings.isRulerEnabled,
-        onCheckedChange = { isChecked ->
-            onEvent(
-                ReaderAppearanceUiEvent.OnFocusAidChange(
-                    if (isChecked) ReaderFocusAid.RULER else ReaderFocusAid.NONE,
-                ),
-            )
-        },
-    ) {
-        AnimatedVisibility(visible = settings.isRulerEnabled) {
-            RulerHeightRow(
-                lines = settings.rulerLines,
-                onEvent = onEvent,
-            )
-        }
-    }
-    if (isWideLayout) {
+    val rulerShape = createSegmentedListItemShape(
+        index = 1,
+        count = switchCount,
+    )
+    val focusedVerseShape = createSegmentedListItemShape(
+        index = 2,
+        count = switchCount,
+    )
+    val verticalShape = createSegmentedListItemShape(
+        index = switchCount - 1,
+        count = switchCount,
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(segmentedListGap)) {
         SettingSwitchCard(
-            icon = Icons.Default.CenterFocusStrong,
-            title = stringResource(R.string.reader_appearance_focused_verse),
-            description = stringResource(R.string.reader_appearance_focused_verse_description),
-            isChecked = settings.isFocusedVerseEnabled,
+            shape = noteShape,
+            title = stringResource(R.string.reader_appearance_note_icon),
+            description = stringResource(R.string.reader_appearance_note_icon_description),
+            isChecked = settings.isNoteIconEnabled,
+            onCheckedChange = { isChecked -> onEvent(ReaderAppearanceUiEvent.OnNoteIconChange(isChecked)) },
+        )
+        SettingSwitchCard(
+            shape = rulerShape,
+            title = stringResource(R.string.reader_appearance_ruler),
+            description = stringResource(
+                if (isWideLayout) {
+                    R.string.reader_appearance_ruler_description_wide
+                } else {
+                    R.string.reader_appearance_ruler_description
+                },
+            ),
+            isChecked = settings.isRulerEnabled,
             onCheckedChange = { isChecked ->
                 onEvent(
                     ReaderAppearanceUiEvent.OnFocusAidChange(
-                        if (isChecked) ReaderFocusAid.FOCUSED_VERSE else ReaderFocusAid.NONE,
+                        if (isChecked) ReaderFocusAid.RULER else ReaderFocusAid.NONE,
                     ),
                 )
             },
+        ) {
+            AnimatedVisibility(visible = settings.isRulerEnabled) {
+                RulerHeightRow(
+                    lines = settings.rulerLines,
+                    onEvent = onEvent,
+                )
+            }
+        }
+        if (isWideLayout) {
+            SettingSwitchCard(
+                shape = focusedVerseShape,
+                title = stringResource(R.string.reader_appearance_focused_verse),
+                description = stringResource(R.string.reader_appearance_focused_verse_description),
+                isChecked = settings.isFocusedVerseEnabled,
+                onCheckedChange = { isChecked ->
+                    onEvent(
+                        ReaderAppearanceUiEvent.OnFocusAidChange(
+                            if (isChecked) ReaderFocusAid.FOCUSED_VERSE else ReaderFocusAid.NONE,
+                        ),
+                    )
+                },
+            )
+        }
+        SettingSwitchCard(
+            shape = verticalShape,
+            title = stringResource(R.string.reader_appearance_vertical_reading),
+            description = stringResource(R.string.reader_appearance_vertical_reading_description),
+            isChecked = settings.isVerticalReadingEnabled,
+            onCheckedChange = { isChecked -> onEvent(ReaderAppearanceUiEvent.OnVerticalReadingChange(isChecked)) },
         )
     }
-    SettingSwitchCard(
-        icon = Icons.Default.SwipeVertical,
-        title = stringResource(R.string.reader_appearance_vertical_reading),
-        description = stringResource(R.string.reader_appearance_vertical_reading_description),
-        isChecked = settings.isVerticalReadingEnabled,
-        onCheckedChange = { isChecked -> onEvent(ReaderAppearanceUiEvent.OnVerticalReadingChange(isChecked)) },
-    )
 }
 
 @Composable
@@ -222,7 +243,7 @@ private fun TextSizeCard(
                 Text(
                     text = "${fontSizeSp}sp",
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Row(
@@ -299,7 +320,6 @@ private fun FontCard(
                     onValueChange = { isChecked -> onEvent(ReaderAppearanceUiEvent.OnFontMenuToggle(isChecked)) },
                 ),
                 colors = transparentListItemColors(),
-                leadingContent = { RowIcon(Icons.Default.TextFields) },
                 headlineContent = {
                     Text(
                         text = stringResource(R.string.reader_appearance_font),
@@ -315,7 +335,7 @@ private fun FontCard(
                             text = stringResource(selectedFont.labelRes),
                             style = MaterialTheme.typography.bodyMedium,
                             fontFamily = selectedFont.toFontFamily(),
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Icon(
                             modifier = Modifier.rotate(arrowRotation),
@@ -366,12 +386,12 @@ private fun FontTile(
             .height(fontTileHeight),
         shape = fontTileShape,
         color = if (isSelected) {
-            MaterialTheme.colorScheme.primaryContainer
+            MaterialTheme.colorScheme.secondaryContainer
         } else {
             MaterialTheme.colorScheme.surfaceContainerHighest
         },
         contentColor = if (isSelected) {
-            MaterialTheme.colorScheme.onPrimaryContainer
+            MaterialTheme.colorScheme.onSecondaryContainer
         } else {
             MaterialTheme.colorScheme.onSurface
         },
@@ -401,14 +421,14 @@ private fun FontTile(
 
 @Composable
 private fun SettingSwitchCard(
-    icon: ImageVector,
+    shape: Shape,
     title: String,
     description: String,
     isChecked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     extraContent: @Composable () -> Unit = {},
 ) {
-    SettingCard {
+    SettingCard(shape = shape) {
         Column {
             ListItem(
                 modifier = Modifier.toggleable(
@@ -417,11 +437,11 @@ private fun SettingSwitchCard(
                     onValueChange = onCheckedChange,
                 ),
                 colors = transparentListItemColors(),
-                leadingContent = { RowIcon(icon) },
                 headlineContent = {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
                     )
                 },
                 supportingContent = { Text(text = description) },
@@ -466,7 +486,7 @@ private fun RulerHeightRow(
                     lines,
                 ),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
@@ -487,19 +507,13 @@ private fun RulerHeightRow(
 }
 
 @Composable
-private fun RowIcon(icon: ImageVector) {
-    Icon(
-        imageVector = icon,
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}
-
-@Composable
-private fun SettingCard(content: @Composable () -> Unit) {
+private fun SettingCard(
+    shape: Shape = cardShape,
+    content: @Composable () -> Unit,
+) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = cardShape,
+        shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         content()

@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "Reading appearance has a cleaner look: the note icon, reading ruler and vertical reading switches now sit together as one group.",
+        "pt": "A aparência da leitura ficou mais limpa: os interruptores do ícone de anotações, da régua de leitura e da leitura vertical agora ficam juntos em um só grupo.",
+        "es": "La apariencia de lectura es más limpia: los interruptores del icono de notas, la regla de lectura y la lectura vertical ahora están juntos en un solo grupo."
+      }
+    }
+  ]
+}
