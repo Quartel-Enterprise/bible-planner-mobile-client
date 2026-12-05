@@ -36,7 +36,14 @@
 "already_subscribed" = "¿Ya estás suscrito?";
 "restore_purchase" = "Restaura tu compra.";
 "footer_payment_info" = "Pago seguro a través de %@. Cancela en cualquier momento.";
-"error_message" = "No se pudieron cargar las opciones de suscripción. Por favor, inténtalo de nuevo más tarde.";
+"auto_renew_monthly" = "Se renueva automáticamente por %@ al mes hasta que canceles.";
+"auto_renew_annual" = "Se renueva automáticamente por %@ al año hasta que canceles.";
+"terms_of_use" = "Términos de Uso";
+"privacy_policy" = "Política de Privacidad";
+"retry" = "Intentar de nuevo";
+"loading_plans" = "Cargando los planes";
+"browser_checkout_waiting" = "Completa el pago en la pestaña que se abrió en tu navegador. Pro se desbloquea aquí solo.";
+"error_message" = "No se pudieron cargar las opciones de suscripción.";
 "error_unknown" = "Algo salió mal. Por favor, inténtalo de nuevo.";
 "error_purchase_cancelled" = "La compra fue cancelada.";
 "error_network" = "Error de red. Por favor, inténtalo de nuevo.";
@@ -99,4 +106,8 @@
 "subscription_store_google_play" = "Google Play";
 "subscription_store_app_store" = "App Store";
 "subscription_store_web" = "Sitio web";
+"subscription_manage" = "Gestionar suscripción";
+"subscription_manage_app_store_hint" = "Abre tus suscripciones del App Store";
+"subscription_manage_elsewhere_store" = "Para cambiar o cancelar, usa %@, donde se hizo la suscripción.";
+"subscription_manage_elsewhere_web" = "Para cambiar o cancelar, usa el sitio web de Bible Planner, donde se hizo la suscripción.";
 "close" = "Cerrar";

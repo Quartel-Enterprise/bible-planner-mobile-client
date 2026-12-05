@@ -41,14 +41,30 @@ struct ProText: Equatable, LocalizedStringTable {
         }
     }
 
-    /// The selected plan's price for the subscribe button, such as "$4.99/month".
-    func priceText(_ plan: SubscriptionPlanPresentationModel) -> String? {
-        guard let kind = PlanKind(plan.type) else { return nil }
-        let unit = switch kind {
+    /// The plan's period as the unit of a price, such as "month" in "$4.99/month".
+    func planUnit(_ plan: PlanKind) -> String {
+        switch plan {
         case .monthly: text("month")
         case .annual: text("year")
         }
-        return "\(plan.priceDescription)/\(unit)"
+    }
+
+    /// The selected plan's price for the subscribe button, such as "$4.99/month".
+    func priceText(_ plan: SubscriptionPlanPresentationModel) -> String? {
+        guard let kind = PlanKind(plan.type) else { return nil }
+        return "\(plan.priceDescription)/\(planUnit(kind))"
+    }
+
+    /// The terms under the subscribe button: that the selected plan renews by itself and for how much, then where the
+    /// payment happens. Without a plan this app knows, only the payment line.
+    func termsText(plan: SubscriptionPlanPresentationModel?, storeName: String) -> String {
+        let payment = format("footer_payment_info", storeName)
+        guard let plan, let kind = PlanKind(plan.type) else { return payment }
+        let renewal = switch kind {
+        case .monthly: format("auto_renew_monthly", plan.priceDescription)
+        case .annual: format("auto_renew_annual", plan.priceDescription)
+        }
+        return "\(renewal) \(payment)"
     }
 
     func errorText(_ alert: PaywallErrorAlert) -> String {
@@ -141,6 +157,14 @@ struct ProText: Equatable, LocalizedStringTable {
         case .appStore: text("subscription_store_app_store")
         case .playStore: text("subscription_store_google_play")
         case .web: text("subscription_store_web")
+        }
+    }
+
+    /// Where a subscription bought outside the App Store is changed or cancelled.
+    func manageElsewhereText(_ store: PurchaseStoreKind) -> String {
+        switch store {
+        case .web: text("subscription_manage_elsewhere_web")
+        case .appStore, .playStore: format("subscription_manage_elsewhere_store", storeText(store))
         }
     }
 

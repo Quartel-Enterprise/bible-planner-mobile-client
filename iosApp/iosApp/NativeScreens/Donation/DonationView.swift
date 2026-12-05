@@ -30,7 +30,7 @@ private struct DonationList: View {
         List {
             Section {
                 SheetIconHeader(
-                    systemImage: "hand.raised.fill",
+                    systemImage: "heart",
                     title: strings.text("donation_title"),
                     message: strings.text("donation_description")
                 )
@@ -43,10 +43,13 @@ private struct DonationList: View {
                 }
             }
             Section {
-                Button(strings.text("maybe_later")) {
+                Button {
                     onEvent(DonationUiEventDismiss.shared)
+                } label: {
+                    WideButtonLabel(title: strings.text("maybe_later"))
                 }
-                .frame(maxWidth: .infinity)
+                .buttonStyle(.borderless)
+                .listRowBackground(Color.clear)
             }
         }
         .groupedList()
@@ -173,7 +176,7 @@ private struct DonationList: View {
                         }
                     }
                     Spacer(minLength: 8)
-                    Image(systemName: isCopied ? "checkmark.circle.fill" : "doc.on.doc")
+                    Image(systemName: isCopied ? "checkmark.circle" : "doc.on.doc")
                         .foregroundStyle(isCopied ? Color.accentColor : Color.secondary)
                         .accessibilityHidden(true)
                 }
@@ -186,7 +189,7 @@ private struct DonationList: View {
 }
 
 private struct DonationMethodHeader: View {
-    private let tileSize: CGFloat = 40
+    private let symbolWidth: CGFloat = 28
 
     let kind: DonationSectionKind
     let title: String
@@ -194,15 +197,15 @@ private struct DonationMethodHeader: View {
 
     var body: some View {
         HStack(spacing: 12) {
+            // In the tint, not each service's brand color: the app has one accent.
             Image(systemName: kind.systemImage)
                 .font(.title3)
-                .foregroundStyle(kind.color)
-                .frame(width: tileSize, height: tileSize)
-                .background(kind.color.opacity(0.15), in: RoundedRectangle(cornerRadius: 10))
+                .foregroundStyle(Color.accentColor)
+                .frame(width: symbolWidth)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.headline)
+                    .font(.body)
                 Text(description)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)

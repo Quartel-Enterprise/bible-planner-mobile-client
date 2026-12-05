@@ -358,7 +358,7 @@ name:
 - A study's one filled control is its main action: Generate, Unlock or Subscribe on the offer, Retry on a failure,
   and Chat on an open chapter study, where it floats over a fade of the text; beside the reader, whose read button is
   the filled one, Chat steps back to a bordered capsule in the pane's header (`StudyPaneHeader`). The offer's symbol
-  sits on a neutral tile (`StudyHeroTile`), its badge is neutral, the bar's reference is secondary, and section
+  sits on a neutral tile (`AccentIconTile`), its badge is neutral, the bar's reference is secondary, and section
   symbols are outlines in the tint. A study's cards are the grouped card (`studyCard()`), its text column is at most
   680 points wide, and the key verse is the reader's serif straight on the page. The day study's "Ask about this
   reading" card is a button on glass washed with the accent, like the reader's study card. The background study card
@@ -368,6 +368,20 @@ name:
   assistant's a card, each with a small corner toward its side; the context pill, the free questions left and the
   suggestion chips are neutral. Once the free questions run out the subscribe button takes the field's place, and is
   the filled one. In the history, the open conversation takes a neutral selected fill and the rename swipe is gray.
+- The paywall's one filled control is Subscribe, a capsule that floats over a fade of the page rather than on a
+  bar. Nothing is gold: the crown is in the tint on a neutral tile, the selected plan is outlined in the tint, and
+  the savings badge is neutral. Under the button come the terms a store asks for on the screen that sells a
+  subscription: that the selected plan renews by itself and for how much, where the payment happens, and links to the
+  Terms of Use and the Privacy Policy (`LegalUrl`). The plans load as a skeleton, and when they fail the card has a
+  retry: `PaywallViewModel` loads them once, as it is built, so `PaywallScreenModel.retry` takes a new ViewModel. A
+  short screen at least 600 points wide (an iPhone on its side, an open iPhone Duo) lays out in two columns, what Pro
+  unlocks beside the plans and the purchase, and a Mac window lays the two plans side by side. While the Mac waits
+  for the browser checkout, the screen says where to finish it.
+- A sheet that asks for a decision (the paywall teaser, the study unlock, Pro unlocked, donating) has its symbol in
+  the tint on a neutral tile (`AccentIconTile`), one filled capsule (`sheetMainButtonStyle()`), a tonal one for the
+  second action (`sheetSecondaryButtonStyle()`) and a borderless dismissal. The donation methods take the tint, not
+  each service's brand color. The subscription status ends in "Manage subscription", which opens Apple's
+  subscriptions page for one bought on the App Store, or in a line naming the store that can change it.
 - Loading is a skeleton of the content's shape (`SkeletonBlock`), not a spinner in an empty screen. It pulses
   unless Reduce Motion is on, and the screen labels it once for VoiceOver. `.redacted(reason: .placeholder)` stays
   for a value that loads inside content already on screen, such as the study badge.

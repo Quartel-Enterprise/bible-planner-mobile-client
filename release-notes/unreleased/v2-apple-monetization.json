@@ -1,0 +1,16 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "ios",
+        "mac"
+      ],
+      "text": {
+        "en": "The Pro screen has a new look and says more: how the plan renews, links to the Terms of Use and the Privacy Policy, and a way to try again when the plans don't load. The subscription status now shows where to manage or cancel it.",
+        "pt": "A tela do Pro está de cara nova e diz mais: como o plano renova, links para os Termos de Uso e a Política de Privacidade, e um jeito de tentar de novo quando os planos não carregam. O status da assinatura agora mostra onde gerenciar ou cancelar.",
+        "es": "La pantalla de Pro tiene una nueva apariencia y dice más: cómo se renueva el plan, enlaces a los Términos de Uso y la Política de Privacidad, y una forma de intentar de nuevo cuando los planes no cargan. El estado de la suscripción ahora muestra dónde gestionarla o cancelarla."
+      }
+    }
+  ]
+}

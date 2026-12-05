@@ -11,10 +11,30 @@ final class PaywallScreenModel {
     /// Whether the error alert shows; the alert's own dismissal sets it back to false.
     var isErrorShown = false
 
-    @ObservationIgnored private let connection: ViewModelConnection<PaywallViewModel>
+    @ObservationIgnored private let route: PaywallNavRoute
+    @ObservationIgnored private var connection: ViewModelConnection<PaywallViewModel>
 
     init(route: PaywallNavRoute) {
-        connection = ViewModelConnection { try NativeViewModels.shared.createPaywall(route: route) }
+        self.route = route
+        connection = PaywallScreenModel.connect(route: route)
+        watch()
+    }
+
+    /// Asks the store for the plans again after they failed to load. The ViewModel loads them once, as it is built,
+    /// and has no event to load them again, so the screen takes a new one.
+    func retry() {
+        guard state is PaywallUiStateError else { return }
+        connection.clear()
+        state = nil
+        connection = PaywallScreenModel.connect(route: route)
+        watch()
+    }
+
+    private static func connect(route: PaywallNavRoute) -> ViewModelConnection<PaywallViewModel> {
+        ViewModelConnection { try NativeViewModels.shared.createPaywall(route: route) }
+    }
+
+    private func watch() {
         connection.watch { viewModel in
             [
                 viewModel.stateWatcher.observe { [weak self] state in self?.state = state },

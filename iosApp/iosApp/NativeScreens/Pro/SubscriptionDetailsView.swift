@@ -47,7 +47,7 @@ struct SubscriptionDetailsView: View {
                             .foregroundStyle(.secondary)
                     }
                 } icon: {
-                    Image(systemName: "checkmark.seal.fill")
+                    Image(systemName: "checkmark.seal")
                         .foregroundStyle(Color.accentColor)
                 }
             }
@@ -74,15 +74,61 @@ struct SubscriptionDetailsView: View {
                     )
                 }
             }
+            if let store = PurchaseStoreKind(loaded.store) {
+                manageSection(store, strings: strings)
+            }
         }
         .groupedList()
     }
+
+    /// Where to change or cancel the subscription: Apple's own subscriptions page for one bought on the App Store,
+    /// and for any other store the name of the place it was bought at, which is the only one that can change it.
+    @ViewBuilder
+    private func manageSection(_ store: PurchaseStoreKind, strings: ProText) -> some View {
+        if store == .appStore, let url = SubscriptionDetailsView.appStoreSubscriptionsUrl {
+            Section {
+                Button {
+                    PlatformActions.open(url)
+                } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(strings.text("subscription_manage"))
+                                .foregroundStyle(Color.accentColor)
+                            Text(strings.text("subscription_manage_app_store_hint"))
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: 8)
+                        Image(systemName: "arrow.up.forward")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        } else if store != .appStore {
+            Section {
+            } footer: {
+                Text(strings.manageElsewhereText(store))
+            }
+        }
+    }
+
+    /// Apple's page of the account's subscriptions, which the system opens in the App Store or in Settings.
+    private static let appStoreSubscriptionsUrl = URL(string: "https://apps.apple.com/account/subscriptions")
 
     private func detailRow(title: String, value: String, systemImage: String) -> some View {
         LabeledContent {
             Text(value)
         } label: {
-            Label(title, systemImage: systemImage)
+            Label {
+                Text(title)
+            } icon: {
+                Image(systemName: systemImage)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 }

@@ -58,7 +58,7 @@ struct StudyMessageLayout<Title: View>: View {
     var body: some View {
         StudyCenteredScroll {
             VStack(spacing: 16) {
-                StudyHeroTile(systemImage: systemImage)
+                AccentIconTile(systemImage: systemImage)
                 title
                 Text(message)
                     .font(.body)
@@ -77,7 +77,7 @@ struct StudyMessageLayout<Title: View>: View {
                     .fontWeight(.semibold)
                     .padding(.horizontal, 8)
                 }
-                .studyMainButtonStyle()
+                .sheetMainButtonStyle()
                 .disabled(isLoading)
                 .padding(.top, 8)
             }
@@ -98,32 +98,6 @@ struct StudyMessageLayout<Title: View>: View {
                 Text(title)
             }
         }
-    }
-}
-
-/// The symbol over a study's offer, progress or failure: in the tint on a neutral tile, so the screen's one filled
-/// control stays its button.
-struct StudyHeroTile: View {
-    private let tileSize: CGFloat = 64
-
-    let systemImage: String
-
-    var body: some View {
-        Image(systemName: systemImage)
-            .font(.system(size: 28, weight: .medium))
-            .foregroundStyle(Color.accentColor)
-            .frame(width: tileSize, height: tileSize)
-            .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 20))
-            .accessibilityHidden(true)
-    }
-}
-
-extension View {
-    /// A study screen's one filled control: a large capsule in the tint.
-    func studyMainButtonStyle() -> some View {
-        buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            .controlSize(.large)
     }
 }
 
@@ -184,7 +158,7 @@ struct StudyGeneratingView: View {
     var body: some View {
         StudyCenteredScroll {
             VStack(spacing: 16) {
-                StudyHeroTile(systemImage: "sparkles")
+                AccentIconTile(systemImage: "sparkles")
                     .symbolEffect(.pulse)
                 Text(strings.text("generating_title"))
                     .font(.title2.bold())
