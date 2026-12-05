@@ -121,7 +121,7 @@ const VerseRow = memo(function VerseRow({ bookId, chapterNumber, verse, settings
             select()
           }}
         >
-          <sup className="font-sans text-[0.62em] font-semibold text-primary tabular-nums">{verse.number}</sup>{' '}
+          <sup className="font-sans text-[0.62em] font-semibold text-muted-foreground tabular-nums">{verse.number}</sup>{' '}
           <span
             style={background ? { backgroundColor: background } : undefined}
             className={cn(

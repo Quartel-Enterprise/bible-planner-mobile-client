@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "web"
+      ],
+      "text": {
+        "en": "In the reader, the Study button now stands out with a tinted background, and the verse numbers are quieter.",
+        "pt": "No leitor, o botão Estudo agora se destaca com um fundo colorido, e os números dos versículos ficaram mais discretos.",
+        "es": "En el lector, el botón Estudio ahora se destaca con un fondo de color, y los números de los versículos son más discretos."
+      }
+    }
+  ]
+}

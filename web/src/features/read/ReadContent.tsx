@@ -121,9 +121,17 @@ function ReaderActions({
       }}
     />
   )
+  /*
+   * Why: the study is the reader's second action, so its button is tonal: a light tint of the primary with the primary
+   * as its text, above the outlined controls and below "Mark as Read", the only filled button, so the two don't
+   * compete. Once the chapter is read that button turns into the gray, pressed "Read", a state rather than an action,
+   * and the study is what stands out next. The tint is given here, over the secondary variant, rather than as a
+   * variant of its own, since the design system keeps shadcn/ui's components as they come.
+   */
   const studyButton = (
     <Button
-      variant="outline"
+      variant="secondary"
+      className="bg-primary/12 text-primary shadow-none hover:bg-primary/20"
       size={isPhoneBar ? 'icon' : 'default'}
       aria-label={isPhoneBar ? strings.chapterStudy : undefined}
       aria-busy={state.isOpeningChapterStudy}
