@@ -95,6 +95,17 @@ describe('ReadContent', () => {
       }
     })
 
+    it('keeps the study tonal beside the gray, pressed button of a read chapter', () => {
+      renderContent(aState({ isChapterRead: true }))
+
+      for (const toolbar of Object.values(actions())) {
+        const classes = (name: string) => within(toolbar).getByRole('button', { name }).className.split(' ')
+        expect(classes('Study')).toEqual(expect.arrayContaining(['bg-primary/12', 'text-primary']))
+        expect(classes('Read')).toContain('bg-secondary')
+        expect(classes('Read')).not.toContain('bg-primary')
+      }
+    })
+
     it('shows the row from the tablet up and the bar on a phone only', () => {
       renderContent(aState())
 

@@ -569,9 +569,10 @@ v2 design inside the frame: the chapter's text in a column of at most 640 pixels
 settings' size and font (loaded from the shared Compose resources' font folder), with its highlights and note icons,
 and muted verse numbers, so the text carries no accent of its own. What acts on the chapter is drawn twice, each
 hidden where the other shows: a row over the text from the tablet up, which stays under the breadcrumb as the text
-scrolls, and a bar at the phone's bottom. Both hold the read button, the reader's only filled one, the study, tonal
-(the `Button`'s `tonal` variant, a tint of the primary), the Bible version and the appearance. The text ends with the
-AI study card, on a tinted surface, with what the study costs beside its title (`JsReadState.studyBadge`, the visible chapter's: the free
+scrolls, and a bar at the phone's bottom. Both hold the read button, the reader's only filled one until the chapter
+is read, the study, tonal (a tint of the primary given over the secondary variant, since shadcn/ui's components stay
+as they come), the Bible version and the appearance. The text ends with the AI study card, on a tinted surface, with
+what the study costs beside its title (`JsReadState.studyBadge`, the visible chapter's: the free
 analyses left, Pro or generated), and the chapters before and after, each named. Vertical reading
 asks for the chapters before and after as the page reaches its ends and keeps the text in place when one is
 added above; each chapter then ends with its own read button, so the row and the bar leave theirs out, and the
