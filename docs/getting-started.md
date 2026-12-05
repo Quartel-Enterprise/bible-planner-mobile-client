@@ -131,9 +131,11 @@ dSYMs" phase skips the upload. It signs with the team's
 in that team. Without one, override `CODE_SIGN_IDENTITY` to `-` (ad hoc) and clear `CODE_SIGN_ENTITLEMENTS`
 locally, without committing it: the app then runs, but signing in to it doesn't work.
 
-An app launched from a command line build (`xcodebuild` into a folder of the checkout, then `open`) keeps
-running after the command returns. `scripts/close-task-apps.sh` quits the ones launched from the checkout
-it is run in, and `--all` those of every worktree too; `--dry-run` only lists them.
+An app launched from a command line build keeps running after the command returns. Build it into the
+checkout (`xcodebuild -derivedDataPath iosApp/build/DerivedData`, which git ignores), then
+`scripts/close-task-apps.sh` quits the ones launched from the checkout it is run in, and `--all` those of
+every worktree too; `--dry-run` only lists them. A build in Xcode's default `~/Library/Developer` is not
+the checkout's, so the script leaves it running.
 
 The klibs compile on Linux too (`./gradlew :shared:compileKotlinMacosArm64`), which catches a missing
 or broken macOS actual without a Mac; only the link and the Swift build need Xcode.

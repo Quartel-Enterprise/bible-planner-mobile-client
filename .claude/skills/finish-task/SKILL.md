@@ -81,10 +81,13 @@ already authorize this.
 
 **The apps the task left open, in both modes:** before anything is removed, quit the Mac apps launched
 from the task's build, which would otherwise stay in the Dock running from a deleted folder. Run it
-from the task's checkout (the worktree in worktree mode):
+from inside the task's checkout (the worktree in worktree mode), since the script takes its scope from
+the current folder. A task branched before the script existed doesn't have it, so the main checkout's
+copy is the fallback (`git -C <main checkout> pull` first if that copy is missing too and the main
+checkout is on `main`):
 
 ```bash
-(cd <task checkout> && ./scripts/close-task-apps.sh)
+(cd <task checkout> && if [ -x scripts/close-task-apps.sh ]; then ./scripts/close-task-apps.sh; else <main checkout>/scripts/close-task-apps.sh; fi)
 ```
 
 **Worktree mode:**

@@ -1,17 +1,20 @@
 #!/bin/bash
 
 # Quits the Mac apps that were launched from a build of this checkout: every running process whose
-# executable sits in an app bundle under the checkout's folder (the macOS app built into a worktree's
-# DerivedData, say). An agent that launches the app to look at a screen leaves it in the Dock, and
-# several sessions working at once fill the Dock with copies nobody is using.
+# executable sits in an app bundle under the checkout's folder (the macOS app built into
+# iosApp/build/DerivedData, say). An agent that launches the app to look at a screen leaves it in the
+# Dock, and several sessions working at once fill the Dock with copies nobody is using.
 #
 # Usage: scripts/close-task-apps.sh [--all] [--dry-run]
 #   (no option)  the checkout this is run from: one worktree, or the main checkout without its worktrees
-#   --all        the main checkout and every worktree
+#   --all        every checkout of this repository: the main one and each worktree, wherever it is
 #   --dry-run    lists what would be closed and closes nothing
 #
-# Apps installed elsewhere (/Applications, a build Xcode made in ~/Library/Developer) are never
-# touched, nor are simulators and emulators: finish-task deletes a task's emulator.
+# A process belongs to the deepest checkout that holds its executable, so a worktree inside the main
+# checkout keeps its own apps. Apps installed or built elsewhere (/Applications, Xcode's default
+# ~/Library/Developer/Xcode/DerivedData) are never touched, which is why a build meant to be closed
+# by this script goes into the checkout (-derivedDataPath iosApp/build/DerivedData). Simulators and
+# emulators are left alone too: finish-task deletes a task's emulator.
 
 set -euo pipefail
 
@@ -29,40 +32,73 @@ for argument in "$@"; do
 done
 
 top=$(git rev-parse --path-format=absolute --show-toplevel)
-main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+checkouts=$(git worktree list --porcelain | sed -n 's/^worktree //p')
 
-closed=0
-while read -r pid command; do
-  case "$command" in
+# Prints the deepest checkout that holds the given path, or nothing.
+checkout_of() {
+  local path=$1 checkout best=""
+  while IFS= read -r checkout; do
+    case "$path" in
+      "$checkout"/*)
+        if [ "${#checkout}" -gt "${#best}" ]; then
+          best=$checkout
+        fi
+        ;;
+    esac
+  done <<< "$checkouts"
+  printf '%s' "$best"
+}
+
+pids=()
+# comm is the executable's full path on macOS, without the arguments.
+while read -r pid executable; do
+  case "$executable" in
     *.app/Contents/MacOS/*) ;;
     *) continue ;;
   esac
-  if $all; then
-    case "$command" in
-      "$main"/*) ;;
-      *) continue ;;
-    esac
-  else
-    case "$command" in
-      "$top"/*) ;;
-      *) continue ;;
-    esac
-    # Run from the main checkout, the worktrees under it belong to other tasks.
-    if [ "$top" = "$main" ]; then
-      case "$command" in
-        "$main"/.claude/worktrees/*) continue ;;
-      esac
-    fi
+  owner=$(checkout_of "$executable")
+  if [ -z "$owner" ]; then
+    continue
+  fi
+  if ! $all && [ "$owner" != "$top" ]; then
+    continue
   fi
   if $dry_run; then
-    echo "Would close $pid: $command"
+    echo "Would close $pid: $executable"
   else
-    echo "Closing $pid: $command"
-    kill "$pid" 2> /dev/null || true
+    echo "Closing $pid: $executable"
   fi
-  closed=$((closed + 1))
-done < <(ps -axo pid=,command=)
+  pids+=("$pid")
+done < <(ps -axo pid=,comm=)
 
-if [ "$closed" -eq 0 ]; then
-  echo "No app launched from this checkout is running."
+if [ "${#pids[@]}" -eq 0 ]; then
+  if $all; then
+    echo "No app launched from a checkout of this repository is running."
+  else
+    echo "No app launched from this checkout is running."
+  fi
+  exit 0
 fi
+if $dry_run; then
+  exit 0
+fi
+
+kill "${pids[@]}" 2> /dev/null || true
+
+# A stuck launch ignores the first signal: whatever is still there five seconds later is killed.
+for _ in $(seq 25); do
+  left=()
+  for pid in "${pids[@]}"; do
+    if kill -0 "$pid" 2> /dev/null; then
+      left+=("$pid")
+    fi
+  done
+  if [ "${#left[@]}" -eq 0 ]; then
+    exit 0
+  fi
+  pids=("${left[@]}")
+  sleep 0.2
+done
+
+echo "Still running after five seconds, killing: ${pids[*]}"
+kill -9 "${pids[@]}" 2> /dev/null || true
