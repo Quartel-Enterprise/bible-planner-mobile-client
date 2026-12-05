@@ -26,6 +26,8 @@ export interface BookDetailsState {
   readonly areAllChaptersRead: boolean
   readonly isFavorite: boolean
   readonly isSynopsisExpanded: boolean
+  /** Whether the ViewModel is asking before it unmarks every chapter of a finished book. */
+  readonly isConfirmingUnmarkAll: boolean
 }
 
 /** The events the screen sends: BookDetailsPresenter's handle methods, or a test's fake. */
@@ -33,7 +35,9 @@ export interface BookDetailsEvents {
   handleBack(): void
   handleToggleFavorite(): void
   handleToggleSynopsis(): void
+  /** Marks every chapter as read, or, on a finished book, has the ViewModel ask before it unmarks them. */
   handleToggleAllChapters(): void
   handleUnmarkAllConfirm(): void
+  handleUnmarkAllDismiss(): void
   handleChapterClick(chapterNumber: number): void
 }
