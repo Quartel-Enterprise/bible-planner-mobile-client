@@ -6,7 +6,7 @@ import com.quare.bibleplanner.core.books.util.getReadingLabel
 import com.quare.bibleplanner.core.model.plan.PassageModel
 import com.quare.bibleplanner.core.model.route.DayNavRoute
 import com.quare.bibleplanner.core.presentation.bridge.ViewModelHolder
-import com.quare.bibleplanner.core.utils.suspendRunCatching
+import com.quare.bibleplanner.feature.day.presentation.model.DayPassageRow
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiAction
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiEvent
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiState
@@ -14,10 +14,6 @@ import com.quare.bibleplanner.feature.day.presentation.viewmodel.DayViewModel
 import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyUiAction
 import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyUiEvent
 import com.quare.bibleplanner.feature.daystudy.presentation.viewmodel.DayStudyViewModel
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
 import org.koin.core.parameter.parametersOf
 import org.koin.mp.KoinPlatform
 
@@ -106,10 +102,9 @@ class DayPresenter(
         KoinPlatform.getKoin().get()
     }
 
-    private val scope = MainScope()
     private var studyPassages: List<PassageModel>? = null
     private var studyRoute: DayNavRoute? = null
-    private var studyStartJob: Job? = null
+    private var studyLabelLoad: JsWatch? = null
 
     private val loadedState: DayUiState.Loaded?
         get() = holder.viewModel.uiState.value as? DayUiState.Loaded
@@ -238,9 +233,16 @@ class DayPresenter(
     }
 
     fun dispose() {
-        scope.cancel()
+        studyLabelLoad?.cancel()
+        studyLabelLoad = null
         studyHolder.clear()
         holder.clear()
+    }
+
+    private fun findPassageRow(rowIndex: Int): DayPassageRow? = loadedState?.passageRows?.getOrNull(rowIndex)
+
+    private fun send(event: DayUiEvent) {
+        holder.viewModel.onEvent(event)
     }
 
     /*
@@ -255,24 +257,24 @@ class DayPresenter(
         if (passages == studyPassages && route == studyRoute) return
         studyPassages = passages
         studyRoute = route
-        studyStartJob?.cancel()
-        studyStartJob = scope.launch {
-            val label = suspendRunCatching { passages.getReadingLabel() }
-                .onFailure { exception ->
-                    console.error("Could not read the day study's label from the shared resources", exception)
-                }.getOrDefault("")
+        studyLabelLoad?.cancel()
+        studyLabelLoad = loadOnce(
+            what = "day study's label",
+            read = { passages.getReadingLabel() },
+            fallback = { "" },
+        ) { label ->
             if (label.isEmpty()) {
                 studyPassages = null
                 studyRoute = null
-                return@launch
+            } else {
+                studyHolder.viewModel.onEvent(
+                    DayStudyUiEvent.OnStart(
+                        passages = passages,
+                        dayRoute = route,
+                        label = label,
+                    ),
+                )
             }
-            studyHolder.viewModel.onEvent(
-                DayStudyUiEvent.OnStart(
-                    passages = passages,
-                    dayRoute = route,
-                    label = label,
-                ),
-            )
         }
     }
 }
