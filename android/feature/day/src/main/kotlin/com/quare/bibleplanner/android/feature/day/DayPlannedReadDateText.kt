@@ -7,7 +7,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
@@ -20,7 +19,10 @@ import kotlinx.datetime.LocalDate
 
 private const val DAY_LABEL_LENGTH = 2
 
-// Why: the day, month and year are separate texts so each one flies to and from the plans tab's date column.
+/*
+ * Why: the day, month and year are separate texts so each one flies to and from the plans tab's date column. The
+ * label is the row's title, drawn by the dates section.
+ */
 @Composable
 internal fun DayPlannedReadDateText(
     plannedReadDate: LocalDate,
@@ -29,15 +31,13 @@ internal fun DayPlannedReadDateText(
     transitionScopes: TransitionScopes?,
     modifier: Modifier = Modifier,
 ) {
-    val label = stringResource(R.string.day_planned_read_date)
     // Why: the split texts read the date in pieces, so screen readers get the locale's full medium date instead.
-    val spokenDate = "$label ${rememberMediumDateLabel(plannedReadDate)}"
+    val spokenDate = rememberMediumDateLabel(plannedReadDate)
     Row(
         modifier = modifier.clearAndSetSemantics { contentDescription = spokenDate },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        PlannedReadDatePartText(text = label)
         PlannedReadDatePartText(
             text = plannedReadDate.day.toString().padStart(DAY_LABEL_LENGTH, '0'),
             modifier = Modifier.sharedElementOf(
@@ -79,7 +79,7 @@ private fun PlannedReadDatePartText(
     Text(
         text = text,
         modifier = modifier,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }

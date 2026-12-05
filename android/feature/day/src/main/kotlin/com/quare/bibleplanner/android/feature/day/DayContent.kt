@@ -1,6 +1,5 @@
 package com.quare.bibleplanner.android.feature.day
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -41,10 +40,13 @@ import com.quare.bibleplanner.feature.day.presentation.model.DayPassageRow
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiEvent
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiState
 
-// Why: the same width caps as the shared screen's ResponsiveColumn and landscape column.
-private val narrowContentMaxWidth = 800.dp
+// Why: rows stretched past this width are hard to scan, so the column stays centered on tablets held upright.
+private val narrowContentMaxWidth = 560.dp
 internal val wideReadingMaxWidth = 560.dp
 private val askAiFabClearance = 88.dp
+internal val daySectionGap = 16.dp
+private val dayWideSectionGap = 20.dp
+private val dayNotesGap = 4.dp // Why: the delete button beside the notes title already adds space above it.
 private const val DAY_CONTENT_TAG = "day_content" // Why: the baseline profile journeys find the day by this tag.
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -170,16 +172,15 @@ private fun DayNarrowContent(
     val day = state.day
     LazyColumn(
         modifier = modifier.testTag(DAY_CONTENT_TAG),
-        contentPadding = PaddingValues(bottom = askAiFabClearance),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = 4.dp,
+            bottom = askAiFabClearance,
+        ),
     ) {
         centeredItem(key = "study") {
-            studySection(
-                state,
-                Modifier.padding(
-                    horizontal = 16.dp,
-                    vertical = 8.dp,
-                ),
-            )
+            studySection(state, Modifier)
         }
         centeredItem(key = "read_status") {
             DayReadStatusButton(
@@ -187,47 +188,29 @@ private fun DayNarrowContent(
                 onClick = { onEvent(DayUiEvent.OnDayReadToggle) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(
-                        horizontal = 16.dp,
-                        vertical = 8.dp,
-                    ),
+                    .padding(top = daySectionGap),
             )
         }
         centeredItem(key = "passages") {
-            DayPassagesCard(
+            DayPassagesSection(
                 rows = rememberPassageRows(state),
                 onEvent = onEvent,
-                modifier = Modifier.padding(horizontal = 16.dp),
+                modifier = Modifier.padding(top = daySectionGap),
             )
         }
-        day.plannedReadDate?.let { plannedReadDate ->
-            centeredItem(key = "planned_read_date") {
-                DayPlannedReadDateText(
-                    plannedReadDate = plannedReadDate,
-                    weekNumber = state.weekNumber,
-                    dayNumber = day.number,
-                    transitionScopes = transitionScopes,
-                    modifier = Modifier.padding(
-                        start = 16.dp,
-                        end = 16.dp,
-                        top = 16.dp,
-                    ),
-                )
-            }
-        }
-        centeredItem(key = "completed_date") {
-            DayCompletedDateSection(
-                isRead = day.isRead,
-                formattedReadDate = state.formattedReadDate,
+        centeredItem(key = "dates") {
+            DayDatesSection(
+                state = state,
+                transitionScopes = transitionScopes,
+                topSpacing = daySectionGap,
                 onEditClick = { onEvent(DayUiEvent.OnEditDateClick) },
-                modifier = Modifier.padding(horizontal = 16.dp),
             )
         }
         centeredItem(key = "notes") {
             DayNotesSection(
                 notes = day.notes.orEmpty(),
                 onEvent = onEvent,
-                modifier = Modifier.padding(horizontal = 16.dp),
+                modifier = Modifier.padding(top = dayNotesGap),
             )
         }
     }
@@ -286,7 +269,6 @@ private fun DayWideContent(
                 DayHeaderTitle(
                     state = state,
                     transitionScopes = transitionScopes,
-                    horizontalAlignment = Alignment.Start,
                 )
             }
             Column(
@@ -296,41 +278,38 @@ private fun DayWideContent(
                     .verticalScroll(rememberScrollState())
                     .padding(
                         start = 16.dp,
-                        end = 8.dp,
+                        end = 16.dp,
                         top = 8.dp,
                         bottom = 16.dp,
                     ),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                DayPassagesCard(
+                DayPassagesSection(
                     rows = rememberPassageRows(state),
                     onEvent = onEvent,
                 )
                 DayReadStatusButton(
                     isDayRead = day.isRead,
                     onClick = { onEvent(DayUiEvent.OnDayReadToggle) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = dayWideSectionGap),
                 )
                 DayAskAiButton(
                     onClick = { onEvent(DayUiEvent.OnAskAiClick) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = daySectionSpacing),
                 )
-                day.plannedReadDate?.let { plannedReadDate ->
-                    DayPlannedReadDateText(
-                        plannedReadDate = plannedReadDate,
-                        weekNumber = state.weekNumber,
-                        dayNumber = day.number,
-                        transitionScopes = transitionScopes,
-                    )
-                }
-                DayCompletedDateSection(
-                    isRead = day.isRead,
-                    formattedReadDate = state.formattedReadDate,
+                DayDatesSection(
+                    state = state,
+                    transitionScopes = transitionScopes,
+                    topSpacing = dayWideSectionGap,
                     onEditClick = { onEvent(DayUiEvent.OnEditDateClick) },
                 )
                 DayNotesSection(
                     notes = day.notes.orEmpty(),
                     onEvent = onEvent,
+                    modifier = Modifier.padding(top = dayNotesGap),
                 )
             }
         }

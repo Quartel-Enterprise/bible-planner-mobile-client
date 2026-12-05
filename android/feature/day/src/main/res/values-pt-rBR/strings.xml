@@ -11,7 +11,6 @@
     <string name="day_ok">OK</string>
     <string name="day_cancel">Cancelar</string>
     <string name="day_select_time">Selecionar Hora</string>
-    <string name="day_calendar">Calendário</string>
     <string name="day_verses">Versos</string>
     <string name="day_planned_read_date">Data de leitura programada:</string>
     <string name="day_notes">Notas</string>
@@ -22,4 +21,27 @@
     <string name="day_ask_ai">Pergunte à IA</string>
     <string name="day_back">Voltar</string>
     <string name="day_edit">Editar</string>
+    <string name="day_passages">Passagens</string>
+    <string name="day_study_card_title">Estudo do dia</string>
+    <string name="day_study_card_generate">Gerar</string>
+    <string name="day_study_card_view">Ver</string>
+    <string name="day_study_card_subscribe">Assinar</string>
+    <string name="day_study_card_unlock">Desbloquear</string>
+    <string name="day_study_card_generate_hint">Gerar usa 1 análise grátis</string>
+    <string name="day_study_card_generate_hint_pro">Gere uma visão geral das passagens deste dia</string>
+    <string name="day_study_card_view_hint">Visão geral das passagens deste dia</string>
+    <string name="day_study_card_quota_free">%1$d grátis</string>
+    <string name="day_study_card_exhausted_subtitle">Suas %1$d análises grátis acabaram</string>
+    <string name="day_study_card_pro_badge">PRO</string>
+    <string name="day_study_card_generated">Gerado</string>
+    <string name="day_study_card_offline">Você está sem internet no momento, por isso não é possível gerar o estudo.</string>
+    <string name="day_study_card_generating_title">Gerando seu estudo…</string>
+    <string name="day_study_card_phase_reading">Lendo as passagens de hoje</string>
+    <string name="day_study_card_phase_chapters">Resumindo cada capítulo</string>
+    <string name="day_study_card_phase_context">Reunindo o contexto histórico</string>
+    <string name="day_study_card_phase_questions">Levantando perguntas comuns</string>
+    <plurals name="day_study_card_wait_for_generations">
+        <item quantity="one">Aguarde a análise em andamento terminar antes de gerar uma nova.</item>
+        <item quantity="other">Aguarde as %1$d análises em andamento terminarem antes de gerar uma nova.</item>
+    </plurals>
 </resources>

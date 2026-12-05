@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "The day screen has a new look: the daily study is the one highlighted action, each passage has its checkbox at the start of the row, and the dates and your notes are easier to scan.",
+        "pt": "A tela do dia está de cara nova: o estudo do dia é a única ação em destaque, cada passagem tem sua caixa de seleção no início da linha, e as datas e suas notas ficaram mais fáceis de ler.",
+        "es": "La pantalla del día tiene un nuevo aspecto: el estudio del día es la única acción destacada, cada pasaje tiene su casilla al inicio de la fila, y las fechas y tus notas son más fáciles de leer."
+      }
+    }
+  ]
+}

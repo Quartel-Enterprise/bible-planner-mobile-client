@@ -17,23 +17,21 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
 import com.quare.bibleplanner.android.designsystem.transition.sharedElementWithRelayoutOf
@@ -41,49 +39,64 @@ import com.quare.bibleplanner.core.utils.SharedTransitionAnimationUtils
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiState
 
 private const val READ_STATUS_ANIMATION_MILLIS = 300
-private val dayActionButtonMinHeight = 44.dp
+internal val dayActionButtonMinHeight = 56.dp
+private val dayActionIconSize = 22.dp
 
+// Why: the day names the screen and the week moves to the subtitle, next to the passages count.
 @Composable
 internal fun DayHeaderTitle(
     state: DayUiState.Loaded,
     transitionScopes: TransitionScopes?,
     modifier: Modifier = Modifier,
-    horizontalAlignment: Alignment.Horizontal = Alignment.CenterHorizontally,
 ) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = horizontalAlignment,
-    ) {
-        // Why: the title is split into texts for the transitions, but TalkBack still reads it as one.
+    Column(modifier = modifier) {
+        Text(
+            text = stringResource(R.string.day_day_title, state.dayIndex),
+            modifier = Modifier.sharedElementWithRelayoutOf(
+                transitionScopes = transitionScopes,
+                key = SharedTransitionAnimationUtils.buildDayNumberId(
+                    weekNumber = state.weekNumber,
+                    dayNumebr = state.day.number,
+                ),
+            ),
+            style = MaterialTheme.typography.titleLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        // Why: the subtitle is split into texts for the transition and the count, but TalkBack reads it as one.
         Row(
             modifier = Modifier.semantics(mergeDescendants = true) {},
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
+            DaySubtitleText(
                 text = stringResource(R.string.day_week_title, state.weekNumber),
                 modifier = Modifier.sharedElementWithRelayoutOf(
                     transitionScopes = transitionScopes,
                     key = SharedTransitionAnimationUtils.buildWeekNumberId(state.weekNumber),
                 ),
             )
-            Text(text = " — ")
-            Text(
-                text = stringResource(R.string.day_day_title, state.dayIndex),
-                modifier = Modifier.sharedElementWithRelayoutOf(
-                    transitionScopes = transitionScopes,
-                    key = SharedTransitionAnimationUtils.buildDayNumberId(
-                        weekNumber = state.weekNumber,
-                        dayNumebr = state.day.number,
-                    ),
-                ),
+            DaySubtitleText(text = " · ")
+            DayProgressIndicator(
+                completedCount = state.completedPassagesCount,
+                totalCount = state.totalPassagesCount,
             )
         }
-        Spacer(modifier = Modifier.height(4.dp))
-        DayProgressIndicator(
-            completedCount = state.completedPassagesCount,
-            totalCount = state.totalPassagesCount,
-        )
     }
+}
+
+@Composable
+private fun DaySubtitleText(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable
@@ -91,23 +104,14 @@ private fun DayProgressIndicator(
     completedCount: Int,
     totalCount: Int,
 ) {
-    val style = MaterialTheme.typography.labelMedium
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        AnimatedContent(
-            targetState = completedCount,
-            transitionSpec = { countTransition(isIncreasing = targetState > initialState) },
-            label = "completed_count",
-        ) { count ->
-            Text(
-                text = count.toString(),
-                style = style,
-            )
-        }
-        Text(
-            text = "/$totalCount ${stringResource(R.string.day_passages_completed)}",
-            style = style,
-        )
+    AnimatedContent(
+        targetState = completedCount,
+        transitionSpec = { countTransition(isIncreasing = targetState > initialState) },
+        label = "completed_count",
+    ) { count ->
+        DaySubtitleText(text = count.toString())
     }
+    DaySubtitleText(text = "/$totalCount ${stringResource(R.string.day_passages_completed)}")
 }
 
 private fun countTransition(isIncreasing: Boolean): ContentTransform {
@@ -117,11 +121,8 @@ private fun countTransition(isIncreasing: Boolean): ContentTransform {
 }
 
 @Composable
-internal fun DayHeaderTitleSkeleton(
-    pulse: () -> Float,
-    horizontalAlignment: Alignment.Horizontal = Alignment.CenterHorizontally,
-) {
-    Column(horizontalAlignment = horizontalAlignment) {
+internal fun DayHeaderTitleSkeleton(pulse: () -> Float) {
+    Column {
         DaySkeletonBox(
             pulse = pulse,
             modifier = Modifier
@@ -157,16 +158,16 @@ internal fun DayWideHeader(
     }
 }
 
+// Why: generating the study is the screen's one filled action, so marking the day as read is tonal.
 @Composable
 internal fun DayReadStatusButton(
     isDayRead: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    OutlinedButton(
+    FilledTonalButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = dayActionButtonMinHeight),
-        shape = RoundedCornerShape(percent = 50),
     ) {
         AnimatedContent(
             targetState = isDayRead,
@@ -185,10 +186,13 @@ internal fun DayReadStatusButton(
                 Icon(
                     imageVector = if (isRead) Icons.AutoMirrored.Rounded.Undo else Icons.Rounded.Check,
                     contentDescription = null,
-                    modifier = Modifier.size(ButtonDefaults.IconSize),
+                    modifier = Modifier.size(dayActionIconSize),
                 )
-                Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
-                Text(text = stringResource(if (isRead) R.string.day_mark_as_unread else R.string.day_mark_as_read))
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = stringResource(if (isRead) R.string.day_mark_as_unread else R.string.day_mark_as_read),
+                    style = MaterialTheme.typography.titleMedium,
+                )
             }
         }
     }
@@ -202,18 +206,21 @@ internal fun DayAskAiButton(
     FilledTonalButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = dayActionButtonMinHeight),
-        shape = RoundedCornerShape(percent = 50),
     ) {
         Icon(
             imageVector = Icons.Rounded.AutoAwesome,
             contentDescription = null,
-            modifier = Modifier.size(ButtonDefaults.IconSize),
+            modifier = Modifier.size(dayActionIconSize),
         )
-        Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
-        Text(text = stringResource(R.string.day_ask_ai))
+        Spacer(modifier = Modifier.width(10.dp))
+        Text(
+            text = stringResource(R.string.day_ask_ai),
+            style = MaterialTheme.typography.titleMedium,
+        )
     }
 }
 
+// Why: the chat entry is secondary to the study card, so its button is a neutral surface with primary content.
 @Composable
 internal fun DayAskAiFab(onClick: () -> Unit) {
     ExtendedFloatingActionButton(
@@ -225,7 +232,7 @@ internal fun DayAskAiFab(onClick: () -> Unit) {
             )
         },
         text = { Text(text = stringResource(R.string.day_ask_ai)) },
-        containerColor = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.primary,
     )
 }

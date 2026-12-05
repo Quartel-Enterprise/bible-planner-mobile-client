@@ -6,7 +6,7 @@ plugins {
 
 dependencies {
     implementation(projects.feature.day)
-    // Why: the day study card keeps its Compose Multiplatform version until the study screens move to native.
+    // Why: the day study card on this screen is drawn from the day study's own ViewModel and models.
     implementation(projects.feature.dayStudy)
     implementation(projects.core.model)
     implementation(projects.core.books)
