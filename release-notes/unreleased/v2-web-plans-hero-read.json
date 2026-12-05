@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "web"
+      ],
+      "text": {
+        "en": "The Plans tab now takes you straight to the reading: \"Read now\" opens the day, and \"Resume reading\" opens the reader where you left off when you're behind.",
+        "pt": "A aba Planos agora leva você direto à leitura: \"Ler agora\" abre o dia, e \"Retomar leitura\" abre o leitor de onde você parou quando há atraso.",
+        "es": "La pestaña Planes ahora te lleva directo a la lectura: \"Leer ahora\" abre el día, y \"Retomar lectura\" abre el lector donde lo dejaste cuando vas con retraso."
+      }
+    }
+  ]
+}

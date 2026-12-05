@@ -104,6 +104,38 @@ describe('ReadingPlanContent', () => {
       expect(events.handleDayReadClick).toHaveBeenCalledWith(3, 2)
     })
 
+    it('opens the day from its only filled button, named after where the reader is in the plan', () => {
+      const day = aDayRef({ weekNumber: 3, dayNumber: 2 })
+      const labels: [mode: string, label: string][] = [
+        ['on_track', 'Read now'],
+        ['new', 'Start reading'],
+        ['caught_up', 'Read ahead'],
+        ['ahead', 'Continue reading'],
+      ]
+      for (const [mode, label] of labels) {
+        const { events, unmount } = renderContent(aState({ loaded: aLoaded({ status: aStatus({ mode, nextDay: day }) }) }))
+
+        fireEvent.click(screen.getByRole('button', { name: label }))
+
+        expect(events.handleDayClick).toHaveBeenCalledWith(3, 2)
+        expect(events.handleResumeReadingClick).not.toHaveBeenCalled()
+        unmount()
+      }
+    })
+
+    it('resumes a plan that is behind in the reader', () => {
+      const { events } = renderContent(
+        aState({
+          loaded: aLoaded({ status: aStatus({ mode: 'behind', nextDay: aDayRef({ weekNumber: 3, dayNumber: 2 }) }) }),
+        }),
+      )
+
+      fireEvent.click(screen.getByRole('button', { name: 'Resume reading' }))
+
+      expect(events.handleResumeReadingClick).toHaveBeenCalledWith(3, 2)
+      expect(events.handleDayClick).not.toHaveBeenCalled()
+    })
+
     it('shows how far ahead the reader is without a date', () => {
       renderContent(
         aState({
@@ -158,6 +190,7 @@ describe('ReadingPlanContent', () => {
       expect(screen.getByRole('heading', { name: 'Plan complete!' })).toBeTruthy()
       expect(screen.getByText('What an achievement. 365 days in the Word.')).toBeTruthy()
       expect(screen.queryByRole('button', { name: 'Mark as read' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Read now' })).toBeNull()
     })
   })
 

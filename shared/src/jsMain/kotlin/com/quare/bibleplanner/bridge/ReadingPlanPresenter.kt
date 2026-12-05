@@ -148,6 +148,22 @@ class ReadingPlanPresenter {
         )
     }
 
+    /*
+     * Why: the hero of a plan that is behind opens the reader on the day's first unread chapter, as on the other UIs;
+     * the ViewModel opens the day instead when it finds no chapter to resume.
+     */
+    fun handleResumeReadingClick(
+        weekNumber: Int,
+        dayNumber: Int,
+    ) {
+        send(
+            ReadingPlanUiEvent.OnResumeReadingClick(
+                dayNumber = dayNumber,
+                weekNumber = weekNumber,
+            ),
+        )
+    }
+
     fun handleToggleUpcomingExpanded() {
         send(ReadingPlanUiEvent.OnToggleUpcomingExpanded)
     }

@@ -59,6 +59,7 @@ export interface ReadingPlanMessages {
   heroSkipToToday: (day: number, reading: string) => string
   daysAheadNote: Plural
   daysBehindReassure: Plural
+  heroRead: { start: string; readNow: string; readAhead: string; continue: string; resume: string }
   markAsRead: string
   doneTitle: string
   doneSubtitle: Plural
@@ -579,6 +580,13 @@ export const messages: Record<Locale, Messages> = {
         (n) => `You're ${String(n)} day behind — no rush.`,
         (n) => `You're ${String(n)} days behind — no rush.`,
       ),
+      heroRead: {
+        start: 'Start reading',
+        readNow: 'Read now',
+        readAhead: 'Read ahead',
+        continue: 'Continue reading',
+        resume: 'Resume reading',
+      },
       markAsRead: 'Mark as read',
       doneTitle: 'Plan complete!',
       doneSubtitle: plural(
@@ -1695,6 +1703,13 @@ export const messages: Record<Locale, Messages> = {
         (n) => `Você está ${String(n)} dia atrás — sem pressa.`,
         (n) => `Você está ${String(n)} dias atrás — sem pressa.`,
       ),
+      heroRead: {
+        start: 'Começar a ler',
+        readNow: 'Ler agora',
+        readAhead: 'Adiantar leitura',
+        continue: 'Continuar leitura',
+        resume: 'Retomar leitura',
+      },
       markAsRead: 'Marcar como lido',
       doneTitle: 'Plano concluído!',
       doneSubtitle: plural(
@@ -2821,6 +2836,13 @@ export const messages: Record<Locale, Messages> = {
         (n) => `Vas ${String(n)} día atrasado — sin prisa.`,
         (n) => `Vas ${String(n)} días atrasado — sin prisa.`,
       ),
+      heroRead: {
+        start: 'Empezar a leer',
+        readNow: 'Leer ahora',
+        readAhead: 'Leer por adelantado',
+        continue: 'Continuar lectura',
+        resume: 'Retomar lectura',
+      },
       markAsRead: 'Marcar como leído',
       doneTitle: '¡Plan completado!',
       doneSubtitle: plural(
