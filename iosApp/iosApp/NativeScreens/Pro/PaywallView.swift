@@ -40,11 +40,20 @@ private struct PaywallContent: View {
     let onEvent: (any PaywallUiEvent) -> Void
     let onRetry: () -> Void
 
+    #if os(iOS)
     @Environment(\.verticalSizeClass) private var verticalSizeClass
-    @State private var width: CGFloat = 0
+    #endif
+    /// Whether the screen is wide enough for two columns, not its width, so a resize that doesn't cross the threshold
+    /// doesn't redraw the screen.
+    @State private var isWideEnoughForTwoColumns = false
 
+    /// The Mac has no size classes: its window keeps one column.
     private var usesTwoColumns: Bool {
-        verticalSizeClass == .compact && width >= twoColumnMinWidth
+        #if os(iOS)
+        verticalSizeClass == .compact && isWideEnoughForTwoColumns
+        #else
+        false
+        #endif
     }
 
     var body: some View {
@@ -56,7 +65,9 @@ private struct PaywallContent: View {
             }
         }
         .background(Color(uiColor: .systemGroupedBackground))
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .onGeometryChange(for: Bool.self) { $0.size.width >= twoColumnMinWidth } action: {
+            isWideEnoughForTwoColumns = $0
+        }
     }
 
     /// The plans over what Pro unlocks, with the purchase floating at the bottom over a fade of the page.
@@ -270,6 +281,12 @@ private struct PaywallPurchase: View {
     let strings: ProText
     let onEvent: (any PaywallUiEvent) -> Void
 
+    #if os(macOS)
+    /// Whether the last action was Subscribe, which waits on the browser checkout, rather than Restore, which only asks
+    /// the server: both set `isPurchasing`, and only the checkout has a browser tab to finish in.
+    @State private var isCheckingOut = false
+    #endif
+
     private var selectedPlan: SubscriptionPlanPresentationModel? {
         state.subscriptionPlans.first(where: { $0.isSelected })
     }
@@ -277,6 +294,9 @@ private struct PaywallPurchase: View {
     var body: some View {
         VStack(spacing: 10) {
             Button {
+                #if os(macOS)
+                isCheckingOut = true
+                #endif
                 onEvent(PaywallUiEventOnStartProJourneyClick.shared)
             } label: {
                 Group {
@@ -297,7 +317,7 @@ private struct PaywallPurchase: View {
             .disabled(state.isPurchasing)
             .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
             #if os(macOS)
-            if state.isPurchasing {
+            if state.isPurchasing && isCheckingOut {
                 // The checkout is a browser tab: say where to finish it, since this window only waits.
                 Label(strings.text("browser_checkout_waiting"), systemImage: "safari")
                     .font(.footnote)
@@ -306,6 +326,9 @@ private struct PaywallPurchase: View {
             }
             #endif
             Button {
+                #if os(macOS)
+                isCheckingOut = false
+                #endif
                 onEvent(PaywallUiEventOnRestorePurchases.shared)
             } label: {
                 (Text(strings.text("already_subscribed")).foregroundStyle(.secondary)

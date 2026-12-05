@@ -174,7 +174,7 @@ private struct ChapterStudyLoadedView: View {
         HStack {
             Spacer()
             chatButton
-                .studyMainButtonStyle()
+                .sheetMainButtonStyle()
                 .shadow(color: .black.opacity(0.15), radius: 8, y: 2)
         }
         .padding(.horizontal, 16)

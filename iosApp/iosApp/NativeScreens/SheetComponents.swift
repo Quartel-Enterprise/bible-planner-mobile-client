@@ -78,7 +78,7 @@ struct WideButtonLabel: View {
 }
 
 extension View {
-    /// A sheet's main button: the one filled control, a large capsule in the tint.
+    /// A sheet's or a study screen's main button: the one filled control, a large capsule in the tint.
     func sheetMainButtonStyle() -> some View {
         buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)

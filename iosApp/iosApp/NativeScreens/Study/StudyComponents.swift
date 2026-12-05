@@ -77,7 +77,7 @@ struct StudyMessageLayout<Title: View>: View {
                     .fontWeight(.semibold)
                     .padding(.horizontal, 8)
                 }
-                .studyMainButtonStyle()
+                .sheetMainButtonStyle()
                 .disabled(isLoading)
                 .padding(.top, 8)
             }
@@ -98,15 +98,6 @@ struct StudyMessageLayout<Title: View>: View {
                 Text(title)
             }
         }
-    }
-}
-
-extension View {
-    /// A study screen's one filled control: a large capsule in the tint.
-    func studyMainButtonStyle() -> some View {
-        buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            .controlSize(.large)
     }
 }
 

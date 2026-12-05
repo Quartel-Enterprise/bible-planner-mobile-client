@@ -43,7 +43,7 @@
 "retry" = "Tentar novamente";
 "loading_plans" = "Carregando os planos";
 "browser_checkout_waiting" = "Conclua o pagamento na aba que abriu no navegador. O Pro é liberado aqui sozinho.";
-"error_message" = "Não foi possível carregar as opções de assinatura. Por favor, tente novamente mais tarde.";
+"error_message" = "Não foi possível carregar as opções de assinatura.";
 "error_unknown" = "Algo deu errado. Por favor, tente novamente.";
 "error_purchase_cancelled" = "A compra foi cancelada.";
 "error_network" = "Erro de rede. Por favor, tente novamente.";

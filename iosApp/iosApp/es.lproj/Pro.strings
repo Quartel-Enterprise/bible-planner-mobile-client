@@ -43,7 +43,7 @@
 "retry" = "Intentar de nuevo";
 "loading_plans" = "Cargando los planes";
 "browser_checkout_waiting" = "Completa el pago en la pestaña que se abrió en tu navegador. Pro se desbloquea aquí solo.";
-"error_message" = "No se pudieron cargar las opciones de suscripción. Por favor, inténtalo de nuevo más tarde.";
+"error_message" = "No se pudieron cargar las opciones de suscripción.";
 "error_unknown" = "Algo salió mal. Por favor, inténtalo de nuevo.";
 "error_purchase_cancelled" = "La compra fue cancelada.";
 "error_network" = "Error de red. Por favor, inténtalo de nuevo.";

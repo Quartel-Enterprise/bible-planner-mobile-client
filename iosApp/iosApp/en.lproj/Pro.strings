@@ -43,7 +43,7 @@
 "retry" = "Try again";
 "loading_plans" = "Loading the plans";
 "browser_checkout_waiting" = "Finish the payment in the tab that opened in your browser. Pro unlocks here by itself.";
-"error_message" = "Unable to load subscription options. Please try again later.";
+"error_message" = "Unable to load subscription options.";
 "error_unknown" = "Something went wrong. Please try again.";
 "error_purchase_cancelled" = "Purchase was cancelled.";
 "error_network" = "Network error. Please try again.";
