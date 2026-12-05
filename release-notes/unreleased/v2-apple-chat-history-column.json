@@ -1,0 +1,16 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "ios",
+        "mac"
+      ],
+      "text": {
+        "en": "On a wide iPad and on the Mac, your conversations with the assistant now stay in a column beside the chat, so switching between them takes one tap.",
+        "pt": "Em um iPad largo e no Mac, suas conversas com o assistente agora ficam em uma coluna ao lado do chat, então trocar de conversa leva um toque.",
+        "es": "En un iPad ancho y en el Mac, tus conversaciones con el asistente ahora quedan en una columna junto al chat, así que cambiar de conversación lleva un toque."
+      }
+    }
+  ]
+}
