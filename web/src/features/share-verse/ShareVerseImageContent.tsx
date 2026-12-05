@@ -92,7 +92,7 @@ function TypographySection({ state, events }: { state: ShareVerseState; events: 
               className={cn(
                 'flex size-11 items-center justify-center rounded-lg border text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
                 // Why: the chosen font is told by the neutral surface and a stronger border, so Share stays the accent.
-                isSelected ? 'border-foreground bg-muted' : 'border-transparent hover:bg-muted/50',
+                isSelected ? 'border-foreground bg-muted' : 'border-border hover:bg-muted/50',
               )}
               style={{ fontFamily: readerFontFamily(font) }}
             >
@@ -126,7 +126,8 @@ function Swatch({
       onClick={onClick}
       className={cn(
         'relative flex size-8 items-center justify-center overflow-hidden rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
-        isSelected && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
+        // Why: neutral, as the chosen font, so the selection doesn't compete with Share.
+        isSelected && 'ring-2 ring-foreground ring-offset-2 ring-offset-background',
       )}
       style={style}
     >
@@ -335,7 +336,7 @@ function Composer({ state, events }: { state: ShareVerseState; events: ShareVers
       <div className="flex w-full min-w-0 flex-1 flex-col gap-5">
         <div className="hidden sm:block">
           <p className="text-sm font-medium">{state.reference}</p>
-          <p className="text-xs text-muted-foreground">{state.versionAbbreviation}</p>
+          <p className="text-xs text-primary">{state.versionAbbreviation}</p>
         </div>
         <CardToggles state={state} events={events} />
         <TypographySection state={state} events={events} />
