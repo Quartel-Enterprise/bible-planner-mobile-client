@@ -10,9 +10,9 @@ import androidx.compose.ui.Modifier
 import com.quare.bibleplanner.android.designsystem.theme.AppTheme
 import com.quare.bibleplanner.android.designsystem.theme.ExpressiveTheme
 import com.quare.bibleplanner.android.feature.day.DayContent
+import com.quare.bibleplanner.android.feature.day.DayStudyCard
 import com.quare.bibleplanner.core.model.theme.ContrastType
 import com.quare.bibleplanner.core.model.theme.Theme
-import com.quare.bibleplanner.feature.daystudy.presentation.component.AiStudyEntryCard
 import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyCardQuotaUiModel
 import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyCardUiModel
 import software.quare.loadable.Loadable
@@ -47,8 +47,8 @@ internal fun DayStoreScreenshotContent(locale: String) {
                     snackbarHostState = remember { SnackbarHostState() },
                     transitionScopes = null,
                     onEvent = {},
-                    studySection = { _, sectionModifier ->
-                        AiStudyEntryCard(
+                    studySection = {
+                        DayStudyCard(
                             card = DayStudyCardUiModel(
                                 mode = null,
                                 quota = Loadable.Loaded(
@@ -64,7 +64,6 @@ internal fun DayStoreScreenshotContent(locale: String) {
                             generation = null,
                             isOpening = false,
                             onClick = {},
-                            modifier = sectionModifier,
                         )
                     },
                 )

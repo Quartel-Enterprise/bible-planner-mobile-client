@@ -11,9 +11,8 @@
     <string name="day_ok">OK</string>
     <string name="day_cancel">Cancel</string>
     <string name="day_select_time">Select Time</string>
-    <string name="day_calendar">Calendar</string>
-    <string name="day_verses">Vers</string>
-    <string name="day_planned_read_date">Planned read date:</string>
+    <string name="day_verses">Verses</string>
+    <string name="day_planned_read_date">Planned read date</string>
     <string name="day_notes">Notes</string>
     <string name="day_notes_placeholder">Write your personal notes about the day\'s passages…</string>
     <string name="day_clear_notes">Clear notes</string>
@@ -22,4 +21,26 @@
     <string name="day_ask_ai">Ask the AI</string>
     <string name="day_back">Back</string>
     <string name="day_edit">Edit</string>
+    <string name="day_passages">Passages</string>
+    <string name="day_study_card_title">Daily study</string>
+    <string name="day_study_card_generate">Generate</string>
+    <string name="day_study_card_view">View</string>
+    <string name="day_study_card_subscribe">Subscribe</string>
+    <string name="day_study_card_generate_hint">Generating uses 1 free analysis</string>
+    <string name="day_study_card_generate_hint_pro">Generate an overview of this day\'s passages</string>
+    <string name="day_study_card_view_hint">Overview of this day\'s passages</string>
+    <string name="day_study_card_quota_free">%1$d free</string>
+    <string name="day_study_card_exhausted_subtitle">You have used your %1$d free analyses</string>
+    <string name="day_study_card_pro_badge">PRO</string>
+    <string name="day_study_card_generated">Generated</string>
+    <string name="day_study_card_offline">You\'re offline right now, so the study can\'t be generated.</string>
+    <string name="day_study_card_generating_title">Generating your study…</string>
+    <string name="day_study_card_phase_reading">Reading today\'s passages</string>
+    <string name="day_study_card_phase_chapters">Summarizing each chapter</string>
+    <string name="day_study_card_phase_context">Gathering the historical context</string>
+    <string name="day_study_card_phase_questions">Raising common questions</string>
+    <plurals name="day_study_card_wait_for_generations">
+        <item quantity="one">Wait for the current analysis to finish before generating a new one.</item>
+        <item quantity="other">Wait for the %1$d ongoing analyses to finish before generating a new one.</item>
+    </plurals>
 </resources>

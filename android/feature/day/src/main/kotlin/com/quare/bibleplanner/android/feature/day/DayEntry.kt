@@ -23,7 +23,6 @@ import com.quare.bibleplanner.feature.day.presentation.model.DayMessage
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiAction
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiEvent
 import com.quare.bibleplanner.feature.day.presentation.viewmodel.DayViewModel
-import com.quare.bibleplanner.feature.daystudy.presentation.component.DayStudySection
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -66,7 +65,7 @@ internal fun DayNavRoute.toNavEntry(): NavEntry<NavKey> = NavEntry(
             snackbarHostState = snackbarHostState,
             transitionScopes = transitionScopes,
             onEvent = onEvent,
-            studySection = { loaded, modifier ->
+            studySection = { loaded ->
                 DayStudySection(
                     passages = loaded.day.passages,
                     dayRoute = loaded.dayRoute,
@@ -74,7 +73,6 @@ internal fun DayNavRoute.toNavEntry(): NavEntry<NavKey> = NavEntry(
                     onOpenLoginWarning = { onEvent(DayUiEvent.OnDayStudyLoginRequired) },
                     onShowSnackBar = { message -> onEvent(DayUiEvent.OnDayStudyMessage(message)) },
                     onNavigateToStudy = { onEvent(DayUiEvent.OnDayStudyNavigate) },
-                    modifier = modifier,
                 )
             },
         )

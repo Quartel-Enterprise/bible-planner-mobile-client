@@ -15,12 +15,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
@@ -29,16 +26,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.list.segmentedListOuterCorner
 
-private const val PASSAGE_ROW_COUNT = 3
 private const val PANE_LINE_COUNT = 4
 private const val PANE_LAST_LINE_FRACTION = 0.5f
 private const val READING_WEIGHT = 2f
 private const val STUDY_WEIGHT = 3f
 private const val PULSE_MILLIS = 900
 private const val PULSE_MIN_ALPHA = 0.4f
-private val portraitContentMaxWidth = 600.dp
+private val passagesSkeletonHeight = 140.dp
+private val notesSkeletonHeight = 120.dp
 
 @Composable
 internal fun DayLoadingSkeleton(
@@ -66,30 +65,41 @@ private fun NarrowSkeleton(
     pulse: () -> Float,
     modifier: Modifier,
 ) {
+    // Why: the same padding outside the width cap as the loaded list, so the blocks don't change width on load.
     Box(
-        modifier = modifier,
+        modifier = modifier.padding(
+            start = 16.dp,
+            end = 16.dp,
+            top = 4.dp,
+        ),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
             modifier = Modifier
-                .widthIn(max = portraitContentMaxWidth)
-                .fillMaxWidth()
-                .padding(
-                    horizontal = 16.dp,
-                    vertical = 8.dp,
-                ),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .widthIn(max = narrowContentMaxWidth)
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(daySectionGap),
         ) {
-            DaySkeletonBox(
+            BlockSkeleton(
                 pulse = pulse,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(88.dp),
-                shape = RoundedCornerShape(18.dp),
+                height = dayStudyCardSkeletonHeight,
             )
-            ButtonSkeleton(pulse = pulse)
-            PassagesCardSkeleton(pulse = pulse)
-            NotesSkeleton(pulse = pulse)
+            BlockSkeleton(
+                pulse = pulse,
+                height = dayActionButtonMinHeight,
+            )
+            BlockSkeleton(
+                pulse = pulse,
+                height = passagesSkeletonHeight,
+            )
+            BlockSkeleton(
+                pulse = pulse,
+                height = dayRowMinHeight,
+            )
+            BlockSkeleton(
+                pulse = pulse,
+                height = notesSkeletonHeight,
+            )
         }
     }
 }
@@ -110,23 +120,33 @@ private fun WideSkeleton(
                     .fillMaxHeight(),
             ) {
                 DayWideHeader(onBackClick = onBackClick) {
-                    DayHeaderTitleSkeleton(
-                        pulse = pulse,
-                        horizontalAlignment = Alignment.Start,
-                    )
+                    DayHeaderTitleSkeleton(pulse = pulse)
                 }
                 Column(
                     modifier = Modifier.padding(
                         start = 16.dp,
-                        end = 8.dp,
+                        end = 16.dp,
                         top = 8.dp,
                         bottom = 24.dp,
                     ),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(daySectionGap),
                 ) {
-                    PassagesCardSkeleton(pulse = pulse)
-                    ButtonSkeleton(pulse = pulse)
-                    NotesSkeleton(pulse = pulse)
+                    BlockSkeleton(
+                        pulse = pulse,
+                        height = passagesSkeletonHeight,
+                    )
+                    BlockSkeleton(
+                        pulse = pulse,
+                        height = dayActionButtonMinHeight,
+                    )
+                    BlockSkeleton(
+                        pulse = pulse,
+                        height = dayActionButtonMinHeight,
+                    )
+                    BlockSkeleton(
+                        pulse = pulse,
+                        height = notesSkeletonHeight,
+                    )
                 }
             }
         }
@@ -160,67 +180,19 @@ private fun RowScope.SkeletonPane(
     }
 }
 
+// Why: each block stands for one group of the loaded day, as a single surface with the segmented list's corners.
 @Composable
-private fun ButtonSkeleton(pulse: () -> Float) {
+private fun BlockSkeleton(
+    pulse: () -> Float,
+    height: Dp,
+) {
     DaySkeletonBox(
         pulse = pulse,
         modifier = Modifier
             .fillMaxWidth()
-            .height(44.dp),
-        shape = RoundedCornerShape(percent = 50),
+            .height(height),
+        shape = RoundedCornerShape(segmentedListOuterCorner),
     )
-}
-
-@Composable
-private fun PassagesCardSkeleton(pulse: () -> Float) {
-    ElevatedCard(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-    ) {
-        repeat(PASSAGE_ROW_COUNT) { index ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                DaySkeletonBox(
-                    pulse = pulse,
-                    modifier = Modifier
-                        .width(120.dp)
-                        .height(18.dp),
-                )
-                DaySkeletonBox(
-                    pulse = pulse,
-                    modifier = Modifier.size(24.dp),
-                    shape = RoundedCornerShape(6.dp),
-                )
-            }
-            if (index < PASSAGE_ROW_COUNT - 1) {
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-            }
-        }
-    }
-}
-
-@Composable
-private fun NotesSkeleton(pulse: () -> Float) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        DaySkeletonBox(
-            pulse = pulse,
-            modifier = Modifier
-                .width(80.dp)
-                .height(20.dp),
-        )
-        DaySkeletonBox(
-            pulse = pulse,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(120.dp),
-            shape = RoundedCornerShape(12.dp),
-        )
-    }
 }
 
 @Composable
@@ -270,7 +242,7 @@ internal fun DaySkeletonBox(
         modifier = modifier
             .graphicsLayer { alpha = pulse() }
             .background(
-                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 shape = shape,
             ),
     )
