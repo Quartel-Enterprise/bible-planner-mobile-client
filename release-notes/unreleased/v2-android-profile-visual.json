@@ -10,6 +10,17 @@
         "pt": "A aba Perfil está de cara nova: seções em linhas agrupadas, \"Seja Pro\" como o único cartão em destaque, sem dourado no cartão Pro, e o vermelho fica só nos botões que confirmam sair ou excluir.",
         "es": "La pestaña Perfil tiene nueva apariencia: secciones en filas agrupadas, \"Hazte Pro\" como la única tarjeta destacada, sin dorado en la tarjeta Pro, y el rojo queda solo en los botones que confirman salir o eliminar."
       }
+    },
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "On the Profile tab, the two-column layout now starts on wider windows, so rows no longer stretch on tablets held upright, and the session error card has a \"Log in\" button.",
+        "pt": "Na aba Perfil, as duas colunas agora começam em janelas mais largas, então as linhas não esticam mais no tablet em pé, e o cartão de erro de sessão ganhou o botão \"Entrar\".",
+        "es": "En la pestaña Perfil, las dos columnas ahora empiezan en ventanas más anchas, así que las filas ya no se estiran en la tableta en vertical, y la tarjeta de error de sesión tiene el botón \"Entrar\"."
+      }
     }
   ]
 }

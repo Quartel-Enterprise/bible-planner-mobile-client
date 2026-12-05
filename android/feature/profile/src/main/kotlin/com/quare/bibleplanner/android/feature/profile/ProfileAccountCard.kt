@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -76,10 +77,17 @@ internal fun ProfileAccountCard(
                     modifier = Modifier.heightIn(min = 48.dp),
                     contentPadding = PaddingValues(horizontal = 20.dp),
                 ) {
-                    Text(
-                        text = stringResource(R.string.profile_login_card_button),
-                        fontWeight = FontWeight.SemiBold,
-                    )
+                    LoginButtonText()
+                }
+            }
+            // Why: a session that failed to load left the card with no way forward; signing in again is the way out.
+            if (accountStatusModel == AccountStatusModel.Error) {
+                FilledTonalButton(
+                    onClick = { onEvent(ProfileUiEvent.OnLoginClick) },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    contentPadding = PaddingValues(horizontal = 20.dp),
+                ) {
+                    LoginButtonText()
                 }
             }
         }
@@ -98,6 +106,14 @@ internal fun ProfileAccountCard(
             color = MaterialTheme.colorScheme.surfaceContainerLow,
         ) { content() }
     }
+}
+
+@Composable
+private fun LoginButtonText() {
+    Text(
+        text = stringResource(R.string.profile_login_card_button),
+        fontWeight = FontWeight.SemiBold,
+    )
 }
 
 @Composable
