@@ -9,7 +9,7 @@ import SwiftUI
 final class ReadScreenModel {
     private(set) var state: ReadUiState? = nil
     private(set) var listening: ReadListeningUiState? = nil
-    /// Whether the shared root lays the app out wide, where the listen button moves to the navigation bar.
+    /// Whether the shared root lays the app out wide, where the listen and read buttons move to the navigation bar.
     private(set) var isWide = false
     /// Goes up by one on each `ShowSleepTimerEnded`, so the view shows its notice.
     private(set) var sleepTimerEndedCount = 0
@@ -61,7 +61,8 @@ final class ReadScreenModel {
         send(ReadUiEventOnWidthClassChanged(isWide: isWide))
     }
 
-    /// The bottom bar's height in points, home indicator included, or zero while vertical reading hides it.
+    /// The bottom bar's height in points, home indicator included, or zero while vertical reading or a wide layout
+    /// hides it.
     func reportBottomBarHeight(_ height: CGFloat) {
         guard height != reportedBottomBarHeight else { return }
         reportedBottomBarHeight = height

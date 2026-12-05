@@ -312,8 +312,9 @@ that have none of it. The material itself arrived with iOS 26 and macOS 26, whic
 name:
 
 - Glass is the system's, on navigation and controls only: the bars, the tab bar, menus, alerts and half-height
-  sheets draw it by themselves. Content (cards, rows, the reader) never sits on glass, and nothing depends on seeing
-  through it, since the user can turn its transparency down.
+  sheets draw it by themselves. Content (cards, rows, the reader's text) never sits on glass, and nothing depends on
+  seeing through it, since the user can turn its transparency down. The reader's mini player is a control, not
+  content, so it floats as a glass card (`glassCard(cornerRadius:)`).
 - A screen never checks the system version. `LiquidGlass.swift` names each role and draws the glass where it exists
   and the earlier material elsewhere: `floatingGlassButtonStyle()` for a control that floats over the content (the
   reading plan's shortcut to the active day, above the tab bar on an iPhone) and `BarSymbol.more` for the overflow

@@ -93,7 +93,6 @@ private struct ReadContent: View {
                 ReadBottomStack(
                     model: model,
                     header: state.header,
-                    // Vertical reading has no single chapter to act on, and each chapter ends with its own button.
                     showsBottomBar: showsBottomBar,
                     strings: strings,
                     listeningStrings: listeningStrings,
@@ -228,7 +227,7 @@ private struct ReadContent: View {
         case let .end(chapter):
             ReadChapterEndRow(
                 chapter: chapter,
-                // Vertical reading has the next chapter right below, so only paged reading offers the arrows.
+                // Vertical reading has the next chapter right below, so only paged reading names the chapters around.
                 suggestions: state.settings.isVerticalReadingEnabled ? nil : state.header.navigationSuggestions,
                 strings: strings,
                 onEvent: model.send
@@ -395,9 +394,9 @@ private struct ReadContent: View {
         return !model.isWide || !(state.content is ReadContentUiStateSuccess)
     }
 
-    /// Laid out wide, paged reading's read button is in the navigation bar, unless the bottom bar still shows it.
+    /// Paged reading with no bottom bar, which happens only laid out wide, has its read button in the navigation bar.
     private var isReadButtonInBar: Bool {
-        model.isWide && !state.settings.isVerticalReadingEnabled && !showsBottomBar
+        !state.settings.isVerticalReadingEnabled && !showsBottomBar
     }
 }
 

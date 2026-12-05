@@ -156,8 +156,6 @@ private struct ReadChapterNamedStep: View {
                 .contentShape(RoundedRectangle(cornerRadius: 18))
             }
             .buttonStyle(.plain)
-            .accessibilityElement(children: .ignore)
-            .accessibilityAddTraits(.isButton)
             .accessibilityLabel(strings.text(isNext ? "next_chapter" : "previous_chapter"))
             .accessibilityValue(strings.chapterTitle(suggestion))
         }
@@ -290,7 +288,7 @@ struct ReadChapterStepButton: View {
         } label: {
             Image(systemName: isNext ? "chevron.forward" : "chevron.backward")
                 .font(.body.weight(.semibold))
-                .frame(width: 44, height: 44)
+                .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Circle())
         }
         .buttonStyle(.borderless)

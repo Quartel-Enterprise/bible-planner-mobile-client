@@ -23,14 +23,16 @@ struct FloatingBarCloseButton: View {
 extension View {
     /// The rounded material a floating bar sits on over the screen, with a soft shadow and a hairline border.
     func floatingBarBackground(cornerRadius: CGFloat) -> some View {
+        floatingBarBackground(in: RoundedRectangle(cornerRadius: cornerRadius))
+    }
+
+    /// The floating bars' material in any shape, such as the capsule of a floating control before Liquid Glass.
+    func floatingBarBackground<S: InsettableShape>(in shape: S) -> some View {
         background(
-            RoundedRectangle(cornerRadius: cornerRadius)
+            shape
                 .fill(.regularMaterial)
                 .shadow(color: .black.opacity(0.18), radius: 10, y: 4)
         )
-        .overlay(
-            RoundedRectangle(cornerRadius: cornerRadius)
-                .strokeBorder(Color(uiColor: .separator).opacity(0.5), lineWidth: 0.5)
-        )
+        .overlay(shape.strokeBorder(Color(uiColor: .separator).opacity(0.5), lineWidth: 0.5))
     }
 }

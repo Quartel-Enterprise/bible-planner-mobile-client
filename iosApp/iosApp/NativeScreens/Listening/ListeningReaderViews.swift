@@ -14,7 +14,7 @@ struct ListenToggleButton: View {
             Image(systemName: isPlaying ? "waveform" : "headphones")
                 .symbolEffect(.variableColor.iterative, isActive: isPlaying)
                 .font(.body.weight(.semibold))
-                .frame(width: 44, height: 44)
+                .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Circle())
         }
         // In the tint once the chapter plays, never filled: the bar's one filled control is the read button.
@@ -320,8 +320,9 @@ struct ListeningFinishOfferCard: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
+            // Bordered: the reader's one filled control is its read button.
             Button(strings.text("mark_as_read"), action: onMarkRead)
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.bordered)
                 .controlSize(.small)
             Button(action: onDismiss) {
                 Image(systemName: "xmark")

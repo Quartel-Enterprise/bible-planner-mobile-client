@@ -28,12 +28,7 @@ private struct MaterialCapsuleButtonStyle: ButtonStyle {
             .padding(.horizontal, 18)
             .padding(.vertical, 10)
             .frame(minHeight: 48)
-            .background(
-                Capsule()
-                    .fill(.regularMaterial)
-                    .shadow(color: .black.opacity(0.18), radius: 10, y: 4)
-            )
-            .overlay(Capsule().strokeBorder(Color(uiColor: .separator).opacity(0.5), lineWidth: 0.5))
+            .floatingBarBackground(in: Capsule())
             .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.6 : 1)
     }
@@ -48,12 +43,7 @@ extension View {
         if #available(iOS 26.0, macOS 26.0, *) {
             glassEffect(.regular, in: .capsule)
         } else {
-            background(
-                Capsule()
-                    .fill(.regularMaterial)
-                    .shadow(color: .black.opacity(0.18), radius: 10, y: 4)
-            )
-            .overlay(Capsule().strokeBorder(Color(uiColor: .separator).opacity(0.5), lineWidth: 0.5))
+            floatingBarBackground(in: Capsule())
         }
     }
 

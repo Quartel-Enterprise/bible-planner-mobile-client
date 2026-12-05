@@ -195,7 +195,8 @@ struct ReadBottomStack: View {
             }
         }
         .background {
-            // The text fades out under the floating bar instead of meeting a bar's edge.
+            // The text fades out under the floating bar instead of meeting a bar's edge. The fade takes the taps
+            // beside the controls, as the bar did, so they don't select a verse hidden under it.
             if showsBottomBar || miniPlayer != nil {
                 LinearGradient(
                     colors: [Color(uiColor: .systemBackground).opacity(0), Color(uiColor: .systemBackground)],
@@ -203,7 +204,6 @@ struct ReadBottomStack: View {
                     endPoint: UnitPoint(x: 0.5, y: 0.75)
                 )
                 .ignoresSafeArea(edges: .bottom)
-                .allowsHitTesting(false)
             }
         }
         .onGeometryChange(for: CGFloat.self) { proxy in
