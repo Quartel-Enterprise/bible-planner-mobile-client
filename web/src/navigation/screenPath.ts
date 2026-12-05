@@ -92,7 +92,11 @@ export function useScreenLabel(label: string | null, onBack?: () => void) {
       labels.setBack(id, null)
     }
   }, [labels, id, hasBack])
-  useEffect(() => {
+  /*
+   * Why: a layout effect too, so a screen that draws its name from another place in its tree (a study, once its first
+   * state arrives) forgets the old one before the new one names it, not after, as a passive cleanup would.
+   */
+  useLayoutEffect(() => {
     if (!labels || id === null) return
     return () => {
       labels.set(id, null)

@@ -119,6 +119,22 @@ describe('useScreenLabel', () => {
     expect(path.labels.back('day')).toBeUndefined()
   })
 
+  it('keeps the name when the screen draws it from another place in its tree, as a study does once it loads', () => {
+    const path = aPath(['main', 'study'])
+    const back = vi.fn<() => void>()
+    const { rerender } = render(<Named label="AI study" onBack={back} />, { wrapper: inScreen(path, 'study') })
+
+    rerender(
+      <div>
+        <Named label="AI study" onBack={back} />
+      </div>,
+    )
+    path.labels.back('study')?.()
+
+    expect(path.labels.snapshot().get('study')).toBe('AI study')
+    expect(back).toHaveBeenCalledOnce()
+  })
+
   it('does nothing outside the app', () => {
     render(<Named label="Day 12" />)
 
