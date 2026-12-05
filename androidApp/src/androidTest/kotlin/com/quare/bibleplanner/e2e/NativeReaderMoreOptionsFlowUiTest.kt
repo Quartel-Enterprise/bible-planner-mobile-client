@@ -29,7 +29,7 @@ internal class NativeReaderMoreOptionsFlowUiTest {
     }
 
     @Test
-    fun `GIVEN a chapter open on a phone WHEN choosing the reading ruler twice THEN the ruler comes and goes`() =
+    fun `GIVEN a chapter open on a phone WHEN choosing the reading ruler THEN the ruler shows`() =
         runComposeUiTest {
             // Given
             prepareScenario(window = E2eWindow.PORTRAIT)
@@ -40,7 +40,21 @@ internal class NativeReaderMoreOptionsFlowUiTest {
 
             // Then
             awaitNode(rulerCloseButton)
+        }
+
+    @Test
+    fun `GIVEN the ruler turned on from the menu WHEN choosing the reading ruler again THEN the ruler goes away`() =
+        runComposeUiTest {
+            // Given
+            prepareScenario(window = E2eWindow.PORTRAIT)
+            openChapterThree()
             chooseOption("Reading ruler")
+            awaitNode(rulerCloseButton)
+
+            // When
+            chooseOption("Reading ruler")
+
+            // Then
             awaitGone(rulerCloseButton)
         }
 

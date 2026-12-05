@@ -25,7 +25,6 @@ internal class ReadMoreOptionsHandler(
      * say now and is tracked as the same change, with the menu as its source.
      */
     suspend fun select(option: ReaderMoreOption) {
-        val settings = observeReaderSettings().first()
         trackEvent(
             name = AnalyticsEventNames.READER_MORE_OPTION_SELECTED,
             params = mapOf(AnalyticsParams.OPTION to option.key),
@@ -41,12 +40,9 @@ internal class ReadMoreOptionsHandler(
                 navigator.navigate(BibleVersionSelectorRoute)
             }
 
-            ReaderMoreOption.VERTICAL_READING -> toggleVerticalReading(isEnabled = !settings.isVerticalReadingEnabled)
+            ReaderMoreOption.VERTICAL_READING -> toggleVerticalReading()
 
-            ReaderMoreOption.READING_RULER -> setFocusAid(
-                focusAid = if (settings.isRulerEnabled) ReaderFocusAid.NONE else ReaderFocusAid.RULER,
-                source = SOURCE_MORE_OPTIONS,
-            )
+            ReaderMoreOption.READING_RULER -> toggleRuler()
         }
     }
 
@@ -58,7 +54,8 @@ internal class ReadMoreOptionsHandler(
         )
     }
 
-    private suspend fun toggleVerticalReading(isEnabled: Boolean) {
+    private suspend fun toggleVerticalReading() {
+        val isEnabled = !observeReaderSettings().first().isVerticalReadingEnabled
         setReaderVerticalReading(isEnabled)
         trackEvent(
             name = AnalyticsEventNames.READER_VERTICAL_READING_TOGGLED,
@@ -66,6 +63,14 @@ internal class ReadMoreOptionsHandler(
                 AnalyticsParams.IS_ENABLED to isEnabled,
                 AnalyticsParams.SOURCE to SOURCE_MORE_OPTIONS,
             ),
+        )
+    }
+
+    private suspend fun toggleRuler() {
+        val isRulerEnabled = observeReaderSettings().first().isRulerEnabled
+        setFocusAid(
+            focusAid = if (isRulerEnabled) ReaderFocusAid.NONE else ReaderFocusAid.RULER,
+            source = SOURCE_MORE_OPTIONS,
         )
     }
 

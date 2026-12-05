@@ -18,7 +18,7 @@ The user taps the Bible version chip on the Read screen, or chooses Manage Bible
 
 | Name | Type | Example | Description |
 |---|---|---|---|
-| `source` | string | `read_screen` | Surface the manage action was triggered from: `read_screen` (the version chip) or `more_options` (the reader's menu) |
+| `source` | string | `read_screen` | Surface the manage action was triggered from: `read_screen` (the version chip, or the Manage Bible Versions button of the chapter-not-found error) or `more_options` (the reader's menu) |
 
 ## Notes
 

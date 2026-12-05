@@ -25,5 +25,6 @@ The user flips either switch in the appearance sheet, chooses Reading ruler in t
 
 ## Notes
 
-- `source=ruler` is the in-place dismissal, `source=appearance_sheet` the deliberate setting change; a high share of the former means the ruler is being turned on by accident.
+- `source=ruler` is the in-place dismissal, `source=appearance_sheet` and `source=more_options` the deliberate setting changes; a high share of the former means the ruler is being turned on by accident.
+- `source=more_options` is preceded by [reader_more_option_selected](reader_more_option_selected.md) with `option=reading_ruler`.
 - The focused-verse option is only offered on wide windows, where there is a pointer to follow.
