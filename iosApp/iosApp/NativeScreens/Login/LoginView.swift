@@ -7,10 +7,26 @@ import UIKit
 
 /// The sizes the Sign in with Apple button and the Google button share, so they read as one group.
 private enum SignInButtonMetrics {
+    #if os(iOS)
     static let height: CGFloat = 50
-    /// Half the height: both buttons are capsules, like the app's other main buttons.
-    static let cornerRadius: CGFloat = height / 2
     static let googleLogoSize: CGFloat = 18
+    #else
+    // AppKit draws Apple's button at its own height whatever frame it gets, so the Google button takes that height.
+    static let height: CGFloat = 30
+    static let googleLogoSize: CGFloat = 14
+    #endif
+    static var titleFont: Font {
+        #if os(iOS)
+        .body.weight(.semibold)
+        #else
+        .callout.weight(.medium)
+        #endif
+    }
+
+    /// Half the height: both buttons are capsules, like the app's other main buttons.
+    static var cornerRadius: CGFloat {
+        height / 2
+    }
 }
 
 /// The login sheet: a button per sign-in provider, the error of the last try, the terms and a way out.
@@ -147,6 +163,8 @@ private struct AppleIDButtonRepresentable: NSViewRepresentable {
 
     func makeNSView(context: Context) -> ASAuthorizationAppleIDButton {
         let button = makeAppleIDButton(style: style)
+        // As wide as the Google button under it: AppKit would hug its title.
+        button.setContentHuggingPriority(.defaultLow, for: .horizontal)
         button.target = context.coordinator
         button.action = #selector(AppleIDButtonCoordinator.didTap)
         return button
@@ -154,6 +172,12 @@ private struct AppleIDButtonRepresentable: NSViewRepresentable {
 
     func updateNSView(_ nsView: ASAuthorizationAppleIDButton, context: Context) {
         context.coordinator.action = action
+    }
+
+    /// As wide as it is offered, like the Google button under it, at AppKit's own height for it.
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: ASAuthorizationAppleIDButton, context: Context) -> CGSize? {
+        let fitting = nsView.fittingSize
+        return CGSize(width: proposal.width ?? fitting.width, height: fitting.height)
     }
 }
 #endif
@@ -198,7 +222,7 @@ private struct GoogleSignInButton: View {
                         .accessibilityHidden(true)
                 }
                 Text(title)
-                    .font(.body.weight(.semibold))
+                    .font(SignInButtonMetrics.titleFont)
             }
             .frame(maxWidth: .infinity, minHeight: SignInButtonMetrics.height)
             .foregroundStyle(.primary)

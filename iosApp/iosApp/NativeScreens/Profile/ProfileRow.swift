@@ -37,6 +37,7 @@ struct ProfileRow: View {
             .profileCardRowInsets()
             .contentShape(Rectangle())
         }
+        .choiceRowButtonStyle()
         .disabled(accessory == .progress)
         .listRowBackground(isSelected ? ProfileRow.selectedBackground : nil)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

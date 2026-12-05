@@ -29,6 +29,7 @@ struct SheetNavigation<Content: View>: View {
                 Divider()
                 // As wide as the sheet it would be, not the whole pane.
                 content
+                    .formStyle(.grouped)
                     .frame(maxWidth: 640, maxHeight: .infinity, alignment: .top)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -43,6 +44,8 @@ struct SheetNavigation<Content: View>: View {
     private var stack: some View {
         NavigationStack {
             content
+                // The Mac lays a form out in columns, centered, unless asked for the grouped one iOS draws.
+                .formStyle(.grouped)
                 .navigationTitle(title)
                 .inlineNavigationTitle()
                 .toolbar {
@@ -79,8 +82,22 @@ struct CheckmarkRow: View {
             }
             .contentShape(Rectangle())
         }
+        .choiceRowButtonStyle()
         .foregroundStyle(.primary)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+extension View {
+    /// A row of a form that is a button. iOS draws it as a row; the Mac would draw a push button across the row, so
+    /// there it is plain.
+    @ViewBuilder
+    func choiceRowButtonStyle() -> some View {
+        #if os(macOS)
+        buttonStyle(.plain)
+        #else
+        self
+        #endif
     }
 }
 
