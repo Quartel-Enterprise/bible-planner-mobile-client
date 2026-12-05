@@ -68,7 +68,7 @@ private struct ReleaseNotesContentView: View {
                 Text(strings.text("error_loading"))
             }
         } else {
-            SkeletonPage(label: strings.text("loading"), maxWidth: maxContentWidth, spacing: 16) {
+            SkeletonPage(label: strings.text("loading"), maxWidth: maxContentWidth, spacing: 16, verticalPadding: 8) {
                 SkeletonBlock(height: 32)
                 SkeletonBlock(height: 220, cornerRadius: GroupedCard.cornerRadius)
                 SkeletonBlock(height: 160, cornerRadius: GroupedCard.cornerRadius)

@@ -25,7 +25,12 @@ struct ShareVerseImageView: View {
                         narrowContent(state, strings: strings)
                     }
                 } else {
-                    SkeletonPage(label: strings.text("loading"), maxWidth: 420, spacing: 16) {
+                    SkeletonPage(
+                        label: strings.text("loading"),
+                        maxWidth: 420,
+                        spacing: 16,
+                        hasGroupedBackground: false
+                    ) {
                         SkeletonBlock(height: 380, cornerRadius: 20)
                         SkeletonBlock(height: 44)
                         SkeletonBlock(height: 44)

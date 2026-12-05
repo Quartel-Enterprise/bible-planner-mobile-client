@@ -52,8 +52,6 @@ struct ShareVerseView: View {
 
 /// One way to share: a tinted symbol, a title and what it does.
 private struct ShareOptionRow: View {
-    private let iconSize: CGFloat = 44
-
     let systemImage: String
     let title: String
     let description: String
@@ -63,12 +61,7 @@ private struct ShareOptionRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                Image(systemName: systemImage)
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(Color.accentColor)
-                    .frame(width: iconSize, height: iconSize)
-                    .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 12))
-                    .accessibilityHidden(true)
+                AccentIconTile(systemImage: systemImage, size: .row)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.headline)
