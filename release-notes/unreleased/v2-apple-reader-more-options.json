@@ -1,0 +1,16 @@
+{
+  "notes": [
+    {
+      "kind": "new",
+      "platforms": [
+        "ios",
+        "mac"
+      ],
+      "text": {
+        "en": "The reader has a More Options menu in its top bar: open your annotations, manage Bible versions, and turn vertical reading and the reading ruler on or off without leaving the chapter.",
+        "pt": "O leitor ganhou o menu Mais Opções na barra do topo: abra suas marcações, gerencie as versões da Bíblia e ligue ou desligue a leitura vertical e a régua de leitura sem sair do capítulo.",
+        "es": "El lector tiene un menú Más Opciones en la barra superior: abre tus anotaciones, administra las versiones de la Biblia y activa o desactiva la lectura vertical y la regla de lectura sin salir del capítulo."
+      }
+    }
+  ]
+}
