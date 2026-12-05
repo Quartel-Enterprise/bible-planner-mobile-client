@@ -38,7 +38,6 @@ final class NativeRootController: PlatformViewController {
     private var tabsController: PlatformViewController?
     private var watches: [any Watch] = []
     private var records: [ObjectIdentifier: RootEntryRecord] = [:]
-    private var measuredSidebarWidth: CGFloat?
     /// The tab last reported as shown, so only a change of tab closes the book beside the Books list.
     private var shownTab: RootTab?
     /// Set while a render ends the book beside the list (the window narrowed), whose page then shows at once: the
@@ -148,7 +147,6 @@ final class NativeRootController: PlatformViewController {
             self.isWide = isWide
             navigation.onWideLayoutChange(isWide: isWide)
         }
-        measureSidebar()
         // A window that crosses the width where a book shows beside the list, or resizes with one there, lays its
         // pages out again.
         if let lastState, bookBesideList(in: lastState)?.width != booksPaneWidth {
@@ -457,19 +455,15 @@ final class NativeRootController: PlatformViewController {
         return max(view.safeAreaInsets.bottom, covered)
     }
 
-    /// The Mac's tab sidebar, which stays beside the Books list when a book opens beside it; zero on iOS. Measured
-    /// while no book is beside the list and the tabs are on top, since the pane's own width feeds the measure.
+    /// The Mac's tab sidebar, which stays beside the Books list when a book opens beside it; zero on iOS. The
+    /// sidebar's usual width, not a measure: the tabs report their content's width, which a readable column or a
+    /// tab not shown yet makes narrower than the room beside the sidebar.
     private var sidebarWidth: CGFloat {
         #if os(iOS)
         0
         #else
-        measuredSidebarWidth ?? BooksSidePane.defaultSidebarWidth
+        BooksSidePane.usualSidebarWidth
         #endif
-    }
-
-    private func measureSidebar() {
-        guard booksPaneWidth == nil, pages.last?.main.entry.isMain == true, tabsModel?.contentWidth != nil else { return }
-        measuredSidebarWidth = overlayLeadingInset
     }
 
     /// How far the Mac's tab sidebar covers the leading side of the main page, so the overlays stay beside it.

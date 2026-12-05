@@ -34,8 +34,8 @@ final class BooksSidePane {
     #else
     private static let listWidth: CGFloat = 300
     #endif
-    /// The Mac sidebar's width until the root has measured it.
-    static let defaultSidebarWidth: CGFloat = 220
+    /// The Mac's tab sidebar at its usual width.
+    static let usualSidebarWidth: CGFloat = 220
 
     /// How wide the book's pane is in a window of this size, or nil where a book opens over the list.
     /// `sidebarWidth` is the Mac's tab sidebar, which stays beside the list; zero on iOS.
