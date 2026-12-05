@@ -14,19 +14,24 @@ struct ProfileAccountSection: View {
             switch account {
             case let loggedIn as AccountStatusModelLoggedIn:
                 loggedInRow(profile: loggedIn.profile)
+                    .profileCardRowInsets()
                     .listRowBackground(isAccountDetailsOpen ? ProfileRow.selectedBackground : nil)
             case is AccountStatusModelLoading:
                 statusRow(symbol: "person", tint: .secondary)
+                    .profileCardRowInsets()
                     .redacted(reason: .placeholder)
             case is AccountStatusModelError:
                 // No Sign in here: the shared state also reports an error while the session is still signed in (its
                 // profile failed to load), where the button would open the login over a live session.
                 statusRow(symbol: "exclamationmark", tint: .red)
+                    .profileCardRowInsets()
             default:
                 statusRow(symbol: "person", tint: .secondary)
+                    .profileCardRowInsets()
                 // The signed-out profile's one filled control.
                 signInButton
                     .buttonStyle(.borderedProminent)
+                    .profileCardRowInsets()
             }
         }
     }

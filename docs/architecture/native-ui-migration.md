@@ -411,7 +411,8 @@ name:
   and doesn't present it. `ProfileSidePane` tells the profile which row to mark and lets it close the open screen
   before it opens another, so the new one takes the pane. The pane closes with its Done button, the Mac's Back
   command or a change of tab, each through the screen's ViewModel. A window that narrows turns it into the sheet; a
-  sheet already presented stays one when the window widens. Login, log out, delete account and the other alerts
+  sheet already presented stays one when the window widens. On the Mac the pane leaves the window's toolbar to the
+  profile (`setShownInPane`), so `SheetNavigation` draws the title and Done itself there, and Escape closes it. Login, log out, delete account and the other alerts
   stay sheets and alerts over the window.
 - Loading is a skeleton of the content's shape (`SkeletonBlock`), not a spinner in an empty screen. It pulses
   unless Reduce Motion is on, and the screen labels it once for VoiceOver. `.redacted(reason: .placeholder)` stays

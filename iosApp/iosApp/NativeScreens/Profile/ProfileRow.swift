@@ -34,6 +34,7 @@ struct ProfileRow: View {
                 Spacer(minLength: 8)
                 accessoryView
             }
+            .profileCardRowInsets()
             .contentShape(Rectangle())
         }
         .disabled(accessory == .progress)

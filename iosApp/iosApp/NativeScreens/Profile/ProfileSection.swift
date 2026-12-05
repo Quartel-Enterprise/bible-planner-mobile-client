@@ -48,15 +48,32 @@ struct ProfileSection<Content: View>: View {
                         Divider()
                             .padding(.leading, 16)
                     }
+                    // Each row pads itself (`profileCardRowInsets()`), inside its button, so its whole area takes taps.
                     row
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 10)
                 }
             }
         }
         // Outside a list a row is a button like any other, which the Mac would draw as a push button.
         .buttonStyle(.plain)
         .background(GroupedCard.background, in: RoundedRectangle(cornerRadius: GroupedCard.cornerRadius))
+    }
+}
+
+extension View {
+    /// The insets a row takes in a card of the two-column profile, where no list gives it any. A row that is a
+    /// button applies them to its label, so a tap anywhere in the row counts; nothing in the list.
+    func profileCardRowInsets() -> some View {
+        modifier(ProfileCardRowInsets())
+    }
+}
+
+private struct ProfileCardRowInsets: ViewModifier {
+    @Environment(\.profileUsesCards) private var usesCards
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, usesCards ? 16 : 0)
+            .padding(.vertical, usesCards ? 10 : 0)
     }
 }

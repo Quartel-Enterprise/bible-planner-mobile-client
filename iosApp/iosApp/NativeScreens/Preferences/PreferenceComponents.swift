@@ -7,7 +7,40 @@ struct SheetNavigation<Content: View>: View {
     let onDone: () -> Void
     @ViewBuilder let content: Content
 
+    #if os(macOS)
+    @Environment(SheetPlacement.self) private var placement: SheetPlacement?
+    #endif
+
     var body: some View {
+        #if os(macOS)
+        // Beside the profile the window's toolbar stays the profile's, so the screen draws its title and Done itself.
+        if placement?.isInPane == true {
+            VStack(spacing: 0) {
+                HStack {
+                    Text(title)
+                        .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    Button(doneTitle, action: onDone)
+                        .keyboardShortcut(.defaultAction)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                Divider()
+                // As wide as the sheet it would be, not the whole pane.
+                content
+                    .frame(maxWidth: 640, maxHeight: .infinity, alignment: .top)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        } else {
+            stack
+        }
+        #else
+        stack
+        #endif
+    }
+
+    private var stack: some View {
         NavigationStack {
             content
                 .navigationTitle(title)

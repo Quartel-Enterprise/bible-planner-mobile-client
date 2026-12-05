@@ -1,8 +1,17 @@
+import Observation
 import Shared
 import SwiftUI
 #if os(iOS)
 import UIKit
 #endif
+
+/// Where a sheet route's screen is drawn, read from the SwiftUI environment by a screen that draws its own chrome
+/// beside the profile.
+@Observable
+final class SheetPlacement {
+    /// Beside the Profile tab on a wide window, instead of presented as a sheet.
+    fileprivate(set) var isInPane = false
+}
 
 /// A shared sheet route drawn in SwiftUI: Compose presents and dismisses it, and disposes it when the route is gone.
 final class SwiftUISheetScreen: NativeSheetScreen {
@@ -12,13 +21,19 @@ final class SwiftUISheetScreen: NativeSheetScreen {
     private var userDismiss: (() -> Void)?
     /// Set for a screen a wide window shows beside the Profile tab instead of as a sheet.
     var profilePaneKind: ProfilePaneKind?
+    private let placement: SheetPlacement
+    #if os(macOS)
+    /// The presenter's own Escape handler, put back when the screen leaves the pane.
+    private var sheetCancel: (() -> Void)?
+    #endif
 
     var viewController: PlatformViewController {
         presenter.viewController
     }
 
-    init(presenter: NativeSheetPresenter, onDispose: @escaping () -> Void) {
+    init(presenter: NativeSheetPresenter, placement: SheetPlacement = SheetPlacement(), onDispose: @escaping () -> Void) {
         self.presenter = presenter
+        self.placement = placement
         self.onDispose = onDispose
     }
 
@@ -30,16 +45,37 @@ final class SwiftUISheetScreen: NativeSheetScreen {
         onUserDismiss: (() -> Void)? = nil,
         onDispose: @escaping () -> Void
     ) {
+        let placement = SheetPlacement()
         self.init(
             presenter: NativeSheetPresenter(
-                rootView: rootView,
+                rootView: rootView.environment(placement),
                 style: style,
                 canUserDismiss: canUserDismiss,
                 onUserDismiss: onUserDismiss
             ),
+            placement: placement,
             onDispose: onDispose
         )
         userDismiss = onUserDismiss
+    }
+
+    /// Tells the screen whether the root draws it beside the profile. On the Mac the pane leaves the window's toolbar
+    /// to the profile, as a book beside the Books list does, so the screen draws its own title and Done there, and
+    /// Escape, which the sheet's presenter only takes while it presents, closes the pane.
+    func setShownInPane(_ isInPane: Bool, popRoute: @escaping () -> Void) {
+        guard placement.isInPane != isInPane else { return }
+        placement.isInPane = isInPane
+        #if os(macOS)
+        guard let controller = viewController as? SheetHostingController else { return }
+        controller.sceneBridgingOptions = isInPane ? [] : [.toolbars]
+        if isInPane {
+            sheetCancel = controller.onCancel
+            controller.onCancel = { [weak self] in self?.closeFromPane(popRoute: popRoute) }
+        } else {
+            controller.onCancel = sheetCancel
+            sheetCancel = nil
+        }
+        #endif
     }
 
     /// Closes the screen while it shows beside the profile, where no sheet reports a swipe down: through its

@@ -327,6 +327,14 @@ final class NativeRootController: PlatformViewController {
 
     /// The profile marks the row whose screen is beside it and closes that screen before it opens another.
     private func tellProfileAboutPane(_ pane: (record: RootEntryRecord, width: CGFloat)?) {
+        if profilePane?.record !== pane?.record {
+            if let leaving = profilePane?.record {
+                (leaving.screen as? SwiftUISheetScreen)?.setShownInPane(false, popRoute: leaving.entry.popRoute)
+            }
+            if let arriving = pane?.record {
+                (arriving.screen as? SwiftUISheetScreen)?.setShownInPane(true, popRoute: arriving.entry.popRoute)
+            }
+        }
         profilePane = pane
         let openKind = (pane?.record.screen as? SwiftUISheetScreen)?.profilePaneKind
         // Only on a change: every render passes here, and each write redraws the observing profile.

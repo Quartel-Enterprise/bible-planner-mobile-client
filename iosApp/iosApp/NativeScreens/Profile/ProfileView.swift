@@ -214,6 +214,7 @@ private struct ProfileList: View {
                     Spacer(minLength: 8)
                     ProfileChevron()
                 }
+                .profileCardRowInsets()
                 .contentShape(Rectangle())
             }
         }
