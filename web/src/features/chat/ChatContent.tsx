@@ -34,10 +34,14 @@ function ChatContextPill({ contextLabel }: { contextLabel: string | null | undef
     <p
       className={cn(
         COLUMN,
-        'flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-[13px] leading-[18px] text-muted-foreground',
+        'flex items-start gap-1.5 rounded-xl bg-muted px-3 py-1.5 text-[13px] leading-[18px] text-muted-foreground',
       )}
     >
-      {contextLabel ? <Zap aria-hidden className="size-3.5 shrink-0" /> : <BookOpen aria-hidden className="size-3.5 shrink-0" />}
+      {contextLabel ? (
+        <Zap aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+      ) : (
+        <BookOpen aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+      )}
       <span className="min-w-0">{contextLabel ? strings.contextLoaded(contextLabel) : strings.contextEmpty}</span>
     </p>
   )
@@ -133,7 +137,8 @@ function ChatHistorySheet({ history, events }: { history: ChatHistory; events: C
 interface Props {
   /** null until the presenter's first state. */
   state: ChatState | null
-  events: ChatEvents
+  /** null until the presenter exists, when there is nothing to send events to. */
+  events: ChatEvents | null
   /** Counts ChatUiAction.ScrollToBottom, so the thread scrolls to its end on each one while it follows the end. */
   scrollRequests: number
   onBack: () => void
@@ -202,7 +207,7 @@ export function ChatContent({ state, events, scrollRequests, onBack }: Props) {
         <ScreenBreadcrumb current={strings.title} />
       </FrameHeader>
       <main className={cn(FILL_FRAME, 'flex gap-6 px-4 pt-4 md:px-6 md:pt-6 lg:px-8')}>
-        {state ? (
+        {state && events ? (
           <>
             {isWide && (
               <aside aria-label={strings.conversations} className="flex w-76 shrink-0 flex-col pb-4 md:pb-6">

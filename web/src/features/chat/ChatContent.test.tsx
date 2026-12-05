@@ -40,7 +40,7 @@ describe('ChatContent', () => {
   })
 
   it('shows a loading status under its breadcrumb until the first state', () => {
-    renderContent(null)
+    render(<ChatContent state={null} events={null} scrollRequests={0} onBack={vi.fn()} />)
 
     expect(screen.getByRole('status').textContent).toBe('Loading')
     expect(screen.getByRole('navigation', { name: 'You are here' }).textContent).toBe('Assistant')

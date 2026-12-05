@@ -1411,7 +1411,6 @@ export const messages: Record<Locale, Messages> = {
     },
     chat: {
       title: 'Assistant',
-      back: 'Back',
       newShort: 'New',
       newConversation: 'New conversation',
       conversations: 'Conversations',
@@ -2545,7 +2544,6 @@ export const messages: Record<Locale, Messages> = {
     },
     chat: {
       title: 'Assistente',
-      back: 'Voltar',
       newShort: 'Nova',
       newConversation: 'Nova conversa',
       conversations: 'Conversas',
@@ -3678,7 +3676,6 @@ export const messages: Record<Locale, Messages> = {
     },
     chat: {
       title: 'Asistente',
-      back: 'Volver',
       newShort: 'Nueva',
       newConversation: 'Nueva conversación',
       conversations: 'Conversaciones',
@@ -4174,7 +4171,6 @@ export interface StudyMessages {
  */
 export interface ChatMessages {
   title: string
-  back: string
   /** The wide header's new conversation button. */
   newShort: string
   newConversation: string
