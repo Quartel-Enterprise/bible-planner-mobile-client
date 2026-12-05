@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.quare.bibleplanner.android.designsystem.study.AiStudySkeletonBox
+import com.quare.bibleplanner.android.designsystem.skeleton.SkeletonBox
 import com.quare.bibleplanner.android.designsystem.study.AiStudySkeletonCard
 import com.quare.bibleplanner.android.designsystem.study.AiStudySkeletonColumn
 import com.quare.bibleplanner.android.designsystem.study.AiStudySkeletonLabel
@@ -45,7 +45,7 @@ internal fun ChapterStudySkeleton(modifier: Modifier = Modifier) {
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 chipWidths.forEach { chipWidth ->
-                    AiStudySkeletonBox(
+                    SkeletonBox(
                         modifier = Modifier
                             .width(chipWidth)
                             .height(32.dp),

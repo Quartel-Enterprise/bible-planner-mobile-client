@@ -33,6 +33,10 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -129,14 +133,18 @@ private fun DayStudyPane(
     val mode = cardState.valueOrNull()?.mode
     /*
      * Why: a study that already exists opens at once, so the panel never asks to view what it could show; only once,
-     * since a second click while it opens would open it twice.
+     * since a second click while it opens would open it twice, and a study that fails to open falls back to the
+     * "View" hero for the user to try again instead of opening in a loop.
      */
+    var hasTriedAutoOpen by remember(mode) { mutableStateOf(false) }
     LaunchedEffect(mode, openStudy != null, generation != null, generationError, state.isOpeningStudy) {
         val isIdle = openStudy == null && generation == null && generationError == null && !state.isOpeningStudy
-        if (isIdle && mode == DayStudyCardMode.VIEW) {
+        if (isIdle && mode == DayStudyCardMode.VIEW && !hasTriedAutoOpen) {
+            hasTriedAutoOpen = true
             onEvent(DayStudyRouteUiEvent.OnCardClick)
         }
     }
+    val isAutoOpening = mode == DayStudyCardMode.VIEW && (state.isOpeningStudy || !hasTriedAutoOpen)
     Box(modifier = modifier.fillMaxSize()) {
         when {
             generation != null -> DayStudyGeneratingContent(generation = generation)
@@ -153,14 +161,14 @@ private fun DayStudyPane(
                 modifier = Modifier.fillMaxSize(),
             )
 
-            // Why: a study that exists opens by itself (the effect above), so the skeleton stays until it is on screen.
-            cardState is Loadable.Loaded && mode != DayStudyCardMode.VIEW -> DayStudyHeroContent(
+            // Why: a study that exists opens by itself (the effect above), so the skeleton stays while it does.
+            cardState is Loadable.Loaded && !isAutoOpening -> DayStudyHeroContent(
                 card = cardState.value,
                 isOpening = state.isOpeningStudy,
                 onClick = { onEvent(DayStudyRouteUiEvent.OnCardClick) },
             )
 
-            else -> DayStudySkeleton()
+            else -> DayStudySkeleton(showHeader = showStudyHeader)
         }
     }
 }

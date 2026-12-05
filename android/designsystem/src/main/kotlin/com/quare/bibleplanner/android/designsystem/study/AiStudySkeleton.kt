@@ -1,6 +1,5 @@
 package com.quare.bibleplanner.android.designsystem.study
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,19 +9,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.skeleton.SkeletonBox
 import com.valentinilk.shimmer.shimmer
 
 private val skeletonMaxWidth = 680.dp
@@ -71,7 +67,7 @@ fun AiStudySkeletonTextColumn(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         widthFractions.forEach { fraction ->
-            AiStudySkeletonBox(
+            SkeletonBox(
                 modifier = Modifier
                     .fillMaxWidth(fraction)
                     .height(lineHeight),
@@ -85,7 +81,7 @@ fun AiStudySkeletonLabel(
     width: Dp,
     modifier: Modifier = Modifier,
 ) {
-    AiStudySkeletonBox(
+    SkeletonBox(
         modifier = modifier
             .widthIn(max = width)
             .fillMaxWidth()
@@ -98,22 +94,10 @@ fun AiStudySkeletonCard(
     height: Dp,
     modifier: Modifier = Modifier,
 ) {
-    AiStudySkeletonBox(
+    SkeletonBox(
         modifier = modifier
             .fillMaxWidth()
             .height(height),
         shape = cardShape,
-    )
-}
-
-@Composable
-fun AiStudySkeletonBox(
-    modifier: Modifier = Modifier,
-    shape: Shape = CircleShape,
-) {
-    Box(
-        modifier = modifier
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
     )
 }

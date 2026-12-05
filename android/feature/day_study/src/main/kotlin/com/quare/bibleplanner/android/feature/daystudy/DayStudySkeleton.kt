@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.quare.bibleplanner.android.designsystem.study.AiStudySkeletonBox
+import com.quare.bibleplanner.android.designsystem.skeleton.SkeletonBox
 import com.quare.bibleplanner.android.designsystem.study.AiStudySkeletonCard
 import com.quare.bibleplanner.android.designsystem.study.AiStudySkeletonColumn
 import com.quare.bibleplanner.android.designsystem.study.AiStudySkeletonLabel
@@ -19,11 +19,18 @@ private val overviewLineFractions = listOf(1f, 0.94f, 0.72f)
 
 // Why: the blocks stand where the tabs, the overview, the chapter cards and the takeaways of an open study will be.
 @Composable
-internal fun DayStudySkeleton(modifier: Modifier = Modifier) {
+internal fun DayStudySkeleton(
+    showHeader: Boolean,
+    modifier: Modifier = Modifier,
+) {
     AiStudySkeletonColumn(
         spacing = 16.dp,
         modifier = modifier,
     ) {
+        // Why: beside the day the open study draws its own header, so its place is held too.
+        if (showHeader) {
+            AiStudySkeletonLabel(width = 180.dp)
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -31,7 +38,7 @@ internal fun DayStudySkeleton(modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             repeat(TAB_COUNT) {
-                AiStudySkeletonBox(
+                SkeletonBox(
                     modifier = Modifier
                         .weight(1f)
                         .height(20.dp),
