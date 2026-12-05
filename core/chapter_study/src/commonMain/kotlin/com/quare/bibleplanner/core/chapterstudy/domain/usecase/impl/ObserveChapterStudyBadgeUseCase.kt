@@ -14,11 +14,12 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 
 /*
  * Why: the badge only labels the entry to the study, so it never asks the server: it reads the status the reader
- * prefetches for the tap. It is read again when the account, the subscription, a generation or the prefetched
- * statuses change, since each one changes what the next tap costs.
+ * prefetches for the tap. It is read again when the account, the subscription, the Bible version, the language, a
+ * generation or the prefetched statuses change, since each one changes what the next tap costs.
  */
 internal class ObserveChapterStudyBadgeUseCase(
     private val localAccessChecker: ChapterStudyLocalAccessChecker,
+    private val scopeResolver: ChapterStudyScopeResolver,
     private val quotaChecker: ChapterStudyQuotaChecker,
     private val generationCoordinator: ChapterStudyGenerationCoordinator,
     private val statusPrefetchStore: ChapterStudyStatusPrefetchStore,
@@ -28,9 +29,10 @@ internal class ObserveChapterStudyBadgeUseCase(
     override fun invoke(target: ChapterStudyTargetModel): Flow<ChapterStudyBadgeModel?> = combine(
         observeAuthenticatedUserId().distinctUntilChanged(),
         observeIsProUser().distinctUntilChanged(),
+        scopeResolver.observe(target),
         generationCoordinator.jobs,
         statusPrefetchStore.statusesByKey,
-    ) { _, _, _, statusesByKey ->
+    ) { _, _, _, _, statusesByKey ->
         when (val check = localAccessChecker.check(target)) {
             ChapterStudyAccessCheck.HasLocalStudy -> ChapterStudyBadgeModel.Generated
 

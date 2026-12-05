@@ -16,7 +16,6 @@ import com.quare.bibleplanner.core.model.book.ChapterRef
 import com.quare.bibleplanner.core.utils.locale.Language
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -57,6 +56,7 @@ internal class ObserveChapterStudyBadgeUseCaseTest {
     private lateinit var store: ChapterStudyStatusPrefetchStore
     private lateinit var userIdFlow: MutableStateFlow<String?>
     private lateinit var isProFlow: MutableStateFlow<Boolean>
+    private lateinit var languageFlow: MutableStateFlow<Language>
     private lateinit var repository: FakeChapterStudyRepository
     private lateinit var coordinator: FakeChapterStudyGenerationCoordinator
 
@@ -549,6 +549,31 @@ internal class ObserveChapterStudyBadgeUseCaseTest {
             collection.cancel()
         }
 
+    @Test
+    fun `GIVEN a badge for one language WHEN the app language changes THEN the badge is of the new one`() = runTest {
+        // Given
+        prepareScenario(
+            cachedStudy = null,
+            userId = "user-1",
+            isPro = false,
+            storedStatuses = mapOf(statusKey to status),
+        )
+        val badges = mutableListOf<ChapterStudyBadgeModel?>()
+        val collection = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            useCase(target).toList(badges)
+        }
+
+        // When
+        languageFlow.value = Language.ENGLISH
+
+        // Then
+        assertEquals(
+            expected = listOf<ChapterStudyBadgeModel?>(ChapterStudyBadgeModel.Free(remaining = 2), null),
+            actual = badges,
+        )
+        collection.cancel()
+    }
+
     private suspend fun prepareScenario(
         cachedStudy: ChapterStudyModel?,
         userId: String?,
@@ -570,20 +595,23 @@ internal class ObserveChapterStudyBadgeUseCaseTest {
         }
         userIdFlow = MutableStateFlow(userId)
         isProFlow = MutableStateFlow(isPro)
+        languageFlow = MutableStateFlow(Language.PORTUGUESE_BRAZIL)
+        val scopeResolver = ChapterStudyScopeResolver(
+            bibleRepository = FakeBibleRepository(
+                bibles = emptyList(),
+                selectedVersionId = "ACF",
+            ),
+            getAppLanguageFlow = { languageFlow },
+            languageCodeMapper = LanguageCodeMapper(),
+        )
         useCase = ObserveChapterStudyBadgeUseCase(
             localAccessChecker = ChapterStudyLocalAccessChecker(
                 repository = repository,
-                scopeResolver = ChapterStudyScopeResolver(
-                    bibleRepository = FakeBibleRepository(
-                        bibles = emptyList(),
-                        selectedVersionId = "ACF",
-                    ),
-                    getAppLanguageFlow = { flowOf(Language.PORTUGUESE_BRAZIL) },
-                    languageCodeMapper = LanguageCodeMapper(),
-                ),
+                scopeResolver = scopeResolver,
                 observeAuthenticatedUserId = { userIdFlow },
                 observeIsProUser = { isProFlow },
             ),
+            scopeResolver = scopeResolver,
             quotaChecker = ChapterStudyQuotaChecker(
                 repository = repository,
                 generationCoordinator = coordinator,
