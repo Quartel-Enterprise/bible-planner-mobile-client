@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The top of a sheet that asks for a decision: a tinted symbol, a title and a short explanation.
+/// The top of a sheet that asks for a decision: a symbol in the tint, a title and a short explanation.
 struct SheetIconHeader: View {
     private let messageMaxWidth: CGFloat = 340
 
@@ -16,7 +16,7 @@ struct SheetIconHeader: View {
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
             Text(message)
-                .font(.body)
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: messageMaxWidth)
@@ -25,7 +25,8 @@ struct SheetIconHeader: View {
     }
 }
 
-/// A symbol in the accent color on a tinted tile, the mark at the top of a sheet or of the paywall.
+/// A symbol in the accent color on a neutral tile, the mark at the top of a sheet: the sheet's one filled control
+/// stays its main button.
 struct AccentIconTile: View {
     private let tileSize: CGFloat = 64
 
@@ -33,10 +34,10 @@ struct AccentIconTile: View {
 
     var body: some View {
         Image(systemName: systemImage)
-            .font(.system(size: 30, weight: .semibold))
+            .font(.system(size: 28, weight: .medium))
             .foregroundStyle(Color.accentColor)
             .frame(width: tileSize, height: tileSize)
-            .background(Color.accentColor.opacity(0.15), in: RoundedRectangle(cornerRadius: 18))
+            .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 20))
             .accessibilityHidden(true)
     }
 }
@@ -50,8 +51,8 @@ struct SheetScrollLayout<Content: View>: View {
             VStack(spacing: 20) {
                 content
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 32)
+            .padding(.horizontal, 20)
+            .padding(.top, 28)
             .padding(.bottom, 16)
         }
         .scrollBounceBehavior(.basedOnSize)
@@ -73,5 +74,21 @@ struct WideButtonLabel: View {
         }
         .fontWeight(.semibold)
         .frame(maxWidth: .infinity)
+    }
+}
+
+extension View {
+    /// A sheet's main button: the one filled control, a large capsule in the tint.
+    func sheetMainButtonStyle() -> some View {
+        buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
+    }
+
+    /// A sheet's second action: a large tonal capsule with its label in the tint.
+    func sheetSecondaryButtonStyle() -> some View {
+        buttonStyle(.bordered)
+            .buttonBorderShape(.capsule)
+            .controlSize(.large)
     }
 }

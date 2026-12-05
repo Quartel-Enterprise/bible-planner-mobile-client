@@ -47,23 +47,14 @@ struct DonationText: Equatable, LocalizedStringTable {
     }
 }
 
-/// The brand color and SF Symbol of each way to give.
+/// The SF Symbol of each way to give.
 extension DonationSectionKind {
-    var color: Color {
-        switch self {
-        case .bitcoin: Color(red: 0xF7 / 255, green: 0x93 / 255, blue: 0x1A / 255)
-        case .usdt: Color(red: 0x44 / 255, green: 0xA1 / 255, blue: 0x86 / 255)
-        case .pix: Color(red: 0x32 / 255, green: 0xBC / 255, blue: 0xAD / 255)
-        case .github: Color(red: 0xEA / 255, green: 0x4A / 255, blue: 0xAA / 255)
-        }
-    }
-
     var systemImage: String {
         switch self {
-        case .bitcoin: "bitcoinsign.circle.fill"
-        case .usdt: "dollarsign.circle.fill"
-        case .pix: "brazilianrealsign.circle.fill"
-        case .github: "heart.fill"
+        case .bitcoin: "bitcoinsign.circle"
+        case .usdt: "dollarsign.circle"
+        case .pix: "brazilianrealsign.circle"
+        case .github: "heart"
         }
     }
 }

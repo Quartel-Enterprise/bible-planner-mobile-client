@@ -36,6 +36,13 @@
 "already_subscribed" = "Already subscribed?";
 "restore_purchase" = "Restore your purchase.";
 "footer_payment_info" = "Secure payment via %@. Cancel anytime.";
+"auto_renew_monthly" = "Renews automatically for %@ per month until you cancel.";
+"auto_renew_annual" = "Renews automatically for %@ per year until you cancel.";
+"terms_of_use" = "Terms of Use";
+"privacy_policy" = "Privacy Policy";
+"retry" = "Try again";
+"loading_plans" = "Loading the plans";
+"browser_checkout_waiting" = "Finish the payment in the tab that opened in your browser. Pro unlocks here by itself.";
 "error_message" = "Unable to load subscription options. Please try again later.";
 "error_unknown" = "Something went wrong. Please try again.";
 "error_purchase_cancelled" = "Purchase was cancelled.";
@@ -99,4 +106,8 @@
 "subscription_store_google_play" = "Google Play";
 "subscription_store_app_store" = "App Store";
 "subscription_store_web" = "Website";
+"subscription_manage" = "Manage subscription";
+"subscription_manage_app_store_hint" = "Opens your App Store subscriptions";
+"subscription_manage_elsewhere_store" = "To change or cancel, use %@, where the subscription was made.";
+"subscription_manage_elsewhere_web" = "To change or cancel, use the Bible Planner website, where the subscription was made.";
 "close" = "Close";

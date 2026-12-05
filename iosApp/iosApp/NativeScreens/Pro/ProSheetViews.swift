@@ -17,7 +17,7 @@ struct PaywallTeaserView: View {
         let strings = ProText(localization: localization)
         SheetScrollLayout {
             SheetIconHeader(
-                systemImage: "crown.fill",
+                systemImage: "crown",
                 title: strings.teaserTitle(reason),
                 message: strings.teaserBody(reason)
             )
@@ -25,13 +25,15 @@ struct PaywallTeaserView: View {
                 Button {
                     onEvent(PaywallTeaserUiEventOnSubscribeClick.shared)
                 } label: {
-                    WideButtonLabel(title: strings.text("teaser_subscribe"), systemImage: "crown.fill")
+                    WideButtonLabel(title: strings.text("teaser_subscribe"))
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                Button(strings.teaserDismiss(reason)) {
+                .sheetMainButtonStyle()
+                Button {
                     onEvent(PaywallTeaserUiEventOnDismiss.shared)
+                } label: {
+                    WideButtonLabel(title: strings.teaserDismiss(reason))
                 }
+                .buttonStyle(.borderless)
                 .controlSize(.large)
             }
         }
@@ -48,7 +50,7 @@ struct CongratsView: View {
         let strings = ProText(localization: localization)
         SheetScrollLayout {
             SheetIconHeader(
-                systemImage: "checkmark.seal.fill",
+                systemImage: "checkmark.seal",
                 title: strings.text("congrats_title"),
                 message: strings.text("congrats_message")
             )
@@ -57,8 +59,7 @@ struct CongratsView: View {
             } label: {
                 WideButtonLabel(title: strings.text("congrats_button"))
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
+            .sheetMainButtonStyle()
         }
         .environment(\.locale, localization.locale)
     }
@@ -95,7 +96,7 @@ private struct StudyUnlockContent: View {
     var body: some View {
         SheetScrollLayout {
             SheetIconHeader(
-                systemImage: "lock.open.fill",
+                systemImage: "lock.open",
                 title: strings.studyUnlockTitle(state.surface),
                 message: strings.studyUnlockBody(state.surface)
             )
@@ -103,19 +104,21 @@ private struct StudyUnlockContent: View {
                 Button {
                     onEvent(StudyUnlockUiEventOnSubscribeClick.shared)
                 } label: {
-                    WideButtonLabel(title: strings.text("teaser_subscribe"), systemImage: "crown.fill")
+                    WideButtonLabel(title: strings.text("teaser_subscribe"))
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .sheetMainButtonStyle()
                 .disabled(video == .playing)
                 unlockButton
                 Text(strings.videoCaption(state))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-                Button(strings.text("not_now")) {
+                Button {
                     onEvent(StudyUnlockUiEventOnDismiss.shared)
+                } label: {
+                    WideButtonLabel(title: strings.text("not_now"))
                 }
+                .buttonStyle(.borderless)
                 .controlSize(.large)
                 .disabled(video == .playing)
             }
@@ -132,8 +135,7 @@ private struct StudyUnlockContent: View {
             } label: {
                 WideButtonLabel(title: strings.text("study_unlock_listen_free"), systemImage: "headphones")
             }
-            .buttonStyle(.bordered)
-            .controlSize(.large)
+            .sheetSecondaryButtonStyle()
         } else {
             Button {
                 onEvent(StudyUnlockUiEventOnWatchVideoClick.shared)
@@ -144,12 +146,11 @@ private struct StudyUnlockContent: View {
                     }
                     WideButtonLabel(
                         title: strings.text("study_unlock_watch_video"),
-                        systemImage: video == .loading || video == .playing ? nil : "play.circle.fill"
+                        systemImage: video == .loading || video == .playing ? nil : "play.circle"
                     )
                 }
             }
-            .buttonStyle(.bordered)
-            .controlSize(.large)
+            .sheetSecondaryButtonStyle()
             .disabled(video != .ready)
         }
     }
