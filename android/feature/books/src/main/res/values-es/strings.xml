@@ -15,4 +15,10 @@
     <string name="books_all_testaments">Todos</string>
     <string name="books_favorite">Favorito</string>
     <string name="books_selected">Seleccionado</string>
+    <string name="books_empty_title">No se encontraron libros</string>
+    <string name="books_empty_message">Prueba otra búsqueda o desactiva un filtro.</string>
+    <plurals name="books_results_count">
+        <item quantity="one">%1$d libro</item>
+        <item quantity="other">%1$d libros</item>
+    </plurals>
 </resources>

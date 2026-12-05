@@ -1,0 +1,26 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "Searching, filtering or sorting in the Books tab now shows how many books were found, and tells you when none match instead of leaving the screen blank.",
+        "pt": "Ao pesquisar, filtrar ou ordenar na aba Livros, agora aparece quantos livros foram encontrados, e um aviso quando nenhum corresponde em vez de a tela ficar em branco.",
+        "es": "Al buscar, filtrar u ordenar en la pestaña Libros, ahora se muestra cuántos libros se encontraron, y un aviso cuando ninguno coincide en lugar de dejar la pantalla en blanco."
+      }
+    },
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "The Books tab shows placeholders while it loads instead of a spinner.",
+        "pt": "A aba Livros mostra blocos de carregamento no lugar do indicador circular.",
+        "es": "La pestaña Libros muestra bloques de carga en lugar del indicador circular."
+      }
+    }
+  ]
+}
