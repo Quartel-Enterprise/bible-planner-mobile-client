@@ -137,7 +137,6 @@ private struct BookDetailsList: View {
     let strings: BookDetailsText
     let onEvent: (any BookDetailsUiEvent) -> Void
 
-    @State private var isConfirmingUnmarkAll = false
     #if os(iOS)
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     #endif
@@ -179,24 +178,30 @@ private struct BookDetailsList: View {
         .groupedList()
         // Not where the two columns already share the width.
         .readableColumn(maxWidth: bookDetailsMaxWidth, isEnabled: !isShort)
-        .alert(strings.text("unmark_all_title"), isPresented: $isConfirmingUnmarkAll) {
+        .alert(strings.text("unmark_all_title"), isPresented: unmarkAllAlertBinding) {
             Button(strings.text("cancel"), role: .cancel) {}
             Button(strings.text("unmark_all_confirm"), role: .destructive) {
-                // The book may have changed while the alert stood: only a complete book is unmarked.
-                if state.areAllChaptersRead {
-                    onEvent(BookDetailsUiEventOnUnmarkAllConfirm.shared)
-                }
+                onEvent(BookDetailsUiEventOnUnmarkAllConfirm.shared)
             }
         } message: {
             Text(strings.unmarkAllMessage(chapters: state.totalChaptersCount))
         }
-        .onChange(of: state.areAllChaptersRead) { _, areAllChaptersRead in
-            // Nothing left to confirm once the book stops being complete, as another device's sync can make it.
-            if !areAllChaptersRead {
-                isConfirmingUnmarkAll = false
-            }
-        }
         .animation(.default, value: state.isSynopsisExpanded)
+    }
+
+    /// The shared state says when to ask. The alert closing by itself (Cancel, Escape) is a dismissal, sent a turn
+    /// of the main loop later: SwiftUI may close the alert before it runs the confirm button's action, and a confirm
+    /// must reach the ViewModel first, which then ignores the dismissal, the question being put away already.
+    private var unmarkAllAlertBinding: Binding<Bool> {
+        Binding(
+            get: { state.isConfirmingUnmarkAll },
+            set: { isShowing in
+                guard !isShowing else { return }
+                DispatchQueue.main.async {
+                    onEvent(BookDetailsUiEventOnUnmarkAllDismiss.shared)
+                }
+            }
+        )
     }
 
     // MARK: Progress
@@ -271,13 +276,9 @@ private struct BookDetailsList: View {
             HStack {
                 Text(strings.text("chapters"))
                 Spacer(minLength: 8)
+                // The ViewModel marks the book at once and asks before unmarking it (`isConfirmingUnmarkAll`).
                 Button(strings.toggleAllTitle(areAllChaptersRead: state.areAllChaptersRead)) {
-                    // Marking a book as read is one tap to undo; unmarking it throws away what was read, so it asks.
-                    if state.areAllChaptersRead {
-                        isConfirmingUnmarkAll = true
-                    } else {
-                        onEvent(BookDetailsUiEventOnMarkAllReadClick.shared)
-                    }
+                    onEvent(BookDetailsUiEventOnToggleAllChapters.shared)
                 }
                 .font(.footnote.weight(.semibold))
                 .textCase(nil)
