@@ -56,7 +56,7 @@ private val actionButtonHeight = 40.dp
 private val contentMaxWidth = 640.dp
 
 @Composable
-internal fun ListeningMiniPlayerBar(
+internal fun ListeningMiniPlayerCard(
     player: ListeningPlayerUiModel,
     onEvent: (ReadListeningUiEvent) -> Unit,
     modifier: Modifier = Modifier,

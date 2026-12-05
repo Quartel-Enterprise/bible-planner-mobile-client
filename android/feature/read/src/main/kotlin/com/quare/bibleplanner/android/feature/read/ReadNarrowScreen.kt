@@ -125,7 +125,7 @@ internal fun ReadNarrowScreen(
                             bottomBarScrollBehavior.state.collapsedFraction
                         }
                         // Why: the mini player stays when the bar hides, so it takes over the bar's inset as it goes.
-                        ListeningMiniPlayerBar(
+                        ListeningMiniPlayerCard(
                             modifier = Modifier
                                 .onSizeChanged { size -> miniPlayerHeightPx = size.height.toFloat() }
                                 .padding(bottom = navigationBarPadding * hiddenBarFraction),

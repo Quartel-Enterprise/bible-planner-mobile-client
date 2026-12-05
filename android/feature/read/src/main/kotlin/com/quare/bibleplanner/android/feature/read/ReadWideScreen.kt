@@ -156,7 +156,7 @@ internal fun ReadWideScreen(
                     )
                 }
                 listening.player?.let { player ->
-                    ListeningMiniPlayerBar(
+                    ListeningMiniPlayerCard(
                         player = player,
                         onEvent = onListeningEvent,
                     )
