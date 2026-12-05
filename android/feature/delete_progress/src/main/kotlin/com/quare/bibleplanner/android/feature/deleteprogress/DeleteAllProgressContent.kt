@@ -30,6 +30,7 @@ import com.quare.bibleplanner.android.designsystem.dialog.DialogConsequenceRow
 import com.quare.bibleplanner.android.designsystem.dialog.DialogConsequenceType
 import com.quare.bibleplanner.android.designsystem.dialog.HideSceneDialogScrimEffect
 import com.quare.bibleplanner.android.designsystem.dialog.rememberAlertDialogResolution
+import com.quare.bibleplanner.android.designsystem.fold.foldHalfDialog
 import com.quare.bibleplanner.android.designsystem.theme.success
 import com.quare.bibleplanner.feature.deleteprogress.presentation.model.DeleteAllProgressUiEvent
 import com.quare.bibleplanner.feature.deleteprogress.presentation.model.DeleteAllProgressUiState
@@ -55,6 +56,7 @@ internal fun DeleteAllProgressContent(
     )
     HideSceneDialogScrimEffect()
     AlertDialog(
+        modifier = Modifier.foldHalfDialog(),
         onDismissRequest = { resolution.resolve { onEvent(DeleteAllProgressUiEvent.OnCancel) } },
         properties = DialogProperties(
             dismissOnBackPress = isIdle,

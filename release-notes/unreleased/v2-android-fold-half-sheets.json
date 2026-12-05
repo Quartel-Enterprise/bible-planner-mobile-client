@@ -1,0 +1,26 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "On foldables, sheets and dialogs now stay on one half of the screen instead of lying across the hinge: the half after the hinge when it is open with the hinge upright, the bottom half when standing half open.",
+        "pt": "Em dobráveis, folhas e diálogos agora ficam em uma metade da tela em vez de atravessar a dobra: a metade depois da dobra quando está aberto com a dobra em pé, a de baixo quando apoiado meio aberto.",
+        "es": "En plegables, las hojas y los diálogos ahora se quedan en una mitad de la pantalla en lugar de cruzar la bisagra: la mitad después de la bisagra cuando está abierto con la bisagra vertical, la de abajo cuando está apoyado medio abierto."
+      }
+    },
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "On a foldable standing half open, Annotations now shows the list on the upright half and the search and filters on the half lying flat.",
+        "pt": "Em um dobrável apoiado meio aberto, Marcações agora mostra a lista na metade em pé e a busca e os filtros na metade deitada.",
+        "es": "En un plegable apoyado medio abierto, Anotaciones ahora muestra la lista en la mitad vertical y la búsqueda y los filtros en la mitad apoyada."
+      }
+    }
+  ]
+}

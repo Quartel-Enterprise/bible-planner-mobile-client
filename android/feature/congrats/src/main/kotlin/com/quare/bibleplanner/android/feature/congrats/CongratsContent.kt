@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.fold.foldHalfSheet
 import com.quare.bibleplanner.android.designsystem.sheet.SheetActionButtonText
 import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimationEffect
 import com.quare.bibleplanner.android.designsystem.sheet.blockPointerInput
@@ -51,6 +52,7 @@ internal fun CongratsContent(onEvent: (CongratsUiEvent) -> Unit) {
         animateBackIn = sheetState::show,
     )
     ModalBottomSheet(
+        modifier = Modifier.foldHalfSheet(),
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         sheetGesturesEnabled = !sheetCloseGuard.isClosing,

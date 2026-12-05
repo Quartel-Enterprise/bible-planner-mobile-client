@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.fold.foldHalfSheet
 import com.quare.bibleplanner.android.designsystem.icon.SheetIconTile
 import com.quare.bibleplanner.android.designsystem.icon.sheetIconTileShape
 import com.quare.bibleplanner.android.designsystem.icon.sheetIconTileSize
@@ -95,6 +96,7 @@ internal fun DayReadingCompleteContent(
         animateBackIn = sheetState::show,
     )
     ModalBottomSheet(
+        modifier = Modifier.foldHalfSheet(),
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         sheetGesturesEnabled = !sheetCloseGuard.isClosing,

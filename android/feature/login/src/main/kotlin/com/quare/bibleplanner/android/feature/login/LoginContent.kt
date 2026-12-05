@@ -44,6 +44,7 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quare.bibleplanner.android.designsystem.dialog.AppAlertDialog
+import com.quare.bibleplanner.android.designsystem.fold.foldHalfSheet
 import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimationEffect
 import com.quare.bibleplanner.android.designsystem.sheet.blockPointerInput
 import com.quare.bibleplanner.android.designsystem.sheet.rememberSheetCloseGuard
@@ -73,6 +74,7 @@ internal fun LoginContent(
         animateBackIn = sheetState::show,
     )
     ModalBottomSheet(
+        modifier = Modifier.foldHalfSheet(),
         onDismissRequest = { sheetCloseGuard.close { onEvent(LoginUiEvent.DismissClick) } },
         sheetState = sheetState,
         sheetGesturesEnabled = !sheetCloseGuard.isClosing,

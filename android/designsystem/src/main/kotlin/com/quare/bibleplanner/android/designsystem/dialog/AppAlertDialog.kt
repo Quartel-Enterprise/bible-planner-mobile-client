@@ -9,7 +9,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.quare.bibleplanner.android.designsystem.fold.foldHalfDialog
 
 @Composable
 fun AppAlertDialog(
@@ -51,6 +53,7 @@ fun AppAlertDialog(
     val resolution = rememberAlertDialogResolution(title, confirmText)
     HideSceneDialogScrimEffect()
     AlertDialog(
+        modifier = Modifier.foldHalfDialog(),
         onDismissRequest = { resolution.resolve(onDismissRequest) },
         icon = icon?.let { imageVector ->
             {

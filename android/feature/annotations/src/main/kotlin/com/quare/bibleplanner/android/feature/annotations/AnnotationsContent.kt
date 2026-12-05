@@ -6,12 +6,14 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -21,7 +23,9 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.quare.bibleplanner.android.designsystem.fold.FoldColumnSplit
+import com.quare.bibleplanner.android.designsystem.fold.foldLayoutMinWidth
 import com.quare.bibleplanner.android.designsystem.fold.rememberFoldPaneSplit
+import com.quare.bibleplanner.android.designsystem.fold.rememberTabletopFold
 import com.quare.bibleplanner.android.designsystem.fold.toColumnSplit
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationsContentUiModel
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationsUiEvent
@@ -51,46 +55,81 @@ internal fun AnnotationsContent(
             isBackEnabled = isSearchShown && !isWide,
             onBackCompleted = { onEvent(AnnotationsUiEvent.OnSearchCloseClick) },
         )
-        Scaffold(
-            topBar = {
-                AnnotationsTopBar(
-                    shownCount = loaded?.shownCount,
-                    isSearchAvailable = loaded != null && loaded.totalCount > 0,
-                    isSearchOpen = isSearchShown,
-                    searchQuery = state.searchQuery,
-                    isWide = isWide,
-                    onEvent = onEvent,
-                )
-            },
-        ) { padding ->
-            Box(
-                modifier = Modifier
-                    .padding(padding)
-                    .fillMaxSize(),
-            ) {
-                when {
-                    loaded == null -> AnnotationsListSkeleton()
-
-                    loaded.totalCount == 0 -> AnnotationsEmptyContent(
-                        otherVersions = loaded.otherVersions,
+        val tabletopFold = rememberTabletopFold(minWindowWidth = foldLayoutMinWidth)
+        val topBar: @Composable (WindowInsets?) -> Unit = { windowInsets ->
+            AnnotationsTopBar(
+                shownCount = loaded?.shownCount,
+                isSearchAvailable = loaded != null && loaded.totalCount > 0,
+                isSearchOpen = isSearchShown,
+                searchQuery = state.searchQuery,
+                isWide = isWide,
+                onEvent = onEvent,
+                windowInsets = windowInsets ?: TopAppBarDefaults.windowInsets,
+            )
+        }
+        if (tabletopFold != null) {
+            AnnotationsTabletopContent(
+                fold = tabletopFold,
+                reading = {
+                    AnnotationsLoadedContent(
+                        loaded = loaded,
                         onEvent = onEvent,
-                    )
-
-                    isWide -> WideAnnotationsContent(
-                        content = loaded,
-                        state = state,
-                        foldSplit = rememberAnnotationsFoldSplit(
-                            windowWidthPx = windowWidthPx,
-                            startInset = padding.calculateStartPadding(LocalLayoutDirection.current),
-                        ),
+                    ) { content ->
+                        AnnotationsResultsContent(
+                            content = content,
+                            state = state,
+                            isWide = isWide,
+                            onEvent = onEvent,
+                            contentPadding = PaddingValues(
+                                start = 16.dp,
+                                end = 16.dp,
+                                top = 8.dp,
+                                bottom = 16.dp,
+                            ),
+                            modifier = Modifier.widthIn(max = listMaxWidth),
+                        )
+                    }
+                },
+                controls = {
+                    topBar(WindowInsets())
+                    if (loaded != null && loaded.totalCount > 0) {
+                        AnnotationsFilterBar(
+                            content = loaded,
+                            openFilterMenu = state.openFilterMenu,
+                            onEvent = onEvent,
+                        )
+                    }
+                },
+            )
+        } else {
+            Scaffold(topBar = { topBar(null) }) { padding ->
+                Box(
+                    modifier = Modifier
+                        .padding(padding)
+                        .fillMaxSize(),
+                ) {
+                    AnnotationsLoadedContent(
+                        loaded = loaded,
                         onEvent = onEvent,
-                    )
-
-                    else -> NarrowAnnotationsContent(
-                        content = loaded,
-                        state = state,
-                        onEvent = onEvent,
-                    )
+                    ) { content ->
+                        if (isWide) {
+                            WideAnnotationsContent(
+                                content = content,
+                                state = state,
+                                foldSplit = rememberAnnotationsFoldSplit(
+                                    windowWidthPx = windowWidthPx,
+                                    startInset = padding.calculateStartPadding(LocalLayoutDirection.current),
+                                ),
+                                onEvent = onEvent,
+                            )
+                        } else {
+                            NarrowAnnotationsContent(
+                                content = content,
+                                state = state,
+                                onEvent = onEvent,
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -107,6 +146,25 @@ internal fun AnnotationsContent(
             item = item,
             onEvent = onEvent,
         )
+    }
+}
+
+// Why: the loading and the empty states are the same in every layout; only how the results are laid out differs.
+@Composable
+private fun AnnotationsLoadedContent(
+    loaded: AnnotationsContentUiModel?,
+    onEvent: (AnnotationsUiEvent) -> Unit,
+    results: @Composable (AnnotationsContentUiModel) -> Unit,
+) {
+    when {
+        loaded == null -> AnnotationsListSkeleton()
+
+        loaded.totalCount == 0 -> AnnotationsEmptyContent(
+            otherVersions = loaded.otherVersions,
+            onEvent = onEvent,
+        )
+
+        else -> results(loaded)
     }
 }
 
