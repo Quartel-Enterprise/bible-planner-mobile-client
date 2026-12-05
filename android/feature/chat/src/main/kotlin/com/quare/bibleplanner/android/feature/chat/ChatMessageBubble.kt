@@ -57,6 +57,7 @@ internal fun ChatMessageBubble(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = if (message.isFromUser) Arrangement.End else Arrangement.Start,
     ) {
+        // Why: only the send button is filled on this screen, so the asker's bubble is tonal.
         Column(
             modifier = Modifier.fillMaxWidth(BUBBLE_MAX_WIDTH_FRACTION),
             horizontalAlignment = if (message.isFromUser) Alignment.End else Alignment.Start,
@@ -65,22 +66,22 @@ internal fun ChatMessageBubble(
                 modifier = Modifier
                     .background(
                         color = if (message.isFromUser) {
-                            MaterialTheme.colorScheme.primary
+                            MaterialTheme.colorScheme.secondaryContainer
                         } else {
                             MaterialTheme.colorScheme.surfaceContainerHigh
                         },
                         shape = if (message.isFromUser) userBubbleShape else assistantBubbleShape,
                     ).padding(
-                        horizontal = 15.dp,
-                        vertical = 12.dp,
+                        horizontal = 14.dp,
+                        vertical = 10.dp,
                     ),
             ) {
                 Text(
                     text = message.annotatedText(),
                     inlineContent = if (message.isStreaming) caretInlineContent() else emptyMap(),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = if (message.isFromUser) {
-                        MaterialTheme.colorScheme.onPrimary
+                        MaterialTheme.colorScheme.onSecondaryContainer
                     } else {
                         MaterialTheme.colorScheme.onSurface
                     },
@@ -121,7 +122,7 @@ private fun caretInlineContent(): Map<String, InlineTextContent> {
         ),
     )
     val caretColor = MaterialTheme.colorScheme.primary
-    val caretStyle = MaterialTheme.typography.bodyMedium
+    val caretStyle = MaterialTheme.typography.bodyLarge
     return remember(alpha, caretColor, caretStyle) {
         mapOf(
             CARET_ID to InlineTextContent(

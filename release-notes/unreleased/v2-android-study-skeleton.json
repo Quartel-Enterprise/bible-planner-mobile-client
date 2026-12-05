@@ -1,0 +1,26 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "While a study loads, you now see the outline of its text and cards instead of a spinner.",
+        "pt": "Enquanto um estudo carrega, agora aparece o contorno do texto e dos cartões em vez de um indicador girando.",
+        "es": "Mientras un estudio carga, ahora aparece el contorno del texto y de las tarjetas en lugar de un indicador girando."
+      }
+    },
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "The Assistant chat has a new look: your questions sit in a softer bubble, the free questions counter is discreet, and the conversations list is easier to scan.",
+        "pt": "O chat do Assistente está de cara nova: suas perguntas ficam em uma bolha mais suave, o contador de perguntas grátis é discreto e a lista de conversas ficou mais fácil de percorrer.",
+        "es": "El chat del Asistente tiene nueva apariencia: tus preguntas quedan en una burbuja más suave, el contador de preguntas gratis es discreto y la lista de conversaciones es más fácil de recorrer."
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 package com.quare.bibleplanner.android.feature.chat
 
-import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,11 +11,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
@@ -34,6 +35,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,7 +47,6 @@ import com.quare.bibleplanner.feature.chat.presentation.model.ChatUiEvent
 
 private val emptyStateIconSize = 36.dp
 private val emptyHistoryIconSize = 40.dp
-private val searchFieldShape = RoundedCornerShape(12.dp)
 private val searchIconSize = 19.dp
 private val clearIconSize = 20.dp
 
@@ -78,8 +80,8 @@ internal fun ChatHistoryPane(
             Text(
                 text = stringResource(R.string.chat_conversations),
                 modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Medium,
             )
             onDismiss?.let { dismiss ->
                 IconButton(onClick = dismiss) {
@@ -120,15 +122,12 @@ private fun ChatSearchField(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-                shape = searchFieldShape,
-            ).padding(
-                horizontal = 12.dp,
-                vertical = 9.dp,
-            ),
+            .padding(horizontal = 12.dp)
+            .heightIn(min = 48.dp)
+            .background(
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                shape = CircleShape,
+            ).padding(horizontal = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -136,14 +135,14 @@ private fun ChatSearchField(
             imageVector = Icons.Rounded.Search,
             contentDescription = null,
             modifier = Modifier.size(searchIconSize),
-            tint = MaterialTheme.colorScheme.outline,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Box(modifier = Modifier.weight(1f)) {
             if (isEmpty) {
                 Text(
                     text = stringResource(R.string.chat_search_conversations),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.outline,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -165,7 +164,7 @@ private fun ChatSearchField(
                 modifier = Modifier
                     .size(clearIconSize)
                     .clickable { synced.textFieldState.clearText() },
-                tint = MaterialTheme.colorScheme.outline,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -180,19 +179,21 @@ private fun ChatConversationList(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         history.groups.forEach { group ->
             item(key = group.bucket.toString()) {
                 Text(
                     text = bucketLabel(group.bucket),
-                    modifier = Modifier.padding(
-                        start = 8.dp,
-                        top = 12.dp,
-                        bottom = 4.dp,
-                    ),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.outline,
+                    modifier = Modifier
+                        .padding(
+                            start = 12.dp,
+                            top = 12.dp,
+                            bottom = 2.dp,
+                        ).semantics { heading() },
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             items(

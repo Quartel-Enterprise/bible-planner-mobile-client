@@ -29,7 +29,6 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -39,7 +38,6 @@ import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -54,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.quare.bibleplanner.android.designsystem.layout.ReserveBottomOverlayHeightEffect
 import com.quare.bibleplanner.feature.chat.domain.model.ChatSendFailureModel
 import com.quare.bibleplanner.feature.chat.presentation.model.ChatMessageUiModel
@@ -69,7 +68,7 @@ private const val SUGGESTIONS_KEY = "suggestions"
 private val sidebarLayoutMinWidth = 840.dp
 private val headerElevation = 4.dp
 private val sparkleSize = 22.dp
-private val chatContentMaxWidth = 720.dp
+private val chatContentMaxWidth = 680.dp
 
 @Composable
 internal fun ChatContent(
@@ -100,7 +99,6 @@ internal fun ChatContent(
                     onEvent = onEvent,
                     onNavigateBack = onNavigateBack,
                 )
-                VerticalDivider()
                 ChatThreadScaffold(
                     uiState = uiState,
                     listState = listState,
@@ -162,14 +160,12 @@ private fun ChatThreadScaffold(
                             contextLabel = uiState.contextLabel,
                             modifier = Modifier
                                 .align(Alignment.CenterHorizontally)
-                                .widthIn(max = chatContentMaxWidth)
                                 .padding(
-                                    horizontal = 12.dp,
+                                    horizontal = 16.dp,
                                     vertical = 6.dp,
-                                ),
+                                ).widthIn(max = chatContentMaxWidth),
                         )
                     }
-                    if (isWide) HorizontalDivider()
                 }
             }
         },
@@ -187,7 +183,6 @@ private fun ChatThreadScaffold(
                 onEvent = onEvent,
                 modifier = Modifier.weight(1f),
             )
-            if (isWide) HorizontalDivider()
             ChatComposerColumn(
                 uiState = uiState,
                 onEvent = onEvent,
@@ -217,10 +212,17 @@ private fun ChatTopBar(
                 Text(
                     text = stringResource(R.string.chat_title),
                     modifier = Modifier.padding(start = 8.dp),
+                    fontSize = 20.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (isWide && contextLabel != null) {
+                    ChatContextChip(
+                        contextLabel = contextLabel,
+                        modifier = Modifier.padding(start = 10.dp),
+                    )
+                }
             }
         },
         navigationIcon = {
@@ -237,7 +239,7 @@ private fun ChatTopBar(
             if (isWide) {
                 OutlinedButton(
                     onClick = { onEvent(ChatUiEvent.OnNewConversationClick) },
-                    modifier = Modifier.padding(end = 8.dp),
+                    modifier = Modifier.padding(end = 16.dp),
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.EditNote,
@@ -246,12 +248,6 @@ private fun ChatTopBar(
                     Text(
                         text = stringResource(R.string.chat_new),
                         modifier = Modifier.padding(start = 6.dp),
-                    )
-                }
-                contextLabel?.let { label ->
-                    ChatContextChip(
-                        contextLabel = label,
-                        modifier = Modifier.padding(end = 16.dp),
                     )
                 }
             } else {
@@ -371,7 +367,7 @@ private fun ChatComposerColumn(
             .fillMaxWidth()
             .onSizeChanged { size -> onHeightChange(size.height.toFloat()) }
             .padding(
-                horizontal = 12.dp,
+                horizontal = 16.dp,
                 vertical = 8.dp,
             ),
         verticalArrangement = Arrangement.spacedBy(8.dp),

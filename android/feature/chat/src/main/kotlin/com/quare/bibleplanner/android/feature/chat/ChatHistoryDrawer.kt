@@ -93,8 +93,7 @@ internal fun BoxScope.ChatHistoryDrawer(
             modifier = Modifier
                 .width(drawerWidth)
                 .fillMaxHeight(),
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 2.dp,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
             Box(modifier = Modifier.systemBarsPadding()) {
                 ChatHistoryPane(
@@ -117,6 +116,9 @@ internal fun BoxScope.ChatHistoryDrawer(
                             )
                         },
                         text = { Text(stringResource(R.string.chat_new_conversation)) },
+                        // Why: the drawer sits over the chat, whose send button is the one filled action.
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
                 }
             }

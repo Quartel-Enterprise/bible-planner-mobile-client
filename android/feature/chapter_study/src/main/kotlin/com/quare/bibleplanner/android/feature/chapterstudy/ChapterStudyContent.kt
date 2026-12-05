@@ -28,7 +28,6 @@ import com.quare.bibleplanner.android.designsystem.study.AiStudyBadge
 import com.quare.bibleplanner.android.designsystem.study.AiStudyErrorContent
 import com.quare.bibleplanner.android.designsystem.study.AiStudyGeneratingContent
 import com.quare.bibleplanner.android.designsystem.study.AiStudyHeroContent
-import com.quare.bibleplanner.android.designsystem.study.AiStudyLoadingContent
 import com.quare.bibleplanner.android.designsystem.study.AiStudyTitleText
 import com.quare.bibleplanner.core.books.util.verseReferenceLabel
 import com.quare.bibleplanner.feature.chapterstudy.presentation.model.ChapterStudyContentUiState
@@ -127,7 +126,7 @@ private fun ChapterStudyStateContent(
     onEvent: (ChapterStudyUiEvent) -> Unit,
 ) {
     when (val content = state.content) {
-        ChapterStudyContentUiState.Loading -> AiStudyLoadingContent()
+        ChapterStudyContentUiState.Loading -> ChapterStudySkeleton()
 
         is ChapterStudyContentUiState.NotGenerated -> ChapterStudyHeroContent(
             hero = content.hero,

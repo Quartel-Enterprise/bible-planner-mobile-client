@@ -1,5 +1,6 @@
 package com.quare.bibleplanner.android.feature.chat
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,7 +16,6 @@ import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.HourglassTop
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.text.rememberSyncedTextFieldState
@@ -34,7 +35,8 @@ import com.quare.bibleplanner.feature.chat.presentation.model.ChatInputMode
 import com.quare.bibleplanner.feature.chat.presentation.model.ChatQuotaUiModel
 
 private val sendButtonSize = 48.dp
-private val lockedBarHeight = 52.dp
+private val lockedBarHeight = 56.dp
+private val cooldownBarHeight = 48.dp
 private val inputMaxHeight = 120.dp
 private val quotaIconSize = 16.dp
 
@@ -57,7 +59,7 @@ internal fun ChatInputBar(
         when (mode) {
             ChatInputMode.LOCKED -> ChatLockedButton(onSubscribeClick)
 
-            ChatInputMode.COOLDOWN -> ChatCooldownButton(cooldownSeconds)
+            ChatInputMode.COOLDOWN -> ChatCooldownRow(cooldownSeconds)
 
             ChatInputMode.ENABLED -> ChatComposerRow(
                 input = input,
@@ -135,30 +137,39 @@ private fun ChatLockedButton(onSubscribeClick: () -> Unit) {
         Text(
             text = stringResource(R.string.chat_locked_input),
             modifier = Modifier.padding(start = 8.dp),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
         )
     }
 }
 
 @Composable
-private fun ChatCooldownButton(cooldownSeconds: Int) {
-    Button(
-        onClick = {},
+private fun ChatCooldownRow(cooldownSeconds: Int) {
+    // Why: nothing can be tapped while the wait runs, so it reads as a status line and not as a disabled button.
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = lockedBarHeight),
-        enabled = false,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            .heightIn(min = cooldownBarHeight)
+            .background(
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                shape = CircleShape,
+            ).padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(
+            space = 8.dp,
+            alignment = Alignment.CenterHorizontally,
         ),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             imageVector = Icons.Rounded.HourglassTop,
             contentDescription = null,
             modifier = Modifier.size(quotaIconSize),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
             text = stringResource(R.string.chat_cooldown_input, cooldownSeconds),
-            modifier = Modifier.padding(start = 8.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -166,14 +177,18 @@ private fun ChatCooldownButton(cooldownSeconds: Int) {
 @Composable
 private fun ChatQuotaRow(quota: ChatQuotaUiModel) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(
+            space = 6.dp,
+            alignment = Alignment.CenterHorizontally,
+        ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             imageVector = Icons.Rounded.Bolt,
             contentDescription = null,
             modifier = Modifier.size(quotaIconSize),
-            tint = MaterialTheme.colorScheme.tertiary,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
             text = pluralStringResource(
@@ -181,8 +196,8 @@ private fun ChatQuotaRow(quota: ChatQuotaUiModel) {
                 quota.remainingFree,
                 quota.remainingFree,
             ),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.tertiary,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

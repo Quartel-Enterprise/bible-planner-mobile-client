@@ -41,12 +41,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 private val chipShape = RoundedCornerShape(18.dp)
 private val borderWidth = 1.dp
-private val barShape = RoundedCornerShape(14.dp)
+private val barShape = RoundedCornerShape(16.dp)
 private val rowShape = RoundedCornerShape(12.dp)
 private val bulbSize = 18.dp
 private val arrowSize = 16.dp
@@ -74,13 +75,14 @@ internal fun ChatSuggestionChipColumn(
             text = stringResource(R.string.chat_suggestions_label),
             modifier = Modifier.padding(bottom = 2.dp),
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.outline,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         suggestions.forEach { suggestion ->
             Surface(
                 onClick = { onSuggestionClick(suggestion) },
                 shape = chipShape,
-                color = MaterialTheme.colorScheme.surface,
+                color = Color.Transparent,
                 border = BorderStroke(
                     width = borderWidth,
                     color = MaterialTheme.colorScheme.outlineVariant,
@@ -90,9 +92,10 @@ internal fun ChatSuggestionChipColumn(
                     text = suggestion,
                     modifier = Modifier.padding(
                         horizontal = 14.dp,
-                        vertical = 10.dp,
+                        vertical = 9.dp,
                     ),
                     style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             }
@@ -130,7 +133,7 @@ internal fun ChatSuggestionBar(
                     imageVector = Icons.Rounded.Lightbulb,
                     contentDescription = null,
                     modifier = Modifier.size(bulbSize),
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
                     text = if (suggestions.size == 1) {
@@ -140,6 +143,7 @@ internal fun ChatSuggestionBar(
                     },
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
                 )
                 ChatExpandIcon(isExpanded = isExpanded)
             }
@@ -187,6 +191,7 @@ private fun ChatExpandIcon(isExpanded: Boolean) {
         imageVector = Icons.Default.KeyboardArrowDown,
         contentDescription = stringResource(if (isExpanded) R.string.chat_collapse else R.string.chat_expand),
         modifier = Modifier.rotate(rotation),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
@@ -199,11 +204,7 @@ private fun ChatSuggestionRow(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = rowShape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(
-            width = borderWidth,
-            color = MaterialTheme.colorScheme.outlineVariant,
-        ),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Row(
             modifier = Modifier.padding(
@@ -226,7 +227,7 @@ private fun ChatSuggestionRow(
                 modifier = Modifier
                     .padding(top = 1.dp)
                     .size(arrowSize),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
