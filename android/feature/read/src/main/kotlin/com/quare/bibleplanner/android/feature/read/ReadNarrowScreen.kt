@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.BottomAppBarDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
@@ -57,10 +57,10 @@ private val bannerBottomSpacing = 12.dp
 internal fun ReadNarrowScreen(
     state: ReadUiState,
     listening: ReadListeningUiState,
+    listState: LazyListState,
     onEvent: (ReadUiEvent) -> Unit,
     onListeningEvent: (ReadListeningUiEvent) -> Unit,
 ) {
-    val listState = rememberLazyListState()
     // Why: the chapter skeletons pulse only while a neighbouring chapter is loading.
     val skeletonPulse = if (state.isLoadingPreviousChapter ||
         state.isLoadingNextChapter

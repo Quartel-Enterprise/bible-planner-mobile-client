@@ -1,6 +1,7 @@
 package com.quare.bibleplanner.android.feature.read.screenshots
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -32,6 +33,7 @@ internal fun ReadStoreScreenshotContent(locale: String) {
                 ReadNarrowScreen(
                     state = sampleReadUiState(locale = locale),
                     listening = sampleListeningUiState(locale),
+                    listState = rememberLazyListState(),
                     onEvent = {},
                     onListeningEvent = {},
                 )

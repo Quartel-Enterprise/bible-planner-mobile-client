@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,24 +42,16 @@ import com.quare.bibleplanner.feature.read.presentation.model.ReadUiState
 
 private val readingColumnMaxWidth = 640.dp
 private val titleMinColumnWidth = 520.dp
-private val bannerMaxWidth = 560.dp
+internal val readBannerMaxWidth = 560.dp
 
 @Composable
 internal fun ReadWideScreen(
     state: ReadUiState,
     listening: ReadListeningUiState,
+    listState: LazyListState,
     onEvent: (ReadUiEvent) -> Unit,
     onListeningEvent: (ReadListeningUiEvent) -> Unit,
 ) {
-    val listState = rememberLazyListState()
-    // Why: the chapter skeletons pulse only while a neighbouring chapter is loading.
-    val skeletonPulse = if (state.isLoadingPreviousChapter ||
-        state.isLoadingNextChapter
-    ) {
-        rememberSkeletonPulse()
-    } else {
-        null
-    }
     val listBindings = observeReadListBindings(
         state = state,
         listening = listening,
@@ -82,79 +74,17 @@ internal fun ReadWideScreen(
                     onEvent = onEvent,
                     onListeningEvent = onListeningEvent,
                 )
-                Box(
+                ReadColumnContent(
+                    state = state,
+                    listening = listening,
+                    listState = listState,
+                    listBindings = listBindings,
+                    // Why: the header's listen button is always there, in both reading modes.
+                    isListenShortcutShown = false,
+                    onEvent = onEvent,
+                    onListeningEvent = onListeningEvent,
                     modifier = Modifier.fillMaxWidth().weight(1f),
-                    contentAlignment = Alignment.TopCenter,
-                ) {
-                    when (val content = state.content) {
-                        ReadContentUiState.Loading -> {
-                            ReadLoadingContent(
-                                modifier = Modifier
-                                    .widthIn(max = readingColumnMaxWidth)
-                                    .fillMaxSize(),
-                            )
-                        }
-
-                        is ReadContentUiState.Error -> {
-                            ReadErrorContent(
-                                modifier = Modifier.fillMaxSize(),
-                                header = state.header,
-                                content = content,
-                                onEvent = onEvent,
-                            )
-                        }
-
-                        is ReadContentUiState.Success -> {
-                            LazyColumn(
-                                modifier = Modifier
-                                    .testTag(READ_CHAPTERS_TAG)
-                                    .widthIn(max = readingColumnMaxWidth)
-                                    .fillMaxHeight()
-                                    .padding(horizontal = 24.dp),
-                                state = listState,
-                                contentPadding = PaddingValues(bottom = 24.dp),
-                            ) {
-                                if (state.isLoadingPreviousChapter) {
-                                    chapterSkeletonContent(
-                                        position = ChapterSkeletonPosition.LEADING,
-                                        pulse = { skeletonPulse?.value ?: 1f },
-                                    )
-                                }
-                                content.chapters.forEach { chapter ->
-                                    chapterContent(
-                                        chapter = chapter,
-                                        header = state.header,
-                                        settings = state.settings,
-                                        isChapterStudyBeside = state.isChapterStudyBeside,
-                                        studyBadge = state.chapterStudyBadge,
-                                        // Why: the header's listen button is always there, in both reading modes.
-                                        isListenShortcutShown = false,
-                                        focusedVerseNumber = null,
-                                        verseFlash = listBindings.verseFlash,
-                                        listening = listening,
-                                        onEvent = onEvent,
-                                        onListeningEvent = onListeningEvent,
-                                    )
-                                }
-                                if (state.isLoadingNextChapter) {
-                                    chapterSkeletonContent(
-                                        position = ChapterSkeletonPosition.TRAILING,
-                                        pulse = { skeletonPulse?.value ?: 1f },
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    ListeningOverlay(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .widthIn(max = readingColumnMaxWidth),
-                        listening = listening,
-                        follow = listBindings.listeningFollow,
-                        onEvent = onEvent,
-                        onListeningEvent = onListeningEvent,
-                    )
-                }
+                )
                 listening.player?.let { player ->
                     ListeningMiniPlayerCard(
                         player = player,
@@ -169,13 +99,100 @@ internal fun ReadWideScreen(
                 onDismissRequest = { onEvent(ReadUiEvent.OnDayCompletionBannerDismissed) },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .widthIn(max = bannerMaxWidth)
+                    .widthIn(max = readBannerMaxWidth)
                     .padding(
                         horizontal = 24.dp,
                         vertical = 20.dp,
                     ),
             )
         }
+    }
+}
+
+@Composable
+internal fun ReadColumnContent(
+    state: ReadUiState,
+    listening: ReadListeningUiState,
+    listState: LazyListState,
+    listBindings: ReadListBindings,
+    isListenShortcutShown: Boolean,
+    onEvent: (ReadUiEvent) -> Unit,
+    onListeningEvent: (ReadListeningUiEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // Why: the chapter skeletons pulse only while a neighbouring chapter is loading.
+    val skeletonPulse = if (state.isLoadingPreviousChapter ||
+        state.isLoadingNextChapter
+    ) {
+        rememberSkeletonPulse()
+    } else {
+        null
+    }
+    Box(
+        modifier = modifier,
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        when (val content = state.content) {
+            ReadContentUiState.Loading -> ReadLoadingContent(
+                modifier = Modifier
+                    .widthIn(max = readingColumnMaxWidth)
+                    .fillMaxSize(),
+            )
+
+            is ReadContentUiState.Error -> ReadErrorContent(
+                modifier = Modifier.fillMaxSize(),
+                header = state.header,
+                content = content,
+                onEvent = onEvent,
+            )
+
+            is ReadContentUiState.Success -> LazyColumn(
+                modifier = Modifier
+                    .testTag(READ_CHAPTERS_TAG)
+                    .widthIn(max = readingColumnMaxWidth)
+                    .fillMaxHeight()
+                    .padding(horizontal = 24.dp),
+                state = listState,
+                contentPadding = PaddingValues(bottom = 24.dp),
+            ) {
+                if (state.isLoadingPreviousChapter) {
+                    chapterSkeletonContent(
+                        position = ChapterSkeletonPosition.LEADING,
+                        pulse = { skeletonPulse?.value ?: 1f },
+                    )
+                }
+                content.chapters.forEach { chapter ->
+                    chapterContent(
+                        chapter = chapter,
+                        header = state.header,
+                        settings = state.settings,
+                        isChapterStudyBeside = state.isChapterStudyBeside,
+                        studyBadge = state.chapterStudyBadge,
+                        isListenShortcutShown = isListenShortcutShown,
+                        focusedVerseNumber = null,
+                        verseFlash = listBindings.verseFlash,
+                        listening = listening,
+                        onEvent = onEvent,
+                        onListeningEvent = onListeningEvent,
+                    )
+                }
+                if (state.isLoadingNextChapter) {
+                    chapterSkeletonContent(
+                        position = ChapterSkeletonPosition.TRAILING,
+                        pulse = { skeletonPulse?.value ?: 1f },
+                    )
+                }
+            }
+        }
+        ListeningOverlay(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .widthIn(max = readingColumnMaxWidth),
+            listening = listening,
+            follow = listBindings.listeningFollow,
+            onEvent = onEvent,
+            onListeningEvent = onListeningEvent,
+        )
     }
 }
 

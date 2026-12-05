@@ -1,5 +1,6 @@
 package com.quare.bibleplanner.android.feature.read
 
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.fold.rememberTabletopFold
@@ -25,6 +26,8 @@ internal fun ReadContent(
     } else {
         listening.copy(isAvailable = false)
     }
+    // Why: turning the ruler on, a posture or a width change swaps the layout, which must keep the reading position.
+    val listState = rememberLazyListState()
     // Why: the tabletop layout has no room for the reading ruler's band, which only the phone layout draws.
     val tabletopFold = rememberTabletopFold(minWindowWidth = tabletopMinWindowWidth)
         .takeUnless { state.settings.isRulerEnabled }
@@ -32,6 +35,7 @@ internal fun ReadContent(
         ReadTabletopScreen(
             state = state,
             listening = shownListening,
+            listState = listState,
             fold = tabletopFold,
             onEvent = onEvent,
             onListeningEvent = onListeningEvent,
@@ -40,6 +44,7 @@ internal fun ReadContent(
         ReadWideScreen(
             state = state,
             listening = shownListening,
+            listState = listState,
             onEvent = onEvent,
             onListeningEvent = onListeningEvent,
         )
@@ -47,6 +52,7 @@ internal fun ReadContent(
         ReadNarrowScreen(
             state = state,
             listening = shownListening,
+            listState = listState,
             onEvent = onEvent,
             onListeningEvent = onListeningEvent,
         )
