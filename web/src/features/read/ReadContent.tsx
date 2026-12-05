@@ -127,9 +127,8 @@ function ReaderActions({
    */
   const studyButton = (
     <Button
-      variant="secondary"
+      variant="tonal"
       size={isPhoneBar ? 'icon' : 'default'}
-      className="bg-primary/12 text-primary shadow-none hover:bg-primary/20"
       aria-label={isPhoneBar ? strings.chapterStudy : undefined}
       aria-busy={state.isOpeningChapterStudy}
       disabled={state.isOpeningChapterStudy || !visibleChapter}
