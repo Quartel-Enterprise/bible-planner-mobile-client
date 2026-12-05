@@ -1,6 +1,6 @@
 package com.quare.bibleplanner.android.feature.paywall
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,16 +8,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -40,6 +40,7 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.sheet.SheetActionButtonText
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiState
 
 private const val PRICE_ALPHA = 0.75f
@@ -61,21 +62,22 @@ internal fun PaywallActionSection(
             StartProButton(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(buttonHeight),
+                    .heightIn(min = buttonHeight),
                 isLoading = uiState.isPurchasing,
                 priceDescription = selectedPlanPriceText(uiState),
                 onClick = onStartProClick,
             )
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(10.dp))
             PaywallLegalFooter(
-                storeName = uiState.storeName,
+                uiState = uiState,
                 onRestoreClick = onRestoreClick,
             )
         }
 
-        PaywallUiState.Loading -> PaywallLoadingIndicator(modifier = modifier)
+        // Why: the plans show a skeleton in the page, so the bar only holds the button's place until they arrive.
+        PaywallUiState.Loading -> PaywallLoadingIndicator(modifier = modifier.heightIn(min = buttonHeight))
 
-        PaywallUiState.Error -> PaywallErrorCard(modifier = modifier)
+        PaywallUiState.Error -> Unit
     }
 }
 
@@ -89,7 +91,6 @@ internal fun StartProButton(
     Button(
         modifier = modifier,
         onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
     ) {
         if (isLoading) {
             CircularProgressIndicator(
@@ -98,11 +99,7 @@ internal fun StartProButton(
                 strokeWidth = 2.dp,
             )
         } else {
-            Text(
-                text = stringResource(R.string.paywall_subscribe),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
+            SheetActionButtonText(text = stringResource(R.string.paywall_subscribe))
             if (priceDescription != null) {
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
@@ -130,7 +127,7 @@ internal fun StartProButton(
 
 @Composable
 internal fun PaywallLegalFooter(
-    storeName: String,
+    uiState: PaywallUiState.Success,
     onRestoreClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -139,44 +136,67 @@ internal fun PaywallLegalFooter(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         RestorePurchaseText(onClick = onRestoreClick)
-        Spacer(modifier = Modifier.height(8.dp))
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        Spacer(modifier = Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(
-                modifier = Modifier.size(14.dp),
+                modifier = Modifier
+                    .padding(top = 1.dp)
+                    .size(14.dp),
                 imageVector = Icons.Rounded.Lock,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.outline,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = stringResource(R.string.paywall_footer_payment_info, storeName),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.outline,
-                textAlign = TextAlign.Center,
+                text = paywallTermsText(uiState),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
 }
 
+/*
+ * Why: the stores ask a subscription screen to say, next to the button, what renews, for how much and how often.
+ * One string holds the whole sentence, so each language orders it its own way.
+ */
+@Composable
+private fun paywallTermsText(uiState: PaywallUiState.Success): String {
+    val selectedPlan = uiState.subscriptionPlans.firstOrNull { plan -> plan.isSelected }
+    return if (selectedPlan == null) {
+        stringResource(R.string.paywall_footer_payment_info, uiState.storeName)
+    } else {
+        stringResource(
+            R.string.paywall_footer_terms,
+            selectedPlan.priceDescription,
+            stringResource(selectedPlan.type.toPeriod()),
+            uiState.storeName,
+        )
+    }
+}
+
+// Why: with no plans there is nothing to buy; the outline keeps the error from reading as a filled action.
 @Composable
 internal fun PaywallErrorCard(modifier: Modifier = Modifier) {
-    val errorColor = MaterialTheme.colorScheme.error
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(
-            width = 1.dp,
-            color = errorColor,
-        ),
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.error,
+                shape = RoundedCornerShape(20.dp),
+            ).padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        Icon(
+            modifier = Modifier.size(20.dp),
+            imageVector = Icons.Rounded.ErrorOutline,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.error,
+        )
         Text(
             text = stringResource(R.string.paywall_error_message),
-            modifier = Modifier.padding(16.dp),
-            color = errorColor,
             style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
         )
     }
 }
@@ -224,7 +244,7 @@ private fun RestorePurchaseText(onClick: () -> Unit) {
                 append(action)
             }
         },
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.bodyMedium,
         textAlign = TextAlign.Center,
     )
 }

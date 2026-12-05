@@ -34,7 +34,8 @@
     <string name="paywall_per_year">por año</string>
     <string name="paywall_save_percent">AHORRA %1$d%%</string>
     <string name="paywall_subscribe">Suscribirse</string>
-    <string name="paywall_footer_payment_info">Pago seguro a través de %1$s. Cancela en cualquier momento.</string>
+    <string name="paywall_footer_terms">Se renueva automáticamente por %1$s %2$s hasta que canceles. Pago seguro a través de %3$s.</string>
+    <string name="paywall_footer_payment_info">Pago seguro a través de %1$s.</string>
     <string name="paywall_error_unknown">Algo salió mal. Por favor, inténtalo de nuevo.</string>
     <string name="paywall_error_purchase_cancelled">La compra fue cancelada.</string>
     <string name="paywall_error_network">Error de red. Por favor, inténtalo de nuevo.</string>

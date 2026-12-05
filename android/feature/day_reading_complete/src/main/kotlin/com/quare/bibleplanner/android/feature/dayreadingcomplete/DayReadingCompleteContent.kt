@@ -44,6 +44,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.icon.SheetIconTile
+import com.quare.bibleplanner.android.designsystem.icon.sheetIconTileShape
+import com.quare.bibleplanner.android.designsystem.icon.sheetIconTileSize
 import com.quare.bibleplanner.android.designsystem.sheet.SheetCloseGuard
 import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimationEffect
 import com.quare.bibleplanner.android.designsystem.sheet.blockPointerInput
@@ -63,7 +65,6 @@ import software.quare.loadable.valueOrNull
 import java.time.format.TextStyle
 import java.util.Locale
 
-private val iconTileSize = 56.dp
 private val cardIconSize = 22.dp
 private val hintIconSize = 14.dp
 private val bodyMaxWidth = 310.dp
@@ -132,8 +133,8 @@ private fun LoadingContent() {
             .shimmer(customShimmer = shimmer),
     ) {
         SkeletonBox(
-            modifier = Modifier.size(iconTileSize),
-            shape = MaterialTheme.shapes.large,
+            modifier = Modifier.size(sheetIconTileSize),
+            shape = sheetIconTileShape,
         )
         Spacer(modifier = Modifier.height(12.dp))
         SkeletonLine(

@@ -5,19 +5,19 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
@@ -43,8 +44,7 @@ import com.quare.bibleplanner.feature.paywall.domain.model.SubscriptionPlanType
 import com.quare.bibleplanner.feature.paywall.presentation.model.SubscriptionPlanPresentationModel
 
 private const val ANIMATION_TIME_MILLIS = 350
-private const val SELECTED_CONTAINER_ALPHA = 0.4f
-private val planShape = RoundedCornerShape(12.dp)
+private val planShape = RoundedCornerShape(20.dp)
 
 @Composable
 internal fun SubscriptionPlanList(
@@ -58,57 +58,45 @@ internal fun SubscriptionPlanList(
         verticalArrangement = Arrangement.spacedBy(itemSpacing),
     ) {
         subscriptionPlans.forEach { plan ->
-            Box {
-                SubscriptionPlanCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    isSelected = plan.isSelected,
-                    onClick = { onPlanSelected(plan.type) },
+            SubscriptionPlanCard(
+                modifier = Modifier.fillMaxWidth(),
+                isSelected = plan.isSelected,
+                onClick = { onPlanSelected(plan.type) },
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(
-                            selected = plan.isSelected,
-                            onClick = null,
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            PlanTitleText(type = plan.type)
-                            Spacer(modifier = Modifier.height(2.dp))
-                            PlanDescriptionText(type = plan.type)
-                        }
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text(
-                                text = plan.priceDescription,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                softWrap = false,
-                            )
-                            Text(
-                                text = stringResource(plan.type.toPeriod()),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                softWrap = false,
-                            )
-                        }
-                    }
-                }
-                plan.savePercentage?.let { savePercentage ->
-                    PlanDiscountBadge(
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .offset(
-                                x = (-16).dp,
-                                y = (-10).dp,
-                            ),
-                        savePercentage = savePercentage,
+                    RadioButton(
+                        selected = plan.isSelected,
+                        onClick = null,
                     )
+                    Column(modifier = Modifier.weight(1f)) {
+                        PlanTitleRow(plan = plan)
+                        Spacer(modifier = Modifier.height(2.dp))
+                        PlanDescriptionText(type = plan.type)
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            text = plan.priceDescription,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
+                        Text(
+                            text = stringResource(plan.type.toPeriod()),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
+                    }
                 }
             }
         }
@@ -131,51 +119,38 @@ internal fun SubscriptionPlanRow(
         horizontalArrangement = Arrangement.spacedBy(itemSpacing),
     ) {
         subscriptionPlans.forEach { plan ->
-            Box(
+            SubscriptionPlanCard(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight(),
+                isSelected = plan.isSelected,
+                onClick = { onPlanSelected(plan.type) },
             ) {
-                SubscriptionPlanCard(
-                    modifier = Modifier.fillMaxHeight(),
-                    isSelected = plan.isSelected,
-                    onClick = { onPlanSelected(plan.type) },
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            horizontal = 14.dp,
+                            vertical = 12.dp,
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(
-                                selected = plan.isSelected,
-                                onClick = null,
-                            )
-                            PlanTitleText(type = plan.type)
-                        }
-                        Spacer(modifier = Modifier.height(10.dp))
-                        PlanPriceText(
-                            price = plan.priceDescription,
-                            periodUnit = stringResource(plan.type.toPeriodUnit()),
-                            priceFontSize = priceFontSize,
-                            priceUnitFontSize = priceUnitFontSize,
+                        RadioButton(
+                            selected = plan.isSelected,
+                            onClick = null,
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        PlanDescriptionText(type = plan.type)
+                        PlanTitleRow(plan = plan)
                     }
-                }
-                plan.savePercentage?.let { savePercentage ->
-                    PlanDiscountBadge(
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .offset(
-                                x = (-12).dp,
-                                y = (-10).dp,
-                            ),
-                        savePercentage = savePercentage,
+                    PlanDescriptionText(type = plan.type)
+                    PlanPriceText(
+                        price = plan.priceDescription,
+                        periodUnit = stringResource(plan.type.toPeriodUnit()),
+                        priceFontSize = priceFontSize,
+                        priceUnitFontSize = priceUnitFontSize,
                     )
                 }
             }
@@ -190,21 +165,9 @@ private fun SubscriptionPlanCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val containerColor by animateColorAsState(
-        targetValue = if (isSelected) {
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = SELECTED_CONTAINER_ALPHA)
-        } else {
-            MaterialTheme.colorScheme.surface
-        },
-        animationSpec = tween(durationMillis = ANIMATION_TIME_MILLIS),
-        label = "planContainerColor",
-    )
+    // Why: both plans share one neutral surface, and only the outline says which one is chosen.
     val borderColor by animateColorAsState(
-        targetValue = if (isSelected) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.outlineVariant
-        },
+        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
         animationSpec = tween(durationMillis = ANIMATION_TIME_MILLIS),
         label = "planBorderColor",
     )
@@ -216,7 +179,7 @@ private fun SubscriptionPlanCard(
                 role = Role.RadioButton,
                 onClick = onClick,
             ),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         shape = planShape,
         border = BorderStroke(
             width = 2.dp,
@@ -227,13 +190,20 @@ private fun SubscriptionPlanCard(
 }
 
 @Composable
-private fun PlanTitleText(type: SubscriptionPlanType) {
-    Text(
-        text = stringResource(type.toTitle()),
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurface,
-    )
+private fun PlanTitleRow(plan: SubscriptionPlanPresentationModel) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(plan.type.toTitle()),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        plan.savePercentage?.let { savePercentage -> PlanDiscountBadge(savePercentage = savePercentage) }
+    }
 }
 
 @Composable
@@ -257,7 +227,7 @@ private fun PlanPriceText(
             withStyle(
                 style = SpanStyle(
                     fontSize = priceFontSize,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     letterSpacing = (-0.3).sp,
                 ),
@@ -278,27 +248,24 @@ private fun PlanPriceText(
     )
 }
 
+// Why: the saving is a soft highlight, so it is tonal: no orange or gold, and tertiary is still undecided.
 @Composable
 private fun PlanDiscountBadge(
     savePercentage: Int,
     modifier: Modifier = Modifier,
 ) {
-    Box(
+    Text(
+        text = stringResource(R.string.paywall_save_percent, savePercentage),
         modifier = modifier
             .background(
-                color = MaterialTheme.colorScheme.tertiary,
-                shape = RoundedCornerShape(4.dp),
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                shape = CircleShape,
             ).padding(
                 horizontal = 8.dp,
-                vertical = 3.dp,
+                vertical = 2.dp,
             ),
-    ) {
-        Text(
-            text = stringResource(R.string.paywall_save_percent, savePercentage),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onTertiary,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 0.3.sp,
-        )
-    }
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSecondaryContainer,
+        fontWeight = FontWeight.Bold,
+    )
 }

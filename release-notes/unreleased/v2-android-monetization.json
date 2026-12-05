@@ -1,0 +1,48 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "The \"Become Pro\" screen has a new look, shows the outline of the plans while they load, and now says next to the button how much the plan renews for and how often.",
+        "pt": "A tela \"Seja Pro\" está de cara nova, mostra o contorno dos planos enquanto eles carregam e agora diz, junto ao botão, por quanto e com que frequência o plano renova.",
+        "es": "La pantalla \"Hazte Pro\" tiene nueva apariencia, muestra el contorno de los planes mientras cargan y ahora dice, junto al botón, por cuánto y con qué frecuencia se renueva el plan."
+      }
+    },
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "On foldables, the \"Become Pro\" screen now keeps the hinge clear: the benefits on one side and the plans on the other, or the benefits on top and the plans below when the phone stands half open.",
+        "pt": "Em dobráveis, a tela \"Seja Pro\" agora deixa a dobra livre: benefícios de um lado e planos do outro, ou benefícios em cima e planos embaixo quando o aparelho fica meio aberto.",
+        "es": "En plegables, la pantalla \"Hazte Pro\" ahora deja libre la bisagra: los beneficios de un lado y los planes del otro, o los beneficios arriba y los planes abajo cuando el teléfono queda medio abierto."
+      }
+    },
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "The Pro sheets (subscribe, unlock with a video, Pro unlocked), the subscription status and the donation sheet have a new look, with larger buttons and no orange or gold.",
+        "pt": "As folhas do Pro (assinar, desbloquear com vídeo, Pro desbloqueado), o status da assinatura e a folha de doação estão de cara nova, com botões maiores e sem laranja ou dourado.",
+        "es": "Las hojas de Pro (suscribirse, desbloquear con un video, Pro desbloqueado), el estado de la suscripción y la hoja de donación tienen nueva apariencia, con botones más grandes y sin naranja ni dorado."
+      }
+    },
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "The sheets for an app update, contacting support and a completed reading day now show their icon in the same neutral tile as the Pro sheets.",
+        "pt": "As folhas de atualização do app, de contato com o suporte e de dia de leitura concluído agora mostram o ícone no mesmo quadro neutro das folhas do Pro.",
+        "es": "Las hojas de actualización de la app, de contacto con soporte y de día de lectura completado ahora muestran su icono en el mismo recuadro neutro de las hojas de Pro."
+      }
+    }
+  ]
+}
