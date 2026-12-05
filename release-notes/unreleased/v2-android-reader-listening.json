@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "Listening to a chapter has a new look: the mini player floats over the text as a card, and the player's speed, sleep timer and other options sit together as one group.",
+        "pt": "Ouvir um capítulo está de cara nova: o mini player flutua sobre o texto como um cartão, e a velocidade, o timer e as outras opções do player ficam juntas em um só grupo.",
+        "es": "Escuchar un capítulo tiene un nuevo aspecto: el mini reproductor flota sobre el texto como una tarjeta, y la velocidad, el temporizador y las demás opciones del reproductor están juntas en un solo grupo."
+      }
+    }
+  ]
+}
