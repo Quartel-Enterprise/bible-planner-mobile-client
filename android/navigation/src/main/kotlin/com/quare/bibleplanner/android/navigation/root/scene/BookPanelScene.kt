@@ -3,6 +3,7 @@ package com.quare.bibleplanner.android.navigation.root.scene
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -33,6 +34,7 @@ internal class BookPanelScene(
     private val detailEntry: NavEntry<NavKey>,
     override val previousEntries: List<NavEntry<NavKey>>,
     private val listPaneWidth: Dp,
+    private val paneGap: Dp,
     bookId: String,
 ) : Scene<NavKey> {
     private val panelShape = RoundedCornerShape(28.dp)
@@ -56,6 +58,8 @@ internal class BookPanelScene(
                     listEntry.Content()
                 }
             }
+            // Why: a hinge that takes room keeps both panes off it.
+            Spacer(modifier = Modifier.width(paneGap))
             val panelInsets = WindowInsets.safeDrawing.only(
                 WindowInsetsSides.Top + WindowInsetsSides.Bottom + WindowInsetsSides.End,
             )
@@ -91,7 +95,8 @@ internal class BookPanelScene(
             listEntry == other.listEntry &&
             detailEntry == other.detailEntry &&
             previousEntries == other.previousEntries &&
-            listPaneWidth == other.listPaneWidth
+            listPaneWidth == other.listPaneWidth &&
+            paneGap == other.paneGap
     }
 
     override fun hashCode(): Int = key.hashCode() * 31 +

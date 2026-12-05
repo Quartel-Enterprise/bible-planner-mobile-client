@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
@@ -49,6 +50,7 @@ import com.quare.bibleplanner.feature.books.presentation.model.BooksUiState
 
 private val topBarMaxWidth = 800.dp
 private val topBarMinTopPadding = 16.dp
+private val barSidePadding = 16.dp
 private val actionButtonSize = 48.dp
 private val actionIconSize = 20.dp
 
@@ -56,6 +58,7 @@ private val actionIconSize = 20.dp
 internal fun BooksTopBar(
     state: BooksUiState,
     isScrolled: Boolean,
+    foldColumns: BooksFoldColumns?,
     onEvent: (BooksUiEvent) -> Unit,
 ) {
     val successState = state as? BooksUiState.Success
@@ -71,17 +74,23 @@ internal fun BooksTopBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
-            contentAlignment = Alignment.Center,
+            contentAlignment = if (foldColumns == null) Alignment.Center else Alignment.CenterStart,
         ) {
             Column(
-                modifier = Modifier
-                    .widthIn(max = topBarMaxWidth)
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.background)
+                // Why: across a foldable's hinge the search and its buttons stay on the first half, clear of it.
+                modifier = if (foldColumns == null) {
+                    Modifier
+                        .widthIn(max = topBarMaxWidth)
+                        .fillMaxWidth()
+                } else {
+                    Modifier
+                        .padding(start = foldColumns.startPadding - barSidePadding)
+                        .width(foldColumns.columnWidth + barSidePadding * 2)
+                }.background(MaterialTheme.colorScheme.background)
                     .padding(
                         top = statusBarTop.coerceAtLeast(topBarMinTopPadding),
                         bottom = 8.dp,
-                    ).padding(horizontal = 16.dp),
+                    ).padding(horizontal = barSidePadding),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),

@@ -21,6 +21,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isBackPressed
 import androidx.compose.ui.input.pointer.isForwardPressed
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
@@ -34,6 +35,8 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.NavigationForwardHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.quare.bibleplanner.android.designsystem.fold.WindowFoldOrientation
+import com.quare.bibleplanner.android.designsystem.fold.rememberWindowFold
 import com.quare.bibleplanner.android.designsystem.layout.LocalIsWideLayout
 import com.quare.bibleplanner.android.designsystem.layout.bottomPadding
 import com.quare.bibleplanner.android.designsystem.layout.mainContentBottomInsetPx
@@ -56,7 +59,8 @@ import org.koin.compose.koinInject
 private val studyPanelMinWidth = 700.dp
 private val bookPanelMinWidth = 840.dp
 private val bookPanelMinHeight = 480.dp
-private val bookListPaneWidth = 480.dp
+private val bookListPaneDefaultWidth = 480.dp
+private val foldLayoutMinWidth = 600.dp
 
 /*
  * Why: the native Android host of the shared back stack, which replaces RootAppNavDisplay on Android: it follows the
@@ -93,6 +97,7 @@ fun AndroidRootNavDisplay(
         isForwardEnabled = canNavigateForward,
         onForwardCompleted = appBackStack::navigateForward,
     )
+    val fold = rememberWindowFold()
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
@@ -103,7 +108,15 @@ fun AndroidRootNavDisplay(
          * Why: a book opens beside the list from the expanded width class on a window tall enough for both, which
          * leaves a phone on its side out.
          */
-        val isBookPanelEnabled = maxWidth >= bookPanelMinWidth && maxHeight >= bookPanelMinHeight
+        val bookFold = fold?.takeIf {
+            it.orientation == WindowFoldOrientation.VERTICAL && maxWidth >= foldLayoutMinWidth
+        }
+        val isBookPanelEnabled = (maxWidth >= bookPanelMinWidth && maxHeight >= bookPanelMinHeight) ||
+            bookFold?.isHalfOpened == true
+        // Why: on a foldable opened like a book the hinge is the line between the list and the book.
+        val density = LocalDensity.current
+        val bookListPaneWidth = bookFold?.let { with(density) { it.bounds.left.toDp() } } ?: bookListPaneDefaultWidth
+        val bookPaneGap = bookFold?.let { with(density) { it.bounds.width.toDp() } } ?: 0.dp
         val displayBackStack = rememberDisplayBackStack(
             isWide = isWide,
             backStack = backStack,
@@ -142,10 +155,15 @@ fun AndroidRootNavDisplay(
                                 )
                             },
                             remember(isWide) { VerseSelectionSceneStrategy(isWide = isWide) },
-                            remember(isBookPanelEnabled) {
+                            remember(
+                                isBookPanelEnabled,
+                                bookListPaneWidth,
+                                bookPaneGap,
+                            ) {
                                 BookPanelSceneStrategy(
                                     isEnabled = isBookPanelEnabled,
                                     listPaneWidth = bookListPaneWidth,
+                                    paneGap = bookPaneGap,
                                 )
                             },
                         ),

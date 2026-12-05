@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "On foldables, Books now respects the hinge: opened like a book, the list fills both halves or keeps the list on one side and the open book on the other; standing like a laptop, a book shows its progress and synopsis on top and its chapters below.",
+        "pt": "Em dobráveis, Livros agora respeita a dobra: aberto como um livro, a lista ocupa as duas metades ou fica de um lado com o livro aberto do outro; apoiado como um notebook, o livro mostra o progresso e a sinopse em cima e os capítulos embaixo.",
+        "es": "En plegables, Libros ahora respeta la bisagra: abierto como un libro, la lista ocupa las dos mitades o queda de un lado con el libro abierto del otro; apoyado como una laptop, el libro muestra el progreso y la sinopsis arriba y los capítulos abajo."
+      }
+    }
+  ]
+}

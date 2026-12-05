@@ -36,10 +36,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.dialog.AppAlertDialog
+import com.quare.bibleplanner.android.designsystem.fold.rememberWindowFold
 import com.quare.bibleplanner.android.designsystem.transition.SharedTransitionModifierFactory
 import com.quare.bibleplanner.android.designsystem.transition.TransitionScopes
 import com.quare.bibleplanner.android.designsystem.transition.sharedElementOf
@@ -245,6 +248,22 @@ private fun BookDetailsLoadedContent(
             onDismiss = { isConfirmingUnmarkAll = false },
             isDestructive = true,
         )
+    }
+    val windowInfo = LocalWindowInfo.current
+    val windowWidth = with(LocalDensity.current) { windowInfo.containerSize.width.toDp() }
+    // Why: a flip phone folds too, but is too narrow for two halves of two columns.
+    val tabletopFold = rememberWindowFold()?.takeIf { fold ->
+        fold.isTabletop && !isInSidePanel && windowWidth >= twoColumnsMinWidth
+    }
+    if (tabletopFold != null) {
+        BookDetailsTabletopLayout(
+            modifier = modifier,
+            fold = tabletopFold,
+            progressCard = progressCard,
+            synopsisSection = synopsisSection,
+            chaptersGrid = chaptersGrid,
+        )
+        return
     }
     BoxWithConstraints(modifier = modifier.padding(horizontal = 16.dp)) {
         // Why: a panel holds one readable column, however wide the window leaves it.
