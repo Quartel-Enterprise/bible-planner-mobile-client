@@ -43,6 +43,7 @@ import androidx.navigationevent.compose.NavigationForwardHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.quare.bibleplanner.android.designsystem.fold.LocalWindowFold
 import com.quare.bibleplanner.android.designsystem.fold.WindowFoldOrientation
+import com.quare.bibleplanner.android.designsystem.fold.foldLayoutMinWidth
 import com.quare.bibleplanner.android.designsystem.fold.rememberWindowFoldReading
 import com.quare.bibleplanner.android.designsystem.layout.LocalIsWideLayout
 import com.quare.bibleplanner.android.designsystem.layout.bottomPadding
@@ -68,7 +69,6 @@ private val studyPanelMinWidth = 700.dp
 private val bookPanelMinWidth = 840.dp
 private val bookPanelMinHeight = 480.dp
 private val bookListPaneDefaultWidth = 480.dp
-private val foldLayoutMinWidth = 600.dp
 private val bookPaneMinWidth = 280.dp
 
 /*
