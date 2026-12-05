@@ -119,7 +119,7 @@ private struct BookDetailsList: View {
         .readableColumn(maxWidth: bookDetailsMaxWidth, isEnabled: !isShort)
         .alert(strings.text("unmark_all_title"), isPresented: $isConfirmingUnmarkAll) {
             Button(strings.text("cancel"), role: .cancel) {}
-            Button(strings.text("unmark_all_confirm")) {
+            Button(strings.text("unmark_all_confirm"), role: .destructive) {
                 // The book may have changed while the alert stood: only a complete book is unmarked.
                 if state.areAllChaptersRead {
                     onEvent(BookDetailsUiEventOnToggleAllChapters.shared)
