@@ -29,7 +29,7 @@ struct DayStudyCardSection: View {
                     .font(.headline)
                 if let badge = strings.dayBadge(card) {
                     // Neutral here: the card's button is the day's one accent.
-                    StudyBadge(badge: StudyBadgeText(text: badge.text, isAccent: false))
+                    StudyBadge(badge: badge, isNeutral: true)
                 } else if strings.isDayBadgeLoading(card) {
                     StudyBadgeSkeleton()
                 }

@@ -78,15 +78,18 @@ struct StudyCenteredScroll<Content: View>: View {
 /// A small label beside a study's title, tinted with the accent for Pro or a generated study.
 struct StudyBadge: View {
     let badge: StudyBadgeText
+    /// Draws an accent badge as a neutral one, beside a screen's one filled control.
+    var isNeutral = false
 
     var body: some View {
+        let isAccent = badge.isAccent && !isNeutral
         Text(badge.text)
             .font(.caption2.bold())
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .foregroundStyle(badge.isAccent ? Color.accentColor : Color.secondary)
+            .foregroundStyle(isAccent ? Color.accentColor : Color.secondary)
             .background(
-                badge.isAccent ? Color.accentColor.opacity(0.12) : Color(uiColor: .tertiarySystemFill),
+                isAccent ? Color.accentColor.opacity(0.12) : Color(uiColor: .tertiarySystemFill),
                 in: RoundedRectangle(cornerRadius: 6)
             )
     }

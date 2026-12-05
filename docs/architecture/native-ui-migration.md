@@ -339,7 +339,7 @@ name:
   .scrollContent)` replaces them instead, and takes an inset grouped list's inset away.
 - The Day screen's one filled button is the day study card's (generate, view, unlock or subscribe): the card is a
   plain grouped row with a neutral badge, "Mark as read" is the passages section's last row (a toolbar button on the
-  Mac, where a passage row ends in "Read" instead of a chevron), the completed date ends in a bordered "Edit", and
+  Mac, where a passage row ends in its action ("Open") instead of a chevron), the completed date ends in a bordered "Edit", and
   the notes' trash is neutral, since only the alert's confirming button is red.
 - Loading is a skeleton of the content's shape (`SkeletonBlock`), not a spinner in an empty screen. It pulses
   unless Reduce Motion is on, and the screen labels it once for VoiceOver. `.redacted(reason: .placeholder)` stays

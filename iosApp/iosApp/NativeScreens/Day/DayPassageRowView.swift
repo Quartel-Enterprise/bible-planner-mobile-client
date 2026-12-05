@@ -38,7 +38,7 @@ struct DayPassageRowView: View {
                     DisclosureChevron()
                     #else
                     // A Mac row names its action instead of ending in a chevron.
-                    Text(strings.text("read"))
+                    Text(strings.text("open_passage"))
                         .font(.callout)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 3)

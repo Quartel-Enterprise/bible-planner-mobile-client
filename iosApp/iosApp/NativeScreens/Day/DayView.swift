@@ -150,17 +150,30 @@ private struct DayContent: View {
 
     private func completedDateSection(loaded: DayUiStateLoaded) -> some View {
         Section(strings.text("completed_date")) {
-            HStack {
-                Label(strings.readDateText(loaded.formattedReadDate), systemImage: "calendar")
-                Spacer(minLength: 8)
-                Button(strings.text("edit")) {
-                    model.send(DayUiEventOnEditDateClick.shared)
+            // The whole row opens the picker; "Edit" only names the action.
+            Button {
+                model.send(DayUiEventOnEditDateClick.shared)
+            } label: {
+                HStack {
+                    Label {
+                        Text(strings.readDateText(loaded.formattedReadDate))
+                            .foregroundStyle(.primary)
+                    } icon: {
+                        Image(systemName: "calendar")
+                    }
+                    Spacer(minLength: 8)
+                    Text(strings.text("edit"))
+                        .font(.subheadline)
+                        .foregroundStyle(.tint)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 5)
+                        .background(.fill.tertiary, in: Capsule())
+                        .accessibilityHidden(true)
                 }
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.capsule)
-                .controlSize(.small)
-                .accessibilityLabel(strings.text("edit_completed_date"))
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityHint(strings.text("edit_completed_date"))
         }
     }
 
@@ -249,7 +262,7 @@ private struct DayContent: View {
     }
 }
 
-/// Keeps the day's rows from stretching across a wide window: the canvas's column, as on the book page.
+/// Keeps the day's rows from stretching across a wide window: a narrower column than the book page's.
 private let dayMaxWidth: CGFloat = 640
 
 /// The day while it loads: the shape of its summary, study card, passages and notes.
