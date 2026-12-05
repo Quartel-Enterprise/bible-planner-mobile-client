@@ -6,6 +6,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -86,6 +87,7 @@ internal fun DayDatesSection(
                     count = completedRowIndex + 1,
                 ),
                 modifier = Modifier.padding(top = if (plannedReadDate == null) topSpacing else segmentedListGap),
+                onClick = onEditClick,
                 trailing = {
                     OutlinedButton(onClick = onEditClick) {
                         Text(text = stringResource(R.string.day_edit))
@@ -108,12 +110,14 @@ private fun DateRow(
     title: String,
     shape: Shape,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
     trailing: @Composable RowScope.() -> Unit = {},
     value: @Composable () -> Unit,
 ) {
     DaySurfaceRow(
         shape = shape,
         modifier = modifier,
+        onClick = onClick,
     ) {
         // Why: a date read without the title that names it means nothing, so TalkBack reads the two as one item.
         Column(
@@ -136,6 +140,7 @@ private fun DateRow(
 internal fun DaySurfaceRow(
     shape: Shape,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     Surface(
@@ -145,6 +150,8 @@ internal fun DaySurfaceRow(
     ) {
         Row(
             modifier = Modifier
+                // Why: the whole completed row opens the editor, as its card always did; the button only hints at it.
+                .then(if (onClick == null) Modifier else Modifier.clickable(onClick = onClick))
                 .heightIn(min = dayRowMinHeight)
                 .padding(
                     horizontal = 16.dp,
