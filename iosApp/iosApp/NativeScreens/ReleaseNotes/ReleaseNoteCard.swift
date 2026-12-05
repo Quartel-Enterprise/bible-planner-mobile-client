@@ -40,7 +40,7 @@ struct ReleaseNoteCard: View {
                 ForEach(Array(note.note.changes.enumerated()), id: \.offset) { _, change in
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(verbatim: "•")
-                            .foregroundStyle(.tint)
+                            .foregroundStyle(.tertiary)
                             .accessibilityHidden(true)
                         Text(change)
                             .foregroundStyle(.secondary)
@@ -51,21 +51,17 @@ struct ReleaseNoteCard: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
-        .contentShape(RoundedRectangle(cornerRadius: 12))
+        .background(GroupedCard.background, in: RoundedRectangle(cornerRadius: GroupedCard.cornerRadius))
+        .contentShape(RoundedRectangle(cornerRadius: GroupedCard.cornerRadius))
     }
 
+    /// Both tags are neutral: "Recent" in the label color and "Not available yet" a step quieter.
     private func tagLabel(_ text: String, kind: ReleaseVersionKind) -> some View {
-        let color: Color
-        switch kind {
-        case .upcoming: color = .secondary
-        case .latest, .past: color = .accentColor
-        }
-        return Text(text)
+        Text(text)
             .font(.caption2.bold())
-            .foregroundStyle(color)
+            .foregroundStyle(kind == .upcoming ? Color.secondary : Color.primary)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(color.opacity(0.15), in: RoundedRectangle(cornerRadius: 4))
+            .background(.fill.tertiary, in: Capsule())
     }
 }

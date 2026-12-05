@@ -390,6 +390,12 @@ name:
   error shows no button, since the shared state reports it for a signed-in session too. An account without a photo shows its initials on a neutral circle. The login sheet has a title
   and two capsules, Apple's own button and Google's on a neutral surface with its logo, the only brand colors in the
   app. The photo crop is pure black, and the expanded photo sits on a plain black scrim.
+- Annotations has no filled control and no accent of its own: the highlight colors are content, and the only strong
+  colors there. A filter menu that is on takes a light wash of the accent with its label in the tint, and a
+  passage's symbols off a highlight are neutral. In the release notes both tags are neutral ("Recent" in the label
+  color, "Not available yet" a step quieter). The image composer's one filled button is Share; the selected font and
+  background are marked in the label color, and Save is a bordered circle that the Mac leaves out while the shared
+  save can't write there.
 - Loading is a skeleton of the content's shape (`SkeletonBlock`), not a spinner in an empty screen. It pulses
   unless Reduce Motion is on, and the screen labels it once for VoiceOver. `.redacted(reason: .placeholder)` stays
   for a value that loads inside content already on screen, such as the study badge.

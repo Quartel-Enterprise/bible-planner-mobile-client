@@ -28,17 +28,47 @@ struct SheetIconHeader: View {
 /// A symbol in the accent color on a neutral tile, the mark at the top of a sheet: the sheet's one filled control
 /// stays its main button.
 struct AccentIconTile: View {
+    /// How large the tile is: the mark of a sheet or a screen, the same on a screen too short for it, or the symbol
+    /// beside a row's title.
+    enum Size {
+        case regular
+        case compact
+        case row
+
+        var tile: CGFloat {
+            switch self {
+            case .regular: 64
+            case .compact: 48
+            case .row: 44
+            }
+        }
+
+        var symbol: CGFloat {
+            switch self {
+            case .regular: 28
+            case .compact: 22
+            case .row: 20
+            }
+        }
+
+        var cornerRadius: CGFloat {
+            switch self {
+            case .regular: 20
+            case .compact: 15
+            case .row: 12
+            }
+        }
+    }
+
     let systemImage: String
-    /// A smaller tile, for a screen too short for the full one.
-    var isCompact = false
+    var size = Size.regular
 
     var body: some View {
-        let tileSize: CGFloat = isCompact ? 48 : 64
         Image(systemName: systemImage)
-            .font(.system(size: isCompact ? 22 : 28, weight: .medium))
+            .font(.system(size: size.symbol, weight: .medium))
             .foregroundStyle(Color.accentColor)
-            .frame(width: tileSize, height: tileSize)
-            .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: isCompact ? 15 : 20))
+            .frame(width: size.tile, height: size.tile)
+            .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: size.cornerRadius))
             .accessibilityHidden(true)
     }
 }

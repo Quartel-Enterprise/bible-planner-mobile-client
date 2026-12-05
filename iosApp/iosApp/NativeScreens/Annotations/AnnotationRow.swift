@@ -115,7 +115,7 @@ private struct AnnotationTile: View {
             ForEach(icons, id: \.self) { icon in
                 Image(systemName: icon)
                     .font(.system(size: icons.count == 1 ? 18 : 13))
-                    .foregroundStyle(tint(icon: icon, isOnHighlight: background != nil))
+                    .foregroundStyle(tint(isOnHighlight: background != nil))
             }
         }
         .frame(width: tileSize, height: tileSize)
@@ -131,8 +131,8 @@ private struct AnnotationTile: View {
         return names
     }
 
-    private func tint(icon: String, isOnHighlight: Bool) -> Color {
-        if isOnHighlight { return inkOnHighlight }
-        return icon == "bookmark.fill" ? .accentColor : .secondary
+    private func tint(isOnHighlight: Bool) -> Color {
+        // Neutral off a highlight: the highlight colors are the only strong ones on this screen.
+        isOnHighlight ? inkOnHighlight : .secondary
     }
 }

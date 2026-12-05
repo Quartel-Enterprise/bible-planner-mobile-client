@@ -25,8 +25,16 @@ struct ShareVerseImageView: View {
                         narrowContent(state, strings: strings)
                     }
                 } else {
-                    ProgressView()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    SkeletonPage(
+                        label: strings.text("loading"),
+                        maxWidth: 420,
+                        spacing: 16,
+                        hasGroupedBackground: false
+                    ) {
+                        SkeletonBlock(height: 380, cornerRadius: 20)
+                        SkeletonBlock(height: 44)
+                        SkeletonBlock(height: 44)
+                    }
                 }
             }
             .navigationTitle(strings.text("share_verse_image_title"))
@@ -87,7 +95,7 @@ struct ShareVerseImageView: View {
                             .font(.headline)
                         Text(state.versionAbbreviation)
                             .font(.footnote)
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(.secondary)
                     }
                     CardTogglesRow(state: state, strings: strings, onEvent: model.send)
                     FontPicker(state: state, fontPostScriptNames: model.fontPostScriptNames, strings: strings) {
@@ -122,13 +130,18 @@ struct ShareVerseImageView: View {
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
+            // The Mac can't save the image yet: the shared save always fails there, so the button stays out.
+            #if os(iOS)
             Button {
                 model.capture(scale: displayScale, strings: strings) { ShareVerseUiEventOnDownloadImageReady(imageBytes: $0) }
             } label: {
                 Image(systemName: "arrow.down.to.line")
             }
             .buttonStyle(.bordered)
+            .buttonBorderShape(.circle)
             .accessibilityLabel(strings.text("share_download"))
+            #endif
         }
         .controlSize(.large)
         .disabled(!model.isCaptureReady)
@@ -200,9 +213,14 @@ private struct FontPicker: View {
                             .foregroundStyle(.primary)
                             .frame(width: tileSize, height: tileSize)
                             .background(
-                                isSelected ? Color.accentColor.opacity(0.2) : Color(uiColor: .secondarySystemBackground),
+                                isSelected ? Color.primary.opacity(0.14) : Color(uiColor: .secondarySystemBackground),
                                 in: RoundedRectangle(cornerRadius: 10)
                             )
+                            .overlay {
+                                if isSelected {
+                                    RoundedRectangle(cornerRadius: 10).strokeBorder(Color.primary.opacity(0.5), lineWidth: 1.5)
+                                }
+                            }
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(
@@ -324,13 +342,17 @@ private struct BackgroundPicker: View {
         action: @escaping () -> Void,
         @ViewBuilder content: () -> Content
     ) -> some View {
-        Button(action: action) {
+        // The selected swatch shrinks inside its ring, so the page shows between them: a ring drawn over the swatch
+        // itself would vanish on a swatch of the label color (Midnight in light mode, Parchment in dark mode).
+        let swatchInset: CGFloat = isSelected ? 4 : 0
+        return Button(action: action) {
             content()
-                .frame(width: swatchSize, height: swatchSize)
+                .frame(width: swatchSize - swatchInset * 2, height: swatchSize - swatchInset * 2)
                 .clipShape(Circle())
+                .frame(width: swatchSize, height: swatchSize)
                 .overlay {
                     if isSelected {
-                        Circle().strokeBorder(Color.accentColor, lineWidth: 2)
+                        Circle().strokeBorder(Color.primary, lineWidth: 2)
                     }
                 }
                 .contentShape(Circle())

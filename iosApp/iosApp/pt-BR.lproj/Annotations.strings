@@ -2,6 +2,7 @@
    Annotations.stringsdict. Book names come from the shared Compose resources through NativeBookNames. */
 
 "title" = "Marcações";
+"loading" = "Carregando…";
 "type_all" = "Todos";
 "type_highlights" = "Destaques";
 "type_saved" = "Salvos";

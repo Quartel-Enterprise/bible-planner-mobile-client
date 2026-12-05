@@ -16,11 +16,15 @@ struct SkeletonBlock: View {
 }
 
 /// A screen while its content loads: its skeleton blocks in a readable column on the grouped background, labelled once
-/// for VoiceOver.
+/// for VoiceOver. The skeleton holds the loaded content's place, so a screen whose content pads differently or sits
+/// on a sheet's own background says so.
 struct SkeletonPage<Content: View>: View {
     let label: String
     let maxWidth: CGFloat
     let spacing: CGFloat
+    var verticalPadding: CGFloat = 16
+    /// False on a sheet, whose loaded content sits on the sheet's background.
+    var hasGroupedBackground = true
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -28,12 +32,13 @@ struct SkeletonPage<Content: View>: View {
             VStack(spacing: spacing) {
                 content
             }
-            .padding()
+            .padding(.horizontal, 16)
+            .padding(.vertical, verticalPadding)
             .frame(maxWidth: maxWidth)
             .frame(maxWidth: .infinity)
         }
         .scrollDisabled(true)
-        .background(Color(uiColor: .systemGroupedBackground))
+        .background(hasGroupedBackground ? Color(uiColor: .systemGroupedBackground) : Color.clear)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
     }

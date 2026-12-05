@@ -1,6 +1,7 @@
 /* Strings of the SwiftUI release notes screen. */
 
 "title" = "Release Notes";
+"loading" = "Loading…";
 "view_all_github" = "Open on GitHub";
 "tab_latest" = "Latest Update";
 "tab_upcoming" = "Future Versions";

@@ -249,7 +249,7 @@ private struct PaywallHero: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            AccentIconTile(systemImage: "crown", isCompact: isCompact)
+            AccentIconTile(systemImage: "crown", size: isCompact ? .compact : .regular)
             VStack(alignment: .leading, spacing: 2) {
                 Text(strings.text("title_become") + " " + strings.text("title_pro"))
                     .font(isCompact ? .title2.bold() : .largeTitle.bold())
