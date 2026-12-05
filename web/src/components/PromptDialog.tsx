@@ -1,3 +1,4 @@
+import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { RouteDialog } from '@/components/RouteDialog'
@@ -12,6 +13,15 @@ interface Props {
   onDismiss: () => void
   /** What goes under the text: the actions, stacked, after any content of the dialog's own. */
   children: ReactNode
+}
+
+/** A prompt's icon on its muted tile, in the primary color, decorative. */
+export function PromptIconTile({ icon: Icon }: { icon: LucideIcon }) {
+  return (
+    <span aria-hidden className="flex size-12 items-center justify-center rounded-2xl bg-muted text-primary">
+      <Icon className="size-[22px]" />
+    </span>
+  )
 }
 
 /*

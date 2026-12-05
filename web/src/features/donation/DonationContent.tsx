@@ -19,7 +19,7 @@ import {
 import { useState, type ReactNode } from 'react'
 
 import { LoadingState } from '@/components/LoadingState'
-import { PromptDialog } from '@/components/PromptDialog'
+import { PromptDialog, PromptIconTile } from '@/components/PromptDialog'
 import { Button } from '@/components/ui/button'
 import { useMessages } from '@/i18n/I18nProvider'
 import type { DonationSectionKey, DonationTypeKey } from '@/i18n/messages'
@@ -258,11 +258,7 @@ export function DonationContent({
   }
   return (
     <PromptDialog
-      icon={
-        <span aria-hidden className="flex size-12 items-center justify-center rounded-2xl bg-muted text-primary">
-          <HandHeart className="size-[22px]" />
-        </span>
-      }
+      icon={<PromptIconTile icon={HandHeart} />}
       title={strings.title}
       description={strings.description}
       onDismiss={dismiss}
@@ -281,7 +277,7 @@ export function DonationContent({
       ) : (
         <LoadingState />
       )}
-      <Button variant="ghost" onClick={dismiss}>
+      <Button variant="ghost" className="w-full" onClick={dismiss}>
         {strings.maybeLater}
       </Button>
     </PromptDialog>

@@ -1,6 +1,6 @@
 import { Award } from 'lucide-react'
 
-import { PromptDialog } from '@/components/PromptDialog'
+import { PromptDialog, PromptIconTile } from '@/components/PromptDialog'
 import { Button } from '@/components/ui/button'
 import { useMessages } from '@/i18n/I18nProvider'
 import { useOnce } from '@/lib/useOnce'
@@ -28,11 +28,7 @@ export function PaywallTeaserContent({ reason, events }: { reason: string; event
   }
   return (
     <PromptDialog
-      icon={
-        <span aria-hidden className="flex size-12 items-center justify-center rounded-2xl bg-muted text-primary">
-          <Award className="size-[22px]" />
-        </span>
-      }
+      icon={<PromptIconTile icon={Award} />}
       title={copy.title}
       description={copy.body}
       onDismiss={dismiss}
