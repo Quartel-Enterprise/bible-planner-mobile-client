@@ -1,7 +1,8 @@
-import type { Locale, ReadMessages } from '@/i18n/messages'
+import type { Locale, ReadMessages, StudyMessages } from '@/i18n/messages'
+import { studyBadgeLabel } from '@/features/study/format'
 import { bookName } from '@/lib/format'
 import { customBackground, isHighlightPreset, presetBackground } from '@/lib/highlightColors'
-import type { BookNames, ReadChapterLink, ReadMissingChapter } from './model'
+import type { BookNames, ReadChapterLink, ReadMissingChapter, ReadStudyBadge } from './model'
 
 /** A chapter's name, such as "Genesis 3". */
 export function chapterTitle(chapter: ReadChapterLink, bookNames: BookNames, strings: ReadMessages): string {
@@ -16,6 +17,19 @@ export function chapterKey(chapter: ReadChapterLink): string {
 /** The element id of a verse, which a verse focus scrolls to. */
 export function verseElementId(chapter: ReadChapterLink, verseNumber: number): string {
   return `verse-${chapterKey(chapter)}-${String(verseNumber)}`
+}
+
+/**
+ * The badge of a chapter's study card, in the words the study screens use ("3 free", "PRO", "Generated"); null for
+ * another chapter than the badge's, and for a kind this app doesn't know yet.
+ */
+export function studyBadgeText(
+  badge: ReadStudyBadge | null | undefined,
+  chapter: ReadChapterLink,
+  strings: StudyMessages,
+): string | null {
+  if (!badge || chapterKey(badge) !== chapterKey(chapter)) return null
+  return studyBadgeLabel(badge.kind, badge.freeLeft, strings)
 }
 
 function clamp(value: number, min: number, max: number): number {

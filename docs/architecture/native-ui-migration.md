@@ -570,7 +570,8 @@ settings' size and font (loaded from the shared Compose resources' font folder),
 What acts on the chapter is drawn twice, each hidden where the other shows: a row over the text from the tablet up,
 which stays under the breadcrumb as the text scrolls, and a bar at the phone's bottom. Both hold the read button, the
 reader's only filled one, the study, the Bible version and the appearance. The text ends with the AI study card, on a
-tinted surface, and the chapters before and after, each named. Vertical reading
+tinted surface, with what the study costs beside its title (`JsReadState.studyBadge`, the visible chapter's: the free
+analyses left, Pro or generated), and the chapters before and after, each named. Vertical reading
 asks for the chapters before and after as the page reaches its ends and keeps the text in place when one is
 added above; each chapter then ends with its own read button, so the row and the bar leave theirs out, and the
 chapters around aren't linked.
