@@ -1,9 +1,9 @@
 import Shared
 import SwiftUI
 
-/// The bar under the thread: the suggestion bar once the thread has messages, then the field and its send button, the
-/// subscribe button once the free questions run out, or the wait after too many questions in a row; and the free
-/// questions left.
+/// What floats under the thread: the suggestion bar once the thread has messages, then the field with its send button
+/// beside it, the subscribe button once the free questions run out, or the wait after too many questions in a row;
+/// and the free questions left. It sits over a fade of the thread rather than on a bar.
 struct ChatComposer: View {
     let model: ChatScreenModel
     let state: ChatUiState
@@ -24,35 +24,48 @@ struct ChatComposer: View {
             case .enabled:
                 inputRow
             case .cooldown:
-                Button {} label: {
-                    Label(strings.format("cooldown_input", Int(state.cooldownSeconds)), systemImage: "hourglass")
-                        .monospacedDigit()
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
-                .disabled(true)
+                Label(strings.format("cooldown_input", Int(state.cooldownSeconds)), systemImage: "hourglass")
+                    .font(.subheadline)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, minHeight: ChatComposerMetrics.controlHeight)
+                    .background(.fill.tertiary, in: Capsule())
             case .locked:
+                // The one filled control here: the send button is gone with the field.
                 Button {
                     model.send(ChatUiEventOnSubscribeClick.shared)
                 } label: {
                     Label(strings.text("locked_input"), systemImage: "lock.fill")
+                        .fontWeight(.semibold)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
                 .controlSize(.large)
             }
             if let quota = state.quota, mode != .locked {
-                Label(strings.freeQuestionsLeft(quota), systemImage: "bolt.fill")
-                    .font(.caption)
+                Label(strings.freeQuestionsLeft(quota), systemImage: "bolt")
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
         }
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
+        .padding(.bottom, 8)
         .frame(maxWidth: ChatLayout.contentMaxWidth)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
         .frame(maxWidth: .infinity)
-        .background(.bar)
+        .background {
+            LinearGradient(
+                stops: [
+                    .init(color: ChatLayout.background.opacity(0), location: 0),
+                    .init(color: ChatLayout.background, location: 0.45),
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+        }
     }
 
     private var inputRow: some View {
@@ -65,19 +78,22 @@ struct ChatComposer: View {
             .lineLimit(1...5)
             #if os(iOS)
             .textInputAutocapitalization(.sentences)
+            #else
+            .textFieldStyle(.plain)
             #endif
-            .padding(.horizontal, 14)
-            .padding(.vertical, 9)
-            .background(
-                Color(uiColor: .secondarySystemBackground),
-                in: RoundedRectangle(cornerRadius: 20, style: .continuous)
-            )
+            .padding(.horizontal, 16)
+            .padding(.vertical, ChatComposerMetrics.fieldVerticalPadding)
+            .frame(minHeight: ChatComposerMetrics.controlHeight)
+            .chatFieldBackground()
             Button {
                 model.send(ChatUiEventOnSendClick.shared)
             } label: {
-                Image(systemName: "arrow.up.circle.fill")
-                    .font(.system(size: 34))
+                Image(systemName: "arrow.up")
+                    .font(.body.weight(.semibold))
+                    .frame(width: ChatComposerMetrics.sendSymbolSize, height: ChatComposerMetrics.sendSymbolSize)
             }
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.circle)
             // The ViewModel ignores a blank question or one sent while an answer streams; the button says so.
             .disabled(!canSend)
             .accessibilityLabel(strings.text("send"))
@@ -89,11 +105,39 @@ struct ChatComposer: View {
     }
 }
 
+/// The field and the send button share a height, so they line up as one row: a touch target on iOS, a control on
+/// the Mac.
+private enum ChatComposerMetrics {
+    #if os(iOS)
+    static let controlHeight: CGFloat = 44
+    static let fieldVerticalPadding: CGFloat = 10
+    static let sendSymbolSize: CGFloat = 20
+    #else
+    static let controlHeight: CGFloat = 30
+    static let fieldVerticalPadding: CGFloat = 6
+    static let sendSymbolSize: CGFloat = 16
+    #endif
+}
+
+private extension View {
+    /// The field floats as a glass capsule on iOS, a control over the thread. A Mac text field is a bordered one on
+    /// the window's background.
+    @ViewBuilder
+    func chatFieldBackground() -> some View {
+        #if os(iOS)
+        glassCard(cornerRadius: 22)
+        #else
+        background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 15))
+            .overlay(RoundedRectangle(cornerRadius: 15).strokeBorder(Color(nsColor: .separatorColor)))
+        #endif
+    }
+}
+
 /// The suggestions left once the thread has messages, folded into one row that opens on a tap.
 private struct ChatSuggestionBar: View {
     /// Up to this many rows show without scrolling; more scroll inside a fixed height.
     private static let rowsWithoutScrolling = 3
-    private static let scrollingHeight: CGFloat = 186
+    private static let scrollingHeight: CGFloat = 150
 
     let suggestions: [String]
     let isExpanded: Bool
@@ -101,15 +145,15 @@ private struct ChatSuggestionBar: View {
     let onEvent: (any ChatUiEvent) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 0) {
             Button {
                 onEvent(ChatUiEventOnSuggestionBarToggle.shared)
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "lightbulb")
-                        .foregroundStyle(.tint)
+                        .foregroundStyle(.secondary)
                     Text(strings.suggestionBarTitle(count: suggestions.count))
-                        .font(.subheadline.weight(.medium))
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.primary)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.down")
@@ -117,6 +161,8 @@ private struct ChatSuggestionBar: View {
                         .foregroundStyle(.secondary)
                         .rotationEffect(.degrees(isExpanded ? 180 : 0))
                 }
+                .padding(.horizontal, 14)
+                .frame(minHeight: 40)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -132,19 +178,16 @@ private struct ChatSuggestionBar: View {
                 }
             }
         }
-        .padding(10)
-        .background(
-            Color(uiColor: .secondarySystemBackground),
-            in: RoundedRectangle(cornerRadius: 14, style: .continuous)
-        )
+        .background(GroupedCard.background, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .animation(.default, value: isExpanded)
     }
 
     private var rows: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 0) {
             ForEach(suggestions, id: \.self) { suggestion in
-                ChatSuggestionButton(suggestion: suggestion, onEvent: onEvent)
+                ChatSuggestionButton(suggestion: suggestion, isChip: false, onEvent: onEvent)
             }
         }
+        .padding(.bottom, 6)
     }
 }

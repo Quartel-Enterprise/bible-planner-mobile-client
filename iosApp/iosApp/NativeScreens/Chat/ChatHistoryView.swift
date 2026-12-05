@@ -23,9 +23,12 @@ struct ChatHistoryView: View {
                 .inlineNavigationTitle()
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button(strings.text("close")) {
+                        Button {
                             model.send(ChatUiEventOnHistoryDismiss.shared)
+                        } label: {
+                            Image(systemName: "xmark")
                         }
+                        .accessibilityLabel(strings.text("close"))
                     }
                     ToolbarItem(placement: .primaryAction) {
                         Button {
@@ -139,7 +142,8 @@ private struct ChatHistoryRow: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .listRowBackground(conversation.isActive ? Color.accentColor.opacity(0.15) : nil)
+        // The open conversation is selected, not accented: the neutral fill a selected row takes.
+        .listRowBackground(conversation.isActive ? Color.primary.opacity(0.1) : nil)
         .accessibilityAddTraits(conversation.isActive ? .isSelected : [])
         .swipeActions(edge: .trailing) {
             Button(action: delete) {
@@ -149,7 +153,7 @@ private struct ChatHistoryRow: View {
             Button(action: rename) {
                 Label(strings.text("rename"), systemImage: "pencil")
             }
-            .tint(.indigo)
+            .tint(.gray)
         }
         .contextMenu {
             Button(action: rename) {

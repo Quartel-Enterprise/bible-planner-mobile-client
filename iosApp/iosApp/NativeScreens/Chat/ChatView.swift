@@ -18,6 +18,7 @@ struct ChatView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .background(ChatLayout.background)
         .inlineNavigationTitle()
         .toolbar { toolbarContent(strings: strings) }
         .sheet(isPresented: historyBinding) {
@@ -40,8 +41,7 @@ struct ChatView: View {
             .accessibilityLabel(strings.text("back"))
         }
         ToolbarItem(placement: .principal) {
-            Label(strings.text("title"), systemImage: "sparkles")
-                .labelStyle(.titleAndIcon)
+            Text(strings.text("title"))
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
         }
@@ -89,6 +89,7 @@ private struct ChatThreadView: View {
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 12) {
+                ChatContextPill(contextLabel: state.contextLabel, strings: strings)
                 ChatBubble(text: strings.welcome(contextLabel: state.contextLabel), isFromUser: false, isStreaming: false)
                 ForEach(state.messages, id: \.id) { message in
                     if message.isFailed {
@@ -110,7 +111,8 @@ private struct ChatThreadView: View {
                     ChatSuggestionList(suggestions: state.suggestions, strings: strings, onEvent: model.send)
                 }
             }
-            .padding(16)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
             .frame(maxWidth: ChatLayout.contentMaxWidth)
             .frame(maxWidth: .infinity)
         }
@@ -147,9 +149,6 @@ private struct ChatThreadView: View {
             guard isFollowing else { return }
             withAnimation { position.scrollTo(edge: .bottom) }
         }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            ChatContextPill(contextLabel: state.contextLabel, strings: strings)
-        }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             ChatComposer(model: model, state: state, strings: strings)
                 .onGeometryChange(for: CGFloat.self) { proxy in
@@ -185,31 +184,26 @@ private struct ChatScrollMetrics: Equatable {
 
 enum ChatLayout {
     /// The thread and the composer stay readable on an iPad or a wide window instead of spanning it.
-    static let contentMaxWidth: CGFloat = 720
+    static let contentMaxWidth: CGFloat = 680
     static let bubbleCornerRadius: CGFloat = 18
+    /// The grouped background, which the assistant's bubbles and the cards stand out from.
+    static var background: Color {
+        Color(uiColor: .systemGroupedBackground)
+    }
 }
 
-/// Which reading the chat knows about, or that it answers about any reading.
+/// Which reading the chat knows about, or that it answers about any reading: a neutral pill at the top of the thread.
 private struct ChatContextPill: View {
     let contextLabel: String?
     let strings: ChatText
 
     var body: some View {
-        let hasContext = contextLabel != nil
-        Label(strings.contextPill(contextLabel: contextLabel), systemImage: hasContext ? "bolt.fill" : "book")
-            .font(.footnote.weight(.medium))
-            .foregroundStyle(hasContext ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(
-                hasContext ? Color.accentColor.opacity(0.12) : Color(uiColor: .secondarySystemBackground),
-                in: RoundedRectangle(cornerRadius: 12, style: .continuous)
-            )
-            .frame(maxWidth: ChatLayout.contentMaxWidth)
+        Label(strings.contextPill(contextLabel: contextLabel), systemImage: contextLabel != nil ? "bolt" : "book")
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
-            .frame(maxWidth: .infinity)
-            .background(.bar)
+            .background(.fill.tertiary, in: Capsule())
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

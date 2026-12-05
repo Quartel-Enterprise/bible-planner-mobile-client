@@ -1,0 +1,16 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "ios",
+        "mac"
+      ],
+      "text": {
+        "en": "The day study, the chapter study and the chat with the assistant have a new look: calmer colors, larger text in the study, a placeholder of the study while it loads, and a floating field to write your question.",
+        "pt": "O estudo do dia, o estudo do capítulo e o chat com o assistente estão de cara nova: cores mais calmas, texto maior no estudo, um esboço do estudo enquanto ele carrega e um campo flutuante para escrever sua pergunta.",
+        "es": "El estudio del día, el estudio del capítulo y el chat con el asistente tienen una nueva apariencia: colores más tranquilos, texto más grande en el estudio, un esbozo del estudio mientras carga y un campo flotante para escribir tu pregunta."
+      }
+    }
+  ]
+}

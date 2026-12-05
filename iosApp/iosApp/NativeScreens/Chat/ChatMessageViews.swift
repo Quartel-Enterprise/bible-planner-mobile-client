@@ -1,9 +1,14 @@
 import Shared
 import SwiftUI
 
-/// One message of the thread: the user's on the trailing side in the accent color, the assistant's on the leading
-/// side, with a caret while its answer streams. The AI writes plain text, so nothing reads as Markdown.
+/// One message of the thread: the user's on the trailing side on a light wash of the accent, the assistant's on the
+/// leading side on a card, with a caret while its answer streams. Neither is filled with the accent, which the send
+/// button keeps to itself. The AI writes plain text, so nothing reads as Markdown.
 struct ChatBubble: View {
+    /// The corner the bubble points with, toward whoever wrote it.
+    private static let tailRadius: CGFloat = 4
+    private static let userWashOpacity = 0.4
+
     let text: String
     let isFromUser: Bool
     let isStreaming: Bool
@@ -11,16 +16,27 @@ struct ChatBubble: View {
     var body: some View {
         content
             .font(.body)
-            .foregroundStyle(isFromUser ? Color.white : Color.primary)
+            .foregroundStyle(.primary)
             .textSelection(.enabled)
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             .background(
-                isFromUser ? Color.accentColor : Color(uiColor: .secondarySystemBackground),
-                in: RoundedRectangle(cornerRadius: ChatLayout.bubbleCornerRadius, style: .continuous)
+                isFromUser ? Color.accentColor.opacity(Self.userWashOpacity) : GroupedCard.background,
+                in: shape
             )
             .frame(maxWidth: .infinity, alignment: isFromUser ? .trailing : .leading)
             .padding(isFromUser ? Edge.Set.leading : Edge.Set.trailing, 40)
+    }
+
+    private var shape: UnevenRoundedRectangle {
+        let radius = ChatLayout.bubbleCornerRadius
+        return UnevenRoundedRectangle(
+            topLeadingRadius: isFromUser ? radius : Self.tailRadius,
+            bottomLeadingRadius: radius,
+            bottomTrailingRadius: isFromUser ? Self.tailRadius : radius,
+            topTrailingRadius: radius,
+            style: .continuous
+        )
     }
 
     private var content: Text {
@@ -37,15 +53,13 @@ struct ChatThinkingRow: View {
     var body: some View {
         HStack(spacing: 8) {
             ProgressView()
+                .controlSize(.small)
+                .tint(.accentColor)
             Text(strings.text("thinking"))
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background(
-            Color(uiColor: .secondarySystemBackground),
-            in: RoundedRectangle(cornerRadius: ChatLayout.bubbleCornerRadius, style: .continuous)
-        )
+        .padding(4)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
@@ -59,36 +73,38 @@ struct ChatFailureCard: View {
     let onRetry: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Image(systemName: kind == .rateLimited ? "clock" : "wifi.slash")
-                    .foregroundStyle(kind == .rateLimited ? Color.accentColor : Color.red)
-                Text(strings.failureTitle(kind))
-                    .font(.subheadline.weight(.semibold))
-            }
-            Text(strings.failureMessage(kind))
-                .font(.footnote)
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: kind == .rateLimited ? "clock" : "wifi.slash")
+                .font(.title3)
                 .foregroundStyle(.secondary)
-            if kind == .rateLimited, cooldownSeconds > 0 {
-                Label(strings.format("rate_limit_countdown", cooldownSeconds), systemImage: "hourglass")
-                    .font(.footnote.monospacedDigit())
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(strings.failureTitle(kind))
+                    .font(.body.bold())
+                Text(strings.failureMessage(kind))
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
-                    .contentTransition(.numericText())
-            } else {
-                Button(action: onRetry) {
-                    Label(strings.text("retry"), systemImage: "arrow.clockwise")
+                if kind == .rateLimited, cooldownSeconds > 0 {
+                    Text(strings.format("rate_limit_countdown", cooldownSeconds))
+                        .font(.subheadline.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .contentTransition(.numericText())
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(.fill.tertiary, in: Capsule())
+                } else {
+                    Button(action: onRetry) {
+                        Text(strings.text("retry"))
+                            .font(.subheadline.weight(.semibold))
+                    }
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.small)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            Color(uiColor: .secondarySystemBackground),
-            in: RoundedRectangle(cornerRadius: ChatLayout.bubbleCornerRadius, style: .continuous)
-        )
-        .padding(.trailing, 24)
+        .padding(16)
+        .background(GroupedCard.background, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }
 
@@ -101,44 +117,64 @@ struct ChatSuggestionList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(strings.text("suggestions_label"))
-                .font(.caption.weight(.semibold))
+                .font(.footnote.bold())
+                .textCase(.uppercase)
+                .kerning(0.6)
                 .foregroundStyle(.secondary)
                 .accessibilityAddTraits(.isHeader)
             ForEach(suggestions, id: \.self) { suggestion in
-                ChatSuggestionButton(suggestion: suggestion, onEvent: onEvent)
+                ChatSuggestionButton(suggestion: suggestion, isChip: true, onEvent: onEvent)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-/// A suggested question, in the thread before the first message or in the composer's suggestion bar after it.
+/// A suggested question: a hairline chip in the thread before the first message, or a plain row of the composer's
+/// suggestion bar after it.
 struct ChatSuggestionButton: View {
+    private static let chipCornerRadius: CGFloat = 18
+
     let suggestion: String
+    let isChip: Bool
     let onEvent: (any ChatUiEvent) -> Void
 
     var body: some View {
         Button {
             onEvent(ChatUiEventOnSuggestionClick(suggestion: suggestion))
         } label: {
-            HStack(alignment: .top, spacing: 10) {
-                Text(verbatim: suggestion)
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(3)
-                    .foregroundStyle(Color.primary)
-                Spacer(minLength: 0)
-                Image(systemName: "arrow.up.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tint)
+            if isChip {
+                label
+                    .fontWeight(.medium)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 9)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: Self.chipCornerRadius, style: .continuous)
+                            .strokeBorder(Color(uiColor: .separator))
+                    )
+                    .contentShape(RoundedRectangle(cornerRadius: Self.chipCornerRadius, style: .continuous))
+            } else {
+                HStack(spacing: 10) {
+                    Image(systemName: "arrow.up.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                    label
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .contentShape(Rectangle())
             }
-            .font(.subheadline)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .background(
-                Color(uiColor: .tertiarySystemFill),
-                in: RoundedRectangle(cornerRadius: 12, style: .continuous)
-            )
         }
         .buttonStyle(.plain)
+    }
+
+    private var label: some View {
+        Text(verbatim: suggestion)
+            .font(.subheadline)
+            .multilineTextAlignment(.leading)
+            .lineLimit(3)
+            .foregroundStyle(Color.primary)
     }
 }

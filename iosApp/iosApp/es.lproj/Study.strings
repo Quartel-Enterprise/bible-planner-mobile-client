@@ -17,6 +17,7 @@
 "disclaimer" = "Contenido generado por IA para apoyar la comprensión. No sustituye la lectura del texto completo.";
 "show_more" = "Ver más";
 "show_less" = "Ver menos";
+"loading" = "Cargando…";
 
 /* Chapter study */
 "chapter_title" = "Estudio con IA";

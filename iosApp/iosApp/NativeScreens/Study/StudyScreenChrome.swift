@@ -1,10 +1,12 @@
 import Shared
 import SwiftUI
 
-/// The frame both studies share: a spinner until the first state, the grouped background, and a navigation bar with
-/// back and a title over the study's reference.
+/// The frame both studies share: the study's skeleton until the first state, the grouped background, and a navigation
+/// bar with back and a title over the study's reference.
 struct StudyScreenChrome<Content: View>: View {
     let isLoaded: Bool
+    let skeleton: StudySkeletonKind
+    let loadingLabel: String
     let title: String
     let subtitle: String?
     let backLabel: String
@@ -16,10 +18,10 @@ struct StudyScreenChrome<Content: View>: View {
             if isLoaded {
                 content()
             } else {
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                StudySkeleton(kind: skeleton, label: loadingLabel)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(uiColor: .systemGroupedBackground))
         .inlineNavigationTitle()
         .toolbar {
@@ -38,7 +40,7 @@ struct StudyScreenChrome<Content: View>: View {
                     if let subtitle {
                         Text(subtitle)
                             .font(.caption)
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(.secondary)
                     }
                 }
                 .accessibilityElement(children: .combine)

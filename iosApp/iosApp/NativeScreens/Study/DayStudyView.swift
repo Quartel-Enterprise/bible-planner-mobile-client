@@ -12,6 +12,8 @@ struct DayStudyView: View {
         let strings = StudyText(localization: localization, bookNames: [:])
         StudyScreenChrome(
             isLoaded: model.state != nil,
+            skeleton: .day,
+            loadingLabel: strings.text("loading"),
             title: strings.text("day_title"),
             subtitle: model.state?.passageLabel,
             backLabel: strings.text("back"),
@@ -87,8 +89,7 @@ private struct DayStudyContent: View {
                 onClick: { onEvent(DayStudyRouteUiEventOnCardClick.shared) }
             )
         } else {
-            ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            StudySkeleton(kind: .day, label: strings.text("loading"))
         }
     }
 }
@@ -119,8 +120,8 @@ private struct DayStudyTabsView: View {
                 // The App Store captures' UI test picks the study's tabs by it (docs/store-listing-screenshots.md).
                 .accessibilityIdentifier("dayStudyTabs")
             }
-            .padding(.horizontal, 20)
-            .padding(.top, showsHeader ? 16 : 8)
+            .padding(.horizontal, 16)
+            .padding(.top, showsHeader ? 20 : 4)
             .padding(.bottom, 8)
             .frame(maxWidth: studyContentMaxWidth)
             ScrollView {
@@ -131,10 +132,10 @@ private struct DayStudyTabsView: View {
                     case .questions: questions
                     }
                     StudyDisclaimer(strings: strings)
-                        .padding(.top, 20)
+                        .padding(.top, 14)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 10)
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
                 .padding(.bottom, 24)
                 .frame(maxWidth: studyContentMaxWidth)
                 .frame(maxWidth: .infinity)
@@ -146,28 +147,15 @@ private struct DayStudyTabsView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Label {
-                Text(strings.text("day_title"))
-                    .font(.title2.weight(.semibold))
-            } icon: {
-                Image(systemName: "sparkles")
-                    .foregroundStyle(Color.accentColor)
-            }
-            .accessibilityAddTraits(.isHeader)
-            Text(study.passageLabel)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(Color.accentColor)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        StudyPaneHeader(title: strings.text("day_title"), subtitle: study.passageLabel) {}
     }
 
     // MARK: Tabs
 
     private var summary: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 14) {
             StudyExpandableText(text: study.overview, strings: strings, isExpanded: isExpanded("overview"))
-            StudySectionLabel(text: strings.text("day_summary_by_chapter"))
+            StudySectionLabel(text: strings.text("day_summary_by_chapter"), isFirst: true)
             ForEach(Array(study.chapterSummaries.enumerated()), id: \.offset) { index, chapterSummary in
                 StudyDisclosureCard(
                     title: chapterSummary.title,
@@ -176,34 +164,30 @@ private struct DayStudyTabsView: View {
                 )
             }
             takeaways
-                .padding(.top, 14)
         }
     }
 
     private var takeaways: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             Text(strings.text("day_summary_takeaways"))
-                .font(.subheadline.weight(.semibold))
+                .font(.body.bold())
                 .accessibilityAddTraits(.isHeader)
             ForEach(Array(study.takeaways.enumerated()), id: \.offset) { _, takeaway in
                 Label {
                     Text(takeaway)
-                        .font(.subheadline)
+                        .font(.body)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 } icon: {
-                    Image(systemName: "checkmark.circle.fill")
+                    Image(systemName: "checkmark.circle")
                         .foregroundStyle(Color.accentColor)
                 }
             }
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+        .studyCard()
     }
 
     private var context: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             tabTitle(strings.text("day_context_title"), systemImage: "scroll")
             StudyExpandableText(text: study.context.body, strings: strings, isExpanded: isExpanded("context"))
             if !study.context.facts.isEmpty {
@@ -211,28 +195,24 @@ private struct DayStudyTabsView: View {
                     ForEach(Array(study.context.facts.enumerated()), id: \.offset) { _, fact in
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Text(fact.label)
-                                .font(.caption.bold())
+                                .font(.body.bold())
                                 .foregroundStyle(Color.accentColor)
-                                .frame(minWidth: 62, alignment: .leading)
+                                .frame(minWidth: 72, alignment: .leading)
                             Text(fact.value)
-                                .font(.subheadline)
+                                .font(.body)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .accessibilityElement(children: .combine)
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
-                .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
-                .padding(.top, 4)
+                .studyCard()
             }
         }
     }
 
     private var questions: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 14) {
             tabTitle(strings.text("day_questions_title"), systemImage: "questionmark.circle")
-                .padding(.bottom, 4)
             ForEach(Array(study.commonQuestions.enumerated()), id: \.offset) { index, question in
                 StudyDisclosureCard(
                     title: question.question,
@@ -243,7 +223,6 @@ private struct DayStudyTabsView: View {
                 .accessibilityIdentifier("dayStudyQuestion-\(index)")
             }
             askAboutReadingCard
-                .padding(.top, 12)
         }
     }
 
@@ -267,7 +246,7 @@ private struct DayStudyTabsView: View {
     private func tabTitle(_ title: String, systemImage: String) -> some View {
         Label {
             Text(title)
-                .font(.headline)
+                .font(.title3.bold())
         } icon: {
             Image(systemName: systemImage)
                 .foregroundStyle(Color.accentColor)
@@ -278,30 +257,32 @@ private struct DayStudyTabsView: View {
     /// Opens the chat about this day, drawn like the field it leads to.
     private var askAboutReadingCard: some View {
         Button(action: onAskAiClick) {
-            VStack(alignment: .leading, spacing: 10) {
-                Label(strings.text("day_chat_entry_title"), systemImage: "bubble.left.and.bubble.right.fill")
-                    .font(.subheadline.weight(.semibold))
+            VStack(alignment: .leading, spacing: 12) {
+                Text(strings.text("day_chat_entry_title"))
+                    .font(.body.bold())
                 HStack(spacing: 8) {
                     Text(strings.format("day_chat_entry_placeholder", study.passageLabel))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "arrow.forward")
+                    Image(systemName: "arrow.up.circle.fill")
+                        .font(.title2)
                         .foregroundStyle(Color.accentColor)
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 11)
-                .background(Color(uiColor: .systemBackground), in: RoundedRectangle(cornerRadius: 12))
-                Label(strings.text("day_chat_entry_hint"), systemImage: "bolt.fill")
-                    .font(.caption)
+                .padding(.leading, 16)
+                .padding(.trailing, 8)
+                .padding(.vertical, 8)
+                .background(GroupedCard.background, in: Capsule())
+                Label(strings.text("day_chat_entry_hint"), systemImage: "bolt")
+                    .font(.subheadline)
+                    .opacity(0.85)
             }
             .foregroundStyle(.primary)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
+            .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.accentColor.opacity(0.15), in: RoundedRectangle(cornerRadius: 16))
-            .contentShape(RoundedRectangle(cornerRadius: 16))
+            .contentShape(RoundedRectangle(cornerRadius: studyCardCornerRadius))
+            .tintedGlassCard(cornerRadius: studyCardCornerRadius)
         }
         .buttonStyle(.plain)
     }

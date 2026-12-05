@@ -17,6 +17,7 @@
 "disclaimer" = "AI-generated content to support understanding. It does not replace reading the full text.";
 "show_more" = "Show more";
 "show_less" = "Show less";
+"loading" = "Loading…";
 
 /* Chapter study */
 "chapter_title" = "AI study";
