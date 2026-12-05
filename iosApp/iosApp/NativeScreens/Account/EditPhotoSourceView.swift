@@ -224,7 +224,10 @@ struct EditPhotoSourceView: View {
     private func sourceButton(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label(title, systemImage: systemImage)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
         }
+        .choiceRowButtonStyle()
     }
 }
 

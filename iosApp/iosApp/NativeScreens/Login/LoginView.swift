@@ -10,10 +10,13 @@ private enum SignInButtonMetrics {
     #if os(iOS)
     static let height: CGFloat = 50
     static let googleLogoSize: CGFloat = 18
+    static let spinnerSize = ControlSize.regular
     #else
     // AppKit draws Apple's button at its own height whatever frame it gets, so the Google button takes that height.
     static let height: CGFloat = 30
     static let googleLogoSize: CGFloat = 14
+    // The regular spinner is taller than the button on the Mac, so the Google button would grow while it loads.
+    static let spinnerSize = ControlSize.small
     #endif
     static var titleFont: Font {
         #if os(iOS)
@@ -24,9 +27,7 @@ private enum SignInButtonMetrics {
     }
 
     /// Half the height: both buttons are capsules, like the app's other main buttons.
-    static var cornerRadius: CGFloat {
-        height / 2
-    }
+    static let cornerRadius: CGFloat = height / 2
 }
 
 /// The login sheet: a button per sign-in provider, the error of the last try, the terms and a way out.
@@ -105,6 +106,7 @@ struct LoginView: View {
                 .overlay {
                     if isLoading {
                         ProgressView()
+                            .controlSize(SignInButtonMetrics.spinnerSize)
                     }
                 }
         case .google:
@@ -163,8 +165,6 @@ private struct AppleIDButtonRepresentable: NSViewRepresentable {
 
     func makeNSView(context: Context) -> ASAuthorizationAppleIDButton {
         let button = makeAppleIDButton(style: style)
-        // As wide as the Google button under it: AppKit would hug its title.
-        button.setContentHuggingPriority(.defaultLow, for: .horizontal)
         button.target = context.coordinator
         button.action = #selector(AppleIDButtonCoordinator.didTap)
         return button
@@ -215,6 +215,7 @@ private struct GoogleSignInButton: View {
             HStack(spacing: 8) {
                 if isLoading {
                     ProgressView()
+                        .controlSize(SignInButtonMetrics.spinnerSize)
                 } else {
                     Image("GoogleLogo")
                         .resizable()

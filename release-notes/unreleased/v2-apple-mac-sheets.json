@@ -9,7 +9,8 @@
         "en": "On the Mac, the theme, language and study suggestion screens are now laid out as grouped lists, the Profile rows no longer look like buttons, and the two sign-in buttons are the same size.",
         "pt": "No Mac, as telas de tema, idioma e sugestão de estudo agora aparecem como listas agrupadas, as linhas do Perfil não parecem mais botões, e os dois botões de login têm o mesmo tamanho.",
         "es": "En el Mac, las pantallas de tema, idioma y sugerencia de estudio ahora se muestran como listas agrupadas, las filas del Perfil ya no parecen botones, y los dos botones de inicio de sesión tienen el mismo tamaño."
-      }
+      },
+      "betaOnly": true
     }
   ]
 }
