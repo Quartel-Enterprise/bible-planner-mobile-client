@@ -51,8 +51,6 @@ export interface ProfileState {
   /** An ISO date: today, as the ViewModel saw it. */
   readonly currentDate: string
   readonly appVersion: string
-  readonly isUpdateRowVisible: boolean
-  readonly isCheckingForUpdate: boolean
   readonly isPrivacyOptionsVisible: boolean
 }
 
@@ -74,7 +72,6 @@ export type ProfileItemType =
   | 'BIBLE_VERSION'
   | 'CONTACT_SUPPORT'
   | 'RATE_APP'
-  | 'CHECK_FOR_UPDATE'
   | 'ANNOTATIONS'
 
 /** The events the tab sends: ProfilePresenter's handle methods, or a test's fake. */

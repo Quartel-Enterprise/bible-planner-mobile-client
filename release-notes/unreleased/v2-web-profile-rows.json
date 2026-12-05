@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "web"
+      ],
+      "text": {
+        "en": "Profile no longer shows Check for updates, which the web never needs, and offers Sign in again when signing in fails.",
+        "pt": "O Perfil não mostra mais Buscar atualizações, que a web nunca precisa, e oferece Entrar de novo quando o login falha.",
+        "es": "El Perfil ya no muestra Buscar actualizaciones, que la web nunca necesita, y ofrece Iniciar sesión de nuevo cuando el inicio falla."
+      }
+    }
+  ]
+}
