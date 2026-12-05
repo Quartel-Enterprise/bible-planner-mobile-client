@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
@@ -14,7 +15,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.quare.bibleplanner.android.designsystem.list.segmentedListOuterCorner
 import com.quare.bibleplanner.android.designsystem.sheet.AppModalBottomSheet
 import com.quare.bibleplanner.android.designsystem.study.ExpandableText
 import com.quare.bibleplanner.android.designsystem.sync.SyncAcrossDevicesRow
@@ -74,9 +75,9 @@ internal fun StudySuggestionContent(
                     onEvent = onEvent,
                 )
             }
-            HorizontalDivider()
         }
         SyncAcrossDevicesRow(
+            modifier = Modifier.padding(top = 16.dp),
             description = stringResource(R.string.study_suggestion_sync_description),
             isChecked = uiState.isSyncEnabled,
             isLoggedIn = uiState.isLoggedIn,
@@ -92,7 +93,7 @@ private fun ScopeNoteRow() {
         modifier = Modifier
             .fillMaxWidth()
             .clip(scopeNoteShape)
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = SOFT_PRIMARY_ALPHA))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .padding(
                 horizontal = 12.dp,
                 vertical = 9.dp,
@@ -104,12 +105,12 @@ private fun ScopeNoteRow() {
             imageVector = Icons.AutoMirrored.Rounded.MenuBook,
             contentDescription = null,
             modifier = Modifier.size(18.dp),
-            tint = MaterialTheme.colorScheme.primary,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
             text = stringResource(R.string.study_suggestion_scope_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -122,7 +123,7 @@ private fun LoadingSettingsSkeleton() {
             .height(120.dp)
             .clip(scopeNoteShape)
             .shimmer()
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
     )
 }
 
@@ -135,7 +136,6 @@ private fun LoadedSettingsContent(
         isEnabled = settings.isEnabled,
         onToggle = { onEvent(StudySuggestionUiEvent.OnToggleClick(it)) },
     )
-    HorizontalDivider()
     ModesSection(
         settings = settings,
         onEvent = onEvent,
@@ -147,13 +147,20 @@ private fun ToggleRow(
     isEnabled: Boolean,
     onToggle: (Boolean) -> Unit,
 ) {
+    // Why: the row is its own surface, one step above the sheet, like the sync row under it.
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(segmentedListOuterCorner))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
             .toggleable(
                 value = isEnabled,
                 role = Role.Switch,
                 onValueChange = onToggle,
+            ).heightIn(min = 64.dp)
+            .padding(
+                horizontal = 16.dp,
+                vertical = 8.dp,
             ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -165,6 +172,7 @@ private fun ToggleRow(
             Text(
                 text = stringResource(R.string.study_suggestion_toggle_title),
                 style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             val subtitleRes = if (isEnabled) {
@@ -174,7 +182,7 @@ private fun ToggleRow(
             }
             Text(
                 text = stringResource(subtitleRes),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -200,7 +208,7 @@ private fun ModesSection(
             modifier = Modifier.semantics { heading() },
             text = stringResource(R.string.study_suggestion_how_it_appears),
             style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Bold,
             letterSpacing = sectionLetterSpacing,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

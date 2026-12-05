@@ -24,7 +24,8 @@ internal fun NotificationPermissionContent(
         text = stringResource(textRes),
         confirmText = stringResource(confirmTextRes),
         onConfirm = { onEvent(NotificationPermissionUiEvent.OnConfirm) },
-        dismissText = declineText.takeIf { uiState.isFirstTime },
+        // Why: the "Open settings" version had no way out but the back gesture, so both versions offer "Not now".
+        dismissText = declineText,
         onDismiss = { onEvent(NotificationPermissionUiEvent.OnDecline) },
         icon = Icons.Outlined.Notifications,
     )

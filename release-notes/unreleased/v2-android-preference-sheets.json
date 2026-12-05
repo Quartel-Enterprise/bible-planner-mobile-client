@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "Theme, App language and Study suggestion have a new look, with grouped rows and calmer colors. The notifications notice now always has a \"Not now\" button.",
+        "pt": "Tema, Idioma do Aplicativo e Sugestão de estudo estão de cara nova, com linhas agrupadas e cores mais calmas. O aviso de notificações agora sempre tem o botão \"Agora não\".",
+        "es": "Tema, Idioma de la aplicación y Sugerencia de estudio tienen nueva apariencia, con filas agrupadas y colores más tranquilos. El aviso de notificaciones ahora siempre tiene el botón \"Ahora no\"."
+      }
+    }
+  ]
+}
