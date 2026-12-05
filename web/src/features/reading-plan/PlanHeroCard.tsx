@@ -22,8 +22,6 @@ function readLabel(mode: string, strings: ReadingPlanMessages): string {
       return strings.heroRead.readAhead
     case 'ahead':
       return strings.heroRead.continue
-    case 'behind':
-      return strings.heroRead.resume
     default:
       return strings.heroRead.readNow
   }
@@ -32,20 +30,26 @@ function readLabel(mode: string, strings: ReadingPlanMessages): string {
 /*
  * Why: as on the other UIs, the hero leads to the reading: its button, the screen's only filled one, opens the day, and
  * a plan that is behind resumes in the reader, on the day's first unread chapter. Marking the day read without opening
- * it stays beside it, outlined, where the other UIs draw a circle.
+ * it stays beside it, outlined: where the other UIs draw a circle, and also on a plan that is behind, as the web did
+ * before it had a reader.
  */
-function HeroActions({ mode, day, events }: { mode: string; day: PlanDayRef; events: ReadingPlanEvents }) {
+function HeroActions({
+  readText,
+  onRead,
+  day,
+  events,
+}: {
+  readText: string
+  onRead: () => void
+  day: PlanDayRef
+  events: ReadingPlanEvents
+}) {
   const { readingPlan: strings } = useMessages()
   return (
     <div className="mt-3.5 flex flex-wrap gap-2">
-      <Button
-        onClick={() => {
-          if (mode === 'behind') events.handleResumeReadingClick(day.weekNumber, day.dayNumber)
-          else events.handleDayClick(day.weekNumber, day.dayNumber)
-        }}
-      >
+      <Button onClick={onRead}>
         <BookOpenText aria-hidden />
-        {readLabel(mode, strings)}
+        {readText}
       </Button>
       <Button
         variant="outline"
@@ -131,7 +135,14 @@ function StandardHero({ status, day, bookNames, events }: Props & { day: PlanDay
       <Passage>{readingLabel(day.passages, bookNames)}</Passage>
       <p className="text-sm text-muted-foreground">{dayText(status.mode, day, status.totalDays, strings)}</p>
       {note && <Note>{note}</Note>}
-      <HeroActions mode={status.mode} day={day} events={events} />
+      <HeroActions
+        readText={readLabel(status.mode, strings)}
+        onRead={() => {
+          events.handleDayClick(day.weekNumber, day.dayNumber)
+        }}
+        day={day}
+        events={events}
+      />
     </>
   )
 }
@@ -149,7 +160,14 @@ function BehindHero({ status, day, bookNames, events }: Props & { day: PlanDayRe
         {date ? strings.heroBehindDay(day.globalIndex, date) : strings.dayNumber(day.globalIndex)}
       </p>
       <Note>{strings.daysBehindReassure(status.daysBehind)}</Note>
-      <HeroActions mode={status.mode} day={day} events={events} />
+      <HeroActions
+        readText={strings.heroRead.resume}
+        onRead={() => {
+          events.handleResumeReadingClick(day.weekNumber, day.dayNumber)
+        }}
+        day={day}
+        events={events}
+      />
       {today && (
         <Button
           variant="link"
