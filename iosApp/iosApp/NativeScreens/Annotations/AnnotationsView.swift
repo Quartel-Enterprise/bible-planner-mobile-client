@@ -61,8 +61,7 @@ private struct AnnotationsContent: View {
                     list(content: content)
                 }
             } else {
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                AnnotationsSkeleton(label: strings.text("loading"))
             }
         }
         #if os(macOS)
@@ -298,5 +297,26 @@ private extension AnnotationGroupUiModel {
         }
         guard let month = label as? AnnotationGroupLabelMonthOfYear else { return "" }
         return "month-\(month.month.ordinal)-\(month.year?.intValue ?? 0)"
+    }
+}
+
+/// The list while it loads: the type filter, the filter chips and a few passages, labelled once for VoiceOver.
+private struct AnnotationsSkeleton: View {
+    let label: String
+
+    var body: some View {
+        SkeletonPage(label: label, maxWidth: 700, spacing: 16) {
+            SkeletonBlock(height: 32)
+            HStack(spacing: 8) {
+                ForEach([96, 120, 34, 34, 34] as [CGFloat], id: \.self) { width in
+                    SkeletonBlock(height: 30, cornerRadius: 15)
+                        .frame(width: width)
+                }
+                Spacer(minLength: 0)
+            }
+            ForEach(0..<4, id: \.self) { _ in
+                SkeletonBlock(height: 92, cornerRadius: GroupedCard.cornerRadius)
+            }
+        }
     }
 }

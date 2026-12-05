@@ -100,10 +100,12 @@ struct AnnotationsFilterSection: View {
 }
 
 private extension View {
-    /// A capsule button for a filter menu, filled with the accent while its filter is on.
+    /// A capsule button for a filter menu: neutral, and a light wash of the accent with its label in the tint while
+    /// its filter is on. Never filled: on this screen the strong colors are the highlights, which are content.
     func filterMenuStyle(isActive: Bool) -> some View {
         menuStyle(.button)
-            .borderedButtonStyle(isProminent: isActive)
+            .buttonStyle(.bordered)
+            .tint(isActive ? Color.accentColor : Color.primary)
             .buttonBorderShape(.capsule)
             .controlSize(.small)
     }

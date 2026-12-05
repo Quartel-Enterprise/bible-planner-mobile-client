@@ -22,7 +22,7 @@ struct ShareVerseView: View {
                         .accessibilityAddTraits(.isHeader)
                     Text(reference.isEmpty ? " " : reference)
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(.secondary)
                 }
                 ShareOptionRow(
                     systemImage: "text.alignleft",
@@ -67,7 +67,7 @@ private struct ShareOptionRow: View {
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(Color.accentColor)
                     .frame(width: iconSize, height: iconSize)
-                    .background(Color.accentColor.opacity(0.15), in: RoundedRectangle(cornerRadius: 12))
+                    .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 12))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)

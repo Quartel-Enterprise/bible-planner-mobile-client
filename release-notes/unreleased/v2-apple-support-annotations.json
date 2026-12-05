@@ -1,0 +1,27 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "ios",
+        "mac"
+      ],
+      "text": {
+        "en": "Annotations, the release notes and the verse image composer have a calmer look: the highlight colors are the only strong colors in your annotations, and each screen keeps a single main button.",
+        "pt": "Marcações, as notas de atualização e o cartão de versículo estão com um visual mais calmo: as cores dos destaques são as únicas cores fortes nas suas marcações, e cada tela tem um só botão principal.",
+        "es": "Marcaciones, las notas de actualización y la tarjeta de versículo tienen un aspecto más tranquilo: los colores de los resaltados son los únicos colores fuertes en tus marcaciones, y cada pantalla tiene un solo botón principal."
+      }
+    },
+    {
+      "kind": "fixed",
+      "platforms": [
+        "mac"
+      ],
+      "text": {
+        "en": "The verse image composer no longer shows a Save button that always failed on the Mac.",
+        "pt": "O cartão de versículo não mostra mais um botão Salvar que sempre falhava no Mac.",
+        "es": "La tarjeta de versículo ya no muestra un botón Guardar que siempre fallaba en el Mac."
+      }
+    }
+  ]
+}

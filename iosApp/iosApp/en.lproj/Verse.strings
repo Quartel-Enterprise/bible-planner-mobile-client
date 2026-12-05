@@ -2,6 +2,7 @@
 
 /* Selection panel */
 "verse_reference" = "%1$@ %2$ld:%3$@";
+"loading" = "Loading…";
 "close" = "Close";
 "save_verses" = "Save";
 "saved_verses" = "Saved";
