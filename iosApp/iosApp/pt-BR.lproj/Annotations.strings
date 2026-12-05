@@ -10,6 +10,8 @@
 "filter_book" = "Livro";
 "filter_all_books" = "Todos os livros";
 "filter_date" = "Data";
+"filter_color" = "Cor do destaque";
+"filter_period" = "Período";
 "period_any" = "Qualquer data";
 "period_today" = "Hoje";
 "period_last_7_days" = "Últimos 7 dias";
