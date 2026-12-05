@@ -1,6 +1,6 @@
 package com.quare.bibleplanner.android.feature.editprofile
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -10,9 +10,6 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -22,7 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.quare.bibleplanner.android.designsystem.list.SegmentedListColumn
 import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimationEffect
 import com.quare.bibleplanner.android.designsystem.sheet.blockPointerInput
 import com.quare.bibleplanner.android.designsystem.sheet.rememberSheetCloseGuard
@@ -52,43 +53,49 @@ internal fun EditPhotoSourceContent(
             modifier = Modifier
                 .blockPointerInput(isBlocked = sheetCloseGuard.isClosing)
                 .fillMaxWidth()
-                .padding(bottom = 16.dp),
+                .padding(
+                    start = 20.dp,
+                    end = 20.dp,
+                    bottom = 16.dp,
+                ),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
-                modifier = Modifier.padding(
-                    horizontal = 24.dp,
-                    vertical = 8.dp,
-                ),
                 text = stringResource(R.string.edit_profile_photo_title),
+                modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Medium,
             )
-            if (profile?.hasProviderPhoto == true && !profile.isUsingProviderPhoto) {
+            SegmentedListColumn {
+                if (profile?.hasProviderPhoto == true && !profile.isUsingProviderPhoto) {
+                    PhotoSourceItem(
+                        icon = Icons.Rounded.AccountCircle,
+                        text = stringResource(R.string.edit_profile_photo_use_provider),
+                        // Why: the ViewModel pops the sheet when the photo changes; a second tap would pop the screen below.
+                        onClick = { sheetCloseGuard.close { onEvent(ProfilePhotoUiEvent.OnUseProviderPhotoClick) } },
+                    )
+                }
                 PhotoSourceItem(
-                    icon = Icons.Rounded.AccountCircle,
-                    text = stringResource(R.string.edit_profile_photo_use_provider),
-                    // Why: the ViewModel pops the sheet when the photo changes; a second tap would pop the screen below.
-                    onClick = { sheetCloseGuard.close { onEvent(ProfilePhotoUiEvent.OnUseProviderPhotoClick) } },
+                    icon = Icons.Rounded.PhotoLibrary,
+                    text = stringResource(R.string.edit_profile_photo_gallery),
+                    onClick = { onEvent(ProfilePhotoUiEvent.OnPickFromGalleryClick) },
                 )
-            }
-            PhotoSourceItem(
-                icon = Icons.Rounded.PhotoLibrary,
-                text = stringResource(R.string.edit_profile_photo_gallery),
-                onClick = { onEvent(ProfilePhotoUiEvent.OnPickFromGalleryClick) },
-            )
-            if (isCameraAvailable) {
-                PhotoSourceItem(
-                    icon = Icons.Rounded.PhotoCamera,
-                    text = stringResource(R.string.edit_profile_photo_camera),
-                    onClick = { onEvent(ProfilePhotoUiEvent.OnTakePhotoClick) },
-                )
-            }
-            if (profile?.hasVisiblePhoto == true) {
-                PhotoSourceItem(
-                    icon = Icons.Rounded.Delete,
-                    text = stringResource(R.string.edit_profile_photo_remove),
-                    onClick = { sheetCloseGuard.close { onEvent(ProfilePhotoUiEvent.OnRemovePhotoClick) } },
-                    color = MaterialTheme.colorScheme.error,
-                )
+                if (isCameraAvailable) {
+                    PhotoSourceItem(
+                        icon = Icons.Rounded.PhotoCamera,
+                        text = stringResource(R.string.edit_profile_photo_camera),
+                        onClick = { onEvent(ProfilePhotoUiEvent.OnTakePhotoClick) },
+                    )
+                }
+                if (profile?.hasVisiblePhoto == true) {
+                    PhotoSourceItem(
+                        icon = Icons.Rounded.Delete,
+                        text = stringResource(R.string.edit_profile_photo_remove),
+                        onClick = { sheetCloseGuard.close { onEvent(ProfilePhotoUiEvent.OnRemovePhotoClick) } },
+                        // Why: this one removes the photo at once, with no dialog in between, so its label stays red.
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             }
         }
     }
@@ -101,23 +108,10 @@ private fun PhotoSourceItem(
     onClick: () -> Unit,
     color: Color? = null,
 ) {
-    ListItem(
-        modifier = Modifier.clickable(onClick = onClick),
-        headlineContent = { Text(text = text) },
-        leadingContent = {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-            )
-        },
-        colors = if (color == null) {
-            ListItemDefaults.colors(containerColor = Color.Transparent)
-        } else {
-            ListItemDefaults.colors(
-                containerColor = Color.Transparent,
-                headlineColor = color,
-                leadingIconColor = color,
-            )
-        },
+    SheetOptionRow(
+        icon = icon,
+        text = text,
+        textColor = color ?: MaterialTheme.colorScheme.onSurface,
+        onClick = onClick,
     )
 }

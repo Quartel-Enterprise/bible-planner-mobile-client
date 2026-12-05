@@ -65,7 +65,8 @@ internal fun DeleteAllProgressContent(
                 Icon(
                     imageVector = Icons.Default.DeleteSweep,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error,
+                    // Why: red is kept for the button that confirms, so the icon stays neutral.
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         } else {

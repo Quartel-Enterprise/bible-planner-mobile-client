@@ -20,7 +20,8 @@ internal fun LogoutContent(
             text = stringResource(R.string.logout_message),
             confirmText = stringResource(R.string.logout_confirm),
             confirmEvent = LogoutUiEvent.ConfirmLogoutClick.OnConfirmLogout,
-            isDestructive = false,
+            // Why: the rows and buttons that lead here are neutral, so the red is on the button that signs out.
+            isDestructive = true,
             onEvent = onEvent,
         )
 
