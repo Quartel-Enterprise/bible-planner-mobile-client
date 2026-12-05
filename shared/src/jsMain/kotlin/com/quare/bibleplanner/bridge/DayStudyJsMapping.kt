@@ -53,7 +53,7 @@ internal fun DayStudyRouteUiAction.toJs(): JsStudyMessage = when (this) {
 }
 
 // Why: the same choices as DayStudyPane's hero and its CardBadge, which the web draws from these keys.
-private fun DayStudyCardUiModel.toJs(isStarting: Boolean): JsStudyHero {
+internal fun DayStudyCardUiModel.toJs(isStarting: Boolean): JsStudyHero {
     val isLocked = mode == DayStudyCardMode.LOCKED
     val remainingFree = quota.valueOrNull()?.remainingFree ?: 0
     return JsStudyHero(

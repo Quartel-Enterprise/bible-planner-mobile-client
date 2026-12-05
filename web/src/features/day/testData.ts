@@ -1,6 +1,7 @@
 import { vi } from 'vitest'
 
-import type { DayDatePicker, DayEvents, DayLoaded, DayPassageRow } from './model'
+import { aHero } from '@/features/study/testData'
+import type { DayDatePicker, DayEvents, DayLoaded, DayPassageRow, DayStudyCard } from './model'
 
 export const bookNames: ReadonlyMap<string, string> = new Map([
   ['GEN', 'Genesis'],
@@ -56,6 +57,11 @@ export function fakeEvents() {
     handleNotesClear: vi.fn<() => void>(),
     handleBackClick: vi.fn<() => void>(),
     handleAskAiClick: vi.fn<() => void>(),
-    handleDayStudyClick: vi.fn<() => void>(),
+    handleStudyCardClick: vi.fn<() => void>(),
   } satisfies DayEvents
+}
+
+/** The day's study card: by default a study to generate with free analyses left. */
+export function aStudyCard(overrides: Partial<DayStudyCard> = {}): DayStudyCard {
+  return { hero: aHero(), isGenerating: false, currentPhaseIndex: 0, ...overrides }
 }

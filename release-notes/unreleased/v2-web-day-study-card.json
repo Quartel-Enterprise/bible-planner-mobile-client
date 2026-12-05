@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "web"
+      ],
+      "text": {
+        "en": "On a day of the plan, the daily study card now shows how many free analyses you have left, and its button says what it does: generate the study, view it, or unlock it.",
+        "pt": "No dia do plano, o cartão do Estudo do dia agora mostra quantas análises grátis restam, e o botão diz o que faz: gerar o estudo, ver ou desbloquear.",
+        "es": "En el día del plan, la tarjeta del Estudio del día ahora muestra cuántos análisis gratis te quedan, y el botón dice lo que hace: generar el estudio, verlo o desbloquearlo."
+      }
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+import type { StudyHero } from '@/features/study/model'
+
 /*
  * The shapes of the shared library's day types that the screen reads (JsDayLoaded and the rest of DayPresenter.kt), so
  * the components take plain objects in tests and the real classes in the app.
@@ -39,6 +41,16 @@ export interface DayLoaded {
   readonly datePicker: DayDatePicker
 }
 
+/**
+ * The day study's card (JsDayStudyCard): hero is null while it loads; isGenerating says the study is being written,
+ * in the phase currentPhaseIndex.
+ */
+export interface DayStudyCard {
+  readonly hero: StudyHero | null | undefined
+  readonly isGenerating: boolean
+  readonly currentPhaseIndex: number
+}
+
 /** A snackbar: key is "failed_to_toggle_chapter", "nothing_to_delete", or "text" for a written message. */
 export interface DayMessage {
   readonly key: string
@@ -58,7 +70,7 @@ export interface DayEvents {
   handleNotesClear(): void
   handleBackClick(): void
   handleAskAiClick(): void
-  handleDayStudyClick(): void
+  handleStudyCardClick(): void
 }
 
 export type { BookNames } from '@/lib/format'

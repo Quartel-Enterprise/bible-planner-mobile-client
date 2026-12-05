@@ -6,7 +6,10 @@ import com.quare.bibleplanner.feature.day.presentation.model.DayMessage
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiAction
 import com.quare.bibleplanner.feature.day.presentation.model.DayUiState
 import com.quare.bibleplanner.feature.day.presentation.model.PickerType
+import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyUiAction
+import com.quare.bibleplanner.feature.daystudy.presentation.model.DayStudyUiState
 import kotlinx.datetime.LocalDateTime
+import software.quare.loadable.valueOrNull
 
 /*
  * Why: the mapping of DayPresenter lives in a file that isn't @JsExport, so its helpers stay out of the library's
@@ -83,4 +86,28 @@ internal fun DayUiAction.toJsMessage(): JsDayMessage? = when (this) {
     )
 
     DayUiAction.ClearFocus -> null
+}
+
+internal fun DayStudyUiState.toJs(): JsDayStudyCard = JsDayStudyCard(
+    hero = card.valueOrNull()?.toJs(isStarting = isOpeningStudy),
+    isGenerating = generation != null,
+    currentPhaseIndex = generation?.currentPhaseIndex ?: 0,
+)
+
+// Why: only the card's notices cross; its navigation actions are the day's own events, which the presenter sends.
+internal fun DayStudyUiAction.toJsMessage(): JsStudyMessage? = when (this) {
+    DayStudyUiAction.ShowOffline -> JsStudyMessage(
+        key = "offline",
+        count = 0,
+    )
+
+    is DayStudyUiAction.ShowWaitForGenerations -> JsStudyMessage(
+        key = "wait_for_generations",
+        count = count,
+    )
+
+    DayStudyUiAction.NavigateToStudy,
+    DayStudyUiAction.NavigateToPaywall,
+    DayStudyUiAction.NavigateToLoginWarning,
+    -> null
 }

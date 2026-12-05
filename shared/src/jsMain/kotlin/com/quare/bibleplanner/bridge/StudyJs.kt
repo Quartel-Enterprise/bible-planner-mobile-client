@@ -26,8 +26,8 @@ class JsStudyTopic internal constructor(
 )
 
 /*
- * Why: a notice of the day study. key is "limit_reached", or "wait_for_generations" while other studies use the free
- * quota (count holds how many), which the web translates.
+ * Why: a notice of the day study. key is "limit_reached", "offline" (the day's card, when a generation can't start),
+ * or "wait_for_generations" while other studies use the free quota (count holds how many), which the web translates.
  */
 class JsStudyMessage internal constructor(
     val key: String,

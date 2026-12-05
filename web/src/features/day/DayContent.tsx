@@ -1,11 +1,14 @@
-import { Calendar, CalendarCheck, Check, Sparkles, Trash2, Undo2 } from 'lucide-react'
+import { Calendar, CalendarCheck, Check, LoaderCircle, Sparkles, Trash2, Undo2 } from 'lucide-react'
 import { useId, type ReactNode, type Ref } from 'react'
 
 import { FrameHeader } from '@/components/FrameHeader'
 import { ScreenBreadcrumb } from '@/components/ScreenBreadcrumb'
+import { SkeletonBlock } from '@/components/SkeletonBlock'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
+import { heroBadgeText, heroButtonLabel, heroSubtitle } from '@/features/study/format'
 import { useLocale, useMessages } from '@/i18n/I18nProvider'
 import { formatLocalDateTime, formatPlanDate } from '@/lib/format'
 import { useEchoedText } from '@/lib/useEchoedText'
@@ -14,7 +17,7 @@ import { useScreenLabel } from '@/navigation/screenPath'
 import { DaySkeleton } from './DaySkeleton'
 import { PassageRow } from './PassageRow'
 import { ReadDateDialog } from './ReadDateDialog'
-import type { BookNames, DayEvents, DayLoaded } from './model'
+import type { BookNames, DayEvents, DayLoaded, DayStudyCard } from './model'
 
 /** The day's title over its week and its progress, beside the actions on the whole day. */
 function DayHeading({ loaded, events }: { loaded: DayLoaded; events: DayEvents }) {
@@ -71,40 +74,103 @@ function CardRow({
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
         {title}
-        <span className="text-[13px] leading-[18px] text-muted-foreground">{detail}</span>
+        <div className="text-[13px] leading-[18px] text-muted-foreground">{detail}</div>
       </div>
       {action}
     </div>
   )
 }
 
+/** What the study's card shows beside and under its title, and ends with, by the card's state. */
+function useStudyCardParts(
+  card: DayStudyCard | null,
+  /** The id of the card's title, which says what its button acts on. */
+  titleId: string,
+  events: DayEvents,
+): { badge: ReactNode; detail: ReactNode; action: ReactNode } {
+  const strings = useMessages()
+  const { study: studyStrings } = strings
+  const hero = card?.hero
+  if (!card || !hero) {
+    return {
+      badge: null,
+      detail: (
+        <>
+          <span className="sr-only">{strings.loading}</span>
+          <SkeletonBlock className="my-1 h-3 w-40 max-w-full" />
+        </>
+      ),
+      action: <SkeletonBlock className="h-9 w-20" />,
+    }
+  }
+  const onClick = () => {
+    events.handleStudyCardClick()
+  }
+  // Why: a study being written is followed in its own screen, which the card's click opens meanwhile.
+  if (card.isGenerating) {
+    return {
+      badge: null,
+      detail: (
+        <span role="status">{studyStrings.dayPhases[card.currentPhaseIndex] ?? studyStrings.generatingTitle}</span>
+      ),
+      action: (
+        <Button aria-describedby={titleId} onClick={onClick}>
+          {studyStrings.buttons.view}
+        </Button>
+      ),
+    }
+  }
+  const badgeText = heroBadgeText(hero, studyStrings)
+  return {
+    badge:
+      hero.badge === 'loading' ? (
+        <SkeletonBlock className="h-5 w-12 rounded-full" />
+      ) : (
+        badgeText !== null && <StudyBadge>{badgeText}</StudyBadge>
+      ),
+    detail: heroSubtitle(hero, studyStrings.dayHints, studyStrings),
+    action: (
+      <Button aria-describedby={titleId} disabled={hero.isStarting} aria-busy={hero.isStarting} onClick={onClick}>
+        {hero.isStarting && <LoaderCircle aria-hidden className="animate-spin" />}
+        {heroButtonLabel(hero, studyStrings)}
+      </Button>
+    ),
+  }
+}
+
+/** The free quota, Pro or generated mark beside the study's title, neutral so the card's button is its only accent. */
+function StudyBadge({ children }: { children: ReactNode }) {
+  return (
+    <Badge variant="secondary" className="rounded-full font-bold text-muted-foreground">
+      {children}
+    </Badge>
+  )
+}
+
 /*
- * Why: the daily study is what the screen leads to, so opening it is the screen's only filled button; the web opens
- * the study's own screen, which tells what it costs and generates it.
+ * Why: the daily study is what the screen leads to, so its button is the screen's only filled one. The card says what
+ * the study costs beside its title, and the click is the card ViewModel's to decide, as on the other UIs: it starts
+ * the study and opens its screen, opens the one that exists, offers to unlock or subscribe once the free analyses run
+ * out, or asks to log in. The card loads apart from the day, with a placeholder of its own.
  */
-function StudyCard({ events }: { events: DayEvents }) {
+function StudyCard({ card, events }: { card: DayStudyCard | null; events: DayEvents }) {
   const { day: strings } = useMessages()
   const titleId = useId()
+  const { badge, detail, action } = useStudyCardParts(card, titleId, events)
   return (
     <Card role="group" aria-labelledby={titleId} className="gap-0 py-1">
       <CardRow
         icon={<Sparkles className="text-primary" />}
         title={
-          <h2 id={titleId} className="text-sm font-medium">
-            {strings.studyTitle}
-          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 id={titleId} className="text-sm font-medium">
+              {strings.studyTitle}
+            </h2>
+            {badge}
+          </div>
         }
-        detail={strings.studySubtitle}
-        action={
-          <Button
-            aria-describedby={titleId}
-            onClick={() => {
-              events.handleDayStudyClick()
-            }}
-          >
-            {strings.studyView}
-          </Button>
-        }
+        detail={detail}
+        action={action}
       />
     </Card>
   )
@@ -223,6 +289,7 @@ function NotesCard({
 
 interface LoadedProps {
   loaded: DayLoaded
+  studyCard: DayStudyCard | null
   bookNames: BookNames
   events: DayEvents
   notesRef?: Ref<HTMLTextAreaElement>
@@ -233,7 +300,7 @@ interface LoadedProps {
  * a tablet and a phone lead with the study in one column. The cards are placed in the order each layout reads, rather
  * than reordered with CSS, so the keyboard and a screen reader go through them as the page shows them.
  */
-function DayCards({ loaded, bookNames, events, notesRef }: LoadedProps) {
+function DayCards({ loaded, studyCard, bookNames, events, notesRef }: LoadedProps) {
   const isDesktop = useMediaQuery('(min-width: 1024px)')
   /*
    * Why: the notes' draft is kept here, above the two layouts, since the cards are mounted again when the window
@@ -243,7 +310,7 @@ function DayCards({ loaded, bookNames, events, notesRef }: LoadedProps) {
   const [draftNotes, changeNotes] = useEchoedText(loaded, (day) => day.notes, (text) => {
     events.handleNotesChange(text)
   })
-  const study = <StudyCard events={events} />
+  const study = <StudyCard card={studyCard} events={events} />
   const passages = <PassagesCard loaded={loaded} bookNames={bookNames} events={events} />
   const dates = <DatesCard loaded={loaded} events={events} />
   const notes = <NotesCard notes={draftNotes} onNotesChange={changeNotes} events={events} notesRef={notesRef} />
@@ -274,6 +341,8 @@ function DayCards({ loaded, bookNames, events, notesRef }: LoadedProps) {
 interface Props {
   /** null while the day loads. */
   state: DayLoaded | null
+  /** The day study's card; null until its first state arrives. */
+  studyCard: DayStudyCard | null
   bookNames: BookNames
   events: DayEvents
   /** The notes field, so the screen can take its focus away when the ViewModel asks. */
@@ -285,7 +354,7 @@ interface Props {
  * study, the day's read state and dates, and its notes. It only draws the state and sends events; DayScreen connects
  * it to the shared ViewModel, which navigates.
  */
-export function DayContent({ state, bookNames, events, notesRef }: Props) {
+export function DayContent({ state, studyCard, bookNames, events, notesRef }: Props) {
   const strings = useMessages()
   const title = state ? strings.day.dayTitle(state.dayIndex) : null
   // Why: going back to the tab sends the day's own back event, and a screen pushed over the day names it.
@@ -304,7 +373,13 @@ export function DayContent({ state, bookNames, events, notesRef }: Props) {
         {state ? (
           <>
             <DayHeading loaded={state} events={events} />
-            <DayCards loaded={state} bookNames={bookNames} events={events} notesRef={notesRef} />
+            <DayCards
+              loaded={state}
+              studyCard={studyCard}
+              bookNames={bookNames}
+              events={events}
+              notesRef={notesRef}
+            />
             <ReadDateDialog datePicker={state.datePicker} events={events} />
           </>
         ) : (

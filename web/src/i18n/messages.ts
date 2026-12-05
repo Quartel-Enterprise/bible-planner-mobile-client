@@ -118,8 +118,6 @@ export interface DayMessages {
   readPassage: string
   readPassageLabel: (passage: string) => string
   studyTitle: string
-  studySubtitle: string
-  studyView: string
   plannedReadDate: string
   completedDate: string
   noDateSet: string
@@ -679,8 +677,6 @@ export const messages: Record<Locale, Messages> = {
       readPassage: 'Read',
       readPassageLabel: (passage) => `Read ${passage}`,
       studyTitle: 'Daily study',
-      studySubtitle: "Overview of this day's passages",
-      studyView: 'View',
       plannedReadDate: 'Planned Read Date',
       completedDate: 'Completed Date',
       noDateSet: 'No date set',
@@ -1406,6 +1402,7 @@ export const messages: Record<Locale, Messages> = {
       chatEntryPlaceholder: (passage) => `Ask anything about ${passage}…`,
       chatEntryHint: "The chat already knows today's context",
       limitReached: "You've used all your free analyses.",
+      offline: "You're offline right now, so the study can't be generated.",
       waitForGenerations: plural(
         'en',
         () => 'Wait for the current analysis to finish before generating a new one.',
@@ -1802,8 +1799,6 @@ export const messages: Record<Locale, Messages> = {
       readPassage: 'Ler',
       readPassageLabel: (passage) => `Ler ${passage}`,
       studyTitle: 'Estudo do dia',
-      studySubtitle: 'Visão geral das passagens deste dia',
-      studyView: 'Ver',
       plannedReadDate: 'Data de leitura programada',
       completedDate: 'Data de conclusão',
       noDateSet: 'Nenhuma data definida',
@@ -2542,6 +2537,7 @@ export const messages: Record<Locale, Messages> = {
       chatEntryPlaceholder: (passage) => `Pergunte qualquer coisa sobre ${passage}…`,
       chatEntryHint: 'O chat já conhece o contexto de hoje',
       limitReached: 'Você já usou todas as suas análises grátis.',
+      offline: 'Você está sem internet no momento, por isso não é possível gerar o estudo.',
       waitForGenerations: plural(
         'pt-BR',
         () => 'Aguarde a análise em andamento terminar antes de gerar uma nova.',
@@ -2935,8 +2931,6 @@ export const messages: Record<Locale, Messages> = {
       readPassage: 'Leer',
       readPassageLabel: (passage) => `Leer ${passage}`,
       studyTitle: 'Estudio del día',
-      studySubtitle: 'Resumen de los pasajes de este día',
-      studyView: 'Ver',
       plannedReadDate: 'Fecha de lectura programada',
       completedDate: 'Fecha de finalización',
       noDateSet: 'No hay fecha establecida',
@@ -3677,6 +3671,7 @@ export const messages: Record<Locale, Messages> = {
       chatEntryPlaceholder: (passage) => `Pregunta cualquier cosa sobre ${passage}…`,
       chatEntryHint: 'El chat ya conoce el contexto de hoy',
       limitReached: 'Ya usaste todos tus análisis gratis.',
+      offline: 'No tienes conexión a internet en este momento, por eso no es posible generar el estudio.',
       waitForGenerations: plural(
         'es',
         () => 'Espera a que termine el análisis en curso antes de generar uno nuevo.',
@@ -4170,6 +4165,8 @@ export interface StudyMessages {
   chatEntryPlaceholder: (passage: string) => string
   chatEntryHint: string
   limitReached: string
+  /** The day's study card, when a generation can't start offline. */
+  offline: string
   waitForGenerations: Plural
   ok: string
 }

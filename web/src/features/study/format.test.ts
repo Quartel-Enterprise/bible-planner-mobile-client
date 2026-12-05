@@ -39,6 +39,9 @@ describe('study hero', () => {
 describe('studyMessageText', () => {
   it('words the limit and the generations to wait for', () => {
     expect(studyMessageText({ key: 'limit_reached', count: 0 }, strings)).toBe("You've used all your free analyses.")
+    expect(studyMessageText({ key: 'offline', count: 0 }, strings)).toBe(
+      "You're offline right now, so the study can't be generated.",
+    )
     expect(studyMessageText({ key: 'wait_for_generations', count: 1 }, strings)).toBe(
       'Wait for the current analysis to finish before generating a new one.',
     )
