@@ -5,5 +5,4 @@ plugins {
 dependencies {
     implementation(projects.feature.read)
     implementation(projects.core.model)
-    implementation(libs.compose.materialIconsExtended)
 }
