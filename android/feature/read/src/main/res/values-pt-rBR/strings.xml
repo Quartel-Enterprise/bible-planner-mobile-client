@@ -63,4 +63,9 @@
     <string name="read_listening_narration_paused_body">Novos capítulos voltam no mês que vem. Os já narrados continuam tocando.</string>
     <string name="read_listening_sleep_timer_ended">Timer encerrado · boa noite</string>
     <string name="read_back">Voltar</string>
+    <string name="read_next_chapter_named">Próximo: %1$s</string>
+    <string name="read_previous_chapter_named">Anterior: %1$s</string>
+    <string name="read_study_badge_free">%1$d grátis</string>
+    <string name="read_study_badge_pro">PRO</string>
+    <string name="read_study_badge_generated">Gerado</string>
 </resources>

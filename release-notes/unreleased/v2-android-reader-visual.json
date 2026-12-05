@@ -1,0 +1,26 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "The reader has a new look: a floating bar holds previous, listen and next, with the Mark as Read button beside it, and the end of the chapter names the previous and the next one.",
+        "pt": "O leitor está de cara nova: uma barra flutuante reúne anterior, ouvir e próximo, com o botão Marcar como Lido ao lado, e o fim do capítulo mostra o nome do anterior e do próximo.",
+        "es": "El lector tiene un nuevo aspecto: una barra flotante reúne anterior, escuchar y siguiente, con el botón Marcar como Leído al lado, y el final del capítulo nombra el anterior y el siguiente."
+      }
+    },
+    {
+      "kind": "new",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "The Study this chapter card at the end of a chapter now shows what the study costs: how many free studies you have left, PRO, or Generated when it is already yours.",
+        "pt": "O cartão Estudar este capítulo, no fim do capítulo, agora mostra quanto o estudo custa: quantos estudos grátis restam, PRO, ou Gerado quando ele já é seu.",
+        "es": "La tarjeta Estudiar este capítulo, al final del capítulo, ahora muestra cuánto cuesta el estudio: cuántos estudios gratis te quedan, PRO, o Generado cuando ya es tuyo."
+      }
+    }
+  ]
+}

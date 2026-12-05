@@ -63,4 +63,9 @@
     <string name="read_listening_narration_paused_body">New chapters come back next month. Chapters already narrated still play.</string>
     <string name="read_listening_sleep_timer_ended">Sleep timer ended · good night</string>
     <string name="read_back">Back</string>
+    <string name="read_next_chapter_named">Next: %1$s</string>
+    <string name="read_previous_chapter_named">Previous: %1$s</string>
+    <string name="read_study_badge_free">%1$d free</string>
+    <string name="read_study_badge_pro">PRO</string>
+    <string name="read_study_badge_generated">Generated</string>
 </resources>

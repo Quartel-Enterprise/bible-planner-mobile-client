@@ -90,11 +90,8 @@ internal fun ReadNarrowScreen(
     val currentIsBottomBarShown by rememberUpdatedState(isBottomBarShown)
     val currentHasPlayer by rememberUpdatedState(hasPlayer)
     ReserveBottomOverlayHeightEffect {
-        val bottomBarHeight = if (currentIsBottomBarShown) {
-            (bottomOverlayHeightPx + bottomBarScrollBehavior.state.heightOffset).coerceAtLeast(0f)
-        } else {
-            0f
-        }
+        // Why: the bar's measured height already shrinks as it slides away, so the offset isn't taken off again.
+        val bottomBarHeight = if (currentIsBottomBarShown) bottomOverlayHeightPx else 0f
         bottomBarHeight + if (currentHasPlayer) miniPlayerHeightPx else 0f
     }
     var contentTopOffsetPx by remember { mutableFloatStateOf(0f) }
@@ -213,6 +210,7 @@ internal fun ReadNarrowScreen(
                                     header = state.header,
                                     settings = state.settings,
                                     isChapterStudyBeside = state.isChapterStudyBeside,
+                                    studyBadge = state.chapterStudyBadge,
                                     // Why: paged reading already has the bottom bar's listen button.
                                     isListenShortcutShown = state.settings.isVerticalReadingEnabled,
                                     focusedVerseNumber = null,

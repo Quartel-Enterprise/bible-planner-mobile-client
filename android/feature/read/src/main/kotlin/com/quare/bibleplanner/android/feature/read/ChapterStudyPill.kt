@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -20,8 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-private const val CONTAINER_ALPHA = 0.14f
-
+// Why: tonal, so the study entry stands above the bar's neutral controls and below the read pill, the one accent.
 @Composable
 internal fun ChapterStudyPill(
     isLoading: Boolean,
@@ -32,11 +32,14 @@ internal fun ChapterStudyPill(
         onClick = onClick,
         modifier = modifier.height(36.dp),
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.primary.copy(alpha = CONTAINER_ALPHA),
-        contentColor = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp),
+            modifier = Modifier.padding(
+                start = 10.dp,
+                end = 14.dp,
+            ),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -44,7 +47,7 @@ internal fun ChapterStudyPill(
                 CircularProgressIndicator(
                     modifier = Modifier.size(17.dp),
                     strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = LocalContentColor.current,
                 )
             } else {
                 Icon(

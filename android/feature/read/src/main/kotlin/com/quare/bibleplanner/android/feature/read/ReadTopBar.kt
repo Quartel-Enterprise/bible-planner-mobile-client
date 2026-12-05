@@ -79,6 +79,7 @@ internal fun ReadTopBar(
             BibleVersionChip(
                 versionName = header.versionAbbreviation,
                 onClick = { onEvent(ReadUiEvent.ManageBibleVersions) },
+                modifier = Modifier.padding(end = 12.dp),
             )
         },
     )
