@@ -1,13 +1,16 @@
-import { BookOpen, History, SquarePen, Zap } from 'lucide-react'
+import { BookOpen, History, Sparkles, SquarePen, Zap } from 'lucide-react'
 import { useCallback, useEffect, useRef } from 'react'
 
+import { FrameHeader } from '@/components/FrameHeader'
 import { LoadingState } from '@/components/LoadingState'
-import { ScreenHeader } from '@/components/ScreenHeader'
+import { ScreenBreadcrumb } from '@/components/ScreenBreadcrumb'
+import { SkeletonBlock } from '@/components/SkeletonBlock'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { useMessages } from '@/i18n/I18nProvider'
 import { cn } from '@/lib/utils'
 import { useMediaQuery } from '@/lib/useMediaQuery'
+import { useScreenLabel } from '@/navigation/screenPath'
 import { useIsTopScreen } from '@/navigation/screenVisibility'
 import { ChatComposer } from './ChatComposer'
 import { ChatHistoryPane } from './ChatHistory'
@@ -18,17 +21,23 @@ import { useFollowEnd } from './useFollowEnd'
 /** From this width the history is a side panel next to the thread, as the Compose chat's sidebar layout. */
 const WIDE_LAYOUT_QUERY = '(min-width: 840px)'
 
-/** Which reading the chat knows about, or that it answers about any reading. */
+/** The reading column the thread, the context pill and the composer share. */
+const COLUMN = 'mx-auto w-full max-w-[680px]'
+
+/*
+ * Why: which reading the chat knows about, or that it answers about any reading. A neutral pill either way, so the
+ * send button stays the chat's only accent.
+ */
 function ChatContextPill({ contextLabel }: { contextLabel: string | null | undefined }) {
   const strings = useMessages().chat
   return (
     <p
       className={cn(
-        'mx-auto flex w-full max-w-180 items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium',
-        contextLabel ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground',
+        COLUMN,
+        'flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-[13px] leading-[18px] text-muted-foreground',
       )}
     >
-      {contextLabel ? <Zap aria-hidden className="size-4 shrink-0" /> : <BookOpen aria-hidden className="size-4 shrink-0" />}
+      {contextLabel ? <Zap aria-hidden className="size-3.5 shrink-0" /> : <BookOpen aria-hidden className="size-3.5 shrink-0" />}
       <span className="min-w-0">{contextLabel ? strings.contextLoaded(contextLabel) : strings.contextEmpty}</span>
     </p>
   )
@@ -57,8 +66,8 @@ function ChatThread({ state, events, scrollRequests }: { state: ChatState; event
     events.handleSuggestionClick(suggestion)
   }
   return (
-    <div ref={viewportRef} className="min-h-0 flex-1 overflow-y-auto" aria-busy={state.isAnswering}>
-      <div ref={contentRef} className="mx-auto flex max-w-180 flex-col gap-3 p-4">
+    <div ref={viewportRef} className="-mx-4 min-h-0 flex-1 overflow-y-auto px-4" aria-busy={state.isAnswering}>
+      <div ref={contentRef} className={cn(COLUMN, 'flex flex-col gap-3 py-3')}>
         <ChatBubble
           text={state.contextLabel ? strings.welcomeWithContext(state.contextLabel) : strings.welcomeGeneric}
           isFromUser={false}
@@ -130,24 +139,20 @@ interface Props {
   onBack: () => void
 }
 
-/*
- * Why: the AI study chat as the Compose one lays it out: on a wide window the history is a side panel and the header
- * offers a new conversation and the context; on a narrow one the header offers a new conversation and the history,
- * which opens as a sheet, and the context pill sits under it. The thread scrolls between the header and the composer.
- */
-export function ChatContent({ state, events, scrollRequests, onBack }: Props) {
+/** The chat's title, with the reading it knows about on a wide window, then a new conversation and the history. */
+function ChatHeading({ state, events, isWide }: { state: ChatState; events: ChatEvents; isWide: boolean }) {
   const strings = useMessages().chat
-  const isWide = useMediaQuery(WIDE_LAYOUT_QUERY)
-  if (!state) {
-    return (
-      <>
-        <ScreenHeader title={strings.title} backLabel={strings.back} onBack={onBack} />
-        <LoadingState />
-      </>
-    )
-  }
-  const actions = isWide ? (
-    <>
+  return (
+    <div className="flex items-center gap-2.5">
+      <Sparkles aria-hidden className="size-5 shrink-0 text-primary" />
+      <h1 className="text-xl leading-7 font-semibold tracking-tight">{strings.title}</h1>
+      {isWide && state.contextLabel && (
+        <span className="flex min-w-0 items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-[13px] leading-[18px] text-muted-foreground">
+          <Zap aria-hidden className="size-3.5 shrink-0" />
+          <span className="truncate">{strings.contextChip(state.contextLabel)}</span>
+        </span>
+      )}
+      <span className="flex-1" />
       <Button
         variant="outline"
         onClick={() => {
@@ -157,54 +162,70 @@ export function ChatContent({ state, events, scrollRequests, onBack }: Props) {
         <SquarePen aria-hidden />
         {strings.newShort}
       </Button>
-      {state.contextLabel && (
-        <span className="max-w-60 truncate rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-          {strings.contextChip(state.contextLabel)}
-        </span>
+      {!isWide && (
+        <Button
+          variant="outline"
+          size="icon"
+          aria-label={strings.conversations}
+          onClick={() => {
+            events.handleHistoryClick()
+          }}
+        >
+          <History aria-hidden />
+        </Button>
       )}
-    </>
-  ) : (
-    <>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={strings.newConversation}
-        onClick={() => {
-          events.handleNewConversationClick()
-        }}
-      >
-        <SquarePen aria-hidden />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={strings.conversations}
-        onClick={() => {
-          events.handleHistoryClick()
-        }}
-      >
-        <History aria-hidden />
-      </Button>
-    </>
+    </div>
   )
+}
+
+/*
+ * Why: the chat fills what the frame leaves of the window instead of growing the page, so the thread scrolls between
+ * the heading and the composer, which stays in view: the window's height less the breadcrumb's bar, the phone's
+ * bottom navigation and, from the tablet up, the margins and border of the frame's panel.
+ */
+const FILL_FRAME =
+  'h-[calc(100dvh-var(--header-height,3.5rem)-var(--bottom-bar-height,0px))] md:h-[calc(100dvh-var(--header-height,3.5rem)-1.125rem)]'
+
+/*
+ * Why: the AI study chat inside the app's frame, laid out as the Compose one: on a wide window the history is a column
+ * beside the thread and the heading shows the context; on a narrow one the heading offers the history, which opens as
+ * a sheet, and the context pill sits under it. The thread scrolls between the heading and the composer.
+ */
+export function ChatContent({ state, events, scrollRequests, onBack }: Props) {
+  const strings = useMessages().chat
+  const isWide = useMediaQuery(WIDE_LAYOUT_QUERY)
+  // Why: a screen the chat opens (the paywall) names it, and going back one screen sends the chat's own back.
+  useScreenLabel(strings.title, onBack)
   return (
-    <div className="flex h-svh">
-      {isWide && (
-        <aside aria-label={strings.conversations} className="flex w-76 shrink-0 flex-col border-r bg-muted/40">
-          <ChatHistoryPane history={state.history} events={events} />
-        </aside>
-      )}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <ScreenHeader title={strings.title} backLabel={strings.back} onBack={onBack} actions={actions} />
-        {!isWide && (
-          <div className="px-3 pt-2">
-            <ChatContextPill contextLabel={state.contextLabel} />
+    <>
+      <FrameHeader>
+        <ScreenBreadcrumb current={strings.title} />
+      </FrameHeader>
+      <main className={cn(FILL_FRAME, 'flex gap-6 px-4 pt-4 md:px-6 md:pt-6 lg:px-8')}>
+        {state ? (
+          <>
+            {isWide && (
+              <aside aria-label={strings.conversations} className="flex w-76 shrink-0 flex-col pb-4 md:pb-6">
+                <ChatHistoryPane history={state.history} events={events} />
+              </aside>
+            )}
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <ChatHeading state={state} events={events} isWide={isWide} />
+              {!isWide && <ChatContextPill contextLabel={state.contextLabel} />}
+              <ChatThread state={state} events={events} scrollRequests={scrollRequests} />
+              <ChatComposer state={state} events={events} />
+            </div>
+            {!isWide && <ChatHistorySheet history={state.history} events={events} />}
+          </>
+        ) : (
+          <div className={cn(COLUMN, 'flex flex-col gap-3')}>
+            <LoadingState isVisuallyHidden />
+            <SkeletonBlock className="h-7 w-36" />
+            <SkeletonBlock className="h-16 w-4/5 rounded-2xl" />
+            <SkeletonBlock className="h-10 w-2/5 self-end rounded-2xl" />
           </div>
         )}
-        <ChatThread state={state} events={events} scrollRequests={scrollRequests} />
-        <ChatComposer state={state} events={events} />
-      </div>
-      {!isWide && <ChatHistorySheet history={state.history} events={events} />}
-    </div>
+      </main>
+    </>
   )
 }

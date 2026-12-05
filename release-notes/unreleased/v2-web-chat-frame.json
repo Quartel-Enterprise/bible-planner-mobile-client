@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "web"
+      ],
+      "text": {
+        "en": "The Assistant chat now opens inside the app, with your conversations beside it on wide screens and the new look.",
+        "pt": "O chat do Assistente agora abre dentro do app, com suas conversas ao lado em telas largas e o novo visual.",
+        "es": "El chat del Asistente ahora se abre dentro de la app, con tus conversaciones al lado en pantallas anchas y el nuevo diseño."
+      }
+    }
+  ]
+}
