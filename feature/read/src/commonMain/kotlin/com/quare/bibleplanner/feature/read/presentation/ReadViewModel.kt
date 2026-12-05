@@ -39,7 +39,6 @@ import com.quare.bibleplanner.feature.read.domain.usecase.SetReaderFocusAid
 import com.quare.bibleplanner.feature.read.presentation.daycompletion.ReadDayCompletionFactory
 import com.quare.bibleplanner.feature.read.presentation.factory.ObserveReadData
 import com.quare.bibleplanner.feature.read.presentation.mapper.ReadUiStateMapper
-import com.quare.bibleplanner.feature.read.presentation.model.ReadChapterStudyBadgeUiModel
 import com.quare.bibleplanner.feature.read.presentation.model.ReadContentUiState
 import com.quare.bibleplanner.feature.read.presentation.model.ReadUiEvent
 import com.quare.bibleplanner.feature.read.presentation.model.ReadUiState
@@ -72,7 +71,6 @@ class ReadViewModel internal constructor(
     private val chapterUseCases: ReadChapterUseCases,
     private val studyUseCases: ReadStudyUseCases,
     private val chapterStudyOpener: ReadChapterStudyOpener,
-    private val chapterStudyBadgeLoader: ReadChapterStudyBadgeLoader,
     private val requestLoginNudgeIfNeeded: RequestLoginNudgeIfNeeded,
     private val downloaderFacade: BibleVersionDownloaderFacade,
     private val getSelectedVersionIdFlow: GetSelectedVersionIdFlow,
@@ -83,6 +81,7 @@ class ReadViewModel internal constructor(
     private val clearVerseSelection: ClearVerseSelection,
     private val navigator: Navigator,
     val platform: Platform,
+    chapterStudyBadgeLoader: ReadChapterStudyBadgeLoader,
     observeReadData: ObserveReadData,
     observeDayCompletionCandidates: ObserveDayCompletionCandidates,
     observeVerseSelection: ObserveVerseSelection,
@@ -114,8 +113,16 @@ class ReadViewModel internal constructor(
     private val isOpeningChapterStudy = MutableStateFlow(false)
     private val chaptersBeingMarked = mutableSetOf<ChapterLocationModel>()
     private val isChapterStudyBeside = MutableStateFlow(false)
-    private val chapterStudyBadge = MutableStateFlow<ReadChapterStudyBadgeUiModel?>(null)
     private val visibleChapter = MutableStateFlow<ChapterLocationModel?>(null)
+    private val chapterStudyBadges = chapterStudyBadgeLoader.observe(
+        isStudyBeside = isChapterStudyBeside,
+        visibleChapter = visibleChapter,
+        shownChapters = combine(
+            verticalChapters.prepended,
+            verticalChapters.appended,
+            transform = ::getShownChapters,
+        ),
+    )
 
     private val verseFocus = MutableStateFlow(
         route.targetVerseNumbers.takeIf { it.isNotEmpty() }?.let { verseNumbers ->
@@ -194,16 +201,17 @@ class ReadViewModel internal constructor(
         combine(
             isOpeningChapterStudy,
             isChapterStudyBeside,
-            chapterStudyBadge,
+            chapterStudyBadges,
             transform = ::Triple,
         ),
-    ) { state, banner, focus, (isOpeningStudy, isStudyBeside, studyBadge) ->
+    ) { state, banner, focus, (isOpeningStudy, isStudyBeside, studyBadges) ->
         state.copy(
             dayCompletionBanner = banner,
             verseFocus = focus,
             isOpeningChapterStudy = isOpeningStudy,
             isChapterStudyBeside = isStudyBeside,
-            chapterStudyBadge = studyBadge,
+            chapterStudyBadge = studyBadges.visible,
+            chapterStudyBadges = studyBadges.shown,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -222,7 +230,6 @@ class ReadViewModel internal constructor(
         prefetchStudyQuotaForDaysAboutToFinish()
         observeVerticalReading()
         showStudyOfVisibleChapter()
-        observeStudyBadgeOfVisibleChapter()
         /*
          * Why: pushing is driven by the store, not the tap, so any way a selection starts opens
          * the panel; the navigator ignores a route already on the stack. Closing is never reactive.
@@ -386,16 +393,6 @@ class ReadViewModel internal constructor(
                     isCompanion = true,
                 ),
             )
-        }
-    }
-
-    private fun observeStudyBadgeOfVisibleChapter() {
-        val chapterWithStudyEntry = combine(
-            isChapterStudyBeside,
-            visibleChapter,
-        ) { isBeside, chapter -> chapter.takeUnless { isBeside } }.distinctUntilChanged()
-        observe(chapterStudyBadgeLoader.observe(chapterWithStudyEntry)) { badge ->
-            chapterStudyBadge.update { badge }
         }
     }
 

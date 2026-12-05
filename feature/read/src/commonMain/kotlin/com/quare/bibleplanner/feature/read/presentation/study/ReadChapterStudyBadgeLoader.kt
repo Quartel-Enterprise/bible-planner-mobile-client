@@ -4,10 +4,15 @@ import com.quare.bibleplanner.core.chapterstudy.domain.model.ChapterStudyTargetM
 import com.quare.bibleplanner.core.model.book.ChapterLocationModel
 import com.quare.bibleplanner.feature.read.domain.usecase.ReadStudyUseCases
 import com.quare.bibleplanner.feature.read.presentation.model.ReadChapterStudyBadgeUiModel
+import com.quare.bibleplanner.feature.read.presentation.model.ReadChapterStudyBadgesUiModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.flow.withIndex
 
@@ -22,16 +27,73 @@ internal class ReadChapterStudyBadgeLoader(
      * shown before that request, so a slow or offline one never holds back what is already known.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun observe(visibleChapter: Flow<ChapterLocationModel?>): Flow<ReadChapterStudyBadgeUiModel?> =
-        visibleChapter.flatMapLatest { chapter ->
+    fun observe(
+        isStudyBeside: Flow<Boolean>,
+        visibleChapter: Flow<ChapterLocationModel?>,
+        shownChapters: Flow<List<ChapterLocationModel>>,
+    ): Flow<ReadChapterStudyBadgesUiModel> {
+        val chapterWithStudyEntry = combine(
+            isStudyBeside,
+            visibleChapter,
+        ) { isBeside, chapter -> chapter.takeUnless { isBeside } }.distinctUntilChanged()
+        val visibleBadge = chapterWithStudyEntry.flatMapLatest { chapter ->
             if (chapter == null) flowOf(null) else observeBadge(chapter)
         }
+        return combine(
+            visibleBadge,
+            observeShownBadges(
+                isStudyBeside = isStudyBeside,
+                shownChapters = shownChapters,
+            ),
+        ) { visible, shown ->
+            ReadChapterStudyBadgesUiModel(
+                visible = visible,
+                shown = shown,
+            )
+            // Why: the reader's state is built from this, and must not wait for the first badge to be read.
+        }.onStart { emit(ReadChapterStudyBadgesUiModel.NONE) }
+    }
+
+    /*
+     * Why: vertical reading lists several chapters, each with its own study entry, so each keeps the badge it
+     * already has instead of only the chapter in view having one. Nothing is prefetched for them: a chapter gets
+     * its status when it comes into view, and its badge stays from then on.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun observeShownBadges(
+        isStudyBeside: Flow<Boolean>,
+        shownChapters: Flow<List<ChapterLocationModel>>,
+    ): Flow<List<ReadChapterStudyBadgeUiModel>> = combine(
+        isStudyBeside,
+        shownChapters,
+    ) { isBeside, chapters -> if (isBeside) emptyList() else chapters }
+        .distinctUntilChanged()
+        .flatMapLatest { chapters ->
+            if (chapters.isEmpty()) {
+                flowOf(emptyList())
+            } else {
+                combine(chapters.map(::observeKnownBadge)) { badges -> badges.filterNotNull() }
+            }
+        }
+
+    private fun observeKnownBadge(chapter: ChapterLocationModel): Flow<ReadChapterStudyBadgeUiModel?> = studyUseCases
+        .observeChapterStudyBadge(chapter.toStudyTarget())
+        .map { badge ->
+            badge?.let {
+                ReadChapterStudyBadgeUiModel(
+                    chapter = chapter,
+                    badge = it,
+                )
+            }
+        }
+
+    private fun ChapterLocationModel.toStudyTarget(): ChapterStudyTargetModel = ChapterStudyTargetModel(
+        bookId = bookId,
+        chapterNumber = chapterNumber,
+    )
 
     private fun observeBadge(chapter: ChapterLocationModel): Flow<ReadChapterStudyBadgeUiModel?> {
-        val target = ChapterStudyTargetModel(
-            bookId = chapter.bookId,
-            chapterNumber = chapter.chapterNumber,
-        )
+        val target = chapter.toStudyTarget()
         return studyUseCases
             .observeChapterStudyBadge(target)
             .withIndex()

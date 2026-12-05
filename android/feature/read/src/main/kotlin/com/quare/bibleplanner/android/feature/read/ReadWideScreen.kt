@@ -167,7 +167,7 @@ internal fun ReadColumnContent(
                         header = state.header,
                         settings = state.settings,
                         isChapterStudyBeside = state.isChapterStudyBeside,
-                        studyBadge = state.chapterStudyBadge,
+                        studyBadges = state.chapterStudyBadges,
                         isListenShortcutShown = isListenShortcutShown,
                         focusedVerseNumber = null,
                         verseFlash = listBindings.verseFlash,
