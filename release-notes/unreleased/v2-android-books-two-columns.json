@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "On tablets and other wide screens, the Books list now uses two columns, read down the left and then down the right, instead of stretching each row across the screen.",
+        "pt": "Em tablets e outras telas largas, a lista de Livros agora usa duas colunas, lidas de cima a baixo na esquerda e depois na direita, em vez de esticar cada linha pela tela.",
+        "es": "En tabletas y otras pantallas anchas, la lista de Libros ahora usa dos columnas, que se leen de arriba abajo a la izquierda y luego a la derecha, en lugar de estirar cada fila por la pantalla."
+      }
+    }
+  ]
+}
