@@ -23,3 +23,4 @@ Tap on an entry of the menu the overflow button of the reader's top bar opens.
 - `vertical_reading` is followed by [reader_vertical_reading_toggled](reader_vertical_reading_toggled.md) and `reading_ruler` by [reader_focus_aid_changed](reader_focus_aid_changed.md), both with `source=more_options`: this event is the tap, those are the change.
 - `bible_versions` is followed by [bible_version_manage_clicked](bible_version_manage_clicked.md) with `source=more_options`.
 - `annotations` and `bible_versions` are followed by the destination's `screen_view`.
+- The web never sends `reading_ruler`: its reader doesn't draw the ruler, so its menu leaves that entry out.

@@ -1,6 +1,6 @@
 import { vi } from 'vitest'
 
-import type { ReadChapter, ReadEvents, ReadMissingChapter, ReadState, ReadVerse, ReaderSettings } from './model'
+import type { ReadChapter, ReadEvents, ReadMissingChapter, ReadState, ReadVerse, ReaderMoreOptionKey, ReaderSettings } from './model'
 
 export const bookNames: ReadonlyMap<string, string> = new Map([
   ['GEN', 'Genesis'],
@@ -79,7 +79,7 @@ export function fakeEvents() {
     handleAppearanceClick: vi.fn<() => void>(),
     handleBibleVersionClick: vi.fn<() => void>(),
     handleMoreOptionsClick: vi.fn<() => void>(),
-    handleMoreOptionSelect: vi.fn<(option: string) => void>(),
+    handleMoreOptionSelect: vi.fn<(option: ReaderMoreOptionKey) => void>(),
     handleDownloadClick: vi.fn<() => void>(),
     handleChapterStudyClick: vi.fn<(bookId: string, chapterNumber: number, isFromChapterEnd: boolean) => void>(),
     handleNoteClick: vi.fn<(bookId: string, chapterNumber: number, verseNumber: number) => void>(),

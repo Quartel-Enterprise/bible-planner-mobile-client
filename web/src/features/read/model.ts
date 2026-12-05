@@ -59,6 +59,12 @@ export interface ReadStudyBadge {
   readonly freeLeft: number
 }
 
+/*
+ * Why: the keys of the shared ReaderMoreOption the web's menu offers, typed so a misspelled one doesn't compile. The
+ * reading ruler's isn't among them, since the web reader doesn't draw the ruler.
+ */
+export type ReaderMoreOptionKey = 'annotations' | 'bible_versions' | 'vertical_reading'
+
 export interface ReadState {
   /** The route's chapter, which the bottom bar acts on. */
   readonly bookId: string
@@ -96,8 +102,7 @@ export interface ReadEvents {
   handleBibleVersionClick(): void
   /** The More options menu opened. */
   handleMoreOptionsClick(): void
-  /** option is a ReaderMoreOption's key: "annotations", "bible_versions", "vertical_reading" or "reading_ruler". */
-  handleMoreOptionSelect(option: string): void
+  handleMoreOptionSelect(option: ReaderMoreOptionKey): void
   handleDownloadClick(): void
   handleChapterStudyClick(bookId: string, chapterNumber: number, isFromChapterEnd: boolean): void
   handleNoteClick(bookId: string, chapterNumber: number, verseNumber: number): void
