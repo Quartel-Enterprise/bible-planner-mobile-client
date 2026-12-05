@@ -6,7 +6,7 @@ The question about marking every chapter of a finished book as unread was closed
 
 ## When it fires
 
-User cancels the confirmation, or closes it another way (back, tap outside), while it is showing.
+User cancels the confirmation, or closes it another way (back, tap outside, Escape), while it is showing. On the web, a screen opened over the book closes it too and sends this event.
 
 ## Trigger source
 

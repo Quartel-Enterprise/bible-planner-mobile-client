@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { I18nProvider } from '@/i18n/I18nProvider'
+import { ScreenVisibilityContext } from '@/navigation/screenVisibility'
 import { BookDetailsContent } from './BookDetailsContent'
 import type { BookDetailsEvents, BookDetailsState } from './model'
 
@@ -216,6 +217,25 @@ describe('BookDetailsContent', () => {
 
       expect(screen.queryByRole('alertdialog')).toBeNull()
       expect(events.handleUnmarkAllDismiss).not.toHaveBeenCalled()
+    })
+
+    it('reports the question as dismissed instead of showing it over a screen that covers the book', () => {
+      const events = fakeEvents()
+      render(
+        <ScreenVisibilityContext value={false}>
+          <BookDetailsContent
+            state={aState(asking)}
+            bookName="Ruth"
+            groupTitle="History"
+            synopsis=""
+            events={events}
+          />
+        </ScreenVisibilityContext>,
+      )
+
+      expect(screen.queryByRole('alertdialog')).toBeNull()
+      expect(events.handleUnmarkAllDismiss).toHaveBeenCalledOnce()
+      expect(events.handleUnmarkAllConfirm).not.toHaveBeenCalled()
     })
 
     it('names a book of one chapter in the singular', () => {
