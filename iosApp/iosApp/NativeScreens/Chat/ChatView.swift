@@ -1,5 +1,10 @@
 import Shared
 import SwiftUI
+#if os(iOS)
+import UIKit
+#else
+import AppKit
+#endif
 
 /// The AI study chat: the thread with its streamed answers, the composer, and the conversation history in a sheet, or
 /// in a column beside the thread on a screen wide enough for both.
@@ -9,14 +14,16 @@ struct ChatView: View {
     /// can't change while it shows.
     @State private var localization = NativeLocalization.current()
     /// Whether the screen is wide enough for the conversations beside the thread, not its width, so a resize that
-    /// doesn't cross the threshold doesn't redraw the screen.
-    @State private var isWideEnoughForHistoryColumn = false
+    /// doesn't cross the threshold doesn't redraw the screen. It starts from the screen's or the window's width, so
+    /// the first frame already has the layout the first measure confirms.
+    @State private var isWideEnoughForHistoryColumn = ChatLayout.isLikelyWideEnoughForHistoryColumn
     #if os(iOS)
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     #endif
 
-    /// Beside the thread on a screen wide and tall enough for both: an iPad on its side, an open iPhone Duo, a Mac
-    /// window. An iPhone on its side is wide enough but too short for a list, so it keeps the sheet.
+    /// Beside the thread on a screen wide and tall enough for both: a wide iPad (on its side, or a large one upright),
+    /// an open iPhone Duo, a Mac window. An iPhone on its side is wide enough but too short for a list, so it keeps
+    /// the sheet.
     private var showsHistoryColumn: Bool {
         #if os(iOS)
         isWideEnoughForHistoryColumn && verticalSizeClass != .compact
@@ -51,6 +58,14 @@ struct ChatView: View {
         // back when the window narrows again.
         .onChange(of: showsHistoryColumn && model.state?.history.isOpen == true) { _, isSheetLeftOpen in
             if isSheetLeftOpen { model.send(ChatUiEventOnHistoryDismiss.shared) }
+        }
+        // The sheet and the column each host the rename and delete alerts of their own list. A rename or a removal
+        // left open while the layout switches is cancelled, so its alert never has to move from a view that is
+        // going away to one that is arriving, which SwiftUI may drop and leave pending in the ViewModel.
+        .onChange(of: showsHistoryColumn) { _, _ in
+            guard let history = model.state?.history else { return }
+            if history.renamingId != nil { model.send(ChatUiEventOnRenameCancel.shared) }
+            if history.deletingId != nil { model.send(ChatUiEventOnDeleteCancel.shared) }
         }
         .inlineNavigationTitle()
         .toolbar { toolbarContent(strings: strings) }
@@ -223,6 +238,21 @@ enum ChatLayout {
     static let bubbleCornerRadius: CGFloat = 18
     /// From this width the conversations stand beside the thread, as on Android.
     static let historyColumnMinWidth: CGFloat = 840
+    /// A first guess before the screen is measured: the device's screen on iOS, where a pushed page spans it, and
+    /// the app's window less its sidebar on the Mac.
+    static var isLikelyWideEnoughForHistoryColumn: Bool {
+        #if os(iOS)
+        UIScreen.main.bounds.width >= historyColumnMinWidth
+        #else
+        (NSApplication.shared.mainWindow?.frame.width ?? 0) - macSidebarWidth >= historyColumnMinWidth
+        #endif
+    }
+
+    #if os(macOS)
+    /// About the width of the window's sidebar, which the chat doesn't get.
+    private static let macSidebarWidth: CGFloat = 220
+    #endif
+
     static var historyColumnWidth: CGFloat {
         #if os(iOS)
         320

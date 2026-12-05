@@ -60,8 +60,21 @@ struct ChatHistoryColumn: View {
                 .textFieldStyle(.plain)
                 #if os(iOS)
                 .textInputAutocapitalization(.never)
+                #else
+                .onExitCommand { model.editHistoryQuery("") }
                 #endif
                 .autocorrectionDisabled()
+                // The system search field's clear button, which a plain field doesn't have.
+                if !model.historyQuery.isEmpty {
+                    Button {
+                        model.editHistoryQuery("")
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(Color.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(strings.text("clear_search"))
+                }
             }
             .font(.subheadline)
             .padding(.horizontal, 12)

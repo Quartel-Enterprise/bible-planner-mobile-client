@@ -28,6 +28,7 @@
 "cooldown_input" = "Espera %lds para enviar de nuevo";
 "locked_input" = "Suscríbete para seguir preguntando";
 "search_conversations" = "Buscar conversaciones";
+"clear_search" = "Borrar búsqueda";
 "close" = "Cerrar";
 "no_conversations_found" = "No se encontraron conversaciones";
 "no_conversations_title" = "Aún no hay conversaciones";

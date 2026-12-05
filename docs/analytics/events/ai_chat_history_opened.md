@@ -21,3 +21,6 @@ The user taps the history icon in the chat app bar.
 ## Notes
 
 - The list is refreshed from the server on open, so `count` is the value known at tap time (before the refresh lands).
+- A wide layout that keeps the conversations in a fixed pane beside the thread (Android from 840 dp, iPadOS and macOS
+  from 840 points) has no history icon, so it never sends this event and the pane isn't refreshed from the server on
+  open: opens of the history on wide screens are missing from this count.

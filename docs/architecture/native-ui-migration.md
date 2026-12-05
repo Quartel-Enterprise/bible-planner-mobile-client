@@ -368,7 +368,7 @@ name:
   assistant's a card, each with a small corner toward its side; the context pill, the free questions left and the
   suggestion chips are neutral. Once the free questions run out the subscribe button takes the field's place, and is
   the filled one. In the history, the open conversation takes a neutral selected fill and the rename swipe is gray.
-  The history is a sheet, and from 840 points of width on a screen that isn't short (an iPad on its side, an open
+  The history is a sheet, and from 840 points of width on a screen that isn't short (a wide iPad, an open
   iPhone Duo, a Mac window) a column beside the thread (`ChatHistoryColumn`), with a search field of its own and no
   history button in the bar. Both draw the same list, and the column shows the conversations the ViewModel already
   observes, so it sends no event to open.
