@@ -4,6 +4,7 @@ package com.quare.bibleplanner.bridge
 
 import com.quare.bibleplanner.core.model.legal.LegalUrl
 import com.quare.bibleplanner.core.presentation.bridge.ViewModelHolder
+import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallLegalLink
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiAction
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiEvent
 import com.quare.bibleplanner.feature.paywall.presentation.viewmodel.PaywallViewModel
@@ -57,7 +58,8 @@ class JsPaywallError internal constructor(
  * exported types and clears its ViewModelHolder on dispose(). On the web the purchase opens the billing provider's
  * checkout in a new tab (the web graph's billing, shared with the Mac app), so the screen only starts it and shows
  * the error the ViewModel reports. The legal links under the subscribe button come from LegalUrl, so TypeScript never
- * copies them.
+ * copies them: React draws them as real links to those addresses, and a click goes through the ViewModel, which tracks
+ * it and hands the address back to open.
  */
 class PaywallPresenter(
     route: JsPaywallRoute,
@@ -79,9 +81,17 @@ class PaywallPresenter(
         val watch = holder.viewModel.actionWatcher.observe { action ->
             when (action) {
                 is PaywallUiAction.ShowError -> onError(action.toJs())
-
-                // Why: React opens its legal links as plain hrefs, so it never sends the event that emits this.
                 is PaywallUiAction.OpenLink -> Unit
+            }
+        }
+        return JsWatch(watch::cancel)
+    }
+
+    fun observeOpenLink(onOpenLink: (String) -> Unit): JsWatch {
+        val watch = holder.viewModel.actionWatcher.observe { action ->
+            when (action) {
+                is PaywallUiAction.OpenLink -> onOpenLink(action.url)
+                is PaywallUiAction.ShowError -> Unit
             }
         }
         return JsWatch(watch::cancel)
@@ -99,6 +109,16 @@ class PaywallPresenter(
 
     fun handleRestore() {
         send(PaywallUiEvent.OnRestorePurchases)
+    }
+
+    fun handleRetry() {
+        send(PaywallUiEvent.OnRetryClick)
+    }
+
+    // Why: link is the PaywallLegalLink key ("terms_of_service", "privacy_policy"); one that names no link is ignored.
+    fun handleLegalLinkClick(link: String) {
+        val legalLink = PaywallLegalLink.entries.firstOrNull { it.name.lowercase() == link } ?: return
+        send(PaywallUiEvent.OnLegalLinkClick(legalLink))
     }
 
     fun handleBack() {

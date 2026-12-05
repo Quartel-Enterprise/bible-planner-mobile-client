@@ -7,6 +7,7 @@ import { SubscriptionDetailsContent } from './SubscriptionDetailsContent'
 
 function fakeEvents() {
   return {
+    handleManageSubscription: vi.fn<() => void>(),
     handleClose: vi.fn<() => void>(),
     handleNothingToShow: vi.fn<() => void>(),
   } satisfies SubscriptionDetailsEvents
@@ -47,6 +48,30 @@ describe('SubscriptionDetailsContent', () => {
     expect(dialog.textContent).toContain('Expires')
     expect(dialog.textContent).not.toContain('Purchase Date')
     expect(dialog.textContent).not.toContain('Origin')
+  })
+
+  it('opens the store of a Google Play subscription, leaving the dialog open', () => {
+    const events = fakeEvents()
+    render(<SubscriptionDetailsContent state={aState({ store: 'play_store' })} events={events} />)
+
+    fireEvent.click(screen.getByRole('button', { name: /^Manage subscription/ }))
+
+    expect(events.handleManageSubscription).toHaveBeenCalledOnce()
+    expect(events.handleClose).not.toHaveBeenCalled()
+  })
+
+  it('names the App Store for a subscription made there, and offers nothing for the website or an unknown store', () => {
+    const { rerender } = render(
+      <SubscriptionDetailsContent state={aState({ store: 'app_store' })} events={fakeEvents()} />,
+    )
+    expect(screen.getByText('To change or cancel, use the App Store, where the subscription was made.')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Manage subscription/ })).toBeNull()
+
+    for (const store of ['web', null]) {
+      rerender(<SubscriptionDetailsContent state={aState({ store })} events={fakeEvents()} />)
+      expect(screen.queryByRole('button', { name: /Manage subscription/ })).toBeNull()
+      expect(screen.queryByText(/To change or cancel/)).toBeNull()
+    }
   })
 
   it('tells when there is no subscription to show', () => {

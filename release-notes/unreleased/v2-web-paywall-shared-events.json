@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "new",
+      "platforms": [
+        "web"
+      ],
+      "text": {
+        "en": "The subscription status now has \"Manage subscription\", which opens your subscriptions on Google Play, or tells you to use the App Store for a subscription made there.",
+        "pt": "O status da assinatura agora tem \"Gerenciar assinatura\", que abre suas assinaturas no Google Play, ou diz para usar a App Store quando a assinatura foi feita lá.",
+        "es": "El Estado de la Suscripción ahora tiene \"Gestionar suscripción\", que abre tus suscripciones en Google Play, o te dice que uses el App Store cuando la suscripción se hizo allí."
+      }
+    }
+  ]
+}

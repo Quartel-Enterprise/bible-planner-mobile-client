@@ -4,35 +4,16 @@ import { useCallback, useRef, useState } from 'react'
 import { Snackbar, type SnackbarMessage } from '@/components/Snackbar'
 import { useAction, usePresenter, useWatch } from '@/bridge/usePresenter'
 import { useMessages } from '@/i18n/I18nProvider'
+import { openExternalLink } from '@/lib/links'
 import { paywallErrorText } from './format'
 import { PaywallContent } from './PaywallContent'
 
 /*
- * Why: the shared PaywallViewModel loads the plans once, when it is created, and has no event that loads them again.
- * The retry of a failed load therefore draws the paywall anew under another key, which disposes the presenter and its
- * ViewModel and creates new ones, as leaving the screen and coming back does.
+ * The paywall over the shared PaywallViewModel, through its presenter, with a snackbar for a failed purchase or
+ * restore. On the web a purchase opens the billing provider's checkout in a new tab, as in the Compose web app, and
+ * the legal texts open in one too, once the ViewModel has tracked the click and handed their address back.
  */
 export function PaywallScreen({ route }: { route: JsPaywallRoute }) {
-  const [attempt, setAttempt] = useState(0)
-  const retry = useCallback(() => {
-    setAttempt((count) => count + 1)
-  }, [])
-  return <PaywallAttempt key={attempt} route={route} onRetry={retry} isRetried={attempt > 0} />
-}
-
-/*
- * The paywall over the shared PaywallViewModel, through its presenter, with a snackbar for a failed purchase or
- * restore. On the web a purchase opens the billing provider's checkout in a new tab, as in the Compose web app.
- */
-function PaywallAttempt({
-  route,
-  onRetry,
-  isRetried,
-}: {
-  route: JsPaywallRoute
-  onRetry: () => void
-  isRetried: boolean
-}) {
   const { paywall: strings } = useMessages()
   const presenter = usePresenter(() => new PaywallPresenter(route))
   const state = useWatch(presenter, (p, onChange: (state: JsPaywallState) => void) => p.observeState(onChange))
@@ -49,8 +30,9 @@ function PaywallAttempt({
       setMessage({ id: lastMessageId.current, text: paywallErrorText(error, strings) })
     },
   )
+  useAction<PaywallPresenter, string>(presenter, (p, onOpenLink) => p.observeOpenLink(onOpenLink), openExternalLink)
   return (
-    <PaywallContent state={state ?? null} events={presenter} links={presenter} onRetry={onRetry} isRetried={isRetried}>
+    <PaywallContent state={state ?? null} events={presenter} links={presenter}>
       <Snackbar message={message} dismissLabel={strings.ok} onDismiss={dismissMessage} />
     </PaywallContent>
   )
