@@ -6,17 +6,25 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.quare.bibleplanner.android.designsystem.fold.LocalWindowFold
+import com.quare.bibleplanner.android.designsystem.fold.WindowFoldOrientation
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationsContentUiModel
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationsUiEvent
 import com.quare.bibleplanner.feature.verse.annotations.presentation.model.AnnotationsUiState
@@ -26,6 +34,8 @@ import software.quare.loadable.valueOrNull
 private val wideLayoutMinWidth = 840.dp
 private val filterPanelWidth = 220.dp
 private val listMaxWidth = 680.dp
+private val wideHorizontalPadding = 24.dp
+private val wideColumnGap = 32.dp
 
 @Composable
 internal fun AnnotationsContent(
@@ -37,6 +47,7 @@ internal fun AnnotationsContent(
     val isSearchShown = state.isSearchOpen || state.searchQuery.isNotEmpty()
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isWide = maxWidth >= wideLayoutMinWidth
+        val windowWidthPx = constraints.maxWidth
         NavigationBackHandler(
             state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
             isBackEnabled = isSearchShown && !isWide,
@@ -70,6 +81,10 @@ internal fun AnnotationsContent(
                     isWide -> WideAnnotationsContent(
                         content = loaded,
                         state = state,
+                        foldSplit = rememberAnnotationsFoldSplit(
+                            windowWidthPx = windowWidthPx,
+                            startInset = padding.calculateStartPadding(LocalLayoutDirection.current),
+                        ),
                         onEvent = onEvent,
                     )
 
@@ -129,19 +144,20 @@ private fun NarrowAnnotationsContent(
 private fun WideAnnotationsContent(
     content: AnnotationsContentUiModel,
     state: AnnotationsUiState,
+    foldSplit: AnnotationsFoldSplit?,
     onEvent: (AnnotationsUiEvent) -> Unit,
 ) {
     Row(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 24.dp),
-        horizontalArrangement = Arrangement.spacedBy(32.dp),
+            .padding(horizontal = wideHorizontalPadding),
+        horizontalArrangement = Arrangement.spacedBy(foldSplit?.gap ?: wideColumnGap),
     ) {
         AnnotationsFilterPanel(
             content = content,
             onEvent = onEvent,
             modifier = Modifier
-                .width(filterPanelWidth)
+                .width(foldSplit?.filterPanelWidth ?: filterPanelWidth)
                 .padding(top = 8.dp),
         )
         AnnotationsResultsContent(
@@ -183,5 +199,38 @@ private fun AnnotationsResultsContent(
             contentPadding = contentPadding,
             modifier = modifier.fillMaxSize(),
         )
+    }
+}
+
+private class AnnotationsFoldSplit(
+    val filterPanelWidth: Dp,
+    val gap: Dp,
+)
+
+/*
+ * Why: on a foldable open like a book the filters take the half before the hinge and the list the half after it,
+ * so nothing to read or tap lies across it. The fold is in left-to-right window pixels.
+ */
+@Composable
+private fun rememberAnnotationsFoldSplit(
+    windowWidthPx: Int,
+    startInset: Dp,
+): AnnotationsFoldSplit? {
+    val fold = LocalWindowFold.current?.takeIf { it.orientation == WindowFoldOrientation.VERTICAL } ?: return null
+    val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
+    return remember(fold, windowWidthPx, startInset, density, layoutDirection) {
+        val foldStartPx = if (layoutDirection == LayoutDirection.Ltr) {
+            fold.bounds.left
+        } else {
+            windowWidthPx - fold.bounds.right
+        }
+        with(density) {
+            AnnotationsFoldSplit(
+                filterPanelWidth = (foldStartPx.toDp() - startInset - wideHorizontalPadding - wideColumnGap / 2)
+                    .coerceAtLeast(filterPanelWidth),
+                gap = fold.bounds.width.toDp() + wideColumnGap,
+            )
+        }
     }
 }
