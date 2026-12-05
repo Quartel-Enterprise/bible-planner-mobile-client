@@ -1,5 +1,5 @@
 import { ArrowLeft, Check, Heart, X } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useId } from 'react'
 
 import { LoadingState } from '@/components/LoadingState'
 import { SkeletonBlock } from '@/components/SkeletonBlock'
@@ -128,8 +128,9 @@ function ChapterCell({ chapter, events }: { chapter: BookChapter; events: BookDe
 
 /*
  * Why: marking every chapter as read is one click, but the way back loses what was read, chapter by chapter, so only
- * unmarking asks first. The question closes if the book stops being complete meanwhile (a chapter unmarked on another
- * device), since the button would then mark the chapters instead.
+ * unmarking asks first. The ViewModel owns the question (isConfirmingUnmarkAll): it opens it on a finished book,
+ * closes it if the book stops being complete meanwhile (a chapter unmarked on another device) and tracks it, so the
+ * screen only draws it and reports the answer.
  */
 function ChaptersSection({
   state,
@@ -142,15 +143,8 @@ function ChaptersSection({
 }) {
   const { bookDetails: strings } = useMessages()
   const headingId = useId()
-  const [isAsking, setIsAsking] = useState(false)
-  // Why: reset while rendering, so a question the book's change closed doesn't open again once the book is complete.
-  const [wasComplete, setWasComplete] = useState(state.areAllChaptersRead)
-  if (wasComplete !== state.areAllChaptersRead) {
-    setWasComplete(state.areAllChaptersRead)
-    if (!state.areAllChaptersRead) setIsAsking(false)
-  }
-  const isAskingShown = useDismissWhenCovered(isAsking && state.areAllChaptersRead, () => {
-    setIsAsking(false)
+  const isAskingShown = useDismissWhenCovered(state.isConfirmingUnmarkAll, () => {
+    events.handleUnmarkAllDismiss()
   })
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-2">
@@ -162,8 +156,7 @@ function ChaptersSection({
           variant="link"
           className="h-8 px-0"
           onClick={() => {
-            if (state.areAllChaptersRead) setIsAsking(true)
-            else events.handleToggleAllChapters()
+            events.handleToggleAllChapters()
           }}
         >
           {state.areAllChaptersRead ? strings.markAllAsUnread : strings.markAllAsRead}
@@ -174,7 +167,13 @@ function ChaptersSection({
           <ChapterCell key={chapter.number} chapter={chapter} events={events} />
         ))}
       </Card>
-      <AlertDialog open={isAskingShown} onOpenChange={setIsAsking}>
+      <AlertDialog
+        open={isAskingShown}
+        onOpenChange={(isOpen) => {
+          // Why: confirming closes the dialog too, and the ViewModel ignores a dismissal of a question already answered.
+          if (!isOpen) events.handleUnmarkAllDismiss()
+        }}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{strings.unmarkAllTitle}</AlertDialogTitle>
@@ -188,9 +187,7 @@ function ChaptersSection({
               className="bg-destructive text-white hover:bg-destructive/90"
               onClick={() => {
                 // Why: a second click during the exit animation would report a second unmark.
-                if (!isAskingShown) return
-                setIsAsking(false)
-                events.handleUnmarkAllConfirm()
+                if (isAskingShown) events.handleUnmarkAllConfirm()
               }}
             >
               {strings.unmarkAllConfirm}

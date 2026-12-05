@@ -21,4 +21,4 @@ User taps the mark-all-chapters toggle on the book details screen while every ch
 ## Notes
 
 - Followed by [book_read_toggled](book_read_toggled.md) with `is_read=false` when the user confirms, or by [book_unmark_all_confirmation_dismissed](book_unmark_all_confirmation_dismissed.md) when they cancel.
-- Sent only by the platforms that show the question from the shared state (Android today). iOS, macOS and the web still ask by themselves and send only the confirmed [book_read_toggled](book_read_toggled.md).
+- Sent only by the platforms that show the question from the shared state (Android and the web today). iOS and macOS still ask by themselves and send only the confirmed [book_read_toggled](book_read_toggled.md).

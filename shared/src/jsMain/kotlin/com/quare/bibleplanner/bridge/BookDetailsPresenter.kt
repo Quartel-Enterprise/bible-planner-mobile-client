@@ -35,6 +35,7 @@ class JsBookDetailsState internal constructor(
     val areAllChaptersRead: Boolean,
     val isFavorite: Boolean,
     val isSynopsisExpanded: Boolean,
+    val isConfirmingUnmarkAll: Boolean,
 )
 
 class JsBookChapter internal constructor(
@@ -83,17 +84,17 @@ class BookDetailsPresenter(
         send(BookDetailsUiEvent.OnToggleSynopsisExpanded)
     }
 
-    // Why: the web calls this for "Mark all as read" only; it asks before unmarking and then calls the confirm below.
+    // Why: on a finished book this only opens the shared question (isConfirmingUnmarkAll), which the web draws.
     fun handleToggleAllChapters() {
-        send(BookDetailsUiEvent.OnMarkAllReadClick)
+        send(BookDetailsUiEvent.OnToggleAllChapters)
     }
 
-    /*
-     * Why: the web asks before unmarking a finished book and calls this once the answer is yes. Its own event, so a book
-     * a sync unfinished while the question stood is left alone instead of being marked read.
-     */
     fun handleUnmarkAllConfirm() {
         send(BookDetailsUiEvent.OnUnmarkAllConfirm)
+    }
+
+    fun handleUnmarkAllDismiss() {
+        send(BookDetailsUiEvent.OnUnmarkAllDismiss)
     }
 
     fun handleChapterClick(chapterNumber: Int) {

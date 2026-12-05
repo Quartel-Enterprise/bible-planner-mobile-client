@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { I18nProvider } from '@/i18n/I18nProvider'
+import { ScreenVisibilityContext } from '@/navigation/screenVisibility'
 import { BookDetailsContent } from './BookDetailsContent'
 import type { BookDetailsEvents, BookDetailsState } from './model'
 
@@ -12,6 +13,7 @@ function fakeEvents() {
     handleToggleSynopsis: vi.fn<() => void>(),
     handleToggleAllChapters: vi.fn<() => void>(),
     handleUnmarkAllConfirm: vi.fn<() => void>(),
+    handleUnmarkAllDismiss: vi.fn<() => void>(),
     handleChapterClick: vi.fn<(chapterNumber: number) => void>(),
   } satisfies BookDetailsEvents
 }
@@ -33,6 +35,7 @@ function aState(overrides: Partial<BookDetailsState> = {}): BookDetailsState {
     areAllChaptersRead: false,
     isFavorite: false,
     isSynopsisExpanded: false,
+    isConfirmingUnmarkAll: false,
     ...overrides,
   }
 }
@@ -157,70 +160,86 @@ describe('BookDetailsContent', () => {
       progress: 1,
       readPercentage: 100,
     }
+    const asking = { ...allRead, isConfirmingUnmarkAll: true }
 
-    it('asks first, naming the book and its chapters', () => {
+    it('leaves the question to the ViewModel, which opens it on a finished book', () => {
       const events = renderContent(aState(allRead))
 
       fireEvent.click(screen.getByRole('button', { name: 'Mark All as Unread' }))
+
+      expect(events.handleToggleAllChapters).toHaveBeenCalledOnce()
+      expect(events.handleUnmarkAllConfirm).not.toHaveBeenCalled()
+      expect(screen.queryByRole('alertdialog')).toBeNull()
+    })
+
+    it('asks while the ViewModel is asking, naming the book and its chapters', () => {
+      renderContent(aState(asking))
 
       const dialog = screen.getByRole('alertdialog', { name: 'Mark all as unread?' })
       expect(within(dialog).getByText('The 4 chapters of Ruth go back to unread.')).toBeTruthy()
-      expect(events.handleToggleAllChapters).not.toHaveBeenCalled()
-      expect(events.handleUnmarkAllConfirm).not.toHaveBeenCalled()
     })
 
-    it('unmarks them once confirmed, and closes', () => {
-      const events = renderContent(aState(allRead))
-      fireEvent.click(screen.getByRole('button', { name: 'Mark All as Unread' }))
+    it('reports the confirmation', () => {
+      const events = renderContent(aState(asking))
 
       fireEvent.click(screen.getByRole('button', { name: 'Unmark' }))
 
       expect(events.handleUnmarkAllConfirm).toHaveBeenCalledOnce()
       expect(events.handleToggleAllChapters).not.toHaveBeenCalled()
-      expect(screen.queryByRole('alertdialog')).toBeNull()
     })
 
-    it('leaves them read when cancelled', () => {
-      const events = renderContent(aState(allRead))
-      fireEvent.click(screen.getByRole('button', { name: 'Mark All as Unread' }))
+    it('reports a cancelled question as dismissed, without unmarking', () => {
+      const events = renderContent(aState(asking))
 
       fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
 
+      expect(events.handleUnmarkAllDismiss).toHaveBeenCalledOnce()
       expect(events.handleUnmarkAllConfirm).not.toHaveBeenCalled()
-      expect(events.handleToggleAllChapters).not.toHaveBeenCalled()
-      expect(screen.queryByRole('alertdialog')).toBeNull()
     })
 
-    it('stops asking when the book is no longer complete, since the button would mark the chapters instead', () => {
+    it('reports a question closed with Escape as dismissed', () => {
+      const events = renderContent(aState(asking))
+
+      fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' })
+
+      expect(events.handleUnmarkAllDismiss).toHaveBeenCalledOnce()
+      expect(events.handleUnmarkAllConfirm).not.toHaveBeenCalled()
+    })
+
+    it('stops asking once the ViewModel does', () => {
       const events = fakeEvents()
       const content = (state: BookDetailsState) => (
         <BookDetailsContent state={state} bookName="Ruth" groupTitle="History" synopsis="" events={events} />
       )
-      const { rerender } = render(content(aState(allRead)))
-      fireEvent.click(screen.getByRole('button', { name: 'Mark All as Unread' }))
+      const { rerender } = render(content(aState(asking)))
 
       rerender(content(aState()))
 
       expect(screen.queryByRole('alertdialog')).toBeNull()
+      expect(events.handleUnmarkAllDismiss).not.toHaveBeenCalled()
     })
 
-    it('does not ask again by itself once the book is complete again', () => {
+    it('reports the question as dismissed instead of showing it over a screen that covers the book', () => {
       const events = fakeEvents()
-      const content = (state: BookDetailsState) => (
-        <BookDetailsContent state={state} bookName="Ruth" groupTitle="History" synopsis="" events={events} />
+      render(
+        <ScreenVisibilityContext value={false}>
+          <BookDetailsContent
+            state={aState(asking)}
+            bookName="Ruth"
+            groupTitle="History"
+            synopsis=""
+            events={events}
+          />
+        </ScreenVisibilityContext>,
       )
-      const { rerender } = render(content(aState(allRead)))
-      fireEvent.click(screen.getByRole('button', { name: 'Mark All as Unread' }))
-      rerender(content(aState()))
-
-      rerender(content(aState(allRead)))
 
       expect(screen.queryByRole('alertdialog')).toBeNull()
+      expect(events.handleUnmarkAllDismiss).toHaveBeenCalledOnce()
+      expect(events.handleUnmarkAllConfirm).not.toHaveBeenCalled()
     })
+
     it('names a book of one chapter in the singular', () => {
-      renderContent(aState({ ...allRead, chapters: [{ number: 1, isRead: true }], totalChaptersCount: 1 }))
-
-      fireEvent.click(screen.getByRole('button', { name: 'Mark All as Unread' }))
+      renderContent(aState({ ...asking, chapters: [{ number: 1, isRead: true }], totalChaptersCount: 1 }))
 
       expect(screen.getByText('The chapter of Ruth goes back to unread.')).toBeTruthy()
     })
@@ -229,7 +248,7 @@ describe('BookDetailsContent', () => {
       render(
         <I18nProvider locale="pt-BR">
           <BookDetailsContent
-            state={aState(allRead)}
+            state={aState(asking)}
             bookName="Rute"
             groupTitle="Históricos"
             synopsis=""
@@ -238,8 +257,7 @@ describe('BookDetailsContent', () => {
         </I18nProvider>,
       )
 
-      fireEvent.click(screen.getByRole('button', { name: 'Marcar Todos como Não Lidos' }))
-
+      expect(screen.getByRole('button', { name: 'Marcar Todos como Não Lidos', hidden: true })).toBeTruthy()
       const dialog = screen.getByRole('alertdialog', { name: 'Marcar todos como não lidos?' })
       expect(within(dialog).getByText('Os 4 capítulos de Rute voltam a ficar como não lidos.')).toBeTruthy()
       expect(within(dialog).getByRole('button', { name: 'Desmarcar' })).toBeTruthy()

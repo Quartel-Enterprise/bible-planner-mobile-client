@@ -242,8 +242,8 @@ SwiftUI root draws the same screens:
   `NativeBookNames.loadSynopsis` and `loadReadingLabel`. "Mark all as unread" asks first, in a system alert the
   screen shows by itself, and sends `OnUnmarkAllConfirm` only once confirmed, so a cancelled alert reaches neither
   the ViewModel nor analytics; "Mark all as read" still acts at once, through `OnMarkAllReadClick`.
-  `OnToggleAllChapters` is for a screen that draws the shared question (`isConfirmingUnmarkAll`), as Android does:
-  on a finished book it only opens it.
+  `OnToggleAllChapters` is for a screen that draws the shared question (`isConfirmingUnmarkAll`), as Android and the
+  web do: on a finished book it only opens it.
 - The annotations screen (`Annotations`) is a root route too. Its search is the system search field, its type
   filter a segmented control, and its book and period filters SwiftUI `Menu`s, which send only the option picked: the
   menu, row menu and search clear events the Compose dropdowns and field send never come from iOS, and their analytics
@@ -759,6 +759,8 @@ day's notes removal.
 
 The book details screen follows the SwiftUI one: its synopsis comes from the shared Compose resources through
 `BookDetailsPresenter.loadSynopsis`, and its name and group title through `loadBookNames()` and `loadBookTitles()`.
+Unlike it, the web draws the shared "Mark all as unread" question: the button sends `OnToggleAllChapters`, the alert
+shows while `isConfirmingUnmarkAll`, and its answer is `OnUnmarkAllConfirm` or `OnUnmarkAllDismiss`.
 The day reading complete sheet (`src/features/day-reading-complete`), the pending Bible updates prompt, the delete Bible
 version confirmation (`src/features/delete-version`), the donation sheet and its PIX QR code (`src/features/donation`)
 are dialog routes. The day reading complete's reading label is written from the state's passages and the book names,

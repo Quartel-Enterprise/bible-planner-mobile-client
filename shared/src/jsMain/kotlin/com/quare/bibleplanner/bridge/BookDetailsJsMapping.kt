@@ -27,5 +27,6 @@ internal fun BookDetailsUiState.toJs(): JsBookDetailsState? = when (this) {
         areAllChaptersRead = areAllChaptersRead,
         isFavorite = isFavorite,
         isSynopsisExpanded = isSynopsisExpanded,
+        isConfirmingUnmarkAll = isConfirmingUnmarkAll,
     )
 }
