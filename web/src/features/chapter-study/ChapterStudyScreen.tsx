@@ -5,9 +5,11 @@ import {
   type JsChapterStudyState,
 } from 'bibleplanner-shared'
 
-import { LoadingState } from '@/components/LoadingState'
 import { usePresenter, useWatch } from '@/bridge/usePresenter'
 import { useBookNames } from '@/bridge/useBookNames'
+import { StudyPage } from '@/features/study/StudyPage'
+import { ChapterStudySkeleton } from '@/features/study/StudySkeletons'
+import { useMessages } from '@/i18n/I18nProvider'
 import { ChapterStudyContent } from './ChapterStudyContent'
 
 /**
@@ -18,7 +20,14 @@ export function ChapterStudyScreen({ route, onBack }: { route: JsChapterStudyRou
   const presenter = usePresenter(() => new ChapterStudyPresenter(route))
   const state = useWatch(presenter, (p, onChange: (state: JsChapterStudyState) => void) => p.observeState(onChange))
   const bookNames = useBookNames(loadBookNames)
-  // Why: until the presenter's first state there is nothing to draw, nor anything to send events to.
-  if (!presenter || !state) return <LoadingState />
+  const { study: strings } = useMessages()
+  // Why: until the presenter's first state there is no study to draw, nor anything to send events to.
+  if (!presenter || !state) {
+    return (
+      <StudyPage title={strings.chapterTitle} subtitle={null} onBack={onBack}>
+        <ChapterStudySkeleton />
+      </StudyPage>
+    )
+  }
   return <ChapterStudyContent state={state} bookNames={bookNames} events={presenter} onBack={onBack} />
 }

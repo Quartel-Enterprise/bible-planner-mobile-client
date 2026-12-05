@@ -1,9 +1,10 @@
 import { DayStudyPresenter, type JsDayStudyRoute, type JsDayStudyState, type JsStudyMessage } from 'bibleplanner-shared'
 
-import { LoadingState } from '@/components/LoadingState'
 import { Snackbar } from '@/components/Snackbar'
 import { useAction, usePresenter, useWatch } from '@/bridge/usePresenter'
 import { studyMessageText } from '@/features/study/format'
+import { StudyPage } from '@/features/study/StudyPage'
+import { DayStudySkeleton } from '@/features/study/StudySkeletons'
 import { useMessages } from '@/i18n/I18nProvider'
 import { useSnackbarMessage } from '@/lib/useSnackbarMessage'
 import { DayStudyContent } from './DayStudyContent'
@@ -25,8 +26,14 @@ export function DayStudyScreen({ route, onBack }: { route: JsDayStudyRoute; onBa
       if (text !== null) showMessage(text)
     },
   )
-  // Why: until the presenter's first state there is nothing to draw, nor anything to send events to.
-  if (!presenter || !state) return <LoadingState />
+  // Why: until the presenter's first state there is no study to draw, nor anything to send events to.
+  if (!presenter || !state) {
+    return (
+      <StudyPage title={strings.dayTitle} subtitle={null} onBack={onBack}>
+        <DayStudySkeleton />
+      </StudyPage>
+    )
+  }
   return (
     <>
       <DayStudyContent state={state} events={presenter} onBack={onBack} />

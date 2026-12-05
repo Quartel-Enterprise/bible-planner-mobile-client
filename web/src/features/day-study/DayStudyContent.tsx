@@ -46,9 +46,9 @@ function DayStudyBody({ state, events }: { state: DayStudyState; events: DayStud
 }
 
 /**
- * A reading plan day's AI study, inside the app's frame: before it exists, a hero with the free quota or Pro badge and its lock; while the AI
- * writes it, each phase; a failed generation with a retry; then its summary, context and questions tabs. A study
- * generated earlier opens on its own, through the same click the other UIs send for it.
+ * A reading plan day's AI study, inside the app's frame: before it exists, a hero with the free quota or Pro badge and
+ * its lock; while the AI writes it, each phase; a failed generation with a retry; then its summary, context and
+ * questions tabs. A study generated earlier opens on its own, through the same click the other UIs send for it.
  */
 export function DayStudyContent({
   state,

@@ -178,10 +178,11 @@ function ChapterStudyBody({
 }
 
 /**
- * A chapter's AI study, inside the app's frame: before it exists, a hero with the free quota or Pro badge and its lock; while the AI writes
- * it, each phase; a failed generation with a retry; then its summary, context, outline (back to the reader at those
- * verses), people and places, key verse with sharing, cross references (the reader at them), reflection questions and
- * the AI disclaimer. The heading's chat button asks the AI about the chapter once the study is there.
+ * A chapter's AI study, inside the app's frame: before it exists, a hero with the free quota or Pro badge and its
+ * lock; while the AI writes it, each phase; a failed generation with a retry; then its summary, context, outline (back
+ * to the reader at those verses), people and places, key verse with sharing, cross references (the reader at them),
+ * reflection questions and the AI disclaimer. The heading's chat button asks the AI about the chapter once the study
+ * is there.
  */
 export function ChapterStudyContent({
   state,

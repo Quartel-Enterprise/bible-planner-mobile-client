@@ -1338,7 +1338,6 @@ export const messages: Record<Locale, Messages> = {
       close: 'Close',
     },
     study: {
-      back: 'Back',
       chapterTitle: 'AI study',
       chapterHeroTitle: 'Chapter study',
       chapterHints: {
@@ -2473,7 +2472,6 @@ export const messages: Record<Locale, Messages> = {
       close: 'Fechar',
     },
     study: {
-      back: 'Voltar',
       chapterTitle: 'Estudo com IA',
       chapterHeroTitle: 'Estudo do capítulo',
       chapterHints: {
@@ -3607,7 +3605,6 @@ export const messages: Record<Locale, Messages> = {
       close: 'Cerrar',
     },
     study: {
-      back: 'Volver',
       chapterTitle: 'Estudio con IA',
       chapterHeroTitle: 'Estudio del capítulo',
       chapterHints: {
@@ -4119,7 +4116,6 @@ export type StudyHints = Record<'generate' | 'generate_pro' | 'view', string>
  * components' strings (ui/component) and the other screens' back and OK.
  */
 export interface StudyMessages {
-  back: string
   chapterTitle: string
   chapterHeroTitle: string
   chapterHints: StudyHints

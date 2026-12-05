@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { ScreenIdContext, ScreenLabels, ScreenLabelsContext } from '@/navigation/screenPath'
 import { aHero } from '@/features/study/testData'
 import { ChapterStudyContent } from './ChapterStudyContent'
 import type { ChapterStudyState } from './model'
@@ -24,6 +25,29 @@ describe('ChapterStudyContent', () => {
     expect(screen.getByText('John 3')).toBeTruthy()
     expect(screen.getByRole('status').textContent).toBe('Loading')
     expect(screen.queryByRole('button', { name: 'Chat' })).toBeNull()
+  })
+
+  it('goes back once, however many times the app asks', () => {
+    const labels = new ScreenLabels()
+    const onBack = vi.fn<() => void>()
+    render(
+      <ScreenLabelsContext value={labels}>
+        <ScreenIdContext value="study">
+          <ChapterStudyContent
+            state={aChapterStudyState()}
+            bookNames={bookNames}
+            events={fakeChapterStudyEvents()}
+            onBack={onBack}
+          />
+        </ScreenIdContext>
+      </ScreenLabelsContext>,
+    )
+
+    labels.back('study')?.()
+    labels.back('study')?.()
+
+    expect(labels.snapshot().get('study')).toBe('AI study')
+    expect(onBack).toHaveBeenCalledOnce()
   })
 
   it('generates from the hero', () => {
