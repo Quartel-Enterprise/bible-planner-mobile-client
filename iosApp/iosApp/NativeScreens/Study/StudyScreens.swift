@@ -16,10 +16,15 @@ enum StudyScreens {
             deliver: { viewModel, event in viewModel.onEvent(event: event) }
         )
         model.followState { viewModel, onEach in viewModel.stateWatcher.observe(onEach: onEach) }
+        // Beside a wide reader the study shares its pane with the listening player.
+        let layout = WideLayoutState(isWide: isWide)
         return SwiftUIStudyScreen(
-            rootView: ChapterStudyView(model: model),
+            rootView: ReaderSidePanelView(layout: layout) { ChapterStudyView(model: model) },
             isWide: isWide,
-            onWideLayoutChange: { isWide in model.send(ChapterStudyUiEventOnWidthClassChanged(isWide: isWide)) },
+            onWideLayoutChange: { isWide in
+                layout.isWide = isWide
+                model.send(ChapterStudyUiEventOnWidthClassChanged(isWide: isWide))
+            },
             onDispose: model.clear
         )
     }

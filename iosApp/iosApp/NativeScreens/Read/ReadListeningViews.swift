@@ -182,7 +182,7 @@ struct ReadBottomStack: View {
         let miniPlayer = model.listening?.player
         VStack(spacing: 0) {
             if let miniPlayer {
-                ListeningMiniPlayer(player: miniPlayer, strings: listeningStrings, onEvent: model.sendListening)
+                ListeningMiniPlayer(player: miniPlayer, strings: listeningStrings, onEvent: sendFromMiniPlayer)
                     // With no bar under it, the card keeps clear of the screen's edge.
                     .padding(.bottom, showsBottomBar ? 0 : 8)
             }
@@ -223,6 +223,16 @@ struct ReadBottomStack: View {
         }
     }
 
+    /// Beside the pane with the selector, a tap on the mini player turns the pane to the player instead of opening
+    /// its sheet.
+    private func sendFromMiniPlayer(_ event: any ReadListeningUiEvent) {
+        if event is ReadListeningUiEventOnMiniPlayerClick, model.isWide, ReaderSidePanel.shared.isShown {
+            ReaderSidePanel.shared.tab = .listen
+        } else {
+            model.sendListening(event)
+        }
+    }
+
     private var listenButton: some View {
         let chapter = ReadChapterKey(bookId: header.bookId, chapterNumber: header.chapterNumber)
         let player = model.listeningPlayer(for: chapter)
@@ -246,7 +256,17 @@ struct ReadToolbarListenButton: View {
             let player = model.listeningPlayer(for: chapter)
             let isPlaying = player.map { ListeningStatusKind($0.status) == .playing } ?? false
             Button {
-                model.listen(to: chapter, source: .header)
+                // Beside the pane with the selector, the player is in the pane: a chapter that plays already only
+                // turns the pane to it, where the reader would open the player's sheet.
+                let panel = ReaderSidePanel.shared
+                if panel.isShown {
+                    panel.tab = .listen
+                    if player == nil {
+                        model.listen(to: chapter, source: .header)
+                    }
+                } else {
+                    model.listen(to: chapter, source: .header)
+                }
             } label: {
                 Label(
                     strings.text(player == nil ? "listen" : "open_player"),

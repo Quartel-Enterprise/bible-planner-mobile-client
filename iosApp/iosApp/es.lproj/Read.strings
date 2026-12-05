@@ -35,3 +35,6 @@
 "previous" = "Anterior";
 "next" = "Siguiente";
 "loading" = "Cargando…";
+"side_panel" = "Panel lateral";
+"side_panel_listen" = "Escuchar";
+"side_panel_listen_empty" = "Escucha el capítulo mientras sigues el texto.";

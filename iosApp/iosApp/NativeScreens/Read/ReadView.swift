@@ -114,6 +114,9 @@ private struct ReadContent: View {
             }
             .onChange(of: visibleChapter, initial: true) { _, chapter in
                 model.reportVisibleChapter(chapter)
+                ReaderSidePanel.shared.onListen = { [weak model] in
+                    model?.listen(to: chapter, source: .header)
+                }
             }
             .task(id: state.settings.font.name) {
                 await loadFaces(fontName: state.settings.font.name)
