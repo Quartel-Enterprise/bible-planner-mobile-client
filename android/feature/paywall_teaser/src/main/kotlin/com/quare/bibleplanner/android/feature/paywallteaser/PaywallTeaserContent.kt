@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -35,7 +36,9 @@ import com.quare.bibleplanner.android.designsystem.sheet.rememberSheetCloseGuard
 import com.quare.bibleplanner.core.model.route.PaywallTeaserReason
 import com.quare.bibleplanner.feature.paywallteaser.presentation.model.PaywallTeaserUiEvent
 
-private val bodyMaxWidth = 300.dp
+private val bodyMaxWidth = 360.dp
+private val primaryButtonHeight = 56.dp
+private val dismissButtonHeight = 48.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,8 +65,8 @@ internal fun PaywallTeaserContent(
                 .blockPointerInput(isBlocked = sheetCloseGuard.isClosing)
                 .fillMaxWidth()
                 .padding(
-                    start = 24.dp,
-                    end = 24.dp,
+                    start = 20.dp,
+                    end = 20.dp,
                     bottom = 16.dp,
                 ).verticalScroll(rememberScrollState()),
         ) {
@@ -71,11 +74,11 @@ internal fun PaywallTeaserContent(
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = stringResource(copy.title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Center,
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
                 modifier = Modifier.widthIn(max = bodyMaxWidth),
                 text = stringResource(copy.body),
@@ -83,9 +86,11 @@ internal fun PaywallTeaserContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
             Button(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = primaryButtonHeight),
                 onClick = { sheetCloseGuard.close { onEvent(PaywallTeaserUiEvent.OnSubscribeClick) } },
             ) {
                 Icon(
@@ -94,9 +99,19 @@ internal fun PaywallTeaserContent(
                     contentDescription = null,
                 )
                 Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
-                Text(text = stringResource(R.string.paywall_teaser_subscribe))
+                Text(
+                    text = stringResource(R.string.paywall_teaser_subscribe),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
             }
-            TextButton(onClick = onDismiss) {
+            Spacer(modifier = Modifier.height(4.dp))
+            TextButton(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = dismissButtonHeight),
+                onClick = onDismiss,
+            ) {
                 Text(text = stringResource(copy.dismiss))
             }
         }

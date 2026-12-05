@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -49,7 +50,9 @@ import com.quare.bibleplanner.feature.studyunlock.presentation.model.StudyUnlock
 import com.quare.bibleplanner.feature.studyunlock.presentation.model.StudyUnlockUiState
 import com.quare.bibleplanner.feature.studyunlock.presentation.model.StudyUnlockVideoState
 
-private val bodyMaxWidth = 300.dp
+private val bodyMaxWidth = 360.dp
+private val actionButtonHeight = 56.dp
+private val dismissButtonHeight = 48.dp
 private val progressSize = 18.dp
 private val progressStrokeWidth = 2.dp
 
@@ -86,8 +89,8 @@ internal fun StudyUnlockContent(
                 .blockPointerInput(isBlocked = sheetCloseGuard.isClosing)
                 .fillMaxWidth()
                 .padding(
-                    start = 24.dp,
-                    end = 24.dp,
+                    start = 20.dp,
+                    end = 20.dp,
                     bottom = 16.dp,
                 ).verticalScroll(rememberScrollState()),
         ) {
@@ -95,11 +98,11 @@ internal fun StudyUnlockContent(
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = stringResource(uiState.surface.toTitle()),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Center,
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
                 modifier = Modifier.widthIn(max = bodyMaxWidth),
                 text = stringResource(uiState.surface.toBody()),
@@ -107,23 +110,27 @@ internal fun StudyUnlockContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
             Button(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = actionButtonHeight),
                 enabled = !isPlaying,
                 onClick = { sheetCloseGuard.close { onEvent(StudyUnlockUiEvent.OnSubscribeClick) } },
             ) {
                 ButtonIcon(imageVector = Icons.Rounded.WorkspacePremium)
-                Text(text = stringResource(R.string.study_unlock_subscribe))
+                ActionButtonText(text = stringResource(R.string.study_unlock_subscribe))
             }
             Spacer(modifier = Modifier.height(8.dp))
             if (uiState.isFreeUnlockShown) {
                 OutlinedButton(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = actionButtonHeight),
                     onClick = { sheetCloseGuard.close { onEvent(StudyUnlockUiEvent.OnUnlockWithoutVideoClick) } },
                 ) {
                     ButtonIcon(imageVector = Icons.Rounded.Headphones)
-                    Text(text = stringResource(R.string.study_unlock_listen_free))
+                    ActionButtonText(text = stringResource(R.string.study_unlock_listen_free))
                 }
             } else {
                 WatchVideoButton(
@@ -131,14 +138,18 @@ internal fun StudyUnlockContent(
                     onClick = { onEvent(StudyUnlockUiEvent.OnWatchVideoClick) },
                 )
             }
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = videoCaption(uiState),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
+            Spacer(modifier = Modifier.height(4.dp))
             TextButton(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = dismissButtonHeight),
                 enabled = !isPlaying,
                 onClick = onDismiss,
             ) {
@@ -154,7 +165,9 @@ private fun WatchVideoButton(
     onClick: () -> Unit,
 ) {
     OutlinedButton(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = actionButtonHeight),
         enabled = videoState == StudyUnlockVideoState.READY,
         onClick = onClick,
     ) {
@@ -167,8 +180,17 @@ private fun WatchVideoButton(
         } else {
             ButtonIcon(imageVector = Icons.Rounded.PlayCircle)
         }
-        Text(text = stringResource(R.string.study_unlock_watch_video))
+        ActionButtonText(text = stringResource(R.string.study_unlock_watch_video))
     }
+}
+
+@Composable
+private fun ActionButtonText(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+    )
 }
 
 @Composable

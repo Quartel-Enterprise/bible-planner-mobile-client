@@ -10,15 +10,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.AttachMoney
-import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -64,14 +67,11 @@ import com.quare.bibleplanner.feature.donation.presentation.DonationUiEvent
 import com.quare.bibleplanner.feature.donation.presentation.DonationUiState
 import com.quare.bibleplanner.feature.donation.presentation.address
 
-private val bitcoinColor = Color(0xFFF7931A)
-private val usdtColor = Color(0xFF44A186)
-private val pixColor = Color(0xFF32BCAD)
-private val gitHubSponsorsColor = Color(0xFFEA4AAA)
-private val bodyMaxWidth = 320.dp
+private val bodyMaxWidth = 360.dp
 private val methodIconTileSize = 40.dp
-private val methodIconSize = 24.dp
-private const val ICON_TILE_ALPHA = 0.15f
+private val methodIconSize = 22.dp
+private val methodCardShape = RoundedCornerShape(20.dp)
+private val dismissButtonHeight = 48.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -98,8 +98,8 @@ internal fun DonationContent(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(
-                    start = 16.dp,
-                    end = 16.dp,
+                    start = 20.dp,
+                    end = 20.dp,
                     bottom = 16.dp,
                 ),
         ) {
@@ -107,11 +107,11 @@ internal fun DonationContent(
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = stringResource(R.string.donation_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Center,
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
                 modifier = Modifier.widthIn(max = bodyMaxWidth),
                 text = stringResource(R.string.donation_description),
@@ -119,8 +119,8 @@ internal fun DonationContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
-            Spacer(modifier = Modifier.height(20.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Spacer(modifier = Modifier.height(16.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 uiState.sections.forEach { section ->
                     DonationSectionCard(
                         section = section,
@@ -129,8 +129,13 @@ internal fun DonationContent(
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(16.dp))
-            TextButton(onClick = onDismiss) {
+            Spacer(modifier = Modifier.height(8.dp))
+            TextButton(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = dismissButtonHeight),
+                onClick = onDismiss,
+            ) {
                 Text(text = stringResource(R.string.donation_maybe_later))
             }
         }
@@ -148,7 +153,6 @@ private fun DonationSectionCard(
             title = stringResource(R.string.donation_bitcoin),
             description = stringResource(R.string.donation_bitcoin_description),
             icon = painterResource(R.drawable.donation_ic_bitcoin),
-            iconColor = bitcoinColor,
             isExpanded = uiState.isBitcoinExpanded,
             onClick = { onEvent(DonationUiEvent.ToggleBitcoin) },
         ) {
@@ -174,7 +178,6 @@ private fun DonationSectionCard(
             title = stringResource(R.string.donation_usdt),
             description = stringResource(R.string.donation_usdt_description),
             icon = rememberVectorPainter(Icons.Rounded.AttachMoney),
-            iconColor = usdtColor,
             isExpanded = uiState.isUsdtExpanded,
             onClick = { onEvent(DonationUiEvent.ToggleUsdt) },
         ) {
@@ -200,7 +203,6 @@ private fun DonationSectionCard(
             title = stringResource(R.string.donation_pix),
             description = stringResource(R.string.donation_pix_description),
             icon = painterResource(R.drawable.donation_ic_pix),
-            iconColor = pixColor,
             isExpanded = uiState.isPixExpanded,
             onClick = { onEvent(DonationUiEvent.TogglePix) },
         ) {
@@ -218,13 +220,13 @@ private fun DonationSectionCard(
         DonationSection.GITHUB -> Card(
             onClick = { onEvent(DonationUiEvent.OpenGitHubSponsors) },
             modifier = Modifier.fillMaxWidth(),
+            shape = methodCardShape,
             colors = methodCardColors(),
         ) {
             MethodHeaderItem(
                 title = stringResource(R.string.donation_gh_sponsors),
                 description = stringResource(R.string.donation_gh_sponsors_description),
                 icon = rememberVectorPainter(Icons.Rounded.Favorite),
-                iconColor = gitHubSponsorsColor,
                 trailingIcon = {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
@@ -241,7 +243,6 @@ private fun ExpandableMethodCard(
     title: String,
     description: String,
     icon: Painter,
-    iconColor: Color,
     isExpanded: Boolean,
     onClick: () -> Unit,
     expandedContent: @Composable () -> Unit,
@@ -250,13 +251,13 @@ private fun ExpandableMethodCard(
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
+        shape = methodCardShape,
         colors = methodCardColors(),
     ) {
         MethodHeaderItem(
             title = title,
             description = description,
             icon = icon,
-            iconColor = iconColor,
             trailingIcon = {
                 Icon(
                     modifier = Modifier.rotate(rotation),
@@ -285,7 +286,6 @@ private fun MethodHeaderItem(
     title: String,
     description: String,
     icon: Painter,
-    iconColor: Color,
     trailingIcon: @Composable () -> Unit,
 ) {
     ListItem(
@@ -296,33 +296,26 @@ private fun MethodHeaderItem(
             )
         },
         supportingContent = { Text(text = description) },
-        leadingContent = {
-            MethodIconTile(
-                icon = icon,
-                color = iconColor,
-            )
-        },
+        leadingContent = { MethodIconTile(icon = icon) },
         trailingContent = trailingIcon,
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     )
 }
 
+// Why: every method gets the same neutral tile: the brand colors (Bitcoin's orange among them) left with the v2 palette.
 @Composable
-private fun MethodIconTile(
-    icon: Painter,
-    color: Color,
-) {
+private fun MethodIconTile(icon: Painter) {
     Surface(
         modifier = Modifier.size(methodIconTileSize),
-        color = color.copy(alpha = ICON_TILE_ALPHA),
-        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        shape = CircleShape,
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 modifier = Modifier.size(methodIconSize),
                 painter = icon,
                 contentDescription = null,
-                tint = color,
+                tint = MaterialTheme.colorScheme.primary,
             )
         }
     }
@@ -346,12 +339,12 @@ private fun CopyAddressItem(
         colors = ListItemDefaults.colors(
             containerColor = copyItemContainerColor(isCopied),
             headlineColor = if (isCopied) {
-                MaterialTheme.colorScheme.onPrimaryContainer
+                MaterialTheme.colorScheme.onSecondaryContainer
             } else {
                 MaterialTheme.colorScheme.onSurface
             },
             leadingIconColor = if (isCopied) {
-                MaterialTheme.colorScheme.onPrimaryContainer
+                MaterialTheme.colorScheme.onSecondaryContainer
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
             },
@@ -361,7 +354,7 @@ private fun CopyAddressItem(
             if (isCopied) {
                 Text(
                     text = stringResource(R.string.donation_address_copied),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
                     fontWeight = FontWeight.SemiBold,
                 )
             } else {
@@ -379,9 +372,9 @@ private fun CopyAddressItem(
         trailingContent = {
             if (isCopied) {
                 Icon(
-                    imageVector = Icons.Rounded.CheckCircle,
+                    imageVector = Icons.Rounded.CheckCircleOutline,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
             } else {
                 Icon(
@@ -420,12 +413,12 @@ private fun PixQrCodeItem(onClick: () -> Unit) {
 @Composable
 private fun copyItemContainerColor(isCopied: Boolean): Color {
     val color by animateColorAsState(
-        if (isCopied) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+        if (isCopied) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
     )
     return color
 }
 
 @Composable
 private fun methodCardColors(): CardColors = CardDefaults.cardColors(
-    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    containerColor = MaterialTheme.colorScheme.surfaceContainer,
 )

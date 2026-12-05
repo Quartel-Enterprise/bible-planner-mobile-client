@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "The Pro sheets (subscribe, unlock with a video, Pro unlocked), the subscription status and the donation sheet have a new look, with larger buttons and no orange or gold.",
+        "pt": "As folhas do Pro (assinar, desbloquear com vídeo, Pro desbloqueado), o status da assinatura e a folha de doação estão de cara nova, com botões maiores e sem laranja ou dourado.",
+        "es": "Las hojas de Pro (suscribirse, desbloquear con un video, Pro desbloqueado), el estado de la suscripción y la hoja de donación tienen nueva apariencia, con botones más grandes y sin naranja ni dorado."
+      }
+    }
+  ]
+}

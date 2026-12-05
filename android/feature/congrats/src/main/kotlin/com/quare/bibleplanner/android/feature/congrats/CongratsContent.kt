@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -29,13 +30,14 @@ import com.quare.bibleplanner.android.designsystem.sheet.blockPointerInput
 import com.quare.bibleplanner.android.designsystem.sheet.rememberSheetCloseGuard
 import com.quare.bibleplanner.feature.congrats.presentation.model.CongratsUiEvent
 
-private val horizontalPadding = 24.dp
-private val topPadding = 16.dp
-private val bottomPadding = 32.dp
-private val iconSize = 80.dp
-private val iconSpacing = 24.dp
-private val titleSpacing = 16.dp
-private val buttonSpacing = 32.dp
+private val horizontalPadding = 20.dp
+private val topPadding = 4.dp
+private val bottomPadding = 28.dp
+private val iconSize = 56.dp
+private val iconSpacing = 12.dp
+private val titleSpacing = 12.dp
+private val buttonSpacing = 16.dp
+private val buttonHeight = 56.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,23 +73,30 @@ internal fun CongratsContent(onEvent: (CongratsUiEvent) -> Unit) {
             Spacer(modifier = Modifier.height(iconSpacing))
             Text(
                 text = stringResource(R.string.congrats_title),
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.height(titleSpacing))
             Text(
                 text = stringResource(R.string.congrats_message),
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(buttonSpacing))
             Button(
                 onClick = { sheetCloseGuard.close { onEvent(CongratsUiEvent.OnStartExploring) } },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = buttonHeight),
             ) {
-                Text(text = stringResource(R.string.congrats_button))
+                Text(
+                    text = stringResource(R.string.congrats_button),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
             }
         }
     }
