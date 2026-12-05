@@ -91,7 +91,10 @@ sealed interface ReadListeningUiEvent : UiEvent {
         )
     }
 
-    // Why: the screen says whether a panel sits beside the reader, so listening turns it instead of opening the sheet.
+    /*
+     * Why: the screen says whether a panel sits beside the reader, so listening turns it instead of opening the sheet.
+     * Every new ViewModel starts without a panel, so a screen sends this when it first appears as well as on each change.
+     */
     data class OnSidePanelAvailabilityChange(
         val isAvailable: Boolean,
     ) : ReadListeningUiEvent {

@@ -9,10 +9,12 @@ internal class FakeReaderSidePanelRepository(
     initialPanel: ReaderSidePanel,
 ) : ReaderSidePanelRepository {
     val panel = MutableStateFlow(initialPanel)
+    var setError: Throwable? = null
 
     override fun observe(): Flow<ReaderSidePanel> = panel
 
     override suspend fun set(panel: ReaderSidePanel) {
+        setError?.let { error -> throw error }
         this.panel.value = panel
     }
 }

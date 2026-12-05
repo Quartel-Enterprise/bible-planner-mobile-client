@@ -233,11 +233,9 @@ class ReadListeningViewModel internal constructor(
         sidePanel.update { panel }
         savingSidePanels++
         viewModelScope.launch {
-            try {
-                sidePanelRepository.set(panel)
-            } finally {
-                savingSidePanels--
-            }
+            // Why: a choice that could not be saved still holds for this reader, it only isn't remembered.
+            suspendRunCatching { sidePanelRepository.set(panel) }
+            savingSidePanels--
         }
     }
 

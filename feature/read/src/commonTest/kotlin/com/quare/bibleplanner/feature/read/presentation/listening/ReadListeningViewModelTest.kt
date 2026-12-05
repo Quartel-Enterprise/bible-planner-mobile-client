@@ -565,6 +565,21 @@ internal class ReadListeningViewModelTest {
     }
 
     @Test
+    fun `GIVEN the choice cannot be saved WHEN selecting listen THEN the panel still turns to listening`() =
+        runTest(testDispatcher) {
+            // Given
+            prepareScenario()
+            sidePanelRepository.setError = IllegalStateException("disk full")
+
+            // When
+            viewModel.onEvent(ReadListeningUiEvent.OnSidePanelSelect(ReaderSidePanel.LISTEN))
+
+            // Then
+            assertEquals(ReaderSidePanel.STUDY, sidePanelRepository.panel.value)
+            assertEquals(ReaderSidePanel.LISTEN, viewModel.uiState.value.sidePanel)
+        }
+
+    @Test
     fun `GIVEN the study panel WHEN selecting listen THEN remembers it and tracks the choice`() =
         runTest(testDispatcher) {
             // Given
