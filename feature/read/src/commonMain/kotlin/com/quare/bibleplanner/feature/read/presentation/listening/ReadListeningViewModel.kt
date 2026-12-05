@@ -87,6 +87,9 @@ class ReadListeningViewModel internal constructor(
      */
     private val sidePanel = MutableStateFlow<ReaderSidePanel?>(null)
 
+    // Why: while a choice made here is being saved, an older value landing would turn the panel back for a moment.
+    private var savingSidePanels = 0
+
     val uiAction: SharedFlow<ReadListeningUiAction>
         field = MutableSharedFlow<ReadListeningUiAction>(extraBufferCapacity = 1)
 
@@ -145,7 +148,9 @@ class ReadListeningViewModel internal constructor(
             todayDay.update { suspendRunCatching { getTodayListeningDay(routeChapter) }.getOrNull() }
         }
         followPlayerChapter()
-        observe(sidePanelRepository.observe()) { panel -> sidePanel.update { panel } }
+        observe(sidePanelRepository.observe()) { panel ->
+            if (savingSidePanels == 0) sidePanel.update { panel }
+        }
         observe(controller.events) { event ->
             when (event) {
                 ChapterListeningEventModel.SleepTimerEnded -> uiAction.emit(ReadListeningUiAction.ShowSleepTimerEnded)
@@ -226,7 +231,14 @@ class ReadListeningViewModel internal constructor(
 
     private fun showSidePanel(panel: ReaderSidePanel) {
         sidePanel.update { panel }
-        viewModelScope.launch { sidePanelRepository.set(panel) }
+        savingSidePanels++
+        viewModelScope.launch {
+            try {
+                sidePanelRepository.set(panel)
+            } finally {
+                savingSidePanels--
+            }
+        }
     }
 
     private fun start(chapter: ChapterLocationModel) {
