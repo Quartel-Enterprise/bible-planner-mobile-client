@@ -73,6 +73,8 @@ internal fun DayContent(
         fold.isTabletop && windowWidth >= tabletopMinWindowWidth
     }
     val isNarrow = !isWide && tabletopFold == null
+    // Why: the tabletop layout draws its own header only once loaded, so its skeleton keeps the bar's back button.
+    val hasTopBar = isNarrow || (tabletopFold != null && state is DayUiState.Loading)
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
@@ -84,7 +86,7 @@ internal fun DayContent(
             }
         },
         topBar = {
-            if (isNarrow) {
+            if (hasTopBar) {
                 DayTopBar(
                     state = state,
                     transitionScopes = transitionScopes,

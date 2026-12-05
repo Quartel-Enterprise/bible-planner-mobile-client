@@ -110,13 +110,12 @@ fun AndroidRootNavDisplay(
     val fold = foldReading.fold
     /*
      * Why: a recreated activity (a theme or font change) draws its first frames before the fold is read. Saved, the
-     * last posture keeps those frames from calling a tabletop window wide and opening a study panel beside a screen.
+     * last posture keeps those frames from calling a tabletop window wide and opening a study panel beside a screen,
+     * or from calling a window under 700dp half opened like a book narrow and closing the study beside a screen.
      */
     var wasTabletop by rememberSaveable { mutableStateOf(false) }
+    var wasBookHalfOpened by rememberSaveable { mutableStateOf(false) }
     val isTabletop = if (foldReading.isKnown) fold?.isTabletop == true else wasTabletop
-    SideEffect {
-        if (foldReading.isKnown) wasTabletop = isTabletop
-    }
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
@@ -139,9 +138,16 @@ fun AndroidRootNavDisplay(
          * getting a study panel beside it. Half opened like a book, the two sides of the hinge are two panes even on
          * a window under the usual width.
          */
-        val isWide = !isTabletop && (maxWidth > studyPanelMinWidth || bookFold?.isHalfOpened == true)
+        val isBookHalfOpened = if (foldReading.isKnown) bookFold?.isHalfOpened == true else wasBookHalfOpened
+        SideEffect {
+            if (foldReading.isKnown) {
+                wasTabletop = isTabletop
+                wasBookHalfOpened = isBookHalfOpened
+            }
+        }
+        val isWide = !isTabletop && (maxWidth > studyPanelMinWidth || isBookHalfOpened)
         // Why: standing like a laptop, a book takes the whole window and splits it at the hinge instead.
-        val isBookPanelEnabled = fold?.isTabletop != true &&
+        val isBookPanelEnabled = !isTabletop &&
             ((maxWidth >= bookPanelMinWidth && maxHeight >= bookPanelMinHeight) || bookFold?.isHalfOpened == true)
         /*
          * Why: on a foldable opened like a book the hinge is the line between the list and the book. The fold's bounds

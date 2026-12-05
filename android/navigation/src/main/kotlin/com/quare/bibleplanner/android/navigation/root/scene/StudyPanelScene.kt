@@ -87,7 +87,7 @@ internal class StudyPanelScene(
         foldSplit.hashCode()
 
     override fun toString(): String = "StudyPanelScene(key=$key, mainEntry=$mainEntry, detailEntry=$detailEntry, " +
-        "previousEntries=$previousEntries)"
+        "previousEntries=$previousEntries, foldSplit=$foldSplit)"
 }
 
 @Composable
