@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.fold.LocalWindowFold
 import com.quare.bibleplanner.android.designsystem.fold.WindowFoldOrientation
@@ -74,7 +75,12 @@ internal fun ProfileContent(
             val foldSplit = LocalWindowFold.current
                 ?.takeIf { fold -> isTwoColumns && fold.orientation == WindowFoldOrientation.VERTICAL }
                 ?.let { fold ->
-                    val foldStart = with(density) { fold.bounds.left.toDp() } - (windowWidth - maxWidth)
+                    // Why: the fold is in left-to-right window pixels, and the rail sits on the start side.
+                    val foldStart = if (layoutDirection == LayoutDirection.Ltr) {
+                        with(density) { fold.bounds.left.toDp() } - (windowWidth - maxWidth)
+                    } else {
+                        maxWidth - with(density) { fold.bounds.right.toDp() }
+                    }
                     ProfileFoldSplit(
                         firstColumnWidth = foldStart - startInset - screenPadding - sectionSpacing / 2,
                         gap = with(density) { fold.bounds.width.toDp() } + sectionSpacing,
