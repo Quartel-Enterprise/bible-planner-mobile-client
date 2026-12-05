@@ -21,13 +21,11 @@ struct ProfileView: View {
         #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)
         .overlay(alignment: .top) {
-            GeometryReader { proxy in
-                Rectangle()
-                    .fill(.bar)
-                    .frame(height: proxy.safeAreaInsets.top)
-                    .ignoresSafeArea(edges: .top)
-            }
-            .allowsHitTesting(false)
+            // Nothing tall of its own: the material is its background stretched over the top safe area, whatever the
+            // device's status bar measures.
+            Color.clear
+                .frame(height: 0)
+                .background(.bar, ignoresSafeAreaEdges: .top)
         }
         #endif
         .alert(model.alert.map(strings.alertText) ?? "", isPresented: $model.isAlertShown) {

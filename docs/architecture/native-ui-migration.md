@@ -382,12 +382,12 @@ name:
   second action (`sheetSecondaryButtonStyle()`) and a borderless dismissal. The donation methods take the tint, not
   each service's brand color. The subscription status ends in "Manage subscription", which opens Apple's
   subscriptions page for one bought on the App Store, or in a line naming the store that can change it.
-- The Profile tab has no bar: the tab bar names it, and a band of the bar's material stands under the status bar for
-  the rows that scroll behind it. Its rows carry an outline symbol in the tint (`ProfileRowSymbol`), never a colored
+- On iOS and iPadOS the Profile tab has no bar: the tab bar names it, and a band of the bar's material stands under
+  the status bar for the rows that scroll behind it. The Mac keeps the title in its window toolbar. Its rows carry an outline symbol in the tint (`ProfileRowSymbol`), never a colored
   tile, and Pro is a row with a crown like the others. Red is for the button that confirms: the Sign out button, the
   "Delete account" row and the symbols of the delete sheets are neutral, while a device's "Sign out" and "Remove
-  current photo" stay red, since they act at once. Signed out, Sign in is the one filled control; after a session
-  error it is tonal. An account without a photo shows its initials on a neutral circle. The login sheet has a title
+  current photo" stay red, since they act at once. Signed out, Sign in is the one filled control; a session
+  error shows no button, since the shared state reports it for a signed-in session too. An account without a photo shows its initials on a neutral circle. The login sheet has a title
   and two capsules, Apple's own button and Google's on a neutral surface with its logo, the only brand colors in the
   app. The photo crop is pure black, and the expanded photo sits on a plain black scrim.
 - Loading is a skeleton of the content's shape (`SkeletonBlock`), not a spinner in an empty screen. It pulses

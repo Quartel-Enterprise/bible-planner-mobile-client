@@ -7,9 +7,9 @@
         "mac"
       ],
       "text": {
-        "en": "The Profile tab and the sign-in sheet have a new look: one color for every row's icon, red only on the button that confirms signing out or deleting, and a way to sign in again right on the card when a session fails.",
-        "pt": "A aba Perfil e a folha de login estão de cara nova: uma só cor nos ícones das linhas, vermelho apenas no botão que confirma sair ou excluir, e um jeito de entrar de novo direto no cartão quando a sessão falha.",
-        "es": "La pestaña Perfil y la hoja de inicio de sesión tienen una nueva apariencia: un solo color en los iconos de las filas, rojo solo en el botón que confirma salir o eliminar, y una forma de volver a entrar desde la tarjeta cuando la sesión falla."
+        "en": "The Profile tab and the sign-in sheet have a new look: one color for every row's icon and red only on the button that confirms signing out or deleting.",
+        "pt": "A aba Perfil e a folha de login estão de cara nova: uma só cor nos ícones das linhas e vermelho apenas no botão que confirma sair ou excluir.",
+        "es": "La pestaña Perfil y la hoja de inicio de sesión tienen una nueva apariencia: un solo color en los iconos de las filas y rojo solo en el botón que confirma salir o eliminar."
       }
     }
   ]

@@ -16,10 +16,9 @@ struct ProfileAccountSection: View {
                 statusRow(symbol: "person", tint: .secondary)
                     .redacted(reason: .placeholder)
             case is AccountStatusModelError:
+                // No Sign in here: the shared state also reports an error while the session is still signed in (its
+                // profile failed to load), where the button would open the login over a live session.
                 statusRow(symbol: "exclamationmark", tint: .red)
-                // A session that failed leaves a way back in; tonal, since nothing here went well enough to fill.
-                signInButton
-                    .buttonStyle(.bordered)
             default:
                 statusRow(symbol: "person", tint: .secondary)
                 // The signed-out profile's one filled control.
@@ -69,7 +68,7 @@ struct ProfileAccountSection: View {
             } label: {
                 Image(systemName: "pencil")
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.secondary)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
