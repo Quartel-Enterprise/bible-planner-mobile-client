@@ -19,6 +19,7 @@
 "period_custom" = "Custom";
 "apply_range" = "Apply";
 "clear_filters" = "Clear";
+"clear_all_filters" = "Clear all filters";
 "open_in_chapter" = "Open in chapter";
 "add_note" = "Add note";
 "edit_note" = "Edit note";

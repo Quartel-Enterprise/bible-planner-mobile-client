@@ -46,7 +46,7 @@ private struct AnnotationsContent: View {
 
     /// Whether the screen is wide enough for the filters beside the list, not its width, so a resize that doesn't
     /// cross the threshold doesn't redraw the screen.
-    @State private var isWideEnoughForFilterColumn = false
+    @State private var isWideEnoughForFilterColumn = WideLayout.isLikely(atLeast: AnnotationsLayout.filterColumnMinWidth)
     #if os(iOS)
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     #endif
@@ -90,9 +90,7 @@ private struct AnnotationsContent: View {
                 AnnotationsSkeleton(label: strings.text("loading"))
             }
         }
-        .onGeometryChange(for: Bool.self) { $0.size.width >= AnnotationsLayout.filterColumnMinWidth } action: {
-            isWideEnoughForFilterColumn = $0
-        }
+        .readsWidth(atLeast: AnnotationsLayout.filterColumnMinWidth, $isWideEnoughForFilterColumn)
         #if os(macOS)
         .readsRegularWidth($isWideWindow)
         #endif

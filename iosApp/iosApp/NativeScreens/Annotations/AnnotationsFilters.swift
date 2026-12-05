@@ -148,7 +148,7 @@ struct AnnotationsFilterColumn: View {
                     }
                 }
                 if content.hasActiveFilters {
-                    Button(strings.text("clear_filters")) {
+                    Button(strings.text("clear_all_filters")) {
                         onEvent(AnnotationsUiEventOnClearFiltersClick.shared)
                     }
                     .buttonStyle(.borderless)
@@ -181,7 +181,7 @@ struct AnnotationsFilterColumn: View {
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let count {
-                    Text(verbatim: "\(count)")
+                    Text(Int(count), format: .number)
                         .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
                         .monospacedDigit()
                 }

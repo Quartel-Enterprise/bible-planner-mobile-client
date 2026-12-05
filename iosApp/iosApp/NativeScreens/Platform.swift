@@ -303,6 +303,32 @@ extension View {
 }
 #endif
 
+/// A layout a screen switches to from a width of its own (a column beside its content, two columns). The screen keeps
+/// whether it is that wide, not the width, so a resize that doesn't cross the threshold doesn't redraw it.
+enum WideLayout {
+    /// A first guess before the screen is measured, so its first frame already has the layout the first measure
+    /// confirms: the device's screen on iOS, where a page spans it, and the app's window less its sidebar on the Mac.
+    static func isLikely(atLeast minWidth: CGFloat) -> Bool {
+        #if os(iOS)
+        UIScreen.main.bounds.width >= minWidth
+        #else
+        (NSApplication.shared.mainWindow?.frame.width ?? 0) - macSidebarWidth >= minWidth
+        #endif
+    }
+
+    #if os(macOS)
+    /// About the width of the window's tab sidebar, which a screen doesn't get.
+    private static let macSidebarWidth: CGFloat = 220
+    #endif
+}
+
+extension View {
+    /// Keeps `isWide` on whether the view is at least `minWidth` points wide.
+    func readsWidth(atLeast minWidth: CGFloat, _ isWide: Binding<Bool>) -> some View {
+        onGeometryChange(for: Bool.self) { $0.size.width >= minWidth } action: { isWide.wrappedValue = $0 }
+    }
+}
+
 extension ImageRenderer {
     /// The rendered image as PNG. AppKit encodes the rendered bitmap directly, without a TIFF of it first.
     @MainActor
