@@ -2,6 +2,7 @@ package com.quare.bibleplanner.bridge
 
 import com.quare.bibleplanner.feature.paywall.domain.model.SubscriptionPlanType
 import com.quare.bibleplanner.feature.paywall.presentation.model.FixedPremiumFeature
+import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallLegalLink
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiAction
 import com.quare.bibleplanner.feature.paywall.presentation.model.PaywallUiState
 import com.quare.bibleplanner.feature.paywall.presentation.model.PremiumFeature
@@ -33,6 +34,9 @@ internal fun PaywallUiAction.ShowError.toJs(): JsPaywallError = JsPaywallError(
 
 internal fun String.toSubscriptionPlanTypeOrNull(): SubscriptionPlanType? =
     SubscriptionPlanType.entries.firstOrNull { type -> type.key == this }
+
+internal fun String.toPaywallLegalLinkOrNull(): PaywallLegalLink? =
+    PaywallLegalLink.entries.firstOrNull { link -> link.name.lowercase() == this }
 
 private fun createEmptyPaywallState(status: String): JsPaywallState = JsPaywallState(
     status = status,

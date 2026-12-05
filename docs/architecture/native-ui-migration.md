@@ -802,10 +802,11 @@ that order in one column on a phone and a tablet, and with the card beside the t
 snackbar for a failed purchase or restore. The subscribe button is its only filled control (the selected plan is a
 primary border on a faint tint, the savings a neutral pill), and skeletons stand for the plans while they load. Under
 the button the paywall says that the selected plan renews at its price until cancelled and links the terms of service and
-the privacy policy (`PaywallPresenter` hands over `LegalUrl`'s addresses). While the checkout the subscribe button
+the privacy policy (`PaywallPresenter` hands over `LegalUrl`'s addresses; a click sends `OnLegalLinkClick`, and the
+page opens from the `OpenLink` action the ViewModel answers with). While the checkout the subscribe button
 opened is awaited, a notice says to finish the payment in the browser's tab; a restore shows none. When the plans don't
-load, the error offers a retry: the shared ViewModel loads them once and has no event for it, so `PaywallScreen` draws
-the paywall anew under another key, with a new presenter and ViewModel. The web graph's billing is the Mac app's
+load, the error offers a retry, which sends `PaywallUiEvent.OnRetryClick` and moves the focus to the card's heading,
+since the skeleton takes the button away. The web graph's billing is the Mac app's
 (RevenueCat's REST API, with the checkout in a new tab), so the paywall names Stripe as where the payment goes. The
 paywall teaser and the purchase's congratulations (`src/features/paywall-teaser`, `src/features/congrats`) are
 `PromptDialog`s, short centered sheets whose buttons are the way out (the teaser's icon on a muted tile,
@@ -813,7 +814,9 @@ paywall teaser and the purchase's congratulations (`src/features/paywall-teaser`
 (`src/features/donation`), with its icon on the same tile and no filled button, whose ways to give are bordered rows
 with each method's icon in its brand's color and whose way out, "Maybe later", stays in view while they scroll, and the
 subscription details (`src/features/subscription-details`) a dialog of bordered cards, the active plan and the purchase's details, whose outlined Close sends
-`SubscriptionDetailsUiEvent.Dismiss`, which its ViewModel tracks before popping the route.
+`SubscriptionDetailsUiEvent.Dismiss`, which its ViewModel tracks before popping the route. A Google Play subscription
+ends in a "Manage subscription" row, which sends `OnManageSubscriptionClick` and opens Play's page from the `OpenLink`
+action; one from the App Store names the store instead, and one bought on the website has no page to open yet.
 
 The account routes the Profile tab opens are dialog routes too. Account details (`src/features/account-details`, over
 `AccountDetailsPresenter`) and edit profile (`src/features/edit-profile`) are `SheetDialog`s that close through their

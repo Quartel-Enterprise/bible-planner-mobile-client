@@ -221,9 +221,23 @@ function ActionSection({
       </p>
       {links && (
         <p className="text-xs leading-4 text-muted-foreground">
-          <LegalLink href={links.termsOfServiceUrl}>{strings.termsOfService}</LegalLink>
+          <LegalLink
+            href={links.termsOfServiceUrl}
+            onOpen={() => {
+              events.handleLegalLinkClick('terms_of_service')
+            }}
+          >
+            {strings.termsOfService}
+          </LegalLink>
           {' · '}
-          <LegalLink href={links.privacyPolicyUrl}>{strings.privacyPolicy}</LegalLink>
+          <LegalLink
+            href={links.privacyPolicyUrl}
+            onOpen={() => {
+              events.handleLegalLinkClick('privacy_policy')
+            }}
+          >
+            {strings.privacyPolicy}
+          </LegalLink>
         </p>
       )}
     </div>
@@ -235,25 +249,23 @@ function PurchaseCard({
   state,
   events,
   links,
-  onRetry,
-  isRetried,
 }: {
   state: PaywallState
   events: PaywallEvents | null
   links: PaywallLinks | null
-  onRetry: () => void
-  isRetried: boolean
 }) {
   const { paywall: strings, error } = useMessages()
   const headingId = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
   /*
-   * Why: a retry draws the paywall anew, which takes the retry button and the focus it had away, so the card's heading
-   * takes it: the keyboard and a screen reader go on from the plans instead of from the top of the page.
+   * Why: the plans load again in place of the error, which takes the retry button and the focus it had away, so the
+   * card's heading takes it first: the keyboard and a screen reader go on from the plans instead of from the top of
+   * the page.
    */
-  useEffect(() => {
-    if (isRetried) headingRef.current?.focus()
-  }, [isRetried])
+  const retry = () => {
+    headingRef.current?.focus()
+    events?.handleRetry()
+  }
   return (
     <section
       aria-labelledby={headingId}
@@ -273,7 +285,7 @@ function PurchaseCard({
             <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" />
             {strings.loadError}
           </p>
-          <Button variant="outline" onClick={onRetry}>
+          <Button variant="outline" onClick={retry}>
             <RefreshCw aria-hidden />
             {error.retry}
           </Button>
@@ -294,8 +306,6 @@ export function PaywallContent({
   state,
   events,
   links = null,
-  onRetry,
-  isRetried = false,
   children,
 }: {
   /** null until the presenter's first state, when the page shows the shapes of the plans. */
@@ -304,10 +314,6 @@ export function PaywallContent({
   events: PaywallEvents | null
   /** Where the legal texts are; null leaves their links out. */
   links?: PaywallLinks | null
-  /** Loads the plans again after they failed to load. */
-  onRetry: () => void
-  /** True for a paywall drawn anew by a retry, which takes the focus the retry button had. */
-  isRetried?: boolean
   children?: ReactNode
 }) {
   const { paywall: strings } = useMessages()
@@ -349,7 +355,7 @@ export function PaywallContent({
               <p className="text-sm text-muted-foreground">{strings.subtitle}</p>
             </div>
           </div>
-          <PurchaseCard state={current} events={events} links={links} onRetry={onRetry} isRetried={isRetried} />
+          <PurchaseCard state={current} events={events} links={links} />
           {current.status === 'success' && <FeaturesSection state={current} />}
           {current.status === 'loading' && <FeaturesSkeleton />}
         </div>
