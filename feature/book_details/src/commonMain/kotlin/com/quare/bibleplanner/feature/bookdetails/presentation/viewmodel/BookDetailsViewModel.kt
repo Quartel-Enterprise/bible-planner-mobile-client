@@ -151,8 +151,8 @@ class BookDetailsViewModel internal constructor(
              * Why: the screens that ask the question by themselves say which way they mean, so a tap on a state
              * that is behind (a sync just finished the book) never opens a question they cannot show.
              */
-            BookDetailsUiEvent.OnMarkAllReadClick -> {
-                if (successState?.areAllChaptersRead == false) setAllChaptersRead(true)
+            BookDetailsUiEvent.OnMarkAllReadClick -> if (successState?.areAllChaptersRead == false) {
+                setAllChaptersRead(true)
             }
 
             BookDetailsUiEvent.OnUnmarkAllConfirm -> {
