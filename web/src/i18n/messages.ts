@@ -152,8 +152,10 @@ export interface UnsupportedRouteMessages {
 
 /** The reader (a Bible chapter), from feature/read's strings.xml. */
 export interface ReadMessages {
-  back: string
   chapterTitle: (book: string, chapter: number) => string
+  /** The web's: the accessible names of the row of buttons that act on the chapter, and of the chapters around it. */
+  actions: string
+  chapters: string
   readerAppearance: string
   chapterStudy: string
   changeBibleVersion: string
@@ -446,6 +448,8 @@ export interface Messages {
   mainNavigation: string
   /** The web's: the accessible name of the breadcrumb of a screen inside the app's frame. */
   breadcrumb: string
+  /** The back button of a framed screen opened from one the breadcrumb can't name. */
+  back: string
   tabs: {
     plans: string
     books: string
@@ -525,6 +529,7 @@ export const messages: Record<Locale, Messages> = {
     loading: 'Loading',
     mainNavigation: 'Main navigation',
     breadcrumb: 'You are here',
+    back: 'Back',
     tabs: { plans: 'Plans', books: 'Books', profile: 'Profile' },
     error: { message: 'Something went wrong. Please try again.', retry: 'Try again' },
     readingPlan: {
@@ -695,8 +700,9 @@ export const messages: Record<Locale, Messages> = {
       back: 'Back',
     },
     read: {
-      back: 'Back',
       chapterTitle: (book, chapter) => `${book} ${String(chapter)}`,
+      actions: 'Reading actions',
+      chapters: 'Chapters',
       readerAppearance: 'Reading appearance',
       chapterStudy: 'Study',
       changeBibleVersion: 'Change Bible Version',
@@ -1639,6 +1645,7 @@ export const messages: Record<Locale, Messages> = {
     loading: 'Carregando',
     mainNavigation: 'Navegação principal',
     breadcrumb: 'Você está em',
+    back: 'Voltar',
     tabs: { plans: 'Planos', books: 'Livros', profile: 'Perfil' },
     error: { message: 'Algo deu errado. Por favor, tente novamente.', retry: 'Tentar novamente' },
     readingPlan: {
@@ -1809,8 +1816,9 @@ export const messages: Record<Locale, Messages> = {
       back: 'Voltar',
     },
     read: {
-      back: 'Voltar',
       chapterTitle: (book, chapter) => `${book} ${String(chapter)}`,
+      actions: 'Ações da leitura',
+      chapters: 'Capítulos',
       readerAppearance: 'Aparência da leitura',
       chapterStudy: 'Estudo',
       changeBibleVersion: 'Mudar Versão da Bíblia',
@@ -2763,6 +2771,7 @@ export const messages: Record<Locale, Messages> = {
     loading: 'Cargando',
     mainNavigation: 'Navegación principal',
     breadcrumb: 'Estás en',
+    back: 'Volver',
     tabs: { plans: 'Planes', books: 'Libros', profile: 'Perfil' },
     error: { message: 'Algo salió mal. Por favor, inténtalo de nuevo.', retry: 'Intentar de nuevo' },
     readingPlan: {
@@ -2933,8 +2942,9 @@ export const messages: Record<Locale, Messages> = {
       back: 'Volver',
     },
     read: {
-      back: 'Volver',
       chapterTitle: (book, chapter) => `${book} ${String(chapter)}`,
+      actions: 'Acciones de lectura',
+      chapters: 'Capítulos',
       readerAppearance: 'Apariencia de la lectura',
       chapterStudy: 'Estudio',
       changeBibleVersion: 'Cambiar Versión de la Biblia',

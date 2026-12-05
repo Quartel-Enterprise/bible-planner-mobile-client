@@ -5,6 +5,7 @@ import { Snackbar } from '@/components/Snackbar'
 import { useBookNames } from '@/bridge/useBookNames'
 import { useAction, usePresenter, useWatch } from '@/bridge/usePresenter'
 import { useMessages } from '@/i18n/I18nProvider'
+import { useScreenLabel } from '@/navigation/screenPath'
 import { useSnackbarMessage } from '@/lib/useSnackbarMessage'
 import { AnnotationsContent } from './AnnotationsContent'
 
@@ -15,6 +16,8 @@ export function AnnotationsScreen() {
   const state = useWatch(presenter, (p, onChange: (state: JsAnnotationsState) => void) => p.observeState(onChange))
   const bookNames = useBookNames(loadBookNames)
   const [message, showMessage, dismissMessage] = useSnackbarMessage()
+  // Why: the reader opened from an annotation names the list as where it came from.
+  useScreenLabel(strings.title)
   useAction(
     presenter,
     (p, onRemoved) => p.observeAnnotationRemoved(onRemoved),

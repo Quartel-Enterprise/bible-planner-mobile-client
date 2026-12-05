@@ -504,16 +504,17 @@ navigation (the snackbar stands on it through `--bottom-bar-height` and centers 
 which `useElementSizeVariable` sets), with the screen that shows beside them, from the tablet up in a panel on the
 sidebar surface. `AppFrame` draws it once, around `NavigationHost`, and keeps the tabs (`MainPresenter`) and the
 selected one (`MainTabsContext`, which the main screen reads), so the frame stays in place while a screen of the reading
-flow opens inside it: the main screen and a day are framed, with the tab they came from still marked (picking it, or
-another tab, pops the back stack to the main screen first; a screen the browser's Forward brings back takes its tab with
-it, `tabOwning`). The other screens still fill the page: the navigations hide and the elements around the screens stay,
-so no screen is mounted again. A framed screen says where it is with a breadcrumb instead of a back button
-(`ScreenBreadcrumb` in a `FrameHeader`): each screen names itself by its entry's id (`useScreenLabel`), and the one on
-top lists the named entries under it on the back stack (`useScreenParents`), each a way back to it; a phone keeps the
-last two names. A screen leaves its own back event with its name, and going back one screen, from the breadcrumb or from
-a tab, sends it (`goBackTo`), so the ViewModel hears it as it did from the back button. The navigation names the tab on
-the desktop and on the phone, so only the tablet, whose rail draws the icons alone, shows the tab's title over it; the
-others keep the heading for screen readers.
+flow opens inside it: the main screen, a day and the reader are framed (the reader without the phone's tabs, since it
+has a bar of its own there), with the tab they came from still marked (picking it, or another tab, pops the back stack
+to the main screen first; a screen the browser's Forward brings back takes its tab with it, `tabOwning`). The other
+screens still fill the page: the navigations hide and the elements around the screens stay, so no screen is mounted
+again. A framed screen says where it is with a breadcrumb instead of a back button (`ScreenBreadcrumb` in a
+`FrameHeader`): each screen names itself by its entry's id (`useScreenLabel`), and the one on top lists the named
+entries under it on the back stack (`useScreenParents`), each a way back to it; a phone keeps the last two names. A
+screen leaves its own back event with its name, and going back one screen, from the breadcrumb or from a tab, sends it
+(`goBackTo`), so the ViewModel hears it as it did from the back button. The navigation names the tab on the desktop and
+on the phone, so only the tablet, whose rail draws the icons alone, shows the tab's title over it; the others keep the
+heading for screen readers.
 The Plans tab
 (`src/features/reading-plan`, over `ReadingPlanPresenter`) and the Books tab (`src/features/books`, over
 `BooksPresenter`) and the Profile tab (`src/features/profile`, over `ProfilePresenter`) switch with plain state, which
@@ -535,11 +536,17 @@ theme, app language and contact support sheets (`src/features/preferences`, `src
 through the back stack, as do login, the paywall, the subscription details and the account routes (below), and the
 routes the web doesn't draw yet show the placeholder. The rows the shared state shows or hides per platform (checking
 for updates, the privacy options, dynamic colors in the theme sheet) follow it on JS, and links the ViewModels hand over open in a new tab (`openExternalLink`),
-a `mailto:` one in the email app. A passage opens the reader (`src/features/read`, over `ReadPresenter`): the chapter's
-text at the appearance settings' size and font (loaded from the shared Compose resources' font folder), its highlights
-and note icons, the read button and the chapters around in a bottom bar, the AI study card, and vertical reading,
-which asks for the chapters before and after as the page reaches its ends and keeps the text in place when one is
-added above. A click, Enter or Space on a verse selects it (a click that ends selecting text doesn't), with the dotted
+a `mailto:` one in the email app. A passage opens the reader (`src/features/read`, over `ReadPresenter`), drawn as the
+v2 design inside the frame: the chapter's text in a column of at most 640 pixels, one verse per line, at the appearance
+settings' size and font (loaded from the shared Compose resources' font folder), with its highlights and note icons.
+What acts on the chapter is drawn twice, each hidden where the other shows: a row over the text from the tablet up,
+which stays under the breadcrumb as the text scrolls, and a bar at the phone's bottom. Both hold the read button, the
+reader's only filled one, the study, the Bible version and the appearance. The text ends with the AI study card, on a
+tinted surface, and the chapters before and after, each named. Vertical reading
+asks for the chapters before and after as the page reaches its ends and keeps the text in place when one is
+added above; each chapter then ends with its own read button, so the row and the bar leave theirs out, and the
+chapters around aren't linked.
+A click, Enter or Space on a verse selects it (a click that ends selecting text doesn't), with the dotted
 underline the apps draw. `ReadPresenter` keeps each chapter's mapped object while the chapter is unchanged (by its
 `ChapterRef`), a changed chapter's unchanged verses and the settings likewise, so the memoized `ChapterSection` and
 verse rows skip a state change that leaves them alone. The reader leaves out listening, whose audio player has no web implementation

@@ -1,4 +1,4 @@
-import { ChevronRight, CircleCheck, NotebookPen, Sparkles } from 'lucide-react'
+import { Check, ChevronRight, CircleCheck, NotebookPen, Sparkles } from 'lucide-react'
 import { memo, useRef, type CSSProperties } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -9,19 +9,30 @@ import { chapterKey, chapterTitle, highlightBackground, verseElementId } from '.
 import { displayFont, readerFontFamily } from './readerFonts'
 import type { BookNames, ReadChapter, ReadEvents, ReadVerse, ReaderSettings } from './model'
 
-/** The chapter's read button: "Mark as Read" until it is read, then a pressed "Read" that marks it unread. */
-export function ReadStatusButton({ isRead, onClick }: { isRead: boolean; onClick: () => void }) {
+/**
+ * The chapter's read button, the reader's only filled one: "Mark as Read" until it is read, then a pressed "Read" that
+ * marks it unread.
+ */
+export function ReadStatusButton({
+  isRead,
+  className,
+  onClick,
+}: {
+  isRead: boolean
+  className?: string
+  onClick: () => void
+}) {
   const { read: strings } = useMessages()
   return (
     <Button
       variant={isRead ? 'secondary' : 'default'}
       aria-pressed={isRead}
       title={isRead ? strings.markAsUnreadHint : undefined}
-      className="rounded-full px-5"
+      className={className}
       onClick={onClick}
     >
-      {isRead && <CircleCheck aria-hidden />}
-      {isRead ? strings.statusRead : strings.markAsRead}
+      {isRead ? <CircleCheck aria-hidden /> : <Check aria-hidden />}
+      <span className="truncate">{isRead ? strings.statusRead : strings.markAsRead}</span>
     </Button>
   )
 }
@@ -80,7 +91,11 @@ const VerseRow = memo(function VerseRow({ bookId, chapterNumber, verse, settings
   // Why: whether the last single click toggled the verse, which the double-click's second click then undoes.
   const hasClickToggled = useRef(false)
   return (
-    <div id={verseElementId({ bookId, chapterNumber }, verse.number)} className="scroll-mt-20">
+    <div
+      id={verseElementId({ bookId, chapterNumber }, verse.number)}
+      // Why: a verse a link scrolls to stops under what sticks to the top: the breadcrumb and, wider, the actions too.
+      className="scroll-mt-[calc(var(--header-height,3.5rem)+1.5rem)] md:scroll-mt-[calc(var(--header-height,3.5rem)+5rem)]"
+    >
       {verse.heading && (
         <h3 className="pt-5 pb-0.5 text-[0.94em] font-semibold text-muted-foreground italic">{verse.heading}</h3>
       )}
@@ -105,7 +120,7 @@ const VerseRow = memo(function VerseRow({ bookId, chapterNumber, verse, settings
             select()
           }}
         >
-          <sup className="text-[0.68em] font-semibold text-muted-foreground tabular-nums">{verse.number}</sup>{' '}
+          <sup className="font-sans text-[0.62em] font-semibold text-primary tabular-nums">{verse.number}</sup>{' '}
           <span
             style={background ? { backgroundColor: background } : undefined}
             className={cn(
@@ -135,23 +150,27 @@ const VerseRow = memo(function VerseRow({ bookId, chapterNumber, verse, settings
   )
 })
 
+/*
+ * Why: the study is what the end of a chapter leads to, so its card stands out from the text on a tinted surface, with
+ * room before it; it stays a card to click, with no filled button of its own next to the read button's.
+ */
 function StudyCard({ label, onClick }: { label: string | null; onClick: () => void }) {
   const { read: strings } = useMessages()
   return (
     <button
       type="button"
       onClick={onClick}
-      className="mt-8 flex w-full items-center gap-3 rounded-2xl border border-primary/30 bg-card p-4 text-left text-card-foreground transition-colors outline-none hover:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="mt-10 flex w-full items-center gap-3.5 rounded-xl border bg-primary/[0.06] p-4 text-left font-sans transition-colors outline-none hover:bg-primary/10 focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-primary/[0.08] dark:hover:bg-primary/[0.12]"
     >
       <span
         aria-hidden
-        className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary"
+        className="flex size-11 shrink-0 items-center justify-center rounded-full bg-background text-primary"
       >
         <Sparkles className="size-5" />
       </span>
-      <span className="flex min-w-0 flex-1 flex-col font-sans">
-        <span className="text-sm font-semibold">{strings.studyCardTitle}</span>
-        <span className="text-sm text-muted-foreground">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-base leading-[22px] font-semibold">{strings.studyCardTitle}</span>
+        <span className="text-[13px] leading-[18px] text-foreground/85">
           {label ? strings.studyCardSubtitleWithChapter(label) : strings.studyCardSubtitle}
         </span>
       </span>
@@ -171,7 +190,7 @@ interface Props {
 
 /**
  * One chapter of the text: its header, its verses and how it ends, with the AI study and, in vertical reading, where
- * there is no bottom bar, its own read button. Memoized: ReadPresenter keeps an unchanged chapter's object and the
+ * the reader's actions leave the read button out, its own. Memoized: ReadPresenter keeps an unchanged chapter's object and the
  * settings', so in vertical reading a state change that leaves a chapter alone doesn't render it again.
  */
 export const ChapterSection = memo(function ChapterSection({

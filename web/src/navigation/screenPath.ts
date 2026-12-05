@@ -140,6 +140,28 @@ export function useScreenParents(): readonly ScreenParent[] {
 }
 
 /**
+ * A way back to the entry right under this screen when that entry has no name for a breadcrumb (a screen outside the
+ * frame, such as a study, or a dialog), so a framed screen opened from it still has a way back of its own. Null when
+ * the breadcrumb already leads there, and outside the app.
+ */
+export function useUnnamedParentBack(): (() => void) | null {
+  const path = use(ScreenPathContext)
+  const id = use(ScreenIdContext)
+  const labels = useSyncExternalStore(
+    path?.labels.subscribe ?? subscribeToNothing,
+    path?.labels.snapshot ?? snapshotOfNothing,
+  )
+  return useMemo(() => {
+    if (!path || id === null) return null
+    const parentId = path.ids[path.ids.indexOf(id) - 1]
+    if (parentId === undefined || labels.has(parentId)) return null
+    return () => {
+      path.popTo(parentId)
+    }
+  }, [path, id, labels])
+}
+
+/**
  * Goes back until the entry at index of the back stack, whose entries' ids are given bottom first, is on top. One
  * screen back is the top screen's own back event when it left one, so its ViewModel hears it; anything else pops the
  * stack, stopping when a pop leaves it as it was (nothing left to pop).
