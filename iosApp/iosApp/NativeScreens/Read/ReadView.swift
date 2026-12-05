@@ -23,7 +23,8 @@ struct ReadView: View {
                     state: state,
                     rows: rows,
                     strings: strings,
-                    listeningStrings: ListeningText(localization: localization, bookNames: bookNames)
+                    listeningStrings: ListeningText(localization: localization, bookNames: bookNames),
+                    studyStrings: StudyText(localization: localization, bookNames: bookNames)
                 )
             } else {
                 ReadSkeleton(label: strings.text("loading"), maxWidth: readingColumnMaxWidth)
@@ -50,6 +51,7 @@ private struct ReadContent: View {
     let rows: [ReadRow]
     let strings: ReadText
     let listeningStrings: ListeningText
+    let studyStrings: StudyText
 
     /// The appearance settings' text size scaled by Dynamic Type, as a percentage.
     @ScaledMetric(relativeTo: .body) private var typeScale: CGFloat = 100
@@ -212,6 +214,7 @@ private struct ReadContent: View {
                 chapterLabel: state.settings.isVerticalReadingEnabled
                     ? strings.chapterTitle(bookId: chapter.chapter.bookId, chapterNumber: chapter.chapter.chapterNumber)
                     : nil,
+                badge: studyBadge(for: chapter),
                 strings: strings,
                 onTap: {
                     model.send(
@@ -238,6 +241,15 @@ private struct ReadContent: View {
                 }
             }
         }
+    }
+
+    /// The badge of the study card of `chapter`: the reader knows it for the chapter at the top of the text only.
+    private func studyBadge(for chapter: ReadChapterUiModel) -> StudyBadgeText? {
+        guard let model = state.chapterStudyBadge,
+              ReadChapterKey(bookId: model.chapter.bookId, chapterNumber: model.chapter.chapterNumber)
+              == ReadChapterKey(chapter)
+        else { return nil }
+        return studyStrings.chapterBadge(model.badge)
     }
 
     /// Opens on the route's chapter, then brings a verse to focus (a note or study link's target) to the top and

@@ -74,10 +74,10 @@ struct StudyText: Equatable, LocalizedStringTable {
     /// The badge beside the hero's title: "PRO" for a Pro reader or a used-up quota, or the free studies left.
     func chapterHeroBadge(_ hero: ChapterStudyHeroUiModel) -> StudyBadgeText? {
         if hero.isPro || hero.isLocked {
-            return StudyBadgeText(text: text("pro_badge"), isAccent: true)
+            return proBadge
         }
         guard let quota = hero.quota, !quota.isUnlocked, quota.remainingFree > 0 else { return nil }
-        return StudyBadgeText(text: format("quota_free", Int(quota.remainingFree)), isAccent: false)
+        return freeBadge(remaining: Int(quota.remainingFree))
     }
 
     func chapterPhases(chapterReference: String) -> [String] {
@@ -120,14 +120,42 @@ struct StudyText: Equatable, LocalizedStringTable {
     func dayBadge(_ card: DayStudyCardUiModel) -> StudyBadgeText? {
         guard let mode = DayStudyCardModeKind(card.mode) else { return nil }
         if mode == .view {
-            return StudyBadgeText(text: text("day_generated"), isAccent: true)
+            return generatedBadge
         }
         if card.isPro || mode == .locked {
-            return StudyBadgeText(text: text("pro_badge"), isAccent: true)
+            return proBadge
         }
         let remainingFree = Int(StudyText.dayQuota(card)?.remainingFree ?? 0)
         guard remainingFree > 0 else { return nil }
-        return StudyBadgeText(text: format("quota_free", remainingFree), isAccent: false)
+        return freeBadge(remaining: remainingFree)
+    }
+
+    /// The badge of a chapter's study entry in the reader, in the day study card's words.
+    func chapterBadge(_ badge: any ChapterStudyBadgeModel) -> StudyBadgeText? {
+        if badge is ChapterStudyBadgeModelGenerated {
+            return generatedBadge
+        }
+        if badge is ChapterStudyBadgeModelPro {
+            return proBadge
+        }
+        if let free = badge as? ChapterStudyBadgeModelFree {
+            return freeBadge(remaining: Int(free.remaining))
+        }
+        // A sealed interface reaches Swift as a protocol, so a case added in Kotlin compiles here unhandled.
+        assertionFailure("Unhandled chapter study badge: \(badge)")
+        return nil
+    }
+
+    private var generatedBadge: StudyBadgeText {
+        StudyBadgeText(text: text("day_generated"), isAccent: true)
+    }
+
+    private var proBadge: StudyBadgeText {
+        StudyBadgeText(text: text("pro_badge"), isAccent: true)
+    }
+
+    private func freeBadge(remaining: Int) -> StudyBadgeText {
+        StudyBadgeText(text: format("quota_free", remaining), isAccent: false)
     }
 
     /// Whether the badge waits for the free studies left: a study to generate for a reader without Pro, while the

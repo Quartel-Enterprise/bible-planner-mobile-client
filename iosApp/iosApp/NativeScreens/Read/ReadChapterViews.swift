@@ -42,6 +42,8 @@ struct ReadChapterHeader: View {
 /// Opens the AI study of the chapter it ends; vertical reading names the chapter, since several follow each other.
 struct ReadChapterStudyCard: View {
     let chapterLabel: String?
+    /// What the study costs (free studies left, Pro, or already generated); nil until the reader knows.
+    let badge: StudyBadgeText?
     let strings: ReadText
     let onTap: () -> Void
 
@@ -55,9 +57,15 @@ struct ReadChapterStudyCard: View {
                     .background(Color(uiColor: .systemBackground), in: Circle())
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(strings.text("study_card_title"))
-                        .font(.callout.weight(.semibold))
-                        .foregroundStyle(.primary)
+                    // The badge sits beside the title while both fit on a line, and under it otherwise.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) {
+                            titleAndBadge
+                        }
+                        VStack(alignment: .leading, spacing: 4) {
+                            titleAndBadge
+                        }
+                    }
                     Text(subtitle)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -71,6 +79,17 @@ struct ReadChapterStudyCard: View {
             .tintedGlassCard(cornerRadius: GroupedCard.cornerRadius)
         }
         .buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private var titleAndBadge: some View {
+        Text(strings.text("study_card_title"))
+            .font(.callout.weight(.semibold))
+            .foregroundStyle(.primary)
+        if let badge {
+            StudyBadge(badge: badge, isNeutral: true)
+                .fixedSize()
+        }
     }
 
     private var subtitle: String {
