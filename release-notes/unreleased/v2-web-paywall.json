@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "web"
+      ],
+      "text": {
+        "en": "The Become Pro screen now opens inside the app, with the plans in a card of their own and the new look.",
+        "pt": "A tela Seja Pro agora abre dentro do app, com os planos em um cartão próprio e o novo visual.",
+        "es": "La pantalla Hazte Pro ahora se abre dentro de la app, con los planes en una tarjeta propia y el nuevo diseño."
+      }
+    }
+  ]
+}

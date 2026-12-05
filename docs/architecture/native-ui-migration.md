@@ -522,8 +522,9 @@ navigation (the snackbar stands on it through `--bottom-bar-height` and centers 
 which `useElementSizeVariable` sets), with the screen that shows beside them, from the tablet up in a panel on the
 sidebar surface. `AppFrame` draws it once, around `NavigationHost`, and keeps the tabs (`MainPresenter`) and the
 selected one (`MainTabsContext`, which the main screen reads), so the frame stays in place while a screen of the reading
-flow opens inside it: the main screen, a day, the reader, the day and chapter studies and the chat are framed (the reader
-without the phone's tabs, since it has a bar of its own there, and the chat too, whose composer needs the height), with the tab they came from still marked (picking it, or another tab, pops the back stack
+flow opens inside it: the main screen, a day, the reader, the day and chapter studies, the chat and the paywall are
+framed (the reader without the phone's tabs, since it has a bar of its own there, and the chat too, whose composer needs
+the height), with the tab they came from still marked (picking it, or another tab, pops the back stack
 to the main screen first; a screen the browser's Forward brings back takes its tab with it, `tabOwning`). The other
 screens still fill the page: the navigations hide and the elements around the screens stay, so no screen is mounted
 again. A framed screen says where it is with a breadcrumb instead of a back button (`ScreenBreadcrumb` in a
@@ -531,7 +532,9 @@ again. A framed screen says where it is with a breadcrumb instead of a back butt
 entries under it on the back stack (`useScreenParents`), each a way back to it; a phone keeps the last two names, and a
 screen opened from one that has no name there gets a back button before them. A screen leaves its own back event with
 its name, and going back one screen, from the breadcrumb or from a tab, sends it (`goBackTo`), so the ViewModel hears it
-as it did from the back button. The navigation names the tab on the desktop and on the phone, so only the tablet, whose
+as it did from the back button. A screen whose ViewModel must hear every way out (the paywall, whose dismissal is
+tracked) asks for its back on any leave: going further back sends it too, and the app pops the rest once the ViewModel's
+own pop lands. The navigation names the tab on the desktop and on the phone, so only the tablet, whose
 rail draws the icons alone, shows the tab's title over it; the others keep the heading for screen readers.
 The Plans tab
 (`src/features/reading-plan`, over `ReadingPlanPresenter`) and the Books tab (`src/features/books`, over
@@ -680,13 +683,15 @@ web app does, so the click event carries only the provider, and no native
 sign-in result ever reaches the page: the Google account dialog and the result snackbar the other UIs show never
 appear on the web. The login warning (`src/features/login-warning`) and the login sync nudge
 (`src/features/login-sync-nudge`, with its don't show again checkbox) are alert dialogs, drawn like the delete notes one
-with `RouteAlertDialog`. The paywall (`src/features/paywall`, over `PaywallPresenter`) is a screen: the plans as a radio
-group, what Pro unlocks, and the subscribe button with the restore link, at the window's bottom on a phone and beside
-what Pro unlocks on a wide window, with a snackbar for a failed purchase or restore. The web graph's billing is the
-Mac app's (RevenueCat's REST API, with the checkout in a new tab), so the paywall names Stripe as where the payment
-goes. The paywall teaser and the purchase's congratulations (`src/features/paywall-teaser`, `src/features/congrats`) are
-`PromptDialog`s, short centered sheets whose buttons are the way out, and the subscription details
-(`src/features/subscription-details`) a dialog whose Close sends `SubscriptionDetailsUiEvent.Dismiss`, which its
+with `RouteAlertDialog`. The paywall (`src/features/paywall`, over `PaywallPresenter`) is a screen inside the frame: its
+title, a card with the plans as a radio group and the subscribe button with the restore link, and what Pro unlocks, in
+that order in one column on a phone and a tablet, and with the card beside the title and the list on the desktop, with a
+snackbar for a failed purchase or restore. The subscribe button is its only filled control (the selected plan is a
+primary border on a faint tint, the savings a neutral pill), and skeletons stand for the plans while they load. The web
+graph's billing is the Mac app's (RevenueCat's REST API, with the checkout in a new tab), so the paywall names Stripe as
+where the payment goes. The paywall teaser and the purchase's congratulations (`src/features/paywall-teaser`,
+`src/features/congrats`) are `PromptDialog`s, short centered sheets whose buttons are the way out, and the subscription
+details (`src/features/subscription-details`) a dialog whose Close sends `SubscriptionDetailsUiEvent.Dismiss`, which its
 ViewModel tracks before popping the route.
 
 The account routes the Profile tab opens are dialog routes too. Account details (`src/features/account-details`, over

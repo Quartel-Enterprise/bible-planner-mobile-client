@@ -74,6 +74,37 @@ describe('goBackTo', () => {
     expect(navigation.navigateBack).not.toHaveBeenCalled()
   })
 
+  it("sends a back event meant for any leave when going further back, and says there is more to go", () => {
+    const navigation = aNavigation([2])
+    const labels = new ScreenLabels()
+    const back = vi.fn<() => void>()
+    labels.setBack('paywall', back, true)
+
+    const hasMore = goBackTo(navigation, ['main', 'day', 'paywall'], 0, labels)
+
+    expect(back).toHaveBeenCalledOnce()
+    expect(navigation.navigateBack).not.toHaveBeenCalled()
+    expect(hasMore).toBe(true)
+    expect(labels.isSentOnAnyLeave('paywall')).toBe(true)
+  })
+
+  it('has no more to go after one screen back or after popping the stack itself', () => {
+    const labels = new ScreenLabels()
+    labels.setBack('paywall', vi.fn(), true)
+
+    expect(goBackTo(aNavigation([1]), ['main', 'paywall'], 0, labels)).toBe(false)
+    expect(goBackTo(aNavigation([2, 1]), ['main', 'day', 'read'], 0, labels)).toBe(false)
+  })
+
+  it('forgets that a back event was meant for any leave along with the event', () => {
+    const labels = new ScreenLabels()
+    labels.setBack('paywall', vi.fn(), true)
+
+    labels.setBack('paywall', null)
+
+    expect(labels.isSentOnAnyLeave('paywall')).toBe(false)
+  })
+
   it('pops the stack to go further back than one screen, or from a screen that left no back event', () => {
     const navigation = aNavigation([2, 1, 1])
     const labels = new ScreenLabels()

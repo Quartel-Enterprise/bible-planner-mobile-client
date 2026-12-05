@@ -33,7 +33,7 @@ const PHONE_CRUMBS = 2
 /**
  * Where a screen inside the app's frame is: the named screens under it on the back stack, each a way back to it, then
  * the groups it sits in and its own name. A phone keeps the last two, as the tabs below already name the first. A screen
- * opened from one that has no name here (the paywall, which fills the page) gets a back button before them, since no name
+ * opened from one that has no name here (the annotations, which fill the page) gets a back button before them, since no name
  * leads back to it.
  */
 export function ScreenBreadcrumb({ groups = [], current }: Props) {

@@ -134,7 +134,7 @@ describe('AppFrameContent', () => {
     const { rerender } = renderFrame('main')
     fireEvent.click(railTab('Profile'))
 
-    rerender('paywall')
+    rerender('release_notes')
 
     expect(screen.getByText('Tab profile')).toBeTruthy()
   })
@@ -155,7 +155,9 @@ describe('AppFrameContent', () => {
     }
     rerender('chat', 'plans')
     expect([aside?.hidden, bottomBar?.hidden]).toEqual([false, true])
-    rerender('paywall')
+    rerender('paywall', 'profile')
+    expect([aside?.hidden, bottomBar?.hidden]).toEqual([false, false])
+    rerender('release_notes')
     expect([aside?.hidden, bottomBar?.hidden]).toEqual([true, true])
   })
 })
