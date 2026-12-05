@@ -95,6 +95,14 @@ enum ProScreens {
                 }
             }
         }
+        // The store's page the ViewModel opens for "Manage subscription", after tracking the tap.
+        model.followActions { viewModel in
+            viewModel.actionWatcher.observe { action in
+                if let openLink = action as? SubscriptionDetailsUiActionOpenLink, let url = URL(string: openLink.url) {
+                    PlatformActions.open(url)
+                }
+            }
+        }
         return SwiftUISheetScreen(
             rootView: SubscriptionDetailsView(
                 model: model,

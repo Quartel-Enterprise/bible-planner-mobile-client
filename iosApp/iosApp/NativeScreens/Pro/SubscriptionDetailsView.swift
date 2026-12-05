@@ -85,10 +85,11 @@ struct SubscriptionDetailsView: View {
     /// and for any other store the name of the place it was bought at, which is the only one that can change it.
     @ViewBuilder
     private func manageSection(_ store: PurchaseStoreKind, strings: ProText) -> some View {
-        if store == .appStore, let url = SubscriptionDetailsView.appStoreSubscriptionsUrl {
+        if store == .appStore {
             Section {
+                // Through the ViewModel, which tracks the tap and hands back Apple's subscriptions page to open.
                 Button {
-                    PlatformActions.open(url)
+                    model.send(SubscriptionDetailsUiEventOnManageSubscriptionClick.shared)
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
@@ -108,16 +109,13 @@ struct SubscriptionDetailsView: View {
                 }
                 .buttonStyle(.plain)
             }
-        } else if store != .appStore {
+        } else {
             Section {
             } footer: {
                 Text(strings.manageElsewhereText(store))
             }
         }
     }
-
-    /// Apple's page of the account's subscriptions, which the system opens in the App Store or in Settings.
-    private static let appStoreSubscriptionsUrl = URL(string: "https://apps.apple.com/account/subscriptions")
 
     private func detailRow(title: String, value: String, systemImage: String) -> some View {
         LabeledContent {

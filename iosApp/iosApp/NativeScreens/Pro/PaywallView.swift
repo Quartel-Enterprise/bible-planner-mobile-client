@@ -10,7 +10,7 @@ struct PaywallView: View {
 
     var body: some View {
         let strings = ProText(localization: localization)
-        PaywallContent(state: model.state, strings: strings, onEvent: model.send, onRetry: model.retry)
+        PaywallContent(state: model.state, strings: strings, onEvent: model.send)
             .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .leadingBar) {
@@ -38,7 +38,6 @@ private struct PaywallContent: View {
     let state: (any PaywallUiState)?
     let strings: ProText
     let onEvent: (any PaywallUiEvent) -> Void
-    let onRetry: () -> Void
 
     #if os(iOS)
     @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -211,7 +210,9 @@ private struct PaywallContent: View {
                 Image(systemName: "exclamationmark.circle")
                     .foregroundStyle(.red)
             }
-            Button(action: onRetry) {
+            Button {
+                onEvent(PaywallUiEventOnRetryClick.shared)
+            } label: {
                 Text(strings.text("retry"))
                     .fontWeight(.semibold)
                     .padding(.horizontal, 8)
@@ -382,25 +383,28 @@ private struct PaywallPurchase: View {
             Text(strings.termsText(plan: selectedPlan, storeName: state.storeName))
                 .multilineTextAlignment(.center)
             HStack(spacing: 6) {
-                legalLink("terms_of_use", url: LegalUrl.shared.TERMS_OF_SERVICE)
+                legalLink("terms_of_use", link: .termsOfService)
                 Text(verbatim: "·")
                     .accessibilityHidden(true)
-                legalLink("privacy_policy", url: LegalUrl.shared.PRIVACY_POLICY)
+                legalLink("privacy_policy", link: .privacyPolicy)
             }
         }
         .font(.footnote)
         .foregroundStyle(.secondary)
     }
 
-    @ViewBuilder
-    private func legalLink(_ key: String, url: String) -> some View {
-        if let url = URL(string: url) {
-            Link(destination: url) {
-                Text(strings.text(key))
-                    .underline()
-            }
-            .foregroundStyle(.secondary)
+    /// Through the ViewModel, which tracks the tap and hands back the page to open.
+    private func legalLink(_ key: String, link: PaywallLegalLink) -> some View {
+        Button {
+            onEvent(PaywallUiEventOnLegalLinkClick(link: link))
+        } label: {
+            Text(strings.text(key))
+                .underline()
+                .foregroundStyle(Color.secondary)
         }
+        .buttonStyle(.plain)
+        .accessibilityRemoveTraits(.isButton)
+        .accessibilityAddTraits(.isLink)
     }
 
     private var subscribeText: String {
