@@ -26,8 +26,7 @@ struct ReadView: View {
                     listeningStrings: ListeningText(localization: localization, bookNames: bookNames)
                 )
             } else {
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                ReadSkeleton(label: strings.text("loading"), maxWidth: readingColumnMaxWidth)
             }
         }
         .environment(\.locale, localization.locale)
@@ -46,9 +45,6 @@ struct ReadView: View {
  * update while a chapter plays.
  */
 private struct ReadContent: View {
-    /// The widest the text gets, so lines stay easy to follow on an iPad.
-    private static let readingColumnMaxWidth: CGFloat = 680
-
     let model: ReadScreenModel
     let state: ReadUiState
     let rows: [ReadRow]
@@ -85,7 +81,7 @@ private struct ReadContent: View {
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
                 }
-                .frame(maxWidth: Self.readingColumnMaxWidth)
+                .frame(maxWidth: readingColumnMaxWidth)
                 .padding(.horizontal, 14)
                 .padding(.bottom, 12)
                 .animation(.snappy, value: model.dayCompletionBanner.map { ObjectIdentifier($0) })
@@ -98,7 +94,7 @@ private struct ReadContent: View {
                     model: model,
                     header: state.header,
                     // Vertical reading has no single chapter to act on, and each chapter ends with its own button.
-                    showsBottomBar: !state.settings.isVerticalReadingEnabled,
+                    showsBottomBar: showsBottomBar,
                     strings: strings,
                     listeningStrings: listeningStrings,
                     onPlayerStopped: { follow.isFollowing = true }
@@ -133,8 +129,7 @@ private struct ReadContent: View {
         } else if let error = state.content as? any ReadContentUiStateError {
             ReadErrorView(header: state.header, error: error, strings: strings, onEvent: model.send)
         } else {
-            ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            ReadSkeleton(label: strings.text("loading"), maxWidth: readingColumnMaxWidth)
         }
     }
 
@@ -148,7 +143,7 @@ private struct ReadContent: View {
                     }
                 }
                 .scrollTargetLayout()
-                .frame(maxWidth: Self.readingColumnMaxWidth)
+                .frame(maxWidth: readingColumnMaxWidth)
                 .padding(.horizontal, horizontalPadding)
                 .frame(maxWidth: .infinity)
                 .padding(.bottom, 16)
@@ -229,7 +224,7 @@ private struct ReadContent: View {
                     )
                 }
             )
-            .padding(.top, 28)
+            .padding(.top, 40)
         case let .end(chapter):
             ReadChapterEndRow(
                 chapter: chapter,
@@ -319,8 +314,22 @@ private struct ReadContent: View {
             }
             .accessibilityLabel(strings.text("back"))
         }
+        // Laid out wide, the bottom bar's read and listen buttons move up here. The read button, the reader's one
+        // filled control, stands beside the group of icons, never inside it.
+        if isReadButtonInBar {
+            ToolbarItem(placement: .trailingBar) {
+                ReadStatusButton(isRead: state.header.isChapterRead, placement: .bar, strings: strings) {
+                    model.send(
+                        ReadUiEventToggleReadStatus(
+                            bookId: state.header.bookId,
+                            chapterNumber: state.header.chapterNumber
+                        )
+                    )
+                }
+            }
+            GlassToolbarSpacer(placement: .trailingBar)
+        }
         ToolbarItemGroup(placement: .trailingBar) {
-            // Laid out wide, the listen button moves up here, for the chapter at the top of the text.
             if model.isWide {
                 ReadToolbarListenButton(model: model, chapter: visibleChapter, strings: listeningStrings)
             }
@@ -336,8 +345,14 @@ private struct ReadContent: View {
                 model.send(ReadUiEventManageBibleVersions.shared)
             } label: {
                 if let abbreviation = state.header.loadedVersionAbbreviation {
-                    Text(abbreviation)
-                        .font(.subheadline.weight(.semibold))
+                    HStack(spacing: 2) {
+                        Text(abbreviation)
+                            .font(.subheadline.weight(.semibold))
+                        Image(systemName: "chevron.down")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
+                    }
                 } else {
                     ProgressView()
                 }
@@ -362,9 +377,65 @@ private struct ReadContent: View {
                     )
                 )
             } label: {
-                Label(strings.text("chapter_study"), systemImage: "sparkles")
+                // Not a Label: a bar shows only a label's icon, and the study is named.
+                HStack(spacing: 4) {
+                    Image(systemName: "sparkles")
+                    Text(strings.text("chapter_study"))
+                        .font(.subheadline.weight(.semibold))
+                }
             }
         }
+    }
+
+    /// Paged reading's bar at the bottom. Vertical reading has no single chapter to act on, and each chapter ends
+    /// with its own button. Laid out wide, the bar's controls move up to the navigation bar, and the chapter's end
+    /// names the chapters around it; a chapter that didn't load has no end, so it keeps the bar to step away.
+    private var showsBottomBar: Bool {
+        guard !state.settings.isVerticalReadingEnabled else { return false }
+        return !model.isWide || !(state.content is ReadContentUiStateSuccess)
+    }
+
+    /// Laid out wide, paged reading's read button is in the navigation bar, unless the bottom bar still shows it.
+    private var isReadButtonInBar: Bool {
+        model.isWide && !state.settings.isVerticalReadingEnabled && !showsBottomBar
+    }
+}
+
+/// The widest the text gets, so lines stay easy to follow on an iPad or a Mac.
+private let readingColumnMaxWidth: CGFloat = 640
+
+/// The chapter while it loads: the shape of its header and of a few verses.
+private struct ReadSkeleton: View {
+    private static let lineWidths: [CGFloat] = [1, 1, 0.92, 1, 0.64, 1, 0.8]
+
+    let label: String
+    let maxWidth: CGFloat
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(spacing: 8) {
+                    SkeletonBlock(height: 14)
+                        .frame(width: 96)
+                    SkeletonBlock(height: 56, cornerRadius: 12)
+                        .frame(width: 56)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 24)
+                ForEach(Array(Self.lineWidths.enumerated()), id: \.offset) { _, width in
+                    SkeletonBlock(height: 16)
+                        .containerRelativeFrame(.horizontal, alignment: .leading) { length, _ in
+                            max((min(length, maxWidth) - 40) * width, 0)
+                        }
+                }
+            }
+            .padding(.horizontal, 20)
+            .frame(maxWidth: maxWidth)
+            .frame(maxWidth: .infinity)
+        }
+        .scrollDisabled(true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
     }
 }
 

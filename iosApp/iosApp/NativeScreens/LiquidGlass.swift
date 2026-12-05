@@ -39,6 +39,59 @@ private struct MaterialCapsuleButtonStyle: ButtonStyle {
     }
 }
 
+extension View {
+    /// The capsule a group of icon buttons floats on over the content, such as the reader's chapter controls: glass
+    /// where it exists, the floating bars' material before it. The main action never goes inside: it stands beside
+    /// the group.
+    @ViewBuilder
+    func glassControlGroup() -> some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            glassEffect(.regular, in: .capsule)
+        } else {
+            background(
+                Capsule()
+                    .fill(.regularMaterial)
+                    .shadow(color: .black.opacity(0.18), radius: 10, y: 4)
+            )
+            .overlay(Capsule().strokeBorder(Color(uiColor: .separator).opacity(0.5), lineWidth: 0.5))
+        }
+    }
+
+    /// A card that floats over the content, such as the reader's mini player: glass where it exists, the floating
+    /// bars' material before it.
+    @ViewBuilder
+    func glassCard(cornerRadius: CGFloat) -> some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            glassEffect(.regular, in: .rect(cornerRadius: cornerRadius))
+        } else {
+            floatingBarBackground(cornerRadius: cornerRadius)
+        }
+    }
+
+    /// A secondary action that floats over the content beside a filled one, such as the reader's "Read" state: a
+    /// glass capsule with its label in the tint, and a bordered capsule before Liquid Glass.
+    @ViewBuilder
+    func floatingSecondaryButtonStyle() -> some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            buttonStyle(.glass)
+        } else {
+            buttonStyle(.bordered)
+        }
+    }
+}
+
+/// Keeps the bar items after it apart from the ones before, each on its own glass; nothing before Liquid Glass, whose
+/// bars draw no glass to share.
+struct GlassToolbarSpacer: ToolbarContent {
+    let placement: ToolbarItemPlacement
+
+    var body: some ToolbarContent {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            ToolbarSpacer(.fixed, placement: placement)
+        }
+    }
+}
+
 enum BarSymbol {
     /// The overflow menu's symbol in a navigation bar or toolbar. Liquid Glass draws each bar item on its own glass
     /// capsule, which the circled ellipsis would outline twice.

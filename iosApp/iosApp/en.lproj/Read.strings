@@ -32,3 +32,6 @@
 "reading_ruler" = "Reading Ruler";
 "reading_ruler_hint" = "Swipe up or down to move it along the text";
 "dismiss_ruler" = "Turn Off the Reading Ruler";
+"previous" = "Previous";
+"next" = "Next";
+"loading" = "Loading…";
