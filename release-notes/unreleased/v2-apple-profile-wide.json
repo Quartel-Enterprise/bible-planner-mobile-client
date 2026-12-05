@@ -1,0 +1,16 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "ios",
+        "mac"
+      ],
+      "text": {
+        "en": "On a wide screen the Profile tab now uses the room: its sections sit in two columns, and the theme, the language, the study suggestion and the account details open beside the list instead of over it.",
+        "pt": "Em telas largas a aba Perfil agora aproveita o espaço: as seções ficam em duas colunas, e o tema, o idioma, a sugestão de estudo e os detalhes da conta abrem ao lado da lista, em vez de por cima.",
+        "es": "En pantallas anchas la pestaña Perfil ahora aprovecha el espacio: las secciones quedan en dos columnas, y el tema, el idioma, la sugerencia de estudio y los detalles de la cuenta se abren junto a la lista, en vez de encima."
+      }
+    }
+  ]
+}

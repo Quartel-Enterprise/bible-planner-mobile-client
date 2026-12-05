@@ -17,6 +17,8 @@ struct ProfileRow: View {
     var subtitle: String? = nil
     /// Draws a placeholder where the subtitle goes while its value loads.
     var isSubtitleLoading = false
+    /// Marks the row whose screen is open beside the profile on a wide window.
+    var isSelected = false
     var accessory = ProfileRowAccessory.chevron
     let action: () -> Void
 
@@ -32,10 +34,16 @@ struct ProfileRow: View {
                 Spacer(minLength: 8)
                 accessoryView
             }
+            .profileCardRowInsets()
             .contentShape(Rectangle())
         }
         .disabled(accessory == .progress)
+        .listRowBackground(isSelected ? ProfileRow.selectedBackground : nil)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
+
+    /// The neutral fill of a selected row: selected, not accented.
+    static let selectedBackground = Color.primary.opacity(0.1)
 
     @ViewBuilder
     private var subtitleView: some View {

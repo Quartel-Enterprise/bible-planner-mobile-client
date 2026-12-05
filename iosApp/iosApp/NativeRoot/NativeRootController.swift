@@ -45,6 +45,8 @@ final class NativeRootController: PlatformViewController {
     private var endsBookPane = false
     /// How wide the book beside the Books list was last drawn, or nil with none.
     private var booksPaneWidth: CGFloat?
+    /// The sheet route drawn beside the Profile tab instead of presented over it, and how wide; nil with none.
+    private var profilePane: (record: RootEntryRecord, width: CGFloat)?
     /// The pages the stack shows, in order; a back swipe leaves the stack with fewer than these.
     private var pages: [NativeRootPageController] = []
     /// Screens whose entries left while their page may still slide away; disposed once the stack settles.
@@ -149,7 +151,9 @@ final class NativeRootController: PlatformViewController {
         }
         // A window that crosses the width where a book shows beside the list, or resizes with one there, lays its
         // pages out again.
-        if let lastState, bookBesideList(in: lastState)?.width != booksPaneWidth {
+        if let lastState,
+           bookBesideList(in: lastState)?.width != booksPaneWidth ||
+           screenBesideProfile(in: lastState)?.width != profilePane?.width {
             render(lastState)
         }
         // After the width class, so a rotation places the card for the new one at once.
@@ -173,6 +177,8 @@ final class NativeRootController: PlatformViewController {
         overlays = nil
         BooksSidePane.shared.closeOpenBook = nil
         BooksSidePane.shared.openBookId = nil
+        ProfileSidePane.shared.closeOpenPane = nil
+        ProfileSidePane.shared.openKind = nil
         navigation.dispose()
         session.clear()
     }
@@ -249,13 +255,14 @@ final class NativeRootController: PlatformViewController {
         endsBookPane = booksPaneWidth != nil && bookBeside == nil
         // Before the pages take their screens, so a book knows where it is drawn on its first frame.
         tellBooksAboutPane(bookBeside, in: state)
+        tellProfileAboutPane(screenBesideProfile(in: state))
         for page in state.pages {
             guard let main = records[ObjectIdentifier(page.main)] else { continue }
             // The book beside the Books list is drawn on the main page, not as a page of its own.
             if let bookBeside, bookBeside.record === main { continue }
             // Found by its entry, not its index, so a page keeps its controller when a page below it leaves.
             let pageController = pages.first { $0.main === main } ?? makePage(main: main)
-            let trailingPane = main.entry.isMain ? bookBeside : nil
+            let trailingPane = main.entry.isMain ? (bookBeside ?? profilePane) : nil
             pageController.update(
                 detail: page.detail.flatMap { records[ObjectIdentifier($0)] },
                 panel: page.panel.flatMap { records[ObjectIdentifier($0)] },
@@ -295,6 +302,50 @@ final class NativeRootController: PlatformViewController {
             (record.screen as? BesideListScreen)?.setBesideList(record === bookBeside?.record)
         }
         booksPaneWidth = bookBeside?.width
+    }
+
+    /// The profile's screen (the theme, the language, the study suggestion, the account details) that a wide window
+    /// draws beside the Profile tab, as the system's Settings do, instead of presenting it as a sheet: the sheet route
+    /// on top while the Profile tab is the page on screen. The shared back stack keeps it as the sheet route it is;
+    /// only where it is drawn changes. A sheet already presented stays one when the window widens, since a sheet
+    /// can't join a page while it slides away; one beside the profile becomes a sheet when the window narrows.
+    private func screenBesideProfile(in state: NativeRootState) -> (record: RootEntryRecord, width: CGFloat)? {
+        guard state.pages.count == 1, state.pages[0].main.isMain,
+              let width = BooksSidePane.paneWidth(windowSize: view.bounds.size, sidebarWidth: sidebarWidth)
+        else { return nil }
+        let shown = state.overlays.filter { $0.isShown }
+        // The first one shown: an alert or a sheet it opens later is presented over the window, as over any screen.
+        guard let overlay = shown.first, let record = records[ObjectIdentifier(overlay.entry)],
+              let sheet = record.screen as? SwiftUISheetScreen, sheet.profilePaneKind != nil,
+              !record.isSheetPresented,
+              // Only the Profile tab opens one beside it. One already there stays until the pop a change of tab asked
+              // for arrives, or it would slide over the next tab as a sheet for that moment.
+              shownTab == .profile || record === profilePane?.record
+        else { return nil }
+        return (record, width)
+    }
+
+    /// The profile marks the row whose screen is beside it and closes that screen before it opens another.
+    private func tellProfileAboutPane(_ pane: (record: RootEntryRecord, width: CGFloat)?) {
+        if profilePane?.record !== pane?.record {
+            if let leaving = profilePane?.record {
+                (leaving.screen as? SwiftUISheetScreen)?.setShownInPane(false, popRoute: leaving.entry.popRoute)
+            }
+            if let arriving = pane?.record {
+                (arriving.screen as? SwiftUISheetScreen)?.setShownInPane(true, popRoute: arriving.entry.popRoute)
+            }
+        }
+        profilePane = pane
+        let openKind = (pane?.record.screen as? SwiftUISheetScreen)?.profilePaneKind
+        // Only on a change: every render passes here, and each write redraws the observing profile.
+        if ProfileSidePane.shared.openKind != openKind {
+            ProfileSidePane.shared.openKind = openKind
+        }
+        ProfileSidePane.shared.closeOpenPane = pane.map { pane in { [weak self] in self?.closeProfilePane(pane.record) } }
+    }
+
+    private func closeProfilePane(_ record: RootEntryRecord) {
+        (record.screen as? SwiftUISheetScreen)?.closeFromPane(popRoute: record.entry.popRoute)
     }
 
     #if os(iOS)
@@ -342,6 +393,8 @@ final class NativeRootController: PlatformViewController {
             // change of tab: the model also reports the tab it starts on, with a restored book already there.
             if let shownTab = self?.shownTab, shownTab != tab {
                 BooksSidePane.shared.closeOpenBook?()
+                // So does the screen beside the profile.
+                ProfileSidePane.shared.closeOpenPane?()
             }
             self?.shownTab = tab
             self?.navigation.onTabSelected(tab: tab.destination)
@@ -376,6 +429,8 @@ final class NativeRootController: PlatformViewController {
             guard let record = records[ObjectIdentifier(overlay.entry)], let screen = record.screen else { continue }
             switch screen {
             case let sheet as NativeSheetScreen:
+                // Drawn beside the Profile tab by its page, not presented.
+                if record === profilePane?.record { continue }
                 if overlay.isShown, !record.isSheetPresented {
                     record.isSheetPresented = true
                     let entry = record.entry
@@ -471,7 +526,7 @@ final class NativeRootController: PlatformViewController {
         guard let top = pages.last, top.main.entry.isMain, let contentWidth = tabsModel?.contentWidth else { return 0 }
         let safeArea = view.safeAreaInsets
         // A book beside the Books list narrows the tab view, which is not the sidebar growing.
-        let paneWidth = booksPaneWidth ?? 0
+        let paneWidth = booksPaneWidth ?? profilePane?.width ?? 0
         return max(0, view.bounds.width - paneWidth - safeArea.left - safeArea.right - contentWidth)
     }
 
@@ -615,6 +670,14 @@ final class NativeRootController: PlatformViewController {
     /// The Back command: the shared stack pops its top page, as a back swipe does on iOS. Not while a sheet or dialog
     /// route is on top, which closes through its own controls or Escape (and may refuse to, as delete account does).
     private func goBack() {
+        // The screen beside the profile is a sheet route, and still what Back closes, unless a sheet or dialog is shown
+        // over it: that one closes through its own controls, and the pane's ViewModel would leave under it (or pop it).
+        if let profilePane {
+            if lastState?.overlays.last(where: { $0.isShown })?.entry === profilePane.record.entry {
+                closeProfilePane(profilePane.record)
+            }
+            return
+        }
         guard lastState?.overlays.contains(where: { $0.isShown }) != true else { return }
         // The book beside the Books list is no page of its own, and still what Back closes.
         if pages.count == 1, booksPaneWidth != nil {

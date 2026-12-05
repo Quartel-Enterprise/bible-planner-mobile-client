@@ -4,26 +4,34 @@ import SwiftUI
 /// The account at the top of the profile: who is signed in, or the way to sign in.
 struct ProfileAccountSection: View {
     let account: AccountStatusModel
+    /// Marks the card while the account details are open beside the profile on a wide window.
+    var isAccountDetailsOpen = false
     let strings: ProfileText
     let onEvent: (ProfileUiEvent) -> Void
 
     var body: some View {
-        Section {
+        ProfileSection {
             switch account {
             case let loggedIn as AccountStatusModelLoggedIn:
                 loggedInRow(profile: loggedIn.profile)
+                    .profileCardRowInsets()
+                    .listRowBackground(isAccountDetailsOpen ? ProfileRow.selectedBackground : nil)
             case is AccountStatusModelLoading:
                 statusRow(symbol: "person", tint: .secondary)
+                    .profileCardRowInsets()
                     .redacted(reason: .placeholder)
             case is AccountStatusModelError:
                 // No Sign in here: the shared state also reports an error while the session is still signed in (its
                 // profile failed to load), where the button would open the login over a live session.
                 statusRow(symbol: "exclamationmark", tint: .red)
+                    .profileCardRowInsets()
             default:
                 statusRow(symbol: "person", tint: .secondary)
+                    .profileCardRowInsets()
                 // The signed-out profile's one filled control.
                 signInButton
                     .buttonStyle(.borderedProminent)
+                    .profileCardRowInsets()
             }
         }
     }

@@ -400,6 +400,20 @@ name:
   color, "Not available yet" a step quieter). The image composer's one filled button is Share; the selected font and
   background are marked in the label color, and Save is a bordered circle that the Mac leaves out while the shared
   save can't write there.
+- From 840 points of width, and on an iPhone on its side, the profile lays its sections out in two columns (the
+  account, annotations, Pro and the preferences, then the rest). One list can't do that and two would scroll apart,
+  so there each section is a card drawn by hand: `ProfileSection` is a list section in the list and that card in
+  two columns (`profileUsesCards`), with the same rows in both.
+- On a window at least 840 points wide and 500 tall, the theme, the language, the study suggestion and the account
+  details open beside the Profile tab, as in the system's Settings, instead of over it. They stay the sheet routes
+  they are in the shared back stack: `NativeRootController` draws the sheet route on top (a `SwiftUISheetScreen`
+  with a `profilePaneKind`) as the main page's trailing pane, with the width the book beside the Books list takes,
+  and doesn't present it. `ProfileSidePane` tells the profile which row to mark and lets it close the open screen
+  before it opens another, so the new one takes the pane. The pane closes with its Done button, the Mac's Back
+  command or a change of tab, each through the screen's ViewModel. A window that narrows turns it into the sheet; a
+  sheet already presented stays one when the window widens. On the Mac the pane leaves the window's toolbar to the
+  profile (`setShownInPane`), so `SheetNavigation` draws the title and Done itself there, and Escape closes it. Login, log out, delete account and the other alerts
+  stay sheets and alerts over the window.
 - Loading is a skeleton of the content's shape (`SkeletonBlock`), not a spinner in an empty screen. It pulses
   unless Reduce Motion is on, and the screen labels it once for VoiceOver. `.redacted(reason: .placeholder)` stays
   for a value that loads inside content already on screen, such as the study badge.
