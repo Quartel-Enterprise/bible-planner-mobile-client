@@ -279,10 +279,10 @@ SwiftUI root draws the same screens:
   keeps the root's snackbars above it with `ReserveBottomOverlayHeightEffect`, as the Compose screen does. The thread
   follows its end while an answer streams until the user drags it (`onScrollPhaseChange`), and scrolls on
   `ChatUiAction.ScrollToBottom` only while it follows, as Android's `ChatScrollEffect` does. The history is a sheet
-  below 840 points and a column beside the thread from there on, with a search field; rename is a system alert with a text field and delete a confirmation alert,
-  opened from a row's swipe actions or context menu, so the row actions toggle (`OnConversationActionsToggle`), which
-  only expands the Compose row, never comes from iOS. History section months come from the system calendar
-  (`RelativeDateText.monthName`).
+  with the system search field, or on a wide screen a column beside the thread (`ChatHistoryColumn`, below); rename
+  is a system alert with a text field and delete a confirmation alert, opened from a row's swipe actions or context
+  menu, so the row actions toggle (`OnConversationActionsToggle`), which only expands the Compose row, never comes
+  from iOS. History section months come from the system calendar (`RelativeDateText.monthName`).
 
 ### Colors in SwiftUI
 

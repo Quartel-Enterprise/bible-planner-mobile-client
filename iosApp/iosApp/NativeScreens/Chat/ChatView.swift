@@ -1,7 +1,8 @@
 import Shared
 import SwiftUI
 
-/// The AI study chat: the thread with its streamed answers, the composer, and the conversation history in a sheet.
+/// The AI study chat: the thread with its streamed answers, the composer, and the conversation history in a sheet, or
+/// in a column beside the thread on a screen wide enough for both.
 struct ChatView: View {
     let model: ChatScreenModel
     /// Read once: the app language screen opens only from the Profile tab, which this screen covers, so the language
@@ -46,8 +47,8 @@ struct ChatView: View {
         .onGeometryChange(for: Bool.self) { $0.size.width >= ChatLayout.historyColumnMinWidth } action: {
             isWideEnoughForHistoryColumn = $0
         }
-        // The column shows the history already, so a sheet left open as the window widens closes, as Android's drawer
-        // does beside its pane.
+        // The column shows the history already, so a sheet left open as the window widens closes rather than coming
+        // back when the window narrows again.
         .onChange(of: showsHistoryColumn && model.state?.history.isOpen == true) { _, isSheetLeftOpen in
             if isSheetLeftOpen { model.send(ChatUiEventOnHistoryDismiss.shared) }
         }

@@ -13,7 +13,7 @@ struct ChatHistoryView: View {
         NavigationStack {
             ChatHistoryList(model: model, history: history, strings: strings)
                 .searchable(
-                    text: Binding(get: { model.historyQuery }, set: model.editHistoryQuery),
+                    text: model.historyQueryBinding,
                     prompt: Text(strings.text("search_conversations"))
                 )
                 .navigationTitle(strings.text("conversations"))
@@ -56,10 +56,7 @@ struct ChatHistoryColumn: View {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
-                TextField(
-                    strings.text("search_conversations"),
-                    text: Binding(get: { model.historyQuery }, set: model.editHistoryQuery)
-                )
+                TextField(strings.text("search_conversations"), text: model.historyQueryBinding)
                 .textFieldStyle(.plain)
                 #if os(iOS)
                 .textInputAutocapitalization(.never)
@@ -221,6 +218,13 @@ private struct ChatHistoryRow: View {
 
     private func delete() {
         onEvent(ChatUiEventOnDeleteConversationClick(conversationId: conversation.id))
+    }
+}
+
+private extension ChatScreenModel {
+    /// The history search, for the sheet's system field and the column's own.
+    var historyQueryBinding: Binding<String> {
+        Binding(get: { self.historyQuery }, set: self.editHistoryQuery)
     }
 }
 
