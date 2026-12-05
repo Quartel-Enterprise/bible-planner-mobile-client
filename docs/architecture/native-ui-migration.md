@@ -278,8 +278,8 @@ SwiftUI root draws the same screens:
   `createChatScreen` gets a `NativeBottomOverlayHost`, to which the screen reports its composer's height, so the entry
   keeps the root's snackbars above it with `ReserveBottomOverlayHeightEffect`, as the Compose screen does. The thread
   follows its end while an answer streams until the user drags it (`onScrollPhaseChange`), and scrolls on
-  `ChatUiAction.ScrollToBottom` only while it follows, as Android's `ChatScrollEffect` does. The history is a sheet on
-  every width, with the system search field; rename is a system alert with a text field and delete a confirmation alert,
+  `ChatUiAction.ScrollToBottom` only while it follows, as Android's `ChatScrollEffect` does. The history is a sheet
+  below 840 points and a column beside the thread from there on, with a search field; rename is a system alert with a text field and delete a confirmation alert,
   opened from a row's swipe actions or context menu, so the row actions toggle (`OnConversationActionsToggle`), which
   only expands the Compose row, never comes from iOS. History section months come from the system calendar
   (`RelativeDateText.monthName`).
@@ -368,6 +368,10 @@ name:
   assistant's a card, each with a small corner toward its side; the context pill, the free questions left and the
   suggestion chips are neutral. Once the free questions run out the subscribe button takes the field's place, and is
   the filled one. In the history, the open conversation takes a neutral selected fill and the rename swipe is gray.
+  The history is a sheet, and from 840 points of width on a screen that isn't short (an iPad on its side, an open
+  iPhone Duo, a Mac window) a column beside the thread (`ChatHistoryColumn`), with a search field of its own and no
+  history button in the bar. Both draw the same list, and the column shows the conversations the ViewModel already
+  observes, so it sends no event to open.
 - The paywall's one filled control is Subscribe, a capsule that floats over a fade of the page rather than on a
   bar. Nothing is gold: the crown is in the tint on a neutral tile, the selected plan is outlined in the tint, and
   the savings badge is neutral. Under the button come the terms a store asks for on the screen that sells a

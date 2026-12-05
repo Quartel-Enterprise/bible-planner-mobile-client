@@ -7,18 +7,50 @@ struct ChatView: View {
     /// Read once: the app language screen opens only from the Profile tab, which this screen covers, so the language
     /// can't change while it shows.
     @State private var localization = NativeLocalization.current()
+    /// Whether the screen is wide enough for the conversations beside the thread, not its width, so a resize that
+    /// doesn't cross the threshold doesn't redraw the screen.
+    @State private var isWideEnoughForHistoryColumn = false
+    #if os(iOS)
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    #endif
+
+    /// Beside the thread on a screen wide and tall enough for both: an iPad on its side, an open iPhone Duo, a Mac
+    /// window. An iPhone on its side is wide enough but too short for a list, so it keeps the sheet.
+    private var showsHistoryColumn: Bool {
+        #if os(iOS)
+        isWideEnoughForHistoryColumn && verticalSizeClass != .compact
+        #else
+        isWideEnoughForHistoryColumn
+        #endif
+    }
 
     var body: some View {
         let strings = ChatText(localization: localization)
         Group {
             if let state = model.state {
-                ChatThreadView(model: model, state: state, strings: strings)
+                HStack(spacing: 0) {
+                    if showsHistoryColumn {
+                        ChatHistoryColumn(model: model, history: state.history, strings: strings)
+                            .frame(width: ChatLayout.historyColumnWidth)
+                        Divider()
+                            .ignoresSafeArea(edges: .bottom)
+                    }
+                    ChatThreadView(model: model, state: state, strings: strings)
+                }
             } else {
                 ChatSkeleton(label: strings.text("loading"))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(ChatLayout.background)
+        .onGeometryChange(for: Bool.self) { $0.size.width >= ChatLayout.historyColumnMinWidth } action: {
+            isWideEnoughForHistoryColumn = $0
+        }
+        // The column shows the history already, so a sheet left open as the window widens closes, as Android's drawer
+        // does beside its pane.
+        .onChange(of: showsHistoryColumn && model.state?.history.isOpen == true) { _, isSheetLeftOpen in
+            if isSheetLeftOpen { model.send(ChatUiEventOnHistoryDismiss.shared) }
+        }
         .inlineNavigationTitle()
         .toolbar { toolbarContent(strings: strings) }
         .sheet(isPresented: historyBinding) {
@@ -52,18 +84,20 @@ struct ChatView: View {
                 Image(systemName: "square.and.pencil")
             }
             .accessibilityLabel(strings.text("new_conversation"))
-            Button {
-                model.send(ChatUiEventOnHistoryClick.shared)
-            } label: {
-                Image(systemName: "clock.arrow.circlepath")
+            if !showsHistoryColumn {
+                Button {
+                    model.send(ChatUiEventOnHistoryClick.shared)
+                } label: {
+                    Image(systemName: "clock.arrow.circlepath")
+                }
+                .accessibilityLabel(strings.text("conversations"))
             }
-            .accessibilityLabel(strings.text("conversations"))
         }
     }
 
     private var historyBinding: Binding<Bool> {
         Binding(
-            get: { model.state?.history.isOpen == true },
+            get: { model.state?.history.isOpen == true && !showsHistoryColumn },
             set: { isShowing in
                 // Only a swipe down closes the sheet by itself; picking a conversation closes it through the state.
                 if !isShowing, model.state?.history.isOpen == true {
@@ -186,6 +220,15 @@ enum ChatLayout {
     /// The thread and the composer stay readable on an iPad or a wide window instead of spanning it.
     static let contentMaxWidth: CGFloat = 680
     static let bubbleCornerRadius: CGFloat = 18
+    /// From this width the conversations stand beside the thread, as on Android.
+    static let historyColumnMinWidth: CGFloat = 840
+    static var historyColumnWidth: CGFloat {
+        #if os(iOS)
+        320
+        #else
+        260
+        #endif
+    }
     /// The grouped background, which the assistant's bubbles and the cards stand out from.
     static var background: Color {
         Color(uiColor: .systemGroupedBackground)
