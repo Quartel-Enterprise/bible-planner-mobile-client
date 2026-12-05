@@ -77,10 +77,16 @@ struct AnnotationsText: Equatable, LocalizedStringTable {
     /// A period option with its count, except the custom range before one is picked.
     func periodOption(_ filter: PeriodFilterUiModel, content: AnnotationsContentUiModel) -> String {
         let title = periodTitle(filter.period, content: content, isMenuLabel: false)
+        guard let count = periodCount(filter, content: content) else { return title }
+        return counted(title, count)
+    }
+
+    /// A period's count, or none for the custom range before one is picked, which would count every passage.
+    func periodCount(_ filter: PeriodFilterUiModel, content: AnnotationsContentUiModel) -> Int32? {
         if AnnotationPeriodKind(filter.period) == .custom, content.customRange == nil {
-            return title
+            return nil
         }
-        return counted(title, filter.count)
+        return filter.count
     }
 
     func counted(_ title: String, _ count: Int32) -> String {

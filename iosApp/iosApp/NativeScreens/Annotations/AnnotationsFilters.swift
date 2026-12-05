@@ -109,16 +109,18 @@ struct AnnotationsFilterColumn: View {
 
     var body: some View {
         let isAnyColorSelected = content.colorFilters.contains { $0.isSelected }
+        // The options keep their identity by what they filter, not by their count or selection, so picking one
+        // updates it in place and VoiceOver's focus stays on it.
         ScrollView {
-            VStack(alignment: .leading, spacing: 2) {
-                ForEach(content.typeFilters, id: \.self) { filter in
+            LazyVStack(alignment: .leading, spacing: 2) {
+                ForEach(content.typeFilters, id: \.type.name) { filter in
                     option(strings.typeTitle(filter.type), count: filter.count, isSelected: filter.isSelected) {
                         onEvent(AnnotationsUiEventOnTypeFilterClick(type: filter.type))
                     }
                 }
                 header(strings.text("filter_color"))
                 StudyFlowLayout(spacing: 2).callAsFunction {
-                    ForEach(content.colorFilters, id: \.self) { filter in
+                    ForEach(content.colorFilters, id: \.color.key) { filter in
                         ColorFilterToggle(
                             filter: filter,
                             isAnyColorSelected: isAnyColorSelected,
@@ -130,18 +132,17 @@ struct AnnotationsFilterColumn: View {
                 }
                 .padding(.horizontal, 8)
                 header(strings.text("filter_period"))
-                ForEach(content.periodFilters, id: \.self) { filter in
-                    let isCustomUnset = AnnotationPeriodKind(filter.period) == .custom && content.customRange == nil
+                ForEach(content.periodFilters, id: \.period.name) { filter in
                     option(
                         strings.periodTitle(filter.period, content: content, isMenuLabel: false),
-                        count: isCustomUnset ? nil : filter.count,
+                        count: strings.periodCount(filter, content: content),
                         isSelected: filter.isSelected
                     ) {
                         onEvent(AnnotationsUiEventOnPeriodSelected(period: filter.period))
                     }
                 }
                 header(strings.text("filter_book"))
-                ForEach(content.bookFilters, id: \.self) { filter in
+                ForEach(content.bookFilters, id: \.bookId?.name) { filter in
                     option(strings.bookTitle(filter.bookId), count: filter.count, isSelected: filter.isSelected) {
                         onEvent(AnnotationsUiEventOnBookSelected(bookId: filter.bookId))
                     }

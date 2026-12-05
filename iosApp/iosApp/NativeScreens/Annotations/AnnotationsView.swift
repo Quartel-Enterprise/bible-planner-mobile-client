@@ -74,15 +74,17 @@ private struct AnnotationsContent: View {
             if let content = model.content {
                 if content.totalCount == 0 {
                     AnnotationsEmptyView(otherVersions: content.otherVersions, strings: strings, onEvent: model.send)
-                } else if showsFilterColumn {
+                } else {
+                    // The list keeps its place whether or not the column shows, so crossing the threshold (a rotation,
+                    // a resize) keeps its scroll position and the search field instead of building a new list.
                     HStack(alignment: .top, spacing: 0) {
-                        AnnotationsFilterColumn(content: content, strings: strings, onEvent: model.send)
-                            .frame(width: AnnotationsLayout.filterColumnWidth)
+                        if showsFilterColumn {
+                            AnnotationsFilterColumn(content: content, strings: strings, onEvent: model.send)
+                                .frame(width: AnnotationsLayout.filterColumnWidth)
+                        }
                         list(content: content)
                     }
-                    .background(Color(uiColor: .systemGroupedBackground))
-                } else {
-                    list(content: content)
+                    .background(showsFilterColumn ? Color(uiColor: .systemGroupedBackground) : Color.clear)
                 }
             } else {
                 AnnotationsSkeleton(label: strings.text("loading"))
