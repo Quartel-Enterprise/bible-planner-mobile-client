@@ -42,8 +42,7 @@ internal class ReadChapterStudyBadgeLoader(
         return combine(
             visibleBadge,
             observeShownBadges(
-                isStudyBeside = isStudyBeside,
-                visibleChapter = visibleChapter,
+                chapterWithStudyEntry = chapterWithStudyEntry,
                 shownChapters = shownChapters,
             ),
         ) { visible, shown ->
@@ -64,16 +63,14 @@ internal class ReadChapterStudyBadgeLoader(
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun observeShownBadges(
-        isStudyBeside: Flow<Boolean>,
-        visibleChapter: Flow<ChapterLocationModel?>,
+        chapterWithStudyEntry: Flow<ChapterLocationModel?>,
         shownChapters: Flow<List<ChapterLocationModel>>,
     ): Flow<List<ReadChapterStudyBadgeUiModel>> = combine(
-        isStudyBeside,
-        visibleChapter,
+        chapterWithStudyEntry,
         shownChapters,
-    ) { isBeside, visible, chapters ->
+    ) { visible, chapters ->
         val visibleIndex = chapters.indexOf(visible)
-        if (isBeside || visibleIndex < 0) {
+        if (visibleIndex < 0) {
             emptyList()
         } else {
             chapters.subList(
