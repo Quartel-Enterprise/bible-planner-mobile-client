@@ -92,7 +92,7 @@ function TypographySection({ state, events }: { state: ShareVerseState; events: 
               className={cn(
                 'flex size-11 items-center justify-center rounded-lg border text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
                 // Why: the chosen font is told by the neutral surface and a stronger border, so Share stays the accent.
-                isSelected ? 'border-foreground bg-muted' : 'border-transparent hover:bg-muted',
+                isSelected ? 'border-foreground bg-muted' : 'border-transparent hover:bg-muted/50',
               )}
               style={{ fontFamily: readerFontFamily(font) }}
             >
