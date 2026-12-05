@@ -49,14 +49,16 @@ internal fun DayDatesSection(
 ) {
     val day = state.day
     val plannedReadDate = day.plannedReadDate
-    val rowCount = (if (plannedReadDate == null) 0 else 1) + (if (day.isRead) 1 else 0)
+    val plannedRowCount = if (plannedReadDate == null) 0 else 1
+    // Why: the completed row keeps its place in the group while it animates out, or its corners would jump.
+    val completedRowCount = plannedRowCount + 1
     Column(modifier = modifier.fillMaxWidth()) {
         plannedReadDate?.let { date ->
             DateRow(
                 title = stringResource(R.string.day_planned_read_date),
                 shape = createSegmentedListItemShape(
                     index = 0,
-                    count = rowCount,
+                    count = plannedRowCount + if (day.isRead) 1 else 0,
                 ),
                 modifier = Modifier.padding(top = topSpacing),
             ) {
@@ -76,8 +78,8 @@ internal fun DayDatesSection(
             DateRow(
                 title = stringResource(R.string.day_completed_date),
                 shape = createSegmentedListItemShape(
-                    index = rowCount - 1,
-                    count = rowCount,
+                    index = completedRowCount - 1,
+                    count = completedRowCount,
                 ),
                 modifier = Modifier.padding(top = if (plannedReadDate == null) topSpacing else segmentedListGap),
                 trailing = {

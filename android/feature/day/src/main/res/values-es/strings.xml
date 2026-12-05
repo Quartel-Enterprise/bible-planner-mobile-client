@@ -12,7 +12,7 @@
     <string name="day_cancel">Cancelar</string>
     <string name="day_select_time">Seleccionar hora</string>
     <string name="day_verses">Versos</string>
-    <string name="day_planned_read_date">Fecha de lectura programada:</string>
+    <string name="day_planned_read_date">Fecha de lectura programada</string>
     <string name="day_notes">Notas</string>
     <string name="day_notes_placeholder">Escribe tus notas personales sobre los pasajes del día…</string>
     <string name="day_clear_notes">Limpiar notas</string>

@@ -67,19 +67,19 @@ private fun NarrowSkeleton(
     pulse: () -> Float,
     modifier: Modifier,
 ) {
+    // Why: the same padding outside the width cap as the loaded list, so the blocks don't change width on load.
     Box(
-        modifier = modifier,
+        modifier = modifier.padding(
+            start = 16.dp,
+            end = 16.dp,
+            top = 4.dp,
+        ),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
             modifier = Modifier
                 .widthIn(max = portraitContentMaxWidth)
-                .fillMaxWidth()
-                .padding(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = 4.dp,
-                ),
+                .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(daySectionGap),
         ) {
             BlockSkeleton(
@@ -127,11 +127,11 @@ private fun WideSkeleton(
                 Column(
                     modifier = Modifier.padding(
                         start = 16.dp,
-                        end = 8.dp,
+                        end = 16.dp,
                         top = 8.dp,
                         bottom = 24.dp,
                     ),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(daySectionGap),
                 ) {
                     BlockSkeleton(
                         pulse = pulse,
