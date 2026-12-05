@@ -80,7 +80,7 @@ function ChatHistoryRow({ conversation, history, events }: RowProps) {
   const areActionsExpanded = history.expandedActionsId === id && !isRenaming && !isDeleting
   const time = relativeTimeText(conversation.relativeTime, strings, dates, locale)
   return (
-    <li className={cn('flex flex-col gap-1 rounded-xl px-2 py-1.5', conversation.isActive && 'bg-secondary')}>
+    <li className={cn('flex flex-col gap-1 rounded-lg py-1 ps-2 pe-1', conversation.isActive && 'bg-muted')}>
       {isRenaming ? (
         <RenameField history={history} events={events} />
       ) : (
@@ -93,8 +93,10 @@ function ChatHistoryRow({ conversation, history, events }: RowProps) {
             }}
             className="flex min-w-0 flex-1 flex-col rounded-md px-1 py-0.5 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
-            <span className="truncate text-sm">{conversation.title}</span>
-            {conversation.preview && <span className="truncate text-xs text-muted-foreground">{conversation.preview}</span>}
+            <span className="truncate text-[13px] leading-[18px] font-semibold">{conversation.title}</span>
+            {conversation.preview && (
+              <span className="truncate text-[13px] leading-[18px] text-muted-foreground">{conversation.preview}</span>
+            )}
           </button>
           {time && <span className="shrink-0 text-xs text-muted-foreground">{time}</span>}
           <Button
@@ -111,9 +113,9 @@ function ChatHistoryRow({ conversation, history, events }: RowProps) {
         </div>
       )}
       {areActionsExpanded && (
-        <div className="flex gap-2">
+        <div className="flex gap-2 px-1 pb-1">
           <Button
-            variant="ghost"
+            variant="secondary"
             size="sm"
             onClick={() => {
               events.handleRenameClick(id)
@@ -123,7 +125,7 @@ function ChatHistoryRow({ conversation, history, events }: RowProps) {
             {strings.rename}
           </Button>
           <Button
-            variant="ghost"
+            variant="secondary"
             size="sm"
             className="text-destructive hover:text-destructive"
             onClick={() => {
@@ -184,13 +186,14 @@ function EmptyHistory({ hasConversations }: { hasConversations: boolean }) {
 interface PaneProps {
   history: ChatHistory
   events: ChatHistoryEvents
-  /** The sheet's close button; the side panel has none. */
+  /** The sheet's close button; the side panel has none, nor a new conversation button. */
   onClose?: () => void
 }
 
 /**
- * The conversation history: a search, the conversations grouped by day or month, and a new conversation button. The
- * side panel of a wide window and the narrow layout's sheet both draw it. Memoized, since ChatPresenter hands the same
+ * The conversation history: a search and the conversations grouped by day or month. The side panel of a wide window
+ * and the narrow layout's sheet both draw it; the sheet adds a new conversation and a close button, which the side
+ * panel leaves to the chat's heading. Memoized, since ChatPresenter hands the same
  * history object back while it is unchanged, so an answer's tokens don't redraw every row.
  */
 export const ChatHistoryPane = memo(function ChatHistoryPane({ history, events, onClose }: PaneProps) {
@@ -200,27 +203,30 @@ export const ChatHistoryPane = memo(function ChatHistoryPane({ history, events, 
   const currentYear = new Date().getFullYear()
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
-      <div className="flex items-center gap-1 px-4 pt-3">
-        <h2 className="flex-1 font-semibold">
+      <div className={cn('flex items-center gap-1', onClose && 'px-4 pt-3')}>
+        <h2 className="flex-1 text-base leading-6 font-semibold">
           {strings.conversations}
         </h2>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={strings.newConversation}
-          onClick={() => {
-            events.handleNewConversationClick()
-          }}
-        >
-          <Plus aria-hidden />
-        </Button>
+        {/* Why: beside the thread, the chat's heading already offers a new conversation. */}
         {onClose && (
-          <Button variant="ghost" size="icon" aria-label={strings.close} onClick={onClose}>
-            <X aria-hidden />
-          </Button>
+          <>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={strings.newConversation}
+              onClick={() => {
+                events.handleNewConversationClick()
+              }}
+            >
+              <Plus aria-hidden />
+            </Button>
+            <Button variant="ghost" size="icon" aria-label={strings.close} onClick={onClose}>
+              <X aria-hidden />
+            </Button>
+          </>
         )}
       </div>
-      <div className="flex px-4">
+      <div className={cn('flex', onClose && 'px-4')}>
         <SearchField
           initialQuery={history.query}
           label={strings.searchConversations}
@@ -234,7 +240,7 @@ export const ChatHistoryPane = memo(function ChatHistoryPane({ history, events, 
           }}
         />
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-6">
+      <div className={cn('min-h-0 flex-1 overflow-y-auto pb-2', onClose && 'px-2 pb-6')}>
         {history.groups.length === 0 ? (
           <EmptyHistory hasConversations={history.hasConversations} />
         ) : (
@@ -242,8 +248,8 @@ export const ChatHistoryPane = memo(function ChatHistoryPane({ history, events, 
             const title = groupTitle(group, strings, locale, currentYear)
             return (
               <section key={`${group.bucket}-${String(group.month)}-${String(group.year)}`} aria-label={title}>
-                <h3 className="px-3 pt-3 pb-1 text-xs font-medium text-muted-foreground">{title}</h3>
-                <ul className="flex flex-col gap-1">
+                <h3 className="px-3 pt-3 pb-1 text-xs font-bold tracking-wide text-muted-foreground">{title}</h3>
+                <ul className="flex flex-col gap-0.5">
                   {group.conversations.map((conversation) => (
                     <ChatHistoryRow key={conversation.id} conversation={conversation} history={history} events={events} />
                   ))}

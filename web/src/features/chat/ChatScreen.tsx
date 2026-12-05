@@ -2,7 +2,6 @@ import { ChatPresenter, type JsChatRoute, type JsChatState } from 'bibleplanner-
 import { useState } from 'react'
 
 import { useAction, usePresenter, useWatch } from '@/bridge/usePresenter'
-import { LoadingState } from '@/components/LoadingState'
 import { useOnce } from '@/lib/useOnce'
 import { ChatContent } from './ChatContent'
 
@@ -25,11 +24,9 @@ export function ChatScreen({ route, onBack }: Props) {
       setScrollRequests((count) => count + 1)
     },
   )
-  // Why: until the presenter exists there is nothing to send events to, and no state to draw anyway.
-  if (!presenter) return <LoadingState />
   return (
     <ChatContent
-      state={state}
+      state={presenter && state ? state : null}
       events={presenter}
       scrollRequests={scrollRequests}
       onBack={() => {

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { ScreenIdContext, ScreenLabels, ScreenLabelsContext } from '@/navigation/screenPath'
 import { ScreenVisibilityContext } from '@/navigation/screenVisibility'
 import { ChatContent } from './ChatContent'
 import type { ChatState } from './model'
@@ -38,11 +39,27 @@ describe('ChatContent', () => {
     vi.restoreAllMocks()
   })
 
-  it('shows a loading status with a way back', () => {
-    const { onBack } = renderContent(null)
+  it('shows a loading status under its breadcrumb until the first state', () => {
+    render(<ChatContent state={null} events={null} scrollRequests={0} onBack={vi.fn()} />)
 
     expect(screen.getByRole('status').textContent).toBe('Loading')
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(screen.getByRole('navigation', { name: 'You are here' }).textContent).toBe('Assistant')
+  })
+
+  it('names itself for the screens it opens and leaves them its own back event', () => {
+    const labels = new ScreenLabels()
+    const onBack = vi.fn<() => void>()
+    render(
+      <ScreenLabelsContext value={labels}>
+        <ScreenIdContext value="chat">
+          <ChatContent state={aState()} events={fakeEvents()} scrollRequests={0} onBack={onBack} />
+        </ScreenIdContext>
+      </ScreenLabelsContext>,
+    )
+
+    labels.back('chat')?.()
+
+    expect(labels.snapshot().get('chat')).toBe('Assistant')
     expect(onBack).toHaveBeenCalledOnce()
   })
 
@@ -215,7 +232,7 @@ describe('ChatContent', () => {
       expect(events.handleHistoryDismiss).not.toHaveBeenCalled()
     })
 
-    it('starts a new conversation from the header', () => {
+    it('starts a new conversation from the heading', () => {
       const { events } = renderContent(aState())
 
       fireEvent.click(screen.getByRole('button', { name: 'New conversation' }))
@@ -231,7 +248,7 @@ describe('ChatContent', () => {
       expect(within(panel).getByText('Cain and Abel')).toBeTruthy()
       expect(screen.queryByRole('button', { name: 'Conversations' })).toBeNull()
       expect(screen.getByText('Context of Genesis 4')).toBeTruthy()
-      fireEvent.click(screen.getByRole('button', { name: 'New' }))
+      fireEvent.click(screen.getByRole('button', { name: 'New conversation' }))
       expect(events.handleNewConversationClick).toHaveBeenCalledOnce()
     })
   })

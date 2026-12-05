@@ -139,7 +139,7 @@ describe('AppFrameContent', () => {
     expect(screen.getByText('Tab profile')).toBeTruthy()
   })
 
-  it('frames the main screen, a day and the reader, which has its own bar on the phone, and no other screen', () => {
+  it('frames the screens listed as framed, the reader and the chat without the phone bar, and no other screen', () => {
     const { rerender } = renderFrame('main')
     const aside = rail().closest('aside')
     const bottomBar = screen.getAllByRole('navigation', { name: 'Main navigation', hidden: true })[1]
@@ -149,7 +149,13 @@ describe('AppFrameContent', () => {
     expect([aside?.hidden, bottomBar?.hidden]).toEqual([false, false])
     rerender('read', 'plans')
     expect([aside?.hidden, bottomBar?.hidden]).toEqual([false, true])
-    rerender('chat')
+    for (const kind of ['day_study', 'chapter_study']) {
+      rerender(kind, 'plans')
+      expect([aside?.hidden, bottomBar?.hidden]).toEqual([false, false])
+    }
+    rerender('chat', 'plans')
+    expect([aside?.hidden, bottomBar?.hidden]).toEqual([false, true])
+    rerender('paywall')
     expect([aside?.hidden, bottomBar?.hidden]).toEqual([true, true])
   })
 })

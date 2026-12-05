@@ -1,14 +1,14 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { ChatHistoryPane } from './ChatHistory'
 import type { ChatHistory } from './model'
 import { aConversation, aGroup, aHistory, fakeEvents } from './testData'
 
-function renderPane(history: ChatHistory, events = fakeEvents()) {
-  const view = render(<ChatHistoryPane history={history} events={events} />)
+function renderPane(history: ChatHistory, onClose?: () => void, events = fakeEvents()) {
+  const view = render(<ChatHistoryPane history={history} events={events} onClose={onClose} />)
   const rerender = (next: ChatHistory) => {
-    view.rerender(<ChatHistoryPane history={next} events={events} />)
+    view.rerender(<ChatHistoryPane history={next} events={events} onClose={onClose} />)
   }
   return { events, ...view, rerender }
 }
@@ -62,8 +62,14 @@ describe('ChatHistoryPane', () => {
     expect(screen.getByRole('heading', { name: 'No conversations yet' })).toBeTruthy()
   })
 
-  it('starts a new conversation', () => {
-    const { events } = renderPane(aHistory())
+  it('leaves a new conversation to the heading beside the thread', () => {
+    renderPane(aHistory())
+
+    expect(screen.queryByRole('button', { name: 'New conversation' })).toBeNull()
+  })
+
+  it('starts a new conversation from the sheet', () => {
+    const { events } = renderPane(aHistory(), vi.fn())
 
     fireEvent.click(screen.getByRole('button', { name: 'New conversation' }))
 

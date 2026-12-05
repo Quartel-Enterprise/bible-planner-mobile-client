@@ -19,7 +19,7 @@ function ChatSuggestionBar({ state, events }: { state: ChatState; events: ChatEv
   const listId = useId()
   const { suggestions, isSuggestionBarExpanded: isExpanded } = state
   return (
-    <div className="flex flex-col gap-2 rounded-xl bg-muted p-2.5">
+    <div className="flex flex-col gap-2 rounded-xl border bg-card px-3.5 py-2.5">
       <button
         type="button"
         aria-expanded={isExpanded}
@@ -28,9 +28,9 @@ function ChatSuggestionBar({ state, events }: { state: ChatState; events: ChatEv
         onClick={() => {
           events.handleSuggestionBarToggle()
         }}
-        className="flex items-center gap-2 rounded-md text-left text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="flex items-center gap-2 rounded-md text-left text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
-        <Lightbulb aria-hidden className="size-4 text-primary" />
+        <Lightbulb aria-hidden className="size-4 text-muted-foreground" />
         <span className="flex-1">{strings.suggestionBar(suggestions.length)}</span>
         <ChevronDown aria-hidden className={cn('size-4 text-muted-foreground transition-transform', isExpanded && 'rotate-180')} />
       </button>
@@ -89,9 +89,9 @@ function ChatInputRow({ state, events }: { state: ChatState; events: ChatEvents 
           event.preventDefault()
           event.currentTarget.form?.requestSubmit()
         }}
-        className="max-h-36 min-h-10 resize-none rounded-2xl bg-muted/50"
+        className="max-h-[120px] min-h-10 resize-none rounded-[20px] px-4 text-[15px] md:text-[15px]"
       />
-      <Button type="submit" size="icon" aria-label={strings.send} disabled={!isSendable} className="size-10 rounded-full">
+      <Button type="submit" size="icon" aria-label={strings.send} disabled={!isSendable} className="size-10">
         <ArrowUp aria-hidden className="size-5" />
       </Button>
     </form>
@@ -107,8 +107,8 @@ export function ChatComposer({ state, events }: { state: ChatState; events: Chat
   const strings = useMessages().chat
   const isLocked = state.inputMode === 'locked'
   return (
-    <div className="border-t bg-background/95 px-3 py-2 backdrop-blur">
-      <div className="mx-auto flex max-w-180 flex-col gap-2">
+    <div className="pt-2 pb-3 md:pb-4">
+      <div className="mx-auto flex w-full max-w-[680px] flex-col gap-2">
         {state.showSuggestionBar && <ChatSuggestionBar state={state} events={events} />}
         {state.inputMode === 'cooldown' && (
           <Button variant="outline" size="lg" disabled className="w-full tabular-nums">
@@ -130,7 +130,7 @@ export function ChatComposer({ state, events }: { state: ChatState; events: Chat
         )}
         {state.inputMode !== 'cooldown' && !isLocked && <ChatInputRow state={state} events={events} />}
         {state.remainingFreeQuestions != null && !isLocked && (
-          <p className="flex items-center justify-center gap-1 text-xs text-muted-foreground">
+          <p className="flex items-center justify-center gap-1.5 text-[13px] leading-[18px] text-muted-foreground">
             <Zap aria-hidden className="size-3.5" />
             {strings.freeQuestionsLeft(state.remainingFreeQuestions)}
           </p>
