@@ -1,0 +1,15 @@
+{
+  "notes": [
+    {
+      "kind": "new",
+      "platforms": [
+        "android"
+      ],
+      "text": {
+        "en": "The subscription status now has \"Manage subscription\", which opens your subscriptions on Google Play, or tells you where to change or cancel a subscription made elsewhere.",
+        "pt": "O status da assinatura agora tem \"Gerenciar assinatura\", que abre suas assinaturas no Google Play, ou diz onde alterar ou cancelar uma assinatura feita em outro lugar.",
+        "es": "El estado de la suscripción ahora tiene \"Gestionar suscripción\", que abre tus suscripciones en Google Play, o te dice dónde cambiar o cancelar una suscripción hecha en otro lugar."
+      }
+    }
+  ]
+}

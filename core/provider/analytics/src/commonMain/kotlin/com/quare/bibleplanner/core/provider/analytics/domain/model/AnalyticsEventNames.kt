@@ -121,6 +121,7 @@ object AnalyticsEventNames {
     const val PIX_QR_OPENED = "pix_qr_opened"
     const val PIX_QR_SHARED = "pix_qr_shared"
     const val PIX_QR_DISMISSED = "pix_qr_dismissed"
+    const val SUBSCRIPTION_MANAGE_CLICKED = "subscription_manage_clicked"
     const val SUBSCRIPTION_DETAILS_DISMISSED = "subscription_details_dismissed"
 
     const val LOGIN = "login"

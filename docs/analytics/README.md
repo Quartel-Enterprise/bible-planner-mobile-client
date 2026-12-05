@@ -463,6 +463,7 @@ Setting `user_id` to the Supabase user id would allow cross-referencing with Rev
 | [pix_qr_opened](events/pix_qr_opened.md) | P2 | Monetization |
 | [pix_qr_dismissed](events/pix_qr_dismissed.md) | P2 | Monetization |
 | [subscription_details_dismissed](events/subscription_details_dismissed.md) | P2 | Monetization |
+| [subscription_manage_clicked](events/subscription_manage_clicked.md) | P1 | Monetization |
 
 ### Auth & sync
 

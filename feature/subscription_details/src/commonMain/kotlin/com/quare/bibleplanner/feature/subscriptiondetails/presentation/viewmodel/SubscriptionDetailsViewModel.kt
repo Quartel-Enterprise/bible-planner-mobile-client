@@ -6,6 +6,7 @@ import com.quare.bibleplanner.core.model.route.SubscriptionDetailsNavRoute
 import com.quare.bibleplanner.core.presentation.TrackedViewModel
 import com.quare.bibleplanner.core.presentation.bridge.FlowWatcher
 import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsEventNames
+import com.quare.bibleplanner.core.provider.analytics.domain.model.AnalyticsParams
 import com.quare.bibleplanner.core.provider.analytics.domain.usecase.TrackEvent
 import com.quare.bibleplanner.core.provider.billing.domain.model.SubscriptionStatus
 import com.quare.bibleplanner.core.provider.billing.domain.usecase.GetSubscriptionStatusFlowUseCase
@@ -52,6 +53,11 @@ class SubscriptionDetailsViewModel(
     private var hasLeft = false
 
     override fun handleEvent(event: SubscriptionDetailsUiEvent) {
+        // Why: managing opens the store over the dialog, which stays open to come back to.
+        if (event == SubscriptionDetailsUiEvent.OnManageSubscriptionClick) {
+            trackManageClick()
+            return
+        }
         if (hasLeft) return
         hasLeft = true
         if (event == SubscriptionDetailsUiEvent.Dismiss) {
@@ -61,5 +67,13 @@ class SubscriptionDetailsViewModel(
             )
         }
         navigator.navigateBackFrom(SubscriptionDetailsNavRoute)
+    }
+
+    private fun trackManageClick() {
+        val store = (uiState.value as? SubscriptionDetailsUiState.Loaded)?.store
+        trackEvent(
+            name = AnalyticsEventNames.SUBSCRIPTION_MANAGE_CLICKED,
+            params = store?.let { mapOf(AnalyticsParams.STORE to it.name.lowercase()) }.orEmpty(),
+        )
     }
 }

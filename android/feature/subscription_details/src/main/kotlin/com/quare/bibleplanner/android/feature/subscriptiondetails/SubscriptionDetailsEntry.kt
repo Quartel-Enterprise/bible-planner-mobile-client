@@ -3,6 +3,7 @@ package com.quare.bibleplanner.android.feature.subscriptiondetails
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.DialogSceneStrategy
@@ -14,6 +15,9 @@ import com.quare.bibleplanner.feature.subscriptiondetails.presentation.model.Sub
 import com.quare.bibleplanner.feature.subscriptiondetails.presentation.model.SubscriptionDetailsUiState
 import com.quare.bibleplanner.feature.subscriptiondetails.presentation.viewmodel.SubscriptionDetailsViewModel
 import org.koin.compose.viewmodel.koinViewModel
+
+// Why: Google Play's own page of the account's subscriptions, the only place one bought there can be changed.
+private const val PLAY_SUBSCRIPTIONS_URL = "https://play.google.com/store/account/subscriptions"
 
 internal fun SubscriptionDetailsNavRoute.toNavEntry(): NavEntry<NavKey> = NavEntry(
     key = this,
@@ -37,8 +41,13 @@ internal fun SubscriptionDetailsNavRoute.toNavEntry(): NavEntry<NavKey> = NavEnt
         }
 
         is SubscriptionDetailsUiState.Loaded -> ExpressiveTheme {
+            val uriHandler = LocalUriHandler.current
             SubscriptionDetailsContent(
                 state = state,
+                onManageClick = {
+                    viewModel.onEvent(SubscriptionDetailsUiEvent.OnManageSubscriptionClick)
+                    uriHandler.openUri(PLAY_SUBSCRIPTIONS_URL)
+                },
                 onClose = { closeGuard.resolve { viewModel.onEvent(SubscriptionDetailsUiEvent.Dismiss) } },
             )
         }
