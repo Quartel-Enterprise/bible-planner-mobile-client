@@ -226,7 +226,7 @@ internal class ListeningPlaybackTest {
         }
 
     @Test
-    fun `GIVEN a day reading with auto next turned off WHEN playing THEN still prefetches the next segment`() =
+    fun `GIVEN a day reading with auto next turned off WHEN playing THEN does not prefetch the next segment`() =
         runTest(testDispatcher) {
             // Given
             prepareScenario(
@@ -238,7 +238,7 @@ internal class ListeningPlaybackTest {
             playback.playFrom(Duration.ZERO)
 
             // Then
-            assertEquals(listOf(genesisTwo), audioRepository.requests)
+            assertTrue(audioRepository.requests.isEmpty())
         }
 
     @Test

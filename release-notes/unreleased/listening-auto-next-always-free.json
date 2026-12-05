@@ -1,0 +1,17 @@
+{
+  "notes": [
+    {
+      "kind": "improved",
+      "platforms": [
+        "android",
+        "ios",
+        "mac"
+      ],
+      "text": {
+        "en": "Continue to the next chapter automatically is now your choice in today's reading too: turn it off and listening stops at the end of each chapter.",
+        "pt": "Continuar no próximo capítulo automaticamente agora é uma escolha sua também na leitura de hoje: desligue e a escuta para ao fim de cada capítulo.",
+        "es": "Continuar en el siguiente capítulo automáticamente ahora es tu elección también en la lectura de hoy: desactívalo y la escucha se detiene al final de cada capítulo."
+      }
+    }
+  ]
+}

@@ -477,8 +477,8 @@ internal class ChapterListeningControllerImpl(
             sleepTimer.end(ListeningSleepTimerOption.END_OF_CHAPTER.key)
             return
         }
-        val isAutoNext = current.mode == ListeningModeModel.DAY_READING || store.settings.isAutoNextEnabled
-        val next = if (isAutoNext) {
+        // Why: one preference for a single chapter and for today's reading alike; it is on until the person turns it off.
+        val next = if (store.settings.isAutoNextEnabled) {
             findAdjacentSegment(
                 current = current,
                 direction = ChapterDirectionModel.NEXT,

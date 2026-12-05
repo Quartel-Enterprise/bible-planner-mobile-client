@@ -82,6 +82,5 @@ internal fun chapterListeningPlayerUiState(
         remaining = null,
     ),
     isAutoNextEnabled = true,
-    isAutoNextLocked = false,
     isWordHighlightEnabled = isWordHighlightEnabled,
 )

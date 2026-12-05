@@ -4,7 +4,6 @@ import com.quare.bibleplanner.core.chapterlistening.domain.mapper.findNextWordCh
 import com.quare.bibleplanner.core.chapterlistening.domain.mapper.withPosition
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ChapterAudioModel
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ChapterAudioPlayerEvent
-import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningModeModel
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningSessionModel
 import com.quare.bibleplanner.core.chapterlistening.domain.model.ListeningStatusModel
 import com.quare.bibleplanner.core.chapterlistening.domain.service.ChapterAudioPlayer
@@ -248,7 +247,7 @@ internal class ListeningPlayback(
     }
 
     private fun prefetchNextSegment(current: ListeningSessionModel) {
-        if (current.mode != ListeningModeModel.DAY_READING && !store.settings.isAutoNextEnabled) return
+        if (!store.settings.isAutoNextEnabled) return
         val willReachNext = sleepTimer.willReachNextSegment(
             current = current,
             position = position,

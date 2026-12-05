@@ -11,6 +11,5 @@ data class ChapterListeningPlayerUiState(
     val speedOptions: List<Float>,
     val sleepTimer: ListeningSleepTimerUiModel,
     val isAutoNextEnabled: Boolean,
-    val isAutoNextLocked: Boolean,
     val isWordHighlightEnabled: Boolean,
 )

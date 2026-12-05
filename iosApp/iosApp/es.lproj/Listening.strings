@@ -48,7 +48,6 @@
 "sheet_subtitle" = "Versión %1$@ · %2$ld versículos · %3$@";
 "ai_voice" = "Narrado por voces generadas por IA";
 "auto_next" = "Continuar en el Siguiente Capítulo";
-"auto_next_day" = "En la lectura de hoy, los capítulos del día suenan en secuencia";
 "auto_next_on" = "Al terminar, sigue con %@";
 "auto_next_off" = "Se detiene al final de este capítulo";
 "day_title" = "Lectura de Hoy";

@@ -99,7 +99,6 @@
     <string name="listening_auto_next">Continuar no próximo capítulo automaticamente</string>
     <string name="listening_auto_next_on">Ao terminar, segue para %1$s</string>
     <string name="listening_auto_next_off">Para ao fim deste capítulo</string>
-    <string name="listening_auto_next_day">Na leitura de hoje, os capítulos do dia tocam em sequência</string>
     <string name="listening_word_highlight">Destacar a palavra lida</string>
     <string name="listening_word_highlight_on">Acompanhe no texto enquanto ouve</string>
     <string name="listening_word_highlight_off">Só o versículo lido fica marcado</string>

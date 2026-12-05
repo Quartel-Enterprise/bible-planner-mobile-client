@@ -278,13 +278,10 @@ internal fun AutoNextCard(
                     style = MaterialTheme.typography.titleSmall,
                 )
                 Text(
-                    text = when {
-                        uiState.isAutoNextLocked -> stringResource(R.string.listening_player_auto_next_day)
-
-                        uiState.isAutoNextEnabled && nextChapter != null ->
-                            stringResource(R.string.listening_player_auto_next_on, chapterTitle(nextChapter))
-
-                        else -> stringResource(R.string.listening_player_auto_next_off)
+                    text = if (uiState.isAutoNextEnabled && nextChapter != null) {
+                        stringResource(R.string.listening_player_auto_next_on, chapterTitle(nextChapter))
+                    } else {
+                        stringResource(R.string.listening_player_auto_next_off)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -292,7 +289,6 @@ internal fun AutoNextCard(
             }
             Switch(
                 checked = uiState.isAutoNextEnabled,
-                enabled = !uiState.isAutoNextLocked,
                 onCheckedChange = { isEnabled -> onEvent(ChapterListeningPlayerUiEvent.OnAutoNextToggle(isEnabled)) },
             )
         }
