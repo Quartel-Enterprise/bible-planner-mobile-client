@@ -1163,6 +1163,40 @@ internal class ReadViewModelTest {
         }
 
     @Test
+    fun `GIVEN a slow status prefetch WHEN a chapter comes into view THEN shows the badge before it ends`() =
+        runTest(testDispatcher) {
+            // Given
+            val target = ChapterStudyTargetModel(
+                bookId = BookId.EXO,
+                chapterNumber = 7,
+            )
+            chapterStudyBadges.value = mapOf(target to ChapterStudyBadgeModel.Pro)
+            prepareScenario(prefetchChapterStudyStatus = { awaitCancellation() })
+            viewModel.onEvent(ReadUiEvent.OnWidthClassChanged(isWide = false))
+
+            // When
+            viewModel.onEvent(
+                ReadUiEvent.OnVisibleChapterChanged(
+                    bookId = BookId.EXO,
+                    chapterNumber = 7,
+                ),
+            )
+            runCurrent()
+
+            // Then
+            assertEquals(
+                expected = ReadChapterStudyBadgeUiModel(
+                    chapter = ChapterLocationModel(
+                        bookId = BookId.EXO,
+                        chapterNumber = 7,
+                    ),
+                    badge = ChapterStudyBadgeModel.Pro,
+                ),
+                actual = viewModel.uiState.value.chapterStudyBadge,
+            )
+        }
+
+    @Test
     fun `GIVEN a shown study badge WHEN the study moves beside the reader THEN clears the badge`() =
         runTest(testDispatcher) {
             // Given

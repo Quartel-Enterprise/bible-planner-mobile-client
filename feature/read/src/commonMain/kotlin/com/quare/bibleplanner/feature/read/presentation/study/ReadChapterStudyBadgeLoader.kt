@@ -9,9 +9,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.transform
+import kotlinx.coroutines.flow.withIndex
 
 internal class ReadChapterStudyBadgeLoader(
     private val studyUseCases: ReadStudyUseCases,
@@ -20,7 +19,8 @@ internal class ReadChapterStudyBadgeLoader(
      * Why: flatMapLatest drops the request of a chapter the reader already scrolled past, and a null chapter (the
      * study sits beside the reader, where the entry is hidden) clears the badge and prefetches nothing. The status
      * is prefetched once the chapter shows, as a head start for the tap, and again whenever the badge has nothing
-     * to tell: a generation clears the prefetched statuses, and a login makes them worth asking for.
+     * to tell: a generation clears the prefetched statuses, and a login makes them worth asking for. Each badge is
+     * shown before that request, so a slow or offline one never holds back what is already known.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     fun observe(visibleChapter: Flow<ChapterLocationModel?>): Flow<ReadChapterStudyBadgeUiModel?> =
@@ -33,20 +33,19 @@ internal class ReadChapterStudyBadgeLoader(
             bookId = chapter.bookId,
             chapterNumber = chapter.chapterNumber,
         )
-        var isFirstBadge = true
         return studyUseCases
             .observeChapterStudyBadge(target)
-            .onStart { studyUseCases.prefetchChapterStudyStatus(target) }
-            .onEach { badge ->
-                if (badge == null && !isFirstBadge) studyUseCases.prefetchChapterStudyStatus(target)
-                isFirstBadge = false
-            }.map { badge ->
-                badge?.let {
-                    ReadChapterStudyBadgeUiModel(
-                        chapter = chapter,
-                        badge = it,
-                    )
-                }
+            .withIndex()
+            .transform { (index, badge) ->
+                emit(
+                    badge?.let {
+                        ReadChapterStudyBadgeUiModel(
+                            chapter = chapter,
+                            badge = it,
+                        )
+                    },
+                )
+                if (index == 0 || badge == null) studyUseCases.prefetchChapterStudyStatus(target)
             }.catch { emit(null) }
     }
 }

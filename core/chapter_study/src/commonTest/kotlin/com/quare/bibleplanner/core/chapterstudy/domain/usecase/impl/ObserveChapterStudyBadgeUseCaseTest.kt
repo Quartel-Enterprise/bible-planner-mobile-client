@@ -550,6 +550,31 @@ internal class ObserveChapterStudyBadgeUseCaseTest {
         }
 
     @Test
+    fun `GIVEN a logged out user WHEN they log in without a prefetched status THEN there is none again`() = runTest {
+        // Given
+        prepareScenario(
+            cachedStudy = null,
+            userId = null,
+            isPro = false,
+            storedStatuses = emptyMap(),
+        )
+        val badges = mutableListOf<ChapterStudyBadgeModel?>()
+        val collection = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            useCase(target).toList(badges)
+        }
+
+        // When
+        userIdFlow.value = "user-1"
+
+        // Then
+        assertEquals(
+            expected = listOf<ChapterStudyBadgeModel?>(null, null),
+            actual = badges,
+        )
+        collection.cancel()
+    }
+
+    @Test
     fun `GIVEN a badge for one language WHEN the app language changes THEN the badge is of the new one`() = runTest {
         // Given
         prepareScenario(

@@ -11,6 +11,7 @@ import com.quare.bibleplanner.core.user.domain.usecase.ObserveAuthenticatedUserI
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 /*
  * Why: the badge only labels the entry to the study, so it never asks the server: it reads the status the reader
@@ -26,14 +27,22 @@ internal class ObserveChapterStudyBadgeUseCase(
     private val observeAuthenticatedUserId: ObserveAuthenticatedUserId,
     private val observeIsProUser: ObserveIsProUser,
 ) : ObserveChapterStudyBadge {
+    /*
+     * Why: deduplicated together with the status key, so a null is told again when the account, the Bible version or
+     * the language changes the status it waits for: the caller then prefetches that one. A phase change of a running
+     * generation changes neither the count nor the reward, so it does not read the badge again.
+     */
     override fun invoke(target: ChapterStudyTargetModel): Flow<ChapterStudyBadgeModel?> = combine(
         observeAuthenticatedUserId().distinctUntilChanged(),
         observeIsProUser().distinctUntilChanged(),
         scopeResolver.observe(target),
-        generationCoordinator.jobs,
+        generationCoordinator.jobs
+            .map { jobs -> jobs.map { job -> job.target to job.status } }
+            .distinctUntilChanged(),
         statusPrefetchStore.statusesByKey,
     ) { _, _, _, _, statusesByKey ->
-        when (val check = localAccessChecker.check(target)) {
+        val check = localAccessChecker.check(target)
+        val badge = when (check) {
             ChapterStudyAccessCheck.HasLocalStudy -> ChapterStudyBadgeModel.Generated
 
             ChapterStudyAccessCheck.LoggedOut -> null
@@ -47,7 +56,9 @@ internal class ObserveChapterStudyBadgeUseCase(
                 )
             }
         }
+        (check as? ChapterStudyAccessCheck.NeedsStatus)?.key to badge
     }.distinctUntilChanged()
+        .map { (_, badge) -> badge }
 
     private fun getBadgeFromStatus(
         status: ChapterStudyStatusModel,
