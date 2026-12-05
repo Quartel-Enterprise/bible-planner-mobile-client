@@ -227,15 +227,16 @@ export function PaywallContent({
   const title = `${strings.titleBecome} ${strings.titlePro}`
   /*
    * Why: every way out inside the app sends the paywall's own back, which its ViewModel tracks as the dismissal of the
-   * purchase funnel: a crumb or a tab that goes further back than one screen too, hence the flag.
+   * purchase funnel: a crumb or a tab that goes further back than one screen too, hence the flag. Before the presenter
+   * exists there is no ViewModel to hear it, so the paywall leaves no back and the app pops the stack itself.
    */
-  const leave = () => {
-    // Why: before the presenter exists there is nothing to send the back to, and the once is kept for when there is.
-    if (!events) return
-    once(() => {
-      events.handleBack()
-    })
-  }
+  const leave = events
+    ? () => {
+        once(() => {
+          events.handleBack()
+        })
+      }
+    : undefined
   useScreenLabel(title, leave, true)
   const loading = { status: 'loading', plans: [], features: [], isPurchasing: false, storeName: '' }
   const current = (events && state) ?? loading
@@ -245,7 +246,7 @@ export function PaywallContent({
         <ScreenBreadcrumb current={title} />
       </FrameHeader>
       <main className="p-4 md:p-6 lg:px-8">
-        <div className="mx-auto grid max-w-[560px] gap-5 lg:max-w-[1040px] lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-x-12 lg:gap-y-7">
+        <div className="mx-auto grid max-w-[560px] gap-5 lg:max-w-[1040px] lg:grid-cols-[minmax(0,1fr)_420px] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-7">
           <div className="flex items-center gap-3">
             <span
               aria-hidden

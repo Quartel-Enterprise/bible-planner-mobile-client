@@ -194,22 +194,21 @@ export function App() {
     if (main) popTo(main.id)
   }, [popTo])
   const idsKey = stack?.map((route) => route.id).join(' ') ?? ''
+  const ids = useMemo(() => (idsKey === '' ? [] : idsKey.split(' ')), [idsKey])
   useEffect(() => {
     const pending = pendingBack.current
     if (!pending || !navigation) return
     pendingBack.current = null
-    const ids = idsKey === '' ? [] : idsKey.split(' ')
     const index = ids.indexOf(pending.id)
     const hasLanded = ids.length < pending.size && performance.now() - pending.at < PENDING_BACK_MS
     if (!hasLanded || index < 0 || index === ids.length - 1) return
+    // Why: a click meanwhile reads the stack this step leaves, so it is taken for the same click, as in popTo.
+    lastBack.current = { topId: ids.at(-1), at: performance.now() }
     if (goBackTo(navigation, ids, index, labels)) {
       pendingBack.current = { id: pending.id, size: ids.length, at: performance.now() }
     }
-  }, [idsKey, navigation, labels])
-  const path = useMemo<ScreenPath>(
-    () => ({ ids: idsKey === '' ? [] : idsKey.split(' '), labels, popTo }),
-    [idsKey, labels, popTo],
-  )
+  }, [ids, navigation, labels])
+  const path = useMemo<ScreenPath>(() => ({ ids, labels, popTo }), [ids, labels, popTo])
   const shownKind = stack?.[shownScreenIndex(stack)]?.kind
   const ownerTab = useMemo(() => tabOwning(stack?.map((route) => route.kind) ?? []), [stack])
   return (
@@ -219,7 +218,12 @@ export function App() {
           {navigation && stack ? (
             <ScreenLabelsContext value={labels}>
               <ScreenPathContext value={path}>
-                <AppFrame shownKind={shownKind} ownerTab={ownerTab} onPopToMain={onPopToMain}>
+                <AppFrame
+                  shownKind={shownKind}
+                  stackSize={stack.length}
+                  ownerTab={ownerTab}
+                  onPopToMain={onPopToMain}
+                >
                   <NavigationHost
                     stack={stack}
                     renderScreen={renderScreen}

@@ -196,10 +196,12 @@ export function goBackTo(
 ): boolean {
   const topId = ids.at(-1)
   const steps = ids.length - 1 - index
-  const back = topId !== undefined && steps >= 1 ? labels.back(topId) : undefined
-  if (back && topId !== undefined && (steps === 1 || labels.isSentOnAnyLeave(topId))) {
-    back()
-    return steps > 1
+  if (topId !== undefined && (steps === 1 || (steps > 1 && labels.isSentOnAnyLeave(topId)))) {
+    const back = labels.back(topId)
+    if (back) {
+      back()
+      return steps > 1
+    }
   }
   let current = ids.length
   while (current > index + 1) {
