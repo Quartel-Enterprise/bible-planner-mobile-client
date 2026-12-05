@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.list.SegmentedListColumn
+import com.quare.bibleplanner.android.designsystem.list.SegmentedListDefaults
 import com.quare.bibleplanner.android.designsystem.list.SegmentedListIconTile
 import com.quare.bibleplanner.android.designsystem.list.SegmentedListRow
 import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimationEffect
@@ -91,11 +92,11 @@ internal fun SheetOptionRow(
 ) {
     SegmentedListRow(
         onClick = onClick,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = SegmentedListDefaults.sheetRowColor,
     ) {
         SegmentedListIconTile(
             icon = rememberVectorPainter(icon),
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            containerColor = SegmentedListDefaults.sheetIconTileColor,
         )
         Text(
             text = text,

@@ -133,6 +133,7 @@ private fun LazyListScope.profileTopItems(
     item(key = "account") {
         ProfileAccountCard(
             accountStatusModel = state.accountStatusModel,
+            isEditLabelAllowed = true,
             onEvent = onEvent,
         )
     }
@@ -210,6 +211,7 @@ private fun LazyListScope.profileTwoColumnItems(
             ) {
                 ProfileAccountCard(
                     accountStatusModel = state.accountStatusModel,
+                    isEditLabelAllowed = false,
                     onEvent = onEvent,
                 )
                 ProfileAnnotationsCard(

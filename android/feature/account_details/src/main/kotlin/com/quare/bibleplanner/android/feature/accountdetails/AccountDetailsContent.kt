@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.list.SegmentedListColumn
+import com.quare.bibleplanner.android.designsystem.list.SegmentedListDefaults
 import com.quare.bibleplanner.android.designsystem.list.SegmentedListIconTile
 import com.quare.bibleplanner.android.designsystem.list.SegmentedListRow
 import com.quare.bibleplanner.android.designsystem.sheet.SheetExitAnimationEffect
@@ -134,7 +135,7 @@ private fun LogoutRow(onClick: () -> Unit) {
 
 // Why: the sheet is already one step above the page, so its rows take the next one to still read as surfaces.
 @Composable
-internal fun accountRowColor(): Color = MaterialTheme.colorScheme.surfaceContainer
+internal fun accountRowColor(): Color = SegmentedListDefaults.sheetRowColor
 
 // Why: the circle is one step above the row, as on the page, where the row is one step lower.
 @Composable
@@ -145,6 +146,6 @@ internal fun AccountIconTile(
     SegmentedListIconTile(
         icon = rememberVectorPainter(icon),
         modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        containerColor = SegmentedListDefaults.sheetIconTileColor,
     )
 }

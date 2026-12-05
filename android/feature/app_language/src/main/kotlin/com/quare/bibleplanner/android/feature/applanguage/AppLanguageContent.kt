@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.android.designsystem.language.toNameRes
 import com.quare.bibleplanner.android.designsystem.list.SegmentedListColumn
+import com.quare.bibleplanner.android.designsystem.list.SegmentedListDefaults
 import com.quare.bibleplanner.android.designsystem.list.SegmentedListRow
 import com.quare.bibleplanner.android.designsystem.list.segmentedListInnerCorner
 import com.quare.bibleplanner.android.designsystem.sheet.AppModalBottomSheet
@@ -77,7 +78,7 @@ private fun LanguageItem(
                 role = Role.RadioButton,
                 onClick = onClick,
             ),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = SegmentedListDefaults.sheetRowColor,
     ) {
         RadioButton(
             selected = isSelected,

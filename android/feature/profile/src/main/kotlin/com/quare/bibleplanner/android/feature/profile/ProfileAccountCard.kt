@@ -18,7 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -46,6 +45,7 @@ private val cardShape = RoundedCornerShape(28.dp)
 @Composable
 internal fun ProfileAccountCard(
     accountStatusModel: AccountStatusModel,
+    isEditLabelAllowed: Boolean,
     onEvent: (ProfileUiEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -67,21 +67,14 @@ internal fun ProfileAccountCard(
                     AccountSupportingText(accountStatusModel = accountStatusModel)
                 }
                 if (accountStatusModel is AccountStatusModel.LoggedIn) {
-                    ProfileEditButton(onClick = { onEvent(ProfileUiEvent.OnEditProfileClick) })
+                    ProfileEditButton(
+                        isLabelAllowed = isEditLabelAllowed,
+                        onClick = { onEvent(ProfileUiEvent.OnEditProfileClick) },
+                    )
                 }
             }
             if (accountStatusModel == AccountStatusModel.LoggedOut) {
                 Button(
-                    onClick = { onEvent(ProfileUiEvent.OnLoginClick) },
-                    modifier = Modifier.heightIn(min = 48.dp),
-                    contentPadding = PaddingValues(horizontal = 20.dp),
-                ) {
-                    LoginButtonText()
-                }
-            }
-            // Why: a session that failed to load left the card with no way forward; signing in again is the way out.
-            if (accountStatusModel == AccountStatusModel.Error) {
-                FilledTonalButton(
                     onClick = { onEvent(ProfileUiEvent.OnLoginClick) },
                     modifier = Modifier.heightIn(min = 48.dp),
                     contentPadding = PaddingValues(horizontal = 20.dp),

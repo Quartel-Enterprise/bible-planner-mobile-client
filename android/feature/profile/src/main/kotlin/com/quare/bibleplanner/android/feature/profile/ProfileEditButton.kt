@@ -23,12 +23,14 @@ private val editIconSize = 22.dp
 
 @Composable
 internal fun ProfileEditButton(
+    isLabelAllowed: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val label = stringResource(R.string.profile_edit_profile_action)
     val windowWidth = LocalWindowInfo.current.containerSize.width
-    val isExpanded = with(LocalDensity.current) { windowWidth.toDp() } >= expandedBreakpoint
+    // Why: in two columns the card's column can be 280dp wide, where the labelled button leaves no room for the name.
+    val isExpanded = isLabelAllowed && with(LocalDensity.current) { windowWidth.toDp() } >= expandedBreakpoint
     if (isExpanded) {
         OutlinedButton(
             onClick = onClick,
