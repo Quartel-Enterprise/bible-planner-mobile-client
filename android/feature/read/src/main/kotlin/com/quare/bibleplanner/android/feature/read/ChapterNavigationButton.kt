@@ -9,6 +9,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.quare.bibleplanner.core.books.util.verseReferenceLabel
@@ -42,7 +43,7 @@ internal fun ChapterNavigationButton(
         onClick = { onClick(ReadUiEvent.OnNavigationSuggestionClick(suggestion)) },
     ) {
         Icon(
-            imageVector = if (isNext) Icons.AutoMirrored.Rounded.ArrowForward else Icons.AutoMirrored.Rounded.ArrowBack,
+            imageVector = chapterArrowIcon(isNext),
             contentDescription = stringResource(
                 if (isNext) R.string.read_next_chapter_named else R.string.read_previous_chapter_named,
                 chapterLabel,
@@ -50,3 +51,6 @@ internal fun ChapterNavigationButton(
         )
     }
 }
+
+internal fun chapterArrowIcon(isNext: Boolean): ImageVector =
+    if (isNext) Icons.AutoMirrored.Rounded.ArrowForward else Icons.AutoMirrored.Rounded.ArrowBack

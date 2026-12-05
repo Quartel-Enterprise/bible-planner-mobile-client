@@ -57,8 +57,15 @@ internal fun ReadBottomBar(
             .clipToBounds()
             .layout { measurable, constraints ->
                 val placeable = measurable.measure(constraints)
-                scrollBehavior.state.heightOffsetLimit = -placeable.height.toFloat()
-                val height = (placeable.height + scrollBehavior.state.heightOffset).roundToInt().coerceAtLeast(0)
+                val state = scrollBehavior.state
+                val heightOffsetLimit = -placeable.height.toFloat()
+                if (state.heightOffsetLimit != heightOffsetLimit) {
+                    // Why: the pill wrapping or unwrapping changes the height, and a hidden bar must stay hidden.
+                    val collapsedFraction = state.collapsedFraction
+                    state.heightOffsetLimit = heightOffsetLimit
+                    state.heightOffset = collapsedFraction * heightOffsetLimit
+                }
+                val height = (placeable.height + state.heightOffset).roundToInt().coerceAtLeast(0)
                 layout(
                     width = placeable.width,
                     height = height,
