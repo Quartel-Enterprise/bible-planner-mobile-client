@@ -43,7 +43,7 @@
     <string name="paywall_error_browser_checkout_not_confirmed">La compra aún no fue confirmada. Termina el pago en tu navegador — el Pro se activa automáticamente.</string>
     <string name="paywall_error_restore_purchase">No se encontró ninguna suscripción en la %1$s.</string>
     <string name="paywall_retry">Intentar de nuevo</string>
-    <string name="paywall_terms_of_service">Términos de Uso</string>
+    <string name="paywall_terms_of_service">Términos de Servicio</string>
     <string name="paywall_privacy_policy">Política de Privacidad</string>
     <string name="paywall_back">Volver</string>
 </resources>

@@ -43,7 +43,7 @@
     <string name="paywall_error_browser_checkout_not_confirmed">Compra ainda não confirmada. Conclua o pagamento no navegador — o Pro é liberado automaticamente.</string>
     <string name="paywall_error_restore_purchase">Nenhuma assinatura ativa encontrada na %1$s.</string>
     <string name="paywall_retry">Tentar novamente</string>
-    <string name="paywall_terms_of_service">Termos de Uso</string>
+    <string name="paywall_terms_of_service">Termos de Serviço</string>
     <string name="paywall_privacy_policy">Política de Privacidade</string>
     <string name="paywall_back">Voltar</string>
 </resources>
