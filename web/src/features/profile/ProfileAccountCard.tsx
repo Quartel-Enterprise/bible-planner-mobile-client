@@ -58,7 +58,7 @@ function LoggedInCard({ account, events }: { account: ProfileAccount; events: Pr
   )
 }
 
-/** The account at the top of the profile: who is signed in, or the way to sign in, after a sign in that failed too. */
+/** The account at the top of the profile: who is signed in, the way to sign in, or a sign in that failed. */
 export function ProfileAccountCard({ account, events }: { account: ProfileAccount; events: ProfileEvents }) {
   const { profile: strings } = useMessages()
   if (account.status === 'logged_in') return <LoggedInCard account={account} events={events} />
@@ -88,15 +88,16 @@ export function ProfileAccountCard({ account, events }: { account: ProfileAccoun
         </span>
         <AccountText account={account} />
       </div>
-      {/* Why: a sign in that failed offers to sign in again, the same way a signed out account signs in. */}
-      <Button
-        className="self-start"
-        onClick={() => {
-          events.handleLoginClick()
-        }}
-      >
-        {strings.signIn}
-      </Button>
+      {account.status !== 'error' && (
+        <Button
+          className="self-start"
+          onClick={() => {
+            events.handleLoginClick()
+          }}
+        >
+          {strings.signIn}
+        </Button>
+      )}
     </div>
   )
 }

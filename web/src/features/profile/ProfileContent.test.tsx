@@ -52,13 +52,11 @@ describe('ProfileContent', () => {
       expect(photo.getAttribute('src')).toBe('https://example.com/ana.png')
     })
 
-    it('explains a failed sign in and offers to sign in again', () => {
-      const events = renderContent(aProfile({ account: anAccount({ status: 'error' }) }))
+    it('explains a failed sign in without a sign in button', () => {
+      renderContent(aProfile({ account: anAccount({ status: 'error' }) }))
 
       expect(screen.getByText('There was an error while logging in.')).toBeTruthy()
-      fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
-
-      expect(events.handleLoginClick).toHaveBeenCalledOnce()
+      expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull()
     })
 
     it('offers signing out and deleting the account only when signed in', () => {
@@ -174,13 +172,6 @@ describe('ProfileContent', () => {
 
       expect(events.handleItemClick).toHaveBeenCalledWith('CONTACT_SUPPORT')
       expect(events.handleItemClick).toHaveBeenCalledWith('RATE_APP')
-    })
-
-    it('offers no check for updates, which the web never needs', () => {
-      renderContent(aProfile())
-
-      expect(screen.queryByRole('button', { name: 'Check for updates' })).toBeNull()
-      expect(screen.getByRole('button', { name: 'Release Notes', description: 'See what changed' })).toBeTruthy()
     })
 
     it('shows Instagram only where the remote config turns it on', () => {

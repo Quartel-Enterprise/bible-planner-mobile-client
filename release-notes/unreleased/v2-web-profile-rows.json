@@ -6,9 +6,9 @@
         "web"
       ],
       "text": {
-        "en": "Profile no longer shows Check for updates, which the web never needs, and shows the Sign in button when signing in fails.",
-        "pt": "O Perfil não mostra mais Buscar atualizações, que a web nunca precisa, e mostra o botão Entrar quando o login falha.",
-        "es": "El Perfil ya no muestra Buscar actualizaciones, que la web nunca necesita, y muestra el botón Iniciar sesión cuando el inicio de sesión falla."
+        "en": "Profile no longer shows Check for updates, which the web never needs.",
+        "pt": "O Perfil não mostra mais Buscar atualizações, que a web nunca precisa.",
+        "es": "El Perfil ya no muestra Buscar actualizaciones, que la web nunca necesita."
       }
     }
   ]
