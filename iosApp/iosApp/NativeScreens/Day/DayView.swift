@@ -143,9 +143,7 @@ private struct DayContent: View {
             }
             #if os(iOS)
             // The Mac keeps this action in the window's toolbar.
-            Button(strings.text(loaded.day.isRead ? "mark_day_unread" : "mark_day_read")) {
-                model.send(DayUiEventOnDayReadToggle.shared)
-            }
+            markReadButton(loaded: loaded)
             #endif
         }
     }
@@ -210,9 +208,7 @@ private struct DayContent: View {
             ToolbarItemGroup(placement: .trailingBar) {
                 askAiButton
                     .labelStyle(.titleAndIcon)
-                Button(strings.text(loaded.day.isRead ? "mark_day_unread" : "mark_day_read")) {
-                    model.send(DayUiEventOnDayReadToggle.shared)
-                }
+                markReadButton(loaded: loaded)
             }
         }
         #else
@@ -229,6 +225,13 @@ private struct DayContent: View {
             model.send(DayUiEventOnAskAiClick.shared)
         } label: {
             Label(strings.text("ask_ai"), systemImage: "sparkles")
+        }
+    }
+
+    /// The day's read toggle: the passages section's last row on iOS, a toolbar button on the Mac.
+    private func markReadButton(loaded: DayUiStateLoaded) -> some View {
+        Button(strings.text(loaded.day.isRead ? "mark_day_unread" : "mark_day_read")) {
+            model.send(DayUiEventOnDayReadToggle.shared)
         }
     }
 
